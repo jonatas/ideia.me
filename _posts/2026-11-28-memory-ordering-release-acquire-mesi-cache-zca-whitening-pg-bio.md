@@ -84,22 +84,25 @@ As Jan's comparison table highlights, **x86-64 implements Total Store Order (TSO
 Because `pg_bio` runs native hardware SIMD across both **`aarch64` NEON** (Apple Silicon M1/M2/M3/M4 & AWS Graviton) and **`x86_64` AVX2**, any lock-free publication of multi-kilobyte whitening matrices or centroid codebooks **must pair a Write-Release barrier on the writer with a Read-Acquire barrier on the reader**.
 
 {% mermaid %}
-sequenceDiagram
-    autonumber
-    participant W as Writer Thread / Backend (Core 1)<br/>pgbio_get_or_publish_whitening_model()
-    participant SB as Core 1 Store Buffer &<br/>64-Byte MESI Cache Line
-    participant IQ as Core 2 Invalidate Queue &<br/>L1 Data Cache (MESI Shared 'S')
-    participant R as Reader Thread / Backend (Core 2)<br/>bio_whiten_embedding()
+flowchart TD
+    subgraph Writer["Writer Backend on Core 1 (Cold Miss Only)"]
+        W1["1. Parse PGBW stats_bytea (51.2 KB ABTT or 3.28 MB f16 ZCA)\ninto 64-Byte Aligned CachedWhiteningModel (f32 slices)"]
+        W2["2. Publish AtomicPtr via compare_exchange\nOrdering Release (ARM64 stlr / pg_write_barrier)\nFlushes Core 1 Store Buffer before pointer is visible"]
+        W1 --> W2
+    end
 
-    Note over W: Parse 51.2 KB ABTT or 3.28 MB f16 ZCA stats_bytea<br/>into #[repr(align(64))] CachedWhiteningModel
-    W->>SB: Allocate & populate mean, inv_std, damps, basis_or_zca (f32)
-    W->>SB: compare_exchange(null, raw, Ordering::Release, Ordering::Acquire)
-    Note over SB: ARM64 Release (stlr / dmb ish):<br/>Flush all prior struct & Vec stores before pointer publication!
-    SB-->>IQ: Broadcast MESI invalidation for WhiteningCacheSlot line
-    R->>IQ: slot.ptr.load(Ordering::Acquire) (ARM64 ldar / dmb ishld)
-    Note over IQ,R: Drain Invalidate Queue before reading *ptr;<br/>Keep cache line in MESI Shared (S) state (0.80 ns/op, 0 writes!)
-    IQ-->>R: Consistent &'static CachedWhiteningModel reference
-    Note over R: Execute NEON vfmaq_f32 / AVX2 _mm256_mul_ps GEMV<br/>(3.41 µs/row ABTT · 8.75 µs/row ZCA f16 · 0.00e0 diff)
+    subgraph MESI["64-Byte MESI Cache Line (WhiteningCacheSlot)"]
+        M1["16-Slot Open-Addressed AtomicPtr Table\n64-Byte Aligned to Eliminate False Sharing (27.30x speedup)\nStays in MESI Shared (S) State Across All Reader Cores"]
+    end
+
+    subgraph Reader["Parallel Reader Backends on Cores 2..8 (Hot Path)"]
+        R1["3. Compute 128-Bit Strided Fingerprint (~25 ns)\n& Load Slot Pointer with Ordering Acquire\n(ARM64 ldar / pg_read_barrier — 0.80 ns/op, 0 writes!)"]
+        R2["4. Drain Core Invalidate Queue & Dereference CachedWhiteningModel\n2,289x Faster Than Per-Row Shared Reader Lock (1,831.75 ns)"]
+        R3["5. Hardware SIMD GEMV (ARM64 NEON vfmaq_f32 / x86_64 AVX2)\n3.41 us/row ABTT (2.85x) · 8.75 us/row ZCA f16 (10.09x) · 0.00e0 Diff"]
+        R1 --> R2 --> R3
+    end
+
+    W2 --> M1 --> R1
 {% endmermaid %}
 
 ---
