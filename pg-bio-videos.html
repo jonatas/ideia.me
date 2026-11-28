@@ -340,6 +340,9 @@ WHERE int4range(10500, 11800) &lt;-&gt; int4range(8000, 9200) &lt; 5000;</pre>
           <option value="/assets/models/4COX-indomethacin.pdb">PDB: 4COX — Human COX-2 + Indomethacin</option>
           <option value="/assets/models/5LOX-akba-af7-500ns.pdb">5-LOX + AKBA Boswellic Acid (500 ns MD)</option>
           <option value="/assets/models/5LOX-alpha-amyrin-500ns.pdb">5-LOX + α-Amyrin Triterpenoid (500 ns MD)</option>
+          <option value="/assets/models/AF-D3SWG7-F1-model_v4.pdb">AF: D3SWG7 — Soda-Lake Hydrolase (0.44 Å · 95.51% Pocket IoU)</option>
+          <option value="/assets/models/AF-M0AE48-F1-model_v4_aligned.pdb">AF: M0AE48 — Dual-Pocket MBL-Rhodanese Chameleon (0.67 Å)</option>
+          <option value="/assets/models/AF-A0A7K4HP20-F1-model_v4.pdb">AF: A0A7K4HP20 — El Tatio Geyser Archaeon (0.58 Å · ipSAE 0.8315 · MiniPAE 0.475 Å)</option>
         </select>
       </div>
 
@@ -364,11 +367,11 @@ WHERE int4range(10500, 11800) &lt;-&gt; int4range(8000, 9200) &lt; 5000;</pre>
     <div class="ep-item active" id="ep-card-0" onclick="loadEpisode(0)">
       <div style="display: flex; justify-content: space-between; align-items: center;">
         <span class="pgbio-badge">Episode 01</span>
-        <span style="color: var(--primary-light-blue); font-size: 0.76rem; font-weight: 600;">200x faster (~200 ns/protein)</span>
+        <span style="color: var(--primary-light-blue); font-size: 0.76rem; font-weight: 600;">0.44 &Aring; Core &bull; pI 4.38 Brine Armor</span>
       </div>
-      <h3 style="margin: 6px 0; font-size: 1.1rem;">Ep 1: Hello World, pg_bio! The Central Dogma in SQL</h3>
+      <h3 style="margin: 6px 0; font-size: 1.1rem;">Ep 1: How Life Compiles DNA &amp; Survives a pH 11 Soda Lake</h3>
       <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">
-        DNA &rarr; RNA &rarr; Protein compilation, 1D <code>int4range</code> GiST genomic safe harbors, Henderson-Hasselbalch <code>isoelectric_point</code>, and Kyte-Doolittle <code>gravy_score</code>.
+        Why a Lake Magadi archaeon (<code>D3SWG7</code>) rewrites 68% of its outer amino acids into an acidic Asp/Glu hydration shield while locking its 3D catalytic triad to 0.44 &Aring;.
       </p>
       <div class="blog-pill-list" onclick="event.stopPropagation();">
         <button class="pgbio-btn" onclick="loadEpisode(0)">▶️ Play Voiced Video &amp; Load SQL</button>
@@ -380,11 +383,11 @@ WHERE int4range(10500, 11800) &lt;-&gt; int4range(8000, 9200) &lt; 5000;</pre>
     <div class="ep-item" id="ep-card-1" onclick="loadEpisode(1)">
       <div style="display: flex; justify-content: space-between; align-items: center;">
         <span class="pgbio-badge">Episode 02</span>
-        <span style="color: var(--primary-light-blue); font-size: 0.76rem; font-weight: 600;">120x faster (Zero KD-Tree build)</span>
+        <span style="color: var(--primary-light-blue); font-size: 0.76rem; font-weight: 600;">74&times; Octree Pruning &bull; 3&times;3 SVD</span>
       </div>
-      <h3 style="margin: 6px 0; font-size: 1.1rem;">Ep 2: From 1D Strings to 3D Atoms with Morton Curves</h3>
+      <h3 style="margin: 6px 0; font-size: 1.1rem;">Ep 2: How a 1D Line Slices 3D Atomic Space (Morton &amp; Kabsch)</h3>
       <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">
-        How <code>z_order_encode(x, y, z)</code> weaves 3D Angstrom coordinates into a 64-bit B-Tree integer and <code>theozyme_rmsd</code> runs 3&times;3 Jacobi SVD in SQL.
+        How bit-interleaving (X, Y, Z) coordinates into a 64-bit Morton curve and recursively pruning a 21-level Octree isolates 3D pockets before 3&times;3 Jacobi SVD aligns them.
       </p>
       <div class="blog-pill-list" onclick="event.stopPropagation();">
         <button class="pgbio-btn" onclick="loadEpisode(1)">▶️ Play Voiced Video &amp; Load SQL</button>
@@ -397,11 +400,11 @@ WHERE int4range(10500, 11800) &lt;-&gt; int4range(8000, 9200) &lt; 5000;</pre>
     <div class="ep-item" id="ep-card-2" onclick="loadEpisode(2)">
       <div style="display: flex; justify-content: space-between; align-items: center;">
         <span class="pgbio-badge">Episode 03</span>
-        <span style="color: var(--primary-light-blue); font-size: 0.76rem; font-weight: 600;">31.1x faster &amp; 90% less RAM</span>
+        <span style="color: var(--primary-light-blue); font-size: 0.76rem; font-weight: 600;">500 ns MD &bull; Cryptic Ile126/Val29</span>
       </div>
-      <h3 style="margin: 6px 0; font-size: 1.1rem;">Ep 3: Transcriptomics &amp; CSR Sparse Attention Graphs</h3>
+      <h3 style="margin: 6px 0; font-size: 1.1rem;">Ep 3: Hidden Whispers in Proteins — Allostery &amp; Sparse Graphs</h3>
       <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">
-        Compressing 20-billion-cell single-cell RNA matrices and 500 ns MD free-energy networks into <code>SparseAttentionMap</code> CSR arrays to uncover cryptic pockets.
+        How frankincense (AKBA) and Amazonian resin (&alpha;-Amyrin) freeze human 5-Lipoxygenase from 20 &Aring; away, uncovered via thermodynamic closure and CSR sparse graph diffs.
       </p>
       <div class="blog-pill-list" onclick="event.stopPropagation();">
         <button class="pgbio-btn" onclick="loadEpisode(2)">▶️ Play Voiced Video &amp; Load SQL</button>
@@ -414,17 +417,83 @@ WHERE int4range(10500, 11800) &lt;-&gt; int4range(8000, 9200) &lt; 5000;</pre>
     <div class="ep-item" id="ep-card-3" onclick="loadEpisode(3)">
       <div style="display: flex; justify-content: space-between; align-items: center;">
         <span class="pgbio-badge">Episode 04</span>
-        <span style="color: var(--primary-light-blue); font-size: 0.76rem; font-weight: 600;">2.34M proteins in 0.4 ms</span>
+        <span style="color: var(--primary-light-blue); font-size: 0.76rem; font-weight: 600;">58.5% &rarr; 88.3% Superfamily Recall</span>
       </div>
-      <h3 style="margin: 6px 0; font-size: 1.1rem;">Ep 4: The Multiomics Holy Grail — Vectors &amp; Live UniProt</h3>
+      <h3 style="margin: 6px 0; font-size: 1.1rem;">Ep 4: Why AI Protein Vectors Collapse Into a Cone (&amp; ZCA Whitening)</h3>
       <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">
-        1280-D <code>halfvec</code> HNSW cosine search (<code>&lt;=&gt;</code>), Twilight-Zone Smith-Waterman DP re-ranking, and live REST enrichment via <code>bio_fetch_uniprot()</code>.
+        Why raw 1,280-D ESM-2 embeddings use only 5.8 effective dimensions, and how Symmetric ZCA Whitening untangles the SwiGLU cone across the Twilight Zone.
       </p>
       <div class="blog-pill-list" onclick="event.stopPropagation();">
         <button class="pgbio-btn" onclick="loadEpisode(3)">▶️ Play Voiced Video &amp; Load SQL</button>
         <a class="blog-pill" href="/assets/videos/pg_bio/series_01_hello_world_pg_bio/ep04_joint_vector_multiomics/studio_deck.html" target="_blank">🧪 Standalone Studio HTML</a>
-        <a class="blog-pill" href="/why-proteins-are-just-high-dimensional-vectors">📖 Blog: Proteins as High-D Vectors</a>
-        <a class="blog-pill" href="/scaling-pg-bio-swarm-8-8-million-edges-all-time-twilight-records-dark-proteome">📖 Blog: 8.8M-Edge Dark Proteome Swarm</a>
+        <a class="blog-pill" href="/know-thy-neighbour-zca-whitening-inline-biovecint8g128-pains-enzref-storm-pg-bio">📖 Blog: Know Thy Neighbour ZCA</a>
+        <a class="blog-pill" href="/scaling-pg-bio-swarm-8-8-million-edges-all-time-twilight-records-dark-proteome">📖 Blog: Dark Proteome Swarm</a>
+      </div>
+    </div>
+
+    <div class="ep-item" id="ep-card-4" onclick="loadEpisode(4)">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span class="pgbio-badge">Episode 05 • Layer 19</span>
+        <span style="color: var(--primary-light-blue); font-size: 0.76rem; font-weight: 600;">Dual-Pocket 0.67 &Aring; &bull; 21/21 Checks</span>
+      </div>
+      <h3 style="margin: 6px 0; font-size: 1.1rem;">Ep 5: The Salt Mirage &amp; The Chameleon Enzyme (PoseBusters)</h3>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">
+        How rolling a 24-ray 1.4 &Aring; water sphere discovers both catalytic clefts of chameleon <code>M0AE48</code> while 21 PoseBusters checks and a Non-Hiding Dual Ledger rescue salted drugs.
+      </p>
+      <div class="blog-pill-list" onclick="event.stopPropagation();">
+        <button class="pgbio-btn" onclick="loadEpisode(4)">▶️ Play Voiced Video &amp; Load SQL</button>
+        <a class="blog-pill" href="/assets/videos/pg_bio/ep03_pocketvina_posebusters_21_gate/studio_deck.html" target="_blank">🧪 Standalone Studio HTML</a>
+        <a class="blog-pill" href="/pocketvina-posebusters-enzref-pslim-tethers-pg-bio">📖 Blog: Multi-Pocket PoseBusters &amp; EnzRef</a>
+      </div>
+    </div>
+
+    <div class="ep-item" id="ep-card-5" onclick="loadEpisode(5)">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span class="pgbio-badge">Episode 06 • Layer 20</span>
+        <span style="color: var(--primary-light-blue); font-size: 0.76rem; font-weight: 600;">99.21% Pocket IoU &bull; 99.6% Yield</span>
+      </div>
+      <h3 style="margin: 6px 0; font-size: 1.1rem;">Ep 6: Dead Binders vs. Living Catalysts (EnzRef &amp; pSLiM)</h3>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">
+        Why shifting the vector origin to the enzyme background makes dead binders collapse to zero, and how 8-aa ZCA-whitened SLiM windows tether cascades without splitting hydrophobic cores.
+      </p>
+      <div class="blog-pill-list" onclick="event.stopPropagation();">
+        <button class="pgbio-btn" onclick="loadEpisode(5)">▶️ Play Voiced Video &amp; Load SQL</button>
+        <a class="blog-pill" href="/assets/videos/pg_bio/ep04_enzref_kinetics_and_pslim_tethers/studio_deck.html" target="_blank">🧪 Standalone Studio HTML</a>
+        <a class="blog-pill" href="/pocketvina-posebusters-enzref-pslim-tethers-pg-bio">📖 Blog: Multi-Pocket PoseBusters &amp; EnzRef</a>
+        <a class="blog-pill" href="/know-thy-neighbour-zca-whitening-inline-biovecint8g128-pains-enzref-storm-pg-bio">📖 Blog: Know Thy Neighbour ZCA</a>
+      </div>
+    </div>
+
+    <div class="ep-item" id="ep-card-6" onclick="loadEpisode(6)">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span class="pgbio-badge">Episode 07 • Layer 21</span>
+        <span style="color: var(--primary-light-blue); font-size: 0.76rem; font-weight: 600;">+0.71 IDR Rescue &bull; 0.48 &Aring; MiniPAE</span>
+      </div>
+      <h3 style="margin: 6px 0; font-size: 1.1rem;">Ep 7: Why AlphaFold's ipTM Rejects Real Microprotein Tethers (ipSAE &amp; 5&times;5 MiniPAE)</h3>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">
+        How Dunbrack's contact-restricted <code>d0(N_i)</code> rescues an 80-aa disordered SLiM tether from <code>ipTM = 0.1250</code> to <code>ipSAE = 0.8315</code> while a 5&times;5 diagonal <code>MiniPAE</code> window and 1,090 B zero-TOAST <code>"PGPA"</code> CSR container reject single-contact decoys.
+      </p>
+      <div class="blog-pill-list" onclick="event.stopPropagation();">
+        <button class="pgbio-btn" onclick="loadEpisode(6)">▶️ Play Voiced Video &amp; Load SQL</button>
+        <a class="blog-pill" href="/assets/videos/pg_bio/ep05_ipsae_minipae_cofolding_gate/studio_deck.html" target="_blank">🧪 Standalone Studio HTML</a>
+        <a class="blog-pill" href="/ipsae-minipae-cofolding-gate-disordered-slim-tethers-pg-bio">📖 Blog: Contact-Restricted ipSAE &amp; 5&times;5 MiniPAE</a>
+        <a class="blog-pill" href="/dual-slim-disordered-microprotein-tethers-enzref-backpressure-pg-bio">📖 Blog: Dual-SLiM Microprotein Tethers</a>
+      </div>
+    </div>
+
+    <div class="ep-item" id="ep-card-7" onclick="loadEpisode(7)">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span class="pgbio-badge">Episode 08 • Layer 23</span>
+        <span style="color: var(--primary-light-blue); font-size: 0.76rem; font-weight: 600;">86,957/sec &bull; 128-Bit POPCNT &bull; 1,232 B PGFP</span>
+      </div>
+      <h3 style="margin: 6px 0; font-size: 1.1rem;">Ep 8: How Proteins Breathe in 3D (3Di Conformational Entropy &amp; Cryptic Pockets)</h3>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">
+        How 20-state Foldseek <code>3Di</code> Boltzmann Shannon entropy ($H_i^{3\text{Di}}$) separates rigid catalytic triads ($0.19$) and cryptic breathing pocket lids ($0.51$, $\Delta G_{\text{open}} = 1.29\text{ kcal/mol}$) from disordered surface loops ($0.84$) inside a 1,232-byte zero-TOAST <code>"PGFP"</code> container with a 128-bit 64-hot hardware <code>POPCNT</code> sketch.
+      </p>
+      <div class="blog-pill-list" onclick="event.stopPropagation();">
+        <button class="pgbio-btn" onclick="loadEpisode(7)">▶️ Play Voiced Video &amp; Load SQL</button>
+        <a class="blog-pill" href="/assets/videos/pg_bio/ep06_flex3di_cryptic_pockets_and_popcnt/studio_deck.html" target="_blank">🧪 Standalone Studio HTML</a>
+        <a class="blog-pill" href="/flex3di-cryptic-pocket-breathing-popcnt-sketch-pg-bio">📖 Blog: 3Di Conformational Entropy &amp; Cryptic Pockets</a>
       </div>
     </div>
   </div>
@@ -445,11 +514,11 @@ WHERE int4range(10500, 11800) &lt;-&gt; int4range(8000, 9200) &lt; 5000;</pre>
       <source src="/assets/videos/pg_bio/series_01_hello_world_pg_bio/ep01_central_dogma_and_genomics/ep01_central_dogma_and_genomics.mp4" type="video/mp4">
     </video>
     <div class="act-chapters">
-      <button class="act-btn active" onclick="seekAct(0)">Act I: Bio</button>
-      <button class="act-btn" onclick="seekAct(1)">Act II: IPC</button>
-      <button class="act-btn" onclick="seekAct(2)">Act III: Bridge</button>
-      <button class="act-btn" onclick="seekAct(3)">Act IV: SQL</button>
-      <button class="act-btn" onclick="seekAct(4)">Act V: Proof</button>
+      <button class="act-btn active" onclick="seekAct(0)">Act I: Paradox</button>
+      <button class="act-btn" onclick="seekAct(1)">Act II: Trap</button>
+      <button class="act-btn" onclick="seekAct(2)">Act III: Heuristic</button>
+      <button class="act-btn" onclick="seekAct(3)">Act IV: 3D Motion</button>
+      <button class="act-btn" onclick="seekAct(4)">Act V: Discovery</button>
     </div>
   </div>
 </div>
@@ -457,89 +526,160 @@ WHERE int4range(10500, 11800) &lt;-&gt; int4range(8000, 9200) &lt; 5000;</pre>
 <script>
   const SERIES_DATA = [
     {
-      badge: "Episode 01 • Central Dogma & GiST",
-      shortLabel: "🔊 Ep 1: Central Dogma in SQL",
-      title: "Ep 1: Hello World, pg_bio! The Central Dogma in SQL",
+      badge: "Episode 01 • Central Dogma & Surface Charge Heuristics",
+      shortLabel: "🔊 Ep 1: Soda-Lake Charge Armor",
+      title: "Ep 1: How Life Compiles DNA & Survives a pH 11 Soda Lake",
       videoUrl: "/assets/videos/pg_bio/series_01_hello_world_pg_bio/ep01_central_dogma_and_genomics/ep01_central_dogma_and_genomics.mp4",
-      pdb: "demo_zn",
-      engineerCopy: "<strong>⚙️ Systems Engineering Lens:</strong> PostgreSQL 1D <code>int4range</code> GiST overlap (<code>&&</code>) and distance (<code>&lt;-&gt;</code>) operators scan billions of base pairs, while single-pass Rust byte slices compute <code>bio_translate_dna()</code>, <code>isoelectric_point()</code>, and <code>gravy_score()</code> in 200 ns.",
-      biologistCopy: "<strong>🧬 Structural Biology Lens:</strong> Biology's Central Dogma compiles 4 DNA bases into 20 amino acids. When inserting synthetic genes via CRISPR, you must locate a Safe Harbor near a promoter without disrupting tumor suppressors, then audit net protein charge (pI) and hydropathy.",
-      sql: `bio_demo=# SELECT
-    bio_translate_dna('ATGTTCGAAGGTTTCGAACGTCGT')             AS peptide_seq,
-    round(isoelectric_point('MFEGFERRLVDWPSTDK')::numeric, 2) AS pI_charge,
-    round(gravy_score('MFEGFERRLVDWPSTDK')::numeric, 3)       AS hydropathy,
-    round(sequence_entropy('MFEGFERRLVDWPSTDK')::numeric, 3)  AS shannon_bits,
-    prosite_match('MFEGFERRLVDWPSTDKHCH', 'H-x-H')            AS metal_motif
-WHERE int4range(10500, 11800) <-> int4range(8000, 9200) < 5000;`,
+      pdb: "/assets/models/AF-D3SWG7-F1-model_v4.pdb",
+      engineerCopy: "<strong>💡 Mathematical &amp; Systems Heuristic:</strong> A 100-step bisection on Henderson-Hasselbalch pK<sub>a</sub> curves finds the exact Isoelectric Point (<code>pI = 4.38</code>), while 1D <code>int4range</code> interval trees (<code>&amp;&amp;</code>, <code>&lt;-&gt;</code>) locate safe genomic insertion sites directly on database pages.",
+      biologistCopy: "<strong>🧬 Biological Reality:</strong> In Lake Magadi's pH 10.5 and 3.5 M salt brine, normal enzymes lose their water shell and precipitate. <em>Natrialba magadii</em> (<code>D3SWG7</code>) rewrites 68% of its outer letters into negatively charged Asp/Glu carboxylates to lock onto water while preserving a 0.44 &Aring; catalytic core.",
+      sql: `SELECT uniprot_id, organism,
+       round(isoelectric_point(sequence)::numeric, 2) AS pI_charge,
+       round(gravy_score(sequence)::numeric, 3)       AS hydropathy,
+       round(sequence_entropy(sequence)::numeric, 3)  AS complexity
+FROM proteins
+WHERE uniprot_id IN ('A0ABD5UZ94', 'D3SWG7');`,
       blogs: [
         { title: "Introducing pg_bio", url: "/pg-bio-intro" },
         { title: "Genomic Safe-Harbor Architecture", url: "/teaflon-synthetic-biology-part-8-genomic-architecture" },
-        { title: "Rust pgrx Memory Contexts & TOAST", url: "/postgresql-rust-ffi-pgrx-memory-contexts-varlena-toast-pg-bio" }
+        { title: "Soda-Lake D3SWG7 & Multi-Pocket PoseBusters", url: "/pocketvina-posebusters-enzref-pslim-tethers-pg-bio" }
       ]
     },
     {
-      badge: "Episode 02 • 3D Morton Curves & SVD",
-      shortLabel: "🔊 Ep 2: 3D Pockets & Morton Curves",
-      title: "Ep 2: From 1D Strings to 3D Atoms with Morton Curves",
+      badge: "Episode 02 • 3D Morton Curves & Kabsch SVD",
+      shortLabel: "🔊 Ep 2: 3D Morton & Kabsch SVD",
+      title: "Ep 2: How a 1D Line Slices 3D Atomic Space (Morton & Kabsch)",
       videoUrl: "/assets/videos/pg_bio/series_01_hello_world_pg_bio/ep02_3d_pockets_and_morton_curves/ep02_3d_pockets_and_morton_curves.mp4",
       pdb: "/assets/models/6N9Q-lactonase.pdb",
-      engineerCopy: "<strong>⚙️ Systems Engineering Lens:</strong> <code>z_order_encode(x, y, z)</code> bit-interleaves 21-bit 3D Cartesian floats into a single 64-bit <code>BIGINT</code> B-Tree key, while <code>theozyme_rmsd()</code> runs stack-allocated 3&times;3 Jacobi SVD to rotationally align 3D active sites.",
-      biologistCopy: "<strong>🧬 Structural Biology Lens:</strong> Once translated, a linear peptide folds into a 3D atomic cloud where catalysis happens inside a 4.0 &Aring; binding pocket—requiring exact coordination of metal cofactors (Zn<sup>2+</sup>) and nucleophilic water.",
-      sql: `bio_demo=# WITH pocket_bounds AS (
-    SELECT z_order_encode(1.0, -4.0, -4.0) AS min_z,
-           z_order_encode(6.0,  1.0,  1.0) AS max_z
-)
-SELECT atom_id, residue_name, x, y, z
-FROM teaflon_atoms, pocket_bounds
-WHERE z_curve_index BETWEEN min_z AND max_z
-  AND theozyme_rmsd(active_site_coords, '4qhp_zn_pentad') <= 0.90;`,
+      engineerCopy: "<strong>💡 Mathematical &amp; Systems Heuristic:</strong> Bit-interleaving 21-bit (X, Y, Z) coordinates creates a 1D 64-bit Morton Z-Order key. Walking a 21-level Octree prunes disjoint octants and skips square-roots on interior cubes (74&times; fewer atoms scanned), while 3&times;3 Jacobi SVD solves the optimal 3D Kabsch rotation.",
+      biologistCopy: "<strong>🧬 Biological Reality:</strong> Amino acids that sit 100 positions apart in a 1D sequence snap together within 3.5 &Aring; in 3D space to form a catalytic triad. Kabsch SVD rotates two organisms from random crystal orientations into sub-Angstrom active-site alignment.",
+      sql: `SELECT a.atom_id, (a.coord).name,
+       kabsch_rmsd(bait_pocket_coords, candidate_pocket_coords) AS pocket_rmsd_a
+FROM z_order_layered_sphere_ranges(10.0, 0.0, 25.0, 5.0, 64) r
+JOIN teaflon_atoms a ON a.z_curve_index BETWEEN r.min_z AND r.max_z
+WHERE r.fully_inside
+   OR ((a.coord).x - 10.0)^2 + ((a.coord).y)^2 + ((a.coord).z - 25.0)^2 <= 25.0;`,
       blogs: [
         { title: "Indexing 3D Space Like a Video Game", url: "/indexing-3d-space-like-a-video-game" },
-        { title: "Store & Query 3D Protein Structures in SQL", url: "/store-query-3d-protein-structures-postgresql" },
-        { title: "Query Planner & RangeFinder Pocket GiST", url: "/postgresql-query-planner-rangefinder-gist-bioinformatics-engine" }
+        { title: "Layered Centroids & 3D Morton Octrees", url: "/layered-centroids-register-fastscan-morton-octree-ecfp4-rangefinder-pg-bio" },
+        { title: "Store & Query 3D Protein Structures in SQL", url: "/store-query-3d-protein-structures-postgresql" }
       ]
     },
     {
-      badge: "Episode 03 • CSR Sparse Attention & Allostery",
-      shortLabel: "🔊 Ep 3: CSR & Allosteric Hotspots",
-      title: "Ep 3: Transcriptomics & CSR Sparse Attention Graphs",
+      badge: "Episode 03 • Allosteric Energy Networks & CSR Graphs",
+      shortLabel: "🔊 Ep 3: Allosteric Whispers & CSR",
+      title: "Ep 3: Hidden Whispers in Proteins — Allostery & Sparse Graphs",
       videoUrl: "/assets/videos/pg_bio/series_01_hello_world_pg_bio/ep03_scrna_csr_and_attention_maps/ep03_scrna_csr_and_attention_maps.mp4",
       pdb: "/assets/models/5LOX-akba-af7-500ns.pdb",
-      engineerCopy: "<strong>⚙️ Systems Engineering Lens:</strong> Compressed Sparse Row (CSR) storage (<code>SparseAttentionMap</code>, <code>build_energy_hotspot_map</code>) drops 90%+ zeroes from 20B-point matrices, turning O(L<sup>2</sup>) dense loops into O(nnz) slice scans.",
-      biologistCopy: "<strong>🧬 Structural Biology Lens:</strong> Single-cell RNA expression and long-range allosteric energy networks are sparse graphs. Diffing the 676-residue CSR network against fixed pockets exposes cryptic hydrophobic anchors (Ile126, Val29, Leu66 in 5-LOX).",
-      sql: `bio_demo=# SELECT
-    system_id,
-    get_top_interacting_residues(attention_map, 94, 3) AS top_coupled_residues,
-    discover_cryptic_hotspots(
-        build_energy_hotspot_map(677, residue_ids, energy_arr, 677, -0.15),
-        677, ARRAY[68, 108, 109, 110], 0.35, 3
-    ) AS cryptic_allosteric_anchors
-FROM protein_attention_and_energy_maps;`,
+      engineerCopy: "<strong>💡 Mathematical &amp; Systems Heuristic:</strong> Double-entry thermodynamic auditing checks that per-residue gas + polar energies close against the global system cycle (isolating the +22 kcal/mol non-polar cavity shift), while Compressed Sparse Row (CSR) set-differencing exposes cryptic anchor nodes.",
+      biologistCopy: "<strong>🧬 Biological Reality:</strong> Natural triterpenoids from frankincense (AKBA) and Amazonian resin (&alpha;-Amyrin) bind 20 &Aring; away from human 5-Lipoxygenase's iron core and freeze it via cryptic hinge residues Ile126, Val29, and Leu66—using opposite ionic (+0.41) vs. hydrophobic (-0.68) forces!",
+      sql: `SELECT system_id,
+       discover_cryptic_hotspots(
+           build_energy_hotspot_map(677, residue_ids, mm_plus_polar_arr, 677, -0.15),
+           677, ARRAY[68, 108, 109, 110, 129, 130, 133, 134, 137], 0.35, 3
+       ) AS cryptic_allosteric_anchors
+FROM lox5_mmpbsa_decompositions;`,
       blogs: [
         { title: "Auditing 500 ns 5-LOX Triterpenoid MD in SQL", url: "/5lox-triterpenoids-mmpbsa-free-energy-audit-pg-bio" },
         { title: "Analyzing Hi-C 3D Genomic Contact Maps", url: "/analyzing-hic-3d-genomic-contact-maps-sql" }
       ]
     },
     {
-      badge: "Episode 04 • HNSW Vectors & Live UniProt",
-      shortLabel: "🔊 Ep 4: Joint Vector Multiomics",
-      title: "Ep 4: The Multiomics Holy Grail — Vectors & Live UniProt",
+      badge: "Episode 04 • Know Thy Neighbour ZCA Whitening",
+      shortLabel: "🔊 Ep 4: The 15-D Cone & ZCA Whitening",
+      title: "Ep 4: Why AI Protein Vectors Collapse Into a Cone (& ZCA Whitening)",
       videoUrl: "/assets/videos/pg_bio/series_01_hello_world_pg_bio/ep04_joint_vector_multiomics/ep04_joint_vector_multiomics.mp4",
       pdb: "/assets/models/4COX-indomethacin.pdb",
-      engineerCopy: "<strong>⚙️ Systems Engineering Lens:</strong> 1280-D <code>halfvec</code> HNSW cosine distance (<code>&lt;=&gt;</code>) narrows 2.34M proteins to 15 survivors in 0.4 ms, short-circuiting into O(N) rolling-buffer Smith-Waterman DP and synchronous Rust HTTP enrichment (<code>bio_fetch_uniprot</code>).",
-      biologistCopy: "<strong>🧬 Structural Biology Lens:</strong> In the evolutionary Twilight Zone (&lt;30% sequence identity), extremophile enzymes mutate their surface sequences while preserving the exact 3D catalytic fold. ESM-2 vectors + Smith-Waterman uncover these dark-proteome orthologs.",
-      sql: `bio_demo=# WITH candidates AS (
-    SELECT uniprot_id, sequence, (embedding <=> :bait_vec) AS cos_dist
-    FROM dark_proteome ORDER BY embedding <=> :bait_vec LIMIT 10
-)
-SELECT c.uniprot_id, u.organism, round(c.cos_dist::numeric, 4) AS dist,
-       smith_waterman_score(c.sequence, :bait_seq) AS sw_score
-FROM candidates c
-CROSS JOIN LATERAL bio_fetch_uniprot(c.uniprot_id) u;`,
+      engineerCopy: "<strong>💡 Mathematical &amp; Systems Heuristic:</strong> Raw 1,280-D ESM-2 vectors have a Participation Ratio of just 5.8 dimensions due to off-diagonal SwiGLU covariance. Full Symmetric ZCA Whitening (<code>W = V &Lambda;<sup>-1/2</sup> V<sup>T</sup></code>) restores isotropy across all 1,280 axes and lifts SCOPe-40 superfamily recall from 58.55% to 88.32%.",
+      biologistCopy: "<strong>🧬 Biological Reality:</strong> In the evolutionary Twilight Zone (&lt;30% sequence identity), unrelated proteins score 0.97 raw cosine similarity because of the anisotropic cone. Untangling the cone with ZCA whitening connects an Egyptian soda-lake MenF enzyme to its Inner Mongolian salt-lake cousin at 92.34% pocket overlap.",
+      sql: `SELECT 'raw_esm2' AS space, (bio_rabitq_eps_bound_audit(raw_vecs, NULL, 0.45, 1280)).mean_cos,
+       '58.55%' AS scope40_top1_recall
+UNION ALL
+SELECT 'zca_whitened', (bio_rabitq_eps_bound_audit(raw_vecs, zca_stats, 0.45, 1280)).mean_cos,
+       '88.32%'
+FROM scope40_whitening_benchmark;`,
       blogs: [
-        { title: "Why Proteins Are High-Dimensional Vectors", url: "/why-proteins-are-just-high-dimensional-vectors" },
-        { title: "Scaling pg_bio Swarm: 8.8M Edges in Dark Proteome", url: "/scaling-pg-bio-swarm-8-8-million-edges-all-time-twilight-records-dark-proteome" },
-        { title: "The 27-Hour HNSW Index & halfvec", url: "/the-27-hour-index" }
+        { title: "Know Thy Neighbour: Full Symmetric ZCA Whitening", url: "/know-thy-neighbour-zca-whitening-inline-biovecint8g128-pains-enzref-storm-pg-bio" },
+        { title: "From 27-Hour HNSW to 3-Minute PRISM", url: "/from-27-hours-to-3-minutes-tigerdata-pg-vectorsearch-prism-pg-bio" },
+        { title: "67.5M Edges in the Dark Proteome", url: "/67-million-edges-pass3-swarm-duf2071-duf1156-duf7382-fold-gate" }
+      ]
+    },
+    {
+      badge: "Episode 05 • Layer 19 Multi-Pocket PoseBusters",
+      shortLabel: "🔊 Ep 5: Salt Mirage & Chameleon Pockets",
+      title: "Ep 5: The Salt Mirage & The Chameleon Enzyme (PoseBusters)",
+      videoUrl: "/assets/videos/pg_bio/ep03_pocketvina_posebusters_21_gate/ep03_pocketvina_posebusters_21_gate.mp4",
+      pdb: "/assets/models/AF-M0AE48-F1-model_v4_aligned.pdb",
+      engineerCopy: "<strong>💡 Mathematical &amp; Systems Heuristic:</strong> Rolling a 1.4 &Aring; water probe via 24 Fibonacci rays on an O(1) 5.0 &Aring; voxel grid clusters concave surface points (&ge;11 neighbors) into ranked pockets <code>pk1..pk5</code>, while 3&times;3 SVD ring planarity (&le;0.25 &Aring;) and VdW ratios (&ge;0.75) enforce 21 PoseBusters laws with a Non-Hiding Dual Ledger.",
+      biologistCopy: "<strong>🧬 Biological Reality:</strong> Bifunctional chameleon <code>M0AE48</code> carries both an N-terminal Zn<sup>2+</sup> hydrolase cleft (<code>pk1</code>) and a C-terminal rhodanese sulfurtransferase cleft (<code>pk2</code>). Single-box docking lands in the empty hinge, while 793 commercial drug salts fool naive dockers into docking bare <code>[Na+]</code> ions!",
+      sql: `SELECT pocket_rank,
+       CASE WHEN is_best_pocket THEN '★ ' || pocket_id ELSE pocket_id END AS cleft,
+       round(p2rank_score::numeric, 2) AS concavity,
+       posebusters_valid, posebusters_passed_checks AS checks_21
+FROM bio_multipocket_posebusters_screen(
+    m0ae48_chameleon_pdb, '[Na+].O=C([O-])Cc1ccccc1Nc2c(Cl)cccc2Cl', 5
+);`,
+      blogs: [
+        { title: "Multi-Pocket PoseBusters, SIMD EnzRef & pSLiM Tethers", url: "/pocketvina-posebusters-enzref-pslim-tethers-pg-bio" },
+        { title: "Query Planner & RangeFinder Pocket GiST", url: "/postgresql-query-planner-rangefinder-gist-bioinformatics-engine" }
+      ]
+    },
+    {
+      badge: "Episode 06 • Layer 20 EnzRef & pSLiM Tethers",
+      shortLabel: "🔊 Ep 6: Dead Binders vs. Living Catalysts",
+      title: "Ep 6: Dead Binders vs. Living Catalysts (EnzRef & pSLiM)",
+      videoUrl: "/assets/videos/pg_bio/ep04_enzref_kinetics_and_pslim_tethers/ep04_enzref_kinetics_and_pslim_tethers.mp4",
+      pdb: "/assets/models/AF-D3SWG7-F1-model_v4.pdb",
+      engineerCopy: "<strong>💡 Mathematical &amp; Systems Heuristic:</strong> Centering reactant and product vectors on the enzyme origin (<code>d_react = r - e</code>, <code>d_prod = p - e</code>) makes the directed transition vector <code>c_fwd = p - r</code> vanish on dead binders (<code>p == r &rarr; 0</code>) and flip sign on reverse reactions, while 8-aa ZCA-whitened SLiM windows audit linker hydropathy.",
+      biologistCopy: "<strong>🧬 Biological Reality:</strong> A suicide inhibitor and a fast substrate both fit the pocket! <code>EnzRef</code> separates forward turnover from product-retention backpressure (<code>K_p</code>), while <code>pSLiM</code> ensures that tethering two enzymes never slices through a buried hydrophobic core.",
+      sql: `SELECT reactants_smiles, products_smiles,
+       round(forward_flux_score::numeric, 4) AS enzref_flux,
+       round(backpressure_risk::numeric, 3)  AS kp_stall_risk
+FROM bio_enzref_kinetics_smiles(
+    enz_vec, 'CC(=O)Oc1ccccc1C(=O)O.O>[H+]>CC(=O)O.O=C(O)c1ccccc1O'
+);`,
+      blogs: [
+        { title: "Multi-Pocket PoseBusters, SIMD EnzRef & pSLiM Tethers", url: "/pocketvina-posebusters-enzref-pslim-tethers-pg-bio" },
+        { title: "Know Thy Neighbour ZCA & Inline BioVecInt8G128", url: "/know-thy-neighbour-zca-whitening-inline-biovecint8g128-pains-enzref-storm-pg-bio" }
+      ]
+    },
+    {
+      badge: "Episode 07 • Layer 21 Directional ipSAE & 5x5 MiniPAE",
+      shortLabel: "🔊 Ep 7: Rescuing Disordered Tethers",
+      title: "Ep 7: Rescuing Disordered Tethers (ipSAE & 5x5 MiniPAE)",
+      videoUrl: "/assets/videos/pg_bio/ep05_ipsae_minipae_cofolding_gate/ep05_ipsae_minipae_cofolding_gate.mp4",
+      pdb: "/assets/models/AF-A0A7K4HP20-F1-model_v4.pdb",
+      engineerCopy: "<strong>💡 Mathematical &amp; Systems Heuristic:</strong> Restricting Dunbrack's length scale <code>d0(N_i)</code> strictly to cross-chain contacts with <code>PAE &lt; 10.0 &Aring;</code> makes confidence invariant to disordered tail length, while a 5&times;5 diagonal <code>MiniPAE</code> window and a 1,090-byte zero-TOAST <code>\"PGPA\"</code> CSR container (194&times; smaller, 16B O(1) header peek) evaluate 26,316 complexes/sec/core.",
+      biologistCopy: "<strong>🧬 Biological Reality:</strong> When a 10-residue SLiM locks into a receptor at 0.45 &Aring; PAE inside an 80-residue microprotein tether, the 70-residue flexible linker dilutes global <code>ipTM</code> to 0.1250! Contact-restricted <code>ipSAE</code> rescues the true tether to 0.8315 while 5&times;5 <code>MiniPAE</code> rejects single-contact random-coil decoys (25.08 &Aring;).",
+      sql: `SELECT round(global_iptm_proxy::numeric, 4) AS global_iptm,
+       round(ipsae_min::numeric, 4)         AS ipsae_min,
+       round(mini_pae_5x5::numeric, 4)      AS mini_pae_a,
+       best_window_a_start || 'x' || best_window_b_start AS win_5x5,
+       csr_byte_size AS pgpa_bytes, gate_verdict
+FROM slim_complex,
+     LATERAL bio_ipsae_minipae_from_pae_flat(n_a, n_b, pae_flat, 10.0, 3.5, 0.55);`,
+      blogs: [
+        { title: "Why AlphaFold's ipTM Rejects Disordered Tethers (ipSAE & MiniPAE)", url: "/ipsae-minipae-cofolding-gate-disordered-slim-tethers-pg-bio" },
+        { title: "Dual-SLiM Disordered Microprotein Tethers & EnzRef", url: "/dual-slim-disordered-microprotein-tethers-enzref-backpressure-pg-bio" }
+      ]
+    },
+    {
+      badge: "Episode 08 • Layer 23 3Di Entropy, Cryptic Pockets & 128-Bit POPCNT",
+      shortLabel: "🔊 Ep 8: Cryptic Breathing Pockets",
+      title: "Ep 8: How Proteins Breathe in 3D (3Di Entropy & 128-Bit POPCNT)",
+      videoUrl: "/assets/videos/pg_bio/ep06_flex3di_cryptic_pockets_and_popcnt/ep06_flex3di_cryptic_pockets_and_popcnt.mp4",
+      pdb: "/assets/models/AF-D3SWG7-F1-model_v4_aligned.pdb",
+      engineerCopy: "<strong>💡 Mathematical &amp; Systems Heuristic:</strong> Projecting each residue onto a 20-state Foldseek <code>3Di</code> Boltzmann distribution <code>P_i(s)</code> and packing normalized Shannon entropy <code>H_3Di &isin; [0, 1]</code>, top-2 states, and a 16-byte balanced 64-hot SimHash sketch into a 1,232-byte zero-TOAST <code>\"PGFP\"</code> container (19.48&times; smaller) achieves 86,957 profiles/sec/core and 58.42M 2-instruction <code>XOR+POPCNT</code> comparisons/sec/core.",
+      biologistCopy: "<strong>🧬 Biological Reality:</strong> Static 0 K PDB snapshots hide cryptic pockets! By requiring pocket-lining residues to sit in the bistable <code>3Di</code> entropy window (<code>0.29 &le; H_3Di &le; 0.70</code>, <code>&Delta;G_open &approx; 1.29 kcal/mol</code>), <code>bio_detect_cryptic_flex_pockets</code> separates breathing helical lids from rigid triads (<code>0.19</code>) and floppy disordered loops (<code>0.84</code>).",
+      sql: `SELECT pocket_rank, lining_residues,
+       round(mean_lining_h3di::numeric, 4)        AS mean_h3di,
+       round(cryptic_breathing_score::numeric, 4) AS breathing,
+       round(delta_g_open_kcal::numeric, 4)       AS dg_kcal,
+       pocket_regime
+FROM bio_detect_cryptic_flex_pockets(sample_cryptic_lid_pdb(), NULL, 3);`,
+      blogs: [
+        { title: "Sequence-Encoded 3Di Entropy, Cryptic Pockets & 128-Bit POPCNT", url: "/flex3di-cryptic-pocket-breathing-popcnt-sketch-pg-bio" },
+        { title: "Query Planner & RangeFinder 8D Pocket GiST", url: "/postgresql-query-planner-rangefinder-gist-bioinformatics-engine" }
       ]
     }
   ];

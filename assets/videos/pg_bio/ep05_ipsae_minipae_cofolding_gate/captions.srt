@@ -1,0 +1,151 @@
+1
+00:00:00,000 --> 00:00:05,442
+Here is a puzzle that has frustrated structural biologists ever since AlphaFold-Multimer and AlphaFold-3
+
+2
+00:00:05,442 --> 00:00:10,884
+came out. Suppose you co-fold an enzyme receptor with an 80-amino-acid microprotein tether.
+
+3
+00:00:10,884 --> 00:00:16,326
+Ten of those amino acids form a Short Linear Motif that locks into the
+
+4
+00:00:16,326 --> 00:00:21,768
+receptor's surface groove with sub-Angstrom precision—a Predicted Aligned Error of just 0.45 Angstroms.
+
+5
+00:00:21,768 --> 00:00:27,210
+The other 70 amino acids form a flexible, disordered ribbon cable designed to give
+
+6
+00:00:27,210 --> 00:00:32,652
+the enzyme freedom to move. When you ask AlphaFold for its global interface confidence
+
+7
+00:00:32,652 --> 00:00:38,094
+score, ipTM, what does it give you? Point-one-two-five!
+
+8
+00:00:38,094 --> 00:00:43,536
+That is well below the 0.60 cutoff, so your pipeline throws a real discovery straight into the trash.
+
+9
+00:00:43,536 --> 00:00:47,877
+Why did a nearly perfect 0.45-Angstrom lock get a failing grade?
+
+10
+00:00:47,877 --> 00:00:52,219
+Look at the denominator of the ipTM equation.
+
+11
+00:00:52,219 --> 00:00:56,560
+Standard ipTM averages the alignment score across every single residue of the partner chain,
+
+12
+00:00:56,560 --> 00:01:00,901
+and scales its yardstick d-zero by the total length of both proteins combined.
+
+13
+00:01:00,901 --> 00:01:05,243
+When 70 out of 80 residues are a floppy disordered tail waving around in
+
+14
+00:01:05,243 --> 00:01:09,584
+water at 28.5 Angstroms of uncertainty, dividing by 80 buries the 10-residue motif under
+
+15
+00:01:09,584 --> 00:01:13,925
+seven times its weight in noise! Meanwhile, if a short 23-residue random coil happens
+
+16
+00:01:13,925 --> 00:01:18,267
+to bump into a receptor at a single amino acid, a naive distance filter
+
+17
+00:01:18,267 --> 00:01:22,608
+flags it as a hit.
+
+18
+00:01:22,608 --> 00:01:27,778
+To solve both traps at once, we combine two heuristics:
+
+19
+00:01:27,778 --> 00:01:32,949
+Roland Dunbrack's contact-restricted ipSAE, and Veinstein's 5-by-5 MiniPAE window.
+
+20
+00:01:32,949 --> 00:01:38,119
+First, instead of averaging over the whole chain, ipSAE only counts partner residues whose
+
+21
+00:01:38,119 --> 00:01:43,289
+Predicted Aligned Error is sharper than 10 Angstroms—and crucial to the math, its normalization
+
+22
+00:01:43,289 --> 00:01:48,459
+scale d-zero depends only on the number of contacting residues N-sub-i, never on the
+
+23
+00:01:48,459 --> 00:01:53,630
+length of the disordered tail! On our 80-residue microprotein tether, the 70 floppy linker
+
+24
+00:01:53,630 --> 00:01:58,800
+residues drop out of the denominator completely, and the score jumps from 0.1250 to 0.8315!
+
+25
+00:01:58,800 --> 00:02:04,629
+Second, how do we stop a random coil that touches at just one accidental
+
+26
+00:02:04,629 --> 00:02:10,457
+residue? A real peptide velcro strip never binds by a single atom—it forms a
+
+27
+00:02:10,457 --> 00:02:16,286
+contiguous local zipper. So MiniPAE slides a 5-by-5 residue window along the cross-chain diagonal
+
+28
+00:02:16,286 --> 00:02:22,114
+and requires all five consecutive pairs in that window to share the same rigid
+
+29
+00:02:22,114 --> 00:02:27,943
+coordinate frame. Watch our 3D comparison stage: on the El Tatio geyser archaeon A0A7K4HP20,
+
+30
+00:02:27,943 --> 00:02:33,771
+the 10-residue SLiM tether locks into residues 41 through 45 with a 5-by-5 MiniPAE
+
+31
+00:02:33,771 --> 00:02:39,600
+of 0.475 Angstroms, while a single-contact random-coil decoy scores 25.08 Angstroms and is rejected immediately.
+
+32
+00:02:39,600 --> 00:02:45,336
+Finally, notice what this contact filter does for database storage.
+
+33
+00:02:45,336 --> 00:02:51,072
+A dense 230-by-230 float32 PAE matrix takes 211,600 bytes, forcing PostgreSQL to slice it
+
+34
+00:02:51,072 --> 00:02:56,808
+into out-of-line TOAST disk chunks. By keeping only cross-chain pairs below 12 Angstroms and
+
+35
+00:02:56,808 --> 00:03:02,544
+quantizing them to one-tenth of an Angstrom in our PGPA Compressed Sparse Row format,
+
+36
+00:03:02,544 --> 00:03:08,280
+the entire matrix shrinks to 1,090 bytes—194 times smaller, living 100 percent inline inside
+
+37
+00:03:08,280 --> 00:03:14,016
+the 8-kilobyte heap page with a 16-byte header we can peek in constant time
+
+38
+00:03:14,016 --> 00:03:19,752
+at 26,316 complexes per second. Try the interactive 3D studio right now at ideia dot me!

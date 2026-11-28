@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pg_bio Studio Deck — Ep 1: Hello World, pg_bio! The Central Dogma in SQL</title>
+  <title>pg_bio Studio Deck — Ep 1: How Life Compiles DNA & Survives a pH 11 Soda Lake</title>
   <script src="https://3Dmol.org/build/3Dmol-min.js"></script>
   <style>
     /* Exact ../ideia.me Theme Variables (css/main.css, css/custom.css & topic-colors.css) */
@@ -271,7 +271,7 @@
 <body>
   <header>
     <div>
-      <span class="badge">Layers 1 & 6: Genomics (int4range GiST) & Sequence Physics</span>
+      <span class="badge">Episode 01 • Central Dogma & Surface Charge Heuristics</span>
       <span style="margin-left: 12px; color: var(--text-muted); font-size: 0.85rem;">pg_bio Biotech-for-Engineers Studio</span>
     </div>
     <div class="rosetta-toggle">
@@ -286,34 +286,33 @@
   <main>
     <!-- Left Column: Rosetta Explanation + Live SQL + Benchmark Progress -->
     <div class="card">
-      <h1>Ep 1: Hello World, pg_bio! The Central Dogma in SQL</h1>
+      <h1>Ep 1: How Life Compiles DNA & Survives a pH 11 Soda Lake</h1>
       <p id="lens-description" style="color: var(--text-color); font-size: 0.92rem; line-height: 1.55;">
-        <strong>⚙️ Systems Engineering Lens:</strong> PostgreSQL 1D int4range GiST overlap (&&) and distance (<->) operators scan billions of base pairs, while single-pass Rust byte slices compute bio_translate_dna(), isoelectric_point(), and gravy_score() in 200 ns.
+        <strong>⚙️ Systems Engineering Lens:</strong> By coating the outer protein shell with negatively charged Aspartate and Glutamate carboxylates (lowering the Isoelectric Point pI to ~4.3 via Henderson-Hasselbalch bisection) while keeping the catalytic core intact—and moving our compute directly to the database pages where millions of genomes live.
       </p>
 
-      <h2>1. In-Database SQL Pipeline</h2>
-      <pre><code>bio_demo=# SELECT
-    bio_translate_dna('ATGTTCGAAGGTTTCGAACGTCGT')       AS peptide_seq,
-    round(isoelectric_point('MFEGFERRLVDWPSTDK')::numeric, 2) AS pI_charge,
-    round(gravy_score('MFEGFERRLVDWPSTDK')::numeric, 3)       AS hydropathy,
-    round(sequence_entropy('MFEGFERRLVDWPSTDK')::numeric, 3)  AS shannon_bits,
-    prosite_match('MFEGFERRLVDWPSTDKHCH', 'H-x-H')            AS metal_motif
-WHERE int4range(10500, 11800) &lt;-&gt; int4range(8000, 9200) &lt; 5000;</code></pre>
+      <h2>1. Expressing the Heuristic as a Declarative Query</h2>
+      <pre><code>SELECT uniprot_id, organism,
+       round(isoelectric_point(sequence)::numeric, 2) AS pI_charge,
+       round(gravy_score(sequence)::numeric, 3)       AS hydropathy,
+       round(sequence_entropy(sequence)::numeric, 3)  AS complexity
+FROM proteins
+WHERE uniprot_id IN ('A0ABD5UZ94', 'D3SWG7');</code></pre>
 
-      <h2>2. SQL vs. Python Pipeline Progress (200x faster than BioPython (~200 ns/protein in Rust))</h2>
+      <h2>2. Why This Heuristic Works (0.44 Å 3D core match across 68% sequence divergence (pI 4.38 vs 6.40))</h2>
       <div class="bar-row">
         <div class="bar-label">
-          <span>🐍 Python Socket Pull + Biopython/SciPy</span>
-          <span style="color: var(--accent-color);">100% Baseline Wall-Clock</span>
+          <span>⚠️ Naive Single-Score / Uncentered Assumption</span>
+          <span style="color: var(--accent-color);">Prone to False Positives &amp; Dilution</span>
         </div>
         <div class="bar-track"><div class="bar-fill-py"></div></div>
       </div>
       <div class="bar-row">
         <div class="bar-label">
-          <span>🦀 <strong>pg_bio Native Rust (pgrx)</strong></span>
-          <span style="color: var(--primary-light-blue);">200x faster than BioPython (~200 ns/protein in Rust)</span>
+          <span>🔬 <strong>Multi-Constraint Physical &amp; Geometric Heuristic</strong></span>
+          <span style="color: var(--primary-light-blue);">0.44 Å 3D core match across 68% sequence divergence (pI 4.38 vs 6.40)</span>
         </div>
-        <div class="bar-track"><div class="bar-fill-pg"></div></div>
+        <div class="bar-track"><div class="bar-fill-pg" style="width: 96%;"></div></div>
       </div>
 
       <h2>3. Integrated Blog Posts &amp; Video Library</h2>
@@ -352,7 +351,7 @@ WHERE int4range(10500, 11800) &lt;-&gt; int4range(8000, 9200) &lt; 5000;</code><
   <!-- Voiced Hovering Video Companion Widget -->
   <div id="hover-video-widget">
     <div class="hover-header" id="hover-drag-handle">
-      <span class="hover-title">🔊 Ep 1: Hello World, pg_bio! The Central Dogma in SQL</span>
+      <span class="hover-title">🔊 Ep 1: How Life Compiles DNA & Survives a pH 11 Soda Lake</span>
       <div style="display: flex; gap: 4px;">
         <button style="padding: 2px 6px; font-size: 0.7rem;" onclick="document.getElementById('hover-video-widget').classList.toggle('expanded')">⤢</button>
         <button style="padding: 2px 6px; font-size: 0.7rem;" onclick="toggleHoverDock()">📌</button>
@@ -375,8 +374,8 @@ WHERE int4range(10500, 11800) &lt;-&gt; int4range(8000, 9200) &lt; 5000;</code><
 
   <script>
     const LENS_TEXT = {
-      engineer: "<strong>⚙️ Systems Engineering Lens:</strong> PostgreSQL 1D int4range GiST overlap (&&) and distance (<->) operators scan billions of base pairs, while single-pass Rust byte slices compute bio_translate_dna(), isoelectric_point(), and gravy_score() in 200 ns.",
-      biologist: "<strong>🧬 Structural Biology Lens:</strong> Biology's Central Dogma compiles 4 DNA bases (A, T, G, C) into 20 amino acids. When inserting synthetic genes via CRISPR, you must find a Safe Harbor near a tissue promoter without intersecting tumor suppressor genes, then verify the protein's charge (pI) and hydropathy."
+      engineer: "<strong>⚙️ Systems Engineering Lens:</strong> By coating the outer protein shell with negatively charged Aspartate and Glutamate carboxylates (lowering the Isoelectric Point pI to ~4.3 via Henderson-Hasselbalch bisection) while keeping the catalytic core intact—and moving our compute directly to the database pages where millions of genomes live.",
+      biologist: "<strong>🧬 Structural Biology Lens:</strong> If you drop an ordinary human or E. coli enzyme into Lake Magadi—a pH 10.5 volcanic soda lake saturated with 3.5 Molar salt—the water is ripped off its surface and the protein clumps into dead sludge in seconds. Yet haloalkaliphilic archaea thrive there using the exact same 20 amino acid building blocks. How?"
     };
 
     function setLens(mode) {

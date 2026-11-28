@@ -1,59 +1,107 @@
 1
-00:00:00,000 --> 00:00:03,912
-Hello World, and welcome to Episode 1 of pg_bio!
+00:00:00,000 --> 00:00:04,858
+Imagine dropping an ordinary enzyme from your body into Lake Magadi in Kenya, a
 
 2
-00:00:03,912 --> 00:00:07,824
-If you are a software or database engineer, biology can look like a wall
+00:00:04,858 --> 00:00:09,715
+volcanic soda lake with a pH of 10.5 that is nearly solid with salt.
 
 3
-00:00:07,824 --> 00:00:11,736
-of jargon. But the Central Dogma of biology is literally a compiler:
+00:00:09,715 --> 00:00:14,573
+Within seconds, the salt strips the water molecules off the protein's surface, and it
 
 4
-00:00:11,736 --> 00:00:15,648
-DNA is 4-letter source code on disk, RNA is an ephemeral message queue, and
+00:00:14,573 --> 00:00:19,430
+collapses into useless sludge. Yet microbes called haloalkaliphiles swim happily in that brine, using
 
 5
-00:00:15,648 --> 00:00:19,560
-proteins are compiled 3D state machines.
+00:00:19,430 --> 00:00:24,288
+the exact same 20 amino acids we do. How?
 
 6
-00:00:19,560 --> 00:00:24,680
-In traditional bioinformatics, engineers export gigabytes of FASTA and VCF files to Python just
+00:00:24,288 --> 00:00:28,095
+Look at the two rotating organisms on screen.
 
 7
-00:00:24,680 --> 00:00:29,800
-to translate codons or check genomic intervals. With pg_bio, that entire compiler runs natively
+00:00:28,095 --> 00:00:31,902
+On the left in cyan is a reference hydrolase;
 
 8
-00:00:29,800 --> 00:00:34,920
-inside PostgreSQL shared buffers in Rust.
+00:00:31,902 --> 00:00:35,709
+on the right in magenta is D3SWG7 from Natrialba magadii.
 
 9
-00:00:34,920 --> 00:00:40,496
-Here is your first Systems-to-Biotech bridge: a human chromosome is just a 1D integer
+00:00:35,709 --> 00:00:39,516
+Almost two thirds of their outer letters have mutated!
 
 10
-00:00:40,496 --> 00:00:46,072
-coordinate space. Using PostgreSQL int4range and GiST indexes, finding a CRISPR safe-harbor locus near
+00:00:39,516 --> 00:00:43,323
+In this first introductory episode, notice one foundational reason we do this inside a
 
 11
-00:00:46,072 --> 00:00:51,648
-a promoter without touching a tumor suppressor gene is a sub-millisecond interval query.
+00:00:43,323 --> 00:00:47,130
+database: if you pull millions of sequences over a network socket into external scripts
 
 12
-00:00:51,648 --> 00:00:59,448
-Look at psql: in one query, bio_translate_dna compiles DNA codons into amino acids, isoelectric_point
+00:00:47,130 --> 00:00:50,937
+just to check their physics, you wait hours.
 
 13
-00:00:59,448 --> 00:01:07,248
-runs 100-step Henderson-Hasselbalch bisection to find net charge, and gravy_score measures water-repellency in 200 nanoseconds.
+00:00:50,937 --> 00:00:54,744
+When you bring the math straight to the data, you can ask questions at the speed of thought.
 
 14
-00:01:07,248 --> 00:01:13,236
-You just executed genomics and protein sequence physics in 0.2 milliseconds inside SQL.
+00:00:54,744 --> 00:01:00,269
+And the heuristic that explains how D3SWG7 survives is remarkably intuitive.
 
 15
-00:01:13,236 --> 00:01:19,224
-Explore all articles at ideia dot me and check out the pg_bio repository on GitHub.
+00:01:00,269 --> 00:01:05,794
+Oily amino acids hate water and fold inward to form a tight structural core.
+
+16
+00:01:05,794 --> 00:01:11,318
+Meanwhile, two specific amino acids, Aspartate and Glutamate, carry negatively charged carboxylate groups that
+
+17
+00:01:11,318 --> 00:01:16,843
+grab onto water molecules like tiny magnets. By running a 100-step bisection on their
+
+18
+00:01:16,843 --> 00:01:22,368
+pKa curves, we find the protein's Isoelectric Point, or pI.
+
+19
+00:01:22,368 --> 00:01:27,595
+Watch the rotating 3D structures as the orange highlights light up.
+
+20
+00:01:27,595 --> 00:01:32,822
+Those orange spheres are the dense shield of negatively charged Aspartate and Glutamate residues
+
+21
+00:01:32,822 --> 00:01:38,050
+covering the exterior of D3SWG7, dropping its pI to 4.38.
+
+22
+00:01:38,050 --> 00:01:43,277
+That negative armor holds a pressurized shell of water around the enzyme even in
+
+23
+00:01:43,277 --> 00:01:48,504
+3.5 Molar salt, while the glowing emerald catalytic triad inside remains aligned to 0.44 Angstroms!
+
+24
+00:01:48,504 --> 00:01:52,818
+Once you understand how surface charge and hydropathy protect a protein's 3D core, expressing
+
+25
+00:01:52,818 --> 00:01:57,132
+that heuristic takes just three lines of SQL.
+
+26
+00:01:57,132 --> 00:02:01,446
+In Episode 2, we will zoom inside that glowing emerald pocket and see how
+
+27
+00:02:01,446 --> 00:02:05,760
+a 19th-century space-filling curve lets us search 3D atomic space in 1D.

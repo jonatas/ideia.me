@@ -1,7 +1,7 @@
-# 🎬 Video Talk Track: Ep 1: Hello World, pg_bio! The Central Dogma in SQL
-**Layer:** Layers 1 & 6: Genomics (int4range GiST) & Sequence Physics  
-**Date:** 2026-11-11  
-**Benchmark Headline:** 200x faster than BioPython (~200 ns/protein in Rust)  
+# 🎬 Video Talk Track: Ep 1: How Life Compiles DNA & Survives a pH 11 Soda Lake
+**Layer:** Episode 01 • Central Dogma & Surface Charge Heuristics  
+**Date:** 2026-11-27  
+**Benchmark Headline:** 0.44 Å 3D core match across 68% sequence divergence (pI 4.38 vs 6.40)  
 **Blog:** [https://ideia.me](https://ideia.me) | **Repository:** [https://github.com/jonatas/pg_bio](https://github.com/jonatas/pg_bio)
 
 ---
@@ -9,7 +9,7 @@
 ## Act I (`0:00–0:45`) — The Molecular Hook (Why Biotech Cares)
 * **Visual:** Open `studio_deck.html` (Slide 1 & 3Dmol.js Stage) or the Mol* Sidecar Viewer.
 * **Talking Point (Biotech Context):**
-  > "Biology's Central Dogma compiles 4 DNA bases (A, T, G, C) into 20 amino acids. When inserting synthetic genes via CRISPR, you must find a Safe Harbor near a tissue promoter without intersecting tumor suppressor genes, then verify the protein's charge (pI) and hydropathy."
+  > "If you drop an ordinary human or E. coli enzyme into Lake Magadi—a pH 10.5 volcanic soda lake saturated with 3.5 Molar salt—the water is ripped off its surface and the protein clumps into dead sludge in seconds. Yet haloalkaliphilic archaea thrive there using the exact same 20 amino acid building blocks. How?"
 * **What to point out on screen:**
   * Rotate the 3D structure so the viewer sees the physical binding pocket / catalytic motif.
   * Explain why a naive sequence match fails in the wet lab and why atomic-level or multi-constraint physics is mandatory.
@@ -26,10 +26,10 @@
 ## Act III (`1:30–2:45`) — The Systems-to-Biotech Bridge in Rust (`src/lib.rs`)
 * **Visual:** Split screen between [`src/lib.rs`](../../src/lib.rs) and `studio_deck.html` (toggle the **Engineer $\leftrightarrow$ Biologist Rosetta Switch**).
 * **Talking Point (The CS Insight):**
-  > "PostgreSQL 1D int4range GiST overlap (&&) and distance (<->) operators scan billions of base pairs, while single-pass Rust byte slices compute bio_translate_dna(), isoelectric_point(), and gravy_score() in 200 ns."
+  > "By coating the outer protein shell with negatively charged Aspartate and Glutamate carboxylates (lowering the Isoelectric Point pI to ~4.3 via Henderson-Hasselbalch bisection) while keeping the catalytic core intact—and moving our compute directly to the database pages where millions of genomes live."
 * **Key Translation for Engineers:**
-  * **Systems View:** `PostgreSQL 1D int4range GiST overlap (&&) and distance (<->) operators scan billions of base pairs, while single-pass Rust byte slices compute bio_translate_dna(), isoelectric_point(), and gravy_score() in 200 ns.`
-  * **Biological View:** `Biology's Central Dogma compiles 4 DNA bases (A, T, G, C) into 20 amino acids. When inserting synthetic genes via CRISPR, you must find a Safe Harbor near a tissue promoter without intersecting tumor suppressor genes, then verify the protein's charge (pI) and hydropathy.`
+  * **Systems View:** `By coating the outer protein shell with negatively charged Aspartate and Glutamate carboxylates (lowering the Isoelectric Point pI to ~4.3 via Henderson-Hasselbalch bisection) while keeping the catalytic core intact—and moving our compute directly to the database pages where millions of genomes live.`
+  * **Biological View:** `If you drop an ordinary human or E. coli enzyme into Lake Magadi—a pH 10.5 volcanic soda lake saturated with 3.5 Molar salt—the water is ripped off its surface and the protein clumps into dead sludge in seconds. Yet haloalkaliphilic archaea thrive there using the exact same 20 amino acid building blocks. How?`
 
 ---
 
@@ -38,7 +38,7 @@
 * **Talking Point (The SQL Proof):**
   1. Run **Stage 1 (The Atomic Primitive)** to show the clean SQL signature.
   2. Run **Stage 2 (The Multi-Constraint Discovery Pipeline)** using `CROSS JOIN LATERAL` so index filtering prunes the search space before heavy physics runs.
-  3. Run **Stage 3 (`EXPLAIN (ANALYZE, BUFFERS)`)** and highlight the execution time: **200x faster than BioPython (~200 ns/protein in Rust)**.
+  3. Run **Stage 3 (`EXPLAIN (ANALYZE, BUFFERS)`)** and highlight the execution time: **0.44 Å 3D core match across 68% sequence divergence (pI 4.38 vs 6.40)**.
 
 ---
 

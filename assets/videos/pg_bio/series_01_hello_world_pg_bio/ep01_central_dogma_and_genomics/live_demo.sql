@@ -1,7 +1,7 @@
 -- ============================================================================
--- pg_bio Live Video Demo: Ep 1: Hello World, pg_bio! The Central Dogma in SQL
--- Layer: Layers 1 & 6: Genomics (int4range GiST) & Sequence Physics
--- Target Benchmark: 200x faster than BioPython (~200 ns/protein in Rust)
+-- pg_bio Live Video Demo: Ep 1: How Life Compiles DNA & Survives a pH 11 Soda Lake
+-- Layer: Episode 01 • Central Dogma & Surface Charge Heuristics
+-- Target Benchmark: 0.44 Å 3D core match across 68% sequence divergence (pI 4.38 vs 6.40)
 -- Blog: https://ideia.me  |  Repo: https://github.com/jonatas/pg_bio
 -- Run inside psql: \i videos/ep01_central_dogma_and_genomics/live_demo.sql
 -- ============================================================================
