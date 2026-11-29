@@ -1,0 +1,175 @@
+1
+00:00:00,000 --> 00:00:03,496
+Nearly half of all enzymes in nature use a metal atom—like Zinc,
+
+2
+00:00:03,496 --> 00:00:06,992
+Iron, or Copper—as a tiny atomic blowtorch to snap tough chemical bonds.
+
+3
+00:00:06,992 --> 00:00:10,488
+When we hunt through 2.34 million dark-proteome proteins for a catalyst that
+
+4
+00:00:10,488 --> 00:00:13,984
+can neutralize toxic cyanide or break down plastics,
+
+5
+00:00:13,984 --> 00:00:17,480
+finding a well-formed metal center is gold.
+
+6
+00:00:17,480 --> 00:00:20,976
+But if you simply tell your computer to look for a Zinc
+
+7
+00:00:20,976 --> 00:00:24,472
+atom surrounded by four amino acids in a neat four-corner pyramid,
+
+8
+00:00:24,472 --> 00:00:27,968
+you walk straight into an evolutionary mirage:
+
+9
+00:00:27,968 --> 00:00:31,464
+half of your top hits turn out to be completely dead!
+
+10
+00:00:31,464 --> 00:00:35,170
+Why would a perfectly shaped Zinc pyramid be chemically dead?
+
+11
+00:00:35,170 --> 00:00:38,875
+Because cells also use Zinc as structural rivets—called Zinc fingers—to hold protein
+
+12
+00:00:38,875 --> 00:00:42,581
+folds together! In a structural Zinc finger,
+
+13
+00:00:42,581 --> 00:00:46,286
+four cysteine sidechains lock onto all four corners of the Zinc atom
+
+14
+00:00:46,286 --> 00:00:49,992
+permanently. Even though its pyramid geometry is flawless,
+
+15
+00:00:49,992 --> 00:00:53,698
+there is zero room for a target molecule to squeeze in!
+
+16
+00:00:53,698 --> 00:00:57,403
+Meanwhile, when we try to match our enzyme to a chemical reaction,
+
+17
+00:00:57,403 --> 00:01:01,109
+two more traps appear: big unreactive carbon rings drown out the one
+
+18
+00:01:01,109 --> 00:01:04,814
+bond that actually breaks, and AI models frequently hallucinate high reaction speeds
+
+19
+00:01:04,814 --> 00:01:08,520
+when tested on unfamiliar synthetic molecules.
+
+20
+00:01:08,520 --> 00:01:12,376
+Here is how we solve all three traps using simple geometry and
+
+21
+00:01:12,376 --> 00:01:16,232
+reaction subtraction. First, on the metal ion,
+
+22
+00:01:16,232 --> 00:01:20,088
+we check three physical rules from Metal Mers and dEVA:
+
+23
+00:01:20,088 --> 00:01:23,944
+the bond lengths must add up to the metal's plus-two charge,
+
+24
+00:01:23,944 --> 00:01:27,800
+the corners must match an ideal 3D polyhedron,
+
+25
+00:01:27,800 --> 00:01:31,656
+and crucial to catalysis, when the temporary water molecule steps aside,
+
+26
+00:01:31,656 --> 00:01:35,512
+it must leave a wide-open entrance cone of at least 80 degrees!
+
+27
+00:01:35,512 --> 00:01:39,368
+An active three-histidine Zinc catalyst opens a 97.3-degree cone for the substrate,
+
+28
+00:01:39,368 --> 00:01:43,224
+whereas a closed four-cysteine Zinc finger is trapped at 65.4 degrees and rejected immediately.
+
+29
+00:01:43,224 --> 00:01:47,805
+Watch our 3D comparison stage on the soda-lake chameleon enzyme M0AE48.
+
+30
+00:01:47,805 --> 00:01:52,385
+In its front catalytic pocket, Histidines 58,
+
+31
+00:01:52,385 --> 00:01:56,966
+60, and 198 plus Aspartate 118 cradle the catalytic Zinc ion with
+
+32
+00:01:56,966 --> 00:02:01,546
+a bond valence sum of 1.97 and a 97.3-degree open substrate cone,
+
+33
+00:02:01,546 --> 00:02:06,127
+ready to channel intermediates straight to its partner Rhodanese domain 18.4 Angstroms
+
+34
+00:02:06,127 --> 00:02:10,707
+away. All of that 3D coordination geometry packs into a 128-byte inline
+
+35
+00:02:10,707 --> 00:02:15,288
+database record that audits 5.34 million metal sites per second!
+
+36
+00:02:15,288 --> 00:02:19,477
+Second, to match the chemical reaction itself without getting fooled by background
+
+37
+00:02:19,477 --> 00:02:23,667
+rings or AI hallucinations, we build a Condensed Graph of Reaction inside
+
+38
+00:02:23,667 --> 00:02:27,856
+a 96-byte PGRX record. By subtracting the reactant's bonds from the product's
+
+39
+00:02:27,856 --> 00:02:32,045
+bonds, unchanged rings cancel to zero and only the broken and newly
+
+40
+00:02:32,045 --> 00:02:36,235
+formed bonds remain in a 256-bit sketch.
+
+41
+00:02:36,235 --> 00:02:40,424
+Right beside it, we sum the squared distance across 16 balanced axes
+
+42
+00:02:40,424 --> 00:02:44,613
+to check if the query sits inside our trusted training zone—verifying real
+
+43
+00:02:44,613 --> 00:02:48,803
+mechanisms at 7.05 million pairs per second while rejecting wild out-of-distribution hallucinations.
+
+44
+00:02:48,803 --> 00:02:52,992
+Explore these 3D metalloenzymes live right now at ideia dot me!

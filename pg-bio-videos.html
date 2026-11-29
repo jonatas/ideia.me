@@ -496,6 +496,22 @@ WHERE int4range(10500, 11800) &lt;-&gt; int4range(8000, 9200) &lt; 5000;</pre>
         <a class="blog-pill" href="/flex3di-cryptic-pocket-breathing-popcnt-sketch-pg-bio">📖 Blog: 3Di Conformational Entropy &amp; Cryptic Pockets</a>
       </div>
     </div>
+
+    <div class="ep-item" id="ep-card-8" onclick="loadEpisode(8)">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span class="pgbio-badge">Episode 09 • Layer 24</span>
+        <span style="color: var(--primary-light-blue); font-size: 0.76rem; font-weight: 600;">7.05M CGR/sec &bull; 97.3&deg; Metal Cone &bull; 96 B PGRX</span>
+      </div>
+      <h3 style="margin: 6px 0; font-size: 1.1rem;">Ep 9: Catalytic Metal Cages vs. Zinc Fingers (CShM, BVS &amp; CGR Reaction Sketches)</h3>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">
+        How 3D Continuous Shape Measures (<code>CShM &le; 3.5</code>), Brown-Altermatt Bond Valence Sums (<code>BVS &approx; 1.97</code>), and a 97.3&deg; open catalytic vacancy cone separate active metalloenzymes from structural <code>ZnCys4</code> zinc fingers, paired with a 96-byte Condensed Graph of Reaction (<code>CGR</code>) &amp; Mahalanobis $\chi^2_{16}$ Out-of-Distribution gate.
+      </p>
+      <div class="blog-pill-list" onclick="event.stopPropagation();">
+        <button class="pgbio-btn" onclick="loadEpisode(8)">▶️ Play Voiced Video &amp; Load SQL</button>
+        <a class="blog-pill" href="/assets/videos/pg_bio/ep07_metalmers_cshm_bvs_and_cgr_mahalanobis/studio_deck.html" target="_blank">🧪 Standalone Studio HTML</a>
+        <a class="blog-pill" href="/metalmers-cshm-bvs-cgr-mahalanobis-ood-gate-pg-bio">📖 Blog: 3D Metalloenzyme CShM/BVS &amp; 96B CGR OOD Gate</a>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -680,6 +696,23 @@ FROM bio_detect_cryptic_flex_pockets(sample_cryptic_lid_pdb(), NULL, 3);`,
       blogs: [
         { title: "Sequence-Encoded 3Di Entropy, Cryptic Pockets & 128-Bit POPCNT", url: "/flex3di-cryptic-pocket-breathing-popcnt-sketch-pg-bio" },
         { title: "Query Planner & RangeFinder 8D Pocket GiST", url: "/postgresql-query-planner-rangefinder-gist-bioinformatics-engine" }
+      ]
+    },
+    {
+      badge: "Episode 09 • Layer 24 Metalloenzyme CShM/BVS & 96-Byte CGR OOD Gate",
+      shortLabel: "🔊 Ep 9: Catalytic Metal Cages & CGR",
+      title: "Ep 9: Catalytic Metal Cages vs. Zinc Fingers (CShM, BVS & CGR)",
+      videoUrl: "/assets/videos/pg_bio/ep07_metalmers_cshm_bvs_and_cgr_mahalanobis/ep07_metalmers_cshm_bvs_and_cgr_mahalanobis.mp4",
+      pdb: "/assets/models/AF-M0AE48-F1-model_v4_aligned.pdb",
+      engineerCopy: "<strong>💡 Mathematical &amp; Systems Heuristic:</strong> Packing 3D Kabsch Continuous Shape Measures (<code>CShM &le; 3.5</code>), Brown-Altermatt Bond Valence Sums (<code>|BVS - Z_ox| &le; 0.35</code>), and 64-ray vacancy cones (<code>&theta;_vac &ge; 80&deg;</code>) into a 128-byte zero-TOAST <code>\"PGMC\"</code> record audits 5.34M metal sites/sec, while a 96-byte <code>\"PGRX\"</code> container runs 256-bit CGR <code>POPCNT</code> + 16-D ZCA Diagonal Mahalanobis $\\chi^2_{16}$ OOD gating at 7.05M pairs/sec/core.",
+      biologistCopy: "<strong>🧬 Biological Reality:</strong> Structural <code>ZnCys4</code> zinc fingers and catalytic <code>His3&middot;H2O</code> metalloenzymes both form near-ideal tetrahedra (<code>CShM = 0.00</code>), but only catalytic sites open a 97.3&deg; axial vacancy cone for substrate attack! Subtracting reactant from product bonds isolates the broken/formed bonds while rejecting Out-of-Distribution AI hallucinations.",
+      sql: `SELECT metal_element, coord_number AS cn, best_polyhedron,
+       cshm_score, bvs_valence_sum AS bvs, open_catalytic_angle_deg AS cone_deg,
+       passes_metallo_gate AS pass, gate_verdict, octet_length(packed_pgmc) AS pgmc_b
+FROM bio_metalloenzyme_cshm_bvs_audit(sample_catalytic_zn_pdb(), 'ZN', 2, 2.65);`,
+      blogs: [
+        { title: "3D Metalloenzyme CShM/BVS & 96-Byte CGR Mahalanobis OOD Gate", url: "/metalmers-cshm-bvs-cgr-mahalanobis-ood-gate-pg-bio" },
+        { title: "Multi-Pocket PoseBusters, SIMD EnzRef & Chameleon M0AE48", url: "/pocketvina-posebusters-enzref-pslim-tethers-pg-bio" }
       ]
     }
   ];
