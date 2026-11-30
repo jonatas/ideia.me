@@ -512,6 +512,22 @@ WHERE int4range(10500, 11800) &lt;-&gt; int4range(8000, 9200) &lt; 5000;</pre>
         <a class="blog-pill" href="/metalmers-cshm-bvs-cgr-mahalanobis-ood-gate-pg-bio">📖 Blog: 3D Metalloenzyme CShM/BVS &amp; 96B CGR OOD Gate</a>
       </div>
     </div>
+
+    <div class="ep-item" id="ep-card-9" onclick="loadEpisode(9)">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span class="pgbio-badge">Episode 10 • Layer 25</span>
+        <span style="color: var(--primary-light-blue); font-size: 0.76rem; font-weight: 600;">109.8k/sec &bull; F_12 = 0.865 Wire &bull; 128 B PGAL</span>
+      </div>
+      <h3 style="margin: 6px 0; font-size: 1.1rem;">Ep 10: How Distant Pockets Control Enzymes (Allosteric Relay Wires &amp; Widest Paths)</h3>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">
+        How Modified Dijkstra widest-path conductance ($F_{1 \to k} \ge 0.35$) traces the exact amino-acid relay wire (<code>HIS25 &rarr; ASP26 &rarr; TYR27 &rarr; GLU28 &rarr; HIS46</code>) connecting an enzyme's active site to distal cryptic pockets inside a 128-byte zero-TOAST <code>"PGAL"</code> container with a 16-slot thread-local header cache.
+      </p>
+      <div class="blog-pill-list" onclick="event.stopPropagation();">
+        <button class="pgbio-btn" onclick="loadEpisode(9)">▶️ Play Voiced Video &amp; Load SQL</button>
+        <a class="blog-pill" href="/assets/videos/pg_bio/ep08_allosteric_widest_path_and_pgal_cache/studio_deck.html" target="_blank">🧪 Standalone Studio HTML</a>
+        <a class="blog-pill" href="/allosteric-orthosteric-widest-path-pgal-cache-pg-bio">📖 Blog: Allosteric Widest-Path Conductance &amp; PGAL Cache</a>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -713,6 +729,24 @@ FROM bio_metalloenzyme_cshm_bvs_audit(sample_catalytic_zn_pdb(), 'ZN', 2, 2.65);
       blogs: [
         { title: "3D Metalloenzyme CShM/BVS & 96-Byte CGR Mahalanobis OOD Gate", url: "/metalmers-cshm-bvs-cgr-mahalanobis-ood-gate-pg-bio" },
         { title: "Multi-Pocket PoseBusters, SIMD EnzRef & Chameleon M0AE48", url: "/pocketvina-posebusters-enzref-pslim-tethers-pg-bio" }
+      ]
+    },
+    {
+      badge: "Episode 10 • Layer 25 Allosteric Widest-Path Conductance & PGAL Cache",
+      shortLabel: "🔊 Ep 10: Allosteric Relay Wires",
+      title: "Ep 10: How Distant Pockets Control Enzymes (Allosteric Widest Paths)",
+      videoUrl: "/assets/videos/pg_bio/ep08_allosteric_widest_path_and_pgal_cache/ep08_allosteric_widest_path_and_pgal_cache.mp4",
+      pdb: "/assets/models/AF-M0AE48-F1-model_v4_aligned.pdb",
+      engineerCopy: "<strong>💡 Mathematical &amp; Systems Heuristic:</strong> Anchoring on <code>pk1</code> and solving Modified Dijkstra widest-path bottleneck capacity ($F_{1 \\to k} = \\max_P \\min_{(u,v) \\in P} C_{uv}$) across the 8.5 &Aring; contact graph packs up to 4 distal relay wires and a 128-bit 64-hot sketch into a 128-byte zero-TOAST <code>\"PGAL\"</code> record at 109,838 proteins/sec/core, while a 16-slot <code>thread_local!</code> cache serves 99,999/100,000 header peeks from L1 cache.",
+      biologistCopy: "<strong>🧬 Biological Reality:</strong> Static pocket scanners score surface dimples in isolation! By requiring a continuous high-conductance amino-acid relay wire (<code>HIS25 &rarr; ASP26 &rarr; TYR27 &rarr; GLU28 &rarr; HIS46</code>, $F_{1 \\to 2} = 0.8648$) across the 10–38 &Aring; allosteric window, Layer 25 pinpoints real allosteric switches and their rate-limiting bottleneck gatekeepers.",
+      sql: `SELECT distal_pocket_id AS pocket, ortho_to_distal_dist_a AS dist_a,
+       pathway_hop_count AS hops, minimax_bottleneck_cap AS f_1k,
+       bottleneck_residue AS gatekeeper, allosteric_coupling_score AS score,
+       pathway_residues, allosteric_verdict, octet_length(packed_pgal) AS pgal_b
+FROM bio_allosteric_orthosteric_coupling(sample_coupled_allosteric_pdb(), 5, 8.5);`,
+      blogs: [
+        { title: "Allosteric Contact-Graph Widest-Path Conductance & PGAL Cache", url: "/allosteric-orthosteric-widest-path-pgal-cache-pg-bio" },
+        { title: "3D Metalloenzyme CShM/BVS & 96-Byte CGR Mahalanobis OOD Gate", url: "/metalmers-cshm-bvs-cgr-mahalanobis-ood-gate-pg-bio" }
       ]
     }
   ];

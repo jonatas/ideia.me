@@ -1,0 +1,179 @@
+1
+00:00:00,000 --> 00:00:03,747
+Nobel laureate Jacques Monod famously called allostery the second secret of life.
+
+2
+00:00:03,747 --> 00:00:07,493
+Here is why it is so fascinating:
+
+3
+00:00:07,493 --> 00:00:11,240
+a small molecule lands in a surface pocket 20 Angstroms away from
+
+4
+00:00:11,240 --> 00:00:14,987
+an enzyme's active site, and like flipping a remote wall switch,
+
+5
+00:00:14,987 --> 00:00:18,733
+that distant touch dials the enzyme's catalytic speed up or down!
+
+6
+00:00:18,733 --> 00:00:22,480
+When we scan 2.34 million dark-proteome enzymes,
+
+7
+00:00:22,480 --> 00:00:26,227
+our 3D pocket finder often spots three or four secondary pockets across
+
+8
+00:00:26,227 --> 00:00:29,973
+the surface. But how do we know which of those pockets is
+
+9
+00:00:29,973 --> 00:00:33,720
+wired to the active site, and which one is just a dead surface dimple?
+
+10
+00:00:33,720 --> 00:00:36,984
+If you evaluate distant pockets in isolation—checking only how deep or hydrophobic
+
+11
+00:00:36,984 --> 00:00:40,248
+they look—you fall right into a mechanical trap.
+
+12
+00:00:40,248 --> 00:00:43,512
+A surface pocket can hold a ligand tightly and still do nothing
+
+13
+00:00:43,512 --> 00:00:46,776
+if there is no continuous chain of contacting amino acids to carry
+
+14
+00:00:46,776 --> 00:00:50,040
+the mechanical push to the active site!
+
+15
+00:00:50,040 --> 00:00:53,304
+Worse yet, imagine a five-residue chain where four links are strong,
+
+16
+00:00:53,304 --> 00:00:56,568
+but one link in the middle is a floppy,
+
+17
+00:00:56,568 --> 00:00:59,832
+disordered loop. Just like a garden hose with a kink or a
+
+18
+00:00:59,832 --> 00:01:03,096
+leak, that single weak link dissipates the mechanical wave into heat before
+
+19
+00:01:03,096 --> 00:01:06,360
+it ever reaches the catalytic core.
+
+20
+00:01:06,360 --> 00:01:10,205
+To solve this, we combine orthosteric conditioning from Eccleston,
+
+21
+00:01:10,205 --> 00:01:14,051
+Furnham, and Allofusion with FrustraMPNN and Ohm contact-graph propagation.
+
+22
+00:01:14,051 --> 00:01:17,896
+Instead of looking for the shortest number of hops,
+
+23
+00:01:17,896 --> 00:01:21,741
+we start at the primary catalytic pocket pk1 and run a Modified
+
+24
+00:01:21,741 --> 00:01:25,587
+Dijkstra Widest-Path search across the 3D amino-acid contact network.
+
+25
+00:01:25,587 --> 00:01:29,432
+At every step, we ask: what is the weakest link along this
+
+26
+00:01:29,432 --> 00:01:33,277
+path, and how do we maximize that bottleneck capacity?
+
+27
+00:01:33,277 --> 00:01:37,123
+Each contact link is scored by its 3D distance stiffness,
+
+28
+00:01:37,123 --> 00:01:40,968
+its bistable 3Di hinge stability, and aromatic or salt-bridge relay strength.
+
+29
+00:01:40,968 --> 00:01:45,993
+Watch our 3D comparison stage on the soda-lake chameleon enzyme M0AE48.
+
+30
+00:01:45,993 --> 00:01:51,018
+Between its primary Zinc catalytic cleft pk1 and its secondary regulatory cleft
+
+31
+00:01:51,018 --> 00:01:56,043
+pk2 16.9 to 18.4 Angstroms away,
+
+32
+00:01:56,043 --> 00:02:01,068
+our widest-path solver traces a four-hop mechanical relay wire—Histidine 25 to Aspartate
+
+33
+00:02:01,068 --> 00:02:06,093
+26 to Tyrosine 27 to Glutamate 28 to Histidine 46—with a bottleneck
+
+34
+00:02:06,093 --> 00:02:11,118
+conductance of 0.8648 and pinpoints Glutamate 28 as the rate-limiting gatekeeper!
+
+35
+00:02:11,118 --> 00:02:16,143
+By contrast, a disconnected control pocket at the same distance collapses to
+
+36
+00:02:16,143 --> 00:02:21,168
+0.0000 conductance and is rejected immediately.
+
+37
+00:02:21,168 --> 00:02:25,731
+Finally, look at how PostgreSQL 18 stores and accelerates these allosteric maps.
+
+38
+00:02:25,731 --> 00:02:30,293
+Our PGAL binary container packs the orthosteric anchor,
+
+39
+00:02:30,293 --> 00:02:34,856
+up to four distal relay wires,
+
+40
+00:02:34,856 --> 00:02:39,419
+their bottleneck gatekeepers, and a 128-bit 64-hot pathway sketch into just 128
+
+41
+00:02:39,419 --> 00:02:43,981
+bytes—living 100 percent inline on the 8-kilobyte heap page at 109,838 proteins
+
+42
+00:02:43,981 --> 00:02:48,544
+per second. And when a SQL query inspects container headers across multiple
+
+43
+00:02:48,544 --> 00:02:53,107
+columns, our new 16-slot thread-local header cache serves 99,999 out of 100,000
+
+44
+00:02:53,107 --> 00:02:57,669
+lookups straight from L1 memory with zero re-parsing!
+
+45
+00:02:57,669 --> 00:03:02,232
+Explore these 3D allosteric relay wires right now at ideia dot me.
