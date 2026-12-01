@@ -112,7 +112,54 @@ FROM bio_peek_container_fast(sample_pgal_container_bytea());
 
 Explore how Layer 25 traces the 3D allosteric contact-graph relay pathway from the primary catalytic site (`pk1`) to the distal regulatory/channeling pocket (`pk2`) across our extremophile discoveries:
 
-<script src="https://3Dmol.csb.pitt.edu/build/3Dmol-min.js"></script>
+<style>
+  .allo-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .allo-toolbar [role="group"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .allo-mode-btn {
+    min-inline-size: 2.5rem;
+    min-block-size: 2.25rem;
+    background: #0f172a;
+    color: var(--btn-fg, #cbd5e1);
+    border: 1px solid var(--btn-border, #475569);
+    border-radius: 6px;
+    padding: 7px 13px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  @media (pointer: coarse) {
+    .allo-mode-btn { min-block-size: 2.75rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .allo-mode-btn { transition: background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
+  }
+  @media (hover: hover) {
+    .allo-mode-btn:hover { background: #1e293b; }
+  }
+  .allo-mode-btn:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
+  }
+  .allo-mode-btn[aria-pressed="true"] {
+    background: #1e3a5f;
+    color: #f8fafc;
+    border-color: var(--btn-active-border, #38bdf8);
+    box-shadow: inset 0 0 0 1px var(--btn-active-border, #38bdf8);
+  }
+  @media (forced-colors: active) {
+    .allo-mode-btn { color: ButtonText; border-color: ButtonText; }
+    .allo-mode-btn[aria-pressed="true"] { background: Highlight; color: HighlightText; border-color: Highlight; }
+  }
+</style>
 
 <div style="background: #020617; border: 1px solid #1e293b; border-radius: 12px; padding: 18px; margin: 24px 0; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
   <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; border-bottom: 1px solid #1e293b; padding-bottom: 12px;">
@@ -130,11 +177,13 @@ Explore how Layer 25 traces the 3D allosteric contact-graph relay pathway from t
     </div>
   </div>
 
-  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;" role="toolbar" aria-label="3D Allosteric Pathway View Modes">
-    <button type="button" id="btn-allo-wire" aria-pressed="true" style="background: #1e293b; color: #38bdf8; border: 1px solid #38bdf8; border-radius: 6px; padding: 7px 13px; font-size: 0.83rem; font-weight: 600; cursor: pointer;">1. Allosteric Relay Pathway (F_{1&rarr;2} = 0.8648 · Score = 0.8859)</button>
-    <button type="button" id="btn-allo-bottleneck" aria-pressed="false" style="background: #0f172a; color: #fbbf24; border: 1px solid #f59e0b; border-radius: 6px; padding: 7px 13px; font-size: 0.83rem; font-weight: 600; cursor: pointer;">2. Bottleneck Gatekeeper Residue (Minimax Edge C_uv)</button>
-    <button type="button" id="btn-allo-pockets" aria-pressed="false" style="background: #0f172a; color: #34d399; border: 1px solid #10b981; border-radius: 6px; padding: 7px 13px; font-size: 0.83rem; font-weight: 600; cursor: pointer;">3. Orthosteric pk1 vs. Distal Cryptic pk2 (10–38 &Aring; Window)</button>
-    <button type="button" id="btn-allo-reset" aria-pressed="false" style="background: #0f172a; color: #cbd5e1; border: 1px solid #475569; border-radius: 6px; padding: 7px 13px; font-size: 0.83rem; font-weight: 600; cursor: pointer;">4. Full 3D Aligned Scaffold</button>
+  <div id="allo-toolbar" class="allo-toolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="3D Allosteric Pathway View Modes">
+    <div role="group" aria-label="Allosteric pathway inspection modes">
+      <button type="button" id="btn-allo-wire" class="allo-mode-btn" aria-pressed="true" style="--btn-fg: #38bdf8; --btn-border: #0284c7; --btn-active-border: #38bdf8;">1. Allosteric Relay Pathway (F_{1&rarr;2} = 0.8648 · Score = 0.8859)</button>
+      <button type="button" id="btn-allo-bottleneck" class="allo-mode-btn" aria-pressed="false" style="--btn-fg: #fbbf24; --btn-border: #f59e0b; --btn-active-border: #fbbf24;">2. Bottleneck Gatekeeper Residue (Minimax Edge C_uv)</button>
+      <button type="button" id="btn-allo-pockets" class="allo-mode-btn" aria-pressed="false" style="--btn-fg: #34d399; --btn-border: #10b981; --btn-active-border: #34d399;">3. Orthosteric pk1 vs. Distal Cryptic pk2 (10–38 &Aring; Window)</button>
+      <button type="button" id="btn-allo-reset" class="allo-mode-btn" aria-pressed="false" style="--btn-fg: #cbd5e1; --btn-border: #475569; --btn-active-border: #94a3b8;">4. Full 3D Aligned Scaffold</button>
+    </div>
   </div>
 
   <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px;">
@@ -166,14 +215,14 @@ Explore how Layer 25 traces the 3D allosteric contact-graph relay pathway from t
       bottleneckRes: [206,210],
       distalPk2: [336,337,338,339,340,341],
       wireLesson: "4-Hop Allosteric Signal Relay Corridor (F_{1->2} = 0.8648 · Score = 0.8859 · D_{1->2} = 18.4 Å): Cyan & gold sticks trace the highest-capacity contact-graph pathway connecting the N-terminal MBL Zn2+ center (pk1) to the C-terminal Rhodanese Cys338 sulfurtransferase cleft (pk2). Packed into a 128-byte zero-TOAST 'PGAL' container!",
-      bottleneckLesson: "Minimax Bottleneck Gatekeeper Residue (Inter-Domain Relay Hinge 206..210): Amber spheres highlight the single narrowest conductance link along the widest path. Mutating this gatekeeper severes mechanical communication between pk1 and pk2!",
+      bottleneckLesson: "Minimax Bottleneck Gatekeeper Residue (Inter-Domain Relay Hinge 206..210): Amber spheres highlight the single narrowest conductance link along the widest path. Mutating this gatekeeper severs mechanical communication between pk1 and pk2!",
       pocketsLesson: "Orthosteric Anchor pk1 (Emerald) vs. Coupled Cryptic Allosteric Hotspot pk2 (Purple · 18.4 Å in [10, 38] Å Window): Unlike static pocket finders that score cavities in isolation, bio_allosteric_orthosteric_coupling proves pk2 is mechanically wired to pk1."
     },
     magadi: {
       title1: "Bait: A0ABD5UZ94 (312 aa · Reference α/β-Hydrolase)",
       title2: "Discovery: D3SWG7 (312 aa · Natrialba magadii · F_{1->2} = 0.8810 · Cryptic Allosteric Cap)",
-      pdb1: "/assets/models/AF-A0ABD5UZ94-F1-model_v4.pdb",
-      pdb2: "/assets/models/AF-D3SWG7-F1-model_v4_aligned.pdb",
+      pdb1: "/assets/models/AF-A0ABD5UZ94-F1-model_v4_aligned.pdb",
+      pdb2: "/assets/models/AF-D3SWG7-F1-model_v4.pdb",
       orthoPk1: [114,138,242,270],
       relayPath: [139,141,143,145,147],
       bottleneckRes: [143,145],
@@ -199,11 +248,13 @@ Explore how Layer 25 traces the 3D allosteric contact-graph relay pathway from t
 
   let alloViewerLeft = null;
   let alloViewerRight = null;
+  let loadedAlloKey = null;
   const alloPdbCache = {};
 
   async function fetchAlloPdb(url) {
     if (!alloPdbCache[url]) {
       const resp = await fetch(url);
+      if (!resp.ok) throw new Error("Failed to load PDB: " + url);
       alloPdbCache[url] = await resp.text();
     }
     return alloPdbCache[url];
@@ -216,49 +267,57 @@ Explore how Layer 25 traces the 3D allosteric contact-graph relay pathway from t
     });
   }
 
-  async function loadAlloModels() {
+  async function loadAlloModels(forceZoom) {
     const sel = document.getElementById("select-allo-pair");
     const key = sel ? sel.value : "chameleon";
     const cfg = ALLO_PAIRS[key] || ALLO_PAIRS.chameleon;
     document.getElementById("allo-title-left").textContent = cfg.title1;
     document.getElementById("allo-title-right").textContent = cfg.title2;
 
-    const allViewers = Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : {});
     if (!alloViewerLeft) {
-      alloViewerLeft = allViewers[0] || $3Dmol.createViewer(document.getElementById("allo-mol-left"), {backgroundColor: "#020617"});
+      alloViewerLeft = $3Dmol.createViewer(document.getElementById("allo-mol-left"), {backgroundColor: "#020617"});
     }
     if (!alloViewerRight) {
-      alloViewerRight = allViewers[1] || $3Dmol.createViewer(document.getElementById("allo-mol-right"), {backgroundColor: "#020617"});
+      alloViewerRight = $3Dmol.createViewer(document.getElementById("allo-mol-right"), {backgroundColor: "#020617"});
     }
 
-    const [t1, t2] = await Promise.all([fetchAlloPdb(cfg.pdb1), fetchAlloPdb(cfg.pdb2)]);
-    [alloViewerLeft, alloViewerRight].forEach((viewer, idx) => {
-      viewer.removeAllModels();
-      viewer.removeAllShapes();
-      viewer.removeAllLabels();
-      viewer.addModel(idx === 0 ? t1 : t2, "pdb");
-    });
+    const pairChanged = loadedAlloKey !== key;
+    if (pairChanged) {
+      const [t1, t2] = await Promise.all([fetchAlloPdb(cfg.pdb1), fetchAlloPdb(cfg.pdb2)]);
+      [alloViewerLeft, alloViewerRight].forEach((viewer, idx) => {
+        viewer.removeAllModels();
+        viewer.removeAllShapes();
+        viewer.removeAllLabels();
+        viewer.addModel(idx === 0 ? t1 : t2, "pdb");
+      });
+      loadedAlloKey = key;
+    } else {
+      [alloViewerLeft, alloViewerRight].forEach(viewer => {
+        viewer.removeAllShapes();
+        viewer.removeAllLabels();
+      });
+    }
 
-    return { viewers: [alloViewerLeft, alloViewerRight], cfg };
+    return { viewers: [alloViewerLeft, alloViewerRight], cfg, shouldZoom: Boolean(pairChanged || forceZoom) };
   }
 
-  async function showRelayWire() {
+  async function showRelayWire(forceZoom) {
     setAlloPressed("btn-allo-wire");
-    const { viewers, cfg } = await loadAlloModels();
-    Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : viewers).forEach(viewer => {
-      viewer.setStyle({}, {cartoon: {color: "0x1e293b", opacity: 0.42}});
-      viewer.setStyle({resi: cfg.orthoPk1}, {cartoon: {color: "0x10b981"}, stick: {colorscheme: "greenCarbon", radius: 0.28}});
-      viewer.setStyle({resi: cfg.distalPk2}, {cartoon: {color: "0xa855f7"}, stick: {colorscheme: "purpleCarbon", radius: 0.28}});
+    const { viewers, cfg, shouldZoom } = await loadAlloModels(forceZoom);
+    viewers.forEach(viewer => {
+      viewer.setStyle({}, {cartoon: {color: "#334155", opacity: 0.42}});
+      viewer.setStyle({resi: cfg.orthoPk1}, {cartoon: {color: "#10b981"}, stick: {colorscheme: "greenCarbon", radius: 0.28}});
+      viewer.setStyle({resi: cfg.distalPk2}, {cartoon: {color: "#a855f7"}, stick: {colorscheme: "purpleCarbon", radius: 0.28}});
     });
     const [v0, v1] = viewers;
-    v0.setStyle({resi: cfg.relayPath}, {cartoon: {color: "0x38bdf8"}, stick: {colorscheme: "cyanCarbon", radius: 0.32}});
-    v0.addLabel("Widest-Path Allosteric Wire (F_{1->2} = 0.86)", {resi: cfg.relayPath[1]}, {backgroundColor: "0x0c4a6e", fontColor: "0x7dd3fc", fontSize: 11});
-    v0.zoomTo();
+    v0.setStyle({resi: cfg.relayPath}, {cartoon: {color: "#38bdf8"}, stick: {colorscheme: "cyanCarbon", radius: 0.32}});
+    v0.addLabel("Widest-Path Allosteric Wire (F_{1->2} = 0.86)", {resi: cfg.relayPath[1]}, {backgroundColor: "#0c4a6e", fontColor: "#7dd3fc", fontSize: 11});
+    if (shouldZoom) v0.zoomTo();
     v0.render();
 
-    v1.setStyle({resi: cfg.relayPath}, {cartoon: {color: "0xfacc15"}, stick: {colorscheme: "yellowCarbon", radius: 0.32}});
-    v1.addLabel("★ CRYPTIC_ALLOSTERIC_HOTSPOT (Score = 0.886)", {resi: cfg.relayPath[1]}, {backgroundColor: "0x713f12", fontColor: "0xfef08a", fontSize: 11});
-    v1.zoomTo();
+    v1.setStyle({resi: cfg.relayPath}, {cartoon: {color: "#facc15"}, stick: {colorscheme: "yellowCarbon", radius: 0.32}});
+    v1.addLabel("★ CRYPTIC_ALLOSTERIC_HOTSPOT (Score = 0.886)", {resi: cfg.relayPath[1]}, {backgroundColor: "#713f12", fontColor: "#fef08a", fontSize: 11});
+    if (shouldZoom) v1.zoomTo();
     v1.render();
 
     document.getElementById("allo-chemistry-lesson").textContent = cfg.wireLesson;
@@ -266,13 +325,13 @@ Explore how Layer 25 traces the 3D allosteric contact-graph relay pathway from t
 
   async function showBottleneckGatekeeper() {
     setAlloPressed("btn-allo-bottleneck");
-    const { viewers, cfg } = await loadAlloModels();
-    Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : viewers).forEach(viewer => {
-      viewer.setStyle({}, {cartoon: {color: "0x1e293b", opacity: 0.40}});
-      viewer.setStyle({resi: cfg.relayPath}, {cartoon: {color: "0x38bdf8", opacity: 0.75}, stick: {colorscheme: "cyanCarbon", radius: 0.22}});
-      viewer.setStyle({resi: cfg.bottleneckRes}, {cartoon: {color: "0xf59e0b"}, stick: {colorscheme: "orangeCarbon", radius: 0.36}, sphere: {scale: 0.45, color: "0xfbbf24"}});
-      viewer.addLabel("★ Bottleneck Gatekeeper (Minimax C_uv = 0.865)", {resi: cfg.bottleneckRes[0]}, {backgroundColor: "0x78350f", fontColor: "0xfde68a", fontSize: 11});
-      viewer.zoomTo();
+    const { viewers, cfg, shouldZoom } = await loadAlloModels(false);
+    viewers.forEach(viewer => {
+      viewer.setStyle({}, {cartoon: {color: "#334155", opacity: 0.40}});
+      viewer.setStyle({resi: cfg.relayPath}, {cartoon: {color: "#38bdf8", opacity: 0.75}, stick: {colorscheme: "cyanCarbon", radius: 0.22}});
+      viewer.setStyle({resi: cfg.bottleneckRes}, {cartoon: {color: "#f59e0b"}, stick: {colorscheme: "orangeCarbon", radius: 0.36}, sphere: {scale: 0.45, color: "#fbbf24"}});
+      viewer.addLabel("★ Bottleneck Gatekeeper (Minimax C_uv = 0.865)", {resi: cfg.bottleneckRes[0]}, {backgroundColor: "#78350f", fontColor: "#fde68a", fontSize: 11});
+      if (shouldZoom) viewer.zoomTo();
       viewer.render();
     });
     document.getElementById("allo-chemistry-lesson").textContent = cfg.bottleneckLesson;
@@ -280,14 +339,14 @@ Explore how Layer 25 traces the 3D allosteric contact-graph relay pathway from t
 
   async function showOrthoAndDistalPockets() {
     setAlloPressed("btn-allo-pockets");
-    const { viewers, cfg } = await loadAlloModels();
-    Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : viewers).forEach(viewer => {
-      viewer.setStyle({}, {cartoon: {color: "0x334155", opacity: 0.38}});
-      viewer.setStyle({resi: cfg.orthoPk1}, {cartoon: {color: "0x10b981"}, stick: {colorscheme: "greenCarbon", radius: 0.32}});
-      viewer.setStyle({resi: cfg.distalPk2}, {cartoon: {color: "0xa855f7"}, stick: {colorscheme: "purpleCarbon", radius: 0.32}});
-      viewer.addLabel("Orthosteric Anchor pk1", {resi: cfg.orthoPk1[0]}, {backgroundColor: "0x064e3b", fontColor: "0x6ee7b7", fontSize: 11});
-      viewer.addLabel("Coupled Allosteric Hotspot pk2", {resi: cfg.distalPk2[0]}, {backgroundColor: "0x4c1d95", fontColor: "0xe9d5ff", fontSize: 11});
-      viewer.zoomTo();
+    const { viewers, cfg, shouldZoom } = await loadAlloModels(false);
+    viewers.forEach(viewer => {
+      viewer.setStyle({}, {cartoon: {color: "#334155", opacity: 0.38}});
+      viewer.setStyle({resi: cfg.orthoPk1}, {cartoon: {color: "#10b981"}, stick: {colorscheme: "greenCarbon", radius: 0.32}});
+      viewer.setStyle({resi: cfg.distalPk2}, {cartoon: {color: "#a855f7"}, stick: {colorscheme: "purpleCarbon", radius: 0.32}});
+      viewer.addLabel("Orthosteric Anchor pk1", {resi: cfg.orthoPk1[0]}, {backgroundColor: "#064e3b", fontColor: "#6ee7b7", fontSize: 11});
+      viewer.addLabel("Coupled Allosteric Hotspot pk2", {resi: cfg.distalPk2[0]}, {backgroundColor: "#4c1d95", fontColor: "#e9d5ff", fontSize: 11});
+      if (shouldZoom) viewer.zoomTo();
       viewer.render();
     });
     document.getElementById("allo-chemistry-lesson").textContent = cfg.pocketsLesson;
@@ -295,7 +354,7 @@ Explore how Layer 25 traces the 3D allosteric contact-graph relay pathway from t
 
   async function resetAlloView() {
     setAlloPressed("btn-allo-reset");
-    const { viewers, cfg } = await loadAlloModels();
+    const { viewers, cfg } = await loadAlloModels(true);
     const [v0, v1] = viewers;
     v0.setStyle({}, {cartoon: {color: "cyan"}});
     v0.zoomTo();
@@ -306,18 +365,40 @@ Explore how Layer 25 traces the 3D allosteric contact-graph relay pathway from t
     document.getElementById("allo-chemistry-lesson").textContent = cfg.wireLesson;
   }
 
+  function initToolbarRovingTabindex(bar) {
+    if (!bar || ("focusGroup" in HTMLElement.prototype)) return;
+    const items = Array.from(bar.querySelectorAll("button"));
+    if (!items.length) return;
+    items.forEach((b, i) => { b.tabIndex = i ? -1 : 0; });
+    bar.addEventListener("focusin", ({ target }) => {
+      if (items.includes(target)) items.forEach(b => { b.tabIndex = b === target ? 0 : -1; });
+    });
+    bar.addEventListener("keydown", e => {
+      const idx = items.indexOf(document.activeElement);
+      if (idx < 0) return;
+      const rtl = getComputedStyle(bar).direction === "rtl";
+      const steps = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 };
+      let next = -1;
+      if (e.key in steps) next = (idx + steps[e.key] + items.length) % items.length;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = items.length - 1;
+      if (next >= 0) { e.preventDefault(); items[next].focus(); }
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
+    initToolbarRovingTabindex(document.getElementById("allo-toolbar"));
     const sel = document.getElementById("select-allo-pair");
-    if (sel) sel.addEventListener("change", showRelayWire);
+    if (sel) sel.addEventListener("change", () => showRelayWire(true));
     const b1 = document.getElementById("btn-allo-wire");
-    if (b1) b1.addEventListener("click", showRelayWire);
+    if (b1) b1.addEventListener("click", () => showRelayWire(false));
     const b2 = document.getElementById("btn-allo-bottleneck");
     if (b2) b2.addEventListener("click", showBottleneckGatekeeper);
     const b3 = document.getElementById("btn-allo-pockets");
     if (b3) b3.addEventListener("click", showOrthoAndDistalPockets);
     const b4 = document.getElementById("btn-allo-reset");
     if (b4) b4.addEventListener("click", resetAlloView);
-    setTimeout(showRelayWire, 250);
+    setTimeout(() => showRelayWire(true), 250);
   });
 })();
 </script>

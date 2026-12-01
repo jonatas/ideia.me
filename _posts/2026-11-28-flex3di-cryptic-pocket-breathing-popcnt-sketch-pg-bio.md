@@ -169,7 +169,54 @@ FROM bio_detect_cryptic_flex_pockets(
 
 Use the interactive dual-canvas 3Dmol.js laboratory below to inspect how Layer 23 separates **rigid catalytic triads** ($H_{3\text{Di}} < 0.29$) from **cryptic breathing pocket lids** ($0.29 \le H_{3\text{Di}} \le 0.70$) and **disordered surface loops** ($H_{3\text{Di}} > 0.70$) on our verified extremophile pairs:
 
-<script src="https://3Dmol.csb.pitt.edu/build/3Dmol-min.js"></script>
+<style>
+  .flex3di-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .flex3di-toolbar [role="group"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .flex3di-mode-btn {
+    min-inline-size: 2.5rem;
+    min-block-size: 2.25rem;
+    background: #0f172a;
+    color: var(--btn-fg, #cbd5e1);
+    border: 1px solid var(--btn-border, #475569);
+    border-radius: 6px;
+    padding: 7px 13px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  @media (pointer: coarse) {
+    .flex3di-mode-btn { min-block-size: 2.75rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .flex3di-mode-btn { transition: background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
+  }
+  @media (hover: hover) {
+    .flex3di-mode-btn:hover { background: #1e293b; }
+  }
+  .flex3di-mode-btn:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
+  }
+  .flex3di-mode-btn[aria-pressed="true"] {
+    background: #1e3a5f;
+    color: #f8fafc;
+    border-color: var(--btn-active-border, #38bdf8);
+    box-shadow: inset 0 0 0 1px var(--btn-active-border, #38bdf8);
+  }
+  @media (forced-colors: active) {
+    .flex3di-mode-btn { color: ButtonText; border-color: ButtonText; }
+    .flex3di-mode-btn[aria-pressed="true"] { background: Highlight; color: HighlightText; border-color: Highlight; }
+  }
+</style>
 
 <div style="background: #020617; border: 1px solid #1e293b; border-radius: 12px; padding: 18px; margin: 24px 0; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
   <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; border-bottom: 1px solid #1e293b; padding-bottom: 12px;">
@@ -187,11 +234,13 @@ Use the interactive dual-canvas 3Dmol.js laboratory below to inspect how Layer 2
     </div>
   </div>
 
-  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;" role="toolbar" aria-label="3D Conformational Entropy View Modes">
-    <button type="button" id="btn-flex3di-cryptic" aria-pressed="true" style="background: #1e293b; color: #38bdf8; border: 1px solid #38bdf8; border-radius: 6px; padding: 7px 13px; font-size: 0.83rem; font-weight: 600; cursor: pointer;">1. Cryptic Breathing Lid (0.29 &le; H_3Di &le; 0.70 · &Delta;G_open = 1.29 kcal/mol)</button>
-    <button type="button" id="btn-flex3di-rigid" aria-pressed="false" style="background: #0f172a; color: #34d399; border: 1px solid #10b981; border-radius: 6px; padding: 7px 13px; font-size: 0.83rem; font-weight: 600; cursor: pointer;">2. Rigid Catalytic Core (H_3Di &lt; 0.29 · &Delta;G_open = 0.16 kcal/mol)</button>
-    <button type="button" id="btn-flex3di-idr" aria-pressed="false" style="background: #0f172a; color: #fb923c; border: 1px solid #f97316; border-radius: 6px; padding: 7px 13px; font-size: 0.83rem; font-weight: 600; cursor: pointer;">3. Disordered Loop Exclusion (H_3Di &gt; 0.70 · Non-Pocket)</button>
-    <button type="button" id="btn-flex3di-reset" aria-pressed="false" style="background: #0f172a; color: #cbd5e1; border: 1px solid #475569; border-radius: 6px; padding: 7px 13px; font-size: 0.83rem; font-weight: 600; cursor: pointer;">4. Full 128-Bit 64-Hot 3Di Fold Comparison</button>
+  <div id="flex3di-toolbar" class="flex3di-toolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="3D Conformational Entropy View Modes">
+    <div role="group" aria-label="Entropy inspection modes">
+      <button type="button" id="btn-flex3di-cryptic" class="flex3di-mode-btn" aria-pressed="true" style="--btn-fg: #38bdf8; --btn-border: #0284c7; --btn-active-border: #38bdf8;">1. Cryptic Breathing Lid (0.29 &le; H_3Di &le; 0.70 · &Delta;G_open = 1.29 kcal/mol)</button>
+      <button type="button" id="btn-flex3di-rigid" class="flex3di-mode-btn" aria-pressed="false" style="--btn-fg: #34d399; --btn-border: #10b981; --btn-active-border: #34d399;">2. Rigid Catalytic Core (H_3Di &lt; 0.29 · &Delta;G_open = 0.16 kcal/mol)</button>
+      <button type="button" id="btn-flex3di-idr" class="flex3di-mode-btn" aria-pressed="false" style="--btn-fg: #fb923c; --btn-border: #f97316; --btn-active-border: #fb923c;">3. Disordered Loop Exclusion (H_3Di &gt; 0.70 · Non-Pocket)</button>
+      <button type="button" id="btn-flex3di-reset" class="flex3di-mode-btn" aria-pressed="false" style="--btn-fg: #cbd5e1; --btn-border: #475569; --btn-active-border: #94a3b8;">4. Full 128-Bit 64-Hot 3Di Fold Comparison</button>
+    </div>
   </div>
 
   <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px;">
@@ -216,8 +265,8 @@ Use the interactive dual-canvas 3Dmol.js laboratory below to inspect how Layer 2
     ptfe: {
       title1: "Bait: A0ABD5UZ94 (312 aa · Reference α/β-Hydrolase · Rigid/Cryptic Baseline)",
       title2: "Discovery: D3SWG7 (312 aa · Natrialba magadii · H_3Di = 0.5142 · B_cryptic = 0.9948 · 2,608 8/8 GiST Matches)",
-      pdb1: "/assets/models/AF-A0ABD5UZ94-F1-model_v4.pdb",
-      pdb2: "/assets/models/AF-D3SWG7-F1-model_v4_aligned.pdb",
+      pdb1: "/assets/models/AF-A0ABD5UZ94-F1-model_v4_aligned.pdb",
+      pdb2: "/assets/models/AF-D3SWG7-F1-model_v4.pdb",
       crypticLid: [142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160],
       rigidCore: [112,113,114,115,137,138,139,241,242,243,269,270,271],
       idrLoops: [1,2,3,4,5,6,7,8,9,10,301,302,303,304,305,306,307,308,309,310,311,312],
@@ -253,11 +302,13 @@ Use the interactive dual-canvas 3Dmol.js laboratory below to inspect how Layer 2
 
   let flexViewerLeft = null;
   let flexViewerRight = null;
+  let loadedFlexKey = null;
   const flexPdbCache = {};
 
   async function fetchFlexPdb(url) {
     if (!flexPdbCache[url]) {
       const resp = await fetch(url);
+      if (!resp.ok) throw new Error("Failed to load PDB: " + url);
       flexPdbCache[url] = await resp.text();
     }
     return flexPdbCache[url];
@@ -270,47 +321,55 @@ Use the interactive dual-canvas 3Dmol.js laboratory below to inspect how Layer 2
     });
   }
 
-  async function loadFlexModels() {
+  async function loadFlexModels(forceZoom) {
     const sel = document.getElementById("select-flex3di-pair");
     const key = sel ? sel.value : "ptfe";
     const cfg = FLEX3DI_PAIRS[key] || FLEX3DI_PAIRS.ptfe;
     document.getElementById("flex3di-title-left").textContent = cfg.title1;
     document.getElementById("flex3di-title-right").textContent = cfg.title2;
 
-    const allViewers = Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : {});
     if (!flexViewerLeft) {
-      flexViewerLeft = allViewers[0] || $3Dmol.createViewer(document.getElementById("flex3di-mol-left"), {backgroundColor: "#020617"});
+      flexViewerLeft = $3Dmol.createViewer(document.getElementById("flex3di-mol-left"), {backgroundColor: "#020617"});
     }
     if (!flexViewerRight) {
-      flexViewerRight = allViewers[1] || $3Dmol.createViewer(document.getElementById("flex3di-mol-right"), {backgroundColor: "#020617"});
+      flexViewerRight = $3Dmol.createViewer(document.getElementById("flex3di-mol-right"), {backgroundColor: "#020617"});
     }
 
-    const [t1, t2] = await Promise.all([fetchFlexPdb(cfg.pdb1), fetchFlexPdb(cfg.pdb2)]);
-    [flexViewerLeft, flexViewerRight].forEach((viewer, idx) => {
-      viewer.removeAllModels();
-      viewer.removeAllShapes();
-      viewer.removeAllLabels();
-      viewer.addModel(idx === 0 ? t1 : t2, "pdb");
-    });
+    const pairChanged = loadedFlexKey !== key;
+    if (pairChanged) {
+      const [t1, t2] = await Promise.all([fetchFlexPdb(cfg.pdb1), fetchFlexPdb(cfg.pdb2)]);
+      [flexViewerLeft, flexViewerRight].forEach((viewer, idx) => {
+        viewer.removeAllModels();
+        viewer.removeAllShapes();
+        viewer.removeAllLabels();
+        viewer.addModel(idx === 0 ? t1 : t2, "pdb");
+      });
+      loadedFlexKey = key;
+    } else {
+      [flexViewerLeft, flexViewerRight].forEach(viewer => {
+        viewer.removeAllShapes();
+        viewer.removeAllLabels();
+      });
+    }
 
-    return { viewers: [flexViewerLeft, flexViewerRight], cfg };
+    return { viewers: [flexViewerLeft, flexViewerRight], cfg, shouldZoom: Boolean(pairChanged || forceZoom) };
   }
 
-  async function showCrypticLid() {
+  async function showCrypticLid(forceZoom) {
     setFlexPressed("btn-flex3di-cryptic");
-    const { viewers, cfg } = await loadFlexModels();
-    Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : viewers).forEach(viewer => {
-      viewer.setStyle({}, {cartoon: {color: "0x1e293b", opacity: 0.45}});
+    const { viewers, cfg, shouldZoom } = await loadFlexModels(forceZoom);
+    viewers.forEach(viewer => {
+      viewer.setStyle({}, {cartoon: {color: "#334155", opacity: 0.45}});
     });
     const [v0, v1] = viewers;
-    v0.setStyle({resi: cfg.crypticLid}, {cartoon: {color: "0x38bdf8"}, stick: {colorscheme: "cyanCarbon", radius: 0.28}});
-    v0.addLabel("Cryptic Breathing Lid (H_3Di = 0.51)", {resi: cfg.crypticLid[2]}, {backgroundColor: "0x0c4a6e", fontColor: "0x7dd3fc", fontSize: 11});
-    v0.zoomTo();
+    v0.setStyle({resi: cfg.crypticLid}, {cartoon: {color: "#38bdf8"}, stick: {colorscheme: "cyanCarbon", radius: 0.28}});
+    v0.addLabel("Cryptic Breathing Lid (H_3Di = 0.51)", {resi: cfg.crypticLid[2]}, {backgroundColor: "#0c4a6e", fontColor: "#7dd3fc", fontSize: 11});
+    if (shouldZoom) v0.zoomTo();
     v0.render();
 
-    v1.setStyle({resi: cfg.crypticLid}, {cartoon: {color: "0xfacc15"}, stick: {colorscheme: "yellowCarbon", radius: 0.28}});
-    v1.addLabel("★ CRYPTIC_BREATHING_POCKET (ΔG = 1.29 kcal/mol)", {resi: cfg.crypticLid[2]}, {backgroundColor: "0x713f12", fontColor: "0xfef08a", fontSize: 11});
-    v1.zoomTo();
+    v1.setStyle({resi: cfg.crypticLid}, {cartoon: {color: "#facc15"}, stick: {colorscheme: "yellowCarbon", radius: 0.28}});
+    v1.addLabel("★ CRYPTIC_BREATHING_POCKET (ΔG = 1.29 kcal/mol)", {resi: cfg.crypticLid[2]}, {backgroundColor: "#713f12", fontColor: "#fef08a", fontSize: 11});
+    if (shouldZoom) v1.zoomTo();
     v1.render();
 
     document.getElementById("flex3di-chemistry-lesson").textContent = cfg.crypticLesson;
@@ -318,13 +377,13 @@ Use the interactive dual-canvas 3Dmol.js laboratory below to inspect how Layer 2
 
   async function showRigidCore() {
     setFlexPressed("btn-flex3di-rigid");
-    const { viewers, cfg } = await loadFlexModels();
-    Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : viewers).forEach(viewer => {
-      viewer.setStyle({}, {cartoon: {color: "0x1e293b", opacity: 0.42}});
-      viewer.setStyle({resi: cfg.crypticLid}, {cartoon: {color: "0x38bdf8", opacity: 0.65}});
-      viewer.setStyle({resi: cfg.rigidCore}, {cartoon: {color: "0x10b981"}, stick: {colorscheme: "greenCarbon", radius: 0.32}});
-      viewer.addLabel("★ RIGID_ORTHOSTERIC_CLEFT (H_3Di = 0.19)", {resi: cfg.rigidCore[0]}, {backgroundColor: "0x064e3b", fontColor: "0x6ee7b7", fontSize: 11});
-      viewer.zoomTo();
+    const { viewers, cfg, shouldZoom } = await loadFlexModels(false);
+    viewers.forEach(viewer => {
+      viewer.setStyle({}, {cartoon: {color: "#334155", opacity: 0.42}});
+      viewer.setStyle({resi: cfg.crypticLid}, {cartoon: {color: "#38bdf8", opacity: 0.65}});
+      viewer.setStyle({resi: cfg.rigidCore}, {cartoon: {color: "#10b981"}, stick: {colorscheme: "greenCarbon", radius: 0.32}});
+      viewer.addLabel("★ RIGID_ORTHOSTERIC_CLEFT (H_3Di = 0.19)", {resi: cfg.rigidCore[0]}, {backgroundColor: "#064e3b", fontColor: "#6ee7b7", fontSize: 11});
+      if (shouldZoom) viewer.zoomTo();
       viewer.render();
     });
     document.getElementById("flex3di-chemistry-lesson").textContent = cfg.rigidLesson;
@@ -332,13 +391,13 @@ Use the interactive dual-canvas 3Dmol.js laboratory below to inspect how Layer 2
 
   async function showIdrExclusion() {
     setFlexPressed("btn-flex3di-idr");
-    const { viewers, cfg } = await loadFlexModels();
-    Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : viewers).forEach(viewer => {
-      viewer.setStyle({}, {cartoon: {color: "0x334155", opacity: 0.40}});
-      viewer.setStyle({resi: cfg.idrLoops}, {cartoon: {color: "0xf97316", opacity: 0.90}, stick: {colorscheme: "orangeCarbon", radius: 0.25}});
-      viewer.setStyle({resi: cfg.rigidCore}, {cartoon: {color: "0x10b981"}, stick: {colorscheme: "greenCarbon", radius: 0.28}});
-      viewer.addLabel("DISORDERED_NON_POCKET_LOOP (H_3Di = 0.84)", {resi: cfg.idrLoops[2]}, {backgroundColor: "0x7c2d12", fontColor: "0xfed7aa", fontSize: 11});
-      viewer.zoomTo();
+    const { viewers, cfg, shouldZoom } = await loadFlexModels(false);
+    viewers.forEach(viewer => {
+      viewer.setStyle({}, {cartoon: {color: "#334155", opacity: 0.40}});
+      viewer.setStyle({resi: cfg.idrLoops}, {cartoon: {color: "#f97316", opacity: 0.90}, stick: {colorscheme: "orangeCarbon", radius: 0.25}});
+      viewer.setStyle({resi: cfg.rigidCore}, {cartoon: {color: "#10b981"}, stick: {colorscheme: "greenCarbon", radius: 0.28}});
+      viewer.addLabel("DISORDERED_NON_POCKET_LOOP (H_3Di = 0.84)", {resi: cfg.idrLoops[2]}, {backgroundColor: "#7c2d12", fontColor: "#fed7aa", fontSize: 11});
+      if (shouldZoom) viewer.zoomTo();
       viewer.render();
     });
     document.getElementById("flex3di-chemistry-lesson").textContent = cfg.idrLesson;
@@ -346,7 +405,7 @@ Use the interactive dual-canvas 3Dmol.js laboratory below to inspect how Layer 2
 
   async function resetFlexView() {
     setFlexPressed("btn-flex3di-reset");
-    const { viewers, cfg } = await loadFlexModels();
+    const { viewers, cfg } = await loadFlexModels(true);
     const [v0, v1] = viewers;
     v0.setStyle({}, {cartoon: {color: "cyan"}});
     v0.zoomTo();
@@ -357,11 +416,33 @@ Use the interactive dual-canvas 3Dmol.js laboratory below to inspect how Layer 2
     document.getElementById("flex3di-chemistry-lesson").textContent = cfg.crypticLesson;
   }
 
+  function initToolbarRovingTabindex(bar) {
+    if (!bar || ("focusGroup" in HTMLElement.prototype)) return;
+    const items = Array.from(bar.querySelectorAll("button"));
+    if (!items.length) return;
+    items.forEach((b, i) => { b.tabIndex = i ? -1 : 0; });
+    bar.addEventListener("focusin", ({ target }) => {
+      if (items.includes(target)) items.forEach(b => { b.tabIndex = b === target ? 0 : -1; });
+    });
+    bar.addEventListener("keydown", e => {
+      const idx = items.indexOf(document.activeElement);
+      if (idx < 0) return;
+      const rtl = getComputedStyle(bar).direction === "rtl";
+      const steps = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 };
+      let next = -1;
+      if (e.key in steps) next = (idx + steps[e.key] + items.length) % items.length;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = items.length - 1;
+      if (next >= 0) { e.preventDefault(); items[next].focus(); }
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
+    initToolbarRovingTabindex(document.getElementById("flex3di-toolbar"));
     const sel = document.getElementById("select-flex3di-pair");
-    if (sel) sel.addEventListener("change", showCrypticLid);
+    if (sel) sel.addEventListener("change", () => showCrypticLid(true));
     const b1 = document.getElementById("btn-flex3di-cryptic");
-    if (b1) b1.addEventListener("click", showCrypticLid);
+    if (b1) b1.addEventListener("click", () => showCrypticLid(false));
     const b2 = document.getElementById("btn-flex3di-rigid");
     if (b2) b2.addEventListener("click", showRigidCore);
     const b3 = document.getElementById("btn-flex3di-idr");

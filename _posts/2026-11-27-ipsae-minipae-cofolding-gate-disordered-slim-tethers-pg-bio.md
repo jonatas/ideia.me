@@ -197,8 +197,6 @@ Use the interactive dual-canvas 3Dmol.js studio below to inspect how Layer 21 (`
 2. **Bifunctional Cyanide/Sulfide Chameleon (`M0AE48` from *Natrialba chahannaoensis* $\times$ `A0ABD6AX71`, `0.67 Å` Core RMSD):** Compare the N-terminal MBL $\text{Zn}^{2+}$ domain and C-terminal Rhodanese persulfide domain connected by an intrinsical disordered inter-domain tether where directional `ipSAE` (`0.842`) prevents linker dilution.
 3. **El Tatio Geothermal Geyser Archaeon (`A0A7K4HP20` from *Methanofollis tationis* $\times$ `A0AA97FC58`, `0.58 Å` Core RMSD):** Visualize the 10-residue biochar immobilization SLiM window rescued from `ipTM = 0.1250` to `ipSAE_min = 0.8315` (`RESCUED_SLIM_IDR_TETHER`).
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/2.1.0/3Dmol-min.js"></script>
-
 <div style="background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 1.25rem; margin: 1.75rem 0; color: #f8fafc; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.4);">
   <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1rem; border-bottom: 1px solid #1e293b; padding-bottom: 0.85rem;">
     <div>
@@ -256,8 +254,8 @@ Use the interactive dual-canvas 3Dmol.js studio below to inspect how Layer 21 (`
     magadi: {
       title1: "Bait: A0ABD5UZ94 (312 aa · Reference α/β-Hydrolase Receptor)",
       title2: "Discovery: D3SWG7 (312 aa · Natrialba magadii ATCC 43099 · 0.44 Å RMSD · ipSAE_min = 0.8540 · MiniPAE = 0.440 Å)",
-      pdb1: "/assets/models/AF-A0ABD5UZ94-F1-model_v4.pdb",
-      pdb2: "/assets/models/AF-D3SWG7-F1-model_v4_aligned.pdb",
+      pdb1: "/assets/models/AF-A0ABD5UZ94-F1-model_v4_aligned.pdb",
+      pdb2: "/assets/models/AF-D3SWG7-F1-model_v4.pdb",
       minipaeWindow: [31,32,33,34,35,36,37,38,39,40],
       idrTail: [1,2,3,4,5,6,7,8,9,10,11,12,295,296,297,298,299,300,301,302,303,304,305,306,307,308,309,310],
       catalyticRes: [114,138,242,270],
@@ -281,11 +279,13 @@ Use the interactive dual-canvas 3Dmol.js studio below to inspect how Layer 21 (`
 
   let ipsaeViewerLeft = null;
   let ipsaeViewerRight = null;
+  let loadedIpsaeKey = null;
   const ipsaePdbCache = {};
 
   async function fetchIpsaePdb(url) {
     if (!ipsaePdbCache[url]) {
       const resp = await fetch(url);
+      if (!resp.ok) throw new Error("Failed to load PDB: " + url);
       ipsaePdbCache[url] = await resp.text();
     }
     return ipsaePdbCache[url];
@@ -298,47 +298,55 @@ Use the interactive dual-canvas 3Dmol.js studio below to inspect how Layer 21 (`
     });
   }
 
-  async function loadIpsaePairModels() {
+  async function loadIpsaePairModels(forceZoom) {
     const sel = document.getElementById("select-ipsae-pair");
     const key = sel ? sel.value : "tatio";
     const cfg = IPSAE_PAIRS[key] || IPSAE_PAIRS.tatio;
     document.getElementById("ipsae-title-left").textContent = cfg.title1;
     document.getElementById("ipsae-title-right").textContent = cfg.title2;
 
-    const allViewers = Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : {});
     if (!ipsaeViewerLeft) {
-      ipsaeViewerLeft = allViewers[0] || $3Dmol.createViewer(document.getElementById("ipsae-mol-left"), {backgroundColor: "#020617"});
+      ipsaeViewerLeft = $3Dmol.createViewer(document.getElementById("ipsae-mol-left"), {backgroundColor: "#020617"});
     }
     if (!ipsaeViewerRight) {
-      ipsaeViewerRight = allViewers[1] || $3Dmol.createViewer(document.getElementById("ipsae-mol-right"), {backgroundColor: "#020617"});
+      ipsaeViewerRight = $3Dmol.createViewer(document.getElementById("ipsae-mol-right"), {backgroundColor: "#020617"});
     }
 
-    const [t1, t2] = await Promise.all([fetchIpsaePdb(cfg.pdb1), fetchIpsaePdb(cfg.pdb2)]);
-    [ipsaeViewerLeft, ipsaeViewerRight].forEach((viewer, idx) => {
-      viewer.removeAllModels();
-      viewer.removeAllShapes();
-      viewer.removeAllLabels();
-      viewer.addModel(idx === 0 ? t1 : t2, "pdb");
-    });
+    const pairChanged = loadedIpsaeKey !== key;
+    if (pairChanged) {
+      const [t1, t2] = await Promise.all([fetchIpsaePdb(cfg.pdb1), fetchIpsaePdb(cfg.pdb2)]);
+      [ipsaeViewerLeft, ipsaeViewerRight].forEach((viewer, idx) => {
+        viewer.removeAllModels();
+        viewer.removeAllShapes();
+        viewer.removeAllLabels();
+        viewer.addModel(idx === 0 ? t1 : t2, "pdb");
+      });
+      loadedIpsaeKey = key;
+    } else {
+      [ipsaeViewerLeft, ipsaeViewerRight].forEach(viewer => {
+        viewer.removeAllShapes();
+        viewer.removeAllLabels();
+      });
+    }
 
-    return { viewers: [ipsaeViewerLeft, ipsaeViewerRight], cfg };
+    return { viewers: [ipsaeViewerLeft, ipsaeViewerRight], cfg, shouldZoom: Boolean(pairChanged || forceZoom) };
   }
 
-  async function showMiniPaeWindow() {
+  async function showMiniPaeWindow(forceZoom) {
     setPressedButton("btn-ipsae-window");
-    const { viewers, cfg } = await loadIpsaePairModels();
-    Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : viewers).forEach(viewer => {
-      viewer.setStyle({}, {cartoon: {color: "0x1e293b", opacity: 0.45}});
+    const { viewers, cfg, shouldZoom } = await loadIpsaePairModels(forceZoom);
+    viewers.forEach(viewer => {
+      viewer.setStyle({}, {cartoon: {color: "#334155", opacity: 0.45}});
     });
     const [v0, v1] = viewers;
-    v0.setStyle({resi: cfg.minipaeWindow}, {cartoon: {color: "0x38bdf8"}, stick: {colorscheme: "cyanCarbon", radius: 0.28}});
-    v0.addLabel("5×5 MiniPAE Docking Groove", {resi: cfg.minipaeWindow[0]}, {backgroundColor: "0x0c4a6e", fontColor: "0x7dd3fc", fontSize: 11});
-    v0.zoomTo();
+    v0.setStyle({resi: cfg.minipaeWindow}, {cartoon: {color: "#38bdf8"}, stick: {colorscheme: "cyanCarbon", radius: 0.28}});
+    v0.addLabel("5×5 MiniPAE Docking Groove", {resi: cfg.minipaeWindow[0]}, {backgroundColor: "#0c4a6e", fontColor: "#7dd3fc", fontSize: 11});
+    if (shouldZoom) v0.zoomTo();
     v0.render();
 
-    v1.setStyle({resi: cfg.minipaeWindow}, {cartoon: {color: "0xfacc15"}, stick: {colorscheme: "yellowCarbon", radius: 0.28}});
-    v1.addLabel("★ MiniPAE = 0.475 Å (Win 41×31)", {resi: cfg.minipaeWindow[0]}, {backgroundColor: "0x713f12", fontColor: "0xfef08a", fontSize: 11});
-    v1.zoomTo();
+    v1.setStyle({resi: cfg.minipaeWindow}, {cartoon: {color: "#facc15"}, stick: {colorscheme: "yellowCarbon", radius: 0.28}});
+    v1.addLabel("★ MiniPAE = 0.475 Å (Win 41×31)", {resi: cfg.minipaeWindow[0]}, {backgroundColor: "#713f12", fontColor: "#fef08a", fontSize: 11});
+    if (shouldZoom) v1.zoomTo();
     v1.render();
 
     document.getElementById("ipsae-chemistry-lesson").textContent = cfg.windowLesson;
@@ -346,14 +354,14 @@ Use the interactive dual-canvas 3Dmol.js studio below to inspect how Layer 21 (`
 
   async function showIpsaeRescue() {
     setPressedButton("btn-ipsae-rescue");
-    const { viewers, cfg } = await loadIpsaePairModels();
-    Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : viewers).forEach(viewer => {
-      viewer.setStyle({}, {cartoon: {color: "0x334155", opacity: 0.40}});
-      viewer.setStyle({resi: cfg.idrTail}, {cartoon: {color: "0xf97316", opacity: 0.85}});
-      viewer.setStyle({resi: cfg.minipaeWindow}, {cartoon: {color: "0xa855f7"}, stick: {colorscheme: "purpleCarbon", radius: 0.30}});
-      viewer.addLabel("Bound SLiM (PAE < 10 Å → ipSAE 0.832)", {resi: cfg.minipaeWindow[2]}, {backgroundColor: "0x4c1d95", fontColor: "0xe9d5ff", fontSize: 11});
-      viewer.addLabel("Flexible IDR Linker (Ignored by d0(N_i))", {resi: cfg.idrTail[2]}, {backgroundColor: "0x7c2d12", fontColor: "0xfed7aa", fontSize: 11});
-      viewer.zoomTo();
+    const { viewers, cfg, shouldZoom } = await loadIpsaePairModels(false);
+    viewers.forEach(viewer => {
+      viewer.setStyle({}, {cartoon: {color: "#334155", opacity: 0.40}});
+      viewer.setStyle({resi: cfg.idrTail}, {cartoon: {color: "#f97316", opacity: 0.85}});
+      viewer.setStyle({resi: cfg.minipaeWindow}, {cartoon: {color: "#a855f7"}, stick: {colorscheme: "purpleCarbon", radius: 0.30}});
+      viewer.addLabel("Bound SLiM (PAE < 10 Å → ipSAE 0.832)", {resi: cfg.minipaeWindow[2]}, {backgroundColor: "#4c1d95", fontColor: "#e9d5ff", fontSize: 11});
+      viewer.addLabel("Flexible IDR Linker (Ignored by d0(N_i))", {resi: cfg.idrTail[2]}, {backgroundColor: "#7c2d12", fontColor: "#fed7aa", fontSize: 11});
+      if (shouldZoom) viewer.zoomTo();
       viewer.render();
     });
     document.getElementById("ipsae-chemistry-lesson").textContent = cfg.rescueLesson;
@@ -361,13 +369,13 @@ Use the interactive dual-canvas 3Dmol.js studio below to inspect how Layer 21 (`
 
   async function showCatalyticPocket() {
     setPressedButton("btn-ipsae-pocket");
-    const { viewers, cfg } = await loadIpsaePairModels();
-    Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : viewers).forEach(viewer => {
-      viewer.setStyle({}, {cartoon: {color: "0x1e293b", opacity: 0.42}});
-      viewer.setStyle({resi: cfg.minipaeWindow}, {cartoon: {color: "0x38bdf8", opacity: 0.75}});
-      viewer.setStyle({resi: cfg.catalyticRes}, {cartoon: {color: "0x10b981"}, stick: {colorscheme: "greenCarbon", radius: 0.32}});
-      viewer.addLabel("★ Orthogonal pk1 Catalytic Triad", {resi: cfg.catalyticRes[0]}, {backgroundColor: "0x064e3b", fontColor: "0x6ee7b7", fontSize: 11});
-      viewer.zoomTo();
+    const { viewers, cfg, shouldZoom } = await loadIpsaePairModels(false);
+    viewers.forEach(viewer => {
+      viewer.setStyle({}, {cartoon: {color: "#334155", opacity: 0.42}});
+      viewer.setStyle({resi: cfg.minipaeWindow}, {cartoon: {color: "#38bdf8", opacity: 0.75}});
+      viewer.setStyle({resi: cfg.catalyticRes}, {cartoon: {color: "#10b981"}, stick: {colorscheme: "greenCarbon", radius: 0.32}});
+      viewer.addLabel("★ Orthogonal pk1 Catalytic Triad", {resi: cfg.catalyticRes[0]}, {backgroundColor: "#064e3b", fontColor: "#6ee7b7", fontSize: 11});
+      if (shouldZoom) viewer.zoomTo();
       viewer.render();
     });
     document.getElementById("ipsae-chemistry-lesson").textContent = cfg.pocketLesson;
@@ -375,7 +383,7 @@ Use the interactive dual-canvas 3Dmol.js studio below to inspect how Layer 21 (`
 
   async function resetIpsaeView() {
     setPressedButton("btn-ipsae-reset");
-    const { viewers, cfg } = await loadIpsaePairModels();
+    const { viewers, cfg } = await loadIpsaePairModels(true);
     const [v0, v1] = viewers;
     v0.setStyle({}, {cartoon: {color: "cyan"}});
     v0.zoomTo();
@@ -388,16 +396,16 @@ Use the interactive dual-canvas 3Dmol.js studio below to inspect how Layer 21 (`
 
   document.addEventListener("DOMContentLoaded", () => {
     const sel = document.getElementById("select-ipsae-pair");
-    if (sel) sel.addEventListener("change", showMiniPaeWindow);
+    if (sel) sel.addEventListener("change", () => showMiniPaeWindow(true));
     const b1 = document.getElementById("btn-ipsae-window");
-    if (b1) b1.addEventListener("click", showMiniPaeWindow);
+    if (b1) b1.addEventListener("click", () => showMiniPaeWindow(false));
     const b2 = document.getElementById("btn-ipsae-rescue");
     if (b2) b2.addEventListener("click", showIpsaeRescue);
     const b3 = document.getElementById("btn-ipsae-pocket");
     if (b3) b3.addEventListener("click", showCatalyticPocket);
     const b4 = document.getElementById("btn-ipsae-reset");
     if (b4) b4.addEventListener("click", resetIpsaeView);
-    setTimeout(showMiniPaeWindow, 250);
+    setTimeout(() => showMiniPaeWindow(true), 250);
   });
 })();
 </script>

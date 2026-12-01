@@ -35,6 +35,11 @@
             if (!registeredContainers.includes(el)) {
                 registeredContainers.push(el);
             }
+            if (typeof window.$3Dmol !== 'undefined' && window.$3Dmol) {
+                if (!window.$3Dmol.viewers) window.$3Dmol.viewers = {};
+                const regKey = el.id || ('pgbio_viewer_' + registeredContainers.indexOf(el));
+                window.$3Dmol.viewers[regKey] = viewer;
+            }
         }
 
         if (!viewer.__pgBioWrapped) {
@@ -51,7 +56,12 @@
                 const origAddModel = viewer.addModel.bind(viewer);
                 viewer.addModel = function (...args) {
                     const res = origAddModel(...args);
-                    setTimeout(() => captureBaseCenter(viewer), 0);
+                    setTimeout(() => {
+                        captureBaseCenter(viewer);
+                        if (typeof viewer.__pgBioRebindClickable === 'function') {
+                            viewer.__pgBioRebindClickable();
+                        }
+                    }, 0);
                     return res;
                 };
             }
@@ -67,13 +77,35 @@
         if (typeof window.$3Dmol.createViewer !== 'function') return;
 
         const origCreate = window.$3Dmol.createViewer.bind(window.$3Dmol);
-        window.$3Dmol.createViewer = function (elOrId, config) {
+        const wrappedCreate = function (elOrId, config) {
             const viewer = origCreate(elOrId, config);
             instrumentViewer(viewer, elOrId);
             setTimeout(discoverAndBindPairs, 60);
             return viewer;
         };
-        window.$3Dmol.__pgBioHookedCreateViewer = true;
+        try {
+            Object.defineProperty(window.$3Dmol, 'createViewer', {
+                value: wrappedCreate,
+                writable: true,
+                configurable: true,
+                enumerable: true
+            });
+            Object.defineProperty(window.$3Dmol, '__pgBioHookedCreateViewer', {
+                value: true,
+                writable: true,
+                configurable: true
+            });
+        } catch (_err) {
+            const cloned = Object.assign({}, window.$3Dmol);
+            cloned.createViewer = wrappedCreate;
+            cloned.__pgBioHookedCreateViewer = true;
+            window.$3Dmol = cloned;
+        }
+    }
+
+    function viewerHasAtoms(v) {
+        if (!v || !Array.isArray(v.models) || v.models.length === 0) return false;
+        return v.models.some(m => m && Array.isArray(m.atoms) && m.atoms.length > 0);
     }
 
     function syncPairViews(pair) {
@@ -81,6 +113,7 @@
         const target = pair.follower;
         if (!source || !target) return;
         if (typeof source.getView !== 'function' || typeof target.getView !== 'function') return;
+        if (!viewerHasAtoms(source) || !viewerHasAtoms(target)) return;
 
         const sView = source.getView(); // [cx, cy, cz, zoom, qx, qy, qz, qw]
         const tView = target.getView();
@@ -303,7 +336,9 @@
         const leftColor = getBaseColor(leftContainer, 'cyan');
         const rightColor = getBaseColor(rightContainer, 'magenta');
 
-        if (typeof vRight.setClickable === 'function' && typeof vLeft.setClickable === 'function') {
+        const bindClickables = () => {
+            if (typeof vRight.setClickable !== 'function' || typeof vLeft.setClickable !== 'function') return;
+            if (!viewerHasAtoms(vLeft) || !viewerHasAtoms(vRight)) return;
             vRight.setClickable({}, true, function (atom) {
                 const resi = atom.resi;
                 const chain = atom.chain;
@@ -341,7 +376,10 @@
                 if (chain) vRight.setStyle({ chain: chain, resi: resi }, { cartoon: { color: 'white' } });
                 vRight.render();
             });
-        }
+        };
+        vLeft.__pgBioRebindClickable = bindClickables;
+        vRight.__pgBioRebindClickable = bindClickables;
+        bindClickables();
     }
 
     function discoverAndBindPairs() {

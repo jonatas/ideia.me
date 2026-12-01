@@ -229,8 +229,6 @@ Notice how `pg_bio`'s multi-layer architecture immediately tells the medicinal c
 
 Explore the real AlphaFold 3D structures of the KAIST colorectal cancer reversion trio below—stored locally in `/assets/models/AF-Q92769-F1-model_v4.pdb`, `/assets/models/AF-P10242-F1-model_v4.pdb`, and `/assets/models/AF-Q9Y261-F1-model_v4.pdb` and synchronized by our global `pg_bio_sync.js` dual-camera engine (rotate or zoom either canvas and both move in lockstep; click any residue to cross-highlight!).
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/2.1.0/3Dmol-min.js"></script>
-
 <div style="background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 1.25rem; margin: 1.75rem 0; color: #f8fafc; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.4);">
   <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1rem; border-bottom: 1px solid #1e293b; padding-bottom: 0.85rem;">
     <div>
@@ -337,11 +335,13 @@ Explore the real AlphaFold 3D structures of the KAIST colorectal cancer reversio
 
   let kaistViewerLeft = null;
   let kaistViewerRight = null;
+  let loadedKaistKey = null;
   const kaistPdbCache = {};
 
   async function fetchKaistPdb(url) {
     if (!kaistPdbCache[url]) {
       const resp = await fetch(url);
+      if (!resp.ok) throw new Error("Failed to load PDB: " + url);
       kaistPdbCache[url] = await resp.text();
     }
     return kaistPdbCache[url];
@@ -354,48 +354,56 @@ Explore the real AlphaFold 3D structures of the KAIST colorectal cancer reversio
     });
   }
 
-  async function loadKaistPairModels() {
+  async function loadKaistPairModels(forceZoom) {
     const sel = document.getElementById("select-kaist-pair");
     const key = sel ? sel.value : "hdac2_myb";
     const cfg = KAIST_PAIRS[key] || KAIST_PAIRS.hdac2_myb;
     document.getElementById("kaist-title-left").textContent = cfg.title1;
     document.getElementById("kaist-title-right").textContent = cfg.title2;
 
-    const allViewers = Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : {});
     if (!kaistViewerLeft) {
-      kaistViewerLeft = allViewers[0] || $3Dmol.createViewer(document.getElementById("kaist-mol-left"), {backgroundColor: "#020617"});
+      kaistViewerLeft = $3Dmol.createViewer(document.getElementById("kaist-mol-left"), {backgroundColor: "#020617"});
     }
     if (!kaistViewerRight) {
-      kaistViewerRight = allViewers[1] || $3Dmol.createViewer(document.getElementById("kaist-mol-right"), {backgroundColor: "#020617"});
+      kaistViewerRight = $3Dmol.createViewer(document.getElementById("kaist-mol-right"), {backgroundColor: "#020617"});
     }
 
-    const [t1, t2] = await Promise.all([fetchKaistPdb(cfg.pdb1), fetchKaistPdb(cfg.pdb2)]);
-    [kaistViewerLeft, kaistViewerRight].forEach((viewer, idx) => {
-      viewer.removeAllModels();
-      viewer.removeAllShapes();
-      viewer.removeAllLabels();
-      viewer.addModel(idx === 0 ? t1 : t2, "pdb");
-    });
+    const pairChanged = loadedKaistKey !== key;
+    if (pairChanged) {
+      const [t1, t2] = await Promise.all([fetchKaistPdb(cfg.pdb1), fetchKaistPdb(cfg.pdb2)]);
+      [kaistViewerLeft, kaistViewerRight].forEach((viewer, idx) => {
+        viewer.removeAllModels();
+        viewer.removeAllShapes();
+        viewer.removeAllLabels();
+        viewer.addModel(idx === 0 ? t1 : t2, "pdb");
+      });
+      loadedKaistKey = key;
+    } else {
+      [kaistViewerLeft, kaistViewerRight].forEach(viewer => {
+        viewer.removeAllShapes();
+        viewer.removeAllLabels();
+      });
+    }
 
-    return { viewers: [kaistViewerLeft, kaistViewerRight], cfg };
+    return { viewers: [kaistViewerLeft, kaistViewerRight], cfg, shouldZoom: Boolean(pairChanged || forceZoom) };
   }
 
-  async function showKaistCatalyticCores() {
+  async function showKaistCatalyticCores(forceZoom) {
     setPressedKaistButton("btn-kaist-catalytic");
-    const { viewers, cfg } = await loadKaistPairModels();
-    Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : viewers).forEach(viewer => {
-      viewer.setStyle({}, {cartoon: {color: "0x1e293b", opacity: 0.45}});
+    const { viewers, cfg, shouldZoom } = await loadKaistPairModels(forceZoom);
+    viewers.forEach(viewer => {
+      viewer.setStyle({}, {cartoon: {color: "#334155", opacity: 0.45}});
     });
     const [v0, v1] = viewers;
-    v0.setStyle({resi: cfg.core1}, {cartoon: {color: "0x10b981"}, stick: {colorscheme: "greenCarbon", radius: 0.30}});
-    v0.addLabel(cfg.core1Label, {resi: cfg.core1[0]}, {backgroundColor: "0x064e3b", fontColor: "0x6ee7b7", fontSize: 11});
-    v0.zoomTo();
+    v0.setStyle({resi: cfg.core1}, {cartoon: {color: "#10b981"}, stick: {colorscheme: "greenCarbon", radius: 0.30}});
+    v0.addLabel(cfg.core1Label, {resi: cfg.core1[0]}, {backgroundColor: "#064e3b", fontColor: "#6ee7b7", fontSize: 11});
+    if (shouldZoom) v0.zoomTo();
     v0.render();
 
-    v1.setStyle({resi: cfg.core2}, {cartoon: {color: "0x38bdf8", opacity: 0.88}});
-    v1.setStyle({resi: cfg.core2Focus}, {cartoon: {color: "0xfacc15"}, stick: {colorscheme: "yellowCarbon", radius: 0.30}});
-    v1.addLabel(cfg.core2Label, {resi: cfg.core2Focus[0]}, {backgroundColor: "0x713f12", fontColor: "0xfef08a", fontSize: 11});
-    v1.zoomTo();
+    v1.setStyle({resi: cfg.core2}, {cartoon: {color: "#38bdf8", opacity: 0.88}});
+    v1.setStyle({resi: cfg.core2Focus}, {cartoon: {color: "#facc15"}, stick: {colorscheme: "yellowCarbon", radius: 0.30}});
+    v1.addLabel(cfg.core2Label, {resi: cfg.core2Focus[0]}, {backgroundColor: "#713f12", fontColor: "#fef08a", fontSize: 11});
+    if (shouldZoom) v1.zoomTo();
     v1.render();
 
     document.getElementById("kaist-chemistry-lesson").textContent = cfg.catalyticLesson;
@@ -403,21 +411,21 @@ Explore the real AlphaFold 3D structures of the KAIST colorectal cancer reversio
 
   async function showKaistSlimMotifs() {
     setPressedKaistButton("btn-kaist-slim");
-    const { viewers, cfg } = await loadKaistPairModels();
-    Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : viewers).forEach(viewer => {
-      viewer.setStyle({}, {cartoon: {color: "0x1e293b", opacity: 0.38}});
+    const { viewers, cfg, shouldZoom } = await loadKaistPairModels(false);
+    viewers.forEach(viewer => {
+      viewer.setStyle({}, {cartoon: {color: "#334155", opacity: 0.38}});
     });
     const [v0, v1] = viewers;
-    v0.setStyle({resi: cfg.core1}, {cartoon: {color: "0x38bdf8", opacity: 0.75}});
-    v0.setStyle({resi: cfg.slim1}, {cartoon: {color: "0xf43f5e"}, stick: {colorscheme: "magentaCarbon", radius: 0.32}});
-    v0.addLabel(cfg.slim1Label, {resi: cfg.slim1[2]}, {backgroundColor: "0x881337", fontColor: "0xfecdd3", fontSize: 11});
-    v0.zoomTo();
+    v0.setStyle({resi: cfg.core1}, {cartoon: {color: "#38bdf8", opacity: 0.75}});
+    v0.setStyle({resi: cfg.slim1}, {cartoon: {color: "#f43f5e"}, stick: {colorscheme: "magentaCarbon", radius: 0.32}});
+    v0.addLabel(cfg.slim1Label, {resi: cfg.slim1[2]}, {backgroundColor: "#881337", fontColor: "#fecdd3", fontSize: 11});
+    if (shouldZoom) v0.zoomTo();
     v0.render();
 
-    v1.setStyle({resi: cfg.core2}, {cartoon: {color: "0x38bdf8", opacity: 0.70}});
-    v1.setStyle({resi: cfg.slim2}, {cartoon: {color: "0xf43f5e"}, stick: {colorscheme: "magentaCarbon", radius: 0.35}, sphere: {color: "0xf43f5e", radius: 0.55, opacity: 0.65}});
-    v1.addLabel(cfg.slim2Label, {resi: cfg.slim2[3]}, {backgroundColor: "0x881337", fontColor: "0xfecdd3", fontSize: 11});
-    v1.zoomTo();
+    v1.setStyle({resi: cfg.core2}, {cartoon: {color: "#38bdf8", opacity: 0.70}});
+    v1.setStyle({resi: cfg.slim2}, {cartoon: {color: "#f43f5e"}, stick: {colorscheme: "magentaCarbon", radius: 0.35}, sphere: {color: "#f43f5e", radius: 0.55, opacity: 0.65}});
+    v1.addLabel(cfg.slim2Label, {resi: cfg.slim2[3]}, {backgroundColor: "#881337", fontColor: "#fecdd3", fontSize: 11});
+    if (shouldZoom) v1.zoomTo();
     v1.render();
 
     document.getElementById("kaist-chemistry-lesson").textContent = cfg.slimLesson;
@@ -425,20 +433,20 @@ Explore the real AlphaFold 3D structures of the KAIST colorectal cancer reversio
 
   async function showKaistIdrContrast() {
     setPressedKaistButton("btn-kaist-idr");
-    const { viewers, cfg } = await loadKaistPairModels();
-    Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : viewers).forEach(viewer => {
-      viewer.setStyle({}, {cartoon: {color: "0xa855f7", opacity: 0.85}});
+    const { viewers, cfg, shouldZoom } = await loadKaistPairModels(false);
+    viewers.forEach(viewer => {
+      viewer.setStyle({}, {cartoon: {color: "#a855f7", opacity: 0.85}});
     });
     const [v0, v1] = viewers;
-    v0.setStyle({resi: cfg.idr1}, {cartoon: {color: "0xf97316", opacity: 0.85}});
-    v0.addLabel("Structured Fold vs. C-Term IDR Tail", {resi: cfg.core1[0]}, {backgroundColor: "0x4c1d95", fontColor: "0xe9d5ff", fontSize: 11});
-    v0.zoomTo();
+    v0.setStyle({resi: cfg.idr1}, {cartoon: {color: "#f97316", opacity: 0.85}});
+    v0.addLabel("Structured Fold vs. C-Term IDR Tail", {resi: cfg.core1[0]}, {backgroundColor: "#4c1d95", fontColor: "#e9d5ff", fontSize: 11});
+    if (shouldZoom) v0.zoomTo();
     v0.render();
 
-    v1.setStyle({resi: cfg.idr2}, {cartoon: {color: "0xf97316", opacity: 0.82}});
-    v1.setStyle({resi: cfg.slim2}, {cartoon: {color: "0x10b981"}, stick: {colorscheme: "greenCarbon", radius: 0.34}});
-    v1.addLabel("72% Disordered TF Halo (Orange) + Rescued SLiM (Emerald)", {resi: cfg.slim2[2]}, {backgroundColor: "0x064e3b", fontColor: "0x6ee7b7", fontSize: 11});
-    v1.zoomTo();
+    v1.setStyle({resi: cfg.idr2}, {cartoon: {color: "#f97316", opacity: 0.82}});
+    v1.setStyle({resi: cfg.slim2}, {cartoon: {color: "#10b981"}, stick: {colorscheme: "greenCarbon", radius: 0.34}});
+    v1.addLabel("72% Disordered TF Halo (Orange) + Rescued SLiM (Emerald)", {resi: cfg.slim2[2]}, {backgroundColor: "#064e3b", fontColor: "#6ee7b7", fontSize: 11});
+    if (shouldZoom) v1.zoomTo();
     v1.render();
 
     document.getElementById("kaist-chemistry-lesson").textContent = cfg.idrLesson;
@@ -446,7 +454,7 @@ Explore the real AlphaFold 3D structures of the KAIST colorectal cancer reversio
 
   async function resetKaistView() {
     setPressedKaistButton("btn-kaist-reset");
-    const { viewers, cfg } = await loadKaistPairModels();
+    const { viewers, cfg } = await loadKaistPairModels(true);
     const [v0, v1] = viewers;
     v0.setStyle({}, {cartoon: {color: "cyan"}});
     v0.zoomTo();
@@ -459,16 +467,16 @@ Explore the real AlphaFold 3D structures of the KAIST colorectal cancer reversio
 
   document.addEventListener("DOMContentLoaded", () => {
     const sel = document.getElementById("select-kaist-pair");
-    if (sel) sel.addEventListener("change", showKaistCatalyticCores);
+    if (sel) sel.addEventListener("change", () => showKaistCatalyticCores(true));
     const b1 = document.getElementById("btn-kaist-catalytic");
-    if (b1) b1.addEventListener("click", showKaistCatalyticCores);
+    if (b1) b1.addEventListener("click", () => showKaistCatalyticCores(false));
     const b2 = document.getElementById("btn-kaist-slim");
     if (b2) b2.addEventListener("click", showKaistSlimMotifs);
     const b3 = document.getElementById("btn-kaist-idr");
     if (b3) b3.addEventListener("click", showKaistIdrContrast);
     const b4 = document.getElementById("btn-kaist-reset");
     if (b4) b4.addEventListener("click", resetKaistView);
-    setTimeout(showKaistCatalyticCores, 250);
+    setTimeout(() => showKaistCatalyticCores(true), 250);
   });
 })();
 </script>

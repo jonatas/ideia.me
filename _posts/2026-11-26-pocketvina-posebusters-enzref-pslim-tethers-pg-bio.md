@@ -209,7 +209,6 @@ Our blog features the global interactive 3D synchronization plugin (`pg_bio_sync
   </div>
 </div>
 
-<script src="https://3Dmol.csb.pitt.edu/build/3Dmol-min.js"></script>
 <script>
 (function() {
   const PB_PAIRS = {
@@ -256,95 +255,108 @@ Our blog features the global interactive 3D synchronization plugin (`pg_bio_sync
 
   let pbViewerLeft = null;
   let pbViewerRight = null;
+  let loadedPbKey = null;
   const pbPdbCache = {};
 
   async function fetchPbPdb(url) {
     if (!pbPdbCache[url]) {
       const resp = await fetch(url);
+      if (!resp.ok) throw new Error("Failed to load PDB: " + url);
       pbPdbCache[url] = await resp.text();
     }
     return pbPdbCache[url];
   }
 
-  async function loadPbPairModels() {
+  async function loadPbPairModels(forceZoom) {
     const sel = document.getElementById("select-pb-pair");
     const key = sel ? sel.value : "magadi";
     const cfg = PB_PAIRS[key] || PB_PAIRS.magadi;
     document.getElementById("pb-title-left").textContent = cfg.title1;
     document.getElementById("pb-title-right").textContent = cfg.title2;
 
+    const leftEl = document.getElementById("pb-mol-left");
+    const rightEl = document.getElementById("pb-mol-right");
     const allViewers = Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : {});
     if (!pbViewerLeft) {
-      pbViewerLeft = allViewers[0] || $3Dmol.createViewer(document.getElementById("pb-mol-left"), {backgroundColor: "#020617"});
+      pbViewerLeft = (leftEl && leftEl.__pgBioViewer) || allViewers[0] || $3Dmol.createViewer(leftEl, {backgroundColor: "#020617"});
     }
     if (!pbViewerRight) {
-      pbViewerRight = allViewers[1] || $3Dmol.createViewer(document.getElementById("pb-mol-right"), {backgroundColor: "#020617"});
+      pbViewerRight = (rightEl && rightEl.__pgBioViewer) || allViewers[1] || $3Dmol.createViewer(rightEl, {backgroundColor: "#020617"});
     }
 
-    const [t1, t2] = await Promise.all([fetchPbPdb(cfg.pdb1), fetchPbPdb(cfg.pdb2)]);
-    [pbViewerLeft, pbViewerRight].forEach((viewer, idx) => {
-      viewer.removeAllModels();
-      viewer.removeAllShapes();
-      viewer.removeAllLabels();
-      viewer.addModel(idx === 0 ? t1 : t2, "pdb");
-    });
+    const pairChanged = loadedPbKey !== key;
+    if (pairChanged) {
+      const [t1, t2] = await Promise.all([fetchPbPdb(cfg.pdb1), fetchPbPdb(cfg.pdb2)]);
+      [pbViewerLeft, pbViewerRight].forEach((viewer, idx) => {
+        viewer.removeAllModels();
+        viewer.removeAllShapes();
+        viewer.removeAllLabels();
+        viewer.addModel(idx === 0 ? t1 : t2, "pdb");
+      });
+      loadedPbKey = key;
+    } else {
+      [pbViewerLeft, pbViewerRight].forEach(viewer => {
+        viewer.removeAllShapes();
+        viewer.removeAllLabels();
+      });
+    }
 
-    return { viewers: [pbViewerLeft, pbViewerRight], cfg };
+    return { viewers: [pbViewerLeft, pbViewerRight], cfg, shouldZoom: Boolean(pairChanged || forceZoom) };
   }
 
-  async function highlightPbPockets() {
-    const { viewers, cfg } = await loadPbPairModels();
-    Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : viewers).forEach(viewer => {
-      viewer.setStyle({}, {cartoon: {color: "0x1e293b", opacity: 0.45}});
+  async function highlightPbPockets(forceZoom) {
+    const { viewers, cfg, shouldZoom } = await loadPbPairModels(forceZoom);
+    viewers.forEach(viewer => {
+      viewer.setStyle({}, {cartoon: {color: "#334155", opacity: 0.45}});
     });
     const [v0, v1] = viewers;
-    v0.setStyle({resi: cfg.pocketRes1}, {cartoon: {color: "0x10b981"}, stick: {colorscheme: "greenCarbon", radius: 0.25}});
-    v0.addLabel("★ pk1 SAS + 21/21 PoseBusters", {resi: cfg.pocketRes1[0]}, {backgroundColor: "0x064e3b", fontColor: "0x6ee7b7", fontSize: 11});
-    v0.zoomTo();
+    v0.setStyle({resi: cfg.pocketRes1}, {cartoon: {color: "#10b981"}, stick: {colorscheme: "greenCarbon", radius: 0.25}});
+    v0.addLabel("★ pk1 SAS + 21/21 PoseBusters", {resi: cfg.pocketRes1[0]}, {backgroundColor: "#064e3b", fontColor: "#6ee7b7", fontSize: 11});
+    if (shouldZoom) v0.zoomTo();
     v0.render();
 
-    v1.setStyle({resi: cfg.pocketRes2}, {cartoon: {color: "0x38bdf8"}, stick: {colorscheme: "cyanCarbon", radius: 0.25}});
-    v1.addLabel("★ pk1/pk2 Dual-Ledger Valid", {resi: cfg.pocketRes2[0]}, {backgroundColor: "0x0c4a6e", fontColor: "0x7dd3fc", fontSize: 11});
-    v1.zoomTo();
+    v1.setStyle({resi: cfg.pocketRes2}, {cartoon: {color: "#38bdf8"}, stick: {colorscheme: "cyanCarbon", radius: 0.25}});
+    v1.addLabel("★ pk1/pk2 Dual-Ledger Valid", {resi: cfg.pocketRes2[0]}, {backgroundColor: "#0c4a6e", fontColor: "#7dd3fc", fontSize: 11});
+    if (shouldZoom) v1.zoomTo();
     v1.render();
 
     document.getElementById("pb-chemistry-lesson").textContent = cfg.pocketLesson;
   }
 
   async function highlightPbEnzRef() {
-    const { viewers, cfg } = await loadPbPairModels();
-    Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : viewers).forEach(viewer => {
-      viewer.setStyle({}, {cartoon: {color: "0x1e293b", opacity: 0.42}});
+    const { viewers, cfg, shouldZoom } = await loadPbPairModels(false);
+    viewers.forEach(viewer => {
+      viewer.setStyle({}, {cartoon: {color: "#334155", opacity: 0.42}});
     });
     const [v0, v1] = viewers;
-    v0.setStyle({resi: cfg.catalyticRes1}, {cartoon: {color: "0xf59e0b"}, stick: {colorscheme: "orangeCarbon", radius: 0.30}});
-    v0.addLabel("EnzRef d_react -> c_fwd Triad", {resi: cfg.catalyticRes1[0]}, {backgroundColor: "0x78350f", fontColor: "0xfde68a", fontSize: 11});
-    v0.zoomTo();
+    v0.setStyle({resi: cfg.catalyticRes1}, {cartoon: {color: "#f59e0b"}, stick: {colorscheme: "orangeCarbon", radius: 0.30}});
+    v0.addLabel("EnzRef d_react -> c_fwd Triad", {resi: cfg.catalyticRes1[0]}, {backgroundColor: "#78350f", fontColor: "#fde68a", fontSize: 11});
+    if (shouldZoom) v0.zoomTo();
     v0.render();
 
-    v1.setStyle({resi: cfg.catalyticRes2}, {cartoon: {color: "0xfacc15"}, stick: {colorscheme: "yellowCarbon", radius: 0.30}});
-    v1.addLabel("2.09M/s SIMD Forward Flux", {resi: cfg.catalyticRes2[0]}, {backgroundColor: "0x713f12", fontColor: "0xfef08a", fontSize: 11});
-    v1.zoomTo();
+    v1.setStyle({resi: cfg.catalyticRes2}, {cartoon: {color: "#facc15"}, stick: {colorscheme: "yellowCarbon", radius: 0.30}});
+    v1.addLabel("2.09M/s SIMD Forward Flux", {resi: cfg.catalyticRes2[0]}, {backgroundColor: "#713f12", fontColor: "#fef08a", fontSize: 11});
+    if (shouldZoom) v1.zoomTo();
     v1.render();
 
     document.getElementById("pb-chemistry-lesson").textContent = cfg.enzrefLesson;
   }
 
   async function highlightPbTether() {
-    const { viewers, cfg } = await loadPbPairModels();
-    Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : viewers).forEach(viewer => {
-      viewer.setStyle({}, {cartoon: {color: "0x334155", opacity: 0.45}});
-      viewer.setStyle({resn: ["ASP", "GLU"]}, {cartoon: {color: "0xf97316"}, stick: {colorscheme: "orangeCarbon", radius: 0.22}});
-      viewer.setStyle({resi: [1,2,3,4,5,6,7,8,9,10,11,12]}, {cartoon: {color: "0xa855f7"}, stick: {colorscheme: "purpleCarbon", radius: 0.26}});
-      viewer.addLabel("pSLiM vec16 Tether + Brine Armor", {resi: 4}, {backgroundColor: "0x4c1d95", fontColor: "0xe9d5ff", fontSize: 11});
-      viewer.zoomTo();
+    const { viewers, cfg, shouldZoom } = await loadPbPairModels(false);
+    viewers.forEach(viewer => {
+      viewer.setStyle({}, {cartoon: {color: "#334155", opacity: 0.45}});
+      viewer.setStyle({resn: ["ASP", "GLU"]}, {cartoon: {color: "#f97316"}, stick: {colorscheme: "orangeCarbon", radius: 0.22}});
+      viewer.setStyle({resi: [1,2,3,4,5,6,7,8,9,10,11,12]}, {cartoon: {color: "#a855f7"}, stick: {colorscheme: "purpleCarbon", radius: 0.26}});
+      viewer.addLabel("pSLiM vec16 Tether + Brine Armor", {resi: 4}, {backgroundColor: "#4c1d95", fontColor: "#e9d5ff", fontSize: 11});
+      if (shouldZoom) viewer.zoomTo();
       viewer.render();
     });
     document.getElementById("pb-chemistry-lesson").textContent = cfg.tetherLesson;
   }
 
   async function resetPbView() {
-    const { viewers, cfg } = await loadPbPairModels();
+    const { viewers, cfg } = await loadPbPairModels(true);
     const [v0, v1] = viewers;
     v0.setStyle({}, {cartoon: {color: "cyan"}});
     v0.zoomTo();
@@ -357,16 +369,16 @@ Our blog features the global interactive 3D synchronization plugin (`pg_bio_sync
 
   document.addEventListener("DOMContentLoaded", () => {
     const sel = document.getElementById("select-pb-pair");
-    if (sel) sel.addEventListener("change", highlightPbPockets);
+    if (sel) sel.addEventListener("change", () => highlightPbPockets(true));
     const b1 = document.getElementById("btn-pb-pockets");
-    if (b1) b1.addEventListener("click", highlightPbPockets);
+    if (b1) b1.addEventListener("click", () => highlightPbPockets(false));
     const b2 = document.getElementById("btn-pb-enzref");
     if (b2) b2.addEventListener("click", highlightPbEnzRef);
     const b3 = document.getElementById("btn-pb-tether");
     if (b3) b3.addEventListener("click", highlightPbTether);
     const b4 = document.getElementById("btn-pb-reset");
     if (b4) b4.addEventListener("click", resetPbView);
-    setTimeout(highlightPbPockets, 250);
+    setTimeout(() => highlightPbPockets(true), 250);
   });
 })();
 </script>

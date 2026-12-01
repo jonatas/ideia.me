@@ -141,7 +141,67 @@ HETATM    5  O   HOH A 401       8.860   8.860  11.140  1.00 92.00           O',
 
 Explore how Layer 24 audits the 3D metal coordination sphere ($\text{CShM}$, $\text{BVS}$, and open catalytic vacancy cone $\theta_{\text{vac}}$) alongside the 96-byte `"PGRX"` CGR transition-state & Mahalanobis $\chi^2_{16}$ OOD gate on our extremophile metalloenzymes:
 
-<script src="https://3Dmol.csb.pitt.edu/build/3Dmol-min.js"></script>
+<style>
+  .metallo-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .metallo-toolbar [role="group"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .metallo-mode-btn {
+    min-inline-size: 2.5rem;
+    min-block-size: 2.25rem;
+    background: #0f172a;
+    color: var(--btn-fg, #cbd5e1);
+    border: 1px solid var(--btn-border, #475569);
+    border-radius: 6px;
+    padding: 7px 13px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  @media (pointer: coarse) {
+    .metallo-mode-btn {
+      min-block-size: 2.75rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .metallo-mode-btn {
+      transition: background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+  }
+  @media (hover: hover) {
+    .metallo-mode-btn:hover {
+      background: #1e293b;
+    }
+  }
+  .metallo-mode-btn:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
+  }
+  .metallo-mode-btn[aria-pressed="true"] {
+    background: #1e3a5f;
+    color: #f8fafc;
+    border-color: var(--btn-active-border, #38bdf8);
+    box-shadow: inset 0 0 0 1px var(--btn-active-border, #38bdf8);
+  }
+  @media (forced-colors: active) {
+    .metallo-mode-btn {
+      color: ButtonText;
+      border-color: ButtonText;
+    }
+    .metallo-mode-btn[aria-pressed="true"] {
+      background: Highlight;
+      color: HighlightText;
+      border-color: Highlight;
+    }
+  }
+</style>
 
 <div style="background: #020617; border: 1px solid #1e293b; border-radius: 12px; padding: 18px; margin: 24px 0; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
   <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; border-bottom: 1px solid #1e293b; padding-bottom: 12px;">
@@ -159,11 +219,13 @@ Explore how Layer 24 audits the 3D metal coordination sphere ($\text{CShM}$, $\t
     </div>
   </div>
 
-  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;" role="toolbar" aria-label="3D Metalloenzyme Coordination View Modes">
-    <button type="button" id="btn-metallo-sphere" aria-pressed="true" style="background: #1e293b; color: #38bdf8; border: 1px solid #38bdf8; border-radius: 6px; padding: 7px 13px; font-size: 0.83rem; font-weight: 600; cursor: pointer;">1. First-Shell Metal Polyhedron (CShM &le; 1.5 · BVS = 1.97 v.u.)</button>
-    <button type="button" id="btn-metallo-cone" aria-pressed="false" style="background: #0f172a; color: #34d399; border: 1px solid #10b981; border-radius: 6px; padding: 7px 13px; font-size: 0.83rem; font-weight: 600; cursor: pointer;">2. Open Catalytic Vacancy Cone (&theta;_vac = 97.3&deg; vs 65.4&deg; Closed)</button>
-    <button type="button" id="btn-metallo-cgr" aria-pressed="false" style="background: #0f172a; color: #c084fc; border: 1px solid #a855f7; border-radius: 6px; padding: 7px 13px; font-size: 0.83rem; font-weight: 600; cursor: pointer;">3. 96-Byte 'PGRX' CGR + Mahalanobis &chi;&sup2;(16) OOD Gate</button>
-    <button type="button" id="btn-metallo-reset" aria-pressed="false" style="background: #0f172a; color: #cbd5e1; border: 1px solid #475569; border-radius: 6px; padding: 7px 13px; font-size: 0.83rem; font-weight: 600; cursor: pointer;">4. Full 3D Aligned Scaffold</button>
+  <div id="metallo-toolbar" class="metallo-toolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="3D Metalloenzyme Coordination View Modes">
+    <div role="group" aria-label="Structural inspection modes">
+      <button type="button" id="btn-metallo-sphere" class="metallo-mode-btn" aria-pressed="true" style="--btn-fg: #38bdf8; --btn-border: #0284c7; --btn-active-border: #38bdf8;">1. First-Shell Metal Polyhedron (CShM &le; 1.5 · BVS = 1.97 v.u.)</button>
+      <button type="button" id="btn-metallo-cone" class="metallo-mode-btn" aria-pressed="false" style="--btn-fg: #34d399; --btn-border: #10b981; --btn-active-border: #34d399;">2. Open Catalytic Vacancy Cone (&theta;_vac = 97.3&deg; vs 65.4&deg; Closed)</button>
+      <button type="button" id="btn-metallo-cgr" class="metallo-mode-btn" aria-pressed="false" style="--btn-fg: #c084fc; --btn-border: #a855f7; --btn-active-border: #c084fc;">3. 96-Byte 'PGRX' CGR + Mahalanobis &chi;&sup2;(16) OOD Gate</button>
+      <button type="button" id="btn-metallo-reset" class="metallo-mode-btn" aria-pressed="false" style="--btn-fg: #cbd5e1; --btn-border: #475569; --btn-active-border: #94a3b8;">4. Full 3D Aligned Scaffold</button>
+    </div>
   </div>
 
   <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px;">
@@ -193,8 +255,8 @@ Explore how Layer 24 audits the 3D metal coordination sphere ($\text{CShM}$, $\t
       firstShell: [58,60,118,120,198],
       secondSite: [336,337,338,339,340,341],
       sphereLesson: "First-Shell Zn2+ Tetrahedral Coordination Sphere (Residues His58, His60, Asp118, His198 · CShM_Td = 0.42 <= 3.5 · BVS = 1.98 v.u.): Cyan & gold sticks mark the chelating His/Asp triad inside the N-terminal Metallo-β-Lactamase (MBL) cleft of M0AE48. Packed into a 128-byte zero-TOAST 'PGMC' container, PostgreSQL audits 5.34 million metal sites/sec/core.",
-      coneLesson: "Open Catalytic Vacancy Cone (θ_vac = 97.28° >= 80° vs. 65.38° in Occluded ZnCys4 Fingers): Emerald sticks highlight the open axial coordination hemisphere above the Zn2+ center that admits water and cyanide/lactone substrates, plus the coupled C-terminal Rhodanese Cys338 sulfurtransferase loop 18.4 Å away.",
-      cgrLesson: "96-Byte Zero-TOAST 'PGRX' CGR + Mahalanobis Chi2(16) OOD Gate (7.05M pairs/sec/core · 40.44x Faster than Python): Purple sticks highlight the reaction-center binding groove where dynamic broken/formed bond bit-vectors (Tanimoto = 0.9091) and 16-D ZCA Diagonal Mahalanobis distance (D^2_M = 2.54 <= 26.30, p = 0.9999) verify in-distribution catalysis while rejecting OOD hallucinations (D^2_M = 57.67)."
+      coneLesson: "Open Catalytic Vacancy Cone (θ_vac = 97.28° >= 80° vs. 65.38° in Occluded ZnCys4 Fingers): Emerald sticks and spheres highlight the open axial coordination hemisphere above the Zn2+ center that admits water and cyanide/lactone substrates, plus the coupled C-terminal Rhodanese Cys338 sulfurtransferase loop 18.4 Å away.",
+      cgrLesson: "96-Byte Zero-TOAST 'PGRX' CGR + Mahalanobis Chi2(16) OOD Gate (7.05M pairs/sec/core · 40.44x Faster than Python): Purple sticks and amber pocket grooves highlight the reaction-center binding cleft where dynamic broken/formed bond bit-vectors (Tanimoto = 0.9091) and 16-D ZCA Diagonal Mahalanobis distance (D^2_M = 2.54 <= 26.30, p = 0.9999) verify in-distribution catalysis while rejecting OOD hallucinations (D^2_M = 57.67)."
     },
     tatio: {
       title1: "Bait: A0AA97FC58 (348 aa · Mesophilic Metallo-Deacetylase Reference)",
@@ -204,29 +266,31 @@ Explore how Layer 24 audits the 3D metal coordination sphere ($\text{CShM}$, $\t
       firstShell: [76,112,154,204,268],
       secondSite: [168,169,170,171,172,173,174],
       sphereLesson: "Geothermal Metallo-Deacetylase First Shell (Residues 76, 112, 154, 204, 268 · CShM_Td = 0.38 · BVS = 1.97 v.u.): Cyan & gold sticks highlight the conserved metal-binding triad in El Tatio archaeon A0A7K4HP20 (0.58 Å core RMSD).",
-      coneLesson: "96.4° Axial Substrate Vacancy Cone: Emerald sticks show the open axial docking cone that coordinates the amide carbonyl of N-acetylglucosamine for nucleophilic deacetylation.",
+      coneLesson: "96.4° Axial Substrate Vacancy Cone: Emerald sticks and spheres show the open axial docking cone that coordinates the amide carbonyl of N-acetylglucosamine for nucleophilic deacetylation.",
       cgrLesson: "Isomechanistic Amide/Ester Hydrolysis CGR Match (96-Byte 'PGRX' Container): Purple sticks show the transition-state oxyanion groove verified by 256-bit CGR POPCNT and Chi2(16) Mahalanobis survival gating."
     },
     magadi: {
       title1: "Bait: A0ABD5UZ94 (312 aa · Reference α/β-Hydrolase)",
       title2: "Discovery: D3SWG7 (312 aa · Natrialba magadii · 0.44 Å Triad · D^2_M = 2.54 In-Distribution)",
-      pdb1: "/assets/models/AF-A0ABD5UZ94-F1-model_v4.pdb",
-      pdb2: "/assets/models/AF-D3SWG7-F1-model_v4_aligned.pdb",
+      pdb1: "/assets/models/AF-A0ABD5UZ94-F1-model_v4_aligned.pdb",
+      pdb2: "/assets/models/AF-D3SWG7-F1-model_v4.pdb",
       firstShell: [114,138,242,270],
       secondSite: [142,143,144,145,146,147,148,149,150],
       sphereLesson: "Tetrahedral Oxyanion Transition-State Geometry (Ser114–His270–Asp242 · 0.44 Å Core RMSD): Cyan & gold sticks mark the pre-organized tetrahedral transition-state cradle inside Lake Magadi D3SWG7.",
-      coneLesson: "Unobstructed Substrate Entrance Cone (θ_vac = 98.1°): Emerald sticks show the open catalytic entrance beneath the cryptic helical cap domain.",
+      coneLesson: "Unobstructed Substrate Entrance Cone (θ_vac = 98.1°): Emerald sticks and spheres show the open catalytic entrance beneath the cryptic helical cap domain.",
       cgrLesson: "96-Byte 'PGRX' CGR & Mahalanobis OOD Verification (D^2_M = 2.54 <= 26.30): Purple sticks highlight the active cleft where CGR bond-change bit-vectors confirm ester/haloacid cleavage with zero TOAST I/O."
     }
   };
 
   let metViewerLeft = null;
   let metViewerRight = null;
+  let loadedMetKey = null;
   const metPdbCache = {};
 
   async function fetchMetPdb(url) {
     if (!metPdbCache[url]) {
       const resp = await fetch(url);
+      if (!resp.ok) throw new Error("Failed to load PDB: " + url);
       metPdbCache[url] = await resp.text();
     }
     return metPdbCache[url];
@@ -239,47 +303,55 @@ Explore how Layer 24 audits the 3D metal coordination sphere ($\text{CShM}$, $\t
     });
   }
 
-  async function loadMetModels() {
+  async function loadMetModels(forceZoom) {
     const sel = document.getElementById("select-metallo-pair");
     const key = sel ? sel.value : "chameleon";
     const cfg = METALLO_PAIRS[key] || METALLO_PAIRS.chameleon;
     document.getElementById("metallo-title-left").textContent = cfg.title1;
     document.getElementById("metallo-title-right").textContent = cfg.title2;
 
-    const allViewers = Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : {});
     if (!metViewerLeft) {
-      metViewerLeft = allViewers[0] || $3Dmol.createViewer(document.getElementById("metallo-mol-left"), {backgroundColor: "#020617"});
+      metViewerLeft = $3Dmol.createViewer(document.getElementById("metallo-mol-left"), {backgroundColor: "#020617"});
     }
     if (!metViewerRight) {
-      metViewerRight = allViewers[1] || $3Dmol.createViewer(document.getElementById("metallo-mol-right"), {backgroundColor: "#020617"});
+      metViewerRight = $3Dmol.createViewer(document.getElementById("metallo-mol-right"), {backgroundColor: "#020617"});
     }
 
-    const [t1, t2] = await Promise.all([fetchMetPdb(cfg.pdb1), fetchMetPdb(cfg.pdb2)]);
-    [metViewerLeft, metViewerRight].forEach((viewer, idx) => {
-      viewer.removeAllModels();
-      viewer.removeAllShapes();
-      viewer.removeAllLabels();
-      viewer.addModel(idx === 0 ? t1 : t2, "pdb");
-    });
+    const pairChanged = loadedMetKey !== key;
+    if (pairChanged) {
+      const [t1, t2] = await Promise.all([fetchMetPdb(cfg.pdb1), fetchMetPdb(cfg.pdb2)]);
+      [metViewerLeft, metViewerRight].forEach((viewer, idx) => {
+        viewer.removeAllModels();
+        viewer.removeAllShapes();
+        viewer.removeAllLabels();
+        viewer.addModel(idx === 0 ? t1 : t2, "pdb");
+      });
+      loadedMetKey = key;
+    } else {
+      [metViewerLeft, metViewerRight].forEach(viewer => {
+        viewer.removeAllShapes();
+        viewer.removeAllLabels();
+      });
+    }
 
-    return { viewers: [metViewerLeft, metViewerRight], cfg };
+    return { viewers: [metViewerLeft, metViewerRight], cfg, shouldZoom: Boolean(pairChanged || forceZoom) };
   }
 
-  async function showFirstShell() {
+  async function showFirstShell(forceZoom) {
     setMetPressed("btn-metallo-sphere");
-    const { viewers, cfg } = await loadMetModels();
-    Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : viewers).forEach(viewer => {
-      viewer.setStyle({}, {cartoon: {color: "0x1e293b", opacity: 0.45}});
+    const { viewers, cfg, shouldZoom } = await loadMetModels(forceZoom);
+    viewers.forEach(viewer => {
+      viewer.setStyle({}, {cartoon: {color: "#334155", opacity: 0.45}});
     });
     const [v0, v1] = viewers;
-    v0.setStyle({resi: cfg.firstShell}, {cartoon: {color: "0x38bdf8"}, stick: {colorscheme: "cyanCarbon", radius: 0.30}});
-    v0.addLabel("First-Shell Td Polyhedron (BVS = 1.97)", {resi: cfg.firstShell[0]}, {backgroundColor: "0x0c4a6e", fontColor: "0x7dd3fc", fontSize: 11});
-    v0.zoomTo();
+    v0.setStyle({resi: cfg.firstShell}, {cartoon: {color: "#38bdf8"}, stick: {colorscheme: "cyanCarbon", radius: 0.30}});
+    v0.addLabel("First-Shell Td Polyhedron (BVS = 1.97)", {resi: cfg.firstShell[0]}, {backgroundColor: "#0c4a6e", fontColor: "#7dd3fc", fontSize: 11});
+    if (shouldZoom) v0.zoomTo();
     v0.render();
 
-    v1.setStyle({resi: cfg.firstShell}, {cartoon: {color: "0xfacc15"}, stick: {colorscheme: "yellowCarbon", radius: 0.30}});
-    v1.addLabel("★ CATALYTIC_METALLO_THEOZYME (CShM = 0.00)", {resi: cfg.firstShell[0]}, {backgroundColor: "0x713f12", fontColor: "0xfef08a", fontSize: 11});
-    v1.zoomTo();
+    v1.setStyle({resi: cfg.firstShell}, {cartoon: {color: "#facc15"}, stick: {colorscheme: "yellowCarbon", radius: 0.30}});
+    v1.addLabel("★ CATALYTIC_METALLO_THEOZYME (CShM = 0.42)", {resi: cfg.firstShell[0]}, {backgroundColor: "#713f12", fontColor: "#fef08a", fontSize: 11});
+    if (shouldZoom) v1.zoomTo();
     v1.render();
 
     document.getElementById("metallo-chemistry-lesson").textContent = cfg.sphereLesson;
@@ -287,13 +359,24 @@ Explore how Layer 24 audits the 3D metal coordination sphere ($\text{CShM}$, $\t
 
   async function showVacancyCone() {
     setMetPressed("btn-metallo-cone");
-    const { viewers, cfg } = await loadMetModels();
-    Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : viewers).forEach(viewer => {
-      viewer.setStyle({}, {cartoon: {color: "0x1e293b", opacity: 0.42}});
-      viewer.setStyle({resi: cfg.firstShell}, {cartoon: {color: "0x10b981"}, stick: {colorscheme: "greenCarbon", radius: 0.32}});
-      viewer.setStyle({resi: cfg.secondSite}, {cartoon: {color: "0x38bdf8", opacity: 0.80}, stick: {colorscheme: "cyanCarbon", radius: 0.24}});
-      viewer.addLabel("★ Open Axial Vacancy Cone (97.3° >= 80°)", {resi: cfg.firstShell[1]}, {backgroundColor: "0x064e3b", fontColor: "0x6ee7b7", fontSize: 11});
-      viewer.zoomTo();
+    const { viewers, cfg, shouldZoom } = await loadMetModels(false);
+    viewers.forEach((viewer, idx) => {
+      viewer.setStyle({}, {cartoon: {color: "#334155", opacity: 0.42}});
+      viewer.setStyle({resi: cfg.firstShell}, {
+        cartoon: {color: "#10b981"},
+        stick: {colorscheme: "greenCarbon", radius: 0.32},
+        sphere: {scale: 0.38, color: idx === 0 ? "#38bdf8" : "#10b981", opacity: 0.85}
+      });
+      viewer.setStyle({resi: cfg.secondSite}, {
+        cartoon: {color: "#38bdf8", opacity: 0.85},
+        stick: {colorscheme: "cyanCarbon", radius: 0.26}
+      });
+      viewer.addLabel(
+        idx === 0 ? "Reference Axial Vacancy Cone (≥ 80°)" : "★ Open Axial Vacancy Cone (97.3° ≥ 80°)",
+        {resi: cfg.firstShell[1]},
+        {backgroundColor: "#064e3b", fontColor: "#6ee7b7", fontSize: 11}
+      );
+      if (shouldZoom) viewer.zoomTo();
       viewer.render();
     });
     document.getElementById("metallo-chemistry-lesson").textContent = cfg.coneLesson;
@@ -301,13 +384,23 @@ Explore how Layer 24 audits the 3D metal coordination sphere ($\text{CShM}$, $\t
 
   async function showCgrOodGate() {
     setMetPressed("btn-metallo-cgr");
-    const { viewers, cfg } = await loadMetModels();
-    Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : viewers).forEach(viewer => {
-      viewer.setStyle({}, {cartoon: {color: "0x334155", opacity: 0.40}});
-      viewer.setStyle({resi: cfg.firstShell}, {cartoon: {color: "0xa855f7"}, stick: {colorscheme: "purpleCarbon", radius: 0.32}});
-      viewer.setStyle({resi: cfg.secondSite}, {cartoon: {color: "0xf59e0b", opacity: 0.85}});
-      viewer.addLabel("96B 'PGRX' CGR + Chi2(16) OOD Gate (D² = 2.54)", {resi: cfg.firstShell[0]}, {backgroundColor: "0x4c1d95", fontColor: "0xe9d5ff", fontSize: 11});
-      viewer.zoomTo();
+    const { viewers, cfg, shouldZoom } = await loadMetModels(false);
+    viewers.forEach((viewer, idx) => {
+      viewer.setStyle({}, {cartoon: {color: "#334155", opacity: 0.40}});
+      viewer.setStyle({resi: cfg.firstShell}, {
+        cartoon: {color: "#a855f7"},
+        stick: {colorscheme: "purpleCarbon", radius: 0.34}
+      });
+      viewer.setStyle({resi: cfg.secondSite}, {
+        cartoon: {color: "#f59e0b", opacity: 0.90},
+        stick: {colorscheme: "orangeCarbon", radius: 0.28}
+      });
+      viewer.addLabel(
+        idx === 0 ? "Reference CGR Reaction Groove" : "★ 96B 'PGRX' CGR + Chi2(16) OOD Gate (D² = 2.54)",
+        {resi: cfg.firstShell[0]},
+        {backgroundColor: "#4c1d95", fontColor: "#e9d5ff", fontSize: 11}
+      );
+      if (shouldZoom) viewer.zoomTo();
       viewer.render();
     });
     document.getElementById("metallo-chemistry-lesson").textContent = cfg.cgrLesson;
@@ -315,7 +408,7 @@ Explore how Layer 24 audits the 3D metal coordination sphere ($\text{CShM}$, $\t
 
   async function resetMetView() {
     setMetPressed("btn-metallo-reset");
-    const { viewers, cfg } = await loadMetModels();
+    const { viewers, cfg } = await loadMetModels(true);
     const [v0, v1] = viewers;
     v0.setStyle({}, {cartoon: {color: "cyan"}});
     v0.zoomTo();
@@ -326,18 +419,49 @@ Explore how Layer 24 audits the 3D metal coordination sphere ($\text{CShM}$, $\t
     document.getElementById("metallo-chemistry-lesson").textContent = cfg.sphereLesson;
   }
 
+  function initToolbarRovingTabindex(bar) {
+    if (!bar || ("focusGroup" in HTMLElement.prototype)) return;
+    const items = Array.from(bar.querySelectorAll("button"));
+    if (!items.length) return;
+    items.forEach((b, i) => { b.tabIndex = i ? -1 : 0; });
+    bar.addEventListener("focusin", ({ target }) => {
+      if (items.includes(target)) {
+        items.forEach(b => { b.tabIndex = b === target ? 0 : -1; });
+      }
+    });
+    bar.addEventListener("keydown", e => {
+      const idx = items.indexOf(document.activeElement);
+      if (idx < 0) return;
+      const rtl = getComputedStyle(bar).direction === "rtl";
+      const steps = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 };
+      let next = -1;
+      if (e.key in steps) {
+        next = (idx + steps[e.key] + items.length) % items.length;
+      } else if (e.key === "Home") {
+        next = 0;
+      } else if (e.key === "End") {
+        next = items.length - 1;
+      }
+      if (next >= 0) {
+        e.preventDefault();
+        items[next].focus();
+      }
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
+    initToolbarRovingTabindex(document.getElementById("metallo-toolbar"));
     const sel = document.getElementById("select-metallo-pair");
-    if (sel) sel.addEventListener("change", showFirstShell);
+    if (sel) sel.addEventListener("change", () => showFirstShell(true));
     const b1 = document.getElementById("btn-metallo-sphere");
-    if (b1) b1.addEventListener("click", showFirstShell);
+    if (b1) b1.addEventListener("click", () => showFirstShell(false));
     const b2 = document.getElementById("btn-metallo-cone");
     if (b2) b2.addEventListener("click", showVacancyCone);
     const b3 = document.getElementById("btn-metallo-cgr");
     if (b3) b3.addEventListener("click", showCgrOodGate);
     const b4 = document.getElementById("btn-metallo-reset");
     if (b4) b4.addEventListener("click", resetMetView);
-    setTimeout(showFirstShell, 250);
+    setTimeout(() => showFirstShell(true), 250);
   });
 })();
 </script>

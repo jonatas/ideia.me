@@ -342,7 +342,6 @@ Explore the three halophile structural pairs below in our synchronized dual-view
   </div>
 </div>
 
-<script src="https://3Dmol.csb.pitt.edu/build/3Dmol-min.js"></script>
 <script>
 const MEM_PAIRS = {
   menf: {
@@ -382,71 +381,79 @@ const MEM_PAIRS = {
 
 let memViewerLeft = null;
 let memViewerRight = null;
+let loadedMemKey = null;
 let memPdbCache = {};
 
 async function fetchMemPdb(url) {
   if (!memPdbCache[url]) {
     const resp = await fetch(url);
+    if (!resp.ok) throw new Error("Failed to load PDB: " + url);
     memPdbCache[url] = await resp.text();
   }
   return memPdbCache[url];
 }
 
-async function loadMemPairModels() {
+async function loadMemPairModels(forceZoom) {
   const key = document.getElementById('select-mem-pair').value;
   const cfg = MEM_PAIRS[key];
   document.getElementById('mem-title-left').textContent = cfg.title1;
   document.getElementById('mem-title-right').textContent = cfg.title2;
 
+  const leftEl = document.getElementById('mem-mol-left');
+  const rightEl = document.getElementById('mem-mol-right');
   const existing = Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : {});
   if (!memViewerLeft) {
-    memViewerLeft = existing[0] || $3Dmol.createViewer(document.getElementById('mem-mol-left'), {backgroundColor: '#020617'});
+    memViewerLeft = (leftEl && leftEl.__pgBioViewer) || existing[0] || $3Dmol.createViewer(leftEl, {backgroundColor: '#020617'});
   }
   if (!memViewerRight) {
-    memViewerRight = existing[1] || $3Dmol.createViewer(document.getElementById('mem-mol-right'), {backgroundColor: '#020617'});
+    memViewerRight = (rightEl && rightEl.__pgBioViewer) || existing[1] || $3Dmol.createViewer(rightEl, {backgroundColor: '#020617'});
   }
 
-  const [t1, t2] = await Promise.all([fetchMemPdb(cfg.pdb1), fetchMemPdb(cfg.pdb2)]);
-  [memViewerLeft, memViewerRight].forEach((viewer, idx) => {
-    viewer.removeAllModels();
-    viewer.removeAllShapes();
-    viewer.removeAllLabels();
-    viewer.addModel(idx === 0 ? t1 : t2, "pdb");
-  });
+  const pairChanged = loadedMemKey !== key;
+  if (pairChanged) {
+    const [t1, t2] = await Promise.all([fetchMemPdb(cfg.pdb1), fetchMemPdb(cfg.pdb2)]);
+    [memViewerLeft, memViewerRight].forEach((viewer, idx) => {
+      viewer.removeAllModels();
+      viewer.removeAllShapes();
+      viewer.removeAllLabels();
+      viewer.addModel(idx === 0 ? t1 : t2, "pdb");
+    });
+    loadedMemKey = key;
+  } else {
+    [memViewerLeft, memViewerRight].forEach(viewer => {
+      viewer.removeAllShapes();
+      viewer.removeAllLabels();
+    });
+  }
 
-  return { viewers: [memViewerLeft, memViewerRight], cfg };
+  return { viewers: [memViewerLeft, memViewerRight], cfg, shouldZoom: Boolean(pairChanged || forceZoom) };
 }
 
-async function highlightMemCleft() {
-  const { viewers, cfg } = await loadMemPairModels();
-  Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : viewers).forEach(viewer => {
-    if (viewer && viewer.setStyle) {
-      viewer.setStyle({}, {cartoon: {color: "0x1e293b", opacity: 0.45}});
-    }
-  });
+async function highlightMemCleft(forceZoom) {
+  const { viewers, cfg, shouldZoom } = await loadMemPairModels(forceZoom);
   const [v0, v1] = viewers;
-  v0.setStyle({}, {cartoon: {color: "0x1e293b", opacity: 0.45}});
-  v0.setStyle({resi: cfg.coreRes1}, {cartoon: {color: "0x10b981"}, stick: {colorscheme: "greenCarbon", radius: 0.25}});
-  v0.addLabel("Acquire-Cached ZCA Core (0.80 ns barrier)", {resi: cfg.coreRes1[0]}, {backgroundColor: "0x064e3b", fontColor: "0x6ee7b7", fontSize: 11});
-  v0.zoomTo();
+  v0.setStyle({}, {cartoon: {color: "#334155", opacity: 0.45}});
+  v0.setStyle({resi: cfg.coreRes1}, {cartoon: {color: "#10b981"}, stick: {colorscheme: "greenCarbon", radius: 0.25}});
+  v0.addLabel("Acquire-Cached ZCA Core (0.80 ns barrier)", {resi: cfg.coreRes1[0]}, {backgroundColor: "#064e3b", fontColor: "#6ee7b7", fontSize: 11});
+  if (shouldZoom) v0.zoomTo();
   v0.render();
 
-  v1.setStyle({}, {cartoon: {color: "0x1e293b", opacity: 0.45}});
-  v1.setStyle({resi: cfg.coreRes2}, {cartoon: {color: "0x38bdf8"}, stick: {colorscheme: "cyanCarbon", radius: 0.25}});
-  v1.addLabel("10.09x Faster ZCA + BioVecInt8G128 Match", {resi: cfg.coreRes2[0]}, {backgroundColor: "0x0c4a6e", fontColor: "0x7dd3fc", fontSize: 11});
-  v1.zoomTo();
+  v1.setStyle({}, {cartoon: {color: "#334155", opacity: 0.45}});
+  v1.setStyle({resi: cfg.coreRes2}, {cartoon: {color: "#38bdf8"}, stick: {colorscheme: "cyanCarbon", radius: 0.25}});
+  v1.addLabel("10.09x Faster ZCA + BioVecInt8G128 Match", {resi: cfg.coreRes2[0]}, {backgroundColor: "#0c4a6e", fontColor: "#7dd3fc", fontSize: 11});
+  if (shouldZoom) v1.zoomTo();
   v1.render();
   document.getElementById('mem-chemistry-lesson').innerHTML = cfg.cleftLesson;
 }
 
 async function highlightMemHis() {
-  const { viewers, cfg } = await loadMemPairModels();
-  Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : viewers).forEach((viewer, idx) => {
+  const { viewers, cfg, shouldZoom } = await loadMemPairModels(false);
+  viewers.forEach((viewer, idx) => {
     if (viewer && viewer.setStyle) {
-      viewer.setStyle({}, {cartoon: {color: "0x334155", opacity: 0.45}});
-      viewer.setStyle({resn: ["HIS", "HID", "HIE", "HIP"]}, {cartoon: {color: "0xa855f7"}, stick: {colorscheme: "purpleCarbon", radius: 0.28}});
-      viewer.addLabel(idx === 0 ? "Bait HID/HIE Proton Relays" : "Discovery HID/HIE Proton Relays", {resn: ["HIS", "HID", "HIE", "HIP"]}, {backgroundColor: "0x4c1d95", fontColor: "0xe9d5ff", fontSize: 11});
-      viewer.zoomTo();
+      viewer.setStyle({}, {cartoon: {color: "#334155", opacity: 0.45}});
+      viewer.setStyle({resn: ["HIS", "HID", "HIE", "HIP"]}, {cartoon: {color: "#a855f7"}, stick: {colorscheme: "purpleCarbon", radius: 0.28}});
+      viewer.addLabel(idx === 0 ? "Bait HID/HIE Proton Relays" : "Discovery HID/HIE Proton Relays", {resn: ["HIS", "HID", "HIE", "HIP"]}, {backgroundColor: "#4c1d95", fontColor: "#e9d5ff", fontSize: 11});
+      if (shouldZoom) viewer.zoomTo();
       viewer.render();
     }
   });
@@ -454,12 +461,12 @@ async function highlightMemHis() {
 }
 
 async function highlightMemArmor() {
-  const { viewers, cfg } = await loadMemPairModels();
-  Object.values(window.$3Dmol && window.$3Dmol.viewers ? window.$3Dmol.viewers : viewers).forEach(viewer => {
+  const { viewers, cfg, shouldZoom } = await loadMemPairModels(false);
+  viewers.forEach(viewer => {
     if (viewer && viewer.setStyle) {
-      viewer.setStyle({}, {cartoon: {color: "0x334155", opacity: 0.48}});
-      viewer.setStyle({resn: ["ASP", "GLU"]}, {cartoon: {color: "0xf97316"}, stick: {colorscheme: "orangeCarbon", radius: 0.24}});
-      viewer.zoomTo();
+      viewer.setStyle({}, {cartoon: {color: "#334155", opacity: 0.48}});
+      viewer.setStyle({resn: ["ASP", "GLU"]}, {cartoon: {color: "#f97316"}, stick: {colorscheme: "orangeCarbon", radius: 0.24}});
+      if (shouldZoom) viewer.zoomTo();
       viewer.render();
     }
   });
@@ -467,7 +474,7 @@ async function highlightMemArmor() {
 }
 
 async function resetMemView() {
-  const { viewers, cfg } = await loadMemPairModels();
+  const { viewers, cfg } = await loadMemPairModels(true);
   const [v0, v1] = viewers;
   v0.setStyle({}, {cartoon: {color: "cyan"}});
   v0.zoomTo();
@@ -479,11 +486,11 @@ async function resetMemView() {
 }
 
 function switchMemPair() {
-  highlightMemCleft();
+  highlightMemCleft(true);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  setTimeout(highlightMemCleft, 250);
+  setTimeout(() => highlightMemCleft(true), 250);
 });
 </script>
 
