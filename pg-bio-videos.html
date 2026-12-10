@@ -528,6 +528,22 @@ WHERE int4range(10500, 11800) &lt;-&gt; int4range(8000, 9200) &lt; 5000;</pre>
         <a class="blog-pill" href="/allosteric-orthosteric-widest-path-pgal-cache-pg-bio">📖 Blog: Allosteric Widest-Path Conductance &amp; PGAL Cache</a>
       </div>
     </div>
+
+    <div class="ep-item" id="ep-card-10" onclick="loadEpisode(10)">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span class="pgbio-badge">Episode 11 • 257M Swarm &amp; 7-Phase Organisms</span>
+        <span style="color: var(--primary-light-blue); font-size: 0.76rem; font-weight: 600;">257.25M Edges &bull; 9,216 PRISM &bull; 4 &times; 7/7 100% RK4</span>
+      </div>
+      <h3 style="margin: 6px 0; font-size: 1.1rem;">Ep 11: Greatest Organism Clusters, Cross-Nature Resilience &amp; 7-Phase Complex Organisms (M1..M7)</h3>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">
+        Navigating 165 extremophile hubs (10% Ghost Scrubber), raw 8 KB PRISM <code>SOAR</code> saddle bridges (<code>L0 #9</code> Red Sea <code>MSBL1</code> &harr; <em>Halorubrum</em>), and 10-species 3D Kabsch stacks (<code>0.29–0.87 &Aring;</code> across salterns, soda lakes &amp; human gut) to compile four 7-phase synthetic organisms at 100% 96-hour RK4 conversion.
+      </p>
+      <div class="blog-pill-list" onclick="event.stopPropagation();">
+        <button class="pgbio-btn" onclick="loadEpisode(10)">▶️ Play Voiced Video &amp; Load SQL</button>
+        <a class="blog-pill" href="/assets/videos/pg_bio/ep09_organism_clusters_and_complex_organisms/studio_deck.html" target="_blank">🧪 Interactive Cluster Navigator</a>
+        <a class="blog-pill" href="/257-million-edges-organism-clusters-resilience-domains-7-phase-complex-organisms-pg-bio">📖 Blog: 257M Swarm Edges &amp; 7-Phase Complex Organisms</a>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -747,6 +763,26 @@ FROM bio_allosteric_orthosteric_coupling(sample_coupled_allosteric_pdb(), 5, 8.5
       blogs: [
         { title: "Allosteric Contact-Graph Widest-Path Conductance & PGAL Cache", url: "/allosteric-orthosteric-widest-path-pgal-cache-pg-bio" },
         { title: "3D Metalloenzyme CShM/BVS & 96-Byte CGR Mahalanobis OOD Gate", url: "/metalmers-cshm-bvs-cgr-mahalanobis-ood-gate-pg-bio" }
+      ]
+    },
+    {
+      badge: "Episode 11 • 257M Swarm Clusters, PRISM SOAR & 7-Phase Complex Organisms",
+      shortLabel: "🔊 Ep 11: Clusters -> 7-Phase Organisms",
+      title: "Ep 11: Greatest Organism Clusters, Resilience Domains & 7-Phase Complex Organisms",
+      videoUrl: "/assets/videos/pg_bio/ep09_organism_clusters_and_complex_organisms/ep09_organism_clusters_and_complex_organisms.mp4",
+      pdb: "/assets/models/AF-A0A1H7ISK7-F1-model_v4.pdb",
+      engineerCopy: "<strong>💡 Mathematical &amp; Systems Heuristic:</strong> Reading raw 8 KB PRISM blocks (<code>96 L0 &rarr; 9,216 L1</code>) via <code>bio_prism_soar_bridge_graph</code> exposes cross-clade <code>SOAR</code> saddle bridges in milliseconds, while 10-way Jacobi SVD Kabsch superposition (<code>0.29–0.87 &Aring;</code>) and 96-hour 4th-order Runge-Kutta solvers compile 7-module (<code>M1..M7</code>) typed pipelines inside PostgreSQL 18.",
+      biologistCopy: "<strong>🧬 Biological Reality:</strong> Distant habitats—4.0 M NaCl salterns, Red Sea deep brines, pH 10 soda lakes, and the human gut (<em>Haloferax massiliensis</em>)—preserve sub-Angstrom catalytic spines while swapping outer <code>Asp/Glu</code> water cages and interfacial patches, allowing 7 cross-species resilience modules to break the 16.4% <code>K_i</code> stall and reach 100% conversion.",
+      sql: `SELECT composite_id,
+       m5_exporter_uid || ' (' || m5_exporter_org || ')' AS m5_exporter,
+       m6_cofactor_uid || ' (' || m6_cofactor_org || ')' AS m6_cofactor_bus,
+       m7_chassis_uid  || ' (' || m7_chassis_org  || ')' AS m7_chassis_armor,
+       stage1_48h_yield_pct, coupled_96h_yield_pct
+FROM bio_composite_super_pipelines
+ORDER BY coupled_96h_yield_pct DESC;`,
+      blogs: [
+        { title: "257M Swarm Edges: Resilience Clusters & 7-Phase Complex Organisms", url: "/257-million-edges-organism-clusters-resilience-domains-7-phase-complex-organisms-pg-bio" },
+        { title: "Introducing bio-pipelines: Open Puzzle Board & RK4 Twin", url: "/bio-pipelines-intro" }
       ]
     }
   ];
