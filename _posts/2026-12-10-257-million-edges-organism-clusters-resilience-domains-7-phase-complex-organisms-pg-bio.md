@@ -76,6 +76,24 @@ At **10% ghost ribbon opacity**, the conserved $\alpha/\beta$ catalytic spine co
 * Need maximum `4.0 M NaCl` brine endurance or higher CETSA thermal ceiling ($T_{\text{opt}} = 58.6^\circ\text{C}$, `-2 BUNS` fewer internal polar defects)? Pick the marine saltern ortholog (`I3R4F9` or *Halorussus* `A0A8U0IQD4`).
 * Need `+11 points` stronger **interfacial hydrophobic packing** to immobilize your enzyme cascade onto mucosal tissue, solid polyester, or *Terra Preta* biochar? Swap in the **human-gut *Haloferax massiliensis* ortholog (`A0A0D6JQI3` / `A0A0D6JTS1`)**—with **zero loss of 3D active-site geometry!**
 
+### 🎚️ Scrubbing 9 Aligned *Natrinema* Species (`0 → 1..9`) & Zooming Into a `0.149 Å` (`14.9 pm`) Conserved Fragment
+
+One of the most rewarding ways to explore dark-proteome families in `bio-pipelines` is opening the **`Compound 3D Multi-Organism Superposition`** modal (`#compound-3d-modal`) and dragging the **`🎚️ Slide Across Aligned Organisms`** scrubber from **`0` (All Aligned Organisms @ 10% Compound Glow)** across **`1..9` (100% Single-Organism Spotlight while the other 8 stay at 10% Ghost Opacity)**.
+
+When we load the ***Natrinema soli* `DUF302` ensemble (`A0ABD5SLL6`, `145 aa`, `Avg TM = 0.978`)**, the swarm stacks **9 aligned extremophile species across three distinct genera and nine far-flung salt habitats**—spanning underground rock-salt mines (*Natrinema salifodinae*, `0.40 Å`), the `3,000 m` deep-sea anoxic Mediterranean brine **Lake Medee** (*Natrinema salaciae*, `0.42 Å`), Japanese fermented brines (*Halostagnicola kamekurae*, `0.30 Å`), and **living marine stromatolites in Shark Bay, Western Australia** (*Halococcus hamelinensis* `M0LYV8`, `0.64 Å`):
+
+![Scrubbing 0 to 9 Across the Natrinema soli DUF302 9-Organism Compound 3D Stack](/images/pg_bio_05_natrinema_compound_slider_9org_navigation.gif)
+
+Watch the gold bounding box around **Residues `90–107` (`FPCNVVVWEE[A/E/S]PGRQVVY`)** as the slider steps through all nine organisms: while outer solvent loops breathe modestly between `0.30 Å` and `0.64 Å`, all nine ribbons collapse into a **single razor-thin thread** inside that 18-residue β-hairpin cleft!
+
+Zooming the 3D camera **`3.4×` directly into Residues `90–107`** and sweeping a residue-by-residue cursor across the stacked 9-species alignment matrix reveals why evolution refused to move those atoms by even a fifth of an Ångström (**`0.149 Å` mean 3D $\text{C}_\alpha$ RMSD — `14.9 picometers`**, with **`91.0%` sequence identity**!):
+
+![3.4x Atomic Fragment Zoom and Residue-by-Residue Cursor Across 9 Stacked Natrinema Species at 0.149 Angstrom RMSD](/images/pg_bio_06_natrinema_fragment_015A_atomic_zoom.gif)
+
+* **100% Invariant `Phe90–Pro91–Cys92–Asn93` Reactive Turn (`±0.09–0.13 Å`):** `Pro91` enforces a rigid cyclic β-turn kink that positions the nucleophilic/redox **`Cys92` thiol** at the exact sub-picometer geometry across subterranean salt mines, deep-sea Lake Medee, and Shark Bay stromatolites.
+* **100% Invariant `Trp97–Glu98–Glu99` Aromatic-Carboxylate Clamp (`±0.11–0.14 Å`):** `Trp97` forms an aromatic indole π-floor right underneath a **twin `Glu98–Glu99` negatively charged carboxylate hydration clamp** (`pI 4.10–4.32`) that locks catalytic water molecules against `4.0 M NaCl` osmotic stripping, while position `100` (`Ala` / `Glu` / `Ser`) freely adapts to each species' local brine alkalinity!
+* **A Second *Natrinema* Super-Fragment (`A0A1S8AT22`, *Natrinema saccharevitans* `M1_Anchor`):** Across our 9-species Soda-Lake Chitin `M1_Anchor` stack (`8` *Natrinema* species including *N. gari* at `0.29 Å` and high-altitude Altun Mountain *N. altunense* at `0.31 Å`, plus *Halobellus clavatus*), **Residues `4–21` (`DRIHARKPTHDLERWSVG`)** lock at **`0.222 Å` mean 3D RMSD (`97.2%` sequence identity)** around an invariant `His7–His13–Asp14–Glu16–Trp18` interfacial chitin-gripping motif.
+
 ---
 
 ## ⚡ 4. From Resilience Domains to 7-Phase Complex Synthetic Organisms (`M1..M7` & 96-Hour RK4 Digital Twin)
