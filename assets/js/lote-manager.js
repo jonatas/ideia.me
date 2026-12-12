@@ -142,7 +142,8 @@
         labelY: 227.5,
         dimensionsMeters: '13,0 m × 6,0–7,0 m (6×6m c/ 10 Painéis + 7×6m c/ 3 Painéis)',
         areaSqMeters: 84.0,
-        description: '2 A-Frames alinhados pela cumeeira central: 6×6m frontal c/ matriz 2×5 de 10 painéis solares + extensão 7×6m c/ 2 mansardas e 3 painéis solares',
+        url: '/home-office',
+        description: '2 A-Frames alinhados pela cumeeira central: 6×6m frontal c/ matriz 2×5 de 10 painéis solares + extensão 7×6m c/ 2 mansardas e 3 painéis solares • Clique p/ abrir fotos e detalhes em /home-office',
         color: '#10b981'
       },
       {

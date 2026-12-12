@@ -198,6 +198,10 @@ permalink: /lote/
     user-select: none;
   }
 
+  .map-structure-group[data-structure-url] {
+    cursor: pointer;
+  }
+
   .map-structure-shape {
     transition: fill-opacity 0.2s ease, stroke-width 0.2s ease;
   }
@@ -874,6 +878,9 @@ permalink: /lote/
         <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-50 px-3 py-1">
           <i class="bi bi-rulers me-1" aria-hidden="true"></i> Escala Real: Domo Ø 6,0 m (1m = 10px)
         </span>
+        <a href="/home-office" class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50 px-3 py-1 text-decoration-none">
+          <i class="bi bi-house-heart-fill me-1" aria-hidden="true"></i> Casa A-Frame &amp; Home Office →
+        </a>
       </div>
       <h1 class="display-6 fw-bold text-white mb-2">O Lote — Mapa Proporcional, Frutíferas &amp; Plaquinhas</h1>
       <p class="text-muted mb-0">
@@ -1244,7 +1251,7 @@ permalink: /lote/
         </g>
 
         <!-- ESTRUTURA 2: Casa (2 A-Frames Alinhados c/ Mansardas e 13 Painéis Solares calibrados na ortofoto) -->
-        <g class="map-structure-group" data-structure-id="main-house">
+        <g class="map-structure-group" data-structure-id="main-house" data-structure-url="/home-office">
           <!-- A-Frame 1 (Superior/Norte): Extensão 7×6m (Água Oeste + Água Leste) -->
           <polygon
             points="882.5,154.0 924.0,157.8 917.5,235.8 876.0,232.0"
@@ -2189,7 +2196,7 @@ permalink: /lote/
         if (hudLine3) {
           hudLine3.textContent = st.description || 'Mapeado proporcionalmente a partir do Domo Geodésico (Ø 6,0 m = 60 px)';
         }
-        if (hudFooterLeft) hudFooterLeft.textContent = st.url ? 'Artigo: ' + st.url : 'Escala: 1m = 10px';
+        if (hudFooterLeft) hudFooterLeft.textContent = st.url ? 'Página: ' + st.url + ' (clique p/ abrir)' : 'Escala: 1m = 10px';
         if (hudFooterRight) hudFooterRight.textContent = 'Divisa Jair: 49,1m';
       }
 

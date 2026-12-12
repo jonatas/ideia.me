@@ -107,6 +107,7 @@ test('LOTE_GEOMETRY calibrates proportions from 6m Dome (10px = 1m) and maps key
   const bamboo = LoteManager.LOTE_GEOMETRY.structures.find((s) => s.id === 'bamboo-structure');
   assert.equal(bamboo.url, '/bamboo-web-structure-project');
   const mainHouse = LoteManager.LOTE_GEOMETRY.structures.find((s) => s.id === 'main-house');
+  assert.equal(mainHouse.url, '/home-office');
   assert.ok(mainHouse.aFrame6x6Points, 'Main house must define the 6x6m A-frame section');
   assert.ok(mainHouse.aFrame7x6Points, 'Main house must define the 7x6m A-frame extension');
   assert.ok(mainHouse.solarPoints, 'Main house must define the 6x6m solar panel array');
