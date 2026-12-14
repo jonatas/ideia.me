@@ -17,6 +17,29 @@
   'use strict';
 
   var STORAGE_KEY_PLANTS = 'ideiame_lote_plantas_v6';
+  var STORAGE_KEY_BIODIVERSITY = 'ideiame_lote_biodiversidade_v1';
+
+  var PLANT_CSV_COLUMNS = [
+    'id', 'nome_popular', 'nota_variedade', 'nome_cientifico', 'familia',
+    'origem', 'plantio', 'ano_base', 'secao_lote', 'quantidade',
+    'categoria_id', 'placa_linha_3', 'status_cultivar', 'mapa_x', 'mapa_y'
+  ];
+
+  var BIODIVERSITY_CSV_COLUMNS = [
+    'id', 'photo_ref', 'grupo_id', 'nome_popular', 'nome_cientifico', 'familia',
+    'data_registro', 'estagio_qualificacao', 'papel_ecologico', 'planta_id',
+    'local_lote', 'foto_url', 'thumb_url', 'mapa_x', 'mapa_y'
+  ];
+
+  var UNIFIED_LOTE_CSV_COLUMNS = [
+    'tipo_registro', 'id', 'grupo_id', 'categoria_id',
+    'nome_popular', 'nota_variedade', 'nome_cientifico', 'familia',
+    'origem', 'plantio', 'ano_base', 'secao_lote', 'quantidade',
+    'placa_linha_3', 'status_cultivar',
+    'photo_ref', 'data_registro', 'estagio_qualificacao', 'papel_ecologico',
+    'planta_id', 'local_lote', 'foto_url', 'thumb_url',
+    'mapa_x', 'mapa_y'
+  ];
 
   var ROTATION_DEG = 103.4132;
   var ROTATION_RAD = (ROTATION_DEG * Math.PI) / 180;
@@ -227,7 +250,7 @@
       },
       {
         id: 'atelie',
-        name: 'Ateliê',
+        name: 'Ateliê • Marcenaria, Luteria & Dome-Builder',
         shortName: 'Ateliê',
         type: 'polygon',
         points: '622.0,55.0 692.0,91.0 653.0,163.0 585.0,127.0 598.0,104.0 563.0,73.0 568.0,61.0',
@@ -235,6 +258,8 @@
         labelY: 112.0,
         dimensionsMeters: '8,6 m × 8,2 m (+ Ala Noroeste)',
         areaSqMeters: 70.5,
+        url: '/dome-builder/',
+        description: 'Oficina de Marcenaria, Luteria em Bambu, Parede de Garrafas, Mosaicos e Laboratório Físico do Geodesic Dome-Builder • Clique p/ abrir a vitrine do Ateliê',
         color: '#a855f7'
       },
       {
@@ -342,10 +367,60 @@
   }
 
   /**
+   * Handle dropping a plant pin or palette item into the drag-panel Trash zone.
+   * - If pinIndex is a valid index, removes that specific pin from the plant.
+   * - Else if the plant has pins on the map, removes its last added pin.
+   * - Else (0 pins on the map), removes the plant entry itself from plantsArray.
+   */
+  function removePlantOrPinInTrash(plantsArray, plantId, pinIndex) {
+    if (!Array.isArray(plantsArray) || !plantId) {
+      return { removed: false };
+    }
+    var idx = -1;
+    for (var i = 0; i < plantsArray.length; i++) {
+      if (plantsArray[i] && plantsArray[i].id === plantId) {
+        idx = i;
+        break;
+      }
+    }
+    if (idx === -1) return { removed: false };
+
+    var plant = plantsArray[idx];
+    var pins = parsePlantPins(plant);
+    if (typeof pinIndex === 'number' && pinIndex >= 0 && pinIndex < pins.length) {
+      pins.splice(pinIndex, 1);
+      setPlantPins(plant, pins, true);
+      return { removed: true, action: 'pin', plant: plant, remainingPins: pins.length };
+    }
+    if (pins.length > 0) {
+      pins.pop();
+      setPlantPins(plant, pins, true);
+      return { removed: true, action: 'pin', plant: plant, remainingPins: pins.length };
+    }
+    plantsArray.splice(idx, 1);
+    return { removed: true, action: 'plant', plant: plant, remainingPins: 0 };
+  }
+
+  /**
    * Check whether a plant record has at least one valid numeric map coordinate
    */
   function hasValidCoords(p) {
     return parsePlantPins(p).length > 0;
+  }
+
+  /**
+   * Convert a pin's meter coordinates (mx, my) to normalized [0..1] fractions inside LOTE_GEOMETRY.viewBox
+   */
+  function pinMetersToViewBoxFraction(mx, my) {
+    var cx = metersToPx(mx);
+    var cy = metersToPx(my);
+    var vb = LOTE_GEOMETRY.viewBox;
+    return {
+      cx: cx,
+      cy: cy,
+      ratioX: (cx - vb.minX) / vb.width,
+      ratioY: (cy - vb.minY) / vb.height
+    };
   }
 
   /**
@@ -355,7 +430,7 @@
   function computeElementLabelTransform(px, py, zoomScale, rotateDeg) {
     var x = Number(px) || 0;
     var y = Number(py) || 0;
-    var z = Math.max(1, Number(zoomScale) || 1);
+    var z = Math.max(0.35, Number(zoomScale) || 1);
     var rot = Number(rotateDeg) || 0;
     if (Math.abs(z - 1) < 0.001) {
       return rot !== 0 ? 'rotate(' + rot + ', ' + x + ', ' + y + ')' : '';
@@ -372,7 +447,7 @@
    */
   function computePinLabelPlacements(items, zoomScale) {
     if (!Array.isArray(items) || items.length === 0) return {};
-    var z = Math.max(1, Number(zoomScale) || 1);
+    var z = Math.max(0.35, Number(zoomScale) || 1);
     var invZ = 1 / z;
 
     var CANDIDATES = [
@@ -739,11 +814,18 @@
     var familia = filters.familia || 'all';
     var secao = filters.secao_lote || 'all';
     var status = filters.status_cultivar || 'all';
+    var pinned = filters.pinned || 'all';
 
     return plants.filter(function (p) {
       if (cat !== 'all' && p.categoria_id !== cat) return false;
       if (familia !== 'all' && p.familia !== familia) return false;
       if (secao !== 'all' && p.secao_lote !== secao) return false;
+
+      if (pinned !== 'all') {
+        var isPinned = hasValidCoords(p);
+        if (pinned === 'pinned' && !isPinned) return false;
+        if (pinned === 'unpinned' && isPinned) return false;
+      }
 
       if (plantio !== 'all') {
         if (plantio === '2022' || plantio === '2026') {
@@ -776,9 +858,447 @@
     });
   }
 
+  /**
+   * 5 Biodiversity Kingdom/Group Layers scavenged from Paraíso field photography
+   */
+  var BIODIVERSITY_GROUPS = [
+    {
+      id: 'fauna',
+      label: 'Aves, Anfíbios & Fauna Silvestre',
+      shortLabel: 'Aves & Fauna',
+      icon: 'bi-feather',
+      color: '#14b8a6',
+      badgeGlyph: '🦜'
+    },
+    {
+      id: 'insetos',
+      label: 'Insetos & Artrópodes',
+      shortLabel: 'Insetos',
+      icon: 'bi-bug-fill',
+      color: '#f43f5e',
+      badgeGlyph: '🦋'
+    },
+    {
+      id: 'flores',
+      label: 'Flores & Inflorescências',
+      shortLabel: 'Flores',
+      icon: 'bi-flower1',
+      color: '#ec4899',
+      badgeGlyph: '🌸'
+    },
+    {
+      id: 'frutos',
+      label: 'Frutos & Colheitas do Lote',
+      shortLabel: 'Frutos',
+      icon: 'bi-apple',
+      color: '#f59e0b',
+      badgeGlyph: '🍊'
+    },
+    {
+      id: 'hortalicas',
+      label: 'Hortaliças, Verduras & Ervas',
+      shortLabel: 'Hortaliças',
+      icon: 'bi-basket2-fill',
+      color: '#22c55e',
+      badgeGlyph: '🥬'
+    },
+    {
+      id: 'fungos',
+      label: 'Fungos & Cogumelos',
+      shortLabel: 'Fungos',
+      icon: 'bi-moisture',
+      color: '#a855f7',
+      badgeGlyph: '🍄'
+    },
+    {
+      id: 'construcoes',
+      label: 'Construções & Bioconstrução',
+      shortLabel: 'Construções',
+      icon: 'bi-house-gear-fill',
+      color: '#38bdf8',
+      badgeGlyph: '🛖'
+    },
+    {
+      id: 'marcenaria',
+      label: 'Ateliê, Marcenaria & Dome-Builder',
+      shortLabel: 'Marcenaria',
+      icon: 'bi-hammer',
+      color: '#c084fc',
+      badgeGlyph: '🪵'
+    }
+  ];
+
+  var DEFAULT_LAYER_STATE = {
+    satellite: true,
+    grid: true,
+    structures: true,
+    plants: true,
+    fauna: true,
+    insetos: true,
+    flores: true,
+    frutos: true,
+    hortalicas: true,
+    fungos: true,
+    construcoes: true,
+    marcenaria: true
+  };
+
+  function getBiodiversityGroupMeta(grupoId) {
+    for (var i = 0; i < BIODIVERSITY_GROUPS.length; i++) {
+      if (BIODIVERSITY_GROUPS[i].id === grupoId) {
+        return BIODIVERSITY_GROUPS[i];
+      }
+    }
+    return {
+      id: grupoId || 'outros',
+      label: grupoId || 'Biodiversidade',
+      shortLabel: grupoId || 'Bio',
+      icon: 'bi-camera-fill',
+      color: '#38bdf8',
+      badgeGlyph: '📷'
+    };
+  }
+
+  /**
+   * Compute summary metrics across the Paraíso biodiversity catalog
+   */
+  function computeBiodiversityStats(bioItems) {
+    var list = Array.isArray(bioItems) ? bioItems : [];
+    var byGroup = {
+      fauna: 0,
+      insetos: 0,
+      flores: 0,
+      frutos: 0,
+      hortalicas: 0,
+      fungos: 0,
+      construcoes: 0,
+      marcenaria: 0
+    };
+    var families = {};
+    var correlatedCount = 0;
+    var correlatedFruitsCount = 0;
+    var mappedOnLotCount = 0;
+
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i];
+      if (!item) continue;
+      var gid = (item.grupo_id || '').trim();
+      byGroup[gid] = (byGroup[gid] || 0) + 1;
+
+      if (item.familia) {
+        var fam = item.familia.trim();
+        families[fam] = (families[fam] || 0) + 1;
+      }
+      if (item.planta_id && String(item.planta_id).trim() !== '') {
+        correlatedCount += 1;
+        if (gid === 'frutos') {
+          correlatedFruitsCount += 1;
+        }
+      }
+      if (hasValidCoords(item)) {
+        mappedOnLotCount += 1;
+      }
+    }
+
+    return {
+      totalRecords: list.length,
+      byGroup: byGroup,
+      totalFamilies: Object.keys(families).length,
+      correlatedCount: correlatedCount,
+      correlatedFruitsCount: correlatedFruitsCount,
+      mappedOnLotCount: mappedOnLotCount
+    };
+  }
+
+  /**
+   * Build bidirectional correlation maps between Biodiversity photos and Planted Orchard Varieties
+   */
+  function correlateBiodiversityWithPlants(bioItems, plants) {
+    var bioList = Array.isArray(bioItems) ? bioItems : [];
+    var plantList = Array.isArray(plants) ? plants : [];
+
+    var plantsById = {};
+    for (var p = 0; p < plantList.length; p++) {
+      if (plantList[p] && plantList[p].id) {
+        plantsById[plantList[p].id] = plantList[p];
+      }
+    }
+
+    var byBioId = {};
+    var byPlantId = {};
+
+    for (var i = 0; i < bioList.length; i++) {
+      var b = bioList[i];
+      if (!b || !b.id) continue;
+      var pid = (b.planta_id || '').trim();
+      if (!pid || !plantsById[pid]) continue;
+
+      var matchedPlant = plantsById[pid];
+      var pins = parsePlantPins(matchedPlant);
+      var primaryPin = pins.length > 0 ? pins[0] : null;
+      var distCasa = primaryPin
+        ? Math.round(Math.hypot(Number(primaryPin.x) - 92.3, Number(primaryPin.y) - 22.8) * 10) / 10
+        : null;
+
+      byBioId[b.id] = {
+        plant: matchedPlant,
+        plantPins: pins,
+        primaryPin: primaryPin,
+        isPlantedOnMap: pins.length > 0,
+        distanceFromHouseMeters: distCasa
+      };
+
+      if (!byPlantId[pid]) {
+        byPlantId[pid] = [];
+      }
+      byPlantId[pid].push(b);
+    }
+
+    // Prioritize fruit photos first when previewing a planted fruit tree
+    var groupRank = { frutos: 0, flores: 1, fauna: 2, hortalicas: 3, insetos: 4, fungos: 5, construcoes: 6, marcenaria: 7 };
+    var plantIds = Object.keys(byPlantId);
+    for (var k = 0; k < plantIds.length; k++) {
+      byPlantId[plantIds[k]].sort(function (a, b) {
+        var ra = groupRank[a.grupo_id] !== undefined ? groupRank[a.grupo_id] : 9;
+        var rb = groupRank[b.grupo_id] !== undefined ? groupRank[b.grupo_id] : 9;
+        if (ra !== rb) return ra - rb;
+        return String(b.data_registro || '').localeCompare(String(a.data_registro || ''));
+      });
+    }
+
+    return {
+      byBioId: byBioId,
+      byPlantId: byPlantId
+    };
+  }
+
+  /**
+   * Filter biodiversity catalog items using multi-layer visibility + search/group/correlation predicates
+   */
+  function filterBiodiversity(bioItems, filters) {
+    if (!Array.isArray(bioItems)) return [];
+    if (!filters) return bioItems.slice();
+
+    var q = (filters.query || '').toLowerCase().trim();
+    var grupo = filters.grupo_id || 'all';
+    var plantaId = filters.planta_id || 'all';
+    var correlatedOnly = Boolean(filters.correlatedOnly);
+    var layerState = filters.layerState || null;
+
+    return bioItems.filter(function (item) {
+      if (!item) return false;
+      var gid = (item.grupo_id || '').trim();
+
+      if (layerState && Object.prototype.hasOwnProperty.call(layerState, gid)) {
+        if (!layerState[gid]) return false;
+      }
+
+      if (grupo !== 'all' && gid !== grupo) return false;
+      if (plantaId !== 'all' && (item.planta_id || '').trim() !== plantaId) return false;
+      if (correlatedOnly && !(item.planta_id && String(item.planta_id).trim() !== '')) return false;
+
+      if (q) {
+        var haystack = [
+          item.nome_popular,
+          item.nome_cientifico,
+          item.familia,
+          item.estagio_qualificacao,
+          item.papel_ecologico,
+          item.local_lote,
+          item.data_registro,
+          item.planta_id,
+          gid
+        ].join(' ').toLowerCase();
+        if (haystack.indexOf(q) === -1) return false;
+      }
+
+      return true;
+    });
+  }
+
+  /**
+   * Set or update map coordinates (in meters) on a biodiversity catalog record
+   */
+  function setBiodiversityPin(bioItem, xMeters, yMeters) {
+    if (!bioItem) return;
+    var nx = Number(xMeters);
+    var ny = Number(yMeters);
+    if (xMeters === '' || yMeters === '' || xMeters === null || yMeters === null || !Number.isFinite(nx) || !Number.isFinite(ny)) {
+      bioItem.mapa_x = '';
+      bioItem.mapa_y = '';
+      return;
+    }
+    bioItem.mapa_x = String(Math.round(nx * 10) / 10);
+    bioItem.mapa_y = String(Math.round(ny * 10) / 10);
+  }
+
+  /**
+   * Remove map pin coordinates from a biodiversity item (unpinning it without deleting the catalog record)
+   */
+  function unpinBiodiversityItem(bioItemsArray, bioId) {
+    if (!Array.isArray(bioItemsArray) || !bioId) {
+      return { unpinned: false };
+    }
+    for (var i = 0; i < bioItemsArray.length; i++) {
+      if (bioItemsArray[i] && bioItemsArray[i].id === bioId) {
+        bioItemsArray[i].mapa_x = '';
+        bioItemsArray[i].mapa_y = '';
+        return { unpinned: true, item: bioItemsArray[i] };
+      }
+    }
+    return { unpinned: false };
+  }
+
+  /**
+   * Merge official static CSV biodiversity records with user localStorage coordinate/classification edits
+   */
+  function mergeBiodiversityWithSaved(defaultBioArray, savedBioArray) {
+    var defaults = Array.isArray(defaultBioArray) ? defaultBioArray : [];
+    var saved = Array.isArray(savedBioArray) ? savedBioArray : [];
+    if (saved.length === 0) {
+      return defaults.map(function (b) { return Object.assign({}, b); });
+    }
+
+    var savedById = {};
+    for (var s = 0; s < saved.length; s++) {
+      if (saved[s] && saved[s].id) {
+        savedById[saved[s].id] = saved[s];
+      }
+    }
+
+    var defaultIds = {};
+    var mergedList = defaults.map(function (defItem) {
+      defaultIds[defItem.id] = true;
+      var custom = savedById[defItem.id];
+      if (!custom) return Object.assign({}, defItem);
+      var merged = Object.assign({}, defItem);
+      // Preserve user-edited position and editable metadata fields
+      var editableKeys = [
+        'mapa_x', 'mapa_y', 'nome_popular', 'nome_cientifico', 'familia',
+        'grupo_id', 'estagio_qualificacao', 'papel_ecologico', 'planta_id', 'local_lote'
+      ];
+      for (var k = 0; k < editableKeys.length; k++) {
+        var key = editableKeys[k];
+        if (custom[key] !== undefined) {
+          merged[key] = custom[key];
+        }
+      }
+      return merged;
+    });
+
+    for (var sIdx = 0; sIdx < saved.length; sIdx++) {
+      var extra = saved[sIdx];
+      if (extra && extra.id && !defaultIds[extra.id]) {
+        mergedList.push(Object.assign({}, extra));
+      }
+    }
+
+    return mergedList;
+  }
+
+  /**
+   * Split unified _data/lote.csv records (or legacy plant-only / bio-only CSV rows)
+   * into clean { plants, biodiversity } arrays.
+   */
+  function splitUnifiedLoteRecords(records) {
+    var list = Array.isArray(records) ? records : [];
+    var plantsOut = [];
+    var bioOut = [];
+
+    for (var i = 0; i < list.length; i++) {
+      var raw = list[i];
+      if (!raw || !raw.id) continue;
+      var tipo = String(raw.tipo_registro || '').trim().toLowerCase();
+      var isBio =
+        tipo === 'biodiversidade' ||
+        tipo === 'foto' ||
+        (!tipo && Boolean((raw.grupo_id && String(raw.grupo_id).trim()) || (raw.foto_url && String(raw.foto_url).trim())));
+
+      if (isBio) {
+        var bObj = {};
+        for (var b = 0; b < BIODIVERSITY_CSV_COLUMNS.length; b++) {
+          var bCol = BIODIVERSITY_CSV_COLUMNS[b];
+          bObj[bCol] = raw[bCol] !== undefined && raw[bCol] !== null ? String(raw[bCol]) : '';
+        }
+        bioOut.push(bObj);
+      } else {
+        var pObj = {};
+        for (var p = 0; p < PLANT_CSV_COLUMNS.length; p++) {
+          var pCol = PLANT_CSV_COLUMNS[p];
+          pObj[pCol] = raw[pCol] !== undefined && raw[pCol] !== null ? String(raw[pCol]) : '';
+        }
+        plantsOut.push(pObj);
+      }
+    }
+
+    return {
+      plants: plantsOut,
+      biodiversity: bioOut
+    };
+  }
+
+  /**
+   * Combine live plants and biodiversity records into unified _data/lote.csv row objects
+   */
+  function combineUnifiedLoteRecords(plants, biodiversity) {
+    var pList = Array.isArray(plants) ? plants : [];
+    var bList = Array.isArray(biodiversity) ? biodiversity : [];
+    var out = [];
+
+    for (var i = 0; i < pList.length; i++) {
+      if (!pList[i] || !pList[i].id) continue;
+      var pRow = {};
+      for (var c = 0; c < UNIFIED_LOTE_CSV_COLUMNS.length; c++) {
+        var col = UNIFIED_LOTE_CSV_COLUMNS[c];
+        pRow[col] = pList[i][col] !== undefined && pList[i][col] !== null ? String(pList[i][col]) : '';
+      }
+      pRow.tipo_registro = 'planta';
+      pRow.grupo_id = '';
+      out.push(pRow);
+    }
+
+    for (var j = 0; j < bList.length; j++) {
+      if (!bList[j] || !bList[j].id) continue;
+      var bRow = {};
+      for (var k = 0; k < UNIFIED_LOTE_CSV_COLUMNS.length; k++) {
+        var colB = UNIFIED_LOTE_CSV_COLUMNS[k];
+        bRow[colB] = bList[j][colB] !== undefined && bList[j][colB] !== null ? String(bList[j][colB]) : '';
+      }
+      bRow.tipo_registro = 'biodiversidade';
+      bRow.categoria_id = '';
+      out.push(bRow);
+    }
+
+    return out;
+  }
+
+  /**
+   * Serialize both plants and biodiversity/constructions/Ateliê records into a single _data/lote.csv string
+   */
+  function toUnifiedLoteCSV(plants, biodiversity) {
+    var combined = combineUnifiedLoteRecords(plants, biodiversity);
+    return toCSV(combined, UNIFIED_LOTE_CSV_COLUMNS);
+  }
+
   return {
     STORAGE_KEY_PLANTS: STORAGE_KEY_PLANTS,
+    STORAGE_KEY_BIODIVERSITY: STORAGE_KEY_BIODIVERSITY,
+    PLANT_CSV_COLUMNS: PLANT_CSV_COLUMNS,
+    BIODIVERSITY_CSV_COLUMNS: BIODIVERSITY_CSV_COLUMNS,
+    UNIFIED_LOTE_CSV_COLUMNS: UNIFIED_LOTE_CSV_COLUMNS,
+    splitUnifiedLoteRecords: splitUnifiedLoteRecords,
+    combineUnifiedLoteRecords: combineUnifiedLoteRecords,
+    toUnifiedLoteCSV: toUnifiedLoteCSV,
     LOTE_GEOMETRY: LOTE_GEOMETRY,
+    BIODIVERSITY_GROUPS: BIODIVERSITY_GROUPS,
+    DEFAULT_LAYER_STATE: DEFAULT_LAYER_STATE,
+    getBiodiversityGroupMeta: getBiodiversityGroupMeta,
+    computeBiodiversityStats: computeBiodiversityStats,
+    correlateBiodiversityWithPlants: correlateBiodiversityWithPlants,
+    filterBiodiversity: filterBiodiversity,
+    setBiodiversityPin: setBiodiversityPin,
+    unpinBiodiversityItem: unpinBiodiversityItem,
+    mergeBiodiversityWithSaved: mergeBiodiversityWithSaved,
     rotateImagePx: rotateImagePx,
     isUnrotatedPortraitCoord: isUnrotatedPortraitCoord,
     rotateLegacyPointMeters: rotateLegacyPointMeters,
@@ -786,7 +1306,9 @@
     metersToPx: metersToPx,
     parsePlantPins: parsePlantPins,
     setPlantPins: setPlantPins,
+    removePlantOrPinInTrash: removePlantOrPinInTrash,
     hasValidCoords: hasValidCoords,
+    pinMetersToViewBoxFraction: pinMetersToViewBoxFraction,
     computeElementLabelTransform: computeElementLabelTransform,
     computePinLabelPlacements: computePinLabelPlacements,
     parseCSV: parseCSV,

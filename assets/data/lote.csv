@@ -1,0 +1,12 @@
+---
+layout: null
+---
+{%- assign cols = "tipo_registro,id,grupo_id,categoria_id,nome_popular,nota_variedade,nome_cientifico,familia,origem,plantio,ano_base,secao_lote,quantidade,placa_linha_3,status_cultivar,photo_ref,data_registro,estagio_qualificacao,papel_ecologico,planta_id,local_lote,foto_url,thumb_url,mapa_x,mapa_y" | split: "," -%}
+{{ cols | join: "," }}
+{% for row in site.data.lote -%}
+{%- for c in cols -%}
+{%- assign val = row[c] | default: "" | append: "" -%}
+{%- if val contains "," or val contains '"' or val contains "
+" -%}"{{ val | replace: '"', '""' }}"{%- else -%}{{ val }}{%- endif -%}{%- unless forloop.last -%},{%- endunless -%}
+{%- endfor %}
+{% endfor -%}

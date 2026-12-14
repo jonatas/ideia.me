@@ -102,7 +102,7 @@ Instead of rushing into a house remodel right away, I spent those first two year
 - **Sculpting Spiral Gardens & Stone Walls:** Within weeks of arriving in June 2020, we laid hexagonal pavers and shaped a spiral permaculture herb bed out of river rocks, then mortared a long basalt retaining wall (*muro de contenção*) to hold the hillside cut.
 - **Sunflowers, Guitars & Bonfires:** By April 2021, golden sunflowers towered higher than the cabin roof. Evenings meant playing guitar beside a red-earth fire pit while sparks drifted toward the stars.
 - **Hand-Sculpted Clay Wood Stove:** For slow countryside cooking and winter warmth, we built a red-clay wood-fired stove and oven (*fogão a lenha de barro*) on the covered porch, boiling tea on cast iron with banana trees swaying outside.
-- **Planting What Became `/lote`:** That rhythm of planting never stopped—growing from our September 2022 base orchard of 38 fruit varieties into the **{{ site.data.lote_plantas | size }} varieties** mapped today on [`/lote`](/lote/).
+- **Planting What Became `/lote`:** That rhythm of planting never stopped—growing from our September 2022 base orchard of 38 fruit varieties into the **{{ site.data.lote | where: "tipo_registro", "planta" | size }} varieties** mapped today on [`/lote`](/lote/).
 
 <section class="min-carousel" aria-roledescription="carousel" aria-label="Countryside projects built around the cabin">
   <div class="min-carousel-viewport">
@@ -352,7 +352,7 @@ Once the house settled in, the projects kept flowing outward across the 2,509 m�
 
 - **13 Solar Panels & Peak Starlink:** Ten monocrystalline panels (`2 × 5`) on the original 6 × 6 m east slope plus three panels below the 6 × 7 m east dormer catch early morning sun, while a Starlink dish at the ridge peak keeps deep systems and database engineering work running at full speed in the middle of the hills.
 - **Ø 6.0 m Geodesic Dome Greenhouse:** Just across the east stone corridor we raised a 6-meter wooden geodesic dome (the inspiration for our [3D Geodesic Dome Simulator](/dome-builder)), paved inside with radial brick mandala beds—and used its exact 6.0 m diameter to calibrate the `1 m = 10 px` scale of [`/lote`](/lote/).
-- **Basalt Walkways, Stepped Pond & Edegar's Bamboo Web:** Over 112 m² of hand-laid dark basalt stone paths edged in white curbs now link the south reading deck, the stepped cobblestone pond basin, stepped bamboo organ-pipe planters, [Edegar's 600-strip Bamboo Web Pavilion](/bamboo-web-structure-project), and **{{ site.data.lote_plantas | size }} botanical varieties** across the orchard.
+- **Basalt Walkways, Stepped Pond & Edegar's Bamboo Web:** Over 112 m² of hand-laid dark basalt stone paths edged in white curbs now link the south reading deck, the stepped cobblestone pond basin, stepped bamboo organ-pipe planters, [Edegar's 600-strip Bamboo Web Pavilion](/bamboo-web-structure-project), and **{{ site.data.lote | where: "tipo_registro", "planta" | size }} botanical varieties** across the orchard.
 
 <section class="min-carousel" aria-roledescription="carousel" aria-label="Solar roofs, geodesic dome, basalt walkways, and bamboo pavilion around the house">
   <div class="min-carousel-viewport">
@@ -448,7 +448,7 @@ Once the house settled in, the projects kept flowing outward across the 2,509 m�
     <li><strong>Original 2020 Cabin:</strong> 6.0 × 6.0 m (36 m² base + sleeping loft) stained horizontal hardwood A-Frame with south reading daybed terrace.</li>
     <li><strong>2021–2022 North Expansion:</strong> 6.0 × 7.0 m (~42 m² × 3 levels on the slope) joined along a 13.0 m continuous central spine, with symmetrical east/west dormers, twin chamfered valley windows, four east clerestories, and an inset glass-railing apex balcony.</li>
     <li><strong>Energy &amp; Connectivity:</strong> 13 east-slope monocrystalline half-cut panels (2 × 5 on the 6 × 6 roof + 3 on the 6 × 7 roof), wood-stove flue, and ridge-mounted Starlink dish.</li>
-    <li><strong>Position on <a href="/lote/"><code>/lote</code></a>:</strong> Centered at <code>X 91.9 m, Y 22.8 m</code> (distance reference for all {{ site.data.lote_plantas | size }} agroforestry plant varieties), connected by 112 m² of dark basalt walkways to the Ø 6.0 m Geodesic Dome (<code>X 100.2 m, Y 18.9 m</code>), Terraced Pond (<code>5.4 × 6.8 m</code>), <a href="/bamboo-web-structure-project">Bamboo Web Pavilion</a> (<code>4.5 × 8.6 m</code>), <em>Casinha</em>, Fire Circle, and <em>Ateliê</em>.</li>
+    <li><strong>Position on <a href="/lote/"><code>/lote</code></a>:</strong> Centered at <code>X 91.9 m, Y 22.8 m</code> (distance reference for all {{ site.data.lote | where: "tipo_registro", "planta" | size }} agroforestry plant varieties), connected by 112 m² of dark basalt walkways to the Ø 6.0 m Geodesic Dome (<code>X 100.2 m, Y 18.9 m</code>), Terraced Pond (<code>5.4 × 6.8 m</code>), <a href="/bamboo-web-structure-project">Bamboo Web Pavilion</a> (<code>4.5 × 8.6 m</code>), <em>Casinha</em>, Fire Circle, and <em>Ateliê</em>.</li>
   </ul>
 </details>
 

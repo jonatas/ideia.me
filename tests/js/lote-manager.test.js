@@ -5,17 +5,27 @@ const path = require('node:path');
 const LoteManager = require('../../assets/js/lote-manager.js');
 
 const ROOT = path.resolve(__dirname, '../..');
-const PLANTS_CSV_PATH = path.join(ROOT, '_data/lote_plantas.csv');
+const UNIFIED_CSV_PATH = path.join(ROOT, '_data/lote.csv');
 const CATEGORIES_CSV_PATH = path.join(ROOT, '_data/lote_categorias.csv');
 
-test('CSV files exist and parse all 102 plant varieties and 10 categories', () => {
-  const plantsRaw = fs.readFileSync(PLANTS_CSV_PATH, 'utf8');
-  const categoriesRaw = fs.readFileSync(CATEGORIES_CSV_PATH, 'utf8');
+function loadUnifiedSplit() {
+  const unifiedRaw = fs.readFileSync(UNIFIED_CSV_PATH, 'utf8');
+  const unifiedRows = LoteManager.parseCSV(unifiedRaw);
+  return {
+    unifiedRaw,
+    unifiedRows,
+    ...LoteManager.splitUnifiedLoteRecords(unifiedRows)
+  };
+}
 
-  const plants = LoteManager.parseCSV(plantsRaw);
+test('Unified _data/lote.csv exists and parses all 120 plant varieties, 166 photo records, and 10 categories', () => {
+  const { unifiedRows, plants, biodiversity } = loadUnifiedSplit();
+  const categoriesRaw = fs.readFileSync(CATEGORIES_CSV_PATH, 'utf8');
   const categories = LoteManager.parseCSV(categoriesRaw);
 
-  assert.equal(plants.length, 102, 'Should contain all 102 plant entries across the 3 tables');
+  assert.equal(unifiedRows.length, 286, 'Unified lote.csv should contain 286 total records (120 plants + 166 photos)');
+  assert.equal(plants.length, 120, 'Should contain all 120 plant entries');
+  assert.equal(biodiversity.length, 166, 'Should contain all 166 biodiversity, fauna, construction & Ateliê entries');
   assert.equal(categories.length, 10, 'Should contain 10 structured botanical/agronomic categories');
 
   const categoryIds = new Set(categories.map((c) => c.categoria_id));
@@ -33,8 +43,7 @@ test('CSV files exist and parse all 102 plant varieties and 10 categories', () =
 });
 
 test('formatPlaqueLines formats 4-line identification plaques correctly', () => {
-  const plantsRaw = fs.readFileSync(PLANTS_CSV_PATH, 'utf8');
-  const plants = LoteManager.parseCSV(plantsRaw);
+  const { plants } = loadUnifiedSplit();
   const cereja = plants.find((p) => p.id === 'cereja-do-rio-grande');
 
   const plaque = LoteManager.formatPlaqueLines(cereja);
@@ -45,15 +54,58 @@ test('formatPlaqueLines formats 4-line identification plaques correctly', () => 
 });
 
 test('computeLoteStats and filterPlants aggregate and filter accurately', () => {
-  const plants = LoteManager.parseCSV(fs.readFileSync(PLANTS_CSV_PATH, 'utf8'));
+  const { plants } = loadUnifiedSplit();
   const categories = LoteManager.parseCSV(fs.readFileSync(CATEGORIES_CSV_PATH, 'utf8'));
 
   const stats = LoteManager.computeLoteStats(plants, categories);
-  assert.equal(stats.totalVarieties, 102);
+  assert.equal(stats.totalVarieties, 120);
   assert.equal(stats.byYear['2022'], 38);
-  assert.equal(stats.byYear['2026'], 58);
+  assert.equal(stats.byYear['2026'], 76);
   assert.equal(stats.pendingConfirmCount, 11);
-  assert.equal(stats.pinnedCount, 46);
+  assert.equal(stats.pinnedCount, 111);
+
+  const dec2026 = LoteManager.filterPlants(plants, { plantio: 'Dez/2026' });
+  assert.equal(dec2026.length, 18);
+  assert.deepEqual(
+    dec2026.map((p) => p.id).sort(),
+    [
+      'caladium-carolyn-whorton',
+      'camelia-branca',
+      'camelia-rosa',
+      'cardamomo',
+      'cerejeira-sakura-okinawa',
+      'galanga',
+      'gengibre-sorvetao',
+      'groselha-amarela',
+      'heliconia-farinosa',
+      'heliconia-nickeriensis',
+      'heliconia-rostrata',
+      'jasmim-do-imperador',
+      'jurubeba',
+      'palmeira-jucara',
+      'physalis',
+      'pimenta-do-reino',
+      'pitangatuba',
+      'pitomba-da-bahia'
+    ]
+  );
+
+  const pinnedOnly = LoteManager.filterPlants(plants, { pinned: 'pinned' });
+  assert.equal(pinnedOnly.length, 111);
+  const unpinnedOnly = LoteManager.filterPlants(plants, { pinned: 'unpinned' });
+  assert.equal(unpinnedOnly.length, 9);
+
+  const frac = LoteManager.pinMetersToViewBoxFraction(105, 29.6);
+  assert.equal(frac.cx, 1050);
+  assert.equal(frac.cy, 296);
+  assert.equal(frac.ratioX, (1050 + 30) / 1280);
+  assert.equal(frac.ratioY, (296 + 30) / 680);
+
+  // Mobile overview sub-1.0 visual scale normalizes element labels cleanly
+  assert.equal(
+    LoteManager.computeElementLabelTransform(900, 216, 0.5, 0),
+    'translate(900, 216) scale(2) translate(-900, -216)'
+  );
 
   const citricas = LoteManager.filterPlants(plants, { categoria_id: 'citricas' });
   assert.equal(citricas.length, 14);
@@ -75,14 +127,20 @@ test('toCSV round-trips parsed records accurately', () => {
   assert.deepEqual(parsed, sample);
 });
 
-test('assets/data CSV copies match _data CSVs', () => {
-  const dataPlants = fs.readFileSync(PLANTS_CSV_PATH, 'utf8');
-  const assetsPlants = fs.readFileSync(path.join(ROOT, 'assets/data/lote_plantas.csv'), 'utf8');
-  assert.equal(dataPlants, assetsPlants);
+test('Unified lote.csv has no separate plant/biodiversity duplicate CSVs and auto-generates assets/data/lote.csv', () => {
+  assert.equal(fs.existsSync(path.join(ROOT, '_data/lote_plantas.csv')), false, 'Old _data/lote_plantas.csv must be unified into _data/lote.csv');
+  assert.equal(fs.existsSync(path.join(ROOT, '_data/lote_biodiversidade.csv')), false, 'Old _data/lote_biodiversidade.csv must be unified into _data/lote.csv');
+  assert.equal(fs.existsSync(path.join(ROOT, 'assets/data/lote_plantas.csv')), false, 'Old assets/data/lote_plantas.csv must be removed');
+  assert.equal(fs.existsSync(path.join(ROOT, 'assets/data/lote_biodiversidade.csv')), false, 'Old assets/data/lote_biodiversidade.csv must be removed');
 
-  const dataCats = fs.readFileSync(CATEGORIES_CSV_PATH, 'utf8');
-  const assetsCats = fs.readFileSync(path.join(ROOT, 'assets/data/lote_categorias.csv'), 'utf8');
-  assert.equal(dataCats, assetsCats);
+  const assetsUnifiedTemplate = fs.readFileSync(path.join(ROOT, 'assets/data/lote.csv'), 'utf8');
+  assert.ok(assetsUnifiedTemplate.includes('site.data.lote'), 'assets/data/lote.csv should be auto-rendered from site.data.lote by Jekyll');
+
+  const { plants, biodiversity } = loadUnifiedSplit();
+  const roundTrippedUnifiedCsv = LoteManager.toUnifiedLoteCSV(plants, biodiversity);
+  const reparsedSplit = LoteManager.splitUnifiedLoteRecords(LoteManager.parseCSV(roundTrippedUnifiedCsv));
+  assert.equal(reparsedSplit.plants.length, 120);
+  assert.equal(reparsedSplit.biodiversity.length, 166);
 });
 
 test('LOTE_GEOMETRY calibrates proportions from 6m Dome (10px = 1m) and maps key structures', () => {
@@ -181,6 +239,125 @@ test('computeElementLabelTransform normalizes lot element labels dynamically on 
   const labelMatches = loteHtml.match(/<text class="map-element-label"[^>]*>/g) || [];
   assert.equal(labelMatches.length, 23, 'All 23 lot structure and boundary SVG text labels must be zoom-normalized');
 });
+
+test('removePlantOrPinInTrash removes a specific pin, last pin, or unpinned plant dropped into trash', () => {
+  const samplePlants = [
+    {
+      id: 'goiaba-maca',
+      nome_popular: 'Goiaba Maçã',
+      quantidade: '2',
+      mapa_x: '80.8;72.3',
+      mapa_y: '20.8;19.5'
+    },
+    {
+      id: 'planta-engano',
+      nome_popular: 'Planta por Engano',
+      quantidade: '1',
+      mapa_x: '',
+      mapa_y: ''
+    }
+  ];
+
+  // 1. Dropping pin #0 of a multi-pin plant removes that pin and decrements quantity
+  const resPin0 = LoteManager.removePlantOrPinInTrash(samplePlants, 'goiaba-maca', 0);
+  assert.equal(resPin0.removed, true);
+  assert.equal(resPin0.action, 'pin');
+  assert.equal(resPin0.remainingPins, 1);
+  assert.equal(samplePlants[0].mapa_x, '72.3');
+  assert.equal(samplePlants[0].quantidade, '1');
+
+  // 2. Dropping a pinned plant card without pinIndex removes its last remaining pin
+  const resLastPin = LoteManager.removePlantOrPinInTrash(samplePlants, 'goiaba-maca');
+  assert.equal(resLastPin.removed, true);
+  assert.equal(resLastPin.action, 'pin');
+  assert.equal(resLastPin.remainingPins, 0);
+  assert.equal(samplePlants[0].mapa_x, '');
+
+  // 3. Dropping an unpinned plant card removes the plant entry itself
+  const resUnpinned = LoteManager.removePlantOrPinInTrash(samplePlants, 'planta-engano');
+  assert.equal(resUnpinned.removed, true);
+  assert.equal(resUnpinned.action, 'plant');
+  assert.equal(samplePlants.length, 1);
+});
+
+test('Biodiversity & Ateliê catalog records inside unified _data/lote.csv have valid thumbnails and fruit correlations', () => {
+  const { plants, biodiversity: bioItems } = loadUnifiedSplit();
+  const plantIds = new Set(plants.map((p) => p.id));
+
+  assert.equal(bioItems.length, 166, 'Should contain 166 curated Paraíso biodiversity, fauna, construction & Ateliê woodwork records');
+
+  const stats = LoteManager.computeBiodiversityStats(bioItems);
+  assert.equal(stats.byGroup.fauna, 8);
+  assert.equal(stats.byGroup.insetos, 39);
+  assert.equal(stats.byGroup.flores, 23);
+  assert.equal(stats.byGroup.frutos, 24);
+  assert.equal(stats.byGroup.hortalicas, 19);
+  assert.equal(stats.byGroup.fungos, 11);
+  assert.equal(stats.byGroup.construcoes, 20);
+  assert.equal(stats.byGroup.marcenaria, 22);
+  assert.ok(stats.correlatedFruitsCount >= 21, 'At least 21 fruit photos must be correlated to planted orchard varieties');
+  assert.ok(bioItems.some((b) => b.id === 'fauna-tucano-bico-verde' && b.planta_id === 'abacate-2022'), 'Must include Green-billed Toucan correlated to Abacate');
+  assert.ok(bioItems.some((b) => b.id === 'fauna-pavo-mata-atlantica' && b.grupo_id === 'fauna'), 'Must include Red-ruffed Fruitcrow (Pavó)');
+  assert.ok(bioItems.some((b) => b.id === 'fungo-veu-de-noiva' && b.grupo_id === 'fungos'), 'Must include Phallus indusiatus bridal veil fungus');
+  assert.ok(bioItems.some((b) => b.id === 'domo-geodesico-exterior' && b.grupo_id === 'construcoes'), 'Must include geodesic dome exterior photo');
+  assert.ok(bioItems.some((b) => b.id === 'atelie-fachada-espinha-peixe' && b.grupo_id === 'construcoes'), 'Must include Ateliê chevron facade photo');
+  assert.ok(bioItems.some((b) => b.id === 'atelie-dome-builder-visao-ar' && b.grupo_id === 'marcenaria'), 'Must include Ateliê Dome-Builder AR jig photo');
+  assert.ok(bioItems.some((b) => b.id === 'mariposa-espelho-rothschildia' && b.grupo_id === 'insetos'), 'Must include Rothschildia mirror silk moth');
+  assert.ok(bioItems.some((b) => b.id === 'fruto-inga-cipo-vagem' && b.planta_id === 'inga-banana'), 'Must correlate Inga edulis pod to inga-banana');
+
+  for (const item of bioItems) {
+    assert.ok(item.id, 'Biodiversity item must have id');
+    assert.ok(item.photo_ref, `Biodiversity item ${item.id} must have photo_ref for scavenger deduplication`);
+    assert.ok(item.thumb_url, `Biodiversity item ${item.id} must have thumb_url`);
+    assert.ok(item.foto_url, `Biodiversity item ${item.id} must have foto_url`);
+    const thumbDisk = path.join(ROOT, item.thumb_url.replace(/^\//, ''));
+    const fotoDisk = path.join(ROOT, item.foto_url.replace(/^\//, ''));
+    assert.ok(fs.existsSync(thumbDisk), `Thumbnail missing on disk: ${thumbDisk}`);
+    assert.ok(fs.existsSync(fotoDisk), `Full photo missing on disk: ${fotoDisk}`);
+    if (item.planta_id) {
+      assert.ok(plantIds.has(item.planta_id), `Biodiversity item ${item.id} references unknown planta_id ${item.planta_id}`);
+    }
+  }
+
+  // Test bidirectional correlation & multi-layer filtering
+  const corr = LoteManager.correlateBiodiversityWithPlants(bioItems, plants);
+  assert.ok(corr.byBioId['fruto-bergamota-mimosa'], 'Bergamota photo must correlate to planted Bergamota');
+  assert.equal(corr.byBioId['fruto-bergamota-mimosa'].plant.id, 'bergamota-mimosa');
+  assert.equal(corr.byBioId['fruto-bergamota-mimosa'].isPlantedOnMap, true);
+  assert.ok(corr.byPlantId['amora-grande'].length >= 2, 'Amora Grande must link back to its branch & harvest photos');
+
+  const onlyFungiAndFruits = LoteManager.filterBiodiversity(bioItems, {
+    layerState: { fauna: false, insetos: false, flores: false, frutos: true, hortalicas: false, fungos: true, construcoes: false, marcenaria: false }
+  });
+  assert.equal(onlyFungiAndFruits.length, 24 + 11);
+
+  const correlatedOnly = LoteManager.filterBiodiversity(bioItems, { correlatedOnly: true });
+  assert.equal(correlatedOnly.length, stats.correlatedCount);
+
+  // Test editing biodiversity positions, unpinning, merging saved positions, and exporting official CSV
+  const sampleBio = Object.assign({}, bioItems[0]);
+  LoteManager.setBiodiversityPin(sampleBio, 94.36, 22.14);
+  assert.equal(sampleBio.mapa_x, '94.4');
+  assert.equal(sampleBio.mapa_y, '22.1');
+
+  const merged = LoteManager.mergeBiodiversityWithSaved(bioItems, [sampleBio]);
+  assert.equal(merged.length, bioItems.length);
+  assert.equal(merged[0].mapa_x, '94.4');
+  assert.equal(merged[0].mapa_y, '22.1');
+
+  const unpinRes = LoteManager.unpinBiodiversityItem(merged, sampleBio.id);
+  assert.equal(unpinRes.unpinned, true);
+  assert.equal(merged[0].mapa_x, '');
+  assert.equal(merged[0].mapa_y, '');
+
+  const exportedUnifiedCsv = LoteManager.toUnifiedLoteCSV(plants, merged);
+  const reparsedSplit = LoteManager.splitUnifiedLoteRecords(LoteManager.parseCSV(exportedUnifiedCsv));
+  assert.equal(reparsedSplit.plants.length, plants.length);
+  assert.equal(reparsedSplit.biodiversity.length, bioItems.length);
+  assert.equal(reparsedSplit.biodiversity[0].mapa_x, '');
+});
+
+
 
 
 
