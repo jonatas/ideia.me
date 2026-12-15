@@ -1280,12 +1280,84 @@
     return toCSV(combined, UNIFIED_LOTE_CSV_COLUMNS);
   }
 
+  var FEW_RESULTS_BUMP_THRESHOLD = 12;
+
+  /**
+   * Returns true when a filtered result set is narrow enough (1..12 items and smaller than total)
+   * that map pins should automatically enlarge & pulse ("heartbeat" effect) for instant spatial scanning.
+   */
+  function shouldTriggerFewResultsBump(visibleCount, totalCount) {
+    var vis = Number(visibleCount) || 0;
+    var tot = Number(totalCount) || 0;
+    return vis >= 1 && vis <= FEW_RESULTS_BUMP_THRESHOLD && (tot === 0 || vis < tot);
+  }
+
+  function sanitizeSlugList(rawCsv) {
+    if (!rawCsv) return [];
+    var parts = String(rawCsv).split(',');
+    var seen = {};
+    var clean = [];
+    for (var i = 0; i < parts.length; i++) {
+      var slug = parts[i].trim();
+      if (slug && /^[a-z0-9_-]+$/i.test(slug) && !seen[slug]) {
+        seen[slug] = true;
+        clean.push(slug);
+      }
+    }
+    return clean;
+  }
+
+  /**
+   * Parse shareable map selection, filters & base-view state from URL query string (?plants=a,b&bio=c&view=diorama&q=...)
+   */
+  function parseShareStateFromSearch(searchString) {
+    var raw = String(searchString || '').replace(/^\?/, '');
+    var params = new URLSearchParams(raw);
+    var viewParam = (params.get('view') || '').trim().toLowerCase();
+    var view = (viewParam === 'diorama' || viewParam === 'walk') ? viewParam : 'satellite';
+    return {
+      plantIds: sanitizeSlugList(params.get('plants') || params.get('sel') || ''),
+      bioIds: sanitizeSlugList(params.get('bio') || ''),
+      view: view,
+      query: (params.get('q') || '').trim(),
+      categoria_id: (params.get('cat') || 'all').trim() || 'all',
+      bioQuery: (params.get('bq') || '').trim(),
+      bioGroup: (params.get('bgroup') || 'all').trim() || 'all'
+    };
+  }
+
+  /**
+   * Serialize current map selection, filters & base-view state into a compact URL query string (or '' when empty/default)
+   */
+  function serializeShareStateToSearch(state) {
+    var st = state || {};
+    var params = new URLSearchParams();
+    var pIds = Array.isArray(st.plantIds) ? sanitizeSlugList(st.plantIds.join(',')) : [];
+    var bIds = Array.isArray(st.bioIds) ? sanitizeSlugList(st.bioIds.join(',')) : [];
+
+    if (pIds.length > 0) params.set('plants', pIds.join(','));
+    if (bIds.length > 0) params.set('bio', bIds.join(','));
+    if (st.view === 'diorama' || st.view === 'walk') params.set('view', st.view);
+    if (st.query && String(st.query).trim()) params.set('q', String(st.query).trim());
+    if (st.categoria_id && st.categoria_id !== 'all') params.set('cat', String(st.categoria_id));
+    if (st.bioQuery && String(st.bioQuery).trim()) params.set('bq', String(st.bioQuery).trim());
+    if (st.bioGroup && st.bioGroup !== 'all') params.set('bgroup', String(st.bioGroup));
+
+    var str = params.toString();
+    // Keep commas human-readable in shared URLs (?plants=bergamota-mimosa,lichia-bengal)
+    return str ? ('?' + str.replace(/%2C/gi, ',')) : '';
+  }
+
   return {
     STORAGE_KEY_PLANTS: STORAGE_KEY_PLANTS,
     STORAGE_KEY_BIODIVERSITY: STORAGE_KEY_BIODIVERSITY,
     PLANT_CSV_COLUMNS: PLANT_CSV_COLUMNS,
     BIODIVERSITY_CSV_COLUMNS: BIODIVERSITY_CSV_COLUMNS,
     UNIFIED_LOTE_CSV_COLUMNS: UNIFIED_LOTE_CSV_COLUMNS,
+    FEW_RESULTS_BUMP_THRESHOLD: FEW_RESULTS_BUMP_THRESHOLD,
+    shouldTriggerFewResultsBump: shouldTriggerFewResultsBump,
+    parseShareStateFromSearch: parseShareStateFromSearch,
+    serializeShareStateToSearch: serializeShareStateToSearch,
     splitUnifiedLoteRecords: splitUnifiedLoteRecords,
     combineUnifiedLoteRecords: combineUnifiedLoteRecords,
     toUnifiedLoteCSV: toUnifiedLoteCSV,

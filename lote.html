@@ -171,7 +171,9 @@ permalink: /lote/
   }
 
   .lote-map-panel:fullscreen .lote-svg-stage,
-  .lote-map-panel.map-fullscreen-active .lote-svg-stage {
+  .lote-map-panel.map-fullscreen-active .lote-svg-stage,
+  .lote-map-panel:fullscreen .lote-diorama-stage,
+  .lote-map-panel.map-fullscreen-active .lote-diorama-stage {
     flex: 1 1 auto;
     min-height: 0;
     width: 100%;
@@ -179,6 +181,842 @@ permalink: /lote/
     max-height: none;
     padding: 0;
     border: 0;
+  }
+
+  /* 3D Isometric Diorama & First-Person Walkthrough Stage (isomap.app style, alternating with 2D Satellite) */
+  .lote-diorama-stage {
+    position: relative;
+    width: 100%;
+    height: min(74vh, 660px);
+    min-height: 460px;
+    border-radius: 12px;
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    background: radial-gradient(circle at 50% 35%, #16243d 0%, #090e18 100%);
+    overflow: hidden;
+    /* Defer rendering work when scrolled far off-screen (modern-web-guidance: efficient-background-processing) */
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 620px;
+  }
+
+  .lote-diorama-stage[hidden],
+  .lote-svg-stage[hidden],
+  .map-floating-controls[hidden],
+  #diorama-iso-controls[hidden],
+  #diorama-walk-controls[hidden],
+  #diorama-walk-dpad[hidden] {
+    display: none !important;
+  }
+
+  .lote-diorama-canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    outline: none;
+  }
+
+  .lote-diorama-canvas-wrap:focus-visible {
+    box-shadow: inset 0 0 0 3px #34d399;
+  }
+
+  #lote-diorama-gl-canvas,
+  #lote-diorama-hud-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  #lote-diorama-hud-canvas {
+    z-index: 2;
+    cursor: grab;
+  }
+
+  #lote-diorama-hud-canvas:active {
+    cursor: grabbing;
+  }
+
+  /* Segmented Alternating Base Layer Switcher (Satélite 2D <-> Diorama 3D <-> Caminhar 3D) */
+  .lote-base-view-switcher {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 999px;
+    background: linear-gradient(145deg, rgba(10, 15, 26, 0.94) 0%, rgba(6, 10, 18, 0.96) 100%);
+    border: 1.5px solid rgba(56, 189, 248, 0.36);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+
+  .base-view-mode-btn {
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 0.77rem;
+    font-weight: 700;
+    padding: 0.3rem 0.72rem;
+    min-block-size: 32px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.36rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .base-view-mode-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .base-view-mode-btn:focus-visible {
+    outline: 2px solid #34d399;
+    outline-offset: 2px;
+  }
+
+  .base-view-mode-btn[aria-pressed="true"] {
+    background: linear-gradient(135deg, #38bdf8 0%, #10b981 100%);
+    color: #04131d;
+    box-shadow: 0 2px 10px rgba(16, 185, 129, 0.42);
+  }
+
+  /* Floating 3D Controls & Teleport Presets inside Diorama Stage (anchored top-right so top-left Cmd-K & Bio Menu stay clear) */
+  .diorama-top-bar {
+    position: absolute;
+    top: 0.65rem;
+    right: 0.65rem;
+    left: auto;
+    max-width: min(560px, calc(100% - 1.3rem));
+    z-index: 6;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 0.45rem;
+    pointer-events: none;
+  }
+
+  /* =========================================================================
+     Embedded Map-First Semi-Transparent Cmd-K Search, Biodiversity Menu,
+     Shareable Selection Pill & Heartbeat / Double-Bump Pin Animations
+     ========================================================================= */
+  .map-overlay-hud-top {
+    position: absolute;
+    top: 0.65rem;
+    left: 0.65rem;
+    z-index: 16;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.45rem;
+    max-width: calc(100% - 165px);
+    pointer-events: none;
+  }
+
+  .map-cmdk-widget,
+  .map-bio-menu-widget,
+  .map-selection-share-bar {
+    pointer-events: auto;
+    position: relative;
+  }
+
+  .map-cmdk-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.42rem;
+    width: min(345px, 78vw);
+    min-block-size: 40px;
+    padding: 0.28rem 0.55rem 0.28rem 0.7rem;
+    border-radius: 12px;
+    background: linear-gradient(155deg, rgba(11, 18, 31, 0.74) 0%, rgba(7, 11, 20, 0.82) 100%);
+    border: 1.5px solid rgba(56, 189, 248, 0.38);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .map-cmdk-bar:focus-within {
+    border-color: #34d399;
+    box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.28), 0 12px 30px rgba(0, 0, 0, 0.55);
+  }
+
+  .map-cmdk-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent !important;
+    color: #f8fafc !important;
+    font-size: 0.82rem;
+    font-weight: 500;
+  }
+
+  .map-cmdk-input::placeholder {
+    color: rgba(203, 213, 225, 0.72);
+  }
+
+  .map-cmdk-kbd {
+    flex: 0 0 auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    font-weight: 700;
+    padding: 0.12rem 0.38rem;
+    border-radius: 6px;
+    background: rgba(30, 41, 59, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.34);
+    color: #bae6fd;
+    line-height: 1.2;
+  }
+
+  .map-cmdk-count-pill {
+    flex: 0 0 auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.1rem 0.42rem;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.2);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: #6ee7b7;
+  }
+
+  .map-cmdk-count-pill.is-bumping-mode {
+    background: rgba(245, 158, 11, 0.25);
+    border-color: #fbbf24;
+    color: #fde68a;
+  }
+
+  .map-cmdk-toggle-btn {
+    flex: 0 0 auto;
+    border: 0;
+    background: transparent;
+    color: #94a3b8;
+    padding: 0.15rem 0.3rem;
+    border-radius: 6px;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .map-cmdk-toggle-btn:hover,
+  .map-cmdk-toggle-btn:focus-visible {
+    color: #ffffff;
+    outline: 2px solid #34d399;
+    outline-offset: 1px;
+  }
+
+  .map-glass-dropdown {
+    position: absolute;
+    top: calc(100% + 0.4rem);
+    left: 0;
+    z-index: 30;
+    width: min(390px, 86vw);
+    border-radius: 14px;
+    padding: 0.6rem;
+    background: linear-gradient(160deg, rgba(11, 18, 31, 0.80) 0%, rgba(6, 10, 19, 0.88) 100%);
+    border: 1.5px solid rgba(148, 163, 184, 0.34);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+  }
+
+  .map-glass-dropdown[hidden],
+  .map-selection-share-bar[hidden] {
+    display: none !important;
+  }
+
+  .map-dropdown-chip-strip {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 0.38rem;
+    margin-bottom: 0.38rem;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  }
+
+  .map-dropdown-chip-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .map-mini-filter-chip {
+    flex: 0 0 auto;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.72);
+    color: #cbd5e1;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.18rem 0.55rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .map-mini-filter-chip:hover {
+    border-color: #38bdf8;
+    color: #ffffff;
+  }
+
+  .map-mini-filter-chip[aria-pressed="true"] {
+    background: rgba(16, 185, 129, 0.25);
+    border-color: #10b981;
+    color: #6ee7b7;
+  }
+
+  .map-mini-filter-chip:focus-visible {
+    outline: 2px solid #34d399;
+    outline-offset: 2px;
+  }
+
+  .map-results-scroll {
+    max-height: min(44vh, 330px);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.26rem;
+    padding-right: 0.18rem;
+  }
+
+  .cmdk-result-item,
+  .bio-menu-row {
+    width: 100%;
+    text-align: left;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.56);
+    color: #f1f5f9;
+    padding: 0.38rem 0.52rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    cursor: pointer;
+    transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
+  }
+
+  .cmdk-result-item:hover,
+  .cmdk-result-item.is-active-cursor,
+  .bio-menu-row:hover {
+    background: rgba(30, 41, 59, 0.84);
+    border-color: rgba(250, 204, 21, 0.65);
+  }
+
+  .cmdk-result-item[aria-selected="true"],
+  .bio-menu-row[aria-selected="true"] {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: #10b981;
+    box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.45);
+  }
+
+  .cmdk-result-item:focus-visible,
+  .bio-menu-row:focus-visible {
+    outline: 2px solid #34d399;
+    outline-offset: 1px;
+  }
+
+  .map-bio-menu-trigger {
+    min-block-size: 40px;
+    padding: 0.28rem 0.72rem;
+    border-radius: 12px;
+    background: linear-gradient(155deg, rgba(11, 18, 31, 0.74) 0%, rgba(7, 11, 20, 0.82) 100%);
+    border: 1.5px solid rgba(245, 158, 11, 0.42);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    color: #fef3c7;
+    font-size: 0.8rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .map-bio-menu-trigger[aria-expanded="true"] {
+    border-color: #fbbf24;
+    background: linear-gradient(155deg, rgba(30, 24, 14, 0.88) 0%, rgba(15, 23, 42, 0.92) 100%);
+    box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.3);
+  }
+
+  .map-bio-menu-trigger:focus-visible {
+    outline: 2px solid #fbbf24;
+    outline-offset: 2px;
+  }
+
+  .bio-menu-thumb {
+    width: 46px;
+    height: 35px;
+    border-radius: 6px;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+
+  .bio-menu-zoom-btn {
+    flex: 0 0 auto;
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    border-radius: 7px;
+    background: rgba(15, 23, 42, 0.85);
+    color: #7dd3fc;
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .bio-menu-zoom-btn:hover,
+  .bio-menu-zoom-btn:focus-visible {
+    background: rgba(56, 189, 248, 0.25);
+    color: #ffffff;
+    outline: 2px solid #38bdf8;
+  }
+
+  .map-selection-share-bar {
+    min-block-size: 40px;
+    padding: 0.25rem 0.55rem;
+    border-radius: 12px;
+    background: linear-gradient(155deg, rgba(6, 36, 28, 0.84) 0%, rgba(9, 18, 30, 0.88) 100%);
+    border: 1.5px solid rgba(16, 185, 129, 0.55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .selection-tag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(52, 211, 153, 0.48);
+    color: #a7f3d0;
+    font-size: 0.71rem;
+    font-weight: 600;
+    max-width: 145px;
+  }
+
+  .selection-tag-remove {
+    border: 0;
+    background: transparent;
+    color: #fca5a5;
+    padding: 0;
+    line-height: 1;
+    cursor: pointer;
+    font-size: 0.8rem;
+  }
+
+  /* Heartbeat / Cardiac Double-Bump Effect on SVG Plant & Biodiversity Pin Points */
+  .pin-beat-core {
+    transform-origin: 0px 0px;
+  }
+
+  .pin-heartbeat-ring {
+    fill: none;
+    stroke: #fde047;
+    stroke-width: 2.1px;
+    pointer-events: none;
+    transform-origin: 0px 0px;
+  }
+
+  @keyframes lote-pin-heartbeat {
+    0%   { transform: scale(1); }
+    14%  { transform: scale(1.82); }
+    28%  { transform: scale(1.26); }
+    42%  { transform: scale(2.15); }
+    70%  { transform: scale(1.12); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes lote-pin-heartbeat-ring {
+    0%   { transform: scale(0.85); opacity: 0.95; }
+    42%  { transform: scale(2.35); opacity: 0.55; }
+    100% { transform: scale(3.1); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .map-plant-pin.is-heartbeat-pin .pin-beat-core,
+    .map-bio-pin.is-heartbeat-pin .pin-beat-core {
+      animation: lote-pin-heartbeat 1.0s cubic-bezier(0.22, 1, 0.36, 1) 3 forwards;
+    }
+
+    .map-plant-pin.is-hovered-bump .pin-beat-core,
+    .map-bio-pin.is-hovered-bump .pin-beat-core {
+      animation: lote-pin-heartbeat 1.0s cubic-bezier(0.22, 1, 0.36, 1) 3 forwards;
+    }
+
+    .pin-heartbeat-ring {
+      animation: lote-pin-heartbeat-ring 1.0s ease-out 3 forwards;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .map-plant-pin.is-heartbeat-pin .pin-beat-core,
+    .map-bio-pin.is-heartbeat-pin .pin-beat-core,
+    .map-plant-pin.is-hovered-bump .pin-beat-core,
+    .map-bio-pin.is-hovered-bump .pin-beat-core {
+      transform: scale(1.75);
+    }
+  }
+
+  .map-plant-pin.is-heartbeat-pin .pin-main-circle,
+  .map-bio-pin.is-heartbeat-pin .bio-pin-diamond {
+    stroke: #fde047;
+    stroke-width: 2.1px;
+  }
+
+  /* Floating Picture Thumbnail Tooltip on Point Hover (2D & 3D Diorama) */
+  .map-point-thumb-tooltip {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 45;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    max-width: 275px;
+    padding: 0.42rem 0.6rem 0.42rem 0.42rem;
+    border-radius: 12px;
+    background: linear-gradient(155deg, rgba(10, 16, 28, 0.92) 0%, rgba(6, 10, 18, 0.96) 100%);
+    border: 1.5px solid rgba(250, 204, 21, 0.65);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.68);
+  }
+
+  .map-point-thumb-tooltip[hidden] {
+    display: none !important;
+  }
+
+  .map-point-thumb-tooltip img {
+    width: 84px;
+    height: 63px;
+    object-fit: cover;
+    border-radius: 8px;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: #070b13;
+    display: block;
+  }
+
+  /* Native Dialog for [E] Closest Plant Object Details on Diorama */
+  #plant-detail-dialog {
+    background: linear-gradient(160deg, #101929 0%, #090d16 100%);
+    color: #f8fafc;
+    border: 1.5px solid rgba(16, 185, 129, 0.52);
+    border-radius: 18px;
+    max-width: min(560px, 94vw);
+    width: 100%;
+    padding: 1.15rem 1.25rem;
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.85);
+  }
+
+  #plant-detail-cat-badge,
+  #plant-detail-coords-badge,
+  #map-cursor-readout {
+    background: rgba(15, 23, 42, 0.94) !important;
+  }
+
+  #plant-detail-dialog::backdrop {
+    background: rgba(3, 6, 14, 0.82);
+    backdrop-filter: blur(5px);
+  }
+
+  /* Secondary Collapsible Drawer for Full Tables, Bulk Photo Wall & Plaque Printing (content-first-noise-reduction) */
+  .lote-admin-drawer {
+    border-radius: 14px;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    background: linear-gradient(155deg, rgba(15, 22, 34, 0.92) 0%, rgba(10, 15, 24, 0.95) 100%);
+    padding: 0.85rem 1.1rem;
+  }
+
+  .lote-admin-drawer > summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+
+  .lote-admin-drawer > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .lote-admin-drawer[open] > summary {
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.85rem;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  }
+
+  @media (max-width: 767.98px) {
+    .map-overlay-hud-top {
+      max-width: calc(100% - 1.3rem);
+    }
+    .diorama-top-bar {
+      top: 3.6rem;
+    }
+  }
+
+  .diorama-pill-bar {
+    pointer-events: auto;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.32rem;
+    padding: 0.32rem 0.45rem;
+    border-radius: 12px;
+    background: rgba(9, 13, 22, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  }
+
+  .diorama-ctrl-btn {
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 8px;
+    background: rgba(22, 31, 46, 0.94);
+    color: #f8fafc;
+    font-size: 0.75rem;
+    font-weight: 700;
+    min-block-size: 34px;
+    min-inline-size: 34px;
+    padding: 0.2rem 0.55rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.28rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .diorama-ctrl-btn:hover {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: #38bdf8;
+  }
+
+  .diorama-ctrl-btn:focus-visible {
+    outline: 2px solid #34d399;
+    outline-offset: 2px;
+  }
+
+  .diorama-ctrl-btn[aria-pressed="true"],
+  .diorama-ctrl-btn.is-accent {
+    background: rgba(16, 185, 129, 0.24);
+    border-color: #10b981;
+    color: #6ee7b7;
+  }
+
+  /* Bottom-Left Environment Sliders (Sun Time & Tree Growth) */
+  .diorama-env-dock {
+    position: absolute;
+    left: 0.65rem;
+    bottom: 0.65rem;
+    z-index: 6;
+    width: min(350px, calc(100% - 1.3rem));
+    padding: 0.55rem 0.75rem;
+    border-radius: 12px;
+    background: rgba(9, 13, 22, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .diorama-slider-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .diorama-slider-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    white-space: nowrap;
+    margin: 0;
+  }
+
+  .diorama-slider-readout {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #fbbf24;
+    min-inline-size: 46px;
+    text-align: right;
+  }
+
+  /* Brand-Consistent Range Slider (modern-web-guidance: slider — separate WebKit & Firefox rules) */
+  input[type="range"].lote-brand-slider {
+    --slider-track-size: 0.42rem;
+    --slider-thumb-size: 1.05rem;
+    --slider-track-radius: 999px;
+    --slider-thumb-radius: 50%;
+    --slider-track-color: #475569; /* >= 3:1 contrast against #090d16 dock */
+    --slider-fill-color: #f59e0b;
+    --slider-thumb-color: var(--slider-fill-color);
+    --slider-direction: to right;
+
+    --attr-min: attr(min type(<number>), 0);
+    --attr-max: attr(max type(<number>), 100);
+    --control-value: attr(value type(<number>), 50);
+    --slider-progress: calc(
+      progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%
+    );
+
+    appearance: none;
+    inline-size: 100%;
+    block-size: 1.85rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  input[type="range"].lote-brand-slider:dir(rtl) {
+    --slider-direction: to left;
+  }
+
+  @supports not (opacity: progress(1, 0, 100)) {
+    input[type="range"].lote-brand-slider {
+      --slider-progress: calc(
+        (var(--control-value) - var(--attr-min)) /
+        (var(--attr-max) - var(--attr-min)) * 100%
+      );
+    }
+  }
+
+  #diorama-growth-slider.lote-brand-slider {
+    --slider-fill-color: #10b981;
+  }
+
+  /* WebKit/Blink slider rules */
+  input[type="range"].lote-brand-slider::-webkit-slider-runnable-track {
+    block-size: var(--slider-track-size);
+    border: 0;
+    border-radius: var(--slider-track-radius);
+    background: linear-gradient(
+      var(--slider-direction),
+      var(--slider-fill-color) var(--slider-progress),
+      var(--slider-track-color) var(--slider-progress)
+    );
+  }
+
+  input[type="range"].lote-brand-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    inline-size: var(--slider-thumb-size);
+    block-size: var(--slider-thumb-size);
+    margin-block-start: calc(
+      (var(--slider-track-size) - var(--slider-thumb-size)) / 2
+    );
+    border: 2px solid #090d16;
+    border-radius: var(--slider-thumb-radius);
+    background: var(--slider-thumb-color);
+  }
+
+  /* Firefox slider rules (kept separate so unrecognized pseudo-elements never drop rules) */
+  input[type="range"].lote-brand-slider::-moz-range-track {
+    block-size: var(--slider-track-size);
+    border: 0;
+    border-radius: var(--slider-track-radius);
+    background: var(--slider-track-color);
+  }
+
+  input[type="range"].lote-brand-slider::-moz-range-progress {
+    block-size: var(--slider-track-size);
+    border-radius: var(--slider-track-radius);
+    background: var(--slider-fill-color);
+  }
+
+  input[type="range"].lote-brand-slider::-moz-range-thumb {
+    inline-size: var(--slider-thumb-size);
+    block-size: var(--slider-thumb-size);
+    border: 2px solid #090d16;
+    border-radius: var(--slider-thumb-radius);
+    background: var(--slider-thumb-color);
+  }
+
+  input[type="range"].lote-brand-slider:focus-visible {
+    outline: 2px solid var(--slider-fill-color);
+    outline-offset: 4px;
+  }
+
+  /* Bottom-Right Touch/Click First-Person Walk D-Pad */
+  .diorama-walk-dpad {
+    position: absolute;
+    right: 0.65rem;
+    bottom: 0.65rem;
+    z-index: 6;
+    display: grid;
+    grid-template-columns: repeat(3, 38px);
+    grid-template-rows: repeat(2, 38px);
+    gap: 4px;
+    padding: 0.35rem;
+    border-radius: 12px;
+    background: rgba(9, 13, 22, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    backdrop-filter: blur(8px);
+  }
+
+  .dpad-btn {
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 8px;
+    background: rgba(22, 31, 46, 0.94);
+    color: #f8fafc;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .dpad-btn:hover,
+  .dpad-btn.is-held {
+    background: rgba(16, 185, 129, 0.28);
+    border-color: #10b981;
+    color: #6ee7b7;
+  }
+
+  .dpad-btn:focus-visible {
+    outline: 2px solid #34d399;
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 640px) {
+    .diorama-env-dock {
+      width: calc(100% - 148px);
+      padding: 0.45rem 0.6rem;
+    }
   }
 
   .lote-map-panel:fullscreen #lote-proportional-svg,
@@ -280,7 +1118,7 @@ permalink: /lote/
 
   @media (prefers-reduced-motion: no-preference) {
     .pin-spotlight-ring {
-      animation: lote-pin-pulse 1.6s ease-out infinite;
+      animation: lote-pin-pulse 1.0s ease-out 3 forwards;
     }
     .lote-pressable:active {
       scale: 0.97;
@@ -2067,54 +2905,43 @@ permalink: /lote/
 <!-- Single status element for screen reader announcements -->
 <p id="lote-status" role="status" class="visually-hidden no-print"></p>
 
-<!-- Hero Header -->
-<section class="lote-hero mb-4 no-print">
-  <div class="row align-items-center g-4">
-    <div class="col-lg-7">
-      <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-        <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50 px-3 py-1">
-          <i class="bi bi-tree-fill me-1" aria-hidden="true"></i> Pomar &amp; Agrofloresta • Santa Catarina
-        </span>
-        <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-50 px-3 py-1">
-          <i class="bi bi-rulers me-1" aria-hidden="true"></i> Escala Real: Domo Ø 6,0 m (1m = 10px)
-        </span>
-        <a href="/home-office" class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50 px-3 py-1 text-decoration-none">
-          <i class="bi bi-house-heart-fill me-1" aria-hidden="true"></i> Casa A-Frame &amp; Home Office →
-        </a>
-        <button type="button" id="btn-hero-open-atelie" class="badge bg-dark text-light border px-3 py-1 lote-pressable" style="border-color: #c084fc !important; color: #e9d5ff !important; cursor: pointer;">
-          <i class="bi bi-hammer me-1" aria-hidden="true"></i> Ateliê, Marcenaria &amp; Dome-Builder
-        </button>
-        <a href="#biodiversity-catalog-section" class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-50 px-3 py-1 text-decoration-none">
-          <i class="bi bi-camera-fill me-1" aria-hidden="true"></i> Biodiversidade &amp; Fotos ({{ lote_biodiversidade | size }}) ↓
-        </a>
-      </div>
-      <h1 class="display-6 fw-bold text-white mb-2">O Lote — Mapa Multicamada, Biodiversidade &amp; Plaquinhas</h1>
-      <p class="text-muted mb-0 lote-maintenance-only">
-        Inventário de <strong>{{ lote_plantas | size }} variedades plantadas</strong> e catálogo de <strong>{{ lote_biodiversidade | size }} registros fotográficos</strong> (insetos, flores, frutos, hortaliças, fungos, construções e Ateliê) unificados em um único arquivo CSV (<a href="/assets/data/lote.csv" download class="text-info text-decoration-underline">_data/lote.csv</a>). Filtre as camadas no mapa ou passe o mouse nos frutos fotografados para localizá-los no lote.
-      </p>
-      <p class="text-muted small mb-0 d-md-none">
-        Explore <strong>{{ lote_plantas | size }} variedades</strong> no pomar: faça pinça ou use <strong>+ / −</strong> para dar zoom, toque nos pinos ou navegue pelos cartões abaixo.
-      </p>
+<!-- Compact Map-First Header -->
+<section class="lote-hero py-2 px-3 mb-2 no-print">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <h1 class="h5 fw-bold text-white mb-0 me-1">
+        <i class="bi bi-tree-fill text-success me-1" aria-hidden="true"></i>O Lote — Paraíso, SC
+      </h1>
+      <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50 px-2 py-1">
+        {{ lote_plantas | size }} variedades
+      </span>
+      <span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50 px-2 py-1">
+        {{ lote_biodiversidade | size }} fotos &amp; fauna
+      </span>
+      <button type="button" id="btn-hero-open-atelie" class="badge bg-dark text-light border px-2 py-1 lote-pressable" style="border-color: #c084fc !important; color: #e9d5ff !important; cursor: pointer;">
+        <i class="bi bi-hammer me-1" aria-hidden="true"></i> Ateliê &amp; Dome-Builder
+      </button>
+      <a href="/home-office" class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-50 px-2 py-1 text-decoration-none d-none d-sm-inline-flex align-items-center">
+        <i class="bi bi-house-heart-fill me-1" aria-hidden="true"></i> Casa A-Frame →
+      </a>
     </div>
-    <div class="col-lg-5 text-lg-end lote-maintenance-only">
-      <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
-        <button type="button" id="btn-export-custom-csv" class="btn btn-sm btn-success fw-semibold d-inline-flex align-items-center" title="Baixar _data/lote.csv unificado (plantas + biodiversidade + construções + Ateliê) com todas as posições do mapa">
-          <i class="bi bi-download me-1" aria-hidden="true"></i> Baixar <span class="font-monospace ms-1">lote.csv</span>
-        </button>
-        <button type="button" id="btn-copy-csv-clipboard" class="btn btn-sm btn-outline-info d-inline-flex align-items-center" title="Copiar conteúdo do CSV unificado para colar direto em _data/lote.csv">
-          <i class="bi bi-clipboard-check me-1" aria-hidden="true"></i> <span id="copy-csv-label">Copiar lote.csv</span>
-        </button>
-        <button type="button" id="btn-import-csv" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center" title="Importar _data/lote.csv unificado (ou CSV individual legado)">
-          <i class="bi bi-upload me-1" aria-hidden="true"></i> Importar CSV
-        </button>
-        <input type="file" id="input-import-csv" accept=".csv,text/csv" hidden>
-        <button type="button" id="btn-add-plant" class="btn btn-sm btn-primary d-inline-flex align-items-center">
-          <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Nova Planta
-        </button>
-        <button type="button" id="btn-print-plaques" class="btn btn-sm btn-outline-light d-inline-flex align-items-center">
-          <i class="bi bi-printer me-1" aria-hidden="true"></i> Imprimir Plaquinhas
-        </button>
-      </div>
+    <div class="d-flex flex-wrap gap-1 justify-content-lg-end lote-maintenance-only">
+      <button type="button" id="btn-export-custom-csv" class="btn btn-sm btn-success fw-semibold d-inline-flex align-items-center py-1 px-2" title="Baixar _data/lote.csv unificado (plantas + biodiversidade + construções + Ateliê) com todas as posições do mapa">
+        <i class="bi bi-download me-1" aria-hidden="true"></i> <span class="font-monospace">lote.csv</span>
+      </button>
+      <button type="button" id="btn-copy-csv-clipboard" class="btn btn-sm btn-outline-info d-inline-flex align-items-center py-1 px-2" title="Copiar conteúdo do CSV unificado para colar direto em _data/lote.csv">
+        <i class="bi bi-clipboard-check me-1" aria-hidden="true"></i> <span id="copy-csv-label">Copiar CSV</span>
+      </button>
+      <button type="button" id="btn-import-csv" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center py-1 px-2" title="Importar _data/lote.csv unificado">
+        <i class="bi bi-upload me-1" aria-hidden="true"></i> Importar
+      </button>
+      <input type="file" id="input-import-csv" accept=".csv,text/csv" hidden>
+      <button type="button" id="btn-add-plant" class="btn btn-sm btn-primary d-inline-flex align-items-center py-1 px-2">
+        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Nova Planta
+      </button>
+      <button type="button" id="btn-print-plaques" class="btn btn-sm btn-outline-light d-inline-flex align-items-center py-1 px-2">
+        <i class="bi bi-printer me-1" aria-hidden="true"></i> Plaquinhas
+      </button>
     </div>
   </div>
 </section>
@@ -2133,7 +2960,7 @@ permalink: /lote/
 
     <div class="d-flex flex-wrap align-items-center gap-2">
       <!-- Controles de Zoom do Mapa Horizontal (1x até 5x - Desktop) -->
-      <div class="btn-group btn-group-sm lote-maintenance-only" role="group" aria-label="Zoom do mapa até 5x">
+      <div id="map-2d-zoom-group" class="btn-group btn-group-sm lote-maintenance-only" role="group" aria-label="Zoom do mapa até 5x">
         <button type="button" class="btn btn-outline-secondary map-zoom-btn active" data-zoom-scale="1">1x</button>
         <button type="button" class="btn btn-outline-secondary map-zoom-btn" data-zoom-scale="1.5">1.5x</button>
         <button type="button" class="btn btn-outline-secondary map-zoom-btn" data-zoom-scale="2">2x</button>
@@ -2164,6 +2991,23 @@ permalink: /lote/
 
   <!-- Barra Multicamada do Mapa & Visualização (filtra pinos do mapa e seções do catálogo abaixo) -->
   <div id="lote-multilayer-toolbar" class="lote-layers-toolbar mb-2" role="toolbar" focusgroup="toolbar wrap" aria-label="Camadas visíveis do mapa e catálogo">
+    <div class="lote-base-view-switcher" role="group" aria-label="Alternar camada base entre Satélite 2D, Diorama 3D Isométrico e Caminhar 3D">
+      <button type="button" class="base-view-mode-btn lote-pressable" data-base-view="satellite" aria-pressed="true" title="Camada base 2D com Foto Aérea de Satélite e estúdio vetorial SVG">
+        <i class="bi bi-globe-americas" aria-hidden="true"></i>
+        <span>Satélite 2D</span>
+      </button>
+      <button type="button" class="base-view-mode-btn lote-pressable" data-base-view="diorama" aria-pressed="false" title="Alternar para o Diorama Isométrico 3D estilo isomap.app com relevo, sombras solares e pomar 3D">
+        <i class="bi bi-box-fill" aria-hidden="true"></i>
+        <span>Diorama 3D</span>
+      </button>
+      <button type="button" class="base-view-mode-btn lote-pressable" data-base-view="walk" aria-pressed="false" title="Caminhar em 1ª pessoa (1,70m de altura) pelos caminhos de pedra, dentro do Domo e entre as árvores com plaquinhas 3D">
+        <i class="bi bi-person-walking" aria-hidden="true"></i>
+        <span>Caminhar 3D</span>
+      </button>
+    </div>
+
+    <span class="lote-toolbar-sep" role="separator" aria-orientation="vertical"></span>
+
     <div class="lote-toolbar-group" role="group" aria-label="Mapa base e construções">
       <button type="button" class="layer-toggle-chip lote-pressable" style="--layer-color: #38bdf8;" data-layer-id="structures" aria-pressed="true" title="Alternar camada de construções, caminhos de pedra e limites">
         <i class="bi bi-house-gear-fill" aria-hidden="true"></i>
@@ -2242,6 +3086,77 @@ permalink: /lote/
   <div class="map-studio-body">
     <!-- Stage Superior: Mapa Horizontal Largura Total Expandido (viewBox -30 -30 1280 680 sem cortar a foto aérea) -->
     <div class="lote-svg-viewport-wrapper mb-2">
+      <!-- HUD Flutuante Embutido no Mapa: Busca Semi-Transparente Cmd-K de Plantas + Menu de Biodiversidade + Compartilhar URL -->
+      <div id="map-overlay-hud-top" class="map-overlay-hud-top">
+        <!-- 1. Busca Embutida Cmd-K de Plantas -->
+        <div id="map-cmdk-widget" class="map-cmdk-widget">
+          <div class="map-cmdk-bar">
+            <i class="bi bi-search text-info flex-shrink-0" aria-hidden="true"></i>
+            <label for="map-cmdk-input" class="visually-hidden">Buscar plantas no mapa (atalho Cmd+K ou Ctrl+K)</label>
+            <input
+              type="search"
+              id="map-cmdk-input"
+              class="map-cmdk-input"
+              autocomplete="off"
+              aria-expanded="false"
+              aria-controls="map-cmdk-panel"
+              placeholder="Buscar planta, espécie, família...">
+            <span id="map-cmdk-count" class="map-cmdk-count-pill" title="Variedades correspondentes no lote">{{ lote_plantas | size }}</span>
+            <kbd class="map-cmdk-kbd d-none d-sm-inline-block" aria-hidden="true">⌘K</kbd>
+            <button type="button" id="btn-cmdk-toggle" class="map-cmdk-toggle-btn" aria-label="Abrir ou recolher lista de plantas no mapa" aria-expanded="false" aria-controls="map-cmdk-panel">
+              <i id="cmdk-toggle-icon" class="bi bi-chevron-down" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <div id="map-cmdk-panel" class="map-glass-dropdown" hidden>
+            <div id="map-cmdk-cat-scroller" class="map-dropdown-chip-strip" role="group" aria-label="Filtrar plantas por categoria botânica ou safra"></div>
+            <div class="d-flex align-items-center justify-content-between px-1 mb-1 small text-white-50" style="font-size: 0.7rem;">
+              <span id="map-cmdk-hint">Passe o mouse para pulsar no mapa • Clique para manter selecionada</span>
+              <button type="button" id="btn-cmdk-close" class="btn btn-link btn-sm p-0 text-info text-decoration-none" style="font-size: 0.7rem;">Esc</button>
+            </div>
+            <div id="map-cmdk-results-list" class="map-results-scroll" role="listbox" aria-multiselectable="true" aria-label="Resultados de plantas no mapa"></div>
+          </div>
+        </div>
+
+        <!-- 2. Menu Semi-Transparente de Biodiversidade & Fotos no Mapa -->
+        <div id="map-bio-menu-widget" class="map-bio-menu-widget">
+          <button type="button" id="btn-map-bio-menu" class="map-bio-menu-trigger lote-pressable" aria-expanded="false" aria-controls="map-bio-menu-panel">
+            <i class="bi bi-camera-fill text-warning" aria-hidden="true"></i>
+            <span>Biodiversidade</span>
+            <span id="map-bio-menu-count" class="badge rounded-pill bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50 font-monospace">{{ lote_biodiversidade | size }}</span>
+            <i class="bi bi-chevron-down small opacity-75" aria-hidden="true"></i>
+          </button>
+
+          <div id="map-bio-menu-panel" class="map-glass-dropdown" hidden>
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <div class="input-group input-group-sm flex-grow-1">
+                <span class="input-group-text bg-dark border-secondary text-muted"><i class="bi bi-search" aria-hidden="true"></i></span>
+                <label for="map-bio-menu-search" class="visually-hidden">Filtrar menu de biodiversidade</label>
+                <input type="search" id="map-bio-menu-search" class="form-control bg-dark border-secondary text-white" placeholder="Filtrar aves, insetos, frutos, fungos...">
+              </div>
+              <button type="button" id="btn-bio-menu-open-atelie" class="map-mini-filter-chip" style="border-color: rgba(192, 132, 252, 0.55); color: #e9d5ff;" title="Abrir vitrine completa do Ateliê & Dome-Builder">
+                <i class="bi bi-hammer" aria-hidden="true"></i>
+                <span>Ateliê ↗</span>
+              </button>
+            </div>
+            <div id="map-bio-menu-groups" class="map-dropdown-chip-strip" role="group" aria-label="Filtrar menu de biodiversidade por grupo"></div>
+            <div id="map-bio-menu-list" class="map-results-scroll" role="listbox" aria-multiselectable="true" aria-label="Registros de biodiversidade de Paraíso"></div>
+          </div>
+        </div>
+
+        <!-- 3. Barra Flutuante de Seleção Persistente & Compartilhamento via URL -->
+        <div id="map-selection-share-bar" class="map-selection-share-bar" hidden>
+          <div id="map-selection-tags" class="d-inline-flex flex-wrap align-items-center gap-1"></div>
+          <button type="button" id="btn-copy-share-url" class="btn btn-sm btn-success py-0 px-2 fw-semibold d-inline-flex align-items-center gap-1" style="min-block-size: 28px; font-size: 0.74rem;" title="Copiar link compartilhável com os itens selecionados e camada atual">
+            <i class="bi bi-share-fill" aria-hidden="true"></i>
+            <span id="copy-share-url-label">Compartilhar</span>
+          </button>
+          <button type="button" id="btn-clear-map-selection" class="btn btn-sm btn-outline-light py-0 px-2" style="min-block-size: 28px; font-size: 0.72rem;" title="Limpar seleção atual do mapa">
+            Limpar
+          </button>
+        </div>
+      </div>
+
       <!-- Controles Flutuantes de Zoom & Enquadramento do Pomar (44x44px touch targets) -->
       <div class="map-floating-controls" role="group" aria-label="Controles de zoom e foco do mapa">
         <button type="button" id="btn-map-zoom-out" class="map-float-btn lote-pressable" aria-label="Diminuir zoom do mapa" title="Diminuir zoom">
@@ -2755,6 +3670,111 @@ permalink: /lote/
           <span id="hud-footer-right">Arraste p/ ajustar</span>
         </div>
       </aside>
+
+      <!-- Stage Alternativo 3D: Diorama Isométrico (isomap.app) + Caminhar em 1ª Pessoa no Terreno -->
+      <div id="lote-diorama-3d-stage" class="lote-diorama-stage" hidden>
+        <div class="diorama-top-bar">
+          <!-- Controles de Câmera Isométrica 3D -->
+          <div id="diorama-iso-controls" class="diorama-pill-bar" role="group" aria-label="Controles da câmera do Diorama 3D">
+            <button type="button" id="btn-diorama-rot-ccw" class="diorama-ctrl-btn lote-pressable" aria-label="Girar diorama 45 graus à esquerda (tecla Q)" title="Girar 45° à esquerda (Q)">
+              <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+              <span>45°</span>
+            </button>
+            <button type="button" id="btn-diorama-rot-cw" class="diorama-ctrl-btn lote-pressable" aria-label="Girar diorama 45 graus à direita (tecla R)" title="Girar 45° à direita (R)">
+              <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+              <span>45°</span>
+            </button>
+            <button type="button" id="btn-diorama-zoom-out" class="diorama-ctrl-btn lote-pressable" aria-label="Afastar zoom do diorama" title="Afastar zoom">
+              <i class="bi bi-dash-lg" aria-hidden="true"></i>
+            </button>
+            <button type="button" id="btn-diorama-zoom-in" class="diorama-ctrl-btn lote-pressable" aria-label="Aproximar zoom do diorama" title="Aproximar zoom">
+              <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            </button>
+            <button type="button" id="btn-diorama-reset" class="diorama-ctrl-btn lote-pressable" title="Reenquadrar visão geral do Diorama">
+              <i class="bi bi-aspect-ratio" aria-hidden="true"></i>
+              <span class="d-none d-sm-inline">Enquadrar</span>
+            </button>
+            <button type="button" id="btn-diorama-enter-walk" class="diorama-ctrl-btn is-accent lote-pressable" title="Descer ao nível dos olhos (1,70m) para caminhar no terreno">
+              <i class="bi bi-person-walking" aria-hidden="true"></i>
+              <span>Caminhar no Lote</span>
+            </button>
+          </div>
+
+          <!-- Teleportes Rápidos do Modo Caminhar em 1ª Pessoa -->
+          <div id="diorama-walk-controls" class="diorama-pill-bar" role="group" aria-label="Pontos de partida para caminhar no terreno" hidden>
+            <span class="small text-info fw-bold px-1"><i class="bi bi-compass me-1" aria-hidden="true"></i>Ir para:</span>
+            <div id="diorama-walk-presets-group" class="d-inline-flex flex-wrap align-items-center gap-1"></div>
+            <button type="button" id="btn-walk-back-iso" class="diorama-ctrl-btn lote-pressable" title="Voltar para a maquete isométrica 3D aérea">
+              <i class="bi bi-box-fill text-info" aria-hidden="true"></i>
+              <span>Visão Maquete</span>
+            </button>
+          </div>
+
+          <!-- Atalho [E] Detalhes do Objeto Mais Próximo + Voltar ao Satélite 2D -->
+          <div class="diorama-pill-bar">
+            <button type="button" id="btn-diorama-inspect-closest" class="diorama-ctrl-btn lote-pressable" style="border-color: rgba(250, 204, 21, 0.55); color: #fef08a;" title="Mostrar detalhes do objeto mais próximo no Diorama (atalho: tecla E)">
+              <kbd class="badge bg-warning text-dark font-monospace px-1 py-0" aria-hidden="true">E</kbd>
+              <span>Detalhes</span>
+            </button>
+            <button type="button" id="btn-diorama-back-satellite" class="diorama-ctrl-btn lote-pressable" title="Alternar de volta para a Foto Aérea de Satélite 2D">
+              <i class="bi bi-globe-americas text-info" aria-hidden="true"></i>
+              <span class="d-none d-md-inline">Voltar ao </span><span>Satélite 2D</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="lote-diorama-canvas-focus" class="lote-diorama-canvas-wrap" tabindex="0" role="application" aria-label="Diorama 3D interativo e caminhada em primeira pessoa pelo terreno de Paraíso. Em Caminhar 3D use W A S D ou as setas para andar e arraste para olhar ao redor.">
+          <canvas id="lote-diorama-gl-canvas"></canvas>
+          <canvas id="lote-diorama-hud-canvas"></canvas>
+        </div>
+
+        <!-- Controles Ambientais: Hora do Sol (Sombras Reais SC -27.2°) & Crescimento das Árvores -->
+        <div class="diorama-env-dock" role="group" aria-label="Simulação solar e crescimento do pomar 3D">
+          <div class="diorama-slider-row">
+            <label for="diorama-sun-slider" class="diorama-slider-label">
+              <i class="bi bi-sun-fill text-warning me-1" aria-hidden="true"></i>Sol &amp; Luz
+            </label>
+            <input type="range" id="diorama-sun-slider" class="lote-brand-slider" min="6" max="22" step="0.25" value="15.5">
+            <span id="diorama-sun-readout" class="diorama-slider-readout">15:30</span>
+          </div>
+          <div class="diorama-slider-row">
+            <label for="diorama-growth-slider" class="diorama-slider-label">
+              <i class="bi bi-tree-fill text-success me-1" aria-hidden="true"></i>Porte
+            </label>
+            <input type="range" id="diorama-growth-slider" class="lote-brand-slider" min="2022" max="2032" step="1" value="2026">
+            <span id="diorama-growth-readout" class="diorama-slider-readout" style="color: #6ee7b7;">2026</span>
+          </div>
+        </div>
+
+        <!-- D-Pad Virtual Touch/Click para Caminhar em 1ª Pessoa no Mobile ou Mouse -->
+        <div id="diorama-walk-dpad" class="diorama-walk-dpad" role="group" aria-label="Controles direcionais para caminhar no terreno" hidden>
+          <span></span>
+          <button type="button" class="dpad-btn" data-walk-fwd="1" data-walk-turn="0" aria-label="Andar para frente">
+            <i class="bi bi-caret-up-fill" aria-hidden="true"></i>
+          </button>
+          <span></span>
+          <button type="button" class="dpad-btn" data-walk-fwd="0" data-walk-turn="-1" aria-label="Virar à esquerda">
+            <i class="bi bi-caret-left-fill" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="dpad-btn" data-walk-fwd="-1" data-walk-turn="0" aria-label="Andar para trás">
+            <i class="bi bi-caret-down-fill" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="dpad-btn" data-walk-fwd="0" data-walk-turn="1" aria-label="Virar à direita">
+            <i class="bi bi-caret-right-fill" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Miniatura Flutuante ao Passar o Mouse sobre Pontos Fotográficos (2D & Diorama 3D) -->
+      <div id="map-point-thumb-tooltip" class="map-point-thumb-tooltip no-print" role="tooltip" hidden>
+        <img id="point-thumb-tooltip-img" src="" alt="" width="84" height="63">
+        <div class="min-w-0">
+          <div id="point-thumb-tooltip-badge" class="font-monospace text-warning" style="font-size: 0.65rem; font-weight: 700;"></div>
+          <strong id="point-thumb-tooltip-title" class="d-block text-white text-truncate" style="font-size: 0.78rem; line-height: 1.2;"></strong>
+          <div id="point-thumb-tooltip-sub" class="text-info text-truncate" style="font-size: 0.68rem;"></div>
+          <div id="point-thumb-tooltip-hint" class="text-white-50 mt-1" style="font-size: 0.64rem;">Clique ou pressione [E] p/ detalhes</div>
+        </div>
+      </div>
     </div>
 
     <!-- Cartão Interativo de Destaque & Tour pelas Plantas (Mobile + Seleção no Mapa) -->
@@ -2916,6 +3936,16 @@ permalink: /lote/
     </div>
   </div>
 </section>
+
+<!-- Gaveta Secundária Sob Demanda: Tabelas CSV, Impressão de Plaquinhas (4 Linhas) & Grade Completa de Fotos (modern-web-guidance: content-first-noise-reduction) -->
+<details id="lote-secondary-catalog-drawer" class="lote-admin-drawer mb-4">
+  <summary class="no-print">
+    <span class="d-inline-flex align-items-center gap-2">
+      <i class="bi bi-table text-info" aria-hidden="true"></i>
+      <span>Tabela Completa CSV, Impressão de Plaquinhas (4 Linhas) &amp; Grade Expandida de Fotos</span>
+    </span>
+    <span class="badge bg-dark border border-secondary text-info font-monospace">Expandir Catálogo &amp; Impressão ▾</span>
+  </summary>
 
 <!-- CATÁLOGO DE BIODIVERSIDADE DE PARAÍSO (Thumbnails + Filtro Multicamada + Correlação Frutos <-> Pomar) -->
 <section id="biodiversity-catalog-section" aria-labelledby="heading-biodiversidade" class="card glass-card border-secondary p-3 p-md-4 mb-4 no-print">
@@ -3275,6 +4305,7 @@ permalink: /lote/
     {% endfor %}
   </div>
 </section>
+</details>
 
 <!-- Características Agronômicas e Ecofisiológicas do Local -->
 <section aria-labelledby="heading-caracteristicas" class="mb-5 no-print">
@@ -3659,6 +4690,64 @@ permalink: /lote/
   <div id="atelie-projects-grid" class="atelie-projects-grid" role="list" aria-label="Projetos em madeira e fotografias do Ateliê"></div>
 </dialog>
 
+<!-- Modal Native Dialog para Detalhes Botânicos do Objeto Mais Próximo no Diorama (Atalho: Tecla E) -->
+<dialog id="plant-detail-dialog" class="no-print" closedby="any" aria-labelledby="plant-detail-dialog-title">
+  <div class="d-flex align-items-start justify-content-between gap-2 mb-2 pb-2 border-bottom border-secondary border-opacity-25">
+    <div class="min-w-0">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+        <span id="plant-detail-cat-badge" class="badge bg-dark border border-success text-success"></span>
+        <span id="plant-detail-coords-badge" class="badge bg-dark border border-secondary text-warning font-monospace"></span>
+      </div>
+      <h2 id="plant-detail-dialog-title" class="h5 text-white mb-0"></h2>
+      <div id="plant-detail-sci-line" class="small text-info"></div>
+    </div>
+    <button type="button" id="btn-close-plant-detail-dialog" class="btn-close btn-close-white flex-shrink-0" aria-label="Fechar detalhes da planta"></button>
+  </div>
+
+  <!-- Plaquinha Botânica Gravada de 4 Linhas -->
+  <div class="p-3 rounded-3 border border-secondary mb-3 font-monospace" style="background: linear-gradient(145deg, #161b26 0%, #0b0f18 100%);">
+    <div class="small text-uppercase text-white-50 mb-1" style="font-size: 0.66rem; letter-spacing: 0.06em;">Plaquinha de Identificação (4 Linhas)</div>
+    <div id="plant-detail-plaque-l1" class="fw-bold text-white" style="font-size: 0.98rem;"></div>
+    <div id="plant-detail-plaque-l2" class="text-info" style="font-size: 0.85rem;"></div>
+    <div id="plant-detail-plaque-l3" class="text-light opacity-75" style="font-size: 0.8rem;"></div>
+    <div id="plant-detail-plaque-l4" class="text-warning fw-semibold mt-1" style="font-size: 0.8rem;"></div>
+  </div>
+
+  <div class="row g-2 small mb-3">
+    <div class="col-6">
+      <div class="p-2 rounded bg-dark bg-opacity-75 border border-secondary border-opacity-25">
+        <span class="text-white-50 d-block" style="font-size: 0.68rem;">Origem Geográfica</span>
+        <strong id="plant-detail-origin" class="text-light"></strong>
+      </div>
+    </div>
+    <div class="col-6">
+      <div class="p-2 rounded bg-dark bg-opacity-75 border border-secondary border-opacity-25">
+        <span class="text-white-50 d-block" style="font-size: 0.68rem;">Plantio &amp; Quantidade</span>
+        <strong id="plant-detail-batch-qty" class="text-light"></strong>
+      </div>
+    </div>
+  </div>
+
+  <div id="plant-detail-photos-wrap" class="mb-3" hidden>
+    <div class="small text-warning fw-semibold mb-1">
+      <i class="bi bi-camera-fill me-1" aria-hidden="true"></i>Registros Fotográficos desta Espécie em Paraíso
+    </div>
+    <div id="plant-detail-photos-strip" class="d-flex flex-wrap gap-2"></div>
+  </div>
+
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top border-secondary border-opacity-25">
+    <button type="button" id="btn-plant-detail-toggle-sel" class="btn btn-sm btn-outline-success">
+      <i class="bi bi-heart-fill me-1" aria-hidden="true"></i><span id="plant-detail-sel-label">Manter Selecionada</span>
+    </button>
+    <div class="d-flex align-items-center gap-2">
+      <button type="button" id="btn-plant-detail-edit" class="btn btn-sm btn-outline-warning lote-maintenance-only">
+        <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Editar Plaquinha
+      </button>
+      <button type="button" id="btn-plant-detail-done" class="btn btn-sm btn-secondary">Fechar</button>
+    </div>
+  </div>
+</dialog>
+
 <!-- Single Unified Embedded JSON from _data/lote.csv (+ categories) for instant zero-backend initialization -->
 <script id="lote-initial-unified-json" type="application/json">
   {{ site.data.lote | jsonify }}
@@ -3667,7 +4756,8 @@ permalink: /lote/
   {{ site.data.lote_categorias | jsonify }}
 </script>
 
-<script src="/assets/js/lote-manager.js?v=24"></script>
+<script src="/assets/js/lote-3d-diorama.js?v=5"></script>
+<script src="/assets/js/lote-manager.js?v=25"></script>
 <script>
   (function () {
     'use strict';
@@ -3927,6 +5017,50 @@ permalink: /lote/
         correlatedOnly: false
       };
       var hoveredCorrelatedPlantId = '';
+      var hoveredSearchPlantId = '';
+      var hoveredSearchBioId = '';
+      var selectedPlantIds = [];
+      var selectedBioIds = [];
+      var heartbeatActiveUntilMs = 0;
+      var heartbeatNonce = 0;
+      var heartbeatClearTimer = 0;
+      var suppressMenuHoverUntilMove = false;
+      var lastMenuPointerX = -9999;
+      var lastMenuPointerY = -9999;
+      var isRestoringUrlState = false;
+      var syncUrlWithShareState = function () {};
+      var refreshEmbeddedMapMenus = function () {};
+
+      document.addEventListener('pointermove', function (ev) {
+        if (Math.abs(ev.clientX - lastMenuPointerX) >= 2 || Math.abs(ev.clientY - lastMenuPointerY) >= 2) {
+          lastMenuPointerX = ev.clientX;
+          lastMenuPointerY = ev.clientY;
+          suppressMenuHoverUntilMove = false;
+        }
+      }, { passive: true });
+
+      function clearHeartbeatPulseWindow() {
+        heartbeatActiveUntilMs = 0;
+        heartbeatNonce = 0;
+        if (heartbeatClearTimer) {
+          clearTimeout(heartbeatClearTimer);
+          heartbeatClearTimer = 0;
+        }
+      }
+
+      function triggerHeartbeatPulseWindow() {
+        heartbeatActiveUntilMs = Date.now() + 3000;
+        heartbeatNonce += 1;
+        if (heartbeatClearTimer) {
+          clearTimeout(heartbeatClearTimer);
+        }
+        heartbeatClearTimer = setTimeout(function () {
+          heartbeatClearTimer = 0;
+          heartbeatActiveUntilMs = 0;
+          renderMapPins();
+          syncDioramaWorldState();
+        }, 3020);
+      }
       var activeBioDialogPlantId = '';
       var bioCorrelations = Lote.correlateBiodiversityWithPlants
         ? Lote.correlateBiodiversityWithPlants(biodiversityItems, plants)
@@ -4909,10 +6043,16 @@ permalink: /lote/
 
         gEl.addEventListener('pointerenter', function () {
           showPlantInDarkTriangleHud(plantObj);
+          var pPic = resolvePictureThumbForPlant(plantObj);
+          if (pPic && !isDraggingAnyPin) {
+            var r = gEl.getBoundingClientRect();
+            showPointPictureThumbTooltip(pPic, r.left + r.width * 0.5, r.top, false);
+          }
         });
 
         gEl.addEventListener('pointerleave', function () {
           hideDarkTriangleHud();
+          hidePointPictureThumbTooltip();
         });
 
         gEl.addEventListener('focus', function () {
@@ -4921,6 +6061,7 @@ permalink: /lote/
 
         gEl.addEventListener('blur', function () {
           hideDarkTriangleHud();
+          hidePointPictureThumbTooltip();
         });
 
         gEl.addEventListener('click', function (event) {
@@ -4930,11 +6071,18 @@ permalink: /lote/
             hasMoved = false;
             return;
           }
+          if (selectedPlantIds.indexOf(plantObj.id) === -1) {
+            selectedPlantIds.push(plantObj.id);
+          } else if (event.shiftKey || event.metaKey || event.ctrlKey) {
+            selectedPlantIds = selectedPlantIds.filter(function (id) { return id !== plantObj.id; });
+          }
           selectPlantInSpotlight(plantObj.id, pinIndex, {
             panToPin: isMobileReadOnlyMode(),
             zoomIfNeeded: false,
             scrollPageToMap: false
           });
+          refreshEmbeddedMapMenus();
+          syncUrlWithShareState();
         });
 
         var isOverTrash = false;
@@ -5090,6 +6238,17 @@ permalink: /lote/
         for (var m = 0; m < matched.length; m++) {
           matchedIds[matched[m].id] = true;
         }
+        var isFewPlantResults = Lote.shouldTriggerFewResultsBump
+          ? Lote.shouldTriggerFewResultsBump(matched.length, plants.length)
+          : (matched.length >= 1 && matched.length <= 12 && matched.length < plants.length);
+        var hasAnyFocusContext =
+          selectedPlantIds.length > 0 ||
+          selectedBioIds.length > 0 ||
+          Boolean(selectedSpotlightPlantId) ||
+          Boolean(hoveredSearchPlantId) ||
+          Boolean(hoveredSearchBioId) ||
+          Boolean(hoveredCorrelatedPlantId) ||
+          isFewPlantResults;
 
         var pinnedItems = [];
         var varietiesWithPinCount = 0;
@@ -5139,16 +6298,23 @@ permalink: /lote/
 
           var catObj = categoryMap[p.categoria_id] || { cor_hex: '#10b981', nome_categoria: '' };
           var isVisible = Boolean(matchedIds[p.id]);
-          var isSelectedPlant = selectedSpotlightPlantId === p.id;
+          var isSelectedPlant = selectedSpotlightPlantId === p.id || selectedPlantIds.indexOf(p.id) !== -1;
           var isCorrelatedHover = hoveredCorrelatedPlantId === p.id;
-          var isSelectedExactPin = isSelectedPlant && item.pinIndex === selectedSpotlightPinIndex;
+          var isSearchHover = hoveredSearchPlantId === p.id;
+          var isHoveredAny = isCorrelatedHover || isSearchHover;
+          var isHighlightedPlant = isHoveredAny || isSelectedPlant || (isVisible && isFewPlantResults);
+          var isPulseWindowOpen = Date.now() < heartbeatActiveUntilMs;
+          var shouldHeartbeat = isHighlightedPlant && isPulseWindowOpen;
+          var isSelectedExactPin = (selectedSpotlightPlantId === p.id && item.pinIndex === selectedSpotlightPinIndex) || selectedPlantIds.indexOf(p.id) !== -1;
 
           var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
           g.setAttribute(
             'class',
             'map-plant-pin' +
               (isSelectedPlant ? ' is-selected-pin' : '') +
-              (isCorrelatedHover ? ' is-correlated-highlight' : '')
+              (isCorrelatedHover ? ' is-correlated-highlight' : '') +
+              (shouldHeartbeat ? ' is-heartbeat-pin' : '') +
+              ((isHoveredAny && isPulseWindowOpen) ? ' is-hovered-bump' : '')
           );
           g.setAttribute('data-plant-id', p.id);
           g.setAttribute('data-pin-index', String(item.pinIndex));
@@ -5160,10 +6326,13 @@ permalink: /lote/
               ? item.text + ' (' + p.nome_cientifico + '). Toque para ver detalhes.'
               : item.text + ' pino no mapa. Use as setas do teclado para mover ou Delete para remover.'
           );
-          g.setAttribute('opacity', (isSelectedPlant || isCorrelatedHover) ? '1' : (isVisible ? '1' : '0.22'));
+          var pinOpacity = isHighlightedPlant
+            ? '1'
+            : (isVisible ? (hasAnyFocusContext ? '0.46' : '1') : '0.18');
+          g.setAttribute('opacity', pinOpacity);
           g.setAttribute('transform', 'translate(' + cx + ', ' + cy + ') scale(' + invZ + ')');
 
-          if (isSelectedExactPin || isCorrelatedHover) {
+          if ((isSelectedExactPin || isCorrelatedHover) && isPulseWindowOpen) {
             var pulseRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
             pulseRing.setAttribute('class', 'pin-spotlight-ring');
             pulseRing.setAttribute('cx', '0');
@@ -5184,32 +6353,47 @@ permalink: /lote/
           leader.setAttribute('y2', String(l2y));
           g.appendChild(leader);
 
+          var beatCore = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          beatCore.setAttribute('class', 'pin-beat-core');
+
+          if (shouldHeartbeat) {
+            var hbRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            hbRing.setAttribute('class', 'pin-heartbeat-ring');
+            hbRing.setAttribute('cx', '0');
+            hbRing.setAttribute('cy', '0');
+            hbRing.setAttribute('r', isHoveredAny ? '9.2' : '7.8');
+            hbRing.setAttribute('stroke', isHoveredAny ? '#fde047' : (catObj.cor_hex || '#34d399'));
+            beatCore.appendChild(hbRing);
+          }
+
           var halo = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
           halo.setAttribute('class', 'pin-halo-circle');
           halo.setAttribute('cx', '0');
           halo.setAttribute('cy', '0');
-          halo.setAttribute('r', '7.5');
+          halo.setAttribute('r', isHighlightedPlant ? '9.0' : '7.5');
           halo.setAttribute('fill', catObj.cor_hex || '#10b981');
-          halo.setAttribute('fill-opacity', '0.26');
-          g.appendChild(halo);
+          halo.setAttribute('fill-opacity', isHighlightedPlant ? '0.36' : '0.26');
+          beatCore.appendChild(halo);
 
           var dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
           dot.setAttribute('class', 'pin-main-circle');
           dot.setAttribute('cx', '0');
           dot.setAttribute('cy', '0');
-          dot.setAttribute('r', '4.0');
+          dot.setAttribute('r', isHighlightedPlant ? '4.8' : '4.0');
           dot.setAttribute('fill', catObj.cor_hex || '#10b981');
-          dot.setAttribute('stroke', '#ffffff');
-          dot.setAttribute('stroke-width', '1.3');
-          g.appendChild(dot);
+          dot.setAttribute('stroke', isHighlightedPlant ? '#fde047' : '#ffffff');
+          dot.setAttribute('stroke-width', isHighlightedPlant ? '1.9' : '1.3');
+          beatCore.appendChild(dot);
+
+          g.appendChild(beatCore);
 
           var label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
           label.setAttribute('class', 'pin-text-label');
           label.setAttribute('x', String(lx));
           label.setAttribute('y', String(ly + 2.8));
           label.setAttribute('text-anchor', placement.anchor);
-          label.setAttribute('fill', '#ffffff');
-          label.setAttribute('font-size', '8.2');
+          label.setAttribute('fill', isHighlightedPlant ? '#fef08a' : '#ffffff');
+          label.setAttribute('font-size', isHighlightedPlant ? '9.0' : '8.2');
           label.setAttribute('font-weight', '700');
           if (placement.angleDeg !== 0) {
             label.setAttribute(
@@ -5298,15 +6482,34 @@ permalink: /lote/
             })
           : [];
 
+        var isFewBioResults = Lote.shouldTriggerFewResultsBump
+          ? Lote.shouldTriggerFewResultsBump(visibleBio.length, biodiversityItems.length)
+          : (visibleBio.length >= 1 && visibleBio.length <= 12 && visibleBio.length < biodiversityItems.length);
+        var hasBioFocusContext =
+          selectedBioIds.length > 0 ||
+          Boolean(hoveredSearchBioId) ||
+          isFewBioResults;
+
         for (var i = 0; i < visibleBio.length; i++) {
           (function (bio) {
             if (!Lote.hasValidCoords(bio)) return;
             var cx = Lote.metersToPx(bio.mapa_x);
             var cy = Lote.metersToPx(bio.mapa_y);
             var gMeta = Lote.getBiodiversityGroupMeta(bio.grupo_id);
+            var isBioSelected = selectedBioIds.indexOf(bio.id) !== -1;
+            var isBioHovered = hoveredSearchBioId === bio.id;
+            var isBioHighlighted = isBioHovered || isBioSelected || isFewBioResults;
+            var isBioPulseOpen = Date.now() < heartbeatActiveUntilMs;
+            var shouldBioHeartbeat = isBioHighlighted && isBioPulseOpen;
 
             var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-            g.setAttribute('class', 'map-bio-pin');
+            g.setAttribute(
+              'class',
+              'map-bio-pin' +
+                (isBioSelected ? ' is-active-bio-pin' : '') +
+                (shouldBioHeartbeat ? ' is-heartbeat-pin' : '') +
+                ((isBioHovered && isBioPulseOpen) ? ' is-hovered-bump' : '')
+            );
             g.setAttribute('data-bio-id', bio.id);
             g.setAttribute('data-bio-group', bio.grupo_id);
             g.setAttribute('tabindex', '0');
@@ -5317,19 +6520,33 @@ permalink: /lote/
                 ? 'Foto de biodiversidade (' + gMeta.shortLabel + '): ' + bio.nome_popular + '. Toque para ver a foto.'
                 : 'Foto de biodiversidade (' + gMeta.shortLabel + '): ' + bio.nome_popular + '. Arraste para mover, setas do teclado para ajustar, Delete para desafixar ou clique para ampliar.'
             );
+            g.setAttribute('opacity', isBioHighlighted ? '1' : (hasBioFocusContext ? '0.45' : '1'));
             g.setAttribute('transform', 'translate(' + cx + ', ' + cy + ') scale(' + invZ + ')');
 
             var title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
             title.textContent = '[' + gMeta.shortLabel + '] ' + bio.nome_popular + ' (' + bio.nome_cientifico + ') — X: ' + bio.mapa_x + 'm, Y: ' + bio.mapa_y + 'm (Arraste p/ mover, clique p/ ver foto)';
             g.appendChild(title);
 
+            var bioBeatCore = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            bioBeatCore.setAttribute('class', 'pin-beat-core');
+
+            if (shouldBioHeartbeat) {
+              var bRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+              bRing.setAttribute('class', 'pin-heartbeat-ring');
+              bRing.setAttribute('cx', '0');
+              bRing.setAttribute('cy', '0');
+              bRing.setAttribute('r', isBioHovered ? '9.0' : '7.6');
+              bRing.setAttribute('stroke', isBioHovered ? '#fde047' : gMeta.color);
+              bioBeatCore.appendChild(bRing);
+            }
+
             var halo = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
             halo.setAttribute('cx', '0');
             halo.setAttribute('cy', '0');
-            halo.setAttribute('r', '7.2');
+            halo.setAttribute('r', shouldBioHeartbeat ? '8.8' : '7.2');
             halo.setAttribute('fill', gMeta.color);
-            halo.setAttribute('fill-opacity', '0.24');
-            g.appendChild(halo);
+            halo.setAttribute('fill-opacity', shouldBioHeartbeat ? '0.38' : '0.24');
+            bioBeatCore.appendChild(halo);
 
             var diamond = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
             diamond.setAttribute('class', 'bio-pin-diamond');
@@ -5342,17 +6559,19 @@ permalink: /lote/
                   : '0,-5.4 5.4,0 0,5.4 -5.4,0')
             );
             diamond.setAttribute('fill', gMeta.color);
-            diamond.setAttribute('stroke', '#ffffff');
-            diamond.setAttribute('stroke-width', '1.25');
-            g.appendChild(diamond);
+            diamond.setAttribute('stroke', shouldBioHeartbeat ? '#fde047' : '#ffffff');
+            diamond.setAttribute('stroke-width', shouldBioHeartbeat ? '1.85' : '1.25');
+            bioBeatCore.appendChild(diamond);
 
-            if (currentZoomScale >= 2.2) {
+            g.appendChild(bioBeatCore);
+
+            if (currentZoomScale >= 2.2 || shouldBioHeartbeat) {
               var lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
               lbl.setAttribute('class', 'pin-text-label');
-              lbl.setAttribute('x', '7.5');
-              lbl.setAttribute('y', '2.6');
+              lbl.setAttribute('x', '7.8');
+              lbl.setAttribute('y', '2.8');
               lbl.setAttribute('fill', '#fef08a');
-              lbl.setAttribute('font-size', '7.6');
+              lbl.setAttribute('font-size', shouldBioHeartbeat ? '8.4' : '7.6');
               lbl.setAttribute('font-weight', '700');
               lbl.textContent = bio.nome_popular;
               g.appendChild(lbl);
@@ -5388,6 +6607,11 @@ permalink: /lote/
           if (isDraggingAnyPin) return;
           showBiodiversityInDarkTriangleHud(bioObj);
           renderCorrelationMapOverlay(bioObj, null);
+          var bPic = resolvePictureThumbForBio(bioObj);
+          if (bPic) {
+            var r = gEl.getBoundingClientRect();
+            showPointPictureThumbTooltip(bPic, r.left + r.width * 0.5, r.top, false);
+          }
         });
         gEl.addEventListener('focus', function () {
           showBiodiversityInDarkTriangleHud(bioObj);
@@ -5396,10 +6620,12 @@ permalink: /lote/
         gEl.addEventListener('pointerleave', function () {
           hideDarkTriangleHud();
           clearCorrelationMapOverlay();
+          hidePointPictureThumbTooltip();
         });
         gEl.addEventListener('blur', function () {
           hideDarkTriangleHud();
           clearCorrelationMapOverlay();
+          hidePointPictureThumbTooltip();
         });
 
         gEl.addEventListener('click', function (evt) {
@@ -5935,6 +7161,7 @@ permalink: /lote/
         selectedSpotlightPinIndex = (typeof pinIndex === 'number' && pinIndex >= 0 && pinIndex < pins.length)
           ? pinIndex
           : 0;
+        triggerHeartbeatPulseWindow();
 
         if (options.scrollPageToMap && mapStudioPanel && !isMapFullscreen()) {
           mapStudioPanel.scrollIntoView({
@@ -5945,17 +7172,22 @@ permalink: /lote/
 
         if (pins.length > 0 && options.panToPin) {
           var targetPin = pins[selectedSpotlightPinIndex] || pins[0];
-          var targetZoom = currentZoomScale;
-          if (options.zoomIfNeeded && targetZoom < 2.3) {
-            targetZoom = isMobileReadOnlyMode() ? 2.6 : 2.4;
+          if (activeBaseView && activeBaseView !== 'satellite' && dioramaViewer) {
+            dioramaViewer.focusWorldPoint(targetPin.x, targetPin.y, activeBaseView === 'diorama' ? 14.5 : undefined);
+          } else {
+            var targetZoom = currentZoomScale;
+            if (options.zoomIfNeeded && targetZoom < 2.3) {
+              targetZoom = isMobileReadOnlyMode() ? 2.6 : 2.4;
+            }
+            panAndZoomMapToMeters(targetPin.x, targetPin.y, targetZoom, true);
           }
-          panAndZoomMapToMeters(targetPin.x, targetPin.y, targetZoom, true);
         } else {
           renderMapPins();
         }
 
         renderSpotlightDock();
         renderMobileExplorerCards();
+        syncDioramaWorldState();
         announceStatus('Destaque: ' + pObj.nome_popular + (pins.length > 1 ? ' (Muda #' + (selectedSpotlightPinIndex + 1) + ')' : ''));
       }
 
@@ -5997,6 +7229,7 @@ permalink: /lote/
           renderSpotlightDock();
           renderMapPins();
           renderMobileExplorerCards();
+          syncDioramaWorldState();
           announceStatus('Destaque da planta fechado');
         });
       }
@@ -6585,6 +7818,7 @@ permalink: /lote/
 
         applyBiodiversityFilters();
         renderMapPins();
+        syncDioramaWorldState();
       }
 
       // Wire Multi-Layer Toolbar chips, presets & roving-tabindex fallback (modern-web-guidance: toolbar)
@@ -6676,11 +7910,33 @@ permalink: /lote/
         });
       }
 
+      function handleBioSearchValueChange(rawVal) {
+        var val = String(rawVal || '');
+        activeBioFilters.query = val;
+        if (bioSearchInput && bioSearchInput.value !== val) bioSearchInput.value = val;
+        if (mapBioMenuSearch && mapBioMenuSearch.value !== val) mapBioMenuSearch.value = val;
+        suppressMenuHoverUntilMove = true;
+        hoveredSearchBioId = '';
+        hoveredCorrelatedPlantId = '';
+        clearCorrelationMapOverlay();
+        if (val.trim() === '') {
+          clearHeartbeatPulseWindow();
+        } else {
+          triggerHeartbeatPulseWindow();
+        }
+        applyBiodiversityFilters();
+        renderMapPins();
+        syncDioramaWorldState();
+        refreshEmbeddedMapMenus();
+        syncUrlWithShareState();
+      }
+
       if (bioSearchInput) {
         bioSearchInput.addEventListener('input', function () {
-          activeBioFilters.query = bioSearchInput.value;
-          applyBiodiversityFilters();
-          renderBiodiversityMapPins();
+          handleBioSearchValueChange(bioSearchInput.value);
+        });
+        bioSearchInput.addEventListener('search', function () {
+          handleBioSearchValueChange(bioSearchInput.value);
         });
       }
 
@@ -6804,6 +8060,7 @@ permalink: /lote/
         renderMapPins();
         renderMobileExplorerCards();
         renderSpotlightDock();
+        syncDioramaWorldState();
         announceStatus('Filtro aplicado: ' + matched.length + ' de ' + plants.length + ' variedades visíveis');
       }
 
@@ -6954,6 +8211,11 @@ permalink: /lote/
           fullscreenBtnLabel.textContent = active ? 'Sair da Tela Cheia' : 'Tela Cheia';
         }
         applyMapZoom(currentZoomScale || 1);
+        if (activeBaseView !== 'satellite' && dioramaViewer) {
+          requestAnimationFrame(function () {
+            dioramaViewer.renderOnce();
+          });
+        }
       }
 
       if (btnMapFullscreen && mapStudioPanel) {
@@ -7244,6 +8506,12 @@ permalink: /lote/
 
       if (btnToggleSatellite && svgSatelliteLayer) {
         btnToggleSatellite.addEventListener('click', function () {
+          if (activeBaseView !== 'satellite') {
+            btnToggleSatellite.setAttribute('aria-pressed', 'true');
+            svgSatelliteLayer.style.display = '';
+            setBaseViewMode('satellite');
+            return;
+          }
           var isPressed = btnToggleSatellite.getAttribute('aria-pressed') === 'true';
           var nextState = !isPressed;
           btnToggleSatellite.setAttribute('aria-pressed', nextState ? 'true' : 'false');
@@ -7260,10 +8528,45 @@ permalink: /lote/
         });
       }
 
+      function handlePlantSearchValueChange(rawVal, openCmdk) {
+        var prevHadQuery = String(activeFilters.query || '').trim() !== '';
+        var val = String(rawVal || '');
+        activeFilters.query = val;
+        if (searchInput && searchInput.value !== val) searchInput.value = val;
+        if (mapCmdkInput && mapCmdkInput.value !== val) mapCmdkInput.value = val;
+        suppressMenuHoverUntilMove = true;
+        hoveredSearchPlantId = '';
+        hoveredCorrelatedPlantId = '';
+        clearCorrelationMapOverlay();
+        if (val.trim() === '') {
+          cmdkActiveCursorIndex = -1;
+          clearHeartbeatPulseWindow();
+          if (selectedSpotlightPlantId && selectedPlantIds.indexOf(selectedSpotlightPlantId) === -1) {
+            selectedSpotlightPlantId = '';
+            selectedSpotlightPinIndex = 0;
+            renderSpotlightDock();
+          }
+          if (prevHadQuery) {
+            setCmdkPanelOpen(false);
+          }
+        } else {
+          cmdkActiveCursorIndex = 0;
+          triggerHeartbeatPulseWindow();
+          if (openCmdk) {
+            setCmdkPanelOpen(true);
+          }
+        }
+        applyFilters();
+        refreshEmbeddedMapMenus();
+        syncUrlWithShareState();
+      }
+
       if (searchInput) {
         searchInput.addEventListener('input', function () {
-          activeFilters.query = searchInput.value;
-          applyFilters();
+          handlePlantSearchValueChange(searchInput.value, false);
+        });
+        searchInput.addEventListener('search', function () {
+          handlePlantSearchValueChange(searchInput.value, false);
         });
       }
 
@@ -7765,13 +9068,1485 @@ permalink: /lote/
         });
       }
 
-      // Print Plaques: prints ONLY the 4-line plaques regardless of current view mode
+      // =========================================================================
+      // Alternating 3D Isometric Diorama (isomap.app) & First-Person Walkthrough
+      // =========================================================================
+      var Diorama3D = window.LoteDiorama3D || null;
+      var activeBaseView = 'satellite'; // 'satellite' | 'diorama' | 'walk'
+      var dioramaViewer = null;
+      var isDioramaSkippedByBrowser = false;
+      var dioramaSunHour = 15.5;
+      var dioramaGrowthYear = 2026;
+
+      var baseViewBtns = document.querySelectorAll('.base-view-mode-btn');
+      var dioramaStageEl = document.getElementById('lote-diorama-3d-stage');
+      var dioramaGlCanvas = document.getElementById('lote-diorama-gl-canvas');
+      var dioramaHudCanvas = document.getElementById('lote-diorama-hud-canvas');
+      var dioramaCanvasFocus = document.getElementById('lote-diorama-canvas-focus');
+      var mapFloatingControls2D = document.querySelector('.map-floating-controls');
+      var map2dZoomGroup = document.getElementById('map-2d-zoom-group');
+      var dioramaIsoControls = document.getElementById('diorama-iso-controls');
+      var dioramaWalkControls = document.getElementById('diorama-walk-controls');
+      var dioramaWalkPresetsGroup = document.getElementById('diorama-walk-presets-group');
+      var dioramaWalkDpad = document.getElementById('diorama-walk-dpad');
+      var dioramaSunSlider = document.getElementById('diorama-sun-slider');
+      var dioramaSunReadout = document.getElementById('diorama-sun-readout');
+      var dioramaGrowthSlider = document.getElementById('diorama-growth-slider');
+      var dioramaGrowthReadout = document.getElementById('diorama-growth-readout');
+
+      function formatSunHourLabel(val) {
+        var num = Number(val) || 15.5;
+        var hh = Math.floor(num);
+        var mm = Math.round((num - hh) * 60);
+        if (mm === 60) { hh += 1; mm = 0; }
+        return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+      }
+
+      function describeSunPeriod(val) {
+        var h = Number(val) || 15.5;
+        if (h < 7.5) return 'amanhecer dourado';
+        if (h < 11.5) return 'sol da manhã';
+        if (h < 14.5) return 'sol a pino';
+        if (h < 17.2) return 'sol da tarde';
+        if (h < 18.8) return 'pôr do sol';
+        return 'noite iluminada nas janelas, domo, ateliê e fogueira';
+      }
+
+      // Sync CSS custom properties & aria-valuetext on native range inputs (modern-web-guidance: slider)
+      function syncBrandSlider(sliderEl, valueText) {
+        if (!sliderEl) return;
+        sliderEl.style.setProperty('--attr-min', sliderEl.min || '0');
+        sliderEl.style.setProperty('--attr-max', sliderEl.max || '100');
+        sliderEl.style.setProperty('--control-value', sliderEl.value);
+        if (valueText) {
+          sliderEl.setAttribute('aria-valuetext', valueText);
+        }
+      }
+
+      function syncDioramaWorldState() {
+        if (!dioramaViewer) return;
+        var filteredPlants3D = Lote.filterPlants ? Lote.filterPlants(plants, activeFilters) : plants;
+        var filteredBio3D = Lote.filterBiodiversity
+          ? Lote.filterBiodiversity(biodiversityItems, {
+              query: activeBioFilters.query || activeFilters.query,
+              grupo_id: activeBioFilters.grupo_id,
+              correlatedOnly: activeBioFilters.correlatedOnly,
+              layerState: activeLayerState
+            })
+          : biodiversityItems;
+
+        var fewPlants3D = Lote.shouldTriggerFewResultsBump
+          ? Lote.shouldTriggerFewResultsBump(filteredPlants3D.length, plants.length)
+          : false;
+        var fewBio3D = Lote.shouldTriggerFewResultsBump
+          ? Lote.shouldTriggerFewResultsBump(filteredBio3D.length, biodiversityItems.length)
+          : false;
+
+        dioramaViewer.updateWorldState({
+          plants: filteredPlants3D,
+          biodiversity: filteredBio3D,
+          categoryMap: categoryMap,
+          layerState: Object.assign({}, activeLayerState),
+          sunHour: dioramaSunHour,
+          growthYear: dioramaGrowthYear,
+          selectedPlantId: selectedSpotlightPlantId || hoveredCorrelatedPlantId || '',
+          selectedPlantIds: selectedPlantIds.slice(),
+          selectedBioIds: selectedBioIds.slice(),
+          hoveredPlantId: hoveredSearchPlantId || hoveredCorrelatedPlantId || '',
+          hoveredBioId: hoveredSearchBioId || '',
+          fewPlantBump: fewPlants3D,
+          fewBioBump: fewBio3D,
+          heartbeatToken: (Date.now() < heartbeatActiveUntilMs) ? heartbeatNonce : 0,
+          reducedMotion: prefersReducedMotion()
+        });
+      }
+
+      var pointThumbTooltip = document.getElementById('map-point-thumb-tooltip');
+      var pointThumbImg = document.getElementById('point-thumb-tooltip-img');
+      var pointThumbBadge = document.getElementById('point-thumb-tooltip-badge');
+      var pointThumbTitle = document.getElementById('point-thumb-tooltip-title');
+      var pointThumbSub = document.getElementById('point-thumb-tooltip-sub');
+      var pointThumbHint = document.getElementById('point-thumb-tooltip-hint');
+
+      var plantDetailDialog = document.getElementById('plant-detail-dialog');
+      var btnClosePlantDetail = document.getElementById('btn-close-plant-detail-dialog');
+      var btnPlantDetailDone = document.getElementById('btn-plant-detail-done');
+      var btnPlantDetailEdit = document.getElementById('btn-plant-detail-edit');
+      var btnPlantDetailToggleSel = document.getElementById('btn-plant-detail-toggle-sel');
+      var plantDetailSelLabel = document.getElementById('plant-detail-sel-label');
+      var activeDetailPlantId = '';
+
+      function resolvePictureThumbForBio(bioObj) {
+        if (!bioObj || !bioObj.thumb_url) return null;
+        var gMeta = Lote.getBiodiversityGroupMeta(bioObj.grupo_id);
+        return {
+          thumbUrl: bioObj.thumb_url,
+          badge: '📷 ' + gMeta.shortLabel + (bioObj.data_registro ? ' • ' + bioObj.data_registro : ''),
+          title: bioObj.nome_popular || '',
+          sub: bioObj.estagio_qualificacao || bioObj.nome_cientifico || ''
+        };
+      }
+
+      function resolvePictureThumbForPlant(plantObj) {
+        if (!plantObj) return null;
+        var photos = (bioCorrelations.byPlantId && bioCorrelations.byPlantId[plantObj.id]) || [];
+        if (photos.length === 0 || !photos[0].thumb_url) return null;
+        return {
+          thumbUrl: photos[0].thumb_url,
+          badge: '📷 Foto no Pomar' + (photos.length > 1 ? ' (' + photos.length + ')' : ''),
+          title: plantObj.nome_popular || '',
+          sub: photos[0].estagio_qualificacao || plantObj.nome_cientifico || ''
+        };
+      }
+
+      function resolvePictureThumbForStructure(structureId, labelFallback) {
+        var ids = STRUCTURE_PHOTO_IDS[structureId] ||
+          (structureId === 'half-moon-campfire' ? ['construcao-casinha-espiral-ervas'] : null);
+        if (!ids || ids.length === 0) return null;
+        var bioObj = biodiversityItems.find(function (b) { return b.id === ids[0]; });
+        if (!bioObj || !bioObj.thumb_url) return null;
+        return {
+          thumbUrl: bioObj.thumb_url,
+          badge: '📷 Construção' + (ids.length > 1 ? ' (' + ids.length + ' fotos)' : ''),
+          title: labelFallback || bioObj.nome_popular,
+          sub: bioObj.estagio_qualificacao || bioObj.local_lote || ''
+        };
+      }
+
+      function showPointPictureThumbTooltip(picInfo, clientX, clientY, is3DContext) {
+        if (!pointThumbTooltip || !picInfo || !picInfo.thumbUrl) {
+          hidePointPictureThumbTooltip();
+          return;
+        }
+        if (pointThumbImg) {
+          if (pointThumbImg.getAttribute('src') !== picInfo.thumbUrl) {
+            pointThumbImg.src = picInfo.thumbUrl;
+          }
+          pointThumbImg.alt = picInfo.title || '';
+        }
+        if (pointThumbBadge) pointThumbBadge.textContent = picInfo.badge || '';
+        if (pointThumbTitle) pointThumbTitle.textContent = picInfo.title || '';
+        if (pointThumbSub) pointThumbSub.textContent = picInfo.sub || '';
+        if (pointThumbHint) {
+          pointThumbHint.textContent = is3DContext
+            ? 'Clique ou pressione [E] p/ detalhes'
+            : 'Clique no pino p/ ampliar foto';
+        }
+
+        pointThumbTooltip.hidden = false;
+        var cardW = pointThumbTooltip.offsetWidth || 255;
+        var cardH = pointThumbTooltip.offsetHeight || 82;
+        var left = Math.round(clientX - cardW * 0.5);
+        left = Math.max(12, Math.min(left, window.innerWidth - cardW - 12));
+        var top = Math.round(clientY - cardH - 16);
+        if (top < 12) {
+          top = Math.min(window.innerHeight - cardH - 12, Math.round(clientY + 18));
+        }
+        pointThumbTooltip.style.left = left + 'px';
+        pointThumbTooltip.style.top = top + 'px';
+      }
+
+      function hidePointPictureThumbTooltip() {
+        if (pointThumbTooltip) {
+          pointThumbTooltip.hidden = true;
+        }
+      }
+
+      function openPlantDetailDialog(plantId, pinIdx) {
+        var pObj = plants.find(function (pl) { return pl.id === plantId; });
+        if (!pObj) return;
+        activeDetailPlantId = pObj.id;
+        selectPlantInSpotlight(pObj.id, pinIdx || 0, {
+          panToPin: false,
+          zoomIfNeeded: false,
+          scrollPageToMap: false
+        });
+        if (!plantDetailDialog) return;
+
+        var catObj = categoryMap[pObj.categoria_id] || { nome_categoria: pObj.categoria_id, cor_hex: '#10b981' };
+        var pins = Lote.parsePlantPins(pObj);
+        var activePin = pins[pinIdx || 0] || pins[0];
+        var lines = Lote.formatPlaqueLines(pObj);
+
+        var catBadge = document.getElementById('plant-detail-cat-badge');
+        var coordsBadge = document.getElementById('plant-detail-coords-badge');
+        var titleEl = document.getElementById('plant-detail-dialog-title');
+        var sciEl = document.getElementById('plant-detail-sci-line');
+        var l1El = document.getElementById('plant-detail-plaque-l1');
+        var l2El = document.getElementById('plant-detail-plaque-l2');
+        var l3El = document.getElementById('plant-detail-plaque-l3');
+        var l4El = document.getElementById('plant-detail-plaque-l4');
+        var origEl = document.getElementById('plant-detail-origin');
+        var batchEl = document.getElementById('plant-detail-batch-qty');
+        var photosWrap = document.getElementById('plant-detail-photos-wrap');
+        var photosStrip = document.getElementById('plant-detail-photos-strip');
+
+        if (catBadge) {
+          catBadge.textContent = catObj.nome_categoria || pObj.categoria_id;
+          catBadge.style.borderColor = catObj.cor_hex || '#10b981';
+          catBadge.style.color = catObj.cor_hex || '#10b981';
+        }
+        if (coordsBadge) {
+          if (activePin) {
+            var distC = Math.hypot(Number(activePin.x) - 92.3, Number(activePin.y) - 22.8).toFixed(1);
+            coordsBadge.textContent = 'X ' + activePin.x + 'm, Y ' + activePin.y + 'm • ' + distC + 'm da Casa';
+          } else {
+            coordsBadge.textContent = 'No inventário';
+          }
+        }
+        if (titleEl) {
+          titleEl.textContent = pObj.nome_popular + (pObj.nota_variedade ? ' (' + pObj.nota_variedade + ')' : '');
+        }
+        if (sciEl) sciEl.textContent = pObj.nome_cientifico + ' • ' + pObj.familia;
+        if (l1El) l1El.textContent = lines.line1;
+        if (l2El) l2El.textContent = lines.line2;
+        if (l3El) l3El.textContent = lines.line3;
+        if (l4El) l4El.textContent = lines.line4;
+        if (origEl) origEl.textContent = pObj.origem || pObj.placa_linha_3 || 'Brasil';
+        if (batchEl) batchEl.textContent = (pObj.plantio || '') + ' • Qtd: ' + (pObj.quantidade || '1');
+
+        var isSelNow = selectedPlantIds.indexOf(pObj.id) !== -1;
+        if (plantDetailSelLabel) {
+          plantDetailSelLabel.textContent = isSelNow ? 'Selecionada no Mapa (Remover)' : 'Manter Selecionada';
+        }
+
+        var relPhotos = (bioCorrelations.byPlantId && bioCorrelations.byPlantId[pObj.id]) || [];
+        if (photosWrap && photosStrip) {
+          while (photosStrip.firstChild) photosStrip.removeChild(photosStrip.firstChild);
+          if (relPhotos.length > 0) {
+            photosWrap.hidden = false;
+            for (var rp = 0; rp < relPhotos.length; rp++) {
+              (function (bioItem) {
+                var pBtn = document.createElement('button');
+                pBtn.type = 'button';
+                pBtn.className = 'bio-gallery-thumb-btn lote-pressable';
+                var pIm = document.createElement('img');
+                pIm.src = bioItem.thumb_url;
+                pIm.alt = bioItem.nome_popular;
+                pIm.width = 48;
+                pIm.height = 36;
+                var pSp = document.createElement('span');
+                pSp.textContent = bioItem.estagio_qualificacao || bioItem.nome_popular;
+                pBtn.appendChild(pIm);
+                pBtn.appendChild(pSp);
+                pBtn.addEventListener('click', function () {
+                  plantDetailDialog.close();
+                  openBiodiversityDialog(bioItem.id);
+                });
+                photosStrip.appendChild(pBtn);
+              })(relPhotos[rp]);
+            }
+          } else {
+            photosWrap.hidden = true;
+          }
+        }
+
+        if (!plantDetailDialog.open) {
+          plantDetailDialog.showModal();
+        }
+        announceStatus('Detalhes de ' + pObj.nome_popular + ' abertos');
+      }
+
+      if (btnClosePlantDetail && plantDetailDialog) {
+        btnClosePlantDetail.addEventListener('click', function () { plantDetailDialog.close(); });
+      }
+      if (btnPlantDetailDone && plantDetailDialog) {
+        btnPlantDetailDone.addEventListener('click', function () { plantDetailDialog.close(); });
+      }
+      if (btnPlantDetailEdit && plantDetailDialog) {
+        btnPlantDetailEdit.addEventListener('click', function () {
+          var pid = activeDetailPlantId;
+          plantDetailDialog.close();
+          if (pid) openEditDialog(pid);
+        });
+      }
+      if (btnPlantDetailToggleSel) {
+        btnPlantDetailToggleSel.addEventListener('click', function () {
+          if (!activeDetailPlantId) return;
+          togglePlantSelection(activeDetailPlantId, { panToPin: false });
+          var nowSel = selectedPlantIds.indexOf(activeDetailPlantId) !== -1;
+          if (plantDetailSelLabel) {
+            plantDetailSelLabel.textContent = nowSel ? 'Selecionada no Mapa (Remover)' : 'Manter Selecionada';
+          }
+        });
+      }
+      if (!('closedBy' in HTMLDialogElement.prototype) && plantDetailDialog) {
+        var pressedOutPlant = false;
+        plantDetailDialog.addEventListener('pointerdown', function (e) {
+          var r = plantDetailDialog.getBoundingClientRect();
+          pressedOutPlant = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        });
+        plantDetailDialog.addEventListener('pointerup', function (e) {
+          var r = plantDetailDialog.getBoundingClientRect();
+          var out = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+          if (pressedOutPlant && out) plantDetailDialog.close();
+        });
+      }
+
+      function inspectDioramaObjectDetails(target) {
+        hidePointPictureThumbTooltip();
+        if (!target) return;
+        if (target.type === 'bio') {
+          openBiodiversityDialog(target.id);
+        } else if (target.type === 'structure') {
+          handleStructurePickFrom3D(target.id);
+        } else if (target.type === 'plant') {
+          openPlantDetailDialog(target.id, target.pinIndex || 0);
+        }
+      }
+
+      function handleStructurePickFrom3D(structureId) {
+        if (structureId === 'atelie') {
+          openAtelieShowcaseDialog('all', 'atelie-oficina-domo-suspenso');
+          return;
+        }
+        var mappedIds = STRUCTURE_PHOTO_IDS[structureId] ||
+          (structureId === 'half-moon-campfire' ? ['construcao-casinha-espiral-ervas'] : null);
+        if (mappedIds && mappedIds.length > 0) {
+          openBiodiversityDialog(mappedIds[0]);
+        }
+      }
+
+      function ensureDioramaInitialized() {
+        if (dioramaViewer || !Diorama3D || !dioramaGlCanvas || !dioramaHudCanvas) return;
+
+        dioramaViewer = Diorama3D.createDioramaViewer({
+          glCanvas: dioramaGlCanvas,
+          hudCanvas: dioramaHudCanvas,
+          loteManager: Lote,
+          onSelectPlant: function (plantId, pinIdx) {
+            selectPlantInSpotlight(plantId, pinIdx || 0, {
+              panToPin: false,
+              zoomIfNeeded: false,
+              scrollPageToMap: false
+            });
+          },
+          onSelectBio: function (bioId) {
+            hidePointPictureThumbTooltip();
+            openBiodiversityDialog(bioId);
+          },
+          onSelectStructure: function (structureId) {
+            hidePointPictureThumbTooltip();
+            handleStructurePickFrom3D(structureId);
+          },
+          onInspectTarget: function (target) {
+            inspectDioramaObjectDetails(target);
+          },
+          onHoverTarget: function (target, hit) {
+            if (target && hit && typeof hit.clientX === 'number' && typeof hit.clientY === 'number') {
+              var picInfo = null;
+              if (target.type === 'bio') {
+                picInfo = resolvePictureThumbForBio(target.bio);
+              } else if (target.type === 'plant') {
+                picInfo = resolvePictureThumbForPlant(target.plant);
+              } else if (target.type === 'structure') {
+                picInfo = resolvePictureThumbForStructure(target.id, target.label);
+              }
+              if (picInfo) {
+                showPointPictureThumbTooltip(picInfo, hit.clientX, hit.clientY, true);
+              } else {
+                hidePointPictureThumbTooltip();
+              }
+            } else {
+              hidePointPictureThumbTooltip();
+            }
+
+            if (!mapCursorReadout) return;
+            if (target && typeof target.x === 'number' && typeof target.z === 'number') {
+              mapCursorReadout.textContent = '[E] ' + (target.label ? target.label + ' • ' : '') +
+                'X ' + target.x.toFixed(1) + 'm, Y ' + target.z.toFixed(1) + 'm';
+            } else if (activeBaseView === 'walk' && dioramaViewer && dioramaViewer.getWalkPosition) {
+              var wp = dioramaViewer.getWalkPosition();
+              mapCursorReadout.textContent = 'Caminhando: X ' + wp.x.toFixed(1) + 'm, Y ' + wp.z.toFixed(1) + 'm';
+            }
+          },
+          onStatusAnnounce: function (msg) {
+            announceStatus(msg);
+          }
+        });
+
+        // Populate Walk Viewpoint Teleport buttons safely without innerHTML
+        if (dioramaWalkPresetsGroup && Array.isArray(Diorama3D.WALK_PRESETS)) {
+          while (dioramaWalkPresetsGroup.firstChild) {
+            dioramaWalkPresetsGroup.removeChild(dioramaWalkPresetsGroup.firstChild);
+          }
+          Diorama3D.WALK_PRESETS.forEach(function (preset, idx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'diorama-ctrl-btn walk-preset-chip lote-pressable';
+            btn.setAttribute('data-walk-preset', preset.id);
+            btn.setAttribute('aria-pressed', idx === 0 ? 'true' : 'false');
+            var ic = document.createElement('i');
+            ic.className = 'bi ' + (preset.icon || 'bi-geo-alt-fill');
+            ic.setAttribute('aria-hidden', 'true');
+            var sp = document.createElement('span');
+            sp.textContent = preset.label;
+            btn.appendChild(ic);
+            btn.appendChild(sp);
+            btn.addEventListener('click', function () {
+              var chips = dioramaWalkPresetsGroup.querySelectorAll('.walk-preset-chip');
+              for (var k = 0; k < chips.length; k++) {
+                chips[k].setAttribute('aria-pressed', chips[k] === btn ? 'true' : 'false');
+              }
+              dioramaViewer.teleportWalkPreset(preset.id);
+              if (dioramaCanvasFocus) dioramaCanvasFocus.focus({ preventScroll: true });
+            });
+            dioramaWalkPresetsGroup.appendChild(btn);
+          });
+        }
+
+        syncDioramaWorldState();
+      }
+
+      function setBaseViewMode(nextMode) {
+        var mode = (nextMode === 'diorama' || nextMode === 'walk') ? nextMode : 'satellite';
+        activeBaseView = mode;
+
+        for (var i = 0; i < baseViewBtns.length; i++) {
+          var bMode = baseViewBtns[i].getAttribute('data-base-view');
+          baseViewBtns[i].setAttribute('aria-pressed', bMode === mode ? 'true' : 'false');
+        }
+
+        var is3D = mode !== 'satellite';
+        if (svgScrollStage) svgScrollStage.hidden = is3D;
+        if (mapFloatingControls2D) mapFloatingControls2D.hidden = is3D;
+        if (map2dZoomGroup) map2dZoomGroup.hidden = is3D;
+        if (btnToggleGrid) btnToggleGrid.hidden = is3D;
+        if (dioramaStageEl) dioramaStageEl.hidden = !is3D;
+
+        if (!is3D) {
+          if (dioramaViewer) dioramaViewer.stop();
+          applyMapZoom(currentZoomScale || 1);
+          syncUrlWithShareState();
+          announceStatus('Camada base Satélite 2D ativada');
+          return;
+        }
+
+        hideDarkTriangleHud();
+        hideLotFruitHoverPreview();
+        hidePointPictureThumbTooltip();
+        ensureDioramaInitialized();
+
+        var isWalk = mode === 'walk';
+        if (dioramaIsoControls) dioramaIsoControls.hidden = isWalk;
+        if (dioramaWalkControls) dioramaWalkControls.hidden = !isWalk;
+        if (dioramaWalkDpad) dioramaWalkDpad.hidden = !isWalk;
+
+        if (dioramaViewer) {
+          window.__loteDioramaViewer = dioramaViewer;
+          dioramaViewer.setMode(isWalk ? 'walk' : 'isometric');
+          syncDioramaWorldState();
+          dioramaViewer.renderOnce();
+          if (!isDioramaSkippedByBrowser) {
+            dioramaViewer.start();
+          }
+          if (isWalk && dioramaCanvasFocus) {
+            dioramaCanvasFocus.focus({ preventScroll: true });
+          }
+        }
+        syncUrlWithShareState();
+      }
+
+      for (var bv = 0; bv < baseViewBtns.length; bv++) {
+        baseViewBtns[bv].addEventListener('click', function (e) {
+          var targetMode = e.currentTarget.getAttribute('data-base-view') || 'satellite';
+          setBaseViewMode(targetMode);
+        });
+      }
+
+      var btnDioramaRotCcw = document.getElementById('btn-diorama-rot-ccw');
+      var btnDioramaRotCw = document.getElementById('btn-diorama-rot-cw');
+      var btnDioramaZoomIn = document.getElementById('btn-diorama-zoom-in');
+      var btnDioramaZoomOut = document.getElementById('btn-diorama-zoom-out');
+      var btnDioramaReset = document.getElementById('btn-diorama-reset');
+      var btnDioramaEnterWalk = document.getElementById('btn-diorama-enter-walk');
+      var btnWalkBackIso = document.getElementById('btn-walk-back-iso');
+      var btnDioramaInspectClosest = document.getElementById('btn-diorama-inspect-closest');
+      var btnDioramaBackSatellite = document.getElementById('btn-diorama-back-satellite');
+
+      if (btnDioramaInspectClosest) {
+        btnDioramaInspectClosest.addEventListener('click', function () {
+          if (dioramaViewer && dioramaViewer.inspectClosestTarget) {
+            dioramaViewer.inspectClosestTarget();
+          }
+        });
+      }
+
+      if (btnDioramaRotCcw) {
+        btnDioramaRotCcw.addEventListener('click', function () {
+          if (dioramaViewer) dioramaViewer.rotateIsometricBy(-Math.PI / 4);
+        });
+      }
+      if (btnDioramaRotCw) {
+        btnDioramaRotCw.addEventListener('click', function () {
+          if (dioramaViewer) dioramaViewer.rotateIsometricBy(Math.PI / 4);
+        });
+      }
+      if (btnDioramaZoomIn) {
+        btnDioramaZoomIn.addEventListener('click', function () {
+          if (dioramaViewer) dioramaViewer.zoomIsometricBy(0.82);
+        });
+      }
+      if (btnDioramaZoomOut) {
+        btnDioramaZoomOut.addEventListener('click', function () {
+          if (dioramaViewer) dioramaViewer.zoomIsometricBy(1.22);
+        });
+      }
+      if (btnDioramaReset) {
+        btnDioramaReset.addEventListener('click', function () {
+          if (dioramaViewer && dioramaViewer.resetIsometric) {
+            dioramaViewer.resetIsometric();
+            announceStatus('Diorama 3D reenquadrado na visão geral');
+          }
+        });
+      }
+      if (btnDioramaEnterWalk) {
+        btnDioramaEnterWalk.addEventListener('click', function () {
+          setBaseViewMode('walk');
+        });
+      }
+      if (btnWalkBackIso) {
+        btnWalkBackIso.addEventListener('click', function () {
+          setBaseViewMode('diorama');
+        });
+      }
+      if (btnDioramaBackSatellite) {
+        btnDioramaBackSatellite.addEventListener('click', function () {
+          setBaseViewMode('satellite');
+        });
+      }
+
+      // Environment Sliders (Sun Time & Tree Growth)
+      if (dioramaSunSlider) {
+        var onSunSliderInput = function () {
+          dioramaSunHour = Number(dioramaSunSlider.value) || 15.5;
+          var label = formatSunHourLabel(dioramaSunHour);
+          if (dioramaSunReadout) dioramaSunReadout.textContent = label;
+          syncBrandSlider(dioramaSunSlider, label + ' (' + describeSunPeriod(dioramaSunHour) + ')');
+          syncDioramaWorldState();
+        };
+        onSunSliderInput();
+        dioramaSunSlider.addEventListener('input', onSunSliderInput);
+      }
+
+      if (dioramaGrowthSlider) {
+        var onGrowthSliderInput = function () {
+          dioramaGrowthYear = parseInt(dioramaGrowthSlider.value, 10) || 2026;
+          if (dioramaGrowthReadout) dioramaGrowthReadout.textContent = String(dioramaGrowthYear);
+          var desc = dioramaGrowthYear <= 2023
+            ? 'mudas jovens recém-plantadas'
+            : (dioramaGrowthYear >= 2030 ? 'pomar adulto com copa fechada' : 'porte em desenvolvimento');
+          syncBrandSlider(dioramaGrowthSlider, 'Ano ' + dioramaGrowthYear + ' (' + desc + ')');
+          syncDioramaWorldState();
+        };
+        onGrowthSliderInput();
+        dioramaGrowthSlider.addEventListener('input', onGrowthSliderInput);
+      }
+
+      // Virtual Touch/Click Walk D-Pad handlers
+      if (dioramaWalkDpad) {
+        var dpadButtons = dioramaWalkDpad.querySelectorAll('.dpad-btn');
+        var stopVirtualWalk = function () {
+          for (var db = 0; db < dpadButtons.length; db++) {
+            dpadButtons[db].classList.remove('is-held');
+          }
+          if (dioramaViewer) dioramaViewer.setVirtualMove(0, 0, 0);
+        };
+        for (var dbIdx = 0; dbIdx < dpadButtons.length; dbIdx++) {
+          (function (btnEl) {
+            var fwdVal = Number(btnEl.getAttribute('data-walk-fwd')) || 0;
+            var turnVal = Number(btnEl.getAttribute('data-walk-turn')) || 0;
+            btnEl.addEventListener('pointerdown', function (e) {
+              e.preventDefault();
+              btnEl.classList.add('is-held');
+              if (btnEl.setPointerCapture) btnEl.setPointerCapture(e.pointerId);
+              if (dioramaViewer) dioramaViewer.setVirtualMove(fwdVal, 0, turnVal);
+            });
+            btnEl.addEventListener('pointerup', stopVirtualWalk);
+            btnEl.addEventListener('pointercancel', stopVirtualWalk);
+            btnEl.addEventListener('lostpointercapture', stopVirtualWalk);
+          })(dpadButtons[dbIdx]);
+        }
+      }
+
+      // Pause WebGL render loop automatically when scrolled off-screen (modern-web-guidance: efficient-background-processing)
+      if (dioramaStageEl) {
+        dioramaStageEl.addEventListener('contentvisibilityautostatechange', function (event) {
+          isDioramaSkippedByBrowser = Boolean(event.skipped);
+          if (event.skipped) {
+            if (dioramaViewer) dioramaViewer.stop();
+          } else if (activeBaseView !== 'satellite' && dioramaViewer) {
+            dioramaViewer.start();
+          }
+        });
+
+        if (!('contentVisibility' in document.documentElement.style) && 'IntersectionObserver' in window) {
+          var dioramaVisibilityObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              isDioramaSkippedByBrowser = !entry.isIntersecting;
+              if (entry.isIntersecting) {
+                if (activeBaseView !== 'satellite' && dioramaViewer) dioramaViewer.start();
+              } else if (dioramaViewer) {
+                dioramaViewer.stop();
+              }
+            });
+          }, { rootMargin: '200px' });
+          dioramaVisibilityObserver.observe(dioramaStageEl);
+        }
+      }
+
+      // =========================================================================
+      // Embedded Semi-Transparent Cmd-K Plant Search, Biodiversity Map Menu,
+      // Persistent Multi-Selection & Shareable URL State
+      // =========================================================================
+      var mapCmdkWidget = document.getElementById('map-cmdk-widget');
+      var mapCmdkInput = document.getElementById('map-cmdk-input');
+      var mapCmdkCount = document.getElementById('map-cmdk-count');
+      var btnCmdkToggle = document.getElementById('btn-cmdk-toggle');
+      var cmdkToggleIcon = document.getElementById('cmdk-toggle-icon');
+      var mapCmdkPanel = document.getElementById('map-cmdk-panel');
+      var btnCmdkClose = document.getElementById('btn-cmdk-close');
+      var mapCmdkCatScroller = document.getElementById('map-cmdk-cat-scroller');
+      var mapCmdkResultsList = document.getElementById('map-cmdk-results-list');
+      var mapCmdkHint = document.getElementById('map-cmdk-hint');
+
+      var mapBioMenuWidget = document.getElementById('map-bio-menu-widget');
+      var btnMapBioMenu = document.getElementById('btn-map-bio-menu');
+      var mapBioMenuCount = document.getElementById('map-bio-menu-count');
+      var mapBioMenuPanel = document.getElementById('map-bio-menu-panel');
+      var mapBioMenuSearch = document.getElementById('map-bio-menu-search');
+      var mapBioMenuGroups = document.getElementById('map-bio-menu-groups');
+      var mapBioMenuList = document.getElementById('map-bio-menu-list');
+      var btnBioMenuOpenAtelie = document.getElementById('btn-bio-menu-open-atelie');
+
+      var mapSelectionShareBar = document.getElementById('map-selection-share-bar');
+      var mapSelectionTags = document.getElementById('map-selection-tags');
+      var btnCopyShareUrl = document.getElementById('btn-copy-share-url');
+      var copyShareUrlLabel = document.getElementById('copy-share-url-label');
+      var btnClearMapSelection = document.getElementById('btn-clear-map-selection');
+      var secondaryCatalogDrawer = document.getElementById('lote-secondary-catalog-drawer');
+
+      var cmdkActiveCursorIndex = -1;
+
+      function setCmdkPanelOpen(open) {
+        if (!mapCmdkPanel) return;
+        var isOpen = Boolean(open);
+        if (isOpen && mapBioMenuPanel && !mapBioMenuPanel.hidden) {
+          setBioMenuOpen(false);
+        }
+        mapCmdkPanel.hidden = !isOpen;
+        if (mapCmdkInput) mapCmdkInput.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        if (btnCmdkToggle) btnCmdkToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        if (cmdkToggleIcon) {
+          cmdkToggleIcon.className = isOpen ? 'bi bi-chevron-up' : 'bi bi-chevron-down';
+        }
+        if (!isOpen && hoveredSearchPlantId) {
+          hoveredSearchPlantId = '';
+          renderMapPins();
+          syncDioramaWorldState();
+        }
+      }
+
+      function setBioMenuOpen(open) {
+        if (!mapBioMenuPanel || !btnMapBioMenu) return;
+        var isOpen = Boolean(open);
+        if (isOpen && mapCmdkPanel && !mapCmdkPanel.hidden) {
+          setCmdkPanelOpen(false);
+        }
+        mapBioMenuPanel.hidden = !isOpen;
+        btnMapBioMenu.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        if (!isOpen && hoveredSearchBioId) {
+          hoveredSearchBioId = '';
+          hoveredCorrelatedPlantId = '';
+          clearCorrelationMapOverlay();
+          renderMapPins();
+          syncDioramaWorldState();
+        }
+      }
+
+      syncUrlWithShareState = function () {
+        if (isRestoringUrlState || !Lote.serializeShareStateToSearch) return;
+        var nextSearch = Lote.serializeShareStateToSearch({
+          plantIds: selectedPlantIds,
+          bioIds: selectedBioIds,
+          view: activeBaseView,
+          query: activeFilters.query,
+          categoria_id: activeFilters.categoria_id,
+          bioQuery: activeBioFilters.query,
+          bioGroup: activeBioFilters.grupo_id
+        });
+        var nextUrl = window.location.pathname + nextSearch + (window.location.hash || '');
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', nextUrl);
+        }
+      };
+
+      function panMapToMetersAdaptive(mx, my) {
+        if (!Number.isFinite(Number(mx)) || !Number.isFinite(Number(my))) return;
+        if (activeBaseView !== 'satellite' && dioramaViewer) {
+          dioramaViewer.focusWorldPoint(Number(mx), Number(my), activeBaseView === 'diorama' ? 16.0 : undefined);
+        } else {
+          panAndZoomMapToMeters(Number(mx), Number(my), Math.max(currentZoomScale || 1, 1.8), true);
+        }
+      }
+
+      function renderSelectionShareBar() {
+        if (!mapSelectionShareBar || !mapSelectionTags) return;
+        while (mapSelectionTags.firstChild) mapSelectionTags.removeChild(mapSelectionTags.firstChild);
+
+        var totalSel = selectedPlantIds.length + selectedBioIds.length;
+        var hasFilterShare = Boolean(activeFilters.query || activeBioFilters.query || activeFilters.categoria_id !== 'all' || activeBioFilters.grupo_id !== 'all');
+        if (totalSel === 0 && !hasFilterShare) {
+          mapSelectionShareBar.hidden = true;
+          return;
+        }
+        mapSelectionShareBar.hidden = false;
+
+        var entries = [];
+        for (var i = 0; i < selectedPlantIds.length; i++) {
+          var pObj = plants.find(function (pl) { return pl.id === selectedPlantIds[i]; });
+          if (pObj) entries.push({ kind: 'plant', id: pObj.id, label: pObj.nome_popular });
+        }
+        for (var j = 0; j < selectedBioIds.length; j++) {
+          var bObj = biodiversityItems.find(function (bi) { return bi.id === selectedBioIds[j]; });
+          if (bObj) entries.push({ kind: 'bio', id: bObj.id, label: bObj.nome_popular });
+        }
+
+        var maxVisibleChips = 3;
+        for (var c = 0; c < Math.min(entries.length, maxVisibleChips); c++) {
+          (function (ent) {
+            var tag = document.createElement('span');
+            tag.className = 'selection-tag-chip';
+            var txt = document.createElement('span');
+            txt.className = 'text-truncate';
+            txt.textContent = ent.label;
+            var rmBtn = document.createElement('button');
+            rmBtn.type = 'button';
+            rmBtn.className = 'selection-tag-remove';
+            rmBtn.setAttribute('aria-label', 'Remover ' + ent.label + ' da seleção');
+            rmBtn.textContent = '×';
+            rmBtn.addEventListener('click', function () {
+              if (ent.kind === 'plant') togglePlantSelection(ent.id, { panToPin: false });
+              else toggleBioSelection(ent.id, { panToPin: false });
+            });
+            tag.appendChild(txt);
+            tag.appendChild(rmBtn);
+            mapSelectionTags.appendChild(tag);
+          })(entries[c]);
+        }
+
+        if (entries.length > maxVisibleChips) {
+          var extra = document.createElement('span');
+          extra.className = 'badge rounded-pill bg-dark border border-success text-success font-monospace';
+          extra.textContent = '+' + (entries.length - maxVisibleChips);
+          mapSelectionTags.appendChild(extra);
+        } else if (entries.length === 0 && hasFilterShare) {
+          var fTag = document.createElement('span');
+          fTag.className = 'small text-info fw-semibold px-1';
+          fTag.textContent = 'Filtro ativo';
+          mapSelectionTags.appendChild(fTag);
+        }
+      }
+
+      function togglePlantSelection(plantId, opts) {
+        var options = opts || {};
+        var pObj = plants.find(function (pl) { return pl.id === plantId; });
+        if (!pObj) return;
+
+        if (!activeLayerState.plants) {
+          activeLayerState.plants = true;
+          syncLayerToolbarAndSections();
+        }
+
+        var idx = selectedPlantIds.indexOf(plantId);
+        var nowSelected = false;
+        if (idx === -1) {
+          selectedPlantIds.push(plantId);
+          nowSelected = true;
+        } else {
+          selectedPlantIds.splice(idx, 1);
+          nowSelected = false;
+        }
+
+        if (nowSelected) {
+          var pins = Lote.parsePlantPins(pObj);
+          selectedSpotlightPlantId = pObj.id;
+          selectedSpotlightPinIndex = 0;
+          triggerHeartbeatPulseWindow();
+          if (options.panToPin && pins.length > 0) {
+            panMapToMetersAdaptive(pins[0].x, pins[0].y);
+          }
+          announceStatus(pObj.nome_popular + ' selecionada no mapa (' + selectedPlantIds.length + ' na seleção compartilhável)');
+        } else {
+          if (selectedSpotlightPlantId === plantId) {
+            selectedSpotlightPlantId = selectedPlantIds.length > 0 ? selectedPlantIds[selectedPlantIds.length - 1] : '';
+            selectedSpotlightPinIndex = 0;
+          }
+          if (selectedPlantIds.length === 0 && selectedBioIds.length === 0) {
+            clearHeartbeatPulseWindow();
+          }
+          announceStatus(pObj.nome_popular + ' removida da seleção');
+        }
+
+        renderSpotlightDock();
+        renderMapPins();
+        syncDioramaWorldState();
+        refreshEmbeddedMapMenus();
+        syncUrlWithShareState();
+      }
+
+      function toggleBioSelection(bioId, opts) {
+        var options = opts || {};
+        var bObj = biodiversityItems.find(function (bi) { return bi.id === bioId; });
+        if (!bObj) return;
+
+        if (Object.prototype.hasOwnProperty.call(activeLayerState, bObj.grupo_id) && !activeLayerState[bObj.grupo_id]) {
+          activeLayerState[bObj.grupo_id] = true;
+          syncLayerToolbarAndSections();
+        }
+
+        var idx = selectedBioIds.indexOf(bioId);
+        var nowSelected = false;
+        if (idx === -1) {
+          selectedBioIds.push(bioId);
+          nowSelected = true;
+        } else {
+          selectedBioIds.splice(idx, 1);
+          nowSelected = false;
+        }
+
+        if (nowSelected) {
+          triggerHeartbeatPulseWindow();
+          if (options.panToPin && Lote.hasValidCoords(bObj)) {
+            panMapToMetersAdaptive(bObj.mapa_x, bObj.mapa_y);
+          }
+        } else if (selectedPlantIds.length === 0 && selectedBioIds.length === 0) {
+          clearHeartbeatPulseWindow();
+        }
+
+        renderMapPins();
+        syncDioramaWorldState();
+        refreshEmbeddedMapMenus();
+        syncUrlWithShareState();
+        announceStatus(bObj.nome_popular + (nowSelected ? ' fixado na seleção do mapa' : ' removido da seleção'));
+      }
+
+      function renderCmdkCategoryChips() {
+        if (!mapCmdkCatScroller) return;
+        while (mapCmdkCatScroller.firstChild) mapCmdkCatScroller.removeChild(mapCmdkCatScroller.firstChild);
+
+        var allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.className = 'map-mini-filter-chip';
+        allBtn.setAttribute('aria-pressed', activeFilters.categoria_id === 'all' ? 'true' : 'false');
+        allBtn.textContent = 'Todas (' + plants.length + ')';
+        allBtn.addEventListener('click', function () {
+          activeFilters.categoria_id = 'all';
+          hoveredSearchPlantId = '';
+          if (!String(activeFilters.query || '').trim()) {
+            clearHeartbeatPulseWindow();
+          }
+          updateCategoryUI(null);
+          applyFilters();
+          refreshEmbeddedMapMenus();
+          syncUrlWithShareState();
+        });
+        mapCmdkCatScroller.appendChild(allBtn);
+
+        for (var i = 0; i < categories.length; i++) {
+          (function (cat) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'map-mini-filter-chip';
+            btn.setAttribute('aria-pressed', activeFilters.categoria_id === cat.categoria_id ? 'true' : 'false');
+            var ic = document.createElement('i');
+            ic.className = 'bi ' + (cat.icone || 'bi-tree-fill');
+            ic.style.color = cat.cor_hex || '#10b981';
+            ic.setAttribute('aria-hidden', 'true');
+            var sp = document.createElement('span');
+            sp.textContent = String(cat.nome_categoria || '').split(' (')[0].split(',')[0];
+            btn.appendChild(ic);
+            btn.appendChild(sp);
+            btn.addEventListener('click', function () {
+              activeFilters.categoria_id = activeFilters.categoria_id === cat.categoria_id ? 'all' : cat.categoria_id;
+              hoveredSearchPlantId = '';
+              if (activeFilters.categoria_id === 'all' && !String(activeFilters.query || '').trim()) {
+                clearHeartbeatPulseWindow();
+              } else {
+                triggerHeartbeatPulseWindow();
+              }
+              var matchPill = document.querySelector('.lote-cat-pill[data-category-id="' + activeFilters.categoria_id + '"]');
+              updateCategoryUI(activeFilters.categoria_id === 'all' ? null : matchPill);
+              applyFilters();
+              refreshEmbeddedMapMenus();
+              syncUrlWithShareState();
+            });
+            mapCmdkCatScroller.appendChild(btn);
+          })(categories[i]);
+        }
+      }
+
+      function renderCmdkResultsList() {
+        if (!mapCmdkResultsList) return;
+        while (mapCmdkResultsList.firstChild) mapCmdkResultsList.removeChild(mapCmdkResultsList.firstChild);
+
+        var matched = Lote.filterPlants(plants, activeFilters);
+        var isFew = Lote.shouldTriggerFewResultsBump
+          ? Lote.shouldTriggerFewResultsBump(matched.length, plants.length)
+          : false;
+
+        if (mapCmdkCount) {
+          mapCmdkCount.textContent = isFew ? (matched.length + ' ♥') : String(matched.length);
+          mapCmdkCount.classList.toggle('is-bumping-mode', isFew);
+        }
+        if (mapCmdkHint) {
+          mapCmdkHint.textContent = isFew
+            ? ('♥ ' + matched.length + ' resultado(s) pulsando no mapa • Clique para fixar e compartilhar')
+            : 'Passe o mouse para pulsar no mapa • Clique para manter selecionada';
+        }
+
+        if (cmdkActiveCursorIndex >= matched.length) {
+          cmdkActiveCursorIndex = matched.length - 1;
+        }
+
+        if (matched.length === 0) {
+          var empty = document.createElement('div');
+          empty.className = 'small text-muted p-2 text-center';
+          empty.textContent = 'Nenhuma variedade encontrada para "' + (activeFilters.query || '') + '".';
+          mapCmdkResultsList.appendChild(empty);
+          return;
+        }
+
+        for (var i = 0; i < matched.length; i++) {
+          (function (p, rowIdx) {
+            var pins = Lote.parsePlantPins(p);
+            var catObj = categoryMap[p.categoria_id] || { cor_hex: '#10b981', icone: 'bi-tree-fill' };
+            var isSel = selectedPlantIds.indexOf(p.id) !== -1;
+            var relatedPhotos = (bioCorrelations.byPlantId && bioCorrelations.byPlantId[p.id]) || [];
+
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'cmdk-result-item' + (rowIdx === cmdkActiveCursorIndex ? ' is-active-cursor' : '');
+            btn.setAttribute('role', 'option');
+            btn.setAttribute('data-cmdk-plant-id', p.id);
+            btn.setAttribute('aria-selected', isSel ? 'true' : 'false');
+
+            var left = document.createElement('div');
+            left.className = 'd-flex align-items-center gap-2 min-w-0';
+
+            var dot = document.createElement('span');
+            dot.className = 'd-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-circle';
+            dot.style.width = '24px';
+            dot.style.height = '24px';
+            dot.style.background = 'rgba(15, 23, 42, 0.9)';
+            dot.style.border = '1.5px solid ' + (catObj.cor_hex || '#10b981');
+            dot.style.color = catObj.cor_hex || '#10b981';
+            var ic = document.createElement('i');
+            ic.className = 'bi ' + (isSel ? 'bi-heart-fill text-warning' : (catObj.icone || 'bi-tree-fill'));
+            ic.style.fontSize = '0.72rem';
+            ic.setAttribute('aria-hidden', 'true');
+            dot.appendChild(ic);
+
+            var textCol = document.createElement('div');
+            textCol.className = 'min-w-0';
+            var titleLine = document.createElement('div');
+            titleLine.className = 'fw-bold text-white text-truncate';
+            titleLine.style.fontSize = '0.79rem';
+            titleLine.textContent = p.nome_popular + (p.nota_variedade ? ' (' + p.nota_variedade + ')' : '');
+
+            var subLine = document.createElement('div');
+            subLine.className = 'text-info text-truncate';
+            subLine.style.fontSize = '0.68rem';
+            subLine.textContent = p.nome_cientifico + ' • ' + p.plantio + (relatedPhotos.length > 0 ? ' • 📷 ' + relatedPhotos.length : '');
+
+            textCol.appendChild(titleLine);
+            textCol.appendChild(subLine);
+            left.appendChild(dot);
+            left.appendChild(textCol);
+
+            var right = document.createElement('span');
+            right.className = 'font-monospace flex-shrink-0 ' + (pins.length > 0 ? 'text-warning' : 'text-muted');
+            right.style.fontSize = '0.68rem';
+            right.textContent = pins.length > 0
+              ? (pins[0].x + ',' + pins[0].y + 'm' + (pins.length > 1 ? '×' + pins.length : ''))
+              : 's/ pino';
+
+            btn.appendChild(left);
+            btn.appendChild(right);
+
+            function activateCmdkRowHover() {
+              if (suppressMenuHoverUntilMove) return;
+              if (hoveredSearchPlantId !== p.id) {
+                hoveredSearchPlantId = p.id;
+                triggerHeartbeatPulseWindow();
+                renderMapPins();
+                syncDioramaWorldState();
+              }
+            }
+            btn.addEventListener('pointerenter', activateCmdkRowHover);
+            btn.addEventListener('pointermove', activateCmdkRowHover);
+            btn.addEventListener('pointerleave', function () {
+              if (hoveredSearchPlantId === p.id) {
+                hoveredSearchPlantId = '';
+                renderMapPins();
+                syncDioramaWorldState();
+              }
+            });
+            btn.addEventListener('click', function () {
+              togglePlantSelection(p.id, { panToPin: pins.length > 0 });
+            });
+
+            mapCmdkResultsList.appendChild(btn);
+          })(matched[i], i);
+        }
+      }
+
+      function renderBioMenuGroupsAndList() {
+        if (!mapBioMenuGroups || !mapBioMenuList) return;
+        while (mapBioMenuGroups.firstChild) mapBioMenuGroups.removeChild(mapBioMenuGroups.firstChild);
+        while (mapBioMenuList.firstChild) mapBioMenuList.removeChild(mapBioMenuList.firstChild);
+
+        var groupDefs = [
+          { id: 'all', label: 'Todas', icon: 'bi-grid-fill', color: '#38bdf8' },
+          { id: 'correlated', label: 'No Pomar', icon: 'bi-link-45deg', color: '#fbbf24' }
+        ].concat(Lote.BIODIVERSITY_GROUPS.map(function (g) {
+          return { id: g.id, label: g.shortLabel, icon: g.icon, color: g.color };
+        }));
+
+        var currentGroupKey = activeBioFilters.correlatedOnly ? 'correlated' : (activeBioFilters.grupo_id || 'all');
+        for (var g = 0; g < groupDefs.length; g++) {
+          (function (gd) {
+            var chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'map-mini-filter-chip';
+            chip.setAttribute('aria-pressed', currentGroupKey === gd.id ? 'true' : 'false');
+            var ic = document.createElement('i');
+            ic.className = 'bi ' + gd.icon;
+            ic.style.color = gd.color;
+            ic.setAttribute('aria-hidden', 'true');
+            var sp = document.createElement('span');
+            sp.textContent = gd.label;
+            chip.appendChild(ic);
+            chip.appendChild(sp);
+            chip.addEventListener('click', function () {
+              activeBioFilters.grupo_id = 'all';
+              activeBioFilters.correlatedOnly = false;
+              hoveredSearchBioId = '';
+              hoveredCorrelatedPlantId = '';
+              clearCorrelationMapOverlay();
+              if (gd.id === 'correlated') {
+                activeBioFilters.correlatedOnly = true;
+                triggerHeartbeatPulseWindow();
+              } else if (gd.id !== 'all') {
+                activeBioFilters.grupo_id = gd.id;
+                if (Object.prototype.hasOwnProperty.call(activeLayerState, gd.id)) {
+                  activeLayerState[gd.id] = true;
+                }
+                triggerHeartbeatPulseWindow();
+              } else if (!String(activeBioFilters.query || '').trim()) {
+                clearHeartbeatPulseWindow();
+              }
+              syncLayerToolbarAndSections();
+              refreshEmbeddedMapMenus();
+              syncUrlWithShareState();
+            });
+            mapBioMenuGroups.appendChild(chip);
+          })(groupDefs[g]);
+        }
+
+        var matchedBio = Lote.filterBiodiversity
+          ? Lote.filterBiodiversity(biodiversityItems, {
+              query: activeBioFilters.query || activeFilters.query,
+              grupo_id: activeBioFilters.grupo_id,
+              correlatedOnly: activeBioFilters.correlatedOnly,
+              layerState: activeLayerState
+            })
+          : biodiversityItems;
+
+        var isFewBio = Lote.shouldTriggerFewResultsBump
+          ? Lote.shouldTriggerFewResultsBump(matchedBio.length, biodiversityItems.length)
+          : false;
+        if (mapBioMenuCount) {
+          mapBioMenuCount.textContent = isFewBio ? (matchedBio.length + ' ♥') : String(matchedBio.length);
+        }
+
+        if (matchedBio.length === 0) {
+          var emptyBio = document.createElement('div');
+          emptyBio.className = 'small text-muted p-2 text-center';
+          emptyBio.textContent = 'Nenhum registro de biodiversidade encontrado.';
+          mapBioMenuList.appendChild(emptyBio);
+          return;
+        }
+
+        for (var b = 0; b < matchedBio.length; b++) {
+          (function (bio) {
+            var gMeta = Lote.getBiodiversityGroupMeta(bio.grupo_id);
+            var isSel = selectedBioIds.indexOf(bio.id) !== -1;
+            var corr = bioCorrelations.byBioId && bioCorrelations.byBioId[bio.id];
+
+            var row = document.createElement('div');
+            row.className = 'bio-menu-row';
+            row.setAttribute('role', 'option');
+            row.setAttribute('tabindex', '0');
+            row.setAttribute('data-menu-bio-id', bio.id);
+            row.setAttribute('aria-selected', isSel ? 'true' : 'false');
+
+            var left = document.createElement('div');
+            left.className = 'd-flex align-items-center gap-2 min-w-0 flex-grow-1';
+
+            var thumb = document.createElement('img');
+            thumb.className = 'bio-menu-thumb';
+            thumb.src = bio.thumb_url;
+            thumb.alt = bio.nome_popular;
+            thumb.width = 46;
+            thumb.height = 35;
+            thumb.loading = 'lazy';
+
+            var metaCol = document.createElement('div');
+            metaCol.className = 'min-w-0';
+            var ttl = document.createElement('div');
+            ttl.className = 'fw-bold text-white text-truncate';
+            ttl.style.fontSize = '0.77rem';
+            ttl.textContent = (isSel ? '♥ ' : '') + bio.nome_popular;
+
+            var sub = document.createElement('div');
+            sub.className = 'text-truncate';
+            sub.style.fontSize = '0.67rem';
+            sub.style.color = gMeta.color;
+            sub.textContent = gMeta.shortLabel + ' • ' + (bio.estagio_qualificacao || bio.nome_cientifico);
+
+            metaCol.appendChild(ttl);
+            metaCol.appendChild(sub);
+            left.appendChild(thumb);
+            left.appendChild(metaCol);
+
+            var rightCol = document.createElement('div');
+            rightCol.className = 'd-flex align-items-center gap-1 flex-shrink-0';
+            if (Lote.hasValidCoords(bio)) {
+              var cSpan = document.createElement('span');
+              cSpan.className = 'font-monospace text-warning d-none d-sm-inline';
+              cSpan.style.fontSize = '0.65rem';
+              cSpan.textContent = bio.mapa_x + ',' + bio.mapa_y + 'm';
+              rightCol.appendChild(cSpan);
+            }
+
+            var zoomBtn = document.createElement('button');
+            zoomBtn.type = 'button';
+            zoomBtn.className = 'bio-menu-zoom-btn';
+            zoomBtn.title = 'Ampliar fotografia de ' + bio.nome_popular;
+            zoomBtn.setAttribute('aria-label', 'Ampliar fotografia de ' + bio.nome_popular);
+            var zIc = document.createElement('i');
+            zIc.className = 'bi bi-arrows-angle-expand';
+            zIc.style.fontSize = '0.68rem';
+            zIc.setAttribute('aria-hidden', 'true');
+            zoomBtn.appendChild(zIc);
+            zoomBtn.addEventListener('click', function (ev) {
+              ev.stopPropagation();
+              openBiodiversityDialog(bio.id);
+            });
+            rightCol.appendChild(zoomBtn);
+
+            row.appendChild(left);
+            row.appendChild(rightCol);
+
+            function activateBioRowHover() {
+              if (suppressMenuHoverUntilMove) return;
+              if (hoveredSearchBioId !== bio.id) {
+                hoveredSearchBioId = bio.id;
+                triggerHeartbeatPulseWindow();
+                if (corr && corr.plant) {
+                  hoveredCorrelatedPlantId = corr.plant.id;
+                  renderCorrelationMapOverlay(bio, corr.plant);
+                }
+                renderMapPins();
+                syncDioramaWorldState();
+              }
+            }
+            row.addEventListener('pointerenter', activateBioRowHover);
+            row.addEventListener('pointermove', activateBioRowHover);
+            row.addEventListener('pointerleave', function () {
+              if (hoveredSearchBioId === bio.id) {
+                hoveredSearchBioId = '';
+                hoveredCorrelatedPlantId = '';
+                clearCorrelationMapOverlay();
+                renderMapPins();
+                syncDioramaWorldState();
+              }
+            });
+            row.addEventListener('click', function () {
+              toggleBioSelection(bio.id, { panToPin: Lote.hasValidCoords(bio) });
+            });
+            row.addEventListener('keydown', function (ev) {
+              if (ev.key === 'Enter' || ev.key === ' ') {
+                ev.preventDefault();
+                toggleBioSelection(bio.id, { panToPin: Lote.hasValidCoords(bio) });
+              }
+            });
+
+            mapBioMenuList.appendChild(row);
+          })(matchedBio[b]);
+        }
+      }
+
+      refreshEmbeddedMapMenus = function () {
+        renderCmdkCategoryChips();
+        renderCmdkResultsList();
+        renderBioMenuGroupsAndList();
+        renderSelectionShareBar();
+      };
+
+      if (mapCmdkInput) {
+        mapCmdkInput.addEventListener('focus', function () {
+          setCmdkPanelOpen(true);
+        });
+        mapCmdkInput.addEventListener('input', function () {
+          handlePlantSearchValueChange(mapCmdkInput.value, true);
+        });
+        mapCmdkInput.addEventListener('search', function () {
+          handlePlantSearchValueChange(mapCmdkInput.value, !Boolean(mapCmdkPanel && mapCmdkPanel.hidden));
+        });
+        mapCmdkInput.addEventListener('keydown', function (e) {
+          var matched = Lote.filterPlants(plants, activeFilters);
+          if (e.key === 'ArrowDown' && matched.length > 0) {
+            e.preventDefault();
+            setCmdkPanelOpen(true);
+            cmdkActiveCursorIndex = (cmdkActiveCursorIndex + 1) % matched.length;
+            hoveredSearchPlantId = matched[cmdkActiveCursorIndex].id;
+            triggerHeartbeatPulseWindow();
+            renderCmdkResultsList();
+            renderMapPins();
+            syncDioramaWorldState();
+            var activeRow = mapCmdkResultsList && mapCmdkResultsList.querySelector('.is-active-cursor');
+            if (activeRow && activeRow.scrollIntoView) activeRow.scrollIntoView({ block: 'nearest' });
+          } else if (e.key === 'ArrowUp' && matched.length > 0) {
+            e.preventDefault();
+            setCmdkPanelOpen(true);
+            cmdkActiveCursorIndex = (cmdkActiveCursorIndex - 1 + matched.length) % matched.length;
+            hoveredSearchPlantId = matched[cmdkActiveCursorIndex].id;
+            triggerHeartbeatPulseWindow();
+            renderCmdkResultsList();
+            renderMapPins();
+            syncDioramaWorldState();
+            var activeRowUp = mapCmdkResultsList && mapCmdkResultsList.querySelector('.is-active-cursor');
+            if (activeRowUp && activeRowUp.scrollIntoView) activeRowUp.scrollIntoView({ block: 'nearest' });
+          } else if (e.key === 'Enter' && matched.length > 0) {
+            e.preventDefault();
+            var chosen = matched[Math.max(0, cmdkActiveCursorIndex)] || matched[0];
+            if (chosen) {
+              togglePlantSelection(chosen.id, { panToPin: Lote.hasValidCoords(chosen) });
+            }
+          } else if (e.key === 'Escape') {
+            setCmdkPanelOpen(false);
+            mapCmdkInput.blur();
+          }
+        });
+      }
+
+      if (btnCmdkToggle) {
+        btnCmdkToggle.addEventListener('click', function () {
+          var willOpen = Boolean(mapCmdkPanel && mapCmdkPanel.hidden);
+          setCmdkPanelOpen(willOpen);
+          if (willOpen && mapCmdkInput) mapCmdkInput.focus();
+        });
+      }
+      if (btnCmdkClose) {
+        btnCmdkClose.addEventListener('click', function () {
+          setCmdkPanelOpen(false);
+        });
+      }
+
+      if (btnMapBioMenu) {
+        btnMapBioMenu.addEventListener('click', function () {
+          var willOpen = Boolean(mapBioMenuPanel && mapBioMenuPanel.hidden);
+          setBioMenuOpen(willOpen);
+          if (willOpen && mapBioMenuSearch) {
+            mapBioMenuSearch.focus();
+          }
+        });
+      }
+      if (mapBioMenuSearch) {
+        mapBioMenuSearch.addEventListener('input', function () {
+          handleBioSearchValueChange(mapBioMenuSearch.value);
+        });
+        mapBioMenuSearch.addEventListener('search', function () {
+          handleBioSearchValueChange(mapBioMenuSearch.value);
+        });
+        mapBioMenuSearch.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            setBioMenuOpen(false);
+            if (btnMapBioMenu) btnMapBioMenu.focus();
+          }
+        });
+      }
+      if (btnBioMenuOpenAtelie) {
+        btnBioMenuOpenAtelie.addEventListener('click', function () {
+          setBioMenuOpen(false);
+          openAtelieShowcaseDialog('all', 'atelie-oficina-domo-suspenso');
+        });
+      }
+
+      if (btnCopyShareUrl) {
+        btnCopyShareUrl.addEventListener('click', function () {
+          syncUrlWithShareState();
+          var shareHref = window.location.href;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(shareHref).then(function () {
+              if (copyShareUrlLabel) {
+                copyShareUrlLabel.textContent = 'Link Copiado!';
+                setTimeout(function () { copyShareUrlLabel.textContent = 'Compartilhar'; }, 2000);
+              }
+              announceStatus('Link compartilhável da seleção copiado para a área de transferência');
+            });
+          }
+        });
+      }
+
+      if (btnClearMapSelection) {
+        btnClearMapSelection.addEventListener('click', function () {
+          selectedPlantIds = [];
+          selectedBioIds = [];
+          selectedSpotlightPlantId = '';
+          selectedSpotlightPinIndex = 0;
+          hoveredSearchPlantId = '';
+          hoveredSearchBioId = '';
+          hoveredCorrelatedPlantId = '';
+          cmdkActiveCursorIndex = -1;
+          clearHeartbeatPulseWindow();
+          activeFilters.query = '';
+          activeFilters.categoria_id = 'all';
+          activeBioFilters.query = '';
+          activeBioFilters.grupo_id = 'all';
+          activeBioFilters.correlatedOnly = false;
+          if (mapCmdkInput) mapCmdkInput.value = '';
+          if (searchInput) searchInput.value = '';
+          if (mapBioMenuSearch) mapBioMenuSearch.value = '';
+          if (bioSearchInput) bioSearchInput.value = '';
+          updateCategoryUI(null);
+          clearCorrelationMapOverlay();
+          applyFilters();
+          syncLayerToolbarAndSections();
+          refreshEmbeddedMapMenus();
+          syncUrlWithShareState();
+          announceStatus('Seleção e filtros do mapa limpos');
+        });
+      }
+
+      // Global Cmd+K / Ctrl+K shortcut & light-dismiss when clicking outside floating dropdowns
+      document.addEventListener('keydown', function (e) {
+        if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
+          e.preventDefault();
+          setCmdkPanelOpen(true);
+          if (mapCmdkInput) {
+            mapCmdkInput.focus();
+            mapCmdkInput.select();
+          }
+          return;
+        }
+        if (e.key === 'Escape') {
+          if (mapCmdkPanel && !mapCmdkPanel.hidden) setCmdkPanelOpen(false);
+          if (mapBioMenuPanel && !mapBioMenuPanel.hidden) setBioMenuOpen(false);
+        }
+      });
+
+      document.addEventListener('pointerdown', function (e) {
+        if (mapCmdkPanel && !mapCmdkPanel.hidden && mapCmdkWidget && !mapCmdkWidget.contains(e.target)) {
+          setCmdkPanelOpen(false);
+        }
+        if (mapBioMenuPanel && !mapBioMenuPanel.hidden && mapBioMenuWidget && !mapBioMenuWidget.contains(e.target)) {
+          setBioMenuOpen(false);
+        }
+      });
+
+      // Restore shareable selection, search queries & 3D/2D view mode from URL query parameters on boot
+      function restoreStateFromUrlOnBoot() {
+        if (!Lote.parseShareStateFromSearch) {
+          refreshEmbeddedMapMenus();
+          return;
+        }
+        var parsed = Lote.parseShareStateFromSearch(window.location.search);
+        isRestoringUrlState = true;
+
+        var validPlantIds = {};
+        for (var i = 0; i < plants.length; i++) validPlantIds[plants[i].id] = plants[i];
+        var validBioIds = {};
+        for (var j = 0; j < biodiversityItems.length; j++) validBioIds[biodiversityItems[j].id] = biodiversityItems[j];
+
+        selectedPlantIds = parsed.plantIds.filter(function (id) { return Boolean(validPlantIds[id]); });
+        selectedBioIds = parsed.bioIds.filter(function (id) { return Boolean(validBioIds[id]); });
+
+        if (parsed.query) {
+          activeFilters.query = parsed.query;
+          if (mapCmdkInput) mapCmdkInput.value = parsed.query;
+          if (searchInput) searchInput.value = parsed.query;
+        }
+        if (parsed.categoria_id && parsed.categoria_id !== 'all') {
+          activeFilters.categoria_id = parsed.categoria_id;
+          var catBtn = document.querySelector('.lote-cat-pill[data-category-id="' + parsed.categoria_id + '"]');
+          updateCategoryUI(catBtn);
+        }
+        if (parsed.bioQuery) {
+          activeBioFilters.query = parsed.bioQuery;
+          if (mapBioMenuSearch) mapBioMenuSearch.value = parsed.bioQuery;
+          if (bioSearchInput) bioSearchInput.value = parsed.bioQuery;
+        }
+        if (parsed.bioGroup && parsed.bioGroup !== 'all') {
+          if (parsed.bioGroup === 'correlated') activeBioFilters.correlatedOnly = true;
+          else activeBioFilters.grupo_id = parsed.bioGroup;
+        }
+
+        // Ensure layers for selected items are enabled
+        if (selectedPlantIds.length > 0) {
+          activeLayerState.plants = true;
+          selectedSpotlightPlantId = selectedPlantIds[0];
+          selectedSpotlightPinIndex = 0;
+        }
+        for (var sb = 0; sb < selectedBioIds.length; sb++) {
+          var bItem = validBioIds[selectedBioIds[sb]];
+          if (bItem && Object.prototype.hasOwnProperty.call(activeLayerState, bItem.grupo_id)) {
+            activeLayerState[bItem.grupo_id] = true;
+          }
+        }
+
+        applyFilters();
+        syncLayerToolbarAndSections();
+        if (parsed.view === 'diorama' || parsed.view === 'walk') {
+          setBaseViewMode(parsed.view);
+        }
+        refreshEmbeddedMapMenus();
+        isRestoringUrlState = false;
+
+        // Pan smoothly to first selected item if present in shared URL
+        if (selectedPlantIds.length > 0) {
+          var firstPl = validPlantIds[selectedPlantIds[0]];
+          var fPins = firstPl ? Lote.parsePlantPins(firstPl) : [];
+          if (fPins.length > 0) {
+            requestAnimationFrame(function () {
+              panMapToMetersAdaptive(fPins[0].x, fPins[0].y);
+            });
+          }
+        } else if (selectedBioIds.length > 0) {
+          var firstBio = validBioIds[selectedBioIds[0]];
+          if (firstBio && Lote.hasValidCoords(firstBio)) {
+            requestAnimationFrame(function () {
+              panMapToMetersAdaptive(firstBio.mapa_x, firstBio.mapa_y);
+            });
+          }
+        }
+      }
+
+      restoreStateFromUrlOnBoot();
+
+      // Print Plaques: ensures secondary drawer is open during print so all 4-line plaques print cleanly
       var btnPrint = document.getElementById('btn-print-plaques');
       if (btnPrint) {
         btnPrint.addEventListener('click', function () {
+          if (secondaryCatalogDrawer) secondaryCatalogDrawer.open = true;
           window.print();
         });
       }
+      window.addEventListener('beforeprint', function () {
+        if (secondaryCatalogDrawer) secondaryCatalogDrawer.open = true;
+      });
     });
   })();
 </script>

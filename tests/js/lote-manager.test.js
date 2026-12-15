@@ -357,6 +357,172 @@ test('Biodiversity & Ateliê catalog records inside unified _data/lote.csv have 
   assert.equal(reparsedSplit.biodiversity[0].mapa_x, '');
 });
 
+test('3D Isometric Diorama & First-Person Walkthrough engine builds valid WebGL meshes, terrain elevation, sun vectors and 3D-to-2D projections', () => {
+  const Diorama3D = require('../../assets/js/lote-3d-diorama.js');
+  const { plants, biodiversity } = loadUnifiedSplit();
+
+  // 1. Polygon containment, real Paraíso GPS pin & 3.00m A-Frame-to-Dome elevation drop invariants
+  assert.ok(Diorama3D.PARAISO_GEO_PIN, 'Diorama3D must export official Paraíso GPS pin calibration');
+  assert.ok(Math.abs(Diorama3D.PARAISO_GEO_PIN.lat - (-26.6648331)) < 1e-6);
+  assert.ok(Math.abs(Diorama3D.PARAISO_GEO_PIN.lon - (-53.6546946)) < 1e-6);
+
+  assert.equal(Diorama3D.isPointInPolygon(100.1, 18.8, Diorama3D.LOT_POLYGON_METERS), true, 'Geodesic Dome center must lie inside lot triangle');
+  assert.equal(Diorama3D.isPointInPolygon(20.0, 48.0, Diorama3D.LOT_POLYGON_METERS), false, 'Lower-left exterior dark triangle must lie outside lot');
+
+  const houseFrontBottomElev = Diorama3D.computeTerrainElevation(91.4, 29.8);
+  const house6x7UnderfloorElev = Diorama3D.computeTerrainElevation(92.1, 17.8);
+  const geodesicDomeElev = Diorama3D.computeTerrainElevation(100.15, 18.85);
+  assert.ok(
+    Math.abs((houseFrontBottomElev - geodesicDomeElev) - 3.0) < 0.08,
+    `Front bottom of 6x6m house (${houseFrontBottomElev.toFixed(3)}m) must sit 3.00m above Geodesic Dome (${geodesicDomeElev.toFixed(3)}m)`
+  );
+  assert.ok(
+    Math.abs(house6x7UnderfloorElev - geodesicDomeElev) < 0.08,
+    `Walk-out underground floor of 6x7m A-Frame (${house6x7UnderfloorElev.toFixed(3)}m) must be level with Geodesic Dome (${geodesicDomeElev.toFixed(3)}m)`
+  );
+  assert.ok(
+    Diorama3D.computeTerrainElevation(48.7, 15.0) > houseFrontBottomElev + 1.0,
+    'Upper SSW hillside (Depósito / Ateliê ridge) must rise above the house front terrace'
+  );
+
+  const pondCenterElev = Diorama3D.computeTerrainElevation(98.1, 10.1);
+  const pondRimElev = Diorama3D.computeTerrainElevation(93.5, 10.1);
+  assert.ok(pondCenterElev < pondRimElev - 0.8, 'Basalt pond basin must be recessed below surrounding hillside terrain');
+
+  const upperWallElev = Diorama3D.computeTerrainElevation(102.0, 40.0);
+  const lowerRoadElev = Diorama3D.computeTerrainElevation(102.0, 46.5);
+  assert.ok(upperWallElev > lowerRoadElev + 0.7, 'Stone retaining wall terrace must drop toward southeast road');
+
+  // 2. Solar azimuth/altitude & night mode transitions
+  const afternoonSun = Diorama3D.computeSunState(15.5);
+  const nightSun = Diorama3D.computeSunState(21.0);
+  assert.equal(afternoonSun.isNight, false);
+  assert.ok(afternoonSun.dir[1] > 0.25, 'Afternoon sun must have positive Y altitude');
+  assert.equal(nightSun.isNight, true);
+  assert.ok(nightSun.nightBlend > 0.85, '21:00 must trigger warm night window/campfire/dome glow');
+
+  // 3. Full procedural world mesh generation from unified _data/lote.csv
+  const world = Diorama3D.buildParaisoWorldMeshes({
+    plants,
+    biodiversity,
+    loteManager: LoteManager,
+    layerState: Object.assign({}, LoteManager.DEFAULT_LAYER_STATE),
+    sunHour: 16.0,
+    growthYear: 2026,
+    selectedPlantId: 'bergamota-mimosa',
+    timeSec: 1.5
+  });
+
+  assert.ok(world.triangles instanceof Float32Array);
+  assert.ok(world.lines instanceof Float32Array);
+  assert.ok(world.triVertexCount > 18000, `Expected rich detailed 3D diorama mesh (>18k vertices including 3-floor house, curbed stone paths & stepped pond), got ${world.triVertexCount}`);
+  assert.ok(world.lineVertexCount > 1000, `Expected crisp architectural, window mullion & geodesic strut lines (>1000 vertices), got ${world.lineVertexCount}`);
+  assert.ok(Diorama3D.WALK_PRESETS.some((p) => p.id === 'lake-facade'), 'WALK_PRESETS must include lake-facade viewpoint facing the 3-floor north house elevation');
+
+  const structTargets = world.pickTargets.filter((t) => t.type === 'structure');
+  const plantTargets = world.pickTargets.filter((t) => t.type === 'plant');
+  const bioTargets = world.pickTargets.filter((t) => t.type === 'bio');
+  assert.equal(structTargets.length, 8, 'All 8 Paraíso constructions must be pickable in 3D');
+  assert.ok(plantTargets.length >= 140, `All 142 pinned trees must be pickable in 3D, got ${plantTargets.length}`);
+  assert.ok(bioTargets.length >= 150, `All 155 pinned biodiversity items must be pickable in 3D, got ${bioTargets.length}`);
+
+  const bergamotaTarget = plantTargets.find((t) => t.id === 'bergamota-mimosa');
+  assert.ok(bergamotaTarget && bergamotaTarget.lines && bergamotaTarget.lines.line1, '3D plant target must carry 4-line botanical plaque metadata for Walk mode');
+
+  // 4. Orthographic & Perspective matrix projection sanity check
+  const proj = Diorama3D.mat4Perspective(Math.PI / 3, 16 / 9, 0.25, 220);
+  const view = Diorama3D.mat4LookAt([96.5, 4.2, 18.8], [100.15, 3.5, 18.85], [0, 1, 0]);
+  const vp = Diorama3D.mat4Multiply(proj, view);
+  const screenDome = Diorama3D.projectWorldToScreen(vp, 100.15, 3.5, 18.85, 1280, 720);
+  assert.equal(screenDome.visible, true);
+  assert.ok(Math.abs(screenDome.x - 640) < 40, 'Looking straight at Dome center must project near horizontal screen center');
+
+  // 5. Verify lote.html includes alternating base-view toggle buttons & diorama stage
+  const html = fs.readFileSync(path.join(ROOT, 'lote.html'), 'utf8');
+  assert.ok(html.includes('lote-3d-diorama.js'), 'lote.html must load lote-3d-diorama.js');
+  assert.ok(html.includes('data-base-view="satellite"'), 'lote.html must include Satélite 2D base layer button');
+  assert.ok(html.includes('data-base-view="diorama"'), 'lote.html must include Diorama 3D base layer button');
+  assert.ok(html.includes('data-base-view="walk"'), 'lote.html must include Caminhar 3D base layer button');
+  assert.ok(html.includes('id="lote-diorama-3d-stage"'), 'lote.html must include #lote-diorama-3d-stage');
+});
+
+test('Embedded Cmd-K search, Biodiversity map menu, heartbeat pin bump logic, and shareable URL selection round-trip accurately', () => {
+  const Diorama3D = require('../../assets/js/lote-3d-diorama.js');
+
+  // 1. Few-results heartbeat threshold (1..12 items out of full catalog)
+  assert.equal(LoteManager.shouldTriggerFewResultsBump(0, 120), false);
+  assert.equal(LoteManager.shouldTriggerFewResultsBump(1, 120), true);
+  assert.equal(LoteManager.shouldTriggerFewResultsBump(7, 120), true);
+  assert.equal(LoteManager.shouldTriggerFewResultsBump(12, 120), true);
+  assert.equal(LoteManager.shouldTriggerFewResultsBump(13, 120), false);
+  assert.equal(LoteManager.shouldTriggerFewResultsBump(120, 120), false);
+
+  // 2. Heartbeat scale curve strictly capped to 3.0 seconds & reduced-motion accessibility
+  assert.equal(Diorama3D.computeHeartbeatScale(0.5, true), 1.55, 'Reduced motion must return static enlarged scale during 3s window');
+  assert.equal(Diorama3D.computeHeartbeatScale(3.1, true), 1.0, 'Reduced motion bump must clear to 1.0 after 3 seconds');
+  const peakBeat = Diorama3D.computeHeartbeatScale(0.42, false);
+  assert.ok(peakBeat > 1.75, `Expected lub-dub second peak > 1.75 during first beat, got ${peakBeat}`);
+  assert.equal(Diorama3D.computeHeartbeatScale(3.0, false), 1.0, 'Heartbeat must stop and return 1.0 at 3.0 seconds');
+  assert.equal(Diorama3D.computeHeartbeatScale(8.5, false), 1.0, 'Heartbeat must never keep beating past 3.0 seconds');
+  assert.equal(Diorama3D.computeHeartbeatScale(-1.0, false), 1.0, 'Inactive negative elapsed time must return 1.0');
+
+  // 3. Shareable URL query parameter serialization & parsing
+  const serialized = LoteManager.serializeShareStateToSearch({
+    plantIds: ['bergamota-mimosa', 'lichia-bengal', 'bergamota-mimosa'],
+    bioIds: ['fauna-tucano-bico-verde'],
+    view: 'diorama',
+    query: 'bergamota',
+    categoria_id: 'citricas',
+    bioQuery: '',
+    bioGroup: 'fauna'
+  });
+  assert.ok(serialized.startsWith('?'), 'Non-empty share state must start with ?');
+  assert.ok(serialized.includes('plants=bergamota-mimosa,lichia-bengal'), 'Share URL must preserve human-readable comma-separated plant IDs');
+
+  const parsed = LoteManager.parseShareStateFromSearch(serialized);
+  assert.deepEqual(parsed.plantIds, ['bergamota-mimosa', 'lichia-bengal']);
+  assert.deepEqual(parsed.bioIds, ['fauna-tucano-bico-verde']);
+  assert.equal(parsed.view, 'diorama');
+  assert.equal(parsed.query, 'bergamota');
+  assert.equal(parsed.categoria_id, 'citricas');
+  assert.equal(parsed.bioGroup, 'fauna');
+
+  assert.equal(LoteManager.serializeShareStateToSearch({ view: 'satellite', categoria_id: 'all', bioGroup: 'all' }), '', 'Default empty state must produce clean empty query string');
+
+  // 4. Verify embedded Cmd-K widget, Biodiversity menu, heartbeat keyframes & share bar markup in lote.html
+  const html = fs.readFileSync(path.join(ROOT, 'lote.html'), 'utf8');
+  assert.ok(html.includes('id="map-cmdk-input"'), 'lote.html must embed semi-transparent Cmd-K search input on map');
+  assert.ok(html.includes('id="btn-map-bio-menu"'), 'lote.html must embed Biodiversity menu trigger on map');
+  assert.ok(html.includes('id="map-selection-share-bar"'), 'lote.html must include persistent selection & URL share bar on map');
+  assert.ok(html.includes('@keyframes lote-pin-heartbeat'), 'lote.html must define cardiac double-bump pin animation');
+  assert.ok(html.includes('id="map-point-thumb-tooltip"'), 'lote.html must include hover picture thumbnail tooltip');
+  assert.ok(html.includes('id="plant-detail-dialog"'), 'lote.html must include [E] closest plant detail dialog');
+
+  // 5. Closest object resolution on Diorama & Walk modes for [E] inspection
+  const sampleProjected = [
+    { target: { type: 'plant', id: 'lichia', pinIndex: 0, x: 92, z: 24 }, sx: 610, sy: 340, dist3d: 14.2 },
+    { target: { type: 'bio', id: 'fauna-tucano-bico-verde', x: 88, z: 18 }, sx: 480, sy: 290, dist3d: 4.1 },
+    { target: { type: 'structure', id: 'dome', x: 100.15, z: 18.85 }, sx: 780, sy: 310, dist3d: 9.0 }
+  ];
+  const hovOverride = { type: 'structure', id: 'atelie', x: 63.6, z: 11.2 };
+  assert.equal(
+    Diorama3D.findClosestDioramaTarget(sampleProjected, [], { hoveredTarget: hovOverride, cameraMode: 'isometric', cssW: 1280, cssH: 720 }).id,
+    'atelie',
+    'Direct hovered target must always take priority for [E] details'
+  );
+  assert.equal(
+    Diorama3D.findClosestDioramaTarget(sampleProjected, [], { cameraMode: 'walk', cssW: 1280, cssH: 720 }).id,
+    'fauna-tucano-bico-verde',
+    'Walk mode must pick the closest object in front of the walker'
+  );
+  assert.equal(
+    Diorama3D.findClosestDioramaTarget(sampleProjected, [], { cameraMode: 'isometric', pointerLocal: { sx: 775, sy: 312 }, cssW: 1280, cssH: 720 }).id,
+    'dome',
+    'Isometric mode with pointer inside canvas must pick projected object closest to cursor'
+  );
+});
+
+
 
 
 
