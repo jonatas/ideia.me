@@ -1104,6 +1104,9 @@ permalink: /lote/
   @media (max-width: 800px), (pointer: coarse) {
     .diorama-ctrl-btn { min-height: 44px; min-width: 44px; }
     .diorama-top-bar { max-height: calc(100% - 15rem); overflow-y: auto; pointer-events: auto; }
+    .map-glass-dropdown { max-height: 55dvh; overflow-y: auto; }
+    .map-glass-dropdown .map-results-scroll { max-height: 28dvh; }
+    #btn-cmdk-close { min-width: 44px; min-height: 44px; }
     .is-walk .diorama-walk-dpad { grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px); }
   }
 
@@ -8789,11 +8792,24 @@ permalink: /lote/
         // Native dialogs own Escape until their close request has been handled.
         // Leave the default dialog cancellation intact and preserve the immersive scene.
         if (e.defaultPrevented || document.querySelector('dialog[open]')) return;
+        if (e.key === 'Escape') {
+          var searchOpen = mapCmdkPanel && !mapCmdkPanel.hidden;
+          var bioOpen = mapBioMenuPanel && !mapBioMenuPanel.hidden;
+          if (searchOpen || bioOpen) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            if (searchOpen) setCmdkPanelOpen(false);
+            if (bioOpen) setBioMenuOpen(false);
+            if (searchOpen && btnCmdkToggle) btnCmdkToggle.focus({ preventScroll: true });
+            if (bioOpen && btnMapBioMenu) btnMapBioMenu.focus({ preventScroll: true });
+            return;
+          }
+        }
         if (e.key === 'Escape' && mapStudioPanel && mapStudioPanel.classList.contains('map-fullscreen-active') && !document.fullscreenElement) {
           mapStudioPanel.classList.remove('map-fullscreen-active');
           updateFullscreenButtonUI();
         }
-      });
+      }, true);
 
       var svgScrollStage = document.getElementById('lote-svg-scroll-stage');
       var BASE_SVG_WIDTH = 1280;
@@ -11574,8 +11590,10 @@ permalink: /lote/
 
       if (mapCmdkInput) {
         mapCmdkInput.addEventListener('focus', function () {
-          setCmdkPanelOpen(true);
+          // Mobile browsers can restore input focus when entering fullscreen.
+          if (!window.matchMedia('(max-width: 800px), (pointer: coarse)').matches) setCmdkPanelOpen(true);
         });
+        mapCmdkInput.addEventListener('click', function () { setCmdkPanelOpen(true); });
         mapCmdkInput.addEventListener('input', function () {
           handlePlantSearchValueChange(mapCmdkInput.value, true);
         });
