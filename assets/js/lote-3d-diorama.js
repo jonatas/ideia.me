@@ -41,34 +41,523 @@
     [104.81, 5.51]
   ];
 
-  // Key stone walkway polylines in meters (matching lote.html SVG paths without the removed inner stub)
+  // Key stone walkway polylines in meters (matching lote.html Satellite SVG paths & real courtyard stonework!)
   var STONE_WALKWAY_POLYLINES = [
-    // Casinha front sidewalk & diagonal to House NW
-    [[73.6, 12.9], [83.7, 13.5], [88.35, 15.9]],
-    // West side of twin A-Frames + South terrace
-    [[88.1, 15.6], [87.45, 23.2], [87.55, 30.1], [95.7, 30.75]],
-    // East corridor between twin A-Frames and Geodesic Dome + Dome West Portal spur
-    [[96.4, 16.15], [96.15, 19.8], [95.65, 24.2], [95.3, 30.75]],
-    [[96.15, 18.75], [97.3, 18.75]],
-    // Curved west lawn walkway: Casinha -> SW House terrace
-    [[78.4, 13.3], [78.45, 17.2], [79.0, 20.6], [79.5, 23.2], [81.0, 25.1], [86.0, 28.95], [87.8, 30.15]],
-    // Real left curved path south of Dome + eastern plum-orchard arm
-    [[96.2, 19.8], [96.8, 22.4], [98.4, 25.1], [101.1, 26.8], [103.8, 27.15], [105.2, 26.0], [105.2, 20.5]],
-    // Lower arch from (101.1, 26.8) into patio/stairs/garage
-    [[101.1, 26.8], [98.2, 27.3], [96.2, 29.1], [96.0, 31.4], [95.5, 35.5], [94.5, 39.2], [96.0, 41.2], [111.5, 43.2]],
-    // North walk-out subsolo brick patio connector to East Dome corridor & Stepped Basalt Lake
-    [[96.4, 16.15], [95.1, 14.9], [92.4, 14.8], [93.8, 12.8], [95.3, 11.4]]
+    // 0: Casinha front sidewalk & diagonal to House NW
+    [[73.6, 12.9], [83.7, 13.5], [88.2, 15.6]],
+    // 1: West side of twin A-Frames + smooth curved white-curbed wrap around SW corner of South terracotta patio (construcao-casa-aframe-solar.jpg left!)
+    [[88.1, 15.6], [87.45, 23.2], [87.65, 29.1], [86.95, 30.25], [87.85, 31.15]],
+    // 2: East corridor along outer side of Left/East Water Drainage System & Espada-de-São-Jorge planter into SE patio edge
+    [[96.65, 15.55], [96.6, 18.75], [96.25, 21.8], [95.65, 24.8], [95.05, 30.15]],
+    // 3: Dome West Portal entrance spur
+    [[96.6, 18.75], [97.3, 18.75]],
+    // 4: Curved west lawn walkway: Casinha -> smooth merge into West patio curve (zero sharp V-spike!)
+    [[78.4, 13.3], [78.45, 17.2], [79.0, 20.6], [79.4, 23.1], [81.0, 25.1], [85.6, 28.65], [87.05, 30.10]],
+    // 5: Curved path south of Dome past red-brick pillar + eastern plum-orchard arm curving into South step of Pergolado (construcao-conjunto-caminhos-domo.jpg!)
+    [[96.6, 19.8], [96.9, 22.4], [98.4, 25.1], [101.1, 26.8], [103.8, 27.15], [105.15, 26.2], [105.22, 20.45]],
+    // 6: Lower Y-fork arch: (101.1, 26.8) -> sweeping smoothly around SE patio to feed cleanly into the top of the front Bezier courtyard throat (96.05, 30.95)!
+    [[101.1, 26.8], [98.5, 27.15], [96.65, 28.55], [96.00, 29.95], [96.05, 30.95]],
+    // 7: Diagonal herringbone brick & stone walkway flowing out of the right/West side of North Subsolo Stone Patio to Casinha!
+    [[90.1, 14.55], [87.8, 13.85], [83.6, 13.52]],
+    // 8: Square-cobblestone Lakeside Promenade along West & North rim of Lago de Pedra (uploaded_media_2 foreground & left!)
+    [[94.8, 14.4], [94.35, 10.1], [94.75, 5.55], [101.5, 5.75]]
   ];
 
   var WALK_PRESETS = [
-    { id: 'lake-facade', label: 'Fachada 3 Pisos & Lago', x: 94.6, z: 10.8, yawDeg: 196, pitchDeg: 17 },
-    { id: 'terrace', label: 'Terraço Casa A-Frame', x: 95.8, z: 26.8, yawDeg: -38, pitchDeg: -6 },
-    { id: 'inside-dome', label: 'Dentro do Domo 6m', x: 99.6, z: 18.9, yawDeg: 18, pitchDeg: 8 },
-    { id: 'pond-bamboo', label: 'Lago & Bambu', x: 96.4, z: 13.8, yawDeg: 45, pitchDeg: -4 },
-    { id: 'atelie-yard', label: 'Entrada do Ateliê', x: 67.8, z: 14.8, yawDeg: -135, pitchDeg: 2 },
-    { id: 'fire-circle', label: 'Fogueira & Casinha', x: 71.2, z: 15.8, yawDeg: -45, pitchDeg: 0 },
-    { id: 'orchard-west', label: 'Pomar & Estrada', x: 75.0, z: 25.5, yawDeg: 62, pitchDeg: 2 }
+    { id: 'lake-facade', label: 'Fachada 3 Pisos & Lago', x: 96.2, z: 4.9, yawDeg: 198, pitchDeg: 3, floorLevel: 0 },
+    { id: 'inside-subsolo', label: 'Subsolo / Porão', x: 91.2, z: 17.6, yawDeg: 8, pitchDeg: -2, floorLevel: 1 },
+    { id: 'inside-office', label: '1º Andar • Home Office', x: 92.2, z: 20.2, yawDeg: -16, pitchDeg: -3, floorLevel: 2 },
+    { id: 'music-wall', label: 'Parede de Instrumentos', icon: 'bi-music-note-beamed', x: 91.35, z: 20.92, yawDeg: -82, pitchDeg: -3, floorLevel: 2 },
+    { id: 'upstairs-loft', label: '2º Andar • Mezanino & Varanda', x: 91.5, z: 16.3, yawDeg: 12, pitchDeg: -10, floorLevel: 3 },
+    { id: 'terrace', label: 'Terraço Casa A-Frame', x: 92.4, z: 30.6, yawDeg: -5, pitchDeg: -2, floorLevel: 0 },
+    { id: 'inside-dome', label: 'Dentro do Domo 6m', x: 98.58, z: 19.38, yawDeg: 76, pitchDeg: -16, floorLevel: 0 },
+    { id: 'pergolado-bambu', label: 'Pergolado → Bambu & Redes', x: 105.25, z: 21.15, yawDeg: -3, pitchDeg: -2, floorLevel: 0 },
+    { id: 'pond-bamboo', label: 'Lago & Bambu', x: 96.4, z: 13.8, yawDeg: 45, pitchDeg: -4, floorLevel: 0 },
+    { id: 'fire-circle', label: 'Fogueira → Casinha', x: 68.2, z: 14.9, yawDeg: 82, pitchDeg: 1, floorLevel: 0 },
+    { id: 'atelie-yard', label: 'Entrada do Ateliê', x: 70.65, z: 15.05, yawDeg: -57, pitchDeg: 8, floorLevel: 0 },
+    { id: 'tile-dome', label: 'Domo de Telhas 5m', x: 57.1, z: 14.7, yawDeg: 151, pitchDeg: -2, floorLevel: 0 },
+    { id: 'stone-car-ramp', label: 'Rampa de Pedra → Rua (+3m)', x: 108.2, z: 42.3, yawDeg: -79, pitchDeg: 4, floorLevel: 0 },
+    { id: 'orchard-west', label: 'Pomar & Estrada', x: 75.0, z: 25.5, yawDeg: 62, pitchDeg: 2, floorLevel: 0 }
   ];
+
+  // Exact Estrada Leste centerline polyline in meters (from lote.html line 3408, extended to SE corner)
+  var ESTRADA_LESTE_POLYLINE = [
+    [4.88, 7.69],
+    [18.83, 9.98],
+    [44.48, 17.95],
+    [73.54, 32.29],
+    [84.04, 37.87],
+    [93.80, 43.95],
+    [112.80, 55.85],
+    [118.20, 59.10]
+  ];
+
+  /**
+   * Exact geometry & elevation profile of the South-East Tapered Basalt Retaining Wall
+   * and the Stone-Paved Car Driveway Ramp ('rua rente ao muro como uma rampa de pedras que segue subindo com os cedros portugueses'):
+   * - Viewed from the front of the house looking out toward the street (+Z):
+   *   * LEFT (Divisa Jair, X = 111.9, Z = 44.8): flat 5.90 m garage floor; retaining wall starts at 2.95 m height (8.85 - 5.90 = 2.95 m)!
+   *   * LEFT -> RIGHT along the basalt wall (X = 111.9 -> 93.4): stone ramp climbs smoothly from 5.90 m up to 8.60 m,
+   *     so the basalt retaining wall tapers from 2.95 m on the left (X = 111.9) down to 0.30 m on the right (X = 93.4, Z = 41.0)!
+   *   * CONTINUING RIGHTWARD alongside the 9 Cedro-Português trees (X = 93.4 -> 84.8, Z = 40.7 -> 36.6):
+   *     the stone ramp keeps climbing smoothly from 8.60 m up to 8.95 m to enter flush onto the +3.0 m street!
+   */
+  function computeRetainingWallRampProfile(xm) {
+    var x = Number(xm);
+    if (!Number.isFinite(x)) x = 102.0;
+
+    // Segment B: Continuation of the stone ramp climbing alongside the 9 Cedro-Português trees (X = 93.4 -> 84.8) into the street!
+    if (x < 93.4) {
+      var uCedro = clamp((93.4 - x) / 8.6, 0, 1);
+      var extSouthZ = lerp(40.76, 38.35, uCedro);
+      var extNorthZ = lerp(39.35, 35.85, uCedro);
+      var extY = lerp(8.60, 8.95, smoothstep(0.0, 0.96, uCedro));
+      return {
+        t: 0,
+        uClimb: 1.0 + uCedro * 0.45,
+        inWallSpan: false,
+        wallZ: extSouthZ + 0.24,
+        wallFrontZ: extSouthZ,
+        rampNorthZ: extNorthZ,
+        wallTopY: Math.round(Math.max(8.90, extY) * 1000) / 1000,
+        rampY: Math.round(extY * 1000) / 1000,
+        wallHeightM: 0
+      };
+    }
+
+    // Segment A: Along the Mortared Basalt Retaining Wall (X = 111.9 on the LEFT from house -> X = 93.4 on the RIGHT from house)
+    var t = clamp((x - 93.4) / 18.5, 0, 1); // t=1 at X=111.9 (left from house), t=0 at X=93.4 (right from house)
+    var uClimb = 1.0 - t;                   // 0.0 at X=111.9 (5.90 m, wall=2.95 m) -> 1.0 at X=93.4 (8.60 m, wall=0.30 m)
+    var wallZ = 41.0 + t * 3.8;
+    var wallFrontZ = wallZ - 0.24;
+    var wallTopY = lerp(8.85, 8.90, uClimb);
+
+    // Gentle garage turnaround apron on the left (X = 109.3..111.9, uClimb in 0..0.14 -> 5.90..6.02 m),
+    // then steady ~16% stone ramp climb up to 8.600 m at X = 93.4 (uClimb = 1 -> 8.900 - 8.600 = exact 0.300 m wall!)
+    var rampFrac = (uClimb <= 0.14)
+      ? (uClimb / 0.14) * 0.045
+      : 0.045 + ((uClimb - 0.14) / 0.86) * 0.955;
+    var rampY = lerp(5.90, 8.60, rampFrac);
+    var wallHeightM = Math.round((wallTopY - rampY) * 1000) / 1000;
+
+    // North boundary of the ~3.45 m wide stone car ramp (passes cleanly south of Ilha/Escada Z<=39.95 around X=95.3..98.4!)
+    var rampNorthZ;
+    if (x >= 99.2) {
+      rampNorthZ = wallFrontZ - 3.45; // 41.11 at X=111.9, 39.08 at X=102.0 (keeps 102.0, 39.0 on 5.90m patio!), 38.50 at X=99.2
+    } else if (x >= 97.4) {
+      rampNorthZ = lerp(40.02, 38.50, smoothstep(97.4, 99.2, x));
+    } else if (x >= 95.0) {
+      rampNorthZ = 40.02;
+    } else {
+      rampNorthZ = lerp(39.35, 40.02, smoothstep(93.4, 95.0, x));
+    }
+
+    return {
+      t: t,
+      uClimb: uClimb,
+      inWallSpan: true,
+      wallZ: wallZ,
+      wallFrontZ: wallFrontZ,
+      rampNorthZ: rampNorthZ,
+      wallTopY: Math.round(wallTopY * 1000) / 1000,
+      rampY: Math.round(rampY * 1000) / 1000,
+      wallHeightM: wallHeightM
+    };
+  }
+
+  /**
+   * Evaluate exact walkable stone car ramp elevation (meters) if (xm, zm) lies on the stone ramp
+   * (either alongside the basalt wall X=111.9->93.4 or continuing up alongside the Cedro-Português row X=93.4->84.8),
+   * or null if outside the ramp footprint.
+   */
+  function evaluateStoneCarRampSurfaceY(xm, zm) {
+    var x = Number(xm) || 0;
+    var z = Number(zm) || 0;
+    if (x >= 84.8 && x <= 111.95) {
+      var prof = computeRetainingWallRampProfile(x);
+      if (z >= prof.rampNorthZ - 0.08 && z <= prof.wallFrontZ + 0.32) {
+        return prof.rampY;
+      }
+    }
+    // Pedestrian curved staircase ('Caminho da Escada' on the west side of Ilha/Escada: X=93.9..96.9, Z=36.3..40.02)
+    if (x >= 93.85 && x <= 96.85 && z >= 36.25 && z <= 40.05) {
+      var stT = clamp((z - 36.25) / 3.75, 0, 1);
+      return Math.round(lerp(5.90, 8.52, stT) * 1000) / 1000;
+    }
+    return null;
+  }
+
+  // Exact House local coordinate transforms (matching hPt in buildParaisoWorldMeshes: origin 91.85, 22.75, yaw 0.085 rad)
+  var HOUSE_ORIGIN_X = 91.85;
+  var HOUSE_ORIGIN_Z = 22.75;
+  var HOUSE_YAW_RAD = 0.085;
+  var HOUSE_COS = Math.cos(HOUSE_YAW_RAD);
+  var HOUSE_SIN = Math.sin(HOUSE_YAW_RAD);
+
+  function toHouseLocal(wx, wz) {
+    var dx = wx - HOUSE_ORIGIN_X;
+    var dz = wz - HOUSE_ORIGIN_Z;
+    return {
+      lx: dx * HOUSE_COS + dz * HOUSE_SIN,
+      lz: -dx * HOUSE_SIN + dz * HOUSE_COS
+    };
+  }
+
+  function fromHouseLocal(lx, lz) {
+    return {
+      x: HOUSE_ORIGIN_X + lx * HOUSE_COS - lz * HOUSE_SIN,
+      z: HOUSE_ORIGIN_Z + lx * HOUSE_SIN + lz * HOUSE_COS
+    };
+  }
+
+  var HOUSE_FLOOR_LABELS = {
+    0: 'Terreno & Pátios',
+    1: 'Subsolo / Porão (2,4 m)',
+    2: '1º Andar • Casa & Home Office (5,4 m)',
+    3: '2º Andar • Mezanino & Varanda (7,9 m)'
+  };
+
+  // Calibrated interior windows, rooms & wall-mounted instruments extracted from 3D LiDAR scan (7.00m x 13.85m x 4.92m)
+  var SCANNED_HOUSE_INTERIOR = {
+    scanBoundsMeters: { x: [-3.508, 3.494], y: [-0.481, 4.441], z: [-5.698, 8.157] },
+    windows: [
+      { id: 'north-west-chamfer', wall: 'north', lx: [-2.86, -0.18], ly: [0.34, 2.16] },
+      { id: 'north-east-chamfer', wall: 'north', lx: [0.18, 2.86], ly: [0.34, 2.16] },
+      { id: 'north-far-west-casement', wall: 'north', lx: [-3.44, -3.02], ly: [1.04, 1.62] },
+      { id: 'west-panoramic-sofa', wall: 'west', lz: [-5.68, -4.22], ly: [0.56, 2.24] },
+      { id: 'west-clerestory-1', wall: 'west', lz: [-3.18, -2.30], ly: [1.04, 1.48] },
+      { id: 'west-clerestory-2', wall: 'west', lz: [-2.25, -1.38], ly: [1.04, 1.48] },
+      { id: 'west-clerestory-3', wall: 'west', lz: [-1.33, -0.45], ly: [1.04, 1.48] },
+      { id: 'west-clerestory-4', wall: 'west', lz: [-0.41, 0.34], ly: [1.04, 1.48] },
+      { id: 'west-setback-eave', wall: 'west-return', lx: [-3.60, -3.16], ly: [1.78, 2.24] },
+      { id: 'east-panoramic-lake', wall: 'east', lz: [-5.88, -4.40], ly: [0.62, 2.24] },
+      { id: 'east-kitchen-stove', wall: 'east', lz: [-4.22, -3.48], ly: [1.10, 1.48] },
+      { id: 'east-kitchen-counter', wall: 'east', lz: [-3.14, -2.06], ly: [1.08, 1.48] },
+      { id: 'east-kitchen-sink', wall: 'east', lz: [-1.94, -0.86], ly: [1.08, 1.48] },
+      { id: 'south-west-multipane', wall: 'south', lx: [-2.14, -0.32], ly: [0.92, 1.88] },
+      { id: 'south-loft-twin', wall: 'south', lx: [-0.54, 0.54], ly: [2.98, 4.08] }
+    ],
+    wallInstruments: [
+      { id: 'oud-bandolim-amber', label: 'Bandolim / Alaúde Acústico Âmbar (82 cm)', kind: 'pear-oud', lz: -2.24, ly: 1.24, lenM: 0.82, widthM: 0.26 },
+      { id: 'ukulele-soprano-ash', label: 'Ukulele Soprano Slim Madeira Clara (50 cm)', kind: 'slim-uke', lz: -1.96, ly: 1.46, lenM: 0.50, widthM: 0.12 },
+      { id: 'ukulele-bambu-atelie', label: 'Ukulele Monobloco em Bambu do Ateliê (58 cm)', kind: 'bamboo-uke', lz: -1.74, ly: 1.46, lenM: 0.58, widthM: 0.095 },
+      { id: 'cavaquinho-folk-lute', label: 'Alaúde Folk / Cavaquinho Braço Longo (56 cm)', kind: 'folk-pear', lz: -1.47, ly: 1.46, lenM: 0.56, widthM: 0.135 },
+      { id: 'ocarina-terracotta-flute', label: 'Ocarina / Flauta Globular em Terracota (22 cm)', kind: 'ocarina', lz: -1.23, ly: 1.45, lenM: 0.22, widthM: 0.10 },
+      { id: 'ukulele-mahogany-concert', label: 'Ukulele Concert Mogno Clássico (55 cm)', kind: 'figure8-uke', lz: -0.98, ly: 1.45, lenM: 0.55, widthM: 0.20 },
+      { id: 'flauta-xamanica-shaker', label: 'Flauta Nativa & Maracá Vertical (36 cm)', kind: 'flute-rattle', lz: -0.72, ly: 1.56, lenM: 0.36, widthM: 0.06 },
+      { id: 'handpan-mandala-disc', label: 'Handpan / Disco Mandala Pintado (Ø 39 cm)', kind: 'mandala-disc', lz: 0.08, ly: 1.735, diameterM: 0.39 },
+      { id: 'digital-piano-88', label: 'Piano Digital / Teclado em Suporte X (110 cm)', kind: 'keyboard-xstand', lz: -0.62, ly: 0.82, lenM: 1.10 },
+      { id: 'atabaque-rawhide-drum', label: 'Tambor Cilíndrico de Tronco & Couro', kind: 'tall-drum', lz: 0.78, ly: 0.72, lenM: 0.78 },
+      { id: 'pandeiro-flutes-rack', label: 'Pandeiro Xamânico & Flautas Nativas', kind: 'frame-drum-flutes', lz: 1.28, ly: 0.58, diameterM: 0.28 }
+    ]
+  };
+
+  /**
+   * Resolve exact walkable floor elevation, eye height & active floor label for any walker state,
+   * including all 3 floors of Casa A-Frame, connecting staircases, and all outdoor building doorways/decks.
+   */
+  function resolveWalkerSurface(wState) {
+    var wx = Number(wState && wState.x) || 91.85;
+    var wz = Number(wState && wState.z) || 22.75;
+    var fl = Number(wState && wState.floorLevel) || 0;
+    var hl = toHouseLocal(wx, wz);
+
+    // 2º Andar: Upstairs Mezzanine Loft, Dormers, South Sleeping Loft & Panoramic Lake Glass Balcony (y = 7.94 m)
+    if (fl === 3) {
+      var yF3 = 7.94;
+      // Descending the 95°-rotated Transverse Tansu Staircase (lz in [-1.22, -0.18], lx from +0.18 down to -2.62)
+      if (hl.lz >= -1.22 && hl.lz <= -0.18 && hl.lx >= -2.72 && hl.lx <= 0.24) {
+        var tDownTansu = clamp((hl.lx - (-2.62)) / 2.80, 0, 1);
+        yF3 = lerp(5.42, 7.94, tDownTansu);
+      }
+      return {
+        y: Math.round(yF3 * 1000) / 1000,
+        eyeOffset: hl.lz < -6.12 ? 1.66 : 1.54, // comfortable loft headroom under A-Frame pine rafters
+        floorLevel: 3,
+        floorLabel: HOUSE_FLOOR_LABELS[3]
+      };
+    }
+
+    // 1º Andar: Main Living (6x6m) + Panoramic Home Office (6x7m) + South Reading Terrace threshold (y = 5.42 m)
+    if (fl === 2) {
+      var yF2 = 5.42;
+      // Climbing UP the 95°-rotated Transverse Tansu Staircase (lz in [-1.22, -0.18], lx from -2.62 -> +0.18)
+      if (hl.lz >= -1.22 && hl.lz <= -0.18 && hl.lx >= -2.72 && hl.lx <= 0.24) {
+        var tUpTansu = clamp((hl.lx - (-2.62)) / 2.80, 0, 1);
+        yF2 = lerp(5.42, 7.94, tUpTansu);
+      } else if (hl.lx >= -3.02 && hl.lx <= -2.10 && hl.lz >= -4.60 && hl.lz <= -1.30) {
+        // Descending DOWN the West Porão Staircase (50cm parallel to West wall: lx in [-2.98, -2.14], lz from -1.36 -> -4.52!)
+        var tDownPorao = clamp((hl.lz - (-4.52)) / 3.16, 0, 1);
+        yF2 = lerp(2.44, 5.42, tDownPorao);
+      } else if (hl.lz > 6.44) {
+        yF2 = 5.44; // South Terracotta Reading Terrace flush with the South Sliding Glass Door
+      }
+      return {
+        y: Math.round(yF2 * 1000) / 1000,
+        eyeOffset: 1.66,
+        floorLevel: 2,
+        floorLabel: HOUSE_FLOOR_LABELS[2]
+      };
+    }
+
+    // Subsolo / Porão: Lower Lake-Facing 6x7m Floor (y = 2.44 m)
+    if (fl === 1) {
+      var yF1 = 2.44;
+      // Climbing UP the West Porão Staircase (50cm parallel to West wall: lx in [-2.98, -2.14], lz from -4.52 -> -1.36!)
+      if (hl.lx >= -3.02 && hl.lx <= -2.10 && hl.lz >= -4.60 && hl.lz <= -1.24) {
+        var tUpPorao = clamp((hl.lz - (-4.52)) / 3.16, 0, 1);
+        yF1 = lerp(2.44, 5.42, tUpPorao);
+      }
+      return {
+        y: Math.round(yF1 * 1000) / 1000,
+        eyeOffset: 1.66,
+        floorLevel: 1,
+        floorLabel: HOUSE_FLOOR_LABELS[1]
+      };
+    }
+
+    // Outdoor Terrain + Solid Door Thresholds & Raised Timber Decks (floorLevel = 0)
+    var baseY = computeTerrainElevation(wx, wz);
+
+    // 1) South Terracotta Reading Terrace of 6x6m House (flush 5.44 m threshold into South Sliding Door!)
+    if (Math.abs(hl.lx) <= 3.32 && hl.lz >= 6.42 && hl.lz <= 8.38) {
+      baseY = Math.max(baseY, 5.44);
+    }
+    // 2) North Sandstone Forecourt Patio outside Subsolo Green French Doors (flush 2.44 m threshold!)
+    if (Math.abs(hl.lx) <= 3.52 && hl.lz >= -8.30 && hl.lz <= -6.78) {
+      baseY = 2.44;
+    }
+    // 3) Ø 6,0 m Geodesic Dome West Vestibule & Interior Terracotta-Brick Mandala Floor (2.46 m)
+    var dDome = Math.hypot(wx - 100.15, wz - 18.85);
+    if (dDome <= 1.92 || (wx >= 96.45 && wx <= 98.45 && wz >= 18.30 && wz <= 19.40)) {
+      baseY = 2.46;
+    }
+    // 4) Pergolado Weathered Wooden Plank Deck (103.3..107.45, 14.7..20.68 -> smooth step up to 2.64 m!)
+    if (wx >= 103.28 && wx <= 107.48 && wz >= 14.70 && wz <= 20.72) {
+      var stepMix = 1.0 - smoothstep(20.25, 20.72, wz);
+      baseY = lerp(Math.max(baseY, 2.44), 2.64, stepMix);
+    }
+    // 5) Bambu & Redes Wooden Plank Deck (102.2..107.8, 5.3..14.75 -> 2.68 m deck + NW stairs down to Lake!)
+    if (wx >= 101.55 && wx <= 107.82 && wz >= 5.30 && wz <= 14.75) {
+      var nwStairMix = smoothstep(101.55, 102.35, wx);
+      baseY = lerp(2.42, 2.68, nwStairMix);
+    }
+    // 6) 5,0 m-Tall Ateliê Concrete Workshop Floor & Covered Front Apron (63.75, 10.9, yaw 0.475 -> flat 2.44 m!)
+    var adx = wx - 63.75, adz = wz - 10.90;
+    var aLx = adx * Math.cos(0.475) + adz * Math.sin(0.475);
+    var aLz = -adx * Math.sin(0.475) + adz * Math.cos(0.475);
+    if (aLx >= -3.72 && aLx <= 4.88 && Math.abs(aLz) <= 3.88) {
+      baseY = 2.44;
+    }
+    // 7) Stone-Paved Car Driveway Ramp ('rampa de pedras rente ao muro', 5.90 m -> 8.60 m -> 8.90 m upper street!)
+    var rampWalkY = evaluateStoneCarRampSurfaceY(wx, wz);
+    if (rampWalkY !== null) {
+      baseY = rampWalkY + 0.068;
+    }
+
+    return {
+      y: Math.round(baseY * 1000) / 1000,
+      eyeOffset: 1.70,
+      floorLevel: 0,
+      floorLabel: HOUSE_FLOOR_LABELS[0]
+    };
+  }
+
+  /**
+   * Pure multi-story & doorway walker transition engine:
+   * - Entering ANY house doorway from outdoors (South Sliding Door -> Floor 2; North/East/West Porão Doors -> Floor 1)
+   *   locks smoothly onto that floor slab so the walker NEVER falls through the floor.
+   * - Walking onto the West Tansu Bookshelf Stairs climbs/descends smoothly between 1º Andar (5.42 m) and 2º Andar (7.94 m).
+   * - Walking onto the East Porão Stairs climbs/descends smoothly between Subsolo (2.44 m) and 1º Andar (5.42 m).
+   * - Upper-story walls & glass balcony railings gently prevent accidental 3 m / 5.5 m falls out of windows.
+   */
+  function stepWalkerState(prevState, rawNextX, rawNextZ) {
+    var prevX = Number(prevState && prevState.x) || 91.85;
+    var prevZ = Number(prevState && prevState.z) || 22.75;
+    var fl = Number(prevState && prevState.floorLevel) || 0;
+    var nx = clamp(Number(rawNextX), 4.0, 116.8);
+    var nz = clamp(Number(rawNextZ), 2.5, 57.6);
+    var prevHL = toHouseLocal(prevX, prevZ);
+    var hl = toHouseLocal(nx, nz);
+    var prevSurf = resolveWalkerSurface({ x: prevX, z: prevZ, floorLevel: fl });
+    var announcedFloor = null;
+
+    if (fl === 0) {
+      var inMainSouth = (Math.abs(hl.lx) <= 3.20 && hl.lz >= 0.38 && hl.lz <= 6.46);
+      var inMainNorth = (Math.abs(hl.lx) <= 3.60 && hl.lz >= -6.76 && hl.lz < 0.38);
+      var inPoraoEnvelope = (Math.abs(hl.lx) <= 3.42 && hl.lz >= -6.82 && hl.lz <= 0.30);
+
+      // A) Walking into 1º Andar (5.42 m) from the South Reading Terrace / South Sliding Glass Door (or upper side paths >= 4.55 m)
+      if ((inMainSouth || inMainNorth) && prevSurf.y >= 4.55) {
+        fl = 2;
+        announcedFloor = HOUSE_FLOOR_LABELS[2];
+        hl.lx = clamp(hl.lx, -3.02, 3.02);
+      } else if (inPoraoEnvelope && prevSurf.y < 3.65) {
+        // B) Walking into Subsolo / Porão (2.44 m) from North Lake Patio, East Dome Corridor, or West Cellar Door!
+        var viaNorthDoor = (prevHL.lz <= -6.55 && Math.abs(hl.lx) <= 3.08);
+        var viaEastDoor = (prevHL.lx >= 3.15 && hl.lz >= -5.05 && hl.lz <= -1.85);
+        var viaWestDoor = (prevHL.lx <= -3.15 && hl.lz >= -2.35 && hl.lz <= -1.10);
+        var alreadyInsideLow = (Math.abs(prevHL.lx) <= 3.42 && prevHL.lz >= -6.82 && prevHL.lz <= 0.30);
+        if (viaNorthDoor || viaEastDoor || viaWestDoor || alreadyInsideLow) {
+          fl = 1;
+          announcedFloor = HOUSE_FLOOR_LABELS[1];
+        } else {
+          // Solid concrete exterior wall beside doors: slide cleanly along outer wall
+          if (Math.abs(prevHL.lx) >= 3.35) hl.lx = (prevHL.lx > 0 ? 3.46 : -3.46);
+          else if (prevHL.lz <= -6.75) hl.lz = -6.86;
+          var slid0 = fromHouseLocal(hl.lx, hl.lz);
+          nx = slid0.x; nz = slid0.z;
+        }
+      } else if (inMainSouth && prevSurf.y < 4.55) {
+        // Walking outdoors along mid-slope East/West stone ramps beside the 6x6m masonry foundation plinth: glide along outer wall!
+        hl.lx = (prevHL.lx >= 0 ? 3.28 : -3.28);
+        var slidPlinth = fromHouseLocal(hl.lx, hl.lz);
+        nx = slidPlinth.x; nz = slidPlinth.z;
+      }
+
+      // C) Ø 6,0 m Geodesic Dome 40 cm inner/outer stacked-tile bed curb guidance (enter cleanly via West doorway Z=18.30..19.40!)
+      var dDomeNext = Math.hypot(nx - 100.15, nz - 18.85);
+      var dDomePrev = Math.hypot(prevX - 100.15, prevZ - 18.85);
+      var inWestDomePortal = (nz >= 18.30 && nz <= 19.40 && nx <= 100.15);
+      if (!inWestDomePortal && dDomeNext > 1.80 && dDomeNext < 3.12) {
+        var pushR = (dDomePrev <= 1.85) ? 1.79 : 3.13;
+        var angD = Math.atan2(nz - 18.85, nx - 100.15);
+        nx = 100.15 + Math.cos(angD) * pushR;
+        nz = 18.85 + Math.sin(angD) * pushR;
+      }
+    } else if (fl === 1) {
+      // Inside Subsolo / Porão (2.44 m): check West-wall-parallel stairs UP (lx in [-3.02, -2.10], reaching lz >= -1.86) OR walk-out through ground doors!
+      if (hl.lx >= -3.02 && hl.lx <= -2.10 && hl.lz >= -1.86 && prevHL.lz <= -1.25 && prevHL.lx >= -3.10 && prevHL.lx <= -2.02) {
+        fl = 2;
+        hl.lz = -1.24;
+        announcedFloor = HOUSE_FLOOR_LABELS[2];
+      } else if (hl.lz < -6.84 && hl.lx >= -3.05 && hl.lx <= 3.12) {
+        fl = 0; // Walked out North Lake French Doors onto Sandstone Patio (2.44 m)
+      } else if (hl.lx > 3.44 && hl.lz >= -5.02 && hl.lz <= -1.88) {
+        fl = 0; // Walked out East 3-Panel Sliding Door onto Dome Corridor (2.40 m)
+      } else if (hl.lx < -3.44 && hl.lz >= -2.28 && hl.lz <= -1.12) {
+        fl = 0; // Walked out West Cellar Door onto West Path (2.40 m)
+      } else {
+        if (!(hl.lz >= -5.02 && hl.lz <= -1.88 && hl.lx > 3.25) && !(hl.lz >= -2.28 && hl.lz <= -1.12 && hl.lx < -3.25)) {
+          hl.lx = clamp(hl.lx, -3.26, 3.26);
+        }
+        if (!(hl.lx >= -3.05 && hl.lx <= 3.12 && hl.lz < -6.68)) {
+          hl.lz = clamp(hl.lz, -6.70, 0.18);
+        }
+      }
+      if (fl !== 0) {
+        var w1 = fromHouseLocal(hl.lx, hl.lz);
+        nx = w1.x; nz = w1.z;
+      }
+    } else if (fl === 2) {
+      // Inside 1º Andar • Casa & Home Office (5.42 m):
+      // 1) Climbing UP the 95°-rotated Transverse Tansu Stairs (lz in [-1.22, -0.18], climbing left-to-right reaching lx >= +0.06 -> 2º Andar!)
+      if (hl.lz >= -1.22 && hl.lz <= -0.18 && hl.lx >= 0.06 && prevHL.lx <= 0.22 && prevHL.lz >= -1.30 && prevHL.lz <= -0.10) {
+        fl = 3;
+        hl.lx = 0.34;
+        announcedFloor = HOUSE_FLOOR_LABELS[3];
+      } else if (hl.lx >= -3.02 && hl.lx <= -2.10 && hl.lz <= -4.22 && prevHL.lz >= -4.60 && prevHL.lx >= -3.10 && prevHL.lx <= -2.02) {
+        // 2) Descending DOWN the West Porão Stairs (50cm parallel to West wall: lx in [-2.98, -2.14], reaching bottom at lz <= -4.22 -> Subsolo!)
+        fl = 1;
+        hl.lz = -4.68;
+        announcedFloor = HOUSE_FLOOR_LABELS[1];
+      } else if (hl.lz > 8.38 || (hl.lz > 6.50 && Math.abs(hl.lx) > 3.32)) {
+        // 3) Walked out through the South Sliding Door across the South Reading Terrace onto outdoor 5.40m paths/lawn!
+        fl = 0;
+      } else {
+        // Keep walker safely inside upper-floor walls (open across South Reading Terrace threshold lz >= 6.42!)
+        if (hl.lz < 0.38) {
+          hl.lx = clamp(hl.lx, -3.46, 3.46);
+          hl.lz = Math.max(-6.62, hl.lz);
+        } else if (hl.lz <= 6.46) {
+          hl.lx = clamp(hl.lx, -3.04, 3.04);
+        } else {
+          hl.lx = clamp(hl.lx, -3.28, 3.28);
+        }
+      }
+      if (fl !== 0) {
+        var w2 = fromHouseLocal(hl.lx, hl.lz);
+        nx = w2.x; nz = w2.z;
+      }
+    } else if (fl === 3) {
+      // Upstairs on 2º Andar • Mezanino, Mansardas & Varanda (7.94 m):
+      // 1) Descending DOWN the 95°-rotated Transverse Tansu Stairs (lz in [-1.22, -0.18], moving right-to-left reaching lx <= -2.38 -> 1º Andar!)
+      if (hl.lz >= -1.22 && hl.lz <= -0.18 && hl.lx <= -2.38 && prevHL.lx >= -2.65 && prevHL.lz >= -1.30 && prevHL.lz <= -0.10) {
+        fl = 2;
+        hl.lx = -2.78;
+        announcedFloor = HOUSE_FLOOR_LABELS[2];
+      } else {
+        // Balcony doorway & tempered-glass balcony railing bounds (lz = -7.20 .. -6.15)
+        if (hl.lz < -6.12) {
+          if (prevHL.lz >= -6.12 && Math.abs(hl.lx) > 1.26) {
+            hl.lz = -6.08; // Recessed loft gable wall beside the center sliding balcony door
+          } else {
+            hl.lx = clamp(hl.lx, -3.26, 3.26);
+            hl.lz = Math.max(-7.20, hl.lz); // Tempered-glass balcony railing!
+          }
+        } else if (hl.lz <= 0.38) {
+          // North 6x7m Mezzanine & East/West Dormer Alcoves + Transverse Tansu Stairwell
+          var inDormerBay = (hl.lz >= -4.20 && hl.lz <= -1.80);
+          var maxLoftX = inDormerBay ? 2.95 : 2.38;
+          var minLoftX = (hl.lz >= -1.22 && hl.lz <= -0.18) ? -2.72 : -maxLoftX;
+          hl.lx = clamp(hl.lx, minLoftX, maxLoftX);
+        } else {
+          // South 6x6m Sleeping Loft (accessed via center gable archway |lx| <= 1.25)
+          hl.lx = clamp(hl.lx, -1.32, 1.32);
+          hl.lz = Math.min(6.05, hl.lz);
+        }
+      }
+      var w3 = fromHouseLocal(hl.lx, hl.lz);
+      nx = w3.x; nz = w3.z;
+    }
+
+    var nextSurf = resolveWalkerSurface({ x: nx, z: nz, floorLevel: fl });
+    return {
+      x: nx,
+      z: nz,
+      floorLevel: fl,
+      elevation: nextSurf.y,
+      eyeOffset: nextSurf.eyeOffset,
+      floorLabel: nextSurf.floorLabel,
+      announcedFloor: announcedFloor
+    };
+  }
+
+  /**
+   * Explicitly move the walker to a requested house floor (1 = Subsolo, 2 = 1º Andar, 3 = 2º Andar • Varanda, 0 = Terreno)
+   * placing them cleanly inside that floor if they weren't already within its footprint.
+   */
+  function changeHouseFloor(prevState, targetFloor) {
+    var tf = clamp(Math.round(Number(targetFloor) || 0), 0, 3);
+    var curX = Number(prevState && prevState.x) || 91.85;
+    var curZ = Number(prevState && prevState.z) || 22.75;
+    var curYaw = Number(prevState && prevState.yawRad) || 0;
+    var curPitch = Number(prevState && prevState.pitchRad) || -0.07;
+    var hl = toHouseLocal(curX, curZ);
+
+    if (tf === 1) {
+      var inF1 = (Math.abs(hl.lx) <= 3.1 && hl.lz >= -6.5 && hl.lz <= -0.3);
+      var p1 = inF1 ? fromHouseLocal(hl.lx, hl.lz) : fromHouseLocal(0.6, -4.4);
+      var s1 = resolveWalkerSurface({ x: p1.x, z: p1.z, floorLevel: 1 });
+      return { x: p1.x, z: p1.z, floorLevel: 1, elevation: s1.y, eyeOffset: s1.eyeOffset, yawRad: inF1 ? curYaw : 0.14, pitchRad: curPitch, floorLabel: HOUSE_FLOOR_LABELS[1] };
+    }
+    if (tf === 2) {
+      var inF2 = (Math.abs(hl.lx) <= 2.9 && hl.lz >= -6.4 && hl.lz <= 6.2);
+      var p2 = inF2 ? fromHouseLocal(hl.lx, hl.lz) : fromHouseLocal(0.4, -2.5);
+      var s2 = resolveWalkerSurface({ x: p2.x, z: p2.z, floorLevel: 2 });
+      return { x: p2.x, z: p2.z, floorLevel: 2, elevation: s2.y, eyeOffset: s2.eyeOffset, yawRad: inF2 ? curYaw : 0.10, pitchRad: curPitch, floorLabel: HOUSE_FLOOR_LABELS[2] };
+    }
+    if (tf === 3) {
+      var inF3 = (Math.abs(hl.lx) <= 2.2 && hl.lz >= -7.1 && hl.lz <= 5.8);
+      var p3 = inF3 ? fromHouseLocal(hl.lx, hl.lz) : fromHouseLocal(0.2, -5.6);
+      var s3 = resolveWalkerSurface({ x: p3.x, z: p3.z, floorLevel: 3 });
+      return { x: p3.x, z: p3.z, floorLevel: 3, elevation: s3.y, eyeOffset: s3.eyeOffset, yawRad: inF3 ? curYaw : 0.18, pitchRad: -0.14, floorLabel: HOUSE_FLOOR_LABELS[3] };
+    }
+    // tf === 0 -> step outside onto South Reading Terrace or North Forecourt Patio depending on current Z
+    var outPt = (hl.lz >= 0) ? fromHouseLocal(0.9, 7.3) : fromHouseLocal(0.6, -7.6);
+    var s0 = resolveWalkerSurface({ x: outPt.x, z: outPt.z, floorLevel: 0 });
+    return { x: outPt.x, z: outPt.z, floorLevel: 0, elevation: s0.y, eyeOffset: s0.eyeOffset, yawRad: curYaw, pitchRad: curPitch, floorLabel: HOUSE_FLOOR_LABELS[0] };
+  }
 
   // Official pinned GPS coordinates of the lot in Paraíso, SC (https://maps.app.goo.gl/GUNYKqsjnbVaVw4h8)
   var PARAISO_GEO_PIN = {
@@ -78,6 +567,8 @@
     mapRotationDeg: 103.4132,
     houseFrontBottomElevationMeters: 5.4,
     domeAndUnderfloorElevationMeters: 2.4,
+    garageElevationMeters: 5.9,
+    palmeiraAzulTopTriangleElevationMeters: 8.9,
     houseToDomeDropMeters: 3.0
   };
 
@@ -92,6 +583,1248 @@
 
   function lerp(a, b, t) {
     return a + (b - a) * t;
+  }
+
+  function hashString01(str) {
+    var h = 2166136261;
+    var s = String(str || '');
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return ((h >>> 0) % 10000) / 10000;
+  }
+
+  var BOTANICAL_ARCHETYPES = [
+    'citrus-upright',
+    'prunus-vase',
+    'pome-persimmon-leader',
+    'fig-gnarled-palmate',
+    'araucaria-candelabra',
+    'cupressus-pyramid',
+    'bismarckia-fan-palm',
+    'feather-palm',
+    'musa-banana-clump',
+    'zingiber-heliconia-clump',
+    'vitis-espalier',
+    'liana-climber',
+    'myrtaceae-mottled',
+    'tropical-broad-evergreen',
+    'cashew-sprawling',
+    'theobroma-jorquette',
+    'pinnate-umbrella-forest',
+    'annonaceae-distichous',
+    'shrub-berry-bloom',
+    'rosette-herb'
+  ];
+
+  /**
+   * Classify each of the 120 planted varieties in _data/lote.csv into its researched
+   * 3D botanical architectural profile (crown habit, branch distribution, leaf shape/flush,
+   * bark texture, fruiting/cauliflory, and species growth rate).
+   */
+  function classifyPlantArchitecture(plant) {
+    var p = plant || {};
+    var pid = String(p.id || '').toLowerCase();
+    var sci = String(p.nome_cientifico || '').toLowerCase();
+    var fam = String(p.familia || '').toLowerCase();
+    var cid = String(p.categoria_id || '').toLowerCase();
+
+    // 1. Ground-level succulent rosettes & low aromatic culinary herbs (never tree trunks!)
+    if (pid.indexOf('babosa') !== -1 || sci.indexOf('aloe') !== -1) {
+      return {
+        archetype: 'rosette-herb', subType: 'aloe', habitLabel: 'Roseta Suculenta Basal',
+        leafMorphology: 'Lâminas lanceoladas carnosas dispostas em roseta espiralada',
+        mudaHeightM: 0.18, adultHeightM: 0.56, adultCrownRadiusM: 0.48,
+        growthRate: 0.55, growthExponent: 1.35, firstBearingAge: 2.5,
+        barkColor: [0.30, 0.52, 0.36, 1.0], foliageColor: [0.28, 0.60, 0.44, 1.0],
+        flushColor: [0.42, 0.72, 0.54, 1.0], fruitColor: [0.94, 0.58, 0.16, 1.0],
+        hasStoneMulchRing: true, cauliflorous: false
+      };
+    }
+    if (pid.indexOf('hortela') !== -1 || pid.indexOf('menta') !== -1 || pid.indexOf('cominho') !== -1 ||
+        fam.indexOf('lamiaceae') !== -1 || sci.indexOf('nigella') !== -1) {
+      return {
+        archetype: 'rosette-herb', subType: 'cushion', habitLabel: 'Touceira Herbácea Rasteira',
+        leafMorphology: 'Folhas opostas aromáticas serrilhadas em almofada densa',
+        mudaHeightM: 0.14, adultHeightM: 0.38, adultCrownRadiusM: 0.46,
+        growthRate: 0.75, growthExponent: 1.30, firstBearingAge: 0.8,
+        barkColor: [0.24, 0.46, 0.22, 1.0], foliageColor: [0.20, 0.62, 0.28, 1.0],
+        flushColor: [0.38, 0.78, 0.36, 1.0], fruitColor: [0.76, 0.64, 0.94, 1.0],
+        hasStoneMulchRing: false, cauliflorous: false
+      };
+    }
+
+    // 2. Araucaria angustifolia — conical whorled juvenile -> towering flat-topped candelabra emergent (~23.5m)!
+    if (pid.indexOf('pinheiro-do-parana') !== -1 || sci.indexOf('araucaria') !== -1) {
+      return {
+        archetype: 'araucaria-candelabra', subType: 'araucaria', habitLabel: 'Conífera Emergente Colunar em Candelabro',
+        leafMorphology: 'Acículas coriáceas lanceoladas em verticilos horizontais -> taça terminal alta',
+        mudaHeightM: 0.22, adultHeightM: 23.5, adultCrownRadiusM: 4.80,
+        growthRate: 0.105, growthExponent: 1.24, firstBearingAge: 9.5,
+        barkColor: [0.36, 0.21, 0.15, 1.0], foliageColor: [0.09, 0.40, 0.19, 1.0],
+        flushColor: [0.16, 0.54, 0.24, 1.0], fruitColor: [0.44, 0.28, 0.14, 1.0],
+        hasStoneMulchRing: false, cauliflorous: false, isTallCanopy: true
+      };
+    }
+
+    // 2b. Cupressus lusitanica — Cedro-Português / Cedrinho (Dense Conical/Pyramidal Bluish-Emerald Evergreen Cypress Screen!)
+    if (pid.indexOf('cedro-portugues') !== -1 || sci.indexOf('cupressus') !== -1 || fam.indexOf('cupressaceae') !== -1) {
+      return {
+        archetype: 'cupressus-pyramid', subType: 'cupressus', habitLabel: 'Conífera Piramidal Densa Perenifólia (Quebra-Vento & Cortina Visual)',
+        leafMorphology: 'Raminhos plumosos com folhas escamiformes imbricadas verde-azuladas aromáticas desde próximo à base',
+        mudaHeightM: 0.20, adultHeightM: 15.0, adultCrownRadiusM: 2.35,
+        growthRate: 0.108, growthExponent: 1.28, firstBearingAge: 3.8,
+        barkColor: [0.42, 0.25, 0.18, 1.0], foliageColor: [0.10, 0.43, 0.25, 1.0],
+        flushColor: [0.20, 0.57, 0.35, 1.0], fruitColor: [0.46, 0.38, 0.28, 1.0],
+        hasStoneMulchRing: false, cauliflorous: false, isTallCanopy: true
+      };
+    }
+
+    // 3. Bismarckia nobilis — Tall Silver-Blue Costapalmate Fan Palm (~12.4m at the top of the land!)
+    if (pid.indexOf('palmeira-azul') !== -1 || sci.indexOf('bismarckia') !== -1) {
+      return {
+        archetype: 'bismarckia-fan-palm', subType: 'bismarckia', habitLabel: 'Palmeira Monumental em Leque Azul-Prateada',
+        leafMorphology: 'Grandes folhas costapalmadas rígidas em leque ceroso azul-glauco',
+        mudaHeightM: 0.22, adultHeightM: 12.4, adultCrownRadiusM: 2.85,
+        growthRate: 0.115, growthExponent: 1.26, firstBearingAge: 5.5,
+        barkColor: [0.54, 0.52, 0.48, 1.0], foliageColor: [0.44, 0.68, 0.74, 1.0],
+        flushColor: [0.58, 0.80, 0.86, 1.0], fruitColor: [0.38, 0.26, 0.18, 1.0],
+        hasStoneMulchRing: true, cauliflorous: false, isTallCanopy: true
+      };
+    }
+
+    // 4. Tall Pinnate Canopy Palms (Pupunha ~15.2m, Juçara ~14.2m, multi-stem Açaí ~13.4m, Coco-Anão ~8.4m)
+    if (fam.indexOf('arecaceae') !== -1 || pid.indexOf('palmeira') !== -1 || pid.indexOf('acai') !== -1 ||
+        pid.indexOf('pupunha') !== -1 || pid.indexOf('coco-anao') !== -1) {
+      var isAcai = pid.indexOf('acai') !== -1 || sci.indexOf('oleracea') !== -1;
+      var isCoco = pid.indexOf('coco') !== -1 || sci.indexOf('cocos') !== -1;
+      var isPupunha = pid.indexOf('pupunha') !== -1 || sci.indexOf('bactris') !== -1;
+      return {
+        archetype: 'feather-palm',
+        subType: isAcai ? 'acai-clump' : (isCoco ? 'coconut' : (isPupunha ? 'pupunha' : 'jucara')),
+        habitLabel: isAcai ? 'Touceira Alta Multi-Estipe de Palmeiras Pinadas' : 'Palmeira Pinada de Estipe Alto',
+        leafMorphology: 'Folhas pinadas arqueadas com pinas pendentes e palmito apical',
+        mudaHeightM: isCoco ? 0.24 : 0.20,
+        adultHeightM: isCoco ? 8.4 : (isPupunha ? 15.2 : (isAcai ? 13.4 : 14.2)),
+        adultCrownRadiusM: isCoco ? 2.85 : (isPupunha ? 2.45 : 2.30),
+        growthRate: isCoco ? 0.145 : (isPupunha ? 0.140 : (isAcai ? 0.130 : 0.125)),
+        growthExponent: 1.28,
+        firstBearingAge: 4.0,
+        barkColor: isCoco ? [0.50, 0.42, 0.32, 1.0] : [0.46, 0.48, 0.42, 1.0],
+        foliageColor: isCoco ? [0.26, 0.62, 0.22, 1.0] : [0.16, 0.56, 0.24, 1.0],
+        flushColor: isCoco ? [0.68, 0.74, 0.22, 1.0] : [0.28, 0.72, 0.34, 1.0],
+        fruitColor: isCoco ? [0.68, 0.72, 0.18, 1.0] : (isPupunha ? [0.94, 0.38, 0.10, 1.0] : [0.20, 0.10, 0.26, 1.0]),
+        hasStoneMulchRing: false, cauliflorous: false, isTallCanopy: true
+      };
+    }
+
+    // 5. Musa × paradisiaca — Herbaceous Banana Clump w/ Suckers & Hanging Bunch
+    if (fam.indexOf('musaceae') !== -1 || pid.indexOf('banana') === 0) {
+      var isPrata = pid.indexOf('prata') !== -1;
+      return {
+        archetype: 'musa-banana-clump', subType: isPrata ? 'prata' : 'maca',
+        habitLabel: 'Touceira Herbácea c/ Pseudocaule e Filhotes',
+        leafMorphology: 'Grandes lâminas oblongas arqueadas com nervura central e fendas de vento',
+        mudaHeightM: 0.28, adultHeightM: isPrata ? 3.95 : 3.45, adultCrownRadiusM: 2.15,
+        growthRate: 0.42, growthExponent: 1.65, firstBearingAge: 1.3,
+        barkColor: [0.36, 0.54, 0.22, 1.0], foliageColor: [0.24, 0.66, 0.24, 1.0],
+        flushColor: [0.44, 0.80, 0.28, 1.0], fruitColor: [0.94, 0.80, 0.16, 1.0],
+        hasStoneMulchRing: false, cauliflorous: false
+      };
+    }
+
+    // 6. Zingiberales & Araceae Rhizomatous Clumps (Heliconia, Sorvetão, Galanga, Cardamomo, Caladium)
+    if (fam.indexOf('heliconiaceae') !== -1 || fam.indexOf('zingiberaceae') !== -1 || fam.indexOf('araceae') !== -1) {
+      var isCaladium = fam.indexOf('araceae') !== -1 || pid.indexOf('caladium') !== -1;
+      var isSorvetao = pid.indexOf('sorvetao') !== -1;
+      return {
+        archetype: 'zingiber-heliconia-clump',
+        subType: isCaladium ? 'caladium' : (fam.indexOf('heliconiaceae') !== -1 ? 'heliconia' : 'ginger'),
+        habitLabel: isCaladium ? 'Touceira Foliar Cordiforme de Sub-Bosque' : 'Touceira Rizomatosa Dística Tropical',
+        leafMorphology: isCaladium ? 'Folhas sagitadas/cordiformes rosa-carmim com borda verde' : 'Hastes eretas dísticas com brácteas tropicais vistosas',
+        mudaHeightM: isCaladium ? 0.18 : 0.24,
+        adultHeightM: isCaladium ? 0.62 : (fam.indexOf('heliconiaceae') !== -1 ? 2.25 : 1.85),
+        adultCrownRadiusM: isCaladium ? 0.56 : 1.25,
+        growthRate: 0.45, growthExponent: 1.60, firstBearingAge: 1.2,
+        barkColor: [0.26, 0.52, 0.22, 1.0],
+        foliageColor: isCaladium ? [0.88, 0.38, 0.54, 1.0] : [0.20, 0.62, 0.26, 1.0],
+        flushColor: isCaladium ? [0.22, 0.62, 0.28, 1.0] : [0.36, 0.76, 0.30, 1.0],
+        fruitColor: isSorvetao ? [0.96, 0.76, 0.14, 1.0] : [0.94, 0.18, 0.16, 1.0],
+        hasStoneMulchRing: false, cauliflorous: false
+      };
+    }
+
+    // 7. Vitis Grapevines on Espalier Wire Trellis
+    if (fam.indexOf('vitaceae') !== -1 || cid.indexOf('viticultura') !== -1 || pid.indexOf('uva-') === 0) {
+      var isRoseGrape = pid.indexOf('rosada') !== -1;
+      var isWhiteGrape = pid.indexOf('branca') !== -1 || pid.indexOf('moscato') !== -1;
+      return {
+        archetype: 'vitis-espalier', subType: 'grape', habitLabel: 'Videira Conduzida em Espaldeira',
+        leafMorphology: 'Folhas palmado-lobadas decíduas dispostas em cortina horizontal sobre arame',
+        mudaHeightM: 0.28, adultHeightM: 1.85, adultCrownRadiusM: 1.15,
+        growthRate: 0.44, growthExponent: 1.55, firstBearingAge: 1.8,
+        barkColor: [0.38, 0.25, 0.16, 1.0], foliageColor: [0.24, 0.58, 0.22, 1.0],
+        flushColor: [0.46, 0.74, 0.26, 1.0],
+        fruitColor: isRoseGrape ? [0.78, 0.34, 0.52, 1.0] : (isWhiteGrape ? [0.70, 0.82, 0.32, 1.0] : [0.26, 0.14, 0.44, 1.0]),
+        hasStoneMulchRing: false, cauliflorous: false
+      };
+    }
+
+    // 8. Climbing Lianas & Spice Vines (Maracujá, Guaraná, Pimenta-do-Reino, Jasmim-do-Poeta)
+    if (fam.indexOf('passifloraceae') !== -1 || fam.indexOf('piperaceae') !== -1 ||
+        pid.indexOf('guarana') !== -1 || pid.indexOf('jasmim-poeta') !== -1) {
+      var isMaracuja = fam.indexOf('passifloraceae') !== -1;
+      var isJasmineVine = pid.indexOf('jasmim') !== -1;
+      return {
+        archetype: 'liana-climber', subType: isMaracuja ? 'passionfruit' : 'spice-vine',
+        habitLabel: 'Trepadeira / Liana em Tutor Vivo',
+        leafMorphology: isMaracuja ? 'Folhas trilobadas brilhantes com gavinhas espiraladas' : 'Ramos escandentes densos com folhas cordiformes/compostas',
+        mudaHeightM: 0.26, adultHeightM: 2.15, adultCrownRadiusM: 0.85,
+        growthRate: 0.44, growthExponent: 1.60, firstBearingAge: 1.4,
+        barkColor: [0.42, 0.30, 0.20, 1.0], foliageColor: [0.18, 0.56, 0.24, 1.0],
+        flushColor: [0.34, 0.72, 0.30, 1.0],
+        fruitColor: isMaracuja ? [0.96, 0.78, 0.12, 1.0] : (isJasmineVine ? [0.97, 0.96, 0.94, 1.0] : [0.88, 0.18, 0.18, 1.0]),
+        hasStoneMulchRing: false, cauliflorous: false
+      };
+    }
+
+    // 9. Citrus spp. (14 varieties — low-branching multi-leader ascending scaffold + lime apical flush + stone mulch ring!)
+    if (cid === 'citricas' || sci.indexOf('citrus') !== -1) {
+      var isLemonGreen = pid.indexOf('taiti') !== -1 || pid.indexOf('galego') !== -1 || pid.indexOf('redondo') !== -1;
+      var isSweetLime = pid.indexOf('laranja-lima') !== -1 || pid.indexOf('lima-da-persia') !== -1;
+      var isBloodOrange = pid.indexOf('sanguinea') !== -1;
+      var isTangerine = pid.indexOf('ponkan') !== -1 || pid.indexOf('bergamota') !== -1 || pid.indexOf('morgote') !== -1 || pid.indexOf('cravo') !== -1;
+      var isKinkan = pid.indexOf('kinkan') !== -1;
+      var citFruit = isLemonGreen ? [0.32, 0.74, 0.22, 1.0]
+        : (isSweetLime ? [0.90, 0.86, 0.22, 1.0]
+          : (isBloodOrange ? [0.88, 0.22, 0.14, 1.0]
+            : (isTangerine ? [0.98, 0.48, 0.06, 1.0] : [0.98, 0.64, 0.08, 1.0])));
+      return {
+        archetype: 'citrus-upright', subType: isKinkan ? 'kinkan' : 'citrus',
+        habitLabel: 'Copa Cítrica Multi-Líder Ascendente',
+        leafMorphology: 'Folhas elíptico-lanceoladas verde-escuras coriáceas com brotos apicais verde-limão',
+        mudaHeightM: isKinkan ? 0.28 : 0.34,
+        adultHeightM: isKinkan ? 2.65 : (isLemonGreen ? 3.65 : 4.05),
+        adultCrownRadiusM: isKinkan ? 1.18 : 1.78,
+        growthRate: 0.26, growthExponent: 1.38, firstBearingAge: 2.3,
+        barkColor: [0.36, 0.26, 0.18, 1.0], foliageColor: [0.14, 0.47, 0.16, 1.0],
+        flushColor: [0.56, 0.82, 0.18, 1.0], fruitColor: citFruit,
+        hasStoneMulchRing: true, cauliflorous: false
+      };
+    }
+
+    // 10. Ficus carica — Low gnarled pale-grey multi-trunk & large horizontal palmate leaves
+    if (sci.indexOf('ficus carica') !== -1 || pid.indexOf('figo-') === 0) {
+      var isPurpleFig = pid.indexOf('roxo') !== -1;
+      return {
+        archetype: 'fig-gnarled-palmate', subType: 'fig', habitLabel: 'Arvoreta Multi-Tronco Esbranquiçada Esparramada',
+        leafMorphology: 'Grandes folhas palmadas 5-lobadas horizontais ásperas',
+        mudaHeightM: 0.30, adultHeightM: 3.25, adultCrownRadiusM: 1.98,
+        growthRate: 0.30, growthExponent: 1.42, firstBearingAge: 1.8,
+        barkColor: [0.60, 0.59, 0.56, 1.0], foliageColor: [0.20, 0.54, 0.19, 1.0],
+        flushColor: [0.34, 0.68, 0.24, 1.0],
+        fruitColor: isPurpleFig ? [0.38, 0.16, 0.42, 1.0] : [0.58, 0.76, 0.24, 1.0],
+        hasStoneMulchRing: true, cauliflorous: false
+      };
+    }
+
+    // 11. Prunus Stone Fruits & Okinawa Sakura — Open-Center Orchard Goblet/Vase ('Taça Aberta')
+    if (sci.indexOf('prunus') !== -1) {
+      var isSakura = pid.indexOf('sakura') !== -1 || sci.indexOf('campanulata') !== -1;
+      var isPeach = pid.indexOf('pessego') !== -1 || sci.indexOf('persica') !== -1;
+      var isYellowPlum = pid.indexOf('gema-de-ouro') !== -1;
+      var isDarkPlum = pid.indexOf('black-amber') !== -1 || pid.indexOf('italiana') !== -1;
+      var prFruit = isSakura ? [0.94, 0.34, 0.58, 1.0]
+        : (isPeach ? (pid.indexOf('branco') !== -1 ? [0.96, 0.72, 0.66, 1.0] : [0.96, 0.62, 0.22, 1.0])
+          : (isYellowPlum ? [0.96, 0.80, 0.14, 1.0]
+            : (isDarkPlum ? [0.28, 0.12, 0.38, 1.0] : [0.78, 0.14, 0.26, 1.0])));
+      return {
+        archetype: 'prunus-vase', subType: isSakura ? 'sakura' : (isPeach ? 'peach' : 'plum'),
+        habitLabel: 'Copa Conduzida em Taça Aberta (Vaso)',
+        leafMorphology: isPeach ? 'Folhas longo-lanceoladas arqueadas pendentes' : 'Folhas elíptico-ovadas serrilhadas caducifólias',
+        mudaHeightM: 0.36,
+        adultHeightM: isSakura ? 4.8 : (isPeach ? 3.55 : 3.85),
+        adultCrownRadiusM: isSakura ? 2.35 : (isPeach ? 2.05 : 1.85),
+        growthRate: 0.28, growthExponent: 1.40, firstBearingAge: isSakura ? 1.8 : 2.2,
+        barkColor: [0.34, 0.20, 0.16, 1.0],
+        foliageColor: isSakura ? [0.88, 0.38, 0.60, 1.0] : (isPeach ? [0.22, 0.58, 0.21, 1.0] : [0.18, 0.52, 0.22, 1.0]),
+        flushColor: isSakura ? [0.96, 0.58, 0.74, 1.0] : [0.42, 0.72, 0.26, 1.0],
+        fruitColor: prFruit,
+        hasStoneMulchRing: true, cauliflorous: false
+      };
+    }
+
+    // 12. Pome Fruits & Persimmons (Malus, Pyrus, Diospyros kaki) — Central-Leader / Sinuous Tiered Boughs
+    if (sci.indexOf('malus') !== -1 || sci.indexOf('pyrus') !== -1 || sci.indexOf('diospyros') !== -1) {
+      var isPear = sci.indexOf('pyrus') !== -1;
+      var isPersimmon = sci.indexOf('diospyros') !== -1;
+      return {
+        archetype: 'pome-persimmon-leader',
+        subType: isPersimmon ? 'persimmon' : (isPear ? 'pear' : 'apple'),
+        habitLabel: isPear ? 'Copa Piramidal-Colunar (Líder Central)' : (isPersimmon ? 'Copa Galhada Sinuosa Caducifólia' : 'Copa em Patamares (Líder Central)'),
+        leafMorphology: isPersimmon ? 'Folhas largas ovais coriáceas muito brilhantes' : 'Folhas ovais serrilhadas em esporões frutíferos',
+        mudaHeightM: 0.32,
+        adultHeightM: isPear ? 4.85 : (isPersimmon ? 4.45 : 3.85),
+        adultCrownRadiusM: isPear ? 1.48 : (isPersimmon ? 2.15 : 1.82),
+        growthRate: 0.25, growthExponent: 1.40, firstBearingAge: 2.6,
+        barkColor: isPersimmon ? [0.24, 0.18, 0.16, 1.0] : [0.38, 0.28, 0.22, 1.0],
+        foliageColor: isPersimmon ? [0.16, 0.50, 0.18, 1.0] : [0.20, 0.54, 0.22, 1.0],
+        flushColor: isPersimmon ? [0.44, 0.70, 0.22, 1.0] : [0.36, 0.68, 0.28, 1.0],
+        fruitColor: isPersimmon ? [0.98, 0.44, 0.08, 1.0] : (isPear ? [0.82, 0.74, 0.24, 1.0] : [0.88, 0.18, 0.22, 1.0]),
+        hasStoneMulchRing: true, cauliflorous: false
+      };
+    }
+
+    // 13. Anacardium occidentale — Dwarf Early Cashew (Low wide sprawling tortuous crown!)
+    if (sci.indexOf('anacardium') !== -1 || pid.indexOf('caju-') === 0) {
+      return {
+        archetype: 'cashew-sprawling', subType: 'cashew', habitLabel: 'Copa Baixa Tortuosa Esparramada',
+        leafMorphology: 'Folhas obovadas coriáceas arredondadas nas pontas de ramos decumbentes',
+        mudaHeightM: 0.32, adultHeightM: 3.05, adultCrownRadiusM: 2.35,
+        growthRate: 0.27, growthExponent: 1.42, firstBearingAge: 2.0,
+        barkColor: [0.38, 0.28, 0.22, 1.0], foliageColor: [0.22, 0.52, 0.20, 1.0],
+        flushColor: [0.58, 0.52, 0.20, 1.0], fruitColor: [0.96, 0.36, 0.14, 1.0],
+        hasStoneMulchRing: true, cauliflorous: false
+      };
+    }
+
+    // 14. Theobroma (Cacao & Cupuaçu), Pouteria (Abiu) & Myristica (Nutmeg) — Plagiotropic Jorquette Understory!
+    if (sci.indexOf('theobroma') !== -1 || sci.indexOf('pouteria') !== -1 || sci.indexOf('myristica') !== -1) {
+      var isCacao = sci.indexOf('cacao') !== -1;
+      var isCupuacu = sci.indexOf('grandiflorum') !== -1;
+      var isCauliPod = isCacao || isCupuacu;
+      return {
+        archetype: 'theobroma-jorquette', subType: isCauliPod ? 'theobroma' : 'nutmeg-abiu',
+        habitLabel: 'Sub-Bosque em Verticilos Plagiotrópicos (Jorquette)',
+        leafMorphology: 'Folhas grandes oblongas pendentes (brotações róseo-bronzeadas no cacaueiro)',
+        mudaHeightM: 0.33, adultHeightM: isCupuacu ? 5.1 : 4.35, adultCrownRadiusM: 2.05,
+        growthRate: 0.22, growthExponent: 1.42, firstBearingAge: 3.4,
+        barkColor: [0.32, 0.22, 0.16, 1.0], foliageColor: [0.15, 0.46, 0.18, 1.0],
+        flushColor: isCacao ? [0.74, 0.38, 0.28, 1.0] : [0.40, 0.68, 0.24, 1.0],
+        fruitColor: isCupuacu ? [0.48, 0.30, 0.16, 1.0] : [0.92, 0.68, 0.12, 1.0],
+        hasStoneMulchRing: true, cauliflorous: isCauliPod
+      };
+    }
+
+    // 15. Annonaceae (Ariticum, Atemoia, Graviola) — Alternate Distichous Weeping Herringbone Limbs
+    if (fam.indexOf('annonaceae') !== -1 || sci.indexOf('annona') !== -1) {
+      return {
+        archetype: 'annonaceae-distichous', subType: 'annona', habitLabel: 'Copa Dística de Ramos Flexuosos',
+        leafMorphology: 'Folhas oblongo-elípticas alternas alinhadas em planos dísticos horizontais',
+        mudaHeightM: 0.34, adultHeightM: 4.35, adultCrownRadiusM: 1.90,
+        growthRate: 0.25, growthExponent: 1.42, firstBearingAge: 2.8,
+        barkColor: [0.36, 0.28, 0.20, 1.0], foliageColor: [0.20, 0.54, 0.22, 1.0],
+        flushColor: [0.40, 0.72, 0.28, 1.0], fruitColor: [0.36, 0.64, 0.24, 1.0],
+        hasStoneMulchRing: true, cauliflorous: false
+      };
+    }
+
+    // 16. Myrtaceae & Tall Caneleiras (Lauraceae — Caneleiras reaching 8m/6m/4m/2m around Jequitibá up to ~14.5m adult!)
+    if (fam.indexOf('myrtaceae') !== -1 || sci.indexOf('cinnamomum') !== -1) {
+      var isJabu = sci.indexOf('plinia') !== -1 || pid.indexOf('jabuticaba') !== -1;
+      var isWhiteJabu = pid.indexOf('jabuticaba-branca') !== -1;
+      var isGuava = sci.indexOf('psidium') !== -1;
+      var isCanela = sci.indexOf('cinnamomum') !== -1 || pid === 'canela';
+      var isClove = pid.indexOf('cravo-da-india') !== -1;
+      var isJambolao = pid.indexOf('jambolao') !== -1;
+      var isYellowMyrt = pid.indexOf('araca') !== -1 || pid.indexOf('pitangatuba') !== -1 || pid.indexOf('pitomba') !== -1;
+      var isDarkMyrt = pid.indexOf('preta') !== -1 || pid.indexOf('grumixama') !== -1 || isJambolao || pid.indexOf('cereja') !== -1;
+      var myrtFruit = isWhiteJabu ? [0.40, 0.72, 0.28, 1.0]
+        : (isJabu || isDarkMyrt ? [0.18, 0.08, 0.22, 1.0]
+          : (isYellowMyrt || isGuava ? [0.94, 0.76, 0.16, 1.0] : [0.88, 0.20, 0.18, 1.0]));
+      return {
+        archetype: 'myrtaceae-mottled',
+        subType: isCanela ? 'caneleira-tall' : (isJabu ? 'jabuticaba' : (isGuava ? 'guava' : (isClove ? 'spice-pyramid' : 'eugenia'))),
+        habitLabel: isCanela ? 'Caneleira Alta de Fuste Limpo & Copa Laurácea' : (isJabu ? 'Copa Mirtácea Densa c/ Caulifloria no Tronco' : (isGuava ? 'Tronco Liso Escamoso & Galhada Baixa' : 'Copa Mirtácea/Laurácea de Tronco Liso')),
+        leafMorphology: isCanela ? 'Folhas trinervadas coriáceas aromáticas com brotação jovem vermelho-cobre' : 'Folhas opostas pequenas brilhantes com tronco liso manchado',
+        mudaHeightM: isCanela ? 0.22 : (isJabu ? 0.18 : 0.20),
+        adultHeightM: isCanela ? 14.5 : (isJambolao ? 10.2 : (isClove ? 5.5 : (isJabu ? 4.4 : 3.8))),
+        adultCrownRadiusM: isCanela ? 3.15 : (isJambolao ? 3.20 : (isGuava ? 2.10 : (isClove ? 1.85 : 1.95))),
+        growthRate: isCanela ? 0.20 : (isJambolao ? 0.145 : (isJabu ? 0.17 : (isGuava ? 0.28 : 0.22))),
+        growthExponent: isJambolao ? 1.55 : 1.32,
+        firstBearingAge: isJabu ? 4.2 : (isCanela ? 3.8 : 2.3),
+        barkColor: isCanela ? [0.44, 0.30, 0.20, 1.0] : [0.68, 0.54, 0.44, 1.0],
+        foliageColor: isCanela ? [0.14, 0.48, 0.20, 1.0] : [0.15, 0.50, 0.21, 1.0],
+        flushColor: (isCanela || !isGuava) ? [0.74, 0.36, 0.24, 1.0] : [0.42, 0.72, 0.28, 1.0],
+        fruitColor: myrtFruit,
+        hasStoneMulchRing: !isCanela, cauliflorous: isJabu, isTallCanopy: isCanela
+      };
+    }
+
+    // 17. Emergent Giants & Compound-Pinnate Tabular Forest Trees (Jequitibá ~25m, Jatobá ~16.5m, Guajuvira ~10.5m, Cajá ~9.2m, Ingá ~8.2m, Calabura ~5.2m)
+    if (sci.indexOf('cariniana') !== -1 || sci.indexOf('hymenaea') !== -1 || sci.indexOf('inga') !== -1 ||
+        sci.indexOf('cordia') !== -1 || sci.indexOf('spondias') !== -1 || sci.indexOf('muntingia') !== -1 ||
+        sci.indexOf('averrhoa') !== -1 || sci.indexOf('phyllanthus') !== -1) {
+      var isJequitiba = sci.indexOf('cariniana') !== -1 || pid.indexOf('jequitiba') !== -1;
+      var isJatoba = sci.indexOf('hymenaea') !== -1;
+      var isGuajuvira = sci.indexOf('cordia') !== -1;
+      var isCaja = sci.indexOf('spondias') !== -1;
+      var isInga = sci.indexOf('inga') !== -1;
+      var isCalabura = sci.indexOf('muntingia') !== -1;
+      var isFlatUmbrella = isCalabura || isInga;
+      return {
+        archetype: 'pinnate-umbrella-forest',
+        subType: isJequitiba ? 'emergent-bole' : (isFlatUmbrella ? 'flat-umbrella' : 'pinnate-tiered'),
+        habitLabel: isJequitiba ? 'Emergente da Mata Atlântica (Fuste Retilíneo & Copa Tabular)' : 'Copa Estratificada em Patamares Pinados',
+        leafMorphology: 'Folhas compostas pinadas leves dispostas em camadas horizontais filtradoras de luz',
+        mudaHeightM: isJequitiba ? 0.50 : 0.32,
+        adultHeightM: isJequitiba ? 25.0 : (isJatoba ? 16.5 : (isGuajuvira ? 10.5 : (isCaja ? 9.2 : (isInga ? 8.2 : (isCalabura ? 5.2 : 4.4))))),
+        adultCrownRadiusM: isJequitiba ? 5.80 : (isJatoba ? 4.30 : (isGuajuvira ? 3.20 : (isFlatUmbrella ? 3.10 : 2.15))),
+        growthRate: isJequitiba ? 0.0858 : (isJatoba ? 0.088 : (isCalabura ? 0.28 : (isInga ? 0.19 : 0.17))),
+        growthExponent: isJequitiba ? 1.28 : 1.52,
+        firstBearingAge: isCalabura ? 1.6 : (isJequitiba || isJatoba ? 7.5 : 3.5),
+        barkColor: isJequitiba ? [0.44, 0.42, 0.40, 1.0] : [0.38, 0.28, 0.20, 1.0],
+        foliageColor: [0.18, 0.54, 0.22, 1.0],
+        flushColor: [0.44, 0.76, 0.28, 1.0],
+        fruitColor: isCalabura ? [0.88, 0.18, 0.20, 1.0] : [0.94, 0.78, 0.14, 1.0],
+        hasStoneMulchRing: !isJequitiba, cauliflorous: false
+      };
+    }
+
+    // 18. Upper-Canopy Dense Broad Evergreen Tropical Domes (Avocado & Jackfruit ~11.5m, Mango ~9.2m, Lychee/Rambutan/Macadamia/Jenipapo ~7.8m)
+    if (sci.indexOf('mangifera') !== -1 || sci.indexOf('persea') !== -1 || sci.indexOf('artocarpus') !== -1 ||
+        sci.indexOf('litchi') !== -1 || sci.indexOf('nephelium') !== -1 || sci.indexOf('macadamia') !== -1 ||
+        sci.indexOf('genipa') !== -1) {
+      var isMango = sci.indexOf('mangifera') !== -1;
+      var isJaca = sci.indexOf('artocarpus') !== -1;
+      var isAbacate = sci.indexOf('persea') !== -1;
+      var isRedCluster = sci.indexOf('litchi') !== -1 || sci.indexOf('nephelium') !== -1;
+      return {
+        archetype: 'tropical-broad-evergreen',
+        subType: isJaca ? 'jackfruit' : (isMango ? 'mango' : 'evergreen-dome'),
+        habitLabel: isMango ? 'Copa Globosa Densa Perenifólia' : 'Árvore Perenifólia de Copa Frondosa Alta',
+        leafMorphology: isMango ? 'Folhas longo-lanceoladas pendentes com fluxos jovens bronze-avermelhados' : 'Folhagem perene coriácea densa em múltiplos sub-domos',
+        mudaHeightM: 0.35,
+        adultHeightM: (isAbacate || isJaca) ? 11.5 : (isMango ? 9.2 : 7.8),
+        adultCrownRadiusM: (isAbacate || isJaca) ? 3.55 : (isMango ? 3.45 : 2.75),
+        growthRate: (isAbacate || isJaca) ? 0.125 : (isMango ? 0.145 : 0.155),
+        growthExponent: 1.45,
+        firstBearingAge: 3.6,
+        barkColor: [0.30, 0.22, 0.17, 1.0],
+        foliageColor: [0.12, 0.44, 0.17, 1.0],
+        flushColor: isMango ? [0.68, 0.36, 0.22, 1.0] : [0.34, 0.66, 0.24, 1.0],
+        fruitColor: isRedCluster ? [0.90, 0.18, 0.24, 1.0] : (isMango ? [0.94, 0.54, 0.16, 1.0] : [0.44, 0.62, 0.20, 1.0]),
+        hasStoneMulchRing: true, cauliflorous: isJaca
+      };
+    }
+
+    // 19. Woody Shrubs, Coffee, Camellias & Arching Berry Canes (Coffea, Camellia, Rubus, Vaccinium, Physalis, Morus, Acerola, Urucum, etc.)
+    var isCoffee = sci.indexOf('coffea') !== -1;
+    var isCamellia = sci.indexOf('camellia') !== -1 || sci.indexOf('osmanthus') !== -1;
+    var isWhiteBloom = pid.indexOf('branca') !== -1 || pid.indexOf('jasmim') !== -1 || pid.indexOf('dama-da-noite') !== -1;
+    var isBlueberry = sci.indexOf('vaccinium') !== -1;
+    var isRaspberry = sci.indexOf('rubus') !== -1;
+    var isMulberry = sci.indexOf('morus') !== -1;
+    var isJurubeba = sci.indexOf('solanum') !== -1;
+    var shFruit = isWhiteBloom ? [0.97, 0.97, 0.94, 1.0]
+      : (pid.indexOf('camelia-rosa') !== -1 ? [0.94, 0.40, 0.58, 1.0]
+        : (isBlueberry ? [0.22, 0.28, 0.68, 1.0]
+          : (isJurubeba ? [0.68, 0.48, 0.88, 1.0]
+            : (pid.indexOf('physalis') !== -1 || pid.indexOf('imperador') !== -1 ? [0.96, 0.66, 0.14, 1.0] : [0.88, 0.16, 0.20, 1.0]))));
+    return {
+      archetype: 'shrub-berry-bloom',
+      subType: isCoffee ? 'coffee' : (isCamellia ? 'camellia' : (isRaspberry ? 'cane' : (isMulberry ? 'mulberry' : 'shrub'))),
+      habitLabel: isCoffee ? 'Arbusto Cônico em Patamares Plagiotrópicos' : (isRaspberry ? 'Touceira de Hastes Arqueadas' : 'Arbusto Lenhoso Multi-Caule'),
+      leafMorphology: isCamellia ? 'Folhas ovais coriáceas verde-escuras brilhantes com floração de inverno' : 'Ramos múltiplos desde a base com folhagem densa e bagas/flores',
+      mudaHeightM: isMulberry ? 0.34 : 0.24,
+      adultHeightM: isMulberry ? 3.35 : (isCamellia || isCoffee || pid.indexOf('urucum') !== -1 || pid.indexOf('acerola') !== -1 ? 2.25 : 1.45),
+      adultCrownRadiusM: isMulberry ? 1.95 : (isRaspberry ? 0.95 : 1.15),
+      growthRate: isRaspberry || pid.indexOf('physalis') !== -1 ? 0.48 : 0.34,
+      growthExponent: 1.50,
+      firstBearingAge: 1.4,
+      barkColor: [0.38, 0.27, 0.19, 1.0],
+      foliageColor: isCamellia || isCoffee ? [0.11, 0.44, 0.17, 1.0] : [0.20, 0.56, 0.23, 1.0],
+      flushColor: [0.42, 0.74, 0.28, 1.0],
+      fruitColor: shFruit,
+      hasStoneMulchRing: isCamellia || isCoffee || isMulberry,
+      cauliflorous: false
+    };
+  }
+
+  /**
+   * Format a plant height in meters as '20cm' (< 1.0 m) or '1,40m' / '8,0m' (>= 1.0 m).
+   */
+  function formatPlantHeightLabel(heightM) {
+    var h = Number(heightM) || 0;
+    if (h < 1.0) return Math.round(h * 100) + 'cm';
+    var decimals = h < 3.0 ? 2 : 1;
+    return h.toFixed(decimals).replace('.', ',') + 'm';
+  }
+
+  var PT_MONTH_FRAC = [
+    ['jan', 0.04], ['fev', 0.12], ['mar', 0.20], ['abr', 0.29],
+    ['mai', 0.37], ['jun', 0.45], ['jul', 0.54], ['ago', 0.62],
+    ['set', 0.71], ['out', 0.79], ['nov', 0.87], ['dez', 0.95]
+  ];
+
+  // Real 2026 heights of the 8 Caneleiras ('canela'):
+  // Pins #0..#3 surround Jequitibá-Branco (71.9, 7.6) at 6m, 2m, 8m (highest!), and 4m; pins #4..#7 stand along Casinha & West ridge.
+  var CANELA_2026_PIN_HEIGHTS = [6.0, 2.0, 8.0, 4.0, 5.5, 6.5, 5.0, 3.8];
+
+  function parsePlantingSchedule(plant, pinIndex) {
+    var raw = String((plant && plant.plantio) || '').toLowerCase();
+    var parts = raw.split(/\s+e\s+/);
+    var pIdx = (typeof pinIndex === 'number' && pinIndex >= 0) ? pinIndex : 0;
+    var seg = parts[Math.min(pIdx, parts.length - 1)] || raw;
+    var plantYr = Number(plant && plant.ano_base) || 2026;
+    var yrMatch = seg.match(/(20\d\d)/);
+    if (yrMatch) plantYr = Number(yrMatch[1]);
+    var monthFrac = 0.50;
+    for (var mi = 0; mi < PT_MONTH_FRAC.length; mi++) {
+      if (seg.indexOf(PT_MONTH_FRAC[mi][0]) !== -1) {
+        monthFrac = PT_MONTH_FRAC[mi][1];
+        break;
+      }
+    }
+    return { plantYr: plantYr, monthFrac: monthFrac };
+  }
+
+  function computeEffectiveGrowthAge(ageYears) {
+    return (0.22 * ageYears) + (0.78 * ageYears * ageYears) / (ageYears + 2.60);
+  }
+
+  function parsePinMeasuredFloat(rawField, pinIndex) {
+    if (rawField === null || rawField === undefined) return null;
+    var str = String(rawField).trim();
+    if (!str || str === 'null') return null;
+    var parts = str.split(';');
+    var idx = (typeof pinIndex === 'number' && pinIndex >= 0) ? pinIndex : 0;
+    if (idx >= parts.length) return null;
+    var seg = parts[idx].trim();
+    if (!seg || seg === 'null') return null;
+    var val = Number(seg);
+    return (Number.isFinite(val) && val > 0) ? val : null;
+  }
+
+  /**
+   * Compute ontogenetic life-stage metrics from small newly-planted mudas (12-23cm for Nov/Dez 2026,
+   * 22-42cm for Jan 2026, 50cm->140cm for Jequitibá-Branco) and 8m/6m/4m/2m Caneleiras around Jequitibá
+   * up to a stratified mature canopy (2022 .. 2045) as a function of planting month, year & pinIndex.
+   * When drone-measured altura_m and/or copa_d_m exist on the pin, anchors the growth curve directly
+   * to those real-world measurements while preserving smooth monotonic growth across 2022..2045.
+   */
+  function computeTreeOntogeny(plant, growthYear, pinIndex) {
+    var arch = classifyPlantArchitecture(plant);
+    var pid = String((plant && plant.id) || '').toLowerCase();
+    var yr = Number(growthYear) || 2026;
+    var sched = parsePlantingSchedule(plant, pinIndex);
+    var plantYr = sched.plantYr;
+    var monthFrac = sched.monthFrac;
+
+    var measuredH = parsePinMeasuredFloat(plant && plant.altura_m, pinIndex);
+    var measuredCopaD = parsePinMeasuredFloat(plant && plant.copa_d_m, pinIndex);
+    var refYr = Math.max(plantYr, Number(plant && plant.ano_medicao) || 2026);
+
+    // Compact nursery mudas (12-22cm at planting day; 50cm specifically for Jequitibá-Branco)
+    var rawMuda = Number(arch.mudaHeightM) || 0.24;
+    var mudaH = (pid === 'jequitiba-branco')
+      ? 0.50
+      : clamp(rawMuda <= 0.24 ? rawMuda : rawMuda * 0.60, 0.12, 0.24);
+    if (measuredH !== null && measuredH < mudaH) {
+      mudaH = Math.max(0.08, measuredH * 0.85);
+    }
+    var adultH = Math.max(mudaH + 0.10, Number(arch.adultHeightM) || 3.5);
+    if (measuredH !== null && measuredH >= adultH * 0.92) {
+      adultH = Math.max(adultH, measuredH * 1.12);
+    }
+    var baseK = Number(arch.growthRate) || 0.22;
+    var kRate = arch.isTallCanopy ? baseK : baseK * 0.78;
+    var pExp = Math.min(1.32, Number(arch.growthExponent) || 1.30);
+
+    var rawAge = (yr + 0.97) - (plantYr + monthFrac);
+    var isPrePlanting = yr < plantYr;
+    var ageYears = isPrePlanting ? 0.0 : Math.max(0.015, rawAge);
+
+    function computeBaselineFormulaHeight(evalYr) {
+      if (evalYr < plantYr) {
+        return Math.min(mudaH * 0.78, 0.38);
+      }
+      var evalAge = Math.max(0.015, (evalYr + 0.97) - (plantYr + monthFrac));
+      if (pid === 'jequitiba-branco') {
+        var sJeqF = Math.pow(1.0 - Math.exp(-0.0848 * evalAge), 1.28);
+        return 0.50 + (adultH - 0.50) * clamp(sJeqF, 0.0, 1.0);
+      }
+      if (pid === 'pinheiro-do-parana') {
+        var ageArau26F = (2026 + 0.97) - (plantYr + monthFrac);
+        var fArau26F = (1.10 - mudaH) / (adultH - mudaH);
+        var pArauF = 2.65;
+        var kArauF = -Math.log(1.0 - Math.pow(fArau26F, 1.0 / pArauF)) / ageArau26F;
+        var sArauF = Math.pow(1.0 - Math.exp(-kArauF * evalAge), pArauF);
+        return mudaH + (adultH - mudaH) * clamp(sArauF, 0.0, 1.0);
+      }
+      if (pid === 'canela') {
+        var targetH26F = (typeof pinIndex === 'number' && pinIndex >= 0)
+          ? CANELA_2026_PIN_HEIGHTS[pinIndex % CANELA_2026_PIN_HEIGHTS.length]
+          : 8.0;
+        var age2026F = (2026 + 0.97) - (plantYr + monthFrac);
+        var f26F = clamp((targetH26F - mudaH) / (adultH - mudaH), 0.05, 0.92);
+        var pCanF = 1.28;
+        var kCanF = -Math.log(1.0 - Math.pow(f26F, 1.0 / pCanF)) / computeEffectiveGrowthAge(age2026F);
+        var sCanF = Math.pow(1.0 - Math.exp(-kCanF * computeEffectiveGrowthAge(evalAge)), pCanF);
+        return mudaH + (adultH - mudaH) * clamp(sCanF, 0.0, 1.0);
+      }
+      var effAgeF = computeEffectiveGrowthAge(evalAge);
+      var sCurveF = Math.pow(1.0 - Math.exp(-kRate * effAgeF), pExp);
+      return mudaH + (adultH - mudaH) * clamp(sCurveF, 0.0, 1.0);
+    }
+
+    var heightM;
+    if (measuredH !== null) {
+      if (isPrePlanting) {
+        heightM = Math.min(mudaH * 0.78, measuredH, 0.38);
+      } else {
+        var ageRef = Math.max(0.015, (refYr + 0.97) - (plantYr + monthFrac));
+        var effRef = Math.max(0.005, computeEffectiveGrowthAge(ageRef));
+        if (measuredH <= mudaH + 0.005) {
+          if (yr <= refYr) {
+            heightM = lerp(Math.min(mudaH * 0.8, measuredH), measuredH, clamp(ageYears / ageRef, 0, 1));
+          } else {
+            var postEff = Math.max(0, computeEffectiveGrowthAge(ageYears) - effRef);
+            var sPost = Math.pow(1.0 - Math.exp(-kRate * postEff), pExp);
+            heightM = measuredH + (adultH - measuredH) * clamp(sPost, 0.0, 1.0);
+          }
+        } else {
+          var fMeas = clamp((measuredH - mudaH) / (adultH - mudaH), 0.002, 0.96);
+          var kMeas = -Math.log(1.0 - Math.pow(fMeas, 1.0 / pExp)) / effRef;
+          var sMeas = Math.pow(1.0 - Math.exp(-kMeas * computeEffectiveGrowthAge(ageYears)), pExp);
+          heightM = (yr === refYr)
+            ? measuredH
+            : (mudaH + (adultH - mudaH) * clamp(sMeas, 0.0, 1.0));
+        }
+      }
+    } else {
+      heightM = computeBaselineFormulaHeight(yr);
+    }
+
+    var growthFrac = clamp(heightM / adultH, 0.03, 1.0);
+
+    var stage = 'sapling';
+    var stageLabel = 'Muda Jovem';
+    if (isPrePlanting) {
+      stage = 'seedling';
+      stageLabel = 'Estaca / Pré-Plantio';
+    } else if (ageYears < 1.65) {
+      stage = 'sapling';
+      stageLabel = (heightM < 0.50) ? 'Muda (<50cm)' : 'Muda Jovem';
+    } else if (ageYears < 3.6) {
+      stage = 'juvenile';
+      stageLabel = 'Juvenil';
+    } else if (ageYears < 7.2) {
+      stage = 'sub-adult';
+      stageLabel = (pid === 'canela' && heightM >= 5.5) ? 'Dossel Alto' : 'Sub-Adulta Frutificando';
+    } else {
+      stage = 'adult';
+      stageLabel = 'Adulta Madura';
+    }
+
+    var widthFrac = Math.pow(growthFrac, 1.18);
+    var minCrownR = isPrePlanting ? 0.07 : 0.09;
+    var crownRadiusM;
+    if (measuredCopaD !== null) {
+      var measuredCrownR = measuredCopaD * 0.5;
+      var refHForCrown = (measuredH !== null) ? measuredH : Math.max(0.12, computeBaselineFormulaHeight(refYr));
+      var hRatio = clamp(heightM / Math.max(0.10, refHForCrown), 0.05, 4.0);
+      crownRadiusM = (yr === refYr && !isPrePlanting)
+        ? Math.max(minCrownR, measuredCrownR)
+        : Math.max(minCrownR, measuredCrownR * Math.pow(hRatio, 1.05));
+    } else {
+      crownRadiusM = Math.max(minCrownR, arch.adultCrownRadiusM * widthFrac);
+    }
+
+    var maxTrunkR = (arch.archetype === 'feather-palm')
+      ? (arch.subType === 'coconut' ? 0.165 : 0.098)
+      : (arch.archetype === 'bismarckia-fan-palm' ? 0.185
+        : (arch.subType === 'emergent-bole' ? 0.40
+          : (arch.archetype === 'araucaria-candelabra' ? 0.35
+            : (arch.subType === 'caneleira-tall' ? 0.26
+              : clamp(0.035 + adultH * 0.024, 0.025, 0.28)))));
+    var minTrunkR = isPrePlanting ? 0.004 : 0.006;
+    var trunkRadiusM = lerp(minTrunkR, maxTrunkR, Math.pow(growthFrac, 1.22));
+
+    var maxClearBole = (arch.archetype === 'araucaria-candelabra') ? 0.78
+      : (arch.archetype === 'cupressus-pyramid' ? 0.14
+        : (arch.subType === 'emergent-bole' ? 0.70
+          : (arch.subType === 'caneleira-tall' ? 0.58 : 0.42)));
+    var selfPrunedRatio = (arch.archetype === 'cupressus-pyramid')
+      ? lerp(0.10, 0.15, smoothstep(1.0, 9.0, heightM))
+      : ((arch.subType === 'caneleira-tall')
+        ? lerp(0.24, maxClearBole, smoothstep(1.8, 7.5, heightM))
+        : lerp(0.18, maxClearBole, smoothstep(2.6, 11.5, ageYears)));
+
+    var scaffoldCount = (stage === 'seedling' || stage === 'sapling') ? 2
+      : (stage === 'juvenile' ? 3 : (stage === 'sub-adult' ? 4 : 5));
+    var fruitingIntensity = (isPrePlanting || ageYears < arch.firstBearingAge)
+      ? 0
+      : clamp((ageYears - arch.firstBearingAge + 0.6) / 3.5, 0.18, 1.0);
+    var hasNurseryStake = !isPrePlanting && ageYears < 1.55 &&
+      arch.archetype !== 'rosette-herb' &&
+      arch.archetype !== 'zingiber-heliconia-clump' &&
+      arch.archetype !== 'musa-banana-clump' &&
+      arch.archetype !== 'vitis-espalier' &&
+      arch.archetype !== 'liana-climber';
+
+    return {
+      archetype: arch.archetype,
+      subType: arch.subType,
+      habitLabel: arch.habitLabel,
+      leafMorphology: arch.leafMorphology,
+      mudaHeightM: Math.round(mudaH * 100) / 100,
+      adultHeightM: Math.round(adultH * 100) / 100,
+      ageYears: Math.round(ageYears * 100) / 100,
+      growthFrac: Math.round(growthFrac * 1000) / 1000,
+      stage: stage,
+      stageLabel: stageLabel,
+      heightM: Math.round(heightM * 100) / 100,
+      heightLabel: formatPlantHeightLabel(heightM),
+      crownRadiusM: Math.round(crownRadiusM * 100) / 100,
+      crownDiameterM: Math.round(crownRadiusM * 2 * 100) / 100,
+      measuredFromDrone: Boolean(measuredH !== null || measuredCopaD !== null),
+      measuredHeightM: measuredH !== null ? Math.round(measuredH * 100) / 100 : null,
+      measuredCrownDiameterM: measuredCopaD !== null ? Math.round(measuredCopaD * 100) / 100 : null,
+      trunkRadiusM: Math.round(trunkRadiusM * 1000) / 1000,
+      selfPrunedRatio: Math.round(selfPrunedRatio * 100) / 100,
+      scaffoldCount: scaffoldCount,
+      fruitingIntensity: Math.round(fruitingIntensity * 100) / 100,
+      hasNurseryStake: hasNurseryStake,
+      profile: arch
+    };
+  }
+
+  /**
+   * Render a species-accurate 3D plant/tree mesh according to its researched botanical archetype
+   * and young-to-adult ontogenetic age state, returning the top Y coordinate for label placement.
+   */
+  function renderBotanicalPlant3D(mb, plant, tx, ty, tz, growthYear, sunDir, seedKey, pinIndex) {
+    var onto = computeTreeOntogeny(plant, growthYear, pinIndex);
+    var arch = onto.profile;
+    var H = onto.heightM;
+    var R = onto.crownRadiusM;
+    var trkR = onto.trunkRadiusM;
+    var seed = hashString01(seedKey);
+    var baseRot = seed * Math.PI * 2;
+    var leanX = (seed - 0.5) * 0.12;
+    var leanZ = (((seed * 7.3) % 1) - 0.5) * 0.12;
+
+    var isTinyMuda = H < 0.75;
+    mb.addGroundShadowDisc(tx, tz, Math.max(isTinyMuda ? 0.16 : 0.26, R * 0.92), sunDir);
+
+    if (arch.hasStoneMulchRing && onto.stage !== 'seedling') {
+      var mRingR = isTinyMuda
+        ? clamp(trkR * 2.0 + 0.10, 0.11, 0.19)
+        : clamp(trkR * 2.4 + 0.14, 0.16, 0.44);
+      var pebRad = isTinyMuda ? 0.040 : 0.075;
+      for (var ms = 0; ms < 5; ms++) {
+        var mA = baseRot + (ms / 5) * Math.PI * 2;
+        mb.addJewel(
+          tx + Math.cos(mA) * mRingR, ty + pebRad * 0.4, tz + Math.sin(mA) * mRingR,
+          pebRad, 0.55, (ms % 2 === 0) ? [0.28, 0.25, 0.24, 1.0] : [0.54, 0.36, 0.22, 1.0], 0
+        );
+      }
+    }
+
+    if (onto.hasNurseryStake) {
+      var stakeH = Math.min(1.05, H + 0.10);
+      var stOffX = isTinyMuda ? -0.055 : -0.09;
+      var stOffZ = isTinyMuda ? 0.045 : 0.07;
+      mb.addCylinder(tx + stOffX, ty, tz + stOffZ, 0.010, 0.008, stakeH, 4, [0.64, 0.52, 0.30, 1.0], 0);
+      mb.addLine([tx + stOffX, ty + H * 0.56, tz + stOffZ], [tx, ty + H * 0.56, tz], [0.80, 0.68, 0.44, 0.9]);
+    }
+
+    // 1. ROSETTE-HERB (Aloe vera succulent spear rosette & Mentha/Cominho low herb cushions)
+    if (onto.archetype === 'rosette-herb') {
+      if (onto.subType === 'aloe') {
+        var nBlades = onto.stage === 'sapling' ? 6 : 10;
+        for (var ab = 0; ab < nBlades; ab++) {
+          var aAng = baseRot + (ab / nBlades) * Math.PI * 2;
+          var tierF = (ab % 2 === 0) ? 1.0 : 0.68;
+          var tipX = tx + Math.cos(aAng) * R * tierF;
+          var tipZ = tz + Math.sin(aAng) * R * tierF;
+          var pX = -Math.sin(aAng) * 0.065;
+          var pZ = Math.cos(aAng) * 0.065;
+          mb.addTri([tx + pX, ty + 0.02, tz + pZ], [tx - pX, ty + 0.02, tz - pZ], [tipX, ty + H * (0.65 + 0.35 * (1 - tierF * 0.4)), tipZ], arch.foliageColor, 0);
+        }
+      } else {
+        var nPads = onto.stage === 'sapling' ? 3 : 5;
+        for (var hp = 0; hp < nPads; hp++) {
+          var hA = baseRot + (hp / nPads) * Math.PI * 2;
+          var radOff = (hp === 0) ? 0 : R * 0.46;
+          mb.addLeafCluster(tx + Math.cos(hA) * radOff, ty + H * 0.48, tz + Math.sin(hA) * radOff, R * 0.56, H * 0.45, R * 0.52, hA, 0, arch.foliageColor, arch.flushColor);
+        }
+      }
+      return ty + H + 0.22;
+    }
+
+    // 2. ZINGIBER / HELICONIA / CALADIUM RHIZOMATOUS CLUMPS
+    if (onto.archetype === 'zingiber-heliconia-clump') {
+      var nStalks = clamp(Math.round(3 + onto.growthFrac * 6), 3, 9);
+      for (var zs = 0; zs < nStalks; zs++) {
+        var zAng = baseRot + (zs / nStalks) * Math.PI * 2;
+        var sSpread = R * (0.35 + (zs % 3) * 0.24);
+        var baseX = tx + Math.cos(zAng) * (sSpread * 0.18);
+        var baseZ = tz + Math.sin(zAng) * (sSpread * 0.18);
+        var midX = tx + Math.cos(zAng) * (sSpread * 0.62);
+        var midZ = tz + Math.sin(zAng) * (sSpread * 0.62);
+        var endX = tx + Math.cos(zAng) * sSpread;
+        var endZ = tz + Math.sin(zAng) * sSpread;
+        var wB = (onto.subType === 'caladium' ? 0.18 : 0.22) * (0.55 + onto.growthFrac * 0.45);
+        var prpX = -Math.sin(zAng) * wB, prpZ = Math.cos(zAng) * wB;
+        if (onto.subType !== 'caladium') {
+          mb.addBranch([baseX, ty, baseZ], [midX, ty + H * 0.58, midZ], 0.03, 0.018, 4, arch.barkColor);
+        }
+        mb.addQuad(
+          [midX - prpX * 0.5, ty + H * 0.48, midZ - prpZ * 0.5],
+          [midX + prpX * 0.5, ty + H * 0.48, midZ + prpZ * 0.5],
+          [endX + prpX, ty + H * (onto.subType === 'caladium' ? 0.72 : 0.88), endZ + prpZ],
+          [endX - prpX, ty + H * (onto.subType === 'caladium' ? 0.72 : 0.88), endZ - prpZ],
+          (onto.subType === 'caladium' && zs % 2 === 1) ? arch.flushColor : arch.foliageColor, 0
+        );
+      }
+      if (onto.fruitingIntensity > 0 && onto.subType !== 'caladium') {
+        mb.addJewel(tx + 0.12, ty + H * 0.66, tz + 0.10, 0.11, 1.8, arch.fruitColor, 0);
+      }
+      return ty + H + 0.25;
+    }
+
+    // 3. MUSA BANANA CLUMP (Pseudostem + Daughter Sucker + Arched Wind-Split Paddle Leaves + Cacho/Coração)
+    if (onto.archetype === 'musa-banana-clump') {
+      var stemH = H * 0.62;
+      mb.addBranch([tx, ty, tz], [tx + leanX * 0.4, ty + stemH, tz + leanZ * 0.4], trkR * 1.45, trkR * 1.05, 6, arch.barkColor);
+      if (onto.ageYears >= 1.6) {
+        var skX = tx + Math.cos(baseRot) * 0.36, skZ = tz + Math.sin(baseRot) * 0.36;
+        mb.addBranch([skX, ty, skZ], [skX, ty + stemH * 0.45, skZ], trkR * 0.75, trkR * 0.5, 5, arch.barkColor);
+        mb.addLeafCluster(skX, ty + stemH * 0.58, skZ, R * 0.38, 0.12, 0.18, baseRot, 0.2, arch.flushColor, arch.flushColor);
+      }
+      var nBananaLeaves = clamp(Math.round(4 + onto.growthFrac * 4), 4, 8);
+      var crownTop = [tx + leanX * 0.4, ty + stemH, tz + leanZ * 0.4];
+      for (var bl = 0; bl < nBananaLeaves; bl++) {
+        var bA = baseRot + (bl / nBananaLeaves) * Math.PI * 2;
+        var isNewVertical = (bl === 0);
+        var reach = isNewVertical ? R * 0.45 : R * (0.82 + (bl % 2) * 0.18);
+        var archY = isNewVertical ? ty + H * 1.02 : ty + H * (0.88 + (bl % 3) * 0.05);
+        var tipY = isNewVertical ? ty + H * 0.96 : ty + H * (0.46 + (bl % 2) * 0.12);
+        var mX = crownTop[0] + Math.cos(bA) * reach * 0.52, mZ = crownTop[2] + Math.sin(bA) * reach * 0.52;
+        var eX = crownTop[0] + Math.cos(bA) * reach, eZ = crownTop[2] + Math.sin(bA) * reach;
+        var bW = (0.20 + 0.14 * onto.growthFrac);
+        var pxB = -Math.sin(bA) * bW, pzB = Math.cos(bA) * bW;
+        var lCol = isNewVertical ? arch.flushColor : arch.foliageColor;
+        mb.addQuad(crownTop, [mX + pxB, archY, mZ + pzB], [mX, archY + 0.04, mZ], [mX - pxB, archY, mZ - pzB], lCol, 0);
+        mb.addQuad([mX - pxB, archY, mZ - pzB], [mX + pxB, archY, mZ + pzB], [eX + pxB * 0.65, tipY, eZ + pzB * 0.65], [eX - pxB * 0.65, tipY, eZ - pzB * 0.65], lCol, 0);
+      }
+      if (onto.fruitingIntensity > 0) {
+        var bchX = crownTop[0] + Math.cos(baseRot + 1.1) * 0.34, bchZ = crownTop[2] + Math.sin(baseRot + 1.1) * 0.34;
+        mb.addJewel(bchX, ty + stemH * 0.80, bchZ, 0.16, 1.5, arch.fruitColor, 0);
+        mb.addJewel(bchX, ty + stemH * 0.56, bchZ, 0.08, 1.6, [0.48, 0.12, 0.22, 1.0], 0);
+      }
+      return ty + H + 0.25;
+    }
+
+    // 4. ARAUCARIA ANGUSTIFOLIA (Young Conical Whorled Pyramid -> Sub-Adult Self-Pruning -> Towering ~18-22m Flat Candelabra Umbrella!)
+    if (onto.archetype === 'araucaria-candelabra') {
+      var candBlend = smoothstep(5.5, 10.5, onto.ageYears);
+      mb.addBranch([tx, ty, tz], [tx, ty + H * 0.92, tz], trkR * 1.25, trkR * 0.52, 6, arch.barkColor);
+      if (candBlend < 0.65) {
+        var nWhorls = H < 1.0 ? 2 : (onto.ageYears < 2.2 ? 3 : 4);
+        var lowestWhorl = lerp(0.22, 0.58, candBlend);
+        for (var aw = 0; aw < nWhorls; aw++) {
+          var wf = aw / nWhorls;
+          var wy = ty + H * lerp(lowestWhorl, 0.86, wf);
+          var wRad = R * (1.0 - wf * 0.60);
+          var nArms = 5;
+          for (var aa = 0; aa < nArms; aa++) {
+            var aAngW = baseRot + wf * 0.6 + (aa / nArms) * Math.PI * 2;
+            var tipWX = tx + Math.cos(aAngW) * wRad, tipWZ = tz + Math.sin(aAngW) * wRad;
+            var upLift = H * 0.055;
+            mb.addBranch([tx, wy, tz], [tipWX, wy + upLift, tipWZ], Math.max(0.008, trkR * 0.36), Math.max(0.005, trkR * 0.14), 4, arch.foliageColor);
+            mb.addLeafCluster(tipWX, wy + upLift * 1.2, tipWZ, wRad * 0.34, Math.max(0.04, H * 0.045), wRad * 0.34, aAngW, 0, arch.foliageColor, arch.flushColor);
+          }
+        }
+        mb.addLeafCluster(tx, ty + H * 0.95, tz, R * 0.28, Math.max(0.05, H * 0.09), R * 0.28, baseRot, 0, arch.foliageColor, arch.flushColor);
+      } else {
+        var nCandArms = H > 12.0 ? 8 : 7;
+        var forkY = ty + H * 0.76;
+        for (var ca = 0; ca < nCandArms; ca++) {
+          var cAng = baseRot + (ca / nCandArms) * Math.PI * 2;
+          var elbowX = tx + Math.cos(cAng) * R * 0.58, elbowZ = tz + Math.sin(cAng) * R * 0.58;
+          var tuftX = tx + Math.cos(cAng) * R * 0.96, tuftZ = tz + Math.sin(cAng) * R * 0.96;
+          var tuftY = ty + H * (0.96 + (ca % 2) * 0.025);
+          mb.addBranch([tx, forkY, tz], [elbowX, ty + H * 0.83, elbowZ], trkR * 0.44, trkR * 0.26, 4, arch.barkColor);
+          mb.addBranch([elbowX, ty + H * 0.83, elbowZ], [tuftX, tuftY - 0.10, tuftZ], trkR * 0.26, 0.035, 4, arch.barkColor);
+          mb.addLeafCluster(tuftX, tuftY, tuftZ, R * 0.42, 0.26, R * 0.42, cAng, 0, arch.foliageColor, arch.flushColor);
+          if (H > 11.0 && ca % 2 === 1) {
+            var innerX = tx + Math.cos(cAng + 0.38) * R * 0.56, innerZ = tz + Math.sin(cAng + 0.38) * R * 0.56;
+            mb.addLeafCluster(innerX, ty + H * 0.97, innerZ, R * 0.36, 0.22, R * 0.36, cAng, 0, arch.foliageColor, arch.flushColor);
+          }
+          if (onto.fruitingIntensity > 0 && ca % 2 === 0) {
+            mb.addJewel(tuftX * 0.85 + tx * 0.15, tuftY - 0.14, tuftZ * 0.85 + tz * 0.15, 0.14, 1.0, arch.fruitColor, 0);
+          }
+        }
+        mb.addLeafCluster(tx, ty + H * 0.985, tz, R * 0.48, 0.24, R * 0.48, baseRot, 0, arch.foliageColor, arch.flushColor);
+      }
+      return ty + H + 0.30;
+    }
+
+    // 4b. CUPRESSUS LUSITANICA — CEDRO-PORTUGUÊS / CEDRINHO (Dense Layered Feathery Pyramidal Evergreen Privacy Conifer!)
+    if (onto.archetype === 'cupressus-pyramid') {
+      mb.addBranch([tx, ty, tz], [tx, ty + H * 0.94, tz], trkR * 1.18, Math.max(0.008, trkR * 0.32), 6, arch.barkColor);
+      var nCupTiers = H < 0.75 ? 3 : (H < 2.5 ? 5 : 6);
+      var baseSkirtFrac = onto.selfPrunedRatio; // ~0.10..0.15 so dense green foliage screens all the way to eye/street level!
+      for (var ct = 0; ct < nCupTiers; ct++) {
+        var tf0 = ct / nCupTiers;
+        var tierMidFrac = lerp(baseSkirtFrac + 0.06, 0.88, tf0);
+        var tierY = ty + H * tierMidFrac;
+        var taper = 1.0 - tf0 * 0.74;
+        var tierR = Math.max(0.06, R * taper);
+        var tierH = Math.max(0.05, (H * (1.0 - baseSkirtFrac) / nCupTiers) * 0.84);
+        var tierCol = (ct >= nCupTiers - 2) ? arch.flushColor : arch.foliageColor;
+        // Central conical cypress tier + 4 feathery lateral bough sprays for natural Cupressus silhouette
+        mb.addLeafCluster(tx, tierY, tz, tierR * 0.92, tierH, tierR * 0.92, baseRot + ct * 0.52, 0, arch.foliageColor, tierCol);
+        if (H >= 1.2 && ct < nCupTiers - 1) {
+          for (var cb = 0; cb < 4; cb++) {
+            var cbA = baseRot + ct * 0.45 + (cb / 4) * Math.PI * 2;
+            var spX = tx + Math.cos(cbA) * tierR * 0.56;
+            var spZ = tz + Math.sin(cbA) * tierR * 0.56;
+            mb.addLeafCluster(spX, tierY - tierH * 0.14, spZ, tierR * 0.48, tierH * 0.62, tierR * 0.48, cbA, 0.08, arch.foliageColor, arch.flushColor);
+          }
+        }
+        if (onto.fruitingIntensity > 0 && H >= 2.8 && ct === 2) {
+          mb.addJewel(tx + Math.cos(baseRot + ct) * tierR * 0.72, tierY, tz + Math.sin(baseRot + ct) * tierR * 0.72, 0.055, 1.0, arch.fruitColor, 0);
+        }
+      }
+      // Pointed apical cypress leader spire reaching exact height H
+      mb.addCylinder(tx, ty + H * 0.80, tz, Math.max(0.04, R * 0.26), 0.012, H * 0.20, 5, arch.flushColor, 0);
+      return ty + H + 0.24;
+    }
+
+    // 5. BISMARCKIA SILVER-BLUE COSTAPALMATE FAN PALM (Stemless Ground Rosette Muda -> Tall ~12m Columnar Fan Palm!)
+    if (onto.archetype === 'bismarckia-fan-palm') {
+      var stemFracB = smoothstep(0.9, 9.5, H) * 0.72;
+      var trunkHB = H * stemFracB;
+      var crownSpanB = H - trunkHB;
+      var heartB = [tx, ty + Math.max(H * 0.16, trunkHB), tz];
+      if (trunkHB > 0.24) {
+        mb.addBranch([tx, ty, tz], heartB, trkR * 1.40, trkR * 1.15, 6, arch.barkColor);
+      }
+      var nFans = H < 0.75 ? 5 : clamp(Math.round(6 + onto.growthFrac * 5), 6, 11);
+      for (var bf = 0; bf < nFans; bf++) {
+        var fAngB = baseRot + (bf / nFans) * Math.PI * 2;
+        var isUpperFan = (bf % 2 === 0);
+        var elevF = isUpperFan ? 0.62 : 0.22;
+        var petEnd = [
+          heartB[0] + Math.cos(fAngB) * R * 0.48,
+          heartB[1] + crownSpanB * elevF * 0.56,
+          heartB[2] + Math.sin(fAngB) * R * 0.48
+        ];
+        mb.addBranch(heartB, petEnd, Math.max(0.008, trkR * 0.24), Math.max(0.005, trkR * 0.15), 4, arch.barkColor);
+        for (var fn = -1; fn <= 1; fn++) {
+          var subA = fAngB + fn * 0.26;
+          var fanTip = [
+            petEnd[0] + Math.cos(subA) * R * 0.54,
+            petEnd[1] + crownSpanB * (elevF * 0.44 - Math.abs(fn) * 0.08),
+            petEnd[2] + Math.sin(subA) * R * 0.54
+          ];
+          var sideW = Math.max(0.035, R * 0.075);
+          mb.addTri(
+            petEnd,
+            [fanTip[0] - Math.sin(subA) * sideW, fanTip[1], fanTip[2] + Math.cos(subA) * sideW],
+            [fanTip[0] + Math.sin(subA) * sideW, fanTip[1], fanTip[2] - Math.cos(subA) * sideW],
+            fn === 0 ? arch.flushColor : arch.foliageColor, 0
+          );
+        }
+      }
+      return ty + H + 0.22;
+    }
+
+    // 6. TALL PINNATE FEATHER PALMS (Stemless <50cm Muda Rosette -> Towering 12-15m Slender Stipe w/ Green Palmito Crownshaft!)
+    if (onto.archetype === 'feather-palm') {
+      var nStemsP = (onto.subType === 'acai-clump')
+        ? (H < 1.2 ? 1 : (onto.ageYears < 4.5 ? 2 : 3))
+        : 1;
+      var maxTopP = ty + H;
+      for (var sp = 0; sp < nStemsP; sp++) {
+        var sScale = (sp === 0) ? 1.0 : (sp === 1 ? 0.74 : 0.54);
+        var sH = H * sScale;
+        var sAng = baseRot + sp * 2.15;
+        var sOff = (sp === 0) ? 0 : 0.24 * sp;
+        var baseP = [tx + Math.cos(sAng) * sOff * 0.45, ty, tz + Math.sin(sAng) * sOff * 0.45];
+
+        // Stemless ground frond rosette when H < 0.85m; slender ringed stipe up to 82% clear height when adult!
+        var clearStipeFrac = lerp(0.16, 0.82, smoothstep(0.65, 6.5, sH));
+        var crownShaftTopFrac = lerp(0.26, 0.89, smoothstep(0.65, 6.5, sH));
+        var curve = (onto.subType === 'coconut' ? 0.42 : (sp === 0 ? 0.14 : 0.34)) * smoothstep(1.2, 8.0, sH);
+        var shaftBot = [
+          baseP[0] + Math.cos(sAng) * curve,
+          ty + sH * clearStipeFrac,
+          baseP[2] + Math.sin(sAng) * curve
+        ];
+        var crownP = [
+          shaftBot[0] + Math.cos(sAng) * curve * 0.22,
+          ty + sH * crownShaftTopFrac,
+          shaftBot[2] + Math.sin(sAng) * curve * 0.22
+        ];
+        if (sH >= 0.65) {
+          var midStipe = [
+            lerp(baseP[0], shaftBot[0], 0.5) + Math.cos(sAng) * curve * 0.18,
+            lerp(baseP[1], shaftBot[1], 0.5),
+            lerp(baseP[2], shaftBot[2], 0.5) + Math.sin(sAng) * curve * 0.18
+          ];
+          mb.addBranch(baseP, midStipe, trkR * 1.15 * sScale, trkR * 0.92 * sScale, 5, arch.barkColor);
+          mb.addBranch(midStipe, shaftBot, trkR * 0.92 * sScale, trkR * 0.78 * sScale, 5, arch.barkColor);
+        }
+        var shaftCol = (onto.subType === 'jucara' || onto.subType === 'acai-clump') ? [0.18, 0.64, 0.26, 1.0] : arch.barkColor;
+        mb.addBranch(sH >= 0.65 ? shaftBot : baseP, crownP, trkR * 0.82 * sScale, trkR * 0.68 * sScale, 5, shaftCol);
+
+        var nFronds = sH < 0.75 ? 4 : (sp === 0 ? 8 : 5);
+        var fSpan = R * sScale;
+        var archRise = Math.max(0.06, sH - (crownP[1] - ty));
+        for (var pf = 0; pf < nFronds; pf++) {
+          var pA = sAng + (pf / nFronds) * Math.PI * 2;
+          var isSpear = (pf === 0);
+          var reachP = isSpear ? fSpan * 0.35 : fSpan;
+          var midF = [
+            crownP[0] + Math.cos(pA) * reachP * 0.52,
+            crownP[1] + (isSpear ? archRise * 1.02 : archRise * 0.88),
+            crownP[2] + Math.sin(pA) * reachP * 0.52
+          ];
+          var tipF = [
+            crownP[0] + Math.cos(pA) * reachP,
+            crownP[1] + (isSpear ? archRise * 0.95 : -fSpan * 0.18),
+            crownP[2] + Math.sin(pA) * reachP
+          ];
+          var pw = Math.max(0.032, R * 0.095 * sScale);
+          var nxF = -Math.sin(pA) * pw, nzF = Math.cos(pA) * pw;
+          var fCol = isSpear ? arch.flushColor : arch.foliageColor;
+          mb.addTri(crownP, [midF[0] + nxF, midF[1] - pw * 0.25, midF[2] + nzF], midF, fCol, 0);
+          mb.addTri(crownP, midF, [midF[0] - nxF, midF[1] - pw * 0.25, midF[2] - nzF], fCol, 0);
+          mb.addTri(midF, [midF[0] + nxF, midF[1] - pw * 0.25, midF[2] + nzF], tipF, fCol, 0);
+          mb.addTri(midF, tipF, [midF[0] - nxF, midF[1] - pw * 0.25, midF[2] - nzF], fCol, 0);
+        }
+        if (onto.fruitingIntensity > 0 && sp === 0 && sH > 2.2) {
+          mb.addJewel(shaftBot[0] + 0.14, shaftBot[1] + 0.06, shaftBot[2] + 0.10, onto.subType === 'coconut' ? 0.16 : 0.13, 1.25, arch.fruitColor, 0);
+        }
+        if (ty + sH > maxTopP) maxTopP = ty + sH;
+      }
+      return maxTopP + 0.22;
+    }
+
+    // 7. VITIS ESPALIER TRELLIS & CLIMBING LIANAS (<50cm young muda shoot at base -> climbs & spreads across trellis!)
+    if (onto.archetype === 'vitis-espalier' || onto.archetype === 'liana-climber') {
+      var trH = onto.archetype === 'vitis-espalier' ? 1.72 : 2.02;
+      var postCol = [0.44, 0.30, 0.19, 1.0];
+      if (onto.archetype === 'vitis-espalier') {
+        mb.addBox(tx - 0.62, ty, tz, 0.075, trH, 0.075, 0, postCol, 0);
+        mb.addBox(tx + 0.62, ty, tz, 0.075, trH, 0.075, 0, postCol, 0);
+        mb.addLine([tx - 0.62, ty + trH * 0.65, tz], [tx + 0.62, ty + trH * 0.65, tz], [0.74, 0.78, 0.82, 0.85]);
+        mb.addLine([tx - 0.62, ty + trH * 0.92, tz], [tx + 0.62, ty + trH * 0.92, tz], [0.74, 0.78, 0.82, 0.85]);
+        if (H < 0.95) {
+          // Young <50cm grapevine muda tied at the base of the espalier wire!
+          mb.addBranch([tx, ty, tz], [tx + 0.02, ty + H * 0.85, tz], Math.max(0.008, trkR * 0.9), 0.006, 4, arch.barkColor);
+          mb.addLeafCluster(tx, ty + H * 0.65, tz, R * 0.65, H * 0.22, R * 0.55, baseRot, 0.1, arch.foliageColor, arch.flushColor);
+          mb.addLeafCluster(tx + 0.02, ty + H * 0.90, tz, R * 0.50, H * 0.18, R * 0.45, baseRot + 0.8, 0, arch.flushColor, arch.flushColor);
+          return ty + H + 0.22;
+        }
+        var wireY = Math.min(trH * 0.66, H * 0.68);
+        var cordonSpan = clamp((H - 0.85) * 1.15, 0.18, 1.18);
+        mb.addBranch([tx, ty, tz], [tx + 0.04, ty + wireY, tz], trkR * 0.95, trkR * 0.65, 4, arch.barkColor);
+        mb.addBranch([tx, ty + wireY, tz], [tx - cordonSpan * 0.5, ty + wireY + 0.03, tz], trkR * 0.5, 0.015, 4, arch.barkColor);
+        mb.addBranch([tx, ty + wireY, tz], [tx + cordonSpan * 0.5, ty + wireY + 0.03, tz], trkR * 0.5, 0.015, 4, arch.barkColor);
+        var nVineClusters = clamp(Math.round(2 + onto.growthFrac * 3), 2, 5);
+        for (var vc = 0; vc < nVineClusters; vc++) {
+          var vxOff = (nVineClusters === 1) ? 0 : lerp(-cordonSpan * 0.48, cordonSpan * 0.48, vc / (nVineClusters - 1));
+          mb.addLeafCluster(tx + vxOff, ty + H * 0.86, tz, 0.22 + onto.growthFrac * 0.14, 0.19, 0.20, vc * 0.7, 0, arch.foliageColor, arch.flushColor);
+          if (onto.fruitingIntensity > 0 && vc % 2 === 0) {
+            mb.addJewel(tx + vxOff, ty + wireY - 0.10, tz + 0.11, 0.10, 1.5, arch.fruitColor, 0);
+          }
+        }
+        return ty + Math.max(H, trH) + 0.24;
+      } else {
+        var tutorH = H < 0.85 ? Math.min(1.05, H + 0.25) : trH;
+        mb.addCylinder(tx, ty, tz, H < 0.85 ? 0.018 : 0.048, H < 0.85 ? 0.014 : 0.038, tutorH, 5, postCol, 0);
+        var climbH = H;
+        var nWhorlsL = H < 0.75 ? 2 : clamp(Math.round(2 + onto.growthFrac * 4), 2, 6);
+        for (var lw = 0; lw < nWhorlsL; lw++) {
+          var lf = (lw + 0.5) / nWhorlsL;
+          var lAng = baseRot + lw * 1.45;
+          var lyC = ty + climbH * lf;
+          var cRad = H < 0.75 ? R * 0.65 : (0.20 + onto.growthFrac * 0.18);
+          mb.addLeafCluster(tx + Math.cos(lAng) * (H < 0.75 ? 0.05 : 0.15), lyC, tz + Math.sin(lAng) * (H < 0.75 ? 0.05 : 0.15), cRad, Math.max(0.06, H * 0.12), cRad, lAng, 0.15, arch.foliageColor, arch.flushColor);
+          if (onto.fruitingIntensity > 0 && lw >= 2 && lw % 2 === 0) {
+            mb.addJewel(tx + Math.cos(lAng + 0.8) * 0.28, lyC - 0.08, tz + Math.sin(lAng + 0.8) * 0.28, 0.095, 1.2, arch.fruitColor, 0);
+          }
+        }
+        return ty + Math.max(H, tutorH) + 0.22;
+      }
+    }
+
+    // 8. WOODY SHRUBS, COFFEE, CAMELLIAS & ARCHING BERRY CANES (Multi-stemmed from ground!)
+    if (onto.archetype === 'shrub-berry-bloom') {
+      if (onto.subType === 'coffee') {
+        mb.addBranch([tx, ty, tz], [tx, ty + H * 0.90, tz], trkR * 0.85, 0.015, 4, arch.barkColor);
+        var nCoffeeTiers = clamp(Math.round(2 + onto.growthFrac * 3), 2, 5);
+        for (var ct = 0; ct < nCoffeeTiers; ct++) {
+          var cf = ct / nCoffeeTiers;
+          var cyT = ty + H * lerp(0.24, 0.88, cf);
+          var crT = R * (1.0 - cf * 0.58);
+          mb.addLeafCluster(tx, cyT, tz, crT, 0.13, crT, baseRot + ct * 0.5, 0, arch.foliageColor, arch.flushColor);
+          if (onto.fruitingIntensity > 0 && ct < nCoffeeTiers - 1) {
+            mb.addJewel(tx + Math.cos(baseRot + ct * 1.8) * crT * 0.72, cyT - 0.02, tz + Math.sin(baseRot + ct * 1.8) * crT * 0.72, 0.075, 0.9, arch.fruitColor, 0);
+          }
+        }
+        return ty + H + 0.22;
+      }
+      var nStemsS = clamp(Math.round(3 + onto.growthFrac * 3), 3, 6);
+      for (var ss = 0; ss < nStemsS; ss++) {
+        var sA = baseRot + (ss / nStemsS) * Math.PI * 2;
+        var caneSpread = R * (onto.subType === 'cane' ? 0.78 : 0.56);
+        var tipSX = tx + Math.cos(sA) * caneSpread, tipSZ = tz + Math.sin(sA) * caneSpread;
+        var tipSY = ty + H * (0.58 + (ss % 2) * 0.22);
+        mb.addBranch([tx, ty, tz], [tipSX, tipSY, tipSZ], trkR * 0.55, 0.015, 4, arch.barkColor);
+        mb.addLeafCluster(tipSX, tipSY + 0.10, tipSZ, R * 0.46, H * 0.24, R * 0.42, sA, -0.15, arch.foliageColor, arch.flushColor);
+        if (onto.fruitingIntensity > 0 && (ss % 2 === 0 || onto.subType === 'camellia')) {
+          mb.addJewel(tipSX * 1.06 - tx * 0.06, tipSY + 0.16, tipSZ * 1.06 - tz * 0.06, 0.09, 0.95, arch.fruitColor, 0);
+        }
+      }
+      mb.addLeafCluster(tx, ty + H * 0.76, tz, R * 0.48, H * 0.26, R * 0.48, baseRot, 0, arch.foliageColor, arch.flushColor);
+      return ty + H + 0.24;
+    }
+
+    // 9. ARCHITECTURAL WOODY ORCHARD & FOREST TREES (11 Specialized Tree Habits!)
+    var forkRatio = onto.selfPrunedRatio;
+    if (onto.archetype === 'citrus-upright') forkRatio = lerp(0.16, 0.26, onto.growthFrac);
+    else if (onto.archetype === 'fig-gnarled-palmate' || onto.archetype === 'cashew-sprawling') forkRatio = 0.20;
+    else if (onto.archetype === 'prunus-vase') forkRatio = lerp(0.24, 0.34, onto.growthFrac);
+
+    var forkH = Math.max(H * 0.18, H * forkRatio);
+    var trunkLeanScale = (onto.subType === 'emergent-bole') ? 0.18 : 1.0;
+    var forkPt = [tx + leanX * forkH * trunkLeanScale, ty + forkH, tz + leanZ * forkH * trunkLeanScale];
+    mb.addBranch([tx, ty, tz], forkPt, trkR * 1.28, trkR * 0.88, onto.subType === 'emergent-bole' ? 6 : 5, arch.barkColor);
+
+    // Flared basal root buttresses ('sapopemas') on tall emergent Jequitibá-Branco & Jatobá forest giants!
+    if ((onto.subType === 'emergent-bole' || H >= 9.5) && H >= 5.5) {
+      var buttH = Math.min(2.1, H * 0.11);
+      var buttSpan = trkR * 2.35;
+      for (var bt = 0; bt < 4; bt++) {
+        var btA = baseRot + (bt / 4) * Math.PI * 2;
+        var btPx = -Math.sin(btA) * trkR * 0.35, btPz = Math.cos(btA) * trkR * 0.35;
+        var tipBX = tx + Math.cos(btA) * buttSpan, tipBZ = tz + Math.sin(btA) * buttSpan;
+        mb.addTri([tx + btPx, ty + buttH, tz + btPz], [tx - btPx, ty + buttH, tz - btPz], [tipBX, ty, tipBZ], arch.barkColor, 0);
+      }
+    }
+
+    if (arch.cauliflorous && onto.fruitingIntensity > 0) {
+      var nTrunkFruits = onto.subType === 'jabuticaba' ? 7 : 4;
+      for (var cfJ = 0; cfJ < nTrunkFruits; cfJ++) {
+        var cfFrac = 0.28 + (cfJ / nTrunkFruits) * 0.68;
+        var cfAng = baseRot + cfJ * 2.2;
+        var rSurf = lerp(trkR * 1.2, trkR * 0.9, cfFrac) + 0.03;
+        var fRad = onto.subType === 'jackfruit' ? 0.17 : (onto.subType === 'theobroma' ? 0.11 : 0.065);
+        var fElong = onto.subType === 'jackfruit' ? 1.55 : (onto.subType === 'theobroma' ? 1.45 : 1.0);
+        mb.addJewel(
+          tx + leanX * forkH * cfFrac + Math.cos(cfAng) * rSurf,
+          ty + forkH * cfFrac,
+          tz + leanZ * forkH * cfFrac + Math.sin(cfAng) * rSurf,
+          fRad, fElong, arch.fruitColor, 0
+        );
+      }
+    }
+
+    if (onto.stage === 'seedling' || onto.stage === 'sapling') {
+      var apexSap = [forkPt[0] + leanX * H * 0.08, ty + H * 0.86, forkPt[2] + leanZ * H * 0.08];
+      mb.addBranch(forkPt, apexSap, trkR * 0.82, Math.max(0.005, trkR * 0.36), 4, arch.barkColor);
+      for (var spB = 0; spB < 3; spB++) {
+        var spAng = baseRot + (spB / 3) * Math.PI * 2;
+        var spY = ty + H * (0.42 + spB * 0.14);
+        var spTip = [tx + Math.cos(spAng) * R * 0.76, spY + H * 0.09, tz + Math.sin(spAng) * R * 0.76];
+        mb.addBranch([tx, spY - H * 0.04, tz], spTip, Math.max(0.006, trkR * 0.45), Math.max(0.004, trkR * 0.24), 4, arch.barkColor);
+        mb.addLeafCluster(spTip[0], spTip[1] + H * 0.03, spTip[2], R * 0.56, H * 0.14, R * 0.52, spAng, 0.15, arch.foliageColor, arch.flushColor);
+      }
+      mb.addLeafCluster(apexSap[0], ty + H * 0.90, apexSap[2], R * 0.52, H * 0.14, R * 0.52, baseRot, 0, arch.flushColor, arch.flushColor);
+      return ty + H + 0.20;
+    }
+
+    var nLimbs = onto.scaffoldCount;
+    if (onto.archetype === 'myrtaceae-mottled') nLimbs = Math.max(nLimbs, 5);
+    if (onto.subType === 'emergent-bole' && H >= 8.0) nLimbs = 6;
+
+    var isOpenCenterVase = (onto.archetype === 'prunus-vase' || onto.archetype === 'fig-gnarled-palmate' || onto.archetype === 'cashew-sprawling');
+    var hasCentralLeader = (onto.archetype === 'pome-persimmon-leader' || onto.archetype === 'theobroma-jorquette' || onto.subType === 'emergent-bole' || onto.subType === 'spice-pyramid' || onto.subType === 'caneleira-tall');
+
+    if (hasCentralLeader) {
+      mb.addBranch(forkPt, [forkPt[0], ty + H * 0.86, forkPt[2]], trkR * 0.80, trkR * 0.25, 4, arch.barkColor);
+    }
+
+    for (var lb = 0; lb < nLimbs; lb++) {
+      var lAng = baseRot + (lb / nLimbs) * Math.PI * 2 + ((lb % 2) * 0.18);
+      var spreadFactor = 0.72;
+      var limbTopFrac = 0.74 + (lb % 2) * 0.10;
+      var clRx = R * 0.52, clRy = H * 0.20, clRz = R * 0.48, clPitch = 0;
+
+      if (onto.archetype === 'citrus-upright') {
+        spreadFactor = 0.56 + (lb % 2) * 0.14;
+        limbTopFrac = 0.68 + (lb % 3) * 0.09;
+        clRx = R * 0.48; clRy = H * 0.24; clRz = R * 0.46; clPitch = 0.12;
+      } else if (onto.archetype === 'prunus-vase') {
+        spreadFactor = 0.82;
+        limbTopFrac = 0.72 + (lb % 2) * 0.08;
+        clRx = R * 0.52; clRy = H * (onto.subType === 'peach' ? 0.16 : 0.19); clRz = R * 0.48;
+        clPitch = onto.subType === 'peach' ? -0.22 : -0.08;
+      } else if (onto.archetype === 'fig-gnarled-palmate' || onto.archetype === 'cashew-sprawling') {
+        spreadFactor = 0.86;
+        limbTopFrac = 0.64 + (lb % 2) * 0.12;
+        clRx = R * 0.56; clRy = H * 0.14; clRz = R * 0.56;
+      } else if (onto.archetype === 'pinnate-umbrella-forest' || onto.archetype === 'theobroma-jorquette') {
+        spreadFactor = 0.80;
+        limbTopFrac = lerp(0.58, 0.90, lb / Math.max(1, nLimbs - 1));
+        clRx = R * 0.62; clRy = H * 0.11; clRz = R * 0.58;
+      } else if (onto.archetype === 'annonaceae-distichous') {
+        spreadFactor = 0.78;
+        limbTopFrac = 0.56 + (lb / nLimbs) * 0.30;
+        clRx = R * 0.56; clRy = H * 0.12; clRz = R * 0.40; clPitch = -0.25;
+      } else if (onto.archetype === 'myrtaceae-mottled') {
+        spreadFactor = 0.70;
+        limbTopFrac = 0.66 + (lb % 3) * 0.09;
+        clRx = R * 0.46; clRy = H * 0.18; clRz = R * 0.46;
+      } else if (onto.archetype === 'tropical-broad-evergreen') {
+        spreadFactor = 0.74;
+        limbTopFrac = 0.68 + (lb % 2) * 0.12;
+        clRx = R * 0.58; clRy = H * 0.22; clRz = R * 0.56;
+      }
+
+      var limbStart = hasCentralLeader
+        ? [forkPt[0], lerp(forkPt[1], ty + H * 0.78, (lb / nLimbs) * 0.75), forkPt[2]]
+        : forkPt;
+      var limbEnd = [
+        limbStart[0] + Math.cos(lAng) * R * spreadFactor,
+        ty + H * limbTopFrac,
+        limbStart[2] + Math.sin(lAng) * R * spreadFactor
+      ];
+      mb.addBranch(limbStart, limbEnd, trkR * 0.58, trkR * 0.22, 4, arch.barkColor);
+      mb.addLeafCluster(limbEnd[0], limbEnd[1] + clRy * 0.32, limbEnd[2], clRx, clRy, clRz, lAng, clPitch, arch.foliageColor, arch.flushColor);
+
+      if (onto.archetype === 'citrus-upright') {
+        mb.addJewel(limbEnd[0], limbEnd[1] + clRy * 1.28, limbEnd[2], 0.085 + 0.05 * onto.growthFrac, 2.1, arch.flushColor, 0);
+      }
+
+      if (onto.fruitingIntensity > 0 && !arch.cauliflorous) {
+        var fDist = spreadFactor + 0.18;
+        var fxJ = limbStart[0] + Math.cos(lAng + 0.24) * R * fDist;
+        var fzJ = limbStart[2] + Math.sin(lAng + 0.24) * R * fDist;
+        var fyJ = limbEnd[1] - clRy * 0.15;
+        var fSize = (onto.subType === 'kinkan' || onto.archetype === 'myrtaceae-mottled') ? 0.075 : 0.115;
+        mb.addJewel(fxJ, fyJ, fzJ, fSize, (onto.subType === 'mango' || onto.subType === 'pear') ? 1.35 : 1.0, arch.fruitColor, 0);
+      }
+    }
+
+    if (!isOpenCenterVase) {
+      var topRy = (onto.archetype === 'pinnate-umbrella-forest') ? H * 0.12 : H * 0.22;
+      var topRx = (onto.subType === 'pear' || onto.subType === 'spice-pyramid') ? R * 0.44 : R * 0.60;
+      mb.addLeafCluster(forkPt[0], ty + H * 0.88, forkPt[2], topRx, topRy, topRx, baseRot, 0, arch.foliageColor, arch.flushColor);
+      if (onto.archetype === 'citrus-upright') {
+        mb.addJewel(forkPt[0], ty + H * 0.88 + topRy * 1.15, forkPt[2], 0.095, 2.2, arch.flushColor, 0);
+      }
+    }
+
+    return ty + H + 0.28;
   }
 
   /**
@@ -249,74 +1982,152 @@
    *   Ø 6.0m Geodesic Dome (X=100.15m, Z=18.85m -> 2.40m, exact 3.00m drop from front of house!).
    * - Stepped basalt pond (X=98.1m, Z=10.1m) sits recessed below the north valley terrace.
    */
+  /**
+   * Compute calibrated Paraíso terrain elevation Y (meters) at rotated map (X, Z) meters:
+   * - Level 1 — Shared Lower Valley Plateau (2.40 m):
+   *   Ateliê (63.6, 11.2), Fogueira & Meia-Lua (70.0, 13.55), Casinha (79.7, 9.8),
+   *   Porão / Subsolo of 6x7m A-Frame (92.1, 17.8), Ø 6.0m Geodesic Dome (100.15, 18.85),
+   *   Bambu & Redes (105.0, 10.0), and Depósito (48.7, 15.0) all sit on the 2.40 m valley terrace
+   *   (with Lago de Pedra 98.1, 10.1 recessed ~1.20 m below that terrace).
+   * - Level 2 — Front of 6x6m House (5.40 m, exact +3.00 m above Porão & Domo):
+   *   Smooth hillside S-curve rising in +Z from 2.40 m up to 5.40 m at (91.4, 29.8),
+   *   with the Dome-side East path (X >= 95.8m) slightly steeper than the gentler West paths.
+   * - Level 3 — Garage & Access Patio (5.90 m, exact +0.50 m higher than front of house):
+   *   Smooth driveway rise across Z = 31.2 -> 35.6 m up to 5.90 m across the Garage (Z = 35.4..44.4 m).
+   * - Level 4 — Top of the Land: Palmeira-Azul Upper Triangle (8.90 m .. 9.05 m, +3.00 m above Garage!):
+   *   Held up by the 3.00 m basalt block retaining wall ((93.4, 41.0) -> (111.9, 44.8)), peaking at
+   *   Palmeira-Azul (107.9, 48.5) at the highest point of the lot.
+   */
   function computeTerrainElevation(xm, zm) {
     var x = Number(xm) || 0;
     var z = Number(zm) || 0;
 
-    // 1. Regional Copernicus GLO-30 hillside slope rotated +103.41deg (~10% SSW-to-NNE grade):
-    // High SSW ridge at low X (~10.0m at SW apex X=6m, ~7.0m at Depósito X=48.7m), sloping down toward +X (NNW valley),
-    // while the Eastern road flank (+Z) sits higher than the Northern pond/dome valley pocket (-Z).
-    var ridgeSlope = 10.85 - 0.074 * clamp(x, 0, 86) - 0.024 * Math.max(0, x - 86);
-    var crossSlope = (z - 20.0) * (0.045 + 0.048 * smoothstep(68.0, 96.0, x));
-    var undulation = 0.14 * Math.sin(x * 0.08) * Math.cos(z * 0.10);
-    var h = ridgeSlope + crossSlope + undulation;
+    // 1. Base Smooth Valley-to-Hillside Profile:
+    // Northern/western valley floor (low Z, where Ateliê, Fogueira, Casinha, Porão & Domo live) sits flat at 2.40 m,
+    // rising smoothly uphill as Z increases toward the South-East road (+Z).
+    var eastSteepness = smoothstep(87.2, 95.8, x);
+    var zCurveLow = lerp(15.6, 19.2, eastSteepness);
+    var zCurveHigh = lerp(30.6, 29.2, eastSteepness);
 
-    // 2. Sculpted 3.00m Hillside Cut between Upper 6x6m House Front/Patio (5.40m) and Lower 6x7m Subsolo + Dome Terrace (2.40m)
-    // Contour line runs right behind the 6x6m cabin (around Z=23.2m at X=92m, angling slightly east toward Z=25.0m at X=103m)
-    var compoundMask = 1.0 - smoothstep(14.0, 26.0, Math.hypot((x - 96.5) / 1.15, (z - 23.5) / 1.25) - 4.0);
-    if (compoundMask > 0.001) {
-      var cutContourZ = 22.9 + 0.14 * (x - 91.8);
-      var upperBlend = smoothstep(cutContourZ - 2.3, cutContourZ + 2.5, z);
-      // Slight gentle valley tilt north of Z=14m toward the pond rim (~2.05m) while keeping Z=16..20.5m flat at 2.40m!
-      var northPondDip = (1.0 - smoothstep(10.5, 15.8, z)) * 0.32;
-      var targetCompoundY = lerp(2.40 - northPondDip, 5.40, upperBlend);
-      h = lerp(h, targetCompoundY, compoundMask * 0.94);
+    // Rise 1: 2.40 m (Valley Floor / Porão / Domo / Casinha / Fogueira / Ateliê) -> 5.40 m (House Front Terrace)
+    var toHouseLevel = smoothstep(zCurveLow, zCurveHigh, z);
+    var h = lerp(2.40, 5.40, toHouseLevel);
+
+    // Rise 2: +0.50 m from House Front (5.40 m) up to Garage & Access Patio (5.90 m) across Z = 31.4 .. 35.6 m
+    var toGarageLevel = smoothstep(31.4, 35.6, z);
+    h += 0.50 * toGarageLevel;
+
+    // Subtle natural organic micro-relief ONLY on open orchard slopes away from flat structure pads
+    var padCalm =
+      smoothstep(18.5, 22.0, z) * (1.0 - smoothstep(27.5, 29.5, z)) * (1.0 - smoothstep(85.0, 90.0, x)) * 0.08;
+    h += padCalm * Math.sin(x * 0.11) * Math.cos(z * 0.12);
+
+    // Soft architectural benchmarks ensuring exact surveyed elevations:
+    // A. Front of 6x6m House & South Reading Terrace (91.4, 29.8..31.0) -> exact 5.400 m
+    var dFrontHouse = Math.hypot((x - 91.4) / 4.6, (z - 30.1) / 2.2);
+    if (dFrontHouse < 1.15) {
+      h = lerp(h, 5.40, smoothstep(0, 1, (1.15 - dFrontHouse) / 0.7));
     }
 
-    // Exact surveyed benchmark pins so architectural pads sit 100% level without tilt:
-    // A. Upper 6x6m House Front Bottom Pad (center ~91.4, 28.0, front at 91.4, 29.8) -> 5.400m
-    var dFrontHouse = Math.hypot((x - 91.4) / 5.4, (z - 28.2) / 3.8);
-    if (dFrontHouse < 1.25) {
-      h = lerp(h, 5.40, smoothstep(0, 1, (1.25 - dFrontHouse) / 0.55));
+    // B. Porão / Subsolo 6x7m & North Lake-Facing Stone Patio -> flat excavated 2.400 m pad across the entire Subsolo footprint
+    //    (confined strictly inside |lx| <= 3.80 so East X=96.0 & West X=87.5 outdoor paths preserve their exact smooth hillside ramps!)
+    var hlElev = toHouseLocal(x, z);
+    if (Math.abs(hlElev.lx) < 4.25 && hlElev.lz >= -8.6 && hlElev.lz <= 2.55) {
+      var subMaskX = 1.0 - smoothstep(3.55, 4.25, Math.abs(hlElev.lx));
+      var subMaskZ = smoothstep(-8.6, -7.8, hlElev.lz) * (1.0 - smoothstep(1.85, 2.55, hlElev.lz));
+      h = lerp(h, 2.40, subMaskX * subMaskZ);
+      if (Math.abs(hlElev.lx) <= 3.95 && hlElev.lz >= -7.20 && hlElev.lz <= 2.35) {
+        h = Math.min(h, 2.40);
+      }
+    }
+    var dUnderfloor = Math.hypot((x - 92.1) / 3.8, (z - 16.2) / 3.2);
+    if (dUnderfloor < 1.15) {
+      h = lerp(h, 2.40, smoothstep(0, 1, (1.15 - dUnderfloor) / 0.65));
     }
 
-    // B. Lower 6x7m Walk-Out Underground Studio (Subsolo) Pad (~92.1, 18.0) -> 2.400m
-    var dUnderfloor = Math.hypot((x - 92.1) / 4.8, (z - 17.8) / 3.2);
-    if (dUnderfloor < 1.2) {
-      h = lerp(h, 2.40, smoothstep(0, 1, (1.2 - dUnderfloor) / 0.5));
+    // C. Ø 6,0 m Geodesic Dome Terrace (100.15, 18.85, r=3.0m -> flat 2.400m out to r=3.65m so terrain grid never pokes into brick mandala!),
+    //    plus Pergolado (105.3, 17.8) & Bambu & Redes (105.0, 10.0) -> shared exact 2.400 m East valley shelf
+    var dDomeMeters = Math.hypot(x - 100.15, z - 18.85);
+    if (dDomeMeters < 4.9) {
+      var domeFlatMix = 1.0 - smoothstep(3.65, 4.9, dDomeMeters);
+      h = lerp(h, 2.40, domeFlatMix);
+    }
+    if (x >= 101.8 && x <= 109.2 && z >= 4.8 && z <= 23.8) {
+      var eastDeckBand = smoothstep(101.8, 103.0, x) * (1.0 - smoothstep(20.8, 23.6, z));
+      h = lerp(h, 2.40, eastDeckBand);
     }
 
-    // C. Ø 6,0 m Geodesic Dome Terrace (cx=100.15, cz=18.85) -> 2.400m (exact 3.00m below 5.40m front of house!)
-    var dDomePad = Math.hypot((x - 100.15) / 4.8, (z - 18.85) / 4.4);
-    if (dDomePad < 1.25) {
-      h = lerp(h, 2.40, smoothstep(0, 1, (1.25 - dDomePad) / 0.55));
+    // D. Shared 2.400 m Excavated Valley Court for Depósito (48.7, 15.0), Courtyard (54..62, 11..16.5), Ateliê (63.6, 11.2), Fogueira (70.0, 13.55) & Casinha (79.7, 9.8)
+    if (z <= 17.2 && x >= 40.0 && x <= 86.0) {
+      var valleyBand = 1.0 - smoothstep(15.8, 17.2, z);
+      h = lerp(h, 2.40, valleyBand);
+    }
+    var dDepPad = Math.hypot((x - 48.7) / 6.8, (z - 14.3) / 5.4);
+    if (dDepPad < 1.15) {
+      h = lerp(h, 2.40, smoothstep(0, 1, (1.15 - dDepPad) / 0.55));
     }
 
-    // D. Ateliê pad (~63.6, 11.2) -> ~5.85m
-    var dAtelie = Math.hypot((x - 63.6) / 6.6, (z - 11.2) / 6.0);
-    if (dAtelie < 1.25) {
-      h = lerp(h, 5.85, clamp(1.25 - dAtelie, 0, 1) * 0.85);
+    // D2. Excavated SW Bioconstruction Cut Bank, Dry-Stone Retaining Step (+0.95 m -> 3.35 m), Diagonal Red-Earth Ramp & Rainwater Swale (IMG_8864.MOV!)
+    //     - Behind Depósito & across the Ø 5.0m Old-Roof-Tile Dome front wall (X = 41..62.3m), the ground steps sharply from 2.40m up to 3.35m (+0.95m cut/wall)
+    //     - Between X = 62.3..64.0m (left of the main dry-stone wall), a diagonal red-earth ramp grades smoothly from 2.40m up to 3.35m!
+    if (x >= 40.0 && x <= 66.2 && z >= 15.6 && z <= 25.5) {
+      var swEastFade = 1.0 - smoothstep(64.2, 66.2, x);
+      var swWestFade = smoothstep(40.0, 42.5, x);
+      var swWeight = swWestFade * swEastFade;
+      // Ramp corridor between X = 62.3 and 64.0 widens the Z transition into a walkable slope;
+      // keep cutToeZ at Z = 17.85 (behind the Z = 16.88 dry-stone wall face!) so the 1.8m terrain grid stays 100% flat at 2.40m in front of all 5 stone courses!
+      var inRampBand = smoothstep(61.9, 62.6, x) * (1.0 - smoothstep(63.7, 64.4, x));
+      var cutToeZ = (x < 57.2) ? lerp(17.45, 17.75, clamp((x - 42.0) / 15.2, 0, 1)) : 17.85;
+      var zLowStep = lerp(cutToeZ - 0.15, 16.25, inRampBand);
+      var zHighStep = lerp(cutToeZ + 0.55, 18.95, inRampBand);
+      var upperShelfTarget = 3.35 + Math.max(0, z - 20.6) * 0.14;
+      var cutProfile = lerp(2.40, upperShelfTarget, smoothstep(zLowStep, zHighStep, z));
+      h = lerp(h, cutProfile, swWeight);
+
+      // Shallow rainwater drainage rill along the 2.40m toe of the cut bank & dry-stone retaining wall (Z ~ 16.35m, X = 52.0..62.1m)
+      if (x >= 51.8 && x <= 62.2 && Math.abs(z - 16.38) < 0.45) {
+        var rillMask = (1.0 - Math.abs(z - 16.38) / 0.45) * smoothstep(51.8, 53.0, x) * (1.0 - smoothstep(61.4, 62.2, x));
+        h -= 0.06 * rillMask;
+      }
     }
 
-    // E. Casinha pad (~79.7, 9.8) -> ~4.25m
-    var dCasinha = Math.hypot((x - 79.7) / 6.0, (z - 9.8) / 5.0);
-    if (dCasinha < 1.25) {
-      h = lerp(h, 4.25, clamp(1.25 - dCasinha, 0, 1) * 0.85);
+    // Level 3.350 m pad directly under the WIP Ø 5,0 m Old-Roof-Tile Dome (59.9, 19.9 -> +0.95 m above 2.40 m courtyard!)
+    var dTileDomePad = Math.hypot((x - 59.9) / 3.2, (z - 19.9) / 2.85);
+    if (dTileDomePad < 1.15) {
+      h = lerp(h, 3.35, smoothstep(0, 1, (1.15 - dTileDomePad) / 0.48));
     }
 
-    // F. Bamboo Web Pavilion terrace (~104.9, 10.0) -> ~2.05m
-    var dBamboo = Math.hypot((x - 104.9) / 4.8, (z - 10.0) / 5.4);
-    if (dBamboo < 1.25) {
-      h = lerp(h, 2.05, clamp(1.25 - dBamboo, 0, 1) * 0.85);
+    // E. Lower Garage & Sidewalk Continuation (5.900 m = +0.50 m above 5.40 m House!),
+    //    PLUS the Stone Car Ramp ('rua rente ao muro') climbing from LEFT (Divisa Jair X=111.9 at 5.90 m, wall=2.95 m)
+    //    to RIGHT (X=93.4 at 8.60 m, wall=0.30 m) and continuing to climb alongside the 9 Cedro-Português trees (X=93.4->84.8, 8.60->8.95 m)!
+    var wallProf = computeRetainingWallRampProfile(x);
+    var wallZ = 41.0 + clamp((x - 93.4) / 18.5, 0, 1) * 3.8;
+    if (x >= 92.8 && x <= 112.5 && z >= 35.0 && z <= wallZ + 0.30) {
+      var gPad = smoothstep(34.6, 36.2, z) * smoothstep(92.4, 94.2, x);
+      h = lerp(h, 5.90, gPad * 0.98);
+      if (x >= 93.4 && z >= wallProf.rampNorthZ + 0.38) {
+        var inRampBlend = smoothstep(wallProf.rampNorthZ + 0.38, wallProf.rampNorthZ + 1.35, z);
+        h = lerp(h, wallProf.rampY - 0.04, inRampBlend);
+      }
     }
 
-    // G. Upper Garage & Driveway Patio north of Basalt Retaining Wall (X=94..111, Z=34..41) -> ~5.25m
-    if (x >= 93.0 && x <= 112.0 && z >= 33.0 && z <= 41.2) {
-      var gMask = smoothstep(32.5, 35.0, z) * (1.0 - smoothstep(39.8, 41.5, z)) * smoothstep(92.5, 95.0, x);
-      h = lerp(h, 5.25 - (x - 95.0) * 0.012, gMask * 0.82);
+    // E2. Embankment climbing alongside the 9 Cedro-Português trees & Western Stone Ramp Extension into the +3.0 m Street (X = 78.0 .. 93.6)!
+    if (x >= 78.0 && x < 94.0 && z >= 32.5) {
+      var cedroRampWestFade = smoothstep(78.0, 85.2, x);
+      var cedroEastStop = 1.0 - smoothstep(92.7, 93.6, x); // stops cleanly west of Ingá-Banana #2 (93.5, 36.2) & Ilha/Escada!
+      var zCedroBankStart = lerp(33.2, 36.8, clamp((x - 84.8) / 8.6, 0, 1));
+      var zCedroRoadTop = lerp(36.0, 39.6, clamp((x - 84.8) / 8.6, 0, 1));
+      // Smooth green shoulder rising under the 9 Cedro-Português trees + full ramp elevation across the stone path & Estrada Leste!
+      var bankRise = smoothstep(zCedroBankStart, zCedroRoadTop, z);
+      var inRoadSouth = smoothstep(37.2, 39.8, z + (93.4 - x) * 0.42);
+      var targetWestY = Math.min(8.95, wallProf.rampY);
+      var cedroMask = Math.max(bankRise * cedroEastStop, inRoadSouth) * cedroRampWestFade;
+      if (cedroMask > 0.001) {
+        h = lerp(h, targetWestY - 0.04, cedroMask);
+      }
     }
 
-    // H. Recessed Stepped Basalt Pond basin (94.8..101.4, 5.8..14.2)
+    // F. Recessed Stepped Basalt Pond basin (94.8..101.4, 5.8..14.2) -> recessed 1.20 m below the 2.40 m valley floor
     if (x >= 94.8 && x <= 101.4 && z >= 5.8 && z <= 14.2) {
       var px = Math.min(x - 94.8, 101.4 - x) / 3.3;
       var pz = Math.min(z - 5.8, 14.2 - z) / 4.2;
@@ -325,13 +2136,14 @@
       h -= 1.20 * clamp(stepped * 0.7 + edgeFactor * 0.3, 0, 1);
     }
 
-    // I. Basalt Retaining Wall drop along south garage border: line from (93.4, 41.0) to (111.9, 44.8)
-    if (x > 91.5 && z > 37.5) {
-      var wallZ = 41.0 + ((x - 93.4) / 18.5) * 3.8;
-      if (z > wallZ) {
-        var dropT = clamp((z - wallZ) / 2.2, 0, 1);
-        h -= 1.55 * dropT;
-      }
+    // G. Upper Palmeira-Azul Triangle & +3.00 m Municipal Street ('a rua fica 3m mais alto' -> 8.85..8.95 m, peaking ~9.05 m at Palmeira-Azul 107.9, 48.5)
+    if (z > wallZ + 0.28 && x >= 91.5) {
+      var triEastBlend = smoothstep(91.5, 93.6, x);
+      var wallStep = smoothstep(wallZ + 0.28, wallZ + 1.45, z);
+      var palmDist = Math.hypot((x - 107.9) / 7.5, (z - 48.5) / 6.5);
+      var palmCrown = Math.max(0, 1.0 - palmDist) * 0.15;
+      var targetUpperY = lerp(8.90, 8.85, clamp((x - 93.4) / 18.5, 0, 1)) + palmCrown;
+      h = lerp(h, targetUpperY, wallStep * triEastBlend);
     }
 
     return Math.round(h * 1000) / 1000;
@@ -608,6 +2420,72 @@
       }
     }
 
+    // Oriented 3D tapered woody branch/trunk prism between p0=[x0,y0,z0] and p1=[x1,y1,z1]
+    function addBranch(p0, p1, r0, r1, sides, col) {
+      var dx = p1[0] - p0[0], dy = p1[1] - p0[1], dz = p1[2] - p0[2];
+      var len = Math.hypot(dx, dy, dz);
+      if (len < 1e-4) return;
+      var dirX = dx / len, dirY = dy / len, dirZ = dz / len;
+      var upX = Math.abs(dirY) > 0.92 ? 1 : 0;
+      var upY = Math.abs(dirY) > 0.92 ? 0 : 1;
+      var ux = upY * dirZ, uy = -upX * dirZ, uz = upX * dirY - upY * dirX;
+      var uLen = Math.hypot(ux, uy, uz) || 1;
+      ux /= uLen; uy /= uLen; uz /= uLen;
+      var vx = dirY * uz - dirZ * uy;
+      var vy = dirZ * ux - dirX * uz;
+      var vz = dirX * uy - dirY * ux;
+      var nS = sides || 5;
+      for (var i = 0; i < nS; i++) {
+        var a0 = (i / nS) * Math.PI * 2;
+        var a1 = ((i + 1) / nS) * Math.PI * 2;
+        var c0 = Math.cos(a0), s0 = Math.sin(a0);
+        var c1 = Math.cos(a1), s1 = Math.sin(a1);
+        var b00 = [p0[0] + (ux * c0 + vx * s0) * r0, p0[1] + (uy * c0 + vy * s0) * r0, p0[2] + (uz * c0 + vz * s0) * r0];
+        var b10 = [p0[0] + (ux * c1 + vx * s1) * r0, p0[1] + (uy * c1 + vy * s1) * r0, p0[2] + (uz * c1 + vz * s1) * r0];
+        var b11 = [p1[0] + (ux * c1 + vx * s1) * r1, p1[1] + (uy * c1 + vy * s1) * r1, p1[2] + (uz * c1 + vz * s1) * r1];
+        var b01 = [p1[0] + (ux * c0 + vx * s0) * r1, p1[1] + (uy * c0 + vy * s0) * r1, p1[2] + (uz * c0 + vz * s0) * r1];
+        addQuad(b00, b01, b11, b10, col, 0);
+      }
+    }
+
+    // Sculptural 6-faceted botanical leaf cluster with yaw/pitch orientation & sunlit apical flush color
+    function addLeafCluster(cx, cy, cz, rx, ry, rz, yaw, pitch, baseCol, tipCol) {
+      var cY = Math.cos(yaw || 0), sY = Math.sin(yaw || 0);
+      var cP = Math.cos(pitch || 0), sP = Math.sin(pitch || 0);
+      function lPt(lx, ly, lz) {
+        var y1 = ly * cP - lz * sP;
+        var z1 = ly * sP + lz * cP;
+        return [cx + lx * cY - z1 * sY, cy + y1, cz + lx * sY + z1 * cY];
+      }
+      var top = lPt(0, ry, 0);
+      var bot = lPt(0, -ry * 0.78, 0);
+      var topC = tipCol || baseCol;
+      var shadeC = [baseCol[0] * 0.80, baseCol[1] * 0.82, baseCol[2] * 0.80, baseCol[3] || 1.0];
+      var ring = [];
+      for (var k = 0; k < 6; k++) {
+        var ang = (k / 6) * Math.PI * 2;
+        var wob = (k % 2 === 0) ? 1.04 : 0.92;
+        ring.push(lPt(Math.cos(ang) * rx * wob, ry * 0.06, Math.sin(ang) * rz * wob));
+      }
+      for (var m = 0; m < 6; m++) {
+        var r0 = ring[m], r1 = ring[(m + 1) % 6];
+        addTri(top, r1, r0, topC, 0);
+        addTri(bot, r0, r1, shadeC, 0);
+      }
+    }
+
+    // Ultra-light 8-triangle octahedron jewel for fruits, berries, blossoms, jabuticabas & cacao pods
+    function addJewel(cx, cy, cz, r, ryScale, col, matFlag) {
+      var ry = r * (ryScale || 1.0);
+      var t = [cx, cy + ry, cz], b = [cx, cy - ry, cz];
+      var e0 = [cx + r, cy, cz], e1 = [cx, cy, cz + r], e2 = [cx - r, cy, cz], e3 = [cx, cy, cz - r];
+      var fl = matFlag || 0;
+      addTri(t, e1, e0, col, fl); addTri(t, e2, e1, col, fl);
+      addTri(t, e3, e2, col, fl); addTri(t, e0, e3, col, fl);
+      addTri(b, e0, e1, col, fl); addTri(b, e1, e2, col, fl);
+      addTri(b, e2, e3, col, fl); addTri(b, e3, e0, col, fl);
+    }
+
     return {
       triData: triData,
       lineData: lineData,
@@ -617,7 +2495,10 @@
       addBox: addBox,
       addCylinder: addCylinder,
       addLowPolySphere: addLowPolySphere,
-      addGroundShadowDisc: addGroundShadowDisc
+      addGroundShadowDisc: addGroundShadowDisc,
+      addBranch: addBranch,
+      addLeafCluster: addLeafCluster,
+      addJewel: addJewel
     };
   }
 
@@ -629,9 +2510,18 @@
     var layerState = state.layerState || {};
     var ink = [0.06, 0.09, 0.14, 0.58];
 
-    // 1. Sculpted Tabletop Diorama Terrain Mesh (X: 2..118m, Z: 0..58m at 1.5m grid)
-    var minX = 2, maxX = 118, minZ = 0, maxZ = 58, step = 1.45;
+    // 1. Sculpted Tabletop Diorama Terrain Mesh (X: 2..119m, Z: 0..60m at 1.45m grid — includes full +3m SE road & stone car ramp entrance!)
+    var minX = 2, maxX = 119, minZ = 0, maxZ = 60, step = 1.45;
     var plinthBottomY = -1.6;
+
+    function minDistToPolyline(px, pz, poly) {
+      var bestD2 = 1e9;
+      for (var i = 0; i < poly.length - 1; i++) {
+        var d2 = distToSegmentSq(px, pz, poly[i][0], poly[i][1], poly[i + 1][0], poly[i + 1][1]);
+        if (d2 < bestD2) bestD2 = d2;
+      }
+      return Math.sqrt(bestD2);
+    }
 
     function surfaceColorAt(x, z, y) {
       var inLot = isPointInPolygon(x, z, LOT_POLYGON_METERS);
@@ -643,16 +2533,29 @@
           flag: 0.0
         };
       }
-      // Garage patio polygon
-      if (x >= 93.8 && x <= 111.6 && z >= 35.4 && z <= 43.8 && z <= 41.0 + ((x - 93.4) / 18.5) * 3.8) {
-        return { col: [0.25, 0.30, 0.35, 1.0], flag: 0.0 };
-      }
-      // East country road (Limite Leste diagonal)
-      var roadCenterZ = 6.8 + ((x - 6.0) / 106.8) * 48.8;
-      if (Math.abs(z - (roadCenterZ + 1.4)) < 1.65 && x >= 4 && x <= 115) {
+      // East municipal street ('Estrada Leste' — follows exact curved polyline up to the +3.0 m upper street & ramp entrance!)
+      if (x >= 4 && x <= 118.5 && minDistToPolyline(x, z, ESTRADA_LESTE_POLYLINE) < 1.95) {
         return { col: [0.53, 0.33, 0.20, 1.0], flag: 0.0 };
       }
       if (inLot) {
+        // Active red-earth bioconstruction court, cut-bank & ramp around Depósito & Ø 5m Tile Dome (lote-aereo.jpg & IMG_8864.MOV!)
+        // Notice: upper shelf East of X=62.8 & Z>=18.2 transitions to lush green orchard grass where the frost-cloth sapling sits!
+        var inUpperLeftGrass = smoothstep(62.2, 63.4, x) * smoothstep(17.9, 18.8, z);
+        var redEarthDist = Math.hypot((x - 56.8) / 8.2, (z - 17.2) / 3.6);
+        var rampDist = Math.hypot((x - 63.1) / 1.4, (z - 17.4) / 2.0);
+        var earthMask = Math.max(1.0 - redEarthDist, (1.0 - rampDist) * 0.95) * (1.0 - inUpperLeftGrass * 0.88);
+        if (earthMask > 0.02) {
+          var earthMix = smoothstep(0.0, 0.65, earthMask);
+          return {
+            col: [
+              lerp(0.17, 0.45, earthMix),
+              lerp(0.44, 0.25, earthMix),
+              lerp(0.21, 0.16, earthMix),
+              1.0
+            ],
+            flag: 0.0
+          };
+        }
         // Rich agroforestry grass & subtle 10m grid tint
         var checker = ((Math.floor(x / 10) + Math.floor(z / 10)) % 2 === 0) ? 0.018 : -0.012;
         var lush = clamp((x - 40) / 75, 0, 1) * 0.04;
@@ -812,32 +2715,48 @@
 
       for (var ws = 0; ws < stations.length - 1; ws++) {
         var st0 = stations[ws], st1 = stations[ws + 1];
-        mb.addQuad(st0.pL, st1.pL, st1.pR, st0.pR, pathBedCol, 0);
-        mb.addQuad(st0.cLo, st1.cLo, st1.cLi, st0.cLi, curbWhite, 0);
+        var isBrickWalkway = (wp === 7);
+        var isLakeCobble = (wp === 8);
+        var bedC = isBrickWalkway ? [0.58, 0.36, 0.24, 1.0] : (isLakeCobble ? [0.42, 0.36, 0.33, 1.0] : [0.30, 0.27, 0.26, 1.0]);
+        var crbC = (isBrickWalkway || isLakeCobble) ? [0.64, 0.60, 0.55, 1.0] : curbWhite;
+        mb.addQuad(st0.pL, st1.pL, st1.pR, st0.pR, bedC, 0);
+        mb.addQuad(st0.cLo, st1.cLo, st1.cLi, st0.cLi, crbC, 0);
         mb.addQuad(st0.pL, st0.cLi, st1.cLi, st1.pL, curbSide, 0);
-        mb.addQuad(st0.cRi, st1.cRi, st1.cRo, st0.cRo, curbWhite, 0);
+        mb.addQuad(st0.cRi, st1.cRi, st1.cRo, st0.cRo, crbC, 0);
         mb.addQuad(st1.pR, st1.cRi, st0.cRi, st0.pR, curbSide, 0);
 
-        // Inlaid rust-ochre & slate irregular flagstone mosaic along the curved basalt bed
+        // Rich paired irregular rust-ochre, sandstone & basalt flagstones set in mortar along every curved path (construcao-conjunto-caminhos-domo.jpg!)
         var sLen = Math.hypot(st1.cx - st0.cx, st1.cz - st0.cz);
-        if (sLen > 0.22) {
+        if (sLen > 0.14) {
           var txP = (st1.cx - st0.cx) / sLen, tzP = (st1.cz - st0.cz) / sLen;
-          var stoneShift = ((ws + wp) % 2 === 0) ? -0.13 : 0.13;
-          var stCol = ((ws + wp) % 3 === 0) ? flagstoneSlate : flagstoneRust;
-          var smx = (st0.cx + st1.cx) * 0.5 + st0.nx * stoneShift;
-          var smz = (st0.cz + st1.cz) * 0.5 + st0.nz * stoneShift;
-          var smy = (st0.pL[1] + st0.pR[1] + st1.pL[1] + st1.pR[1]) * 0.25 + 0.008;
-          var fw = 0.26, fl = Math.min(0.34, sLen * 0.38);
-          mb.addQuad(
-            [smx - st0.nx * fw - txP * fl, smy, smz - st0.nz * fw - tzP * fl],
-            [smx - st0.nx * fw + txP * fl, smy, smz - st0.nz * fw + tzP * fl],
-            [smx + st0.nx * fw + txP * fl, smy, smz + st0.nz * fw + tzP * fl],
-            [smx + st0.nx * fw - txP * fl, smy, smz + st0.nz * fw - tzP * fl],
-            stCol, 0
-          );
+          var smy = (st0.pL[1] + st0.pR[1] + st1.pL[1] + st1.pR[1]) * 0.25 + 0.009;
+          var fl = Math.min(0.36, sLen * 0.42);
+          for (var lane = -1; lane <= 1; lane += 2) {
+            var laneOff = lane * 0.20 + (((ws + wp) % 2 === 0) ? 0.03 : -0.03);
+            var smx = (st0.cx + st1.cx) * 0.5 + st0.nx * laneOff;
+            var smz = (st0.cz + st1.cz) * 0.5 + st0.nz * laneOff;
+            var toneIdx = (ws * 2 + (lane > 0 ? 1 : 0) + wp) % 4;
+            var stCol = isBrickWalkway
+              ? ((toneIdx % 2 === 0) ? [0.72, 0.46, 0.29, 1.0] : [0.54, 0.32, 0.20, 1.0])
+              : (toneIdx === 0 ? [0.64, 0.41, 0.25, 1.0]
+                : (toneIdx === 1 ? [0.52, 0.35, 0.24, 1.0]
+                  : (toneIdx === 2 ? [0.69, 0.52, 0.33, 1.0] : flagstoneSlate)));
+            var fw = 0.165;
+            mb.addQuad(
+              [smx - st0.nx * fw - txP * fl, smy, smz - st0.nz * fw - tzP * fl],
+              [smx - st0.nx * fw + txP * fl, smy, smz - st0.nz * fw + tzP * fl],
+              [smx + st0.nx * fw + txP * fl, smy, smz + st0.nz * fw + tzP * fl],
+              [smx + st0.nx * fw - txP * fl, smy, smz + st0.nz * fw - tzP * fl],
+              stCol, 0
+            );
+          }
         }
       }
     }
+
+    // Deferred translucent window glass panes & Geodesic Dome film (drawn at the very end so looking OUT from inside Home Office or Dome sees all trees, Pergolado & Lake!)
+    var deferredWindowQuads = [];
+    var deferredDomeFilmTris = [];
 
     // 2. 3D Paraíso Structures (when Construções layer is active)
     if (layerState.structures !== false) {
@@ -879,10 +2798,108 @@
       var f1L1 = hPt(-hw1, yF1Bot, zN1), f1R1 = hPt(hw1, yF1Bot, zN1);
       var f1Lt0 = hPt(-hw1, yF1Top, zN0), f1Rt0 = hPt(hw1, yF1Top, zN0);
       var f1Lt1 = hPt(-hw1, yF1Top, zN1), f1Rt1 = hPt(hw1, yF1Top, zN1);
-      mb.addQuad(f1L0, f1L1, f1Lt1, f1Lt0, concreteGrey, 0); // West masonry wall
-      mb.addQuad(f1R1, f1R0, f1Rt0, f1Rt1, concreteGrey, 0); // East Dome-corridor masonry wall
-      mb.addQuad(f1L0, f1R0, f1Rt0, f1Lt0, concreteGrey, 0); // North lake-facing concrete portal frame
-      mb.addQuad(f1R1, f1L1, f1Lt1, f1Rt1, [0.30, 0.27, 0.25, 1.0], 0); // South hillside retaining wall
+      mb.addQuad(f1L0, f1L1, f1Lt1, f1Lt0, [0.64, 0.84, 0.68, 1.0], 0); // West mint-green sculpted cob-glass wall (Video u2 t=6,7!)
+      // River-cobble stone plinth + 6 organic rounded cob-glass windows + arched white cellar door on West Floor 1 wall!
+      mb.addQuad(
+        hPt(-hw1 - 0.02, yF1Bot, zN0 + 0.15), hPt(-hw1 - 0.02, yF1Bot, zN1 - 0.15),
+        hPt(-hw1 - 0.02, yF1Bot + 0.62, zN1 - 0.15), hPt(-hw1 - 0.02, yF1Bot + 0.62, zN0 + 0.15),
+        [0.44, 0.30, 0.23, 1.0], 0
+      );
+      var cobGlassWins = [
+        { z0: -6.05, z1: -5.25, y0: -2.18, y1: -0.78 },
+        { z0: -4.95, z1: -4.25, y0: -1.25, y1: -0.76 },
+        { z0: -4.08, z1: -3.45, y0: -1.25, y1: -0.80 },
+        { z0: -4.95, z1: -3.45, y0: -2.18, y1: -1.42 },
+        { z0: -3.22, z1: -2.62, y0: -2.15, y1: -0.82 }
+      ];
+      for (var cgw = 0; cgw < cobGlassWins.length; cgw++) {
+        var cwO = cobGlassWins[cgw];
+        mb.addQuad(
+          hPt(-hw1 - 0.03, cwO.y0, cwO.z0), hPt(-hw1 - 0.03, cwO.y0, cwO.z1),
+          hPt(-hw1 - 0.03, cwO.y1, cwO.z1), hPt(-hw1 - 0.03, cwO.y1, cwO.z0),
+          glassSubCol, glassFlag
+        );
+      }
+      // Arched white cellar door on south end of West Floor 1 wall + West Espada-de-São-Jorge (Sansevieria) planter!
+      mb.addQuad(
+        hPt(-hw1 - 0.03, yF1Bot + 0.08, -2.15), hPt(-hw1 - 0.03, yF1Bot + 0.08, -1.25),
+        hPt(-hw1 - 0.03, yF1Top - 0.48, -1.25), hPt(-hw1 - 0.03, yF1Top - 0.48, -2.15),
+        whiteFrame, 0
+      );
+      for (var wsv = 0; wsv < 8; wsv++) {
+        var wzSv = -5.8 + wsv * 0.52;
+        var wSvPt = hPt(-hw1 - 0.20, 0, wzSv);
+        var wSvGy = computeTerrainElevation(wSvPt[0], wSvPt[2]);
+        mb.addCylinder(wSvPt[0], wSvGy, wSvPt[2], 0.09, 0.02, 0.56 + (wsv % 3) * 0.12, 4, [0.16, 0.54, 0.24, 1.0], 0);
+      }
+      var f1InteriorWall = [0.76, 0.75, 0.72, 1.0];
+      // East Dome-corridor masonry wall framed AROUND the 3-panel walk-out sliding glass door (lz = -4.95..-1.95) so you walk right through!
+      function addEastF1Quad(zA, yA, zB, yB) {
+        var q0 = hPt(hw1, yA, zB), q1 = hPt(hw1, yA, zA), q2 = hPt(hw1, yB, zA), q3 = hPt(hw1, yB, zB);
+        mb.addQuad(q0, q1, q2, q3, concreteGrey, 0);
+        mb.addQuad(q1, q0, q3, q2, f1InteriorWall, 0);
+      }
+      addEastF1Quad(zN0, yF1Bot, -4.95, yF1Top);
+      addEastF1Quad(-1.95, yF1Bot, zN1, yF1Top);
+      addEastF1Quad(-4.95, yF1Top - 0.35, -1.95, yF1Top);
+
+      // North lake-facing concrete portal framed AROUND the Twin Dark-Green French Door Bays ([-2.98..-0.20] & [+0.20..+3.10])!
+      function addNorthF1Quad(xA, yA, xB, yB) {
+        var q0 = hPt(xA, yA, zN0), q1 = hPt(xB, yA, zN0), q2 = hPt(xB, yB, zN0), q3 = hPt(xA, yB, zN0);
+        mb.addQuad(q0, q1, q2, q3, concreteGrey, 0);
+        mb.addQuad(q1, q0, q3, q2, f1InteriorWall, 0);
+      }
+      addNorthF1Quad(-hw1, yF1Bot, -2.98, yF1Top);
+      addNorthF1Quad(-0.20, yF1Bot, 0.20, yF1Top);
+      addNorthF1Quad(3.10, yF1Bot, hw1, yF1Top);
+      addNorthF1Quad(-2.98, yF1Top - 0.26, 3.10, yF1Top);
+
+      // South hillside retaining wall + West interior cob wall face + Walkable Porão Concrete/Stone Floor Slab (y = 2.44m) & Ceiling Joists!
+      mb.addQuad(f1R1, f1L1, f1Lt1, f1Rt1, [0.30, 0.27, 0.25, 1.0], 0);
+      mb.addQuad(f1L1, f1R1, f1Rt1, f1Lt1, [0.46, 0.42, 0.38, 1.0], 0);
+      mb.addQuad(f1L1, f1L0, f1Lt0, f1Lt1, [0.68, 0.82, 0.70, 1.0], 0);
+      mb.addQuad(
+        hPt(-hw1 + 0.04, yF1Bot + 0.04, zN0 + 0.04), hPt(-hw1 + 0.04, yF1Bot + 0.04, zN1 - 0.04),
+        hPt(hw1 - 0.04, yF1Bot + 0.04, zN1 - 0.04),  hPt(hw1 - 0.04, yF1Bot + 0.04, zN0 + 0.04),
+        [0.54, 0.52, 0.49, 1.0], 0, [0, 1, 0]
+      );
+      // Subsolo ceiling underside split cleanly around the West Porão Stairwell (50cm parallel to West wall: lx = -2.98..-2.14, lz = -4.52..-1.36)!
+      mb.addQuad(
+        hPt(-hw1 + 0.04, yF1Top - 0.02, -4.52), hPt(-hw1 + 0.04, yF1Top - 0.02, zN0 + 0.04),
+        hPt(hw1 - 0.04, yF1Top - 0.02, zN0 + 0.04), hPt(hw1 - 0.04, yF1Top - 0.02, -4.52),
+        [0.44, 0.28, 0.16, 1.0], 0, [0, -1, 0]
+      );
+      mb.addQuad(
+        hPt(-hw1 + 0.04, yF1Top - 0.02, -1.36), hPt(-hw1 + 0.04, yF1Top - 0.02, -4.52),
+        hPt(-2.98, yF1Top - 0.02, -4.52), hPt(-2.98, yF1Top - 0.02, -1.36),
+        [0.44, 0.28, 0.16, 1.0], 0, [0, -1, 0]
+      );
+      mb.addQuad(
+        hPt(-2.14, yF1Top - 0.02, -1.36), hPt(-2.14, yF1Top - 0.02, -4.52),
+        hPt(hw1 - 0.04, yF1Top - 0.02, -4.52), hPt(hw1 - 0.04, yF1Top - 0.02, -1.36),
+        [0.44, 0.28, 0.16, 1.0], 0, [0, -1, 0]
+      );
+      mb.addQuad(
+        hPt(-hw1 + 0.04, yF1Top - 0.02, zN1 - 0.04), hPt(-hw1 + 0.04, yF1Top - 0.02, -1.36),
+        hPt(hw1 - 0.04, yF1Top - 0.02, -1.36), hPt(hw1 - 0.04, yF1Top - 0.02, zN1 - 0.04),
+        [0.44, 0.28, 0.16, 1.0], 0, [0, -1, 0]
+      );
+      // Interior Wooden Staircase 50cm parallel to the West wall (lx = -2.56, width 0.84m -> lx = -2.98..-2.14, 0.50m from -3.48 wall!),
+      // rotated -90° from the transverse upstairs stairs so it descends Northward (lz = -1.48 -> -4.40) right from the bottom of the upstairs stairs!
+      var stair95Yaw = houseYaw - (95 * Math.PI / 180);
+      for (var pst = 0; pst < 9; pst++) {
+        var ptFrac = pst / 8;
+        var pzSt = lerp(-4.40, -1.48, ptFrac);
+        var pySt = lerp(yF1Bot + 0.12, -0.06, ptFrac);
+        var pStepW = hPt(-2.56, pySt, pzSt);
+        mb.addBox(pStepW[0], hY + pySt - 0.06, pStepW[2], 0.82, 0.08, 0.36, houseYaw, woodWarm, 0, ink);
+      }
+      mb.addBranch(hPt(-2.96, yF1Bot + 0.06, -4.48), hPt(-2.96, -0.04, -1.40), 0.042, 0.042, 4, woodDark);
+      mb.addBranch(hPt(-2.16, yF1Bot + 0.06, -4.48), hPt(-2.16, -0.04, -1.40), 0.042, 0.042, 4, woodDark);
+      mb.addBranch(hPt(-2.16, yF1Bot + 0.92, -4.48), hPt(-2.16, 0.88, -1.40), 0.035, 0.035, 4, pineSoffit);
+      // Rustic Porão Potting / Storage Table along SE interior corner (keeping bottom stair landing wide open!)
+      var subBench = hPt(2.55, yF1Bot + 0.04, -0.95);
+      mb.addBox(subBench[0], hY + yF1Bot + 0.04, subBench[2], 0.72, 0.78, 1.65, houseYaw, woodWarm, 0, ink);
 
       // White-plastered West corner column & East timber-clad cantilever return (from paraiso-aframe-panoramic-facade.jpg!)
       mb.addQuad(
@@ -897,85 +2914,632 @@
       );
 
       // Two Dark Forest-Green 4-Panel Glazed Folding/French Door Bays + Top Transoms Facing the Lake!
+      // (Center-east double leaves gb=1, lf=0..1 are folded OPEN so you can walk straight in from the Lake Forecourt Patio!)
+      var seeThroughSubGlass = sun.isNight ? [0.98, 0.76, 0.36, 0.82] : [0.16, 0.34, 0.30, 0.42];
       var greenBays = [
         { x0: -2.98, x1: -0.20 }, // West lake-facing door bay
-        { x0: 0.20,  x1: 3.10 }   // East lake-facing door bay
+        { x0: 0.20,  x1: 3.10 }   // East lake-facing door bay (left 2 leaves open for walk-in entry!)
       ];
       for (var gb = 0; gb < greenBays.length; gb++) {
         var gBay = greenBays[gb];
-        // Outer forest-green timber frame
-        mb.addQuad(
-          hPt(gBay.x0, yF1Bot + 0.03, zN0 - 0.03), hPt(gBay.x1, yF1Bot + 0.03, zN0 - 0.03),
-          hPt(gBay.x1, yF1Top - 0.26, zN0 - 0.03), hPt(gBay.x0, yF1Top - 0.26, zN0 - 0.03),
-          forestGreenDoor, 0
-        );
-        // 4 tall glass door leaves + 4 rectangular top transom lights per bay
         var leafSpan = (gBay.x1 - gBay.x0) / 4;
+        // Top transom header bar & outer side jambs
+        mb.addBox(hPt((gBay.x0 + gBay.x1) * 0.5, yF1Top - 0.68, zN0 - 0.03)[0], hY + yF1Top - 0.68, hPt((gBay.x0 + gBay.x1) * 0.5, yF1Top - 0.68, zN0 - 0.03)[2], gBay.x1 - gBay.x0, 0.08, 0.07, houseYaw, forestGreenDoor, 0);
+        mb.addBox(hPt((gBay.x0 + gBay.x1) * 0.5, yF1Top - 0.32, zN0 - 0.03)[0], hY + yF1Top - 0.32, hPt((gBay.x0 + gBay.x1) * 0.5, yF1Top - 0.32, zN0 - 0.03)[2], gBay.x1 - gBay.x0, 0.08, 0.07, houseYaw, forestGreenDoor, 0);
         for (var lf = 0; lf < 4; lf++) {
-          var lxA = gBay.x0 + lf * leafSpan + 0.07;
-          var lxB = gBay.x0 + (lf + 1) * leafSpan - 0.07;
-          // Main door glass leaf
-          mb.addQuad(
-            hPt(lxA, yF1Bot + 0.12, zN0 - 0.05), hPt(lxB, yF1Bot + 0.12, zN0 - 0.05),
-            hPt(lxB, yF1Top - 0.72, zN0 - 0.05), hPt(lxA, yF1Top - 0.72, zN0 - 0.05),
-            glassSubCol, glassFlag
-          );
-          // Top rectangular transom pane
-          mb.addQuad(
-            hPt(lxA, yF1Top - 0.62, zN0 - 0.05), hPt(lxB, yF1Top - 0.62, zN0 - 0.05),
-            hPt(lxB, yF1Top - 0.34, zN0 - 0.05), hPt(lxA, yF1Top - 0.34, zN0 - 0.05),
-            glassSubCol, glassFlag
-          );
+          var lxA = gBay.x0 + lf * leafSpan + 0.05;
+          var lxB = gBay.x0 + (lf + 1) * leafSpan - 0.05;
+          var isWalkOpenLeaf = (gb === 1 && (lf === 0 || lf === 1));
+          // Top rectangular transom pane (always glazed above headroom)
+          deferredWindowQuads.push([
+            hPt(lxA, yF1Top - 0.60, zN0 - 0.04), hPt(lxB, yF1Top - 0.60, zN0 - 0.04),
+            hPt(lxB, yF1Top - 0.34, zN0 - 0.04), hPt(lxA, yF1Top - 0.34, zN0 - 0.04),
+            seeThroughSubGlass, glassFlag
+          ]);
+          if (!isWalkOpenLeaf) {
+            // Closed door leaf frame + see-through glass
+            mb.addLine(hPt(lxA, yF1Bot + 0.05, zN0 - 0.04), hPt(lxA, yF1Top - 0.66, zN0 - 0.04), forestGreenDoor);
+            mb.addLine(hPt(lxB, yF1Bot + 0.05, zN0 - 0.04), hPt(lxB, yF1Top - 0.66, zN0 - 0.04), forestGreenDoor);
+            deferredWindowQuads.push([
+              hPt(lxA, yF1Bot + 0.08, zN0 - 0.04), hPt(lxB, yF1Bot + 0.08, zN0 - 0.04),
+              hPt(lxB, yF1Top - 0.68, zN0 - 0.04), hPt(lxA, yF1Top - 0.68, zN0 - 0.04),
+              seeThroughSubGlass, glassFlag
+            ]);
+          }
         }
       }
 
-      // East Side White-Framed 3-Panel Walk-Out Glass Door Facing the Dome Corridor (paraiso-east-solar-array-walkways.jpg!)
-      mb.addQuad(
-        hPt(hw1 + 0.02, yF1Bot + 0.05, -4.95), hPt(hw1 + 0.02, yF1Bot + 0.05, -1.95),
-        hPt(hw1 + 0.02, yF1Top - 0.35, -1.95), hPt(hw1 + 0.02, yF1Top - 0.35, -4.95),
-        whiteFrame, 0
-      );
+      // East Side White-Framed 3-Panel Walk-Out Glass Door Facing the Dome Corridor (middle leaf edp=1 slid OPEN for walk-in entry!)
+      mb.addLine(hPt(hw1 + 0.03, yF1Bot + 0.05, -4.95), hPt(hw1 + 0.03, yF1Bot + 0.05, -1.95), whiteFrame);
+      mb.addLine(hPt(hw1 + 0.03, yF1Top - 0.35, -4.95), hPt(hw1 + 0.03, yF1Top - 0.35, -1.95), whiteFrame);
+      mb.addLine(hPt(hw1 + 0.03, yF1Bot + 0.05, -4.95), hPt(hw1 + 0.03, yF1Top - 0.35, -4.95), whiteFrame);
+      mb.addLine(hPt(hw1 + 0.03, yF1Bot + 0.05, -1.95), hPt(hw1 + 0.03, yF1Top - 0.35, -1.95), whiteFrame);
       for (var edp = 0; edp < 3; edp++) {
-        var ezA = -4.85 + edp * 0.96, ezB = ezA + 0.84;
+        if (edp === 1) continue; // Middle sliding door leaf is open!
+        var ezA = -4.88 + edp * 0.98, ezB = ezA + 0.88;
+        mb.addLine(hPt(hw1 + 0.03, yF1Bot + 0.08, ezA), hPt(hw1 + 0.03, yF1Top - 0.38, ezA), whiteFrame);
+        mb.addLine(hPt(hw1 + 0.03, yF1Bot + 0.08, ezB), hPt(hw1 + 0.03, yF1Top - 0.38, ezB), whiteFrame);
+        deferredWindowQuads.push([
+          hPt(hw1 + 0.04, yF1Bot + 0.10, ezA), hPt(hw1 + 0.04, yF1Bot + 0.10, ezB),
+          hPt(hw1 + 0.04, yF1Top - 0.40, ezB), hPt(hw1 + 0.04, yF1Top - 0.40, ezA),
+          seeThroughSubGlass, glassFlag
+        ]);
+      }
+
+      // Lake-Front Mortared Sandstone/Brick Forecourt Patio + Rustic Stacked-Stone Retaining Beds + Left-Side Water Drainage System!
+      // 1) Grounded mortared irregular sandstone/terracotta forecourt slab right outside the dark-green Floor 1 doors (construcao-casa-aframe-fachada.jpg!)
+      var patioSand = [0.64, 0.52, 0.43, 1.0];
+      var pfCenter = hPt(-0.04, yF1Bot - 0.16, -7.52);
+      mb.addBox(pfCenter[0], pfCenter[1], pfCenter[2], 6.88, 0.20, 1.44, houseYaw, patioSand, 0, [0.50, 0.42, 0.35, 0.75]);
+      // Staggered natural sandstone & warm stone flagstone mosaic across the Floor 1 forecourt patio (no zebra stripes!)
+      for (var pRow = 0; pRow < 2; pRow++) {
+        var pzA = -8.12 + pRow * 0.64, pzB = pzA + 0.56;
+        var rowShift = (pRow === 0) ? -0.18 : 0.18;
+        for (var pfs = -3; pfs <= 2; pfs++) {
+          var pxA = pfs * 1.04 + rowShift + 0.06;
+          var pxB = pxA + 0.92;
+          var flagTone = ((pfs + pRow) % 3 === 0)
+            ? [0.60, 0.46, 0.36, 1.0]
+            : (((pfs + pRow) % 2 === 0) ? [0.67, 0.55, 0.45, 1.0] : [0.57, 0.49, 0.43, 1.0]);
+          mb.addQuad(
+            hPt(pxA, yF1Bot + 0.046, pzA), hPt(pxA, yF1Bot + 0.046, pzB),
+            hPt(pxB, yF1Bot + 0.046, pzB), hPt(pxB, yF1Bot + 0.046, pzA),
+            flagTone, 0
+          );
+        }
+      }
+      // 2) Asymmetric Front Retaining Garden Beds matching construcao-casa-aframe-fachada.jpg:
+      //    - Left/East bed (lx = +0.52 .. +3.28) adjacent to the rust-iron drainage grate
+      //    - Central recessed two-step stone threshold channel (lx = -0.45 .. +0.48)
+      //    - Right/West narrower stone-curbed bed (lx = -2.10 .. -0.48) leaving clear space on the right for the diagonal herringbone brick path!
+      var bedConfigs = [
+        { lx: -1.28, w: 1.58 }, // Compact Right/West stone-curbed planter (leaves lx = -3.4..-2.1 open for diagonal brick path!)
+        { lx: 1.90,  w: 2.52 }  // Wider Left/East brick-and-timber planter next to the rust-iron drainage grate
+      ];
+      for (var fp = 0; fp < bedConfigs.length; fp++) {
+        var bcF = bedConfigs[fp];
+        var pCenter = hPt(bcF.lx, yF1Bot - 0.16, -8.72);
+        mb.addBox(pCenter[0], pCenter[1], pCenter[2], bcF.w, 0.30, 0.92, houseYaw, [0.46, 0.30, 0.22, 1.0], 0, [0.72, 0.68, 0.64, 0.75]);
+        mb.addBox(pCenter[0], pCenter[1] + 0.30, pCenter[2], bcF.w - 0.22, 0.04, 0.68, houseYaw, [0.24, 0.42, 0.20, 1.0], 0);
+      }
+      // Central recessed two-step stone threshold slab between the two front retaining beds
+      var threshPt = hPt(0.02, yF1Bot - 0.12, -8.68);
+      mb.addBox(threshPt[0], threshPt[1], threshPt[2], 0.90, 0.16, 0.88, houseYaw, [0.58, 0.56, 0.52, 1.0], 0, ink);
+
+      // 3) LEFT-SIDE WATER DRAINAGE SYSTEM (between East/Left wall of House and Geodesic Dome — uploaded_media_0 left side!):
+      //    - 5 tiered semicircular concrete half-pipe cascade troughs (calhas meia-cana escalonadas) + basalt boulder settings
+      //    - Concrete open-top drainage channel running forward beside the patio & Dome concrete ring into the Stepped Basalt Lake
+      //    - Rust-brown slatted iron/steel drainage grate bridge at the front-left corner of the patio!
+      var drainConcrete = [0.68, 0.70, 0.69, 1.0];
+      var drainInner = [0.34, 0.38, 0.40, 1.0];
+      var drainWater = [0.16, 0.62, 0.76, 0.85];
+      for (var dc = 0; dc < 5; dc++) {
+        var dzC = 22.2 - dc * 1.42;
+        var dxC = 95.74;
+        var dyC = computeTerrainElevation(dxC, dzC);
+        // Semicircular U-shaped concrete half-pipe cascade trough (left lip, bottom channel, right lip)
+        mb.addBox(dxC - 0.25, dyC - 0.02, dzC, 0.12, 0.26, 1.25, 0.05, drainConcrete, 0, ink);
+        mb.addBox(dxC + 0.25, dyC - 0.02, dzC, 0.12, 0.26, 1.25, 0.05, drainConcrete, 0, ink);
+        mb.addBox(dxC, dyC - 0.04, dzC, 0.42, 0.10, 1.28, 0.05, drainInner, 0);
+        // Cascading water ribbon inside each half-pipe trough
         mb.addQuad(
-          hPt(hw1 + 0.04, yF1Bot + 0.14, ezA), hPt(hw1 + 0.04, yF1Bot + 0.14, ezB),
-          hPt(hw1 + 0.04, yF1Top - 0.45, ezB), hPt(hw1 + 0.04, yF1Top - 0.45, ezA),
-          glassSubCol, glassFlag
+          [dxC - 0.14, dyC + 0.08, dzC - 0.58], [dxC - 0.14, dyC + 0.20, dzC + 0.58],
+          [dxC + 0.14, dyC + 0.20, dzC + 0.58], [dxC + 0.14, dyC + 0.08, dzC - 0.58],
+          drainWater, 1.0
+        );
+        // Natural dark basalt boulders cradling the half-pipe drainage cascade on the hillside
+        mb.addLowPolySphere(dxC - 0.40, dyC + 0.12, dzC + 0.25, 0.22, 0.15, 0.24, 3, 5, [0.24, 0.24, 0.27, 1.0], 0);
+        mb.addLowPolySphere(dxC + 0.40, dyC + 0.10, dzC - 0.20, 0.20, 0.13, 0.22, 3, 5, [0.28, 0.26, 0.25, 1.0], 0);
+      }
+      // Forward Concrete Open-Top Drainage Trench (Z = 16.0 -> 13.55m, discharging directly into the SW corner of the Stepped Basalt Lake!)
+      for (var dtSeg = 0; dtSeg < 4; dtSeg++) {
+        var tz0 = 16.0 - dtSeg * 0.62, tz1 = tz0 - 0.62;
+        var tzMid = (tz0 + tz1) * 0.5;
+        var txCh = 95.68 - dtSeg * 0.05;
+        var tyCh = computeTerrainElevation(txCh, tzMid);
+        mb.addBox(txCh - 0.28, tyCh - 0.08, tzMid, 0.12, 0.18, 0.64, 0.04, drainConcrete, 0);
+        mb.addBox(txCh + 0.28, tyCh - 0.08, tzMid, 0.12, 0.18, 0.64, 0.04, drainConcrete, 0);
+        mb.addBox(txCh, tyCh - 0.10, tzMid, 0.46, 0.06, 0.64, 0.04, drainInner, 0);
+        mb.addQuad(
+          [txCh - 0.18, tyCh + 0.01, tz1], [txCh - 0.18, tyCh + 0.02, tz0],
+          [txCh + 0.18, tyCh + 0.02, tz0], [txCh + 0.18, tyCh + 0.01, tz1],
+          drainWater, 1.0
         );
       }
-
-      // Lake-Front Terracotta Brick Patio + Twin Raised Brick Garden Planters & Central Steps (in front of Floor 1!)
-      mb.addQuad(
-        hPt(-3.80, yF1Bot + 0.03, -8.50), hPt(-3.80, yF1Bot + 0.03, zN0),
-        hPt(3.80, yF1Bot + 0.03, zN0),    hPt(3.80, yF1Bot + 0.03, -8.50),
-        terracottaBrick, 0
-      );
-      var frontPlanterSides = [-2.05, 2.05];
-      for (var fp = 0; fp < frontPlanterSides.length; fp++) {
-        var pCenter = hPt(frontPlanterSides[fp], yF1Bot - 0.12, -9.05);
-        mb.addBox(pCenter[0], pCenter[1], pCenter[2], 2.75, 0.38, 1.05, houseYaw, terracottaBrick, 0, ink);
-        mb.addBox(pCenter[0], pCenter[1] + 0.38, pCenter[2], 2.45, 0.06, 0.78, houseYaw, [0.20, 0.46, 0.22, 1.0], 0);
+      // Rust-Brown Ribbed Iron/Steel Drainage Grate Bridge (X=95.64, Z=14.42 — bottom-left of uploaded_media_0!)
+      var grX = 95.64, grZ = 14.42;
+      var grY = computeTerrainElevation(grX, grZ) + 0.07;
+      mb.addBox(grX, grY, grZ, 0.96, 0.05, 0.94, 0.05, [0.46, 0.22, 0.13, 1.0], 0, [0.28, 0.13, 0.08, 0.95]);
+      for (var grBar = -3; grBar <= 3; grBar++) {
+        var barZ = grZ + grBar * 0.12;
+        mb.addLine([grX - 0.44, grY + 0.055, barZ], [grX + 0.44, grY + 0.055, barZ], [0.76, 0.42, 0.24, 0.95]);
       }
-      // Central 2 stone steps descending from the Floor 1 patio toward the Lake
-      var stepN1 = hPt(0, yF1Bot - 0.14, -8.85), stepN2 = hPt(0, yF1Bot - 0.28, -9.35);
-      mb.addBox(stepN1[0], stepN1[1], stepN1[2], 1.15, 0.18, 0.48, houseYaw, concreteGrey, 0, ink);
-      mb.addBox(stepN2[0], stepN2[1], stepN2[2], 1.15, 0.18, 0.48, houseYaw, concreteGrey, 0, ink);
 
-      // --- FLOOR 2 (y = 5.22m .. 7.82m, ly = -0.18 .. +2.42): Cantilevered Hardwood Home Office + Twin Chamfered Hexagonal Windows! ---
+      // --- FLOOR 2 (y = 5.22m .. 7.82m, ly = -0.18 .. +2.42): LiDAR-Calibrated Interior, True See-Through Windows & Wall of Instruments! ---
       var hw2 = 3.66, yF2Bot = -0.18, yF2Top = 2.42;
-      var f2L0 = hPt(-hw2, yF2Bot, zN0 - 0.04), f2R0 = hPt(hw2, yF2Bot, zN0 - 0.04);
-      var f2L1 = hPt(-hw2, yF2Bot, zN1),        f2R1 = hPt(hw2, yF2Bot, zN1);
-      var f2Lt0 = hPt(-hw2, yF2Top, zN0 - 0.04), f2Rt0 = hPt(hw2, yF2Top, zN0 - 0.04);
-      var f2Lt1 = hPt(-hw2, yF2Top, zN1),        f2Rt1 = hPt(hw2, yF2Top, zN1);
-      mb.addQuad(f2L0, f2L1, f2Lt1, f2Lt0, woodDark, 0); // West Floor 2 hardwood wall
-      mb.addQuad(f2R1, f2R0, f2Rt0, f2Rt1, woodDark, 0); // East Floor 2 hardwood wall
-      mb.addQuad(f2L0, f2R0, f2Rt0, f2Lt0, woodWarm, 0); // North Lake-facing Floor 2 hardwood facade
+      var zNW = zN0 - 0.04;
+      var f2L0 = hPt(-hw2, yF2Bot, zNW), f2R0 = hPt(hw2, yF2Bot, zNW);
+      var f2Lt0 = hPt(-hw2, yF2Top, zNW), f2Rt0 = hPt(hw2, yF2Top, zNW);
+      var pineInterior = [0.66, 0.43, 0.23, 1.0];
+      var seeThroughGlassCol = sun.isNight ? [1.0, 0.82, 0.40, 0.88] : [0.20, 0.44, 0.58, 0.32];
+
+      // Double-sided West & East side walls WITH TRUE CUTOUT OPENINGS matching the 3D LiDAR scan!
+      function addDoubleSidedWestWall(zA, yA, zB, yB) {
+        mb.addQuad(hPt(-hw2, yA, zA), hPt(-hw2, yA, zB), hPt(-hw2, yB, zB), hPt(-hw2, yB, zA), woodDark, 0);
+        mb.addQuad(hPt(-hw2 + 0.02, yA, zB), hPt(-hw2 + 0.02, yA, zA), hPt(-hw2 + 0.02, yB, zA), hPt(-hw2 + 0.02, yB, zB), pineInterior, 0);
+      }
+      function addDoubleSidedEastWall(zA, yA, zB, yB) {
+        mb.addQuad(hPt(hw2, yA, zB), hPt(hw2, yA, zA), hPt(hw2, yB, zA), hPt(hw2, yB, zB), woodDark, 0);
+        mb.addQuad(hPt(hw2 - 0.02, yA, zA), hPt(hw2 - 0.02, yA, zB), hPt(hw2 - 0.02, yB, zB), hPt(hw2 - 0.02, yB, zA), pineInterior, 0);
+      }
+      function addSideWindowFrameAndGlass(xWall, outSgn, zA, yA, zB, yB, addCenterSplit) {
+        var xExt = xWall + outSgn * 0.025, xInt = xWall - outSgn * 0.025, xGls = xWall + outSgn * 0.005;
+        mb.addLine(hPt(xExt, yA, zA), hPt(xExt, yA, zB), whiteFrame);
+        mb.addLine(hPt(xExt, yB, zA), hPt(xExt, yB, zB), whiteFrame);
+        mb.addLine(hPt(xExt, yA, zA), hPt(xExt, yB, zA), whiteFrame);
+        mb.addLine(hPt(xExt, yA, zB), hPt(xExt, yB, zB), whiteFrame);
+        mb.addLine(hPt(xInt, yA, zA), hPt(xInt, yA, zB), whiteFrame);
+        mb.addLine(hPt(xInt, yB, zA), hPt(xInt, yB, zB), whiteFrame);
+        mb.addLine(hPt(xInt, yA, zA), hPt(xInt, yB, zA), whiteFrame);
+        mb.addLine(hPt(xInt, yA, zB), hPt(xInt, yB, zB), whiteFrame);
+        if (addCenterSplit) {
+          var zMid = (zA + zB) * 0.5;
+          mb.addLine(hPt(xExt, yA, zMid), hPt(xExt, yB, zMid), whiteFrame);
+          mb.addLine(hPt(xInt, yA, zMid), hPt(xInt, yB, zMid), whiteFrame);
+        }
+        deferredWindowQuads.push([
+          hPt(xGls, yA + 0.02, zA + 0.02), hPt(xGls, yA + 0.02, zB - 0.02),
+          hPt(xGls, yB - 0.02, zB - 0.02), hPt(xGls, yB - 0.02, zA + 0.02),
+          seeThroughGlassCol, glassFlag
+        ]);
+      }
+
+      // 1) WEST WALL: Tall Panoramic Sofa Window (lz=-5.68..-4.22, ly=0.56..2.24) + 4 Horizontal Clerestory Ribbon Windows (lz=-3.18..+0.34, ly=1.04..1.48)!
+      addDoubleSidedWestWall(zNW, yF2Bot, -5.68, yF2Top);            // NW art wall post
+      addDoubleSidedWestWall(-5.68, yF2Bot, -4.22, 0.56);            // Sill below tall West sofa window
+      addDoubleSidedWestWall(-5.68, 2.24, -4.22, yF2Top);            // Lintel above tall West sofa window
+      addSideWindowFrameAndGlass(-hw2, -1, -5.68, 0.56, -4.22, 2.24, true);
+      addDoubleSidedWestWall(-4.22, yF2Bot, -3.18, yF2Top);          // Solid pine desk wall bay between Tall Window & Clerestory #1
+      addDoubleSidedWestWall(-3.18, yF2Bot, 0.34, 1.04);             // Lower pine wall behind framed landscape painting & 88-key digital piano
+      addDoubleSidedWestWall(-3.18, 1.48, 0.34, yF2Top);             // Upper golden-pine INSTRUMENT GALLERY wall (20cm clear wood below Split AC!)
+      var westClerestories = [
+        [-3.18, -2.30], [-2.25, -1.38], [-1.33, -0.45], [-0.41, 0.34]
+      ];
+      for (var wcIdx = 0; wcIdx < westClerestories.length; wcIdx++) {
+        var wcSpan = westClerestories[wcIdx];
+        addSideWindowFrameAndGlass(-hw2, -1, wcSpan[0], 1.04, wcSpan[1], 1.48, false);
+        if (wcIdx < westClerestories.length - 1) {
+          addDoubleSidedWestWall(wcSpan[1], 1.04, westClerestories[wcIdx + 1][0], 1.48);
+        }
+      }
+      addDoubleSidedWestWall(0.34, yF2Bot, zN1, yF2Top);
+
+      // 2) EAST WALL: Tall Panoramic Lake/Dome Window (lz=-5.88..-4.40, ly=0.62..2.24) + 3 Horizontal Kitchen Windows (ly=1.08..1.48)!
+      addDoubleSidedEastWall(zNW, yF2Bot, -5.88, yF2Top);            // NE corner plant-shelf post
+      addDoubleSidedEastWall(-5.88, yF2Bot, -4.40, 0.62);            // Sill below tall East panoramic window
+      addDoubleSidedEastWall(-5.88, 2.24, -4.40, yF2Top);            // Lintel above tall East panoramic window
+      addSideWindowFrameAndGlass(hw2, 1, -5.88, 0.62, -4.40, 2.24, true);
+      addDoubleSidedEastWall(-4.40, yF2Bot, -4.22, yF2Top);          // Post before stove window
+      addDoubleSidedEastWall(-4.22, yF2Bot, -0.86, 1.08);            // Lower pine wall behind stove & kitchen counter
+      addDoubleSidedEastWall(-4.22, 1.48, -0.86, yF2Top);            // Upper pine wall behind kitchen spice/dish cabinets
+      addSideWindowFrameAndGlass(hw2, 1, -4.22, 1.08, -3.48, 1.48, false); // E1: Stove window
+      addDoubleSidedEastWall(-3.48, 1.08, -3.14, 1.48);                    // Timber kitchen post
+      addSideWindowFrameAndGlass(hw2, 1, -3.14, 1.08, -2.06, 1.48, false); // E2: Prep counter window
+      addDoubleSidedEastWall(-2.06, 1.08, -1.94, 1.48);                    // Center sink mullion
+      addSideWindowFrameAndGlass(hw2, 1, -1.94, 1.08, -0.86, 1.48, false); // E3: Sink & dish-rack window
+      addDoubleSidedEastWall(-0.86, yF2Bot, zN1, yF2Top);
+
+      // 3) NORTH LAKE-FACING WALL: Twin Chamfered Hexagonal Windows (sill 0.34m, transom 0.98m, top 2.16m) + True Far-West Casement Cutout!
+      function addDoubleSidedNorthQuad(xA, yA, xB, yB, extCol) {
+        var q0 = hPt(xA, yA, zNW), q1 = hPt(xB, yA, zNW), q2 = hPt(xB, yB, zNW), q3 = hPt(xA, yB, zNW);
+        mb.addQuad(q0, q1, q2, q3, extCol, 0);
+        mb.addQuad(q1, q0, q3, q2, pineInterior, 0);
+      }
+      function addDoubleSidedNorthTri(xA, yA, xB, yB, xC, yC, extCol) {
+        var aT = hPt(xA, yA, zNW), bT = hPt(xB, yB, zNW), cT = hPt(xC, yC, zNW);
+        mb.addTri(aT, bT, cT, extCol, 0);
+        mb.addTri(bT, aT, cT, pineInterior, 0);
+      }
+      addDoubleSidedNorthQuad(-hw2, yF2Bot, hw2, 0.34, woodWarm);    // Bottom spandrel band (LiDAR Y=0.34m)
+      addDoubleSidedNorthQuad(-hw2, 2.16, hw2, yF2Top, woodWarm);    // Top lintel band
+      // Far-West post framed AROUND the real vertical casement window (lx=-3.44..-3.02, ly=1.04..1.62)
+      addDoubleSidedNorthQuad(-hw2, 0.34, -3.44, 2.16, woodWarm);
+      addDoubleSidedNorthQuad(-3.44, 0.34, -3.02, 1.04, woodWarm);
+      addDoubleSidedNorthQuad(-3.44, 1.62, -3.02, 2.16, woodWarm);
+      addDoubleSidedNorthQuad(-3.02, 0.34, -2.86, 2.16, woodWarm);
+      addDoubleSidedNorthQuad(-0.18, 0.34, 0.18, 2.16, woodWarm);    // Center timber post between twin panoramic bays
+      addDoubleSidedNorthQuad(2.86, 0.34, hw2, 2.16, woodWarm);      // Far-East post (with 3-tier plant shelves inside!)
+      // 45-degree triangular timber chamfer gussets (from ly=0.34 up to transom ly=0.98!)
+      addDoubleSidedNorthTri(-2.86, 0.34, -2.22, 0.34, -2.86, 0.98, woodWarm);
+      addDoubleSidedNorthTri(-0.82, 0.34, -0.18, 0.34, -0.18, 0.98, woodWarm);
+      addDoubleSidedNorthTri(0.18, 0.34, 0.82, 0.34, 0.18, 0.98, woodWarm);
+      addDoubleSidedNorthTri(2.22, 0.34, 2.86, 0.34, 2.86, 0.98, woodWarm);
       mb.addLine(f2L0, f2R0, ink); mb.addLine(f2Lt0, f2Rt0, ink);
+
+      // Far-West North Casement Window frame + see-through glass
+      mb.addLine(hPt(-3.44, 1.04, zNW - 0.02), hPt(-3.02, 1.04, zNW - 0.02), whiteFrame);
+      mb.addLine(hPt(-3.44, 1.62, zNW - 0.02), hPt(-3.02, 1.62, zNW - 0.02), whiteFrame);
+      mb.addLine(hPt(-3.44, 1.04, zNW - 0.02), hPt(-3.44, 1.62, zNW - 0.02), whiteFrame);
+      mb.addLine(hPt(-3.02, 1.04, zNW - 0.02), hPt(-3.02, 1.62, zNW - 0.02), whiteFrame);
+      deferredWindowQuads.push([
+        hPt(-3.42, 1.06, zNW - 0.01), hPt(-3.04, 1.06, zNW - 0.01),
+        hPt(-3.04, 1.60, zNW - 0.01), hPt(-3.42, 1.60, zNW - 0.01),
+        seeThroughGlassCol, glassFlag
+      ]);
+
+      // Twin Chamfered Hexagonal Panoramic Windows + White Roller-Blind Pelmet Boxes (13_north_lake_wall_clean.jpg!)
+      var chamferBays = [
+        { x0: -2.86, x1: -0.18 }, // West panoramic bay
+        { x0: 0.18,  x1: 2.86 }   // East panoramic bay
+      ];
+      for (var cb = 0; cb < chamferBays.length; cb++) {
+        var cBay = chamferBays[cb];
+        var chCut = 0.64;
+        var yMidBar = 0.98, yTopWin = 2.16, yBotWin = 0.34;
+        var zWin = zNW - 0.02;
+
+        var u00 = hPt(cBay.x0, yMidBar, zWin), u10 = hPt(cBay.x1, yMidBar, zWin);
+        var u11 = hPt(cBay.x1, yTopWin, zWin), u01 = hPt(cBay.x0, yTopWin, zWin);
+        var t00 = hPt(cBay.x0 + chCut, yBotWin, zWin);
+        var t10 = hPt(cBay.x1 - chCut, yBotWin, zWin);
+        var t11 = hPt(cBay.x1, yMidBar - 0.02, zWin);
+        var t01 = hPt(cBay.x0, yMidBar - 0.02, zWin);
+        deferredWindowQuads.push([u00, u10, u11, u01, seeThroughGlassCol, glassFlag]);
+        deferredWindowQuads.push([t00, t10, t11, t01, seeThroughGlassCol, glassFlag]);
+
+        // Interior white roller-blind pelmet header box across top of each panoramic bay
+        var pelmPos = hPt((cBay.x0 + cBay.x1) * 0.5, 2.16, zNW + 0.07);
+        mb.addBox(pelmPos[0], hY + 2.16, pelmPos[2], cBay.x1 - cBay.x0 + 0.06, 0.10, 0.10, houseYaw, whiteFrame, 0);
+
+        mb.addLine(u01, u11, silverTrim);
+        mb.addLine(u01, u00, silverTrim);
+        mb.addLine(u11, u10, silverTrim);
+        mb.addLine(u00, u10, silverTrim);
+        mb.addLine(t01, t00, silverTrim);
+        mb.addLine(t00, t10, silverTrim);
+        mb.addLine(t10, t11, silverTrim);
+        var m1x = lerp(cBay.x0, cBay.x1, 0.333), m2x = lerp(cBay.x0, cBay.x1, 0.667);
+        mb.addLine(hPt(m1x, yMidBar, zWin), hPt(m1x, yTopWin, zWin), silverTrim);
+        mb.addLine(hPt(m2x, yMidBar, zWin), hPt(m2x, yTopWin, zWin), silverTrim);
+        mb.addLine(hPt((cBay.x0 + cBay.x1) * 0.5, yBotWin, zWin), hPt((cBay.x0 + cBay.x1) * 0.5, yMidBar, zWin), silverTrim);
+      }
+
+      // Seal the East & West step-in return shoulders at z = zN1 — WITH the scanned West Setback Eave Clerestory Window (lx=-3.60..-3.16, ly=1.78..2.24)!
+      function addWestReturnQuad(xA, yA, xB, yB) {
+        mb.addQuad(hPt(xA, yA, zN1), hPt(xB, yA, zN1), hPt(xB, yB, zN1), hPt(xA, yB, zN1), pineInterior, 0);
+        mb.addQuad(hPt(xB, yA, zN1 + 0.02), hPt(xA, yA, zN1 + 0.02), hPt(xA, yB, zN1 + 0.02), hPt(xB, yB, zN1 + 0.02), woodDark, 0);
+      }
+      addWestReturnQuad(-hw2, yF2Bot, -3.60, yF2Top);
+      addWestReturnQuad(-3.60, yF2Bot, -3.16, 1.78);
+      addWestReturnQuad(-3.60, 2.24, -3.16, yF2Top);
+      addWestReturnQuad(-3.16, yF2Bot, -1.95, yF2Top);
+      mb.addLine(hPt(-3.60, 1.78, zN1 - 0.01), hPt(-3.16, 1.78, zN1 - 0.01), whiteFrame);
+      mb.addLine(hPt(-3.60, 2.24, zN1 - 0.01), hPt(-3.16, 2.24, zN1 - 0.01), whiteFrame);
+      mb.addLine(hPt(-3.60, 1.78, zN1 - 0.01), hPt(-3.60, 2.24, zN1 - 0.01), whiteFrame);
+      mb.addLine(hPt(-3.16, 1.78, zN1 - 0.01), hPt(-3.16, 2.24, zN1 - 0.01), whiteFrame);
+      deferredWindowQuads.push([
+        hPt(-3.58, 1.80, zN1 + 0.01), hPt(-3.18, 1.80, zN1 + 0.01),
+        hPt(-3.18, 2.22, zN1 + 0.01), hPt(-3.58, 2.22, zN1 + 0.01),
+        seeThroughGlassCol, glassFlag
+      ]);
+      // Colorful finisher medals on lanyards hanging below the Setback Eave Clerestory Window (inst_07_true_perp_stairs_setback.jpg!)
+      mb.addLine(hPt(-3.58, 1.66, zN1 - 0.025), hPt(-3.20, 1.66, zN1 - 0.025), woodDark);
+      var ribbonCols = [[0.86, 0.22, 0.20, 1.0], [0.18, 0.52, 0.86, 1.0], [0.20, 0.68, 0.34, 1.0], [0.92, 0.72, 0.16, 1.0], [0.64, 0.28, 0.78, 1.0]];
+      for (var mdIdx = 0; mdIdx < 5; mdIdx++) {
+        var mdX = -3.55 + mdIdx * 0.082;
+        var mdBotY = 1.12 + (mdIdx % 2) * 0.07;
+        mb.addLine(hPt(mdX - 0.012, 1.66, zN1 - 0.028), hPt(mdX, mdBotY, zN1 - 0.032), ribbonCols[mdIdx]);
+        mb.addLine(hPt(mdX + 0.012, 1.66, zN1 - 0.028), hPt(mdX, mdBotY, zN1 - 0.032), ribbonCols[mdIdx]);
+        mb.addQuad(
+          hPt(mdX - 0.022, mdBotY - 0.044, zN1 - 0.034), hPt(mdX + 0.022, mdBotY - 0.044, zN1 - 0.034),
+          hPt(mdX + 0.022, mdBotY, zN1 - 0.034), hPt(mdX - 0.022, mdBotY, zN1 - 0.034),
+          [0.92, 0.76, 0.26, 1.0], 0
+        );
+      }
+      mb.addQuad(hPt(1.95, yF2Bot, zN1), hPt(hw2, yF2Bot, zN1), hPt(hw2, yF2Top, zN1), hPt(1.95, yF2Top, zN1), pineInterior, 0);
+      mb.addQuad(hPt(hw2, yF2Bot, zN1 + 0.02), hPt(1.95, yF2Bot, zN1 + 0.02), hPt(1.95, yF2Top, zN1 + 0.02), hPt(hw2, yF2Top, zN1 + 0.02), woodDark, 0);
+
+      // =======================================================================
+      // WALKABLE 1º ANDAR INTERIOR (Calibrated to 3D LiDAR Scan Polygons!)
+      // =======================================================================
+      var mainFloorCol = [0.54, 0.36, 0.21, 1.0];
+      mb.addQuad(hPt(-3.55, 0.0, zN0 + 0.06), hPt(-3.55, 0.0, -4.52), hPt(3.55, 0.0, -4.52), hPt(3.55, 0.0, zN0 + 0.06), mainFloorCol, 0, [0, 1, 0]);
+      mb.addQuad(hPt(-3.55, 0.0, -4.52), hPt(-3.55, 0.0, -1.36), hPt(-2.98, 0.0, -1.36), hPt(-2.98, 0.0, -4.52), mainFloorCol, 0, [0, 1, 0]);
+      mb.addQuad(hPt(-2.14, 0.0, -4.52), hPt(-2.14, 0.0, -1.36), hPt(3.55, 0.0, -1.36), hPt(3.55, 0.0, -4.52), mainFloorCol, 0, [0, 1, 0]);
+      mb.addQuad(hPt(-3.55, 0.0, -1.36), hPt(-3.55, 0.0, 6.44), hPt(3.55, 0.0, 6.44), hPt(3.55, 0.0, -1.36), mainFloorCol, 0, [0, 1, 0]);
+
+      // Wooden safety guardrail framing the West Porão Stairwell (lx = -2.98..-2.14, lz = -4.52..-1.36)
+      mb.addBranch(hPt(-2.98, 0.0, -4.52), hPt(-2.98, 0.90, -4.52), 0.04, 0.04, 4, woodDark);
+      mb.addBranch(hPt(-2.14, 0.0, -4.52), hPt(-2.14, 0.90, -4.52), 0.04, 0.04, 4, woodDark);
+      mb.addBranch(hPt(-2.98, 0.0, -1.36), hPt(-2.98, 0.90, -1.36), 0.04, 0.04, 4, woodDark);
+      mb.addBranch(hPt(-2.14, 0.0, -1.36), hPt(-2.14, 0.90, -1.36), 0.04, 0.04, 4, woodDark);
+      mb.addBranch(hPt(-2.98, 0.90, -4.52), hPt(-2.98, 0.90, -1.36), 0.035, 0.035, 4, pineSoffit);
+      mb.addBranch(hPt(-2.14, 0.90, -4.52), hPt(-2.14, 0.90, -1.36), 0.035, 0.035, 4, pineSoffit);
+      mb.addBranch(hPt(-2.98, 0.90, -4.52), hPt(-2.14, 0.90, -4.52), 0.035, 0.035, 4, pineSoffit);
+
+      // Exposed timber ceiling beams & Central Structural Timber Pillar (X=0.05, Z=-0.05 in LiDAR scan 07_mid_looking_minusZ!)
+      for (var rbm = -6; rbm <= 0; rbm++) {
+        var zBeam = rbm * 1.05;
+        mb.addBox(hPt(0, 2.38, zBeam)[0], hY + 2.38, hPt(0, 2.38, zBeam)[2], 7.0, 0.10, 0.14, houseYaw, woodDark, 0);
+      }
+      var ctrPillar = hPt(0.06, 0.0, -0.06);
+      mb.addBox(ctrPillar[0], hY, ctrPillar[2], 0.22, 2.42, 0.22, houseYaw, woodWarm, 0, ink);
+
+      // A) NORTH-WEST LIVING NOOK: Cream Sofa under Tall West Window, Striped Woven Rug, White Ottoman & Framed Botanical Art!
+      for (var rgS = 0; rgS < 9; rgS++) {
+        var rx0 = -2.55 + rgS * 0.26, rx1 = rx0 + 0.24;
+        var rugTone = (rgS % 3 === 0) ? [0.62, 0.34, 0.27, 1.0] : ((rgS % 3 === 1) ? [0.32, 0.46, 0.48, 1.0] : [0.76, 0.68, 0.54, 1.0]);
+        mb.addQuad(hPt(rx0, 0.012, -6.25), hPt(rx0, 0.012, -3.55), hPt(rx1, 0.012, -3.55), hPt(rx1, 0.012, -6.25), rugTone, 0, [0, 1, 0]);
+      }
+      var nwSofa = hPt(-3.16, 0.0, -5.02), nwSofaBack = hPt(-3.46, 0.38, -5.02);
+      mb.addBox(nwSofa[0], hY, nwSofa[2], 0.78, 0.40, 1.78, houseYaw, [0.91, 0.89, 0.85, 1.0], 0, [0.72, 0.68, 0.62, 0.6]);
+      mb.addBox(nwSofaBack[0], hY + 0.38, nwSofaBack[2], 0.20, 0.42, 1.76, houseYaw, [0.94, 0.92, 0.88, 1.0], 0);
+      var ottoPos = hPt(-0.55, 0.0, -5.45);
+      mb.addBox(ottoPos[0], hY, ottoPos[2], 0.68, 0.38, 0.68, houseYaw, [0.93, 0.92, 0.90, 1.0], 0, [0.70, 0.68, 0.64, 0.5]);
+      // Framed botanical painting on NW post north of Tall West Window
+      mb.addQuad(hPt(-3.61, 1.04, -6.48), hPt(-3.61, 1.04, -5.86), hPt(-3.61, 1.66, -5.86), hPt(-3.61, 1.66, -6.48), [0.16, 0.28, 0.20, 1.0], 0);
+      mb.addLine(hPt(-3.605, 1.04, -6.48), hPt(-3.605, 1.04, -5.86), woodDark);
+      mb.addLine(hPt(-3.605, 1.66, -6.48), hPt(-3.605, 1.66, -5.86), woodDark);
+
+      // B) REAL LIDAR-SCANNED HOME OFFICE DESK & ERGONOMIC CHAIR (West side between Sofa & Porão Stairwell, under AC & Clerestory #1!)
+      var deskPos = hPt(-2.46, 0.74, -3.52);
+      mb.addBox(deskPos[0], hY, deskPos[2], 0.96, 0.73, 0.08, houseYaw + 0.04, [0.22, 0.16, 0.11, 1.0], 0);
+      mb.addBox(deskPos[0], hY + 0.73, deskPos[2], 1.12, 0.05, 0.66, houseYaw + 0.04, [0.60, 0.38, 0.19, 1.0], 0, ink);
+      var kbLeft = hPt(-2.66, 0.79, -3.38), kbRight = hPt(-2.26, 0.79, -3.39), monPos = hPt(-2.48, 0.80, -3.68);
+      mb.addBox(kbLeft[0], hY + 0.785, kbLeft[2], 0.18, 0.02, 0.14, houseYaw - 0.18, [0.10, 0.11, 0.14, 1.0], 0);
+      mb.addBox(kbRight[0], hY + 0.785, kbRight[2], 0.18, 0.02, 0.14, houseYaw + 0.22, [0.10, 0.11, 0.14, 1.0], 0);
+      mb.addBox(monPos[0], hY + 0.82, monPos[2], 0.56, 0.34, 0.04, houseYaw + 0.04, [0.11, 0.16, 0.24, 1.0], 2.0, silverTrim);
+      // Ergonomic gray mesh office chair w/ headrest & white split AC unit above Clerestory #1
+      var chairSeat = hPt(-2.44, 0.46, -3.02), chairBack = hPt(-2.44, 0.52, -2.84);
+      mb.addCylinder(chairSeat[0], hY, chairSeat[2], 0.22, 0.05, 0.46, 5, [0.24, 0.26, 0.29, 1.0], 0);
+      mb.addBox(chairSeat[0], hY + 0.46, chairSeat[2], 0.48, 0.07, 0.46, houseYaw, [0.58, 0.60, 0.62, 1.0], 0);
+      mb.addBox(chairBack[0], hY + 0.53, chairBack[2], 0.44, 0.64, 0.07, houseYaw, [0.64, 0.66, 0.68, 1.0], 0);
+      var westAc = hPt(-3.52, 1.68, -2.68);
+      mb.addBox(westAc[0], hY + 1.68, westAc[2], 0.21, 0.30, 0.67, houseYaw, [0.95, 0.96, 0.97, 1.0], 0, silverTrim);
+
+      // C) NORTH-EAST LAKE LOUNGE BED, CORNER PLANT SHELVES & FULL WOODEN EAST KITCHEN + CENTER DINING TABLE!
+      var neBed = hPt(1.32, 0.0, -5.25), nePillow = hPt(1.32, 0.44, -6.02);
+      mb.addBox(neBed[0], hY, neBed[2], 0.98, 0.42, 2.05, houseYaw, [0.88, 0.86, 0.83, 1.0], 0, woodWarm);
+      mb.addBox(nePillow[0], hY + 0.42, nePillow[2], 0.74, 0.11, 0.38, houseYaw, [0.96, 0.95, 0.93, 1.0], 0);
+      // 3-tier NE corner plant shelves (13_north_lake_wall_clean.jpg right side!)
+      for (var psTier = 0; psTier < 3; psTier++) {
+        var pySh = 0.98 + psTier * 0.50;
+        var shP = hPt(3.32, pySh, -6.42);
+        mb.addBox(shP[0], hY + pySh, shP[2], 0.42, 0.04, 0.62, houseYaw, woodWarm, 0);
+        mb.addLowPolySphere(shP[0], hY + pySh + 0.16, shP[2], 0.17, 0.15, 0.20, 3, 5, [0.18, 0.54, 0.24, 1.0], 0);
+      }
+      // East Wooden Kitchen: 4-Burner Stove (lz=-3.84) + Long Hardwood Countertop & Sink (lz=-3.42..+0.05) + Upper Glass-Front Cabinets!
+      var stoveRange = hPt(3.26, 0.0, -3.84);
+      mb.addBox(stoveRange[0], hY, stoveRange[2], 0.66, 0.86, 0.68, houseYaw, [0.22, 0.24, 0.27, 1.0], 0, silverTrim);
+      var kCab = hPt(3.28, 0.0, -1.68), kTop = hPt(3.26, 0.86, -1.68), kSink = hPt(3.26, 0.89, -1.95);
+      mb.addBox(kCab[0], hY, kCab[2], 0.64, 0.86, 3.44, houseYaw, [0.52, 0.32, 0.17, 1.0], 0, ink);
+      mb.addBox(kTop[0], hY + 0.86, kTop[2], 0.68, 0.05, 3.50, houseYaw, [0.64, 0.42, 0.22, 1.0], 0, ink);
+      mb.addBox(kSink[0], hY + 0.89, kSink[2], 0.46, 0.03, 0.64, houseYaw, [0.76, 0.80, 0.84, 1.0], 0);
+      var kUpper = hPt(3.40, 1.62, -2.10);
+      mb.addBox(kUpper[0], hY + 1.62, kUpper[2], 0.36, 0.68, 2.55, houseYaw, [0.50, 0.31, 0.16, 1.0], 0, ink);
+      // Center Hardwood Dining Table & 4 Curved-Back Chairs (lx=-0.22, lz=-2.38 in 01_floorplan_main.jpg!)
+      var dineTbl = hPt(-0.22, 0.73, -2.38);
+      mb.addBox(dineTbl[0], hY + 0.73, dineTbl[2], 0.84, 0.05, 1.44, houseYaw, [0.60, 0.38, 0.20, 1.0], 0, ink);
+      var dineLegs = [[-0.56, -3.00], [0.12, -3.00], [-0.56, -1.76], [0.12, -1.76]];
+      for (var dl = 0; dl < dineLegs.length; dl++) {
+        mb.addBranch(hPt(dineLegs[dl][0], 0.0, dineLegs[dl][1]), hPt(dineLegs[dl][0], 0.73, dineLegs[dl][1]), 0.032, 0.028, 4, woodDark);
+      }
+      var dineChairs = [[-0.72, -2.72], [-0.72, -2.04], [0.28, -2.72], [0.28, -2.04]];
+      for (var dch = 0; dch < dineChairs.length; dch++) {
+        var chP = hPt(dineChairs[dch][0], 0.44, dineChairs[dch][1]);
+        mb.addBox(chP[0], hY + 0.44, chP[2], 0.38, 0.04, 0.38, houseYaw, woodWarm, 0);
+        mb.addCylinder(chP[0], hY, chP[2], 0.14, 0.12, 0.44, 4, woodDark, 0);
+      }
+
+      // D) WALKABLE 8-STEP CABLE-SUSPENDED "TANSU" BOOKSHELF STAIRS ROTATED 95° CLOCKWISE (lx: -2.52 -> +0.06 at lz: -0.82 -> -0.59)
+      for (var tst = 0; tst < 8; tst++) {
+        var tstFrac = tst / 7;
+        var stY = tst * 0.315;
+        var stX = lerp(-2.52, 0.06, tstFrac);
+        var stZ = lerp(-0.82, -0.59, tstFrac);
+        var stPos = hPt(stX, stY, stZ);
+        mb.addBox(stPos[0], hY + stY, stPos[2], 0.88, 0.30, 0.40, stair95Yaw, woodWarm, 0, ink);
+        mb.addBox(stPos[0], hY + stY + 0.05, stPos[2], 0.70, 0.18, 0.42, stair95Yaw, [1.0, 0.78, 0.36, 0.92], 2.0);
+        mb.addLine([stPos[0], hY + stY + 0.30, stPos[2]], [stPos[0], hY + 2.52, stPos[2]], silverTrim);
+      }
+
+      // E) WALL OF INSTRUMENTS & MUSIC CORNER ON WEST PINE WALL (Calibrated 1:1 to parede_dos_instrumentos_15_08_30.zip 10cm orthographic grid!)
+      // Built-in simplified ~20-triangle waisted/pear/bamboo contour builder — crisp iconic silhouettes with <0.15% of raw photogrammetry polygon weight!
+      function addLowPolyContourBody(xBack, depthM, yBot, bodyH, zCenter, halfWMax, profilePairs, frontCol, sideCol) {
+        var xFront = xBack + depthM;
+        var yMid = yBot + bodyH * 0.5;
+        var frontCenter = hPt(xFront, yMid, zCenter);
+        var ringF = [], ringB = [];
+        // Right edge bottom -> top (z < zCenter), then left edge top -> bottom (z > zCenter) for +X inward normal!
+        for (var pi = 0; pi < profilePairs.length; pi++) {
+          var pyR = yBot + profilePairs[pi][0] * bodyH;
+          var pzR = zCenter - profilePairs[pi][1] * halfWMax;
+          ringF.push(hPt(xFront, pyR, pzR));
+          ringB.push(hPt(xBack, pyR, pzR));
+        }
+        for (var pj = profilePairs.length - 1; pj >= 0; pj--) {
+          if ((pj === profilePairs.length - 1 || pj === 0) && profilePairs[pj][1] < 0.02) continue;
+          var pyL = yBot + profilePairs[pj][0] * bodyH;
+          var pzL = zCenter + profilePairs[pj][1] * halfWMax;
+          ringF.push(hPt(xFront, pyL, pzL));
+          ringB.push(hPt(xBack, pyL, pzL));
+        }
+        var nPts = ringF.length;
+        for (var ri = 0; ri < nPts; ri++) {
+          var rNext = (ri + 1) % nPts;
+          mb.addTri(frontCenter, ringF[ri], ringF[rNext], frontCol, 0);
+          mb.addQuad(ringF[rNext], ringF[ri], ringB[ri], ringB[rNext], sideCol, 0);
+          mb.addLine(ringF[ri], ringF[rNext], [0.22, 0.13, 0.07, 0.72]);
+        }
+      }
+
+      var PROFILE_FIGURE8 = [[0.0, 0.30], [0.14, 0.90], [0.30, 1.00], [0.48, 0.64], [0.68, 0.80], [0.88, 0.68], [1.0, 0.24]];
+      var PROFILE_PEAR    = [[0.0, 0.28], [0.16, 0.92], [0.36, 1.00], [0.60, 0.78], [0.82, 0.46], [1.0, 0.18]];
+      var PROFILE_SLIM    = [[0.0, 0.36], [0.22, 0.96], [0.52, 0.84], [0.80, 0.88], [1.0, 0.34]];
+      var PROFILE_BAMBOO  = [[0.0, 0.55], [0.18, 0.98], [0.50, 1.00], [0.82, 0.98], [1.0, 0.50]];
+
+      function addWallHangingLute(lzCenter, lyBottom, totalLen, bodyW, bodyH, depthM, kind, bodyCol, sideCol, neckCol) {
+        var xBack = -hw2 + 0.032;
+        var xFront = xBack + depthM;
+        var neckH = Math.max(0.08, totalLen - bodyH);
+        var yHead = lyBottom + totalLen - 0.045;
+
+        // Wall-mounted wooden cradle yoke block at headstock
+        var yokeP = hPt(xBack + 0.01, yHead - 0.03, lzCenter);
+        mb.addBox(yokeP[0], hY + yHead - 0.03, yokeP[2], 0.042, 0.036, 0.062, houseYaw, woodDark, 0);
+
+        var prof = PROFILE_FIGURE8;
+        if (kind === 'pear-oud' || kind === 'folk-pear' || kind === 'ocarina') prof = PROFILE_PEAR;
+        else if (kind === 'slim-uke') prof = PROFILE_SLIM;
+        else if (kind === 'bamboo-uke') prof = PROFILE_BAMBOO;
+
+        addLowPolyContourBody(xBack, depthM, lyBottom, bodyH, lzCenter, bodyW * 0.5, prof, bodyCol, sideCol);
+
+        if (kind === 'ocarina') {
+          // Finger tone holes along terracotta globular vessel flute
+          for (var oh = 0; oh < 3; oh++) {
+            var hyO = lyBottom + bodyH * (0.34 + oh * 0.16);
+            mb.addQuad(
+              hPt(xFront + 0.002, hyO - 0.008, lzCenter + 0.008), hPt(xFront + 0.002, hyO - 0.008, lzCenter - 0.008),
+              hPt(xFront + 0.002, hyO + 0.008, lzCenter - 0.008), hPt(xFront + 0.002, hyO + 0.008, lzCenter + 0.008),
+              [0.14, 0.08, 0.05, 1.0], 0
+            );
+          }
+          return;
+        }
+
+        // Soundhole rosette & dark bridge saddle on soundboard
+        var shR = Math.min(0.036, bodyW * 0.17);
+        var shY = lyBottom + bodyH * 0.60;
+        var shCenter = hPt(xFront + 0.002, shY, lzCenter);
+        for (var shi = 0; shi < 6; shi++) {
+          var sa0 = (shi / 6) * Math.PI * 2, sa1 = ((shi + 1) / 6) * Math.PI * 2;
+          mb.addTri(
+            shCenter,
+            hPt(xFront + 0.002, shY + Math.sin(sa1) * shR, lzCenter + Math.cos(sa1) * shR),
+            hPt(xFront + 0.002, shY + Math.sin(sa0) * shR, lzCenter + Math.cos(sa0) * shR),
+            [0.11, 0.07, 0.05, 1.0], 0
+          );
+        }
+        var brY = lyBottom + bodyH * 0.27, brHalf = bodyW * 0.22;
+        mb.addQuad(
+          hPt(xFront + 0.003, brY - 0.009, lzCenter + brHalf), hPt(xFront + 0.003, brY - 0.009, lzCenter - brHalf),
+          hPt(xFront + 0.003, brY + 0.009, lzCenter - brHalf), hPt(xFront + 0.003, brY + 0.009, lzCenter + brHalf),
+          [0.18, 0.11, 0.07, 1.0], 0
+        );
+
+        // Fretted fingerboard neck, slotted/carved peghead & gleaming strings
+        var neckW = (kind === 'pear-oud') ? 0.044 : 0.032;
+        var nkP = hPt(xBack + depthM * 0.62, lyBottom + bodyH - 0.02, lzCenter);
+        var hdP = hPt(xBack + depthM * 0.56, yHead - 0.015, lzCenter);
+        mb.addBox(nkP[0], hY + lyBottom + bodyH - 0.02, nkP[2], 0.024, neckH - 0.02, neckW, houseYaw, neckCol, 0);
+        mb.addBox(hdP[0], hY + yHead - 0.025, hdP[2], 0.022, 0.082, neckW * 1.42, houseYaw, sideCol, 0, [0.20, 0.12, 0.07, 0.8]);
+        mb.addLine(hPt(xFront + 0.004, brY, lzCenter - 0.008), hPt(xBack + depthM * 0.78, yHead + 0.02, lzCenter - 0.006), silverTrim);
+        mb.addLine(hPt(xFront + 0.004, brY, lzCenter + 0.008), hPt(xBack + depthM * 0.78, yHead + 0.02, lzCenter + 0.006), silverTrim);
+      }
+
+      // Exact Wall Lineup from parede_dos_instrumentos_15_08_30.zip (10cm grid, North-to-South lz = -2.24 -> +0.08):
+      // 1. Full-Size Honey-Amber Pear-Bodied Oud / Mandocello (82cm long, 26cm wide, hanging at ly=1.24..2.06 across mullion 1-2!)
+      addWallHangingLute(-2.24, 1.24, 0.82, 0.26, 0.34, 0.072, 'pear-oud',    [0.78, 0.50, 0.20, 1.0], [0.56, 0.33, 0.13, 1.0], [0.22, 0.14, 0.09, 1.0]);
+      // 2. Pale Cream/Ash Slim Solid-Body / Silent Ukulele (50cm long x 12cm wide at ly=1.46..1.96)
+      addWallHangingLute(-1.96, 1.46, 0.50, 0.12, 0.19, 0.038, 'slim-uke',    [0.87, 0.81, 0.68, 1.0], [0.68, 0.60, 0.46, 1.0], [0.24, 0.16, 0.10, 1.0]);
+      // 3. Slender Monobloc Golden Bamboo Travel Ukulele crafted in the Ateliê (58cm long x 9.5cm wide at ly=1.46..2.04)
+      addWallHangingLute(-1.74, 1.46, 0.58, 0.095, 0.17, 0.046, 'bamboo-uke', [0.84, 0.69, 0.36, 1.0], [0.64, 0.49, 0.22, 1.0], [0.20, 0.13, 0.08, 1.0]);
+      // 4. Rustic Long-Necked Folk Lute / Cavaquinho (56cm long, 13.5cm pear soundbox at ly=1.46..2.02)
+      addWallHangingLute(-1.47, 1.46, 0.56, 0.135, 0.15, 0.048, 'folk-pear',  [0.79, 0.67, 0.48, 1.0], [0.56, 0.44, 0.28, 1.0], [0.26, 0.17, 0.10, 1.0]);
+      // 5. Carved Terracotta / Cedar Globular Vessel Flute / Ocarina (22cm tall x 10cm wide at ly=1.45..1.67)
+      addWallHangingLute(-1.23, 1.45, 0.22, 0.10, 0.22, 0.042, 'ocarina',     [0.64, 0.30, 0.16, 1.0], [0.46, 0.20, 0.10, 1.0], [0.30, 0.16, 0.09, 1.0]);
+      // 6. Classic Warm Reddish-Mahogany Concert Ukulele (55cm long, 20cm figure-8 waisted body at ly=1.45..2.00)
+      addWallHangingLute(-0.98, 1.45, 0.55, 0.20, 0.25, 0.056, 'figure8-uke', [0.58, 0.24, 0.13, 1.0], [0.40, 0.15, 0.08, 1.0], [0.19, 0.11, 0.07, 1.0]);
+      // 7. Vertical Dark-Hardwood Native Flute & Shaker on cord (lz=-0.72, ly=1.56..1.92)
+      var flRattleP = hPt(-3.605, 1.56, -0.72);
+      mb.addCylinder(flRattleP[0], hY + 1.56, flRattleP[2], 0.026, 0.022, 0.13, 6, [0.28, 0.16, 0.09, 1.0], 0);
+      mb.addBranch(hPt(-3.608, 1.69, -0.72), hPt(-3.608, 1.92, -0.72), 0.011, 0.009, 4, [0.44, 0.26, 0.14, 1.0]);
+      // 8. Colorful Carved Wooden Ceremonial Mask (14cm x 24cm, red/turquoise/gold) + Horizontal Feather Plume above (lz=-0.47, ly=1.67..1.96)!
+      addLowPolyContourBody(-hw2 + 0.032, 0.042, 1.67, 0.24, -0.47, 0.072, PROFILE_SLIM, [0.78, 0.20, 0.16, 1.0], [0.42, 0.14, 0.10, 1.0]);
+      mb.addQuad(hPt(-3.582, 1.76, -0.42), hPt(-3.582, 1.76, -0.52), hPt(-3.582, 1.84, -0.52), hPt(-3.582, 1.84, -0.42), [0.16, 0.68, 0.72, 1.0], 0);
+      mb.addLine(hPt(-3.580, 1.80, -0.51), hPt(-3.580, 1.80, -0.48), [0.96, 0.82, 0.24, 1.0]);
+      mb.addLine(hPt(-3.580, 1.80, -0.46), hPt(-3.580, 1.80, -0.43), [0.96, 0.82, 0.24, 1.0]);
+      mb.addQuad(hPt(-3.595, 1.94, -0.39), hPt(-3.595, 1.96, -0.55), hPt(-3.595, 1.99, -0.53), hPt(-3.595, 1.97, -0.39), [0.76, 0.66, 0.54, 1.0], 0);
+      // 9. Hand-Painted Purple/Cyan/Magenta Mandala Disc / Handpan (lz = +0.08, ly = 1.735, Ø 0.39m — 12-segment dome!)
+      var hPanSegs = 12, hPanR = 0.195, hPanZ = 0.08, hPanY = 1.735;
+      var hPanCenter = hPt(-3.582, hPanY, hPanZ);
+      for (var hps = 0; hps < hPanSegs; hps++) {
+        var a0P = (hps / hPanSegs) * Math.PI * 2, a1P = ((hps + 1) / hPanSegs) * Math.PI * 2;
+        var pRim0 = hPt(-3.612, hPanY + Math.sin(a0P) * hPanR, hPanZ + Math.cos(a0P) * hPanR);
+        var pRim1 = hPt(-3.612, hPanY + Math.sin(a1P) * hPanR, hPanZ + Math.cos(a1P) * hPanR);
+        var pMid0 = hPt(-3.595, hPanY + Math.sin(a0P) * hPanR * 0.52, hPanZ + Math.cos(a0P) * hPanR * 0.52);
+        var pMid1 = hPt(-3.595, hPanY + Math.sin(a1P) * hPanR * 0.52, hPanZ + Math.cos(a1P) * hPanR * 0.52);
+        var outerCol = (hps % 2 === 0) ? [0.42, 0.22, 0.66, 1.0] : [0.58, 0.26, 0.72, 1.0];
+        var innerCol = (hps % 3 === 0) ? [0.22, 0.72, 0.84, 1.0] : ((hps % 3 === 1) ? [0.86, 0.32, 0.68, 1.0] : [0.52, 0.36, 0.86, 1.0]);
+        mb.addQuad(pMid1, pMid0, pRim0, pRim1, outerCol, 0);
+        mb.addTri(hPanCenter, pMid1, pMid0, innerCol, 0);
+        mb.addLine(pRim0, pRim1, [0.78, 0.62, 0.94, 0.85]);
+      }
+
+      // 10) Below the 4 Clerestory Windows: 88-Key Digital Piano on Black X-Stand (lz=-1.17..-0.07, H=0.82m), Floor Planters & Leaning Black-Framed Landscape Painting!
+      var pianoCenter = hPt(-3.24, 0.78, -0.62), keybedPos = hPt(-3.13, 0.83, -0.62);
+      mb.addBranch(hPt(-3.24, 0.02, -1.00), hPt(-3.24, 0.77, -0.24), 0.024, 0.024, 4, [0.11, 0.12, 0.15, 1.0]); // Crossed X-stand leg 1
+      mb.addBranch(hPt(-3.24, 0.02, -0.24), hPt(-3.24, 0.77, -1.00), 0.024, 0.024, 4, [0.11, 0.12, 0.15, 1.0]); // Crossed X-stand leg 2
+      mb.addBox(pianoCenter[0], hY + 0.77, pianoCenter[2], 0.32, 0.075, 1.10, houseYaw, [0.26, 0.16, 0.10, 1.0], 0, ink);
+      mb.addBox(keybedPos[0], hY + 0.825, keybedPos[2], 0.11, 0.025, 0.96, houseYaw, [0.96, 0.96, 0.95, 1.0], 0); // 88 white ivory keys
+      for (var bkOct = -3; bkOct <= 3; bkOct++) {
+        var bkP = hPt(-3.16, 0.845, -0.62 + bkOct * 0.122);
+        mb.addBox(bkP[0], hY + 0.845, bkP[2], 0.065, 0.018, 0.074, houseYaw, [0.09, 0.09, 0.11, 1.0], 0); // Black sharp/flat clusters
+      }
+      // White ceramic SW corner planter (lz=+0.11) & rustic tree-bark stump planter (lz=-1.42) flanking the X-stand!
+      var potPlanter1 = hPt(-3.32, 0.0, 0.11), barkPlanter = hPt(-3.36, 0.0, -1.42);
+      mb.addCylinder(potPlanter1[0], hY, potPlanter1[2], 0.12, 0.095, 0.24, 6, [0.90, 0.89, 0.86, 1.0], 0);
+      mb.addLowPolySphere(potPlanter1[0], hY + 0.35, potPlanter1[2], 0.19, 0.18, 0.19, 3, 5, [0.16, 0.48, 0.22, 1.0], 0);
+      mb.addCylinder(barkPlanter[0], hY, barkPlanter[2], 0.14, 0.13, 0.25, 6, [0.42, 0.31, 0.21, 1.0], 0);
+      mb.addLowPolySphere(barkPlanter[0], hY + 0.38, barkPlanter[2], 0.16, 0.20, 0.16, 3, 5, [0.22, 0.56, 0.25, 1.0], 0);
+      // Large Black-Framed Blue/Gold Mountain-Lake & Wildflowers Painting leaning on the floor (lz=-2.24..-1.56, H=0.01..0.89m in inst_06!)
+      mb.addQuad(hPt(-3.55, 0.01, -1.56), hPt(-3.55, 0.01, -2.24), hPt(-3.61, 0.89, -2.24), hPt(-3.61, 0.89, -1.56), [0.10, 0.11, 0.13, 1.0], 0);
+      mb.addQuad(hPt(-3.545, 0.44, -1.60), hPt(-3.545, 0.44, -2.20), hPt(-3.602, 0.85, -2.20), hPt(-3.602, 0.85, -1.60), [0.30, 0.40, 0.68, 1.0], 0);
+      mb.addQuad(hPt(-3.542, 0.05, -1.60), hPt(-3.542, 0.05, -2.20), hPt(-3.572, 0.44, -2.20), hPt(-3.572, 0.44, -1.60), [0.68, 0.66, 0.28, 1.0], 0);
+
+      // 9) Stepped West Timber Closet/Alcove Wall (lz = +0.38 .. +1.72, lx = -3.08) with Rope-Tuned Rawhide Atabaque Drum, Pandeiro & Flutes!
+      var westAlcove = hPt(-3.14, 0.0, 1.05);
+      mb.addBox(westAlcove[0], hY, westAlcove[2], 0.16, 2.40, 1.34, houseYaw, pineInterior, 0, woodDark);
+      var atabaquePos = hPt(-2.98, 0.72, 0.78);
+      mb.addCylinder(atabaquePos[0], hY + 0.72, atabaquePos[2], 0.13, 0.10, 0.76, 7, [0.42, 0.30, 0.22, 1.0], 0);
+      mb.addCylinder(atabaquePos[0], hY + 1.45, atabaquePos[2], 0.135, 0.135, 0.05, 7, [0.88, 0.85, 0.78, 1.0], 0); // Rawhide top drumhead
+      for (var drL = 0; drL < 5; drL++) {
+        var lzRope0 = 0.68 + drL * 0.045;
+        mb.addLine(hPt(-2.85, 0.78, lzRope0), hPt(-2.85, 1.44, lzRope0 + 0.04), [0.90, 0.88, 0.84, 0.85]); // Rope tuning laces
+      }
+      // Round woven frame drum / Pandeiro (lz = 1.28, ly = 0.58) & twin vertical wooden flutes (lz = 1.48, ly = 0.90..1.48)
+      var pandeiroP = hPt(-3.03, 0.45, 1.28);
+      mb.addBox(pandeiroP[0], hY + 0.45, pandeiroP[2], 0.06, 0.26, 0.26, houseYaw, [0.48, 0.31, 0.18, 1.0], 0, [0.28, 0.16, 0.09, 0.9]);
+      mb.addBranch(hPt(-3.03, 0.92, 1.44), hPt(-3.03, 1.46, 1.44), 0.016, 0.014, 4, [0.22, 0.14, 0.09, 1.0]);
+      mb.addBranch(hPt(-3.03, 0.96, 1.54), hPt(-3.03, 1.42, 1.54), 0.014, 0.013, 4, [0.58, 0.38, 0.19, 1.0]);
+
+      // F) SOUTH-WEST BATHROOM ENCLOSURE, GLASS PANTRY HUTCH, STAINLESS FRIDGE & SOUTH READING LOUNGE (08_mid_looking_plusZ & 11_closeup!)
+      // Built-in 2-Door Multi-Pane Glass Pantry Hutch (lx=-2.48..-1.18) + Brushed Stainless Refrigerator (lx=-1.12..-0.22) facing North at lz=1.72!
+      var hutchPos = hPt(-1.84, 0.0, 1.88), fridgePos = hPt(-0.66, 0.0, 1.92);
+      mb.addBox(hutchPos[0], hY, hutchPos[2], 1.28, 2.12, 0.38, houseYaw, [0.76, 0.62, 0.46, 1.0], 0, woodDark);
+      mb.addQuad(hPt(-2.36, 0.68, 1.68), hPt(-1.90, 0.68, 1.68), hPt(-1.90, 1.56, 1.68), hPt(-2.36, 1.56, 1.68), [0.22, 0.36, 0.44, 0.75], 0);
+      mb.addQuad(hPt(-1.78, 0.68, 1.68), hPt(-1.32, 0.68, 1.68), hPt(-1.32, 1.56, 1.68), hPt(-1.78, 1.56, 1.68), [0.22, 0.36, 0.44, 0.75], 0);
+      mb.addBox(fridgePos[0], hY, fridgePos[2], 0.86, 1.82, 0.68, houseYaw, [0.76, 0.79, 0.82, 1.0], 0, silverTrim);
+      // Enclosed Timber Bathroom (lz = 1.95..3.58, lx = -2.85..-0.14) with Sage-Green Trimmed White Doorway facing East into the Hall!
+      var bathEastN = hPt(-0.16, 0.0, 2.15), bathEastS = hPt(-0.16, 0.0, 3.35), bathSouthW = hPt(-1.48, 0.0, 3.58);
+      mb.addBox(bathEastN[0], hY, bathEastN[2], 0.10, 2.32, 0.46, houseYaw, pineInterior, 0);
+      mb.addBox(bathEastS[0], hY, bathEastS[2], 0.10, 2.32, 0.48, houseYaw, pineInterior, 0);
+      mb.addBox(hPt(-0.16, 2.02, 2.75)[0], hY + 2.02, hPt(-0.16, 2.02, 2.75)[2], 0.10, 0.30, 0.76, houseYaw, [0.54, 0.66, 0.50, 1.0], 0); // Sage-green door header
+      mb.addLine(hPt(-0.10, 0.0, 2.38), hPt(-0.10, 2.02, 2.38), whiteFrame);
+      mb.addLine(hPt(-0.10, 0.0, 3.12), hPt(-0.10, 2.02, 3.12), whiteFrame);
+      mb.addLine(hPt(-0.10, 2.02, 2.38), hPt(-0.10, 2.02, 3.12), whiteFrame);
+      mb.addBox(bathSouthW[0], hY, bathSouthW[2], 2.68, 2.32, 0.12, houseYaw, pineInterior, 0, woodDark);
+      // Cozy South-West Lounge Sofa/Daybed backed against the South bathroom wall + Workbench/Bookshelf under the South-West Multi-Pane Window!
+      var swCouch = hPt(-1.32, 0.0, 4.18), swBench = hPt(-1.26, 0.72, 6.06);
+      mb.addBox(swCouch[0], hY, swCouch[2], 1.88, 0.42, 0.86, houseYaw, [0.90, 0.88, 0.84, 1.0], 0, woodWarm);
+      mb.addBox(swBench[0], hY + 0.72, swBench[2], 1.72, 0.05, 0.54, houseYaw, woodWarm, 0, ink);
 
       // Horizontal lap-siding accent lines & 3 timber knee braces under Floor 3 balcony beam
       for (var sd = 1; sd <= 4; sd++) {
         var ySiding = lerp(yF2Bot, yF2Top, sd / 5);
-        mb.addLine(hPt(-hw2, ySiding, zN0 - 0.05), hPt(hw2, ySiding, zN0 - 0.05), [0.34, 0.20, 0.10, 0.45]);
+        mb.addLine(hPt(-hw2, ySiding, zN0 - 0.05), hPt(-2.90, ySiding, zN0 - 0.05), [0.34, 0.20, 0.10, 0.45]);
+        mb.addLine(hPt(2.90, ySiding, zN0 - 0.05), hPt(hw2, ySiding, zN0 - 0.05), [0.34, 0.20, 0.10, 0.45]);
       }
       var braceXs = [-3.25, 0.0, 3.25];
       for (var kbx = 0; kbx < braceXs.length; kbx++) {
@@ -986,97 +3550,11 @@
         );
       }
 
-      // ICONIC TWIN CHAMFERED HEXAGONAL VALLEY WINDOWS on Floor 2 North Lake Facade!
-      var chamferBays = [
-        { x0: -2.92, x1: -0.22 }, // West chamfered bay
-        { x0: 0.22,  x1: 2.92 }   // East chamfered bay (ErgoDox standing desk corner!)
-      ];
-      for (var cb = 0; cb < chamferBays.length; cb++) {
-        var cBay = chamferBays[cb];
-        var chCut = 0.62;
-        var yMidBar = 0.74, yTopWin = 2.12, yBotWin = 0.08;
-        var zWin = zN0 - 0.07;
-
-        // Upper rectangular 3-pane sliding glass
-        var u00 = hPt(cBay.x0, yMidBar, zWin), u10 = hPt(cBay.x1, yMidBar, zWin);
-        var u11 = hPt(cBay.x1, yTopWin, zWin), u01 = hPt(cBay.x0, yTopWin, zWin);
-        mb.addQuad(u00, u10, u11, u01, glassCol, glassFlag);
-
-        // Lower 45-deg chamfered trapezoidal glass pane!
-        var t00 = hPt(cBay.x0 + chCut, yBotWin, zWin);
-        var t10 = hPt(cBay.x1 - chCut, yBotWin, zWin);
-        var t11 = hPt(cBay.x1, yMidBar - 0.03, zWin);
-        var t01 = hPt(cBay.x0, yMidBar - 0.03, zWin);
-        mb.addQuad(t00, t10, t11, t01, glassCol, glassFlag);
-
-        // Crisp silver/white aluminum window perimeter & 3-pane vertical sliding sash mullions
-        mb.addLine(u01, u11, silverTrim);
-        mb.addLine(u01, u00, silverTrim);
-        mb.addLine(u11, u10, silverTrim);
-        mb.addLine(u00, u10, silverTrim);
-        mb.addLine(t01, t00, silverTrim);
-        mb.addLine(t00, t10, silverTrim);
-        mb.addLine(t10, t11, silverTrim);
-        var m1x = lerp(cBay.x0, cBay.x1, 0.333), m2x = lerp(cBay.x0, cBay.x1, 0.667);
-        mb.addLine(hPt(m1x, yMidBar, zWin - 0.01), hPt(m1x, yTopWin, zWin - 0.01), silverTrim);
-        mb.addLine(hPt(m2x, yMidBar, zWin - 0.01), hPt(m2x, yTopWin, zWin - 0.01), silverTrim);
-        mb.addLine(hPt((cBay.x0 + cBay.x1) * 0.5, yBotWin, zWin - 0.01), hPt((cBay.x0 + cBay.x1) * 0.5, yMidBar, zWin - 0.01), silverTrim);
-      }
-
-      // Small White-Framed Square Window on Far-West Edge of Floor 2 North Facade (paraiso-aframe-panoramic-facade.jpg!)
-      mb.addQuad(
-        hPt(-3.52, 0.74, zN0 - 0.06), hPt(-3.08, 0.74, zN0 - 0.06),
-        hPt(-3.08, 1.22, zN0 - 0.06), hPt(-3.52, 1.22, zN0 - 0.06),
-        whiteFrame, 0
-      );
-      mb.addQuad(
-        hPt(-3.45, 0.81, zN0 - 0.08), hPt(-3.15, 0.81, zN0 - 0.08),
-        hPt(-3.15, 1.15, zN0 - 0.08), hPt(-3.45, 1.15, zN0 - 0.08),
-        glassCol, glassFlag
-      );
-
-      // Four Horizontal White-Framed East Clerestory Windows + North-East Tall Window on Floor 2!
-      for (var cw = 0; cw < 4; cw++) {
-        var cz0 = -4.45 + cw * 1.02, cz1 = cz0 + 0.86;
-        mb.addQuad(
-          hPt(hw2 + 0.02, 1.16, cz0), hPt(hw2 + 0.02, 1.16, cz1),
-          hPt(hw2 + 0.02, 1.60, cz1), hPt(hw2 + 0.02, 1.60, cz0),
-          whiteFrame, 0
-        );
-        mb.addQuad(
-          hPt(hw2 + 0.04, 1.22, cz0 + 0.06), hPt(hw2 + 0.04, 1.22, cz1 - 0.06),
-          hPt(hw2 + 0.04, 1.54, cz1 - 0.06), hPt(hw2 + 0.04, 1.54, cz0 + 0.06),
-          glassCol, glassFlag
-        );
-      }
-      // Tall East Corner Glazed Window near North Balcony
-      mb.addQuad(
-        hPt(hw2 + 0.02, 0.08, -6.30), hPt(hw2 + 0.02, 0.08, -5.30),
-        hPt(hw2 + 0.02, 2.02, -5.30), hPt(hw2 + 0.02, 2.02, -6.30),
-        whiteFrame, 0
-      );
-      mb.addQuad(
-        hPt(hw2 + 0.04, 0.16, -6.22), hPt(hw2 + 0.04, 0.16, -5.38),
-        hPt(hw2 + 0.04, 1.94, -5.38), hPt(hw2 + 0.04, 1.94, -6.22),
-        glassCol, glassFlag
-      );
-      // West Floor 2 Orchard Window
-      mb.addQuad(
-        hPt(-hw2 - 0.02, 0.92, -1.35), hPt(-hw2 - 0.02, 0.92, -4.45),
-        hPt(-hw2 - 0.02, 1.68, -4.45), hPt(-hw2 - 0.02, 1.68, -1.35),
-        whiteFrame, 0
-      );
-      mb.addQuad(
-        hPt(-hw2 - 0.04, 0.99, -1.45), hPt(-hw2 - 0.04, 0.99, -4.35),
-        hPt(-hw2 - 0.04, 1.61, -4.35), hPt(-hw2 - 0.04, 1.61, -1.45),
-        glassCol, glassFlag
-      );
-
       // --- FLOOR 3 (y = 7.82m .. 11.75m, ly = +2.42 .. +6.35): Recessed Loft + Overhanging Pine-Soffit Roof + Dormers + Glass Balcony! ---
       var zRoofN0 = -7.95, zRoofN1 = 0.42;
       var hwRoofN = 4.48, yEaveN = 1.94, yApexN = 6.38;
 
-      // Balcony timber deck beam & floor projecting forward from z = -6.15 out to z = -7.38
+      // Balcony timber deck beam & WALKABLE Upstairs Loft Hardwood Floor Slab (ly = +2.52, y = 7.92m)
       mb.addQuad(
         hPt(-3.65, 2.34, -7.38), hPt(3.65, 2.34, -7.38),
         hPt(3.65, 2.54, -7.38),  hPt(-3.65, 2.54, -7.38),
@@ -1085,8 +3563,30 @@
       mb.addQuad(
         hPt(-3.55, 2.54, -7.38), hPt(-3.55, 2.54, -6.10),
         hPt(3.55, 2.54, -6.10),  hPt(3.55, 2.54, -7.38),
-        woodWarm, 0
+        woodWarm, 0, [0, 1, 0]
       );
+      // Walkable North Mezzanine Loft Floor Slab (split cleanly around the 95°-rotated Transverse Tansu Stairwell lx=-2.68..+0.18, lz=-1.20..-0.18!) + underside pine ceiling
+      var loftFloorCol = [0.54, 0.35, 0.20, 1.0];
+      function addDoubleSidedLoftSlab(x0, z0, x1, z1) {
+        mb.addQuad(hPt(x0, 2.52, z0), hPt(x0, 2.52, z1), hPt(x1, 2.52, z1), hPt(x1, 2.52, z0), loftFloorCol, 0, [0, 1, 0]);
+        mb.addQuad(hPt(x0, 2.43, z1), hPt(x0, 2.43, z0), hPt(x1, 2.43, z0), hPt(x1, 2.43, z1), pineSoffit, 0, [0, -1, 0]);
+      }
+      addDoubleSidedLoftSlab(-3.38, -6.15, 3.38, -1.20);
+      addDoubleSidedLoftSlab(0.18, -1.20, 3.38, 0.38);
+      addDoubleSidedLoftSlab(-3.38, -0.18, 0.18, 0.38);
+      // South 6x6m Sleeping-Loft Floor Slab + Cozy Low Hardwood Futon Bed under the South Loft Windows!
+      addDoubleSidedLoftSlab(-1.85, 0.38, 1.85, 6.40);
+      var bedPos = hPt(0.0, 2.52, 4.85), pillowPos = hPt(0.0, 2.74, 5.45);
+      mb.addBox(bedPos[0], hY + 2.52, bedPos[2], 1.65, 0.22, 1.95, houseYaw, [0.92, 0.90, 0.86, 1.0], 0, woodWarm);
+      mb.addBox(pillowPos[0], hY + 2.74, pillowPos[2], 1.25, 0.10, 0.42, houseYaw, [0.80, 0.44, 0.26, 1.0], 0);
+      // Upstairs Wooden Guardrail framing the 95°-rotated Transverse Tansu Stairwell (open at center-East top landing lx = +0.18!)
+      mb.addBranch(hPt(-2.68, 2.52, -1.20), hPt(-2.68, 3.38, -1.20), 0.04, 0.04, 4, woodDark);
+      mb.addBranch(hPt(0.16, 2.52, -1.20), hPt(0.16, 3.38, -1.20), 0.04, 0.04, 4, woodDark);
+      mb.addBranch(hPt(-2.68, 2.52, -0.18), hPt(-2.68, 3.38, -0.18), 0.04, 0.04, 4, woodDark);
+      mb.addBranch(hPt(0.16, 2.52, -0.18), hPt(0.16, 3.38, -0.18), 0.04, 0.04, 4, woodDark);
+      mb.addBranch(hPt(-2.68, 3.38, -1.20), hPt(0.16, 3.38, -1.20), 0.035, 0.035, 4, pineSoffit);
+      mb.addBranch(hPt(-2.68, 3.38, -0.18), hPt(0.16, 3.38, -0.18), 0.035, 0.035, 4, pineSoffit);
+
       // Underside soffit of balcony overhang
       mb.addQuad(
         hPt(-3.65, 2.34, -7.38), hPt(-3.65, 2.34, zN0 - 0.04),
@@ -1094,35 +3594,46 @@
         pineSoffit, 0, [0, -1, 0]
       );
 
-      // Recessed Floor 3 Wooden Loft Gable Wall (z = -6.15) + Glazed Balcony Doors & Triangular Apex Lights!
-      mb.addTri(hPt(-3.45, 2.54, -6.15), hPt(3.45, 2.54, -6.15), hPt(0, yApexN - 0.18, -6.15), woodWarm, 0);
-      // Sliding glass balcony door on Floor 3
-      mb.addQuad(
-        hPt(-1.28, 2.56, -6.18), hPt(1.28, 2.56, -6.18),
-        hPt(1.28, 4.42, -6.18),  hPt(-1.28, 4.42, -6.18),
-        glassCol, glassFlag
-      );
-      mb.addLine(hPt(-1.28, 2.56, -6.19), hPt(1.28, 2.56, -6.19), silverTrim);
-      mb.addLine(hPt(-1.28, 4.42, -6.19), hPt(1.28, 4.42, -6.19), silverTrim);
-      mb.addLine(hPt(0, 2.56, -6.19), hPt(0, 5.75, -6.19), pineSoffit);
+      // Recessed Floor 3 Wooden Loft Gable Wall (z = -6.15) WITH TRUE WALK-THROUGH BALCONY DOORWAY (right leaf slid open onto Lake Balcony!)
+      function addDoubleSidedLoftGableTri(xA, yA, xB, yB, xC, yC) {
+        mb.addTri(hPt(xA, yA, -6.15), hPt(xB, yB, -6.15), hPt(xC, yC, -6.15), woodWarm, 0);
+        mb.addTri(hPt(xB, yB, -6.13), hPt(xA, yA, -6.13), hPt(xC, yC, -6.13), pineInterior, 0);
+      }
+      addDoubleSidedLoftGableTri(-3.45, 2.54, -1.28, 2.54, -1.28, 4.42);
+      addDoubleSidedLoftGableTri(1.28, 2.54, 3.45, 2.54, 1.28, 4.42);
+      addDoubleSidedLoftGableTri(-1.28, 4.42, 1.28, 4.42, 0.0, yApexN - 0.18);
+      // Left balcony sliding leaf (see-through glass) + Right leaf (-0.02..+1.26) slid wide OPEN for walking onto the Glass Balcony!
+      mb.addLine(hPt(-1.28, 2.56, -6.17), hPt(1.28, 2.56, -6.17), silverTrim);
+      mb.addLine(hPt(-1.28, 4.42, -6.17), hPt(1.28, 4.42, -6.17), silverTrim);
+      mb.addLine(hPt(-1.28, 2.56, -6.17), hPt(-1.28, 4.42, -6.17), silverTrim);
+      mb.addLine(hPt(1.28, 2.56, -6.17), hPt(1.28, 4.42, -6.17), silverTrim);
+      mb.addLine(hPt(0.0, 2.56, -6.17), hPt(0.0, 5.75, -6.17), pineSoffit);
+      deferredWindowQuads.push([
+        hPt(-1.24, 2.58, -6.17), hPt(-0.02, 2.58, -6.17),
+        hPt(-0.02, 4.40, -6.17), hPt(-1.24, 4.40, -6.17),
+        seeThroughGlassCol, glassFlag
+      ]);
       // Upper triangular apex windows above Floor 3 door
       mb.addTri(hPt(-1.12, 4.54, -6.18), hPt(-0.08, 4.54, -6.18), hPt(-0.08, 5.65, -6.18), glassCol, glassFlag);
       mb.addTri(hPt(0.08, 4.54, -6.18),  hPt(1.12, 4.54, -6.18),  hPt(0.08, 5.65, -6.18),  glassCol, glassFlag);
 
-      // South Gable of 6x7m Expansion + Glowing Triangular Clerestory Step above the 6x6m Roof!
-      mb.addTri(hPt(hw2, 2.42, zN1), hPt(-hw2, 2.42, zN1), hPt(0, yApexN - 0.12, zN1), woodWarm, 0);
+      // South Gable of 6x7m Expansion WITH OPEN ARCHWAY into South 6x6m Sleeping Loft + Glowing Triangular Clerestory Step above 6x6m Roof!
+      mb.addTri(hPt(hw2, 2.42, zN1), hPt(1.25, 2.42, zN1), hPt(1.25, 4.55, zN1), woodWarm, 0);
+      mb.addTri(hPt(-1.25, 2.42, zN1), hPt(-hw2, 2.42, zN1), hPt(-1.25, 4.55, zN1), woodWarm, 0);
+      mb.addTri(hPt(1.85, 4.45, zN1), hPt(-1.85, 4.45, zN1), hPt(0, yApexN - 0.12, zN1), woodWarm, 0);
+      mb.addTri(hPt(-1.85, 4.45, zN1 - 0.02), hPt(1.85, 4.45, zN1 - 0.02), hPt(0, yApexN - 0.12, zN1 - 0.02), pineInterior, 0);
       mb.addTri(hPt(1.05, 5.15, zN1 + 0.03), hPt(-1.05, 5.15, zN1 + 0.03), hPt(0, yApexN - 0.25, zN1 + 0.03), glassCol, glassFlag);
 
-      // Overhanging 6x7m Steep Corrugated A-Frame Roof + Warm Golden-Pine Underside Soffit!
+      // Overhanging 6x7m Steep Corrugated A-Frame Roof + Full Interior Warm Golden-Pine Underside Ceiling!
       var rNL0 = hPt(-hwRoofN, yEaveN, zRoofN0), rNR0 = hPt(hwRoofN, yEaveN, zRoofN0);
       var rNL1 = hPt(-hwRoofN, yEaveN, zRoofN1), rNR1 = hPt(hwRoofN, yEaveN, zRoofN1);
       var rNP0 = hPt(0, yApexN, zRoofN0),        rNP1 = hPt(0, yApexN, zRoofN1);
       mb.addQuad(rNL0, rNL1, rNP1, rNP0, roofMetal, 0); // West outer roof
       mb.addQuad(rNR1, rNR0, rNP0, rNP1, roofMetal, 0); // East outer roof
-      // Warm golden-pine underside soffit visible under the deep 1.8m front hood!
+      // Warm golden-pine underside soffit & full interior loft ceiling from zRoofN0 all the way to zRoofN1!
       var sNL0 = hPt(-hwRoofN + 0.08, yEaveN - 0.08, zRoofN0), sNR0 = hPt(hwRoofN - 0.08, yEaveN - 0.08, zRoofN0);
-      var sNL1 = hPt(-hwRoofN + 0.08, yEaveN - 0.08, -6.10),   sNR1 = hPt(hwRoofN - 0.08, yEaveN - 0.08, -6.10);
-      var sNP0 = hPt(0, yApexN - 0.12, zRoofN0),               sNP1 = hPt(0, yApexN - 0.12, -6.10);
+      var sNL1 = hPt(-hwRoofN + 0.08, yEaveN - 0.08, zRoofN1), sNR1 = hPt(hwRoofN - 0.08, yEaveN - 0.08, zRoofN1);
+      var sNP0 = hPt(0, yApexN - 0.12, zRoofN0),               sNP1 = hPt(0, yApexN - 0.12, zRoofN1);
       mb.addQuad(sNL1, sNL0, sNP0, sNP1, pineSoffit, 0);
       mb.addQuad(sNR0, sNR1, sNP1, sNP0, pineSoffit, 0);
       mb.addLine(rNP0, rNP1, ink);
@@ -1183,8 +3694,8 @@
       var zS0 = 0.38, zS1 = 6.45, zSRoof1 = 7.08;
       var hwS = 3.22, hwSRoof = 3.56, yEaveS = 0.28, yApexS = 5.22;
 
-      // Shallow basalt plinth under 6x6m cabin
-      var spL0 = hPt(-hwS, -0.55, zS0), spR0 = hPt(hwS, -0.55, zS0);
+      // Basalt/masonry foundation plinth under 6x6m cabin (deepened to -1.75m so it seats cleanly into the smooth hillside curve from Z=29.8m to Z=23.2m!)
+      var spL0 = hPt(-hwS, -1.75, zS0), spR0 = hPt(hwS, -1.75, zS0);
       var spL1 = hPt(-hwS, -0.55, zS1), spR1 = hPt(hwS, -0.55, zS1);
       var stL0 = hPt(-hwS, 0.0, zS0),   stR0 = hPt(hwS, 0.0, zS0);
       var stL1 = hPt(-hwS, 0.0, zS1),   stR1 = hPt(hwS, 0.0, zS1);
@@ -1192,108 +3703,593 @@
       mb.addQuad(spR1, spR0, stR0, stR1, [0.30, 0.27, 0.25, 1.0], 0);
       mb.addQuad(spR1, spL1, stL1, stR1, [0.30, 0.27, 0.25, 1.0], 0);
 
-      // Low side timber walls + South stained hardwood A-Frame Gable Wall
+      // Low side timber walls + Double-Sided South Hardwood A-Frame Gable Wall WITH TRUE CUTOUTS FOR BOTH SLIDING DOOR & WEST WINDOW (12_south_gable_wall_clean.jpg)!
       mb.addQuad(stL0, stL1, hPt(-hwS, 0.72, zS1), hPt(-hwS, 0.72, zS0), woodDark, 0);
+      mb.addQuad(hPt(-hwS, 0.72, zS1), stL1, stL0, hPt(-hwS, 0.72, zS0), pineInterior, 0);
       mb.addQuad(stR1, stR0, hPt(hwS, 0.72, zS0),  hPt(hwS, 0.72, zS1),  woodDark, 0);
-      mb.addQuad(stR1, stL1, hPt(-hwS, 0.55, zS1), hPt(hwS, 0.55, zS1),  woodWarm, 0);
-      mb.addTri(hPt(hwS, 0.55, zS1), hPt(-hwS, 0.55, zS1), hPt(0, yApexS - 0.08, zS1), woodWarm, 0);
+      mb.addQuad(stR0, stR1, hPt(hwS, 0.72, zS1),  hPt(hwS, 0.72, zS0),  pineInterior, 0);
 
-      // South Front Facade Doors & Windows (paraiso-golden-sunset-terrace.jpg & paraiso-east-solar-array-walkways.jpg!):
-      // 1) West White-Framed 4x3 Multi-Pane Casement Window
-      var wwX0 = -2.18, wwX1 = -0.68, wwY0 = 0.88, wwY1 = 1.90;
-      mb.addQuad(
-        hPt(wwX1, wwY0, zS1 + 0.03), hPt(wwX0, wwY0, zS1 + 0.03),
-        hPt(wwX0, wwY1, zS1 + 0.03), hPt(wwX1, wwY1, zS1 + 0.03),
-        whiteFrame, 0
-      );
-      mb.addQuad(
-        hPt(wwX1 - 0.07, wwY0 + 0.07, zS1 + 0.05), hPt(wwX0 + 0.07, wwY0 + 0.07, zS1 + 0.05),
-        hPt(wwX0 + 0.07, wwY1 - 0.07, zS1 + 0.05), hPt(wwX1 - 0.07, wwY1 - 0.07, zS1 + 0.05),
-        glassCol, glassFlag
-      );
+      var sdX0 = 0.56, sdX1 = 2.04, sdY0 = 0.02, sdY1 = 2.06;
+      var wwX0 = -2.14, wwX1 = -0.32, wwY0 = 0.92, wwY1 = 1.88;
+      function addDoubleSidedSouthQuad(xA, yA, xB, yB) {
+        mb.addQuad(hPt(xB, yA, zS1), hPt(xA, yA, zS1), hPt(xA, yB, zS1), hPt(xB, yB, zS1), woodWarm, 0);
+        mb.addQuad(hPt(xA, yA, zS1 - 0.02), hPt(xB, yA, zS1 - 0.02), hPt(xB, yB, zS1 - 0.02), hPt(xA, yB, zS1 - 0.02), pineInterior, 0);
+      }
+      function addDoubleSidedSouthTri(xA, yA, xB, yB, xC, yC) {
+        mb.addTri(hPt(xB, yB, zS1), hPt(xA, yA, zS1), hPt(xC, yC, zS1), woodWarm, 0);
+        mb.addTri(hPt(xA, yA, zS1 - 0.02), hPt(xB, yB, zS1 - 0.02), hPt(xC, yC, zS1 - 0.02), pineInterior, 0);
+      }
+      // Frame South wall cleanly around BOTH the West Multi-Pane Window (-2.14..-0.32, 0.92..1.88) AND East Sliding Glass Door (0.56..2.04, 0..2.06)!
+      addDoubleSidedSouthQuad(-hwS, 0.0, sdX0, 0.55);
+      addDoubleSidedSouthQuad(sdX1, 0.0, hwS, 0.55);
+      addDoubleSidedSouthQuad(-2.14, 0.55, sdX0, wwY0);             // Sill below West South window across to sliding door
+      addDoubleSidedSouthQuad(wwX1, wwY0, sdX0, sdY1);              // Center timber pillar between West window & East sliding door
+      addDoubleSidedSouthQuad(-2.14, wwY1, wwX1, sdY1);             // Header above West window (holds white split AC inside!)
+      addDoubleSidedSouthTri(-2.14, 0.55, -hwS, 0.55, -2.14, sdY1); // West A-Frame slope cheek
+      addDoubleSidedSouthTri(hwS, 0.55, sdX1, 0.55, sdX1, sdY1);    // East A-Frame slope cheek
+      addDoubleSidedSouthTri(-2.04, sdY1, sdX1, sdY1, 0.0, yApexS - 0.08);
+
+      // 1) West White-Framed 4x3 Multi-Pane See-Through Window + Interior Split AC & Round Wall Clock (12_south_gable_wall_clean.jpg!)
+      var zSWExt = zS1 + 0.02, zSWInt = zS1 - 0.03;
+      mb.addLine(hPt(wwX0, wwY0, zSWExt), hPt(wwX1, wwY0, zSWExt), whiteFrame);
+      mb.addLine(hPt(wwX0, wwY1, zSWExt), hPt(wwX1, wwY1, zSWExt), whiteFrame);
+      mb.addLine(hPt(wwX0, wwY0, zSWExt), hPt(wwX0, wwY1, zSWExt), whiteFrame);
+      mb.addLine(hPt(wwX1, wwY0, zSWExt), hPt(wwX1, wwY1, zSWExt), whiteFrame);
+      mb.addLine(hPt(wwX0, wwY0, zSWInt), hPt(wwX1, wwY0, zSWInt), whiteFrame);
+      mb.addLine(hPt(wwX0, wwY1, zSWInt), hPt(wwX1, wwY1, zSWInt), whiteFrame);
       for (var wgC = 1; wgC <= 3; wgC++) {
-        var gxW = lerp(wwX0 + 0.07, wwX1 - 0.07, wgC / 4);
-        mb.addLine(hPt(gxW, wwY0 + 0.07, zS1 + 0.06), hPt(gxW, wwY1 - 0.07, zS1 + 0.06), whiteFrame);
+        var gxW = lerp(wwX0 + 0.04, wwX1 - 0.04, wgC / 4);
+        mb.addLine(hPt(gxW, wwY0, zSWExt), hPt(gxW, wwY1, zSWExt), whiteFrame);
+        mb.addLine(hPt(gxW, wwY0, zSWInt), hPt(gxW, wwY1, zSWInt), whiteFrame);
       }
       for (var wgR = 1; wgR <= 2; wgR++) {
-        var gyW = lerp(wwY0 + 0.07, wwY1 - 0.07, wgR / 3);
-        mb.addLine(hPt(wwX0 + 0.07, gyW, zS1 + 0.06), hPt(wwX1 - 0.07, gyW, zS1 + 0.06), whiteFrame);
+        var gyW = lerp(wwY0 + 0.04, wwY1 - 0.04, wgR / 3);
+        mb.addLine(hPt(wwX0, gyW, zSWExt), hPt(wwX1, gyW, zSWExt), whiteFrame);
       }
+      deferredWindowQuads.push([
+        hPt(wwX1 - 0.03, wwY0 + 0.03, zS1 + 0.005), hPt(wwX0 + 0.03, wwY0 + 0.03, zS1 + 0.005),
+        hPt(wwX0 + 0.03, wwY1 - 0.03, zS1 + 0.005), hPt(wwX1 - 0.03, wwY1 - 0.03, zS1 + 0.005),
+        seeThroughGlassCol, glassFlag
+      ]);
+      var southAc = hPt(-1.24, 1.98, zS1 - 0.12), southClock = hPt(1.56, 2.16, zS1 - 0.04);
+      mb.addBox(southAc[0], hY + 1.98, southAc[2], 0.86, 0.26, 0.20, houseYaw, [0.95, 0.96, 0.97, 1.0], 0, silverTrim);
+      mb.addBox(southClock[0], hY + 2.16, southClock[2], 0.22, 0.22, 0.04, houseYaw, [0.16, 0.16, 0.18, 1.0], 0, whiteFrame);
 
-      // 2) East 2-Panel White-Framed Sliding Glass Entry Door
-      var sdX0 = 0.16, sdX1 = 1.78, sdY0 = 0.02, sdY1 = 2.16;
+      // 2) East 2-Panel White-Framed Full-Height Sliding Glass Entry Door (left half 0.56..1.30 OPEN for walking at lx=0.95; right half 1.30..2.04 glazed!)
+      var sdMidX = (sdX0 + sdX1) * 0.5;
+      mb.addLine(hPt(sdX0, sdY0, zS1 + 0.03), hPt(sdX1, sdY0, zS1 + 0.03), whiteFrame);
+      mb.addLine(hPt(sdX0, sdY1, zS1 + 0.03), hPt(sdX1, sdY1, zS1 + 0.03), whiteFrame);
+      mb.addLine(hPt(sdX0, sdY0, zS1 + 0.03), hPt(sdX0, sdY1, zS1 + 0.03), whiteFrame);
+      mb.addLine(hPt(sdX1, sdY0, zS1 + 0.03), hPt(sdX1, sdY1, zS1 + 0.03), whiteFrame);
+      mb.addLine(hPt(sdMidX, sdY0, zS1 + 0.04), hPt(sdMidX, sdY1, zS1 + 0.04), whiteFrame);
+      deferredWindowQuads.push([
+        hPt(sdX1 - 0.04, sdY0 + 0.05, zS1 + 0.02), hPt(sdMidX + 0.02, sdY0 + 0.05, zS1 + 0.02),
+        hPt(sdMidX + 0.02, sdY1 - 0.05, zS1 + 0.02), hPt(sdX1 - 0.04, sdY1 - 0.05, zS1 + 0.02),
+        seeThroughGlassCol, glassFlag
+      ]);
+      // Warm Golden Exterior Wall Sconce under the Upper South Loft Window + Hanging Rustic Bell by East Eave (construcao-casa-aframe-solar.jpg!)
+      var sconcePos = hPt(-0.18, 2.56, zS1 + 0.08);
+      mb.addJewel(sconcePos[0], sconcePos[1], sconcePos[2], 0.075, 1.25, sun.isNight ? [1.0, 0.86, 0.44, 1.0] : [0.96, 0.88, 0.65, 0.95], 2.0);
+      var bellAnchor = hPt(2.08, 1.98, zS1 + 0.24), bellTip = hPt(2.08, 1.62, zS1 + 0.24);
+      mb.addLine(bellAnchor, bellTip, [0.22, 0.18, 0.15, 0.9]);
+      mb.addCylinder(bellTip[0], bellTip[1] - 0.10, bellTip[2], 0.09, 0.03, 0.12, 6, [0.46, 0.34, 0.22, 1.0], 0);
+
+      // 3) Upper South Sleeping-Loft Twin Vertical Windows (visible from both exterior & interior loft, w/ warm interior sconce at ly=2.92!)
+      var intLoftSconce = hPt(0.0, 2.92, zS1 - 0.06);
+      mb.addJewel(intLoftSconce[0], intLoftSconce[1], intLoftSconce[2], 0.065, 1.15, [1.0, 0.88, 0.52, 1.0], 2.0);
       mb.addQuad(
-        hPt(sdX1, sdY0, zS1 + 0.03), hPt(sdX0, sdY0, zS1 + 0.03),
-        hPt(sdX0, sdY1, zS1 + 0.03), hPt(sdX1, sdY1, zS1 + 0.03),
-        whiteFrame, 0
-      );
-      mb.addQuad(
-        hPt(sdX1 - 0.07, sdY0 + 0.06, zS1 + 0.05), hPt(sdX0 + 0.07, sdY0 + 0.06, zS1 + 0.05),
-        hPt(sdX0 + 0.07, sdY1 - 0.07, zS1 + 0.05), hPt(sdX1 - 0.07, sdY1 - 0.07, zS1 + 0.05),
+        hPt(-0.08, 2.98, zS1 + 0.04), hPt(-0.52, 2.98, zS1 + 0.04),
+        hPt(-0.52, 4.08, zS1 + 0.04), hPt(-0.08, 4.08, zS1 + 0.04),
         glassCol, glassFlag
       );
-      var sdMidX = (sdX0 + sdX1) * 0.5, sdMidY = (sdY0 + sdY1) * 0.5;
-      mb.addLine(hPt(sdMidX, sdY0 + 0.06, zS1 + 0.06), hPt(sdMidX, sdY1 - 0.07, zS1 + 0.06), whiteFrame);
-      mb.addLine(hPt(sdX0 + 0.07, sdMidY, zS1 + 0.06), hPt(sdX1 - 0.07, sdMidY, zS1 + 0.06), silverTrim);
-
-      // 3) Upper South Sleeping-Loft Twin Vertical Windows
       mb.addQuad(
-        hPt(-0.08, 2.95, zS1 + 0.04), hPt(-0.52, 2.95, zS1 + 0.04),
-        hPt(-0.52, 4.15, zS1 + 0.04), hPt(-0.08, 4.15, zS1 + 0.04),
+        hPt(-0.52, 2.98, zS1 - 0.04), hPt(-0.08, 2.98, zS1 - 0.04),
+        hPt(-0.08, 4.08, zS1 - 0.04), hPt(-0.52, 4.08, zS1 - 0.04),
+        seeThroughGlassCol, glassFlag
+      );
+      mb.addQuad(
+        hPt(0.52, 2.98, zS1 + 0.04), hPt(0.08, 2.98, zS1 + 0.04),
+        hPt(0.08, 4.08, zS1 + 0.04), hPt(0.52, 4.08, zS1 + 0.04),
         glassCol, glassFlag
       );
       mb.addQuad(
-        hPt(0.52, 2.95, zS1 + 0.04), hPt(0.08, 2.95, zS1 + 0.04),
-        hPt(0.08, 4.15, zS1 + 0.04), hPt(0.52, 4.15, zS1 + 0.04),
-        glassCol, glassFlag
+        hPt(0.08, 2.98, zS1 - 0.04), hPt(0.52, 2.98, zS1 - 0.04),
+        hPt(0.52, 4.08, zS1 - 0.04), hPt(0.08, 4.08, zS1 - 0.04),
+        seeThroughGlassCol, glassFlag
       );
 
-      // Steep Full-to-Ground 6x6m Corrugated A-Frame Roof + Overhanging South Soffit
+      // Steep Full-to-Ground 6x6m Corrugated A-Frame Roof + Full Warm Pine Interior Ceiling & South Overhang Soffit!
       var rSL0 = hPt(-hwSRoof, yEaveS, zS0),     rSR0 = hPt(hwSRoof, yEaveS, zS0);
       var rSL1 = hPt(-hwSRoof, yEaveS, zSRoof1), rSR1 = hPt(hwSRoof, yEaveS, zSRoof1);
       var rSP0 = hPt(0, yApexS, zS0),            rSP1 = hPt(0, yApexS, zSRoof1);
       mb.addQuad(rSL0, rSL1, rSP1, rSP0, roofMetal, 0);
       mb.addQuad(rSR1, rSR0, rSP0, rSP1, roofMetal, 0);
-      // South overhang pine soffit
+      // Full-length pine interior ceiling & South overhang soffit (zS0 .. zSRoof1)
       mb.addQuad(
-        hPt(-hwSRoof + 0.08, yEaveS - 0.06, zS1), hPt(-hwSRoof + 0.08, yEaveS - 0.06, zSRoof1),
-        hPt(0, yApexS - 0.10, zSRoof1),           hPt(0, yApexS - 0.10, zS1),
+        hPt(-hwSRoof + 0.08, yEaveS - 0.06, zS0), hPt(-hwSRoof + 0.08, yEaveS - 0.06, zSRoof1),
+        hPt(0, yApexS - 0.10, zSRoof1),           hPt(0, yApexS - 0.10, zS0),
         pineSoffit, 0
       );
       mb.addQuad(
-        hPt(hwSRoof - 0.08, yEaveS - 0.06, zSRoof1), hPt(hwSRoof - 0.08, yEaveS - 0.06, zS1),
-        hPt(0, yApexS - 0.10, zS1),                  hPt(0, yApexS - 0.10, zSRoof1),
+        hPt(hwSRoof - 0.08, yEaveS - 0.06, zSRoof1), hPt(hwSRoof - 0.08, yEaveS - 0.06, zS0),
+        hPt(0, yApexS - 0.10, zS0),                  hPt(0, yApexS - 0.10, zSRoof1),
         pineSoffit, 0
       );
       mb.addLine(rSP0, rSP1, ink);
       mb.addLine(rSL1, rSP1, ink); mb.addLine(rSR1, rSP1, ink);
+      // Exposed Horizontal Timber Purlins under the Overhanging 6x6m South Gable Roof Eaves (construcao-casa-aframe-solar.jpg left overhang!)
+      for (var prl = 1; prl <= 4; prl++) {
+        var prT = prl / 5;
+        var pxPr = lerp(hwSRoof - 0.12, 0.12, prT);
+        var pyPr = lerp(yEaveS - 0.04, yApexS - 0.12, prT);
+        mb.addBranch(hPt(-pxPr, pyPr, zS1 - 0.05), hPt(-pxPr, pyPr, zSRoof1 - 0.02), 0.042, 0.040, 4, woodWarm);
+        mb.addBranch(hPt(pxPr, pyPr, zS1 - 0.05), hPt(pxPr, pyPr, zSRoof1 - 0.02), 0.042, 0.040, 4, woodWarm);
+      }
+      // Roof PVC Ventilation Pipe Running Down the East Corrugated Slope Between the 10-Panel & 3-Panel Solar Arrays (construcao-casa-aframe-solar.jpg!)
+      mb.addBranch(hPt(1.88, 2.75, 0.44), hPt(1.88, 3.65, 0.44), 0.042, 0.040, 5, [0.86, 0.89, 0.92, 1.0]);
+      mb.addBranch(hPt(1.88, 2.75, 0.44), hPt(3.48, 0.42, 0.44), 0.038, 0.038, 5, [0.88, 0.91, 0.94, 1.0]);
 
-      // South Terracotta Reading Terrace + Blue Mosaic Curb + Round Woven Daybed Lounger!
+      // South Grounded Terracotta Reading Patio + Pebbled Curb + Round Daybed w/ Throw Pillows + Sculpted Live-Edge Stool + Concrete Bench!
+      var sPatioCenter = hPt(-0.04, -0.22, 7.36);
+      mb.addBox(sPatioCenter[0], sPatioCenter[1], sPatioCenter[2], 6.52, 0.26, 1.86, houseYaw, terracottaBrick, 0, [0.78, 0.72, 0.66, 0.85]);
       mb.addQuad(
-        hPt(-3.35, 0.03, zS1),  hPt(-3.35, 0.03, 9.05),
-        hPt(3.25, 0.03, 9.05),  hPt(3.25, 0.03, zS1),
-        terracottaBrick, 0
+        hPt(3.20, 0.05, 8.28), hPt(-3.26, 0.05, 8.28),
+        hPt(-3.26, 0.05, 8.12), hPt(3.20, 0.05, 8.12),
+        [0.44, 0.56, 0.64, 1.0], 0
       );
-      mb.addQuad(
-        hPt(3.25, 0.04, 9.15), hPt(-3.35, 0.04, 9.15),
-        hPt(-3.35, 0.04, 8.95), hPt(3.25, 0.04, 8.95),
-        [0.34, 0.56, 0.68, 1.0], 0
-      );
-      var daybedPos = hPt(-2.25, 0.04, 7.85);
-      mb.addCylinder(daybedPos[0], daybedPos[1], daybedPos[2], 0.82, 0.88, 0.36, 10, [0.30, 0.18, 0.11, 1.0], 0);
-      mb.addCylinder(daybedPos[0], daybedPos[1] + 0.37, daybedPos[2], 0.72, 0.72, 0.07, 10, [0.94, 0.94, 0.92, 1.0], 0);
+      // 1) Round dark-brown woven rattan daybed lounger with white mattress & two patterned throw pillows (SW corner — construcao-casa-aframe-solar.jpg!)
+      var daybedPos = hPt(-2.22, 0.04, 7.34);
+      mb.addCylinder(daybedPos[0], daybedPos[1], daybedPos[2], 0.76, 0.82, 0.34, 10, [0.26, 0.15, 0.09, 1.0], 0);
+      mb.addCylinder(daybedPos[0], daybedPos[1] + 0.16, daybedPos[2] - 0.18, 0.76, 0.80, 0.36, 10, [0.22, 0.13, 0.08, 1.0], 0);
+      mb.addCylinder(daybedPos[0], daybedPos[1] + 0.34, daybedPos[2], 0.68, 0.68, 0.07, 10, [0.95, 0.95, 0.93, 1.0], 0);
+      var pilA = hPt(-2.42, 0.44, 6.88), pilB = hPt(-2.02, 0.44, 6.90);
+      mb.addBox(pilA[0], pilA[1], pilA[2], 0.28, 0.20, 0.12, houseYaw + 0.22, [0.84, 0.82, 0.78, 1.0], 0, ink);
+      mb.addBox(pilB[0], pilB[1], pilB[2], 0.26, 0.19, 0.12, houseYaw - 0.18, [0.72, 0.70, 0.66, 1.0], 0, ink);
+      // 2) Three-Legged Hand-Sculpted Live-Edge Wooden High Stool / Side Table right beside the Sliding Glass Door (construcao-casa-aframe-solar.jpg!)
+      var stoolTop = hPt(2.04, 0.68, 6.72);
+      mb.addBox(stoolTop[0], hY + 0.66, stoolTop[2], 0.56, 0.06, 0.42, houseYaw - 0.18, [0.66, 0.44, 0.24, 1.0], 0, ink);
+      mb.addBranch(hPt(1.84, 0.04, 6.84), hPt(1.96, 0.66, 6.74), 0.028, 0.024, 4, woodWarm);
+      mb.addBranch(hPt(2.24, 0.04, 6.82), hPt(2.12, 0.66, 6.72), 0.028, 0.024, 4, woodWarm);
+      mb.addBranch(hPt(2.04, 0.04, 6.52), hPt(2.04, 0.66, 6.66), 0.028, 0.024, 4, woodWarm);
+      mb.addBranch(hPt(1.90, 0.28, 6.80), hPt(2.18, 0.28, 6.78), 0.020, 0.020, 4, woodDark);
+      // 3) Two-Legged Cast-Concrete Slab Bench on SE Corner of Patio + Concrete Drainage Channel & Wooden Footbridge Plank!
+      var seBenchPos = hPt(2.18, 0.26, 8.12), seLegA = hPt(1.68, -0.08, 8.12), seLegB = hPt(2.68, -0.08, 8.12);
+      mb.addBox(seLegA[0], seLegA[1], seLegA[2], 0.16, 0.34, 0.44, houseYaw, concreteGrey, 0);
+      mb.addBox(seLegB[0], seLegB[1], seLegB[2], 0.16, 0.34, 0.44, houseYaw, concreteGrey, 0);
+      mb.addBox(seBenchPos[0], seBenchPos[1], seBenchPos[2], 1.24, 0.11, 0.48, houseYaw, [0.68, 0.70, 0.69, 1.0], 0, curbWhite);
+      var seBridge = hPt(3.38, 0.04, 7.62);
+      mb.addBox(seBridge[0], computeTerrainElevation(seBridge[0], seBridge[2]) + 0.055, seBridge[2], 0.58, 0.045, 0.42, houseYaw, woodWarm, 0, ink);
 
-      // Sansevieria (Espada-de-São-Jorge) Raised Stone Planter along the East Eave of 6x6m Cabin!
-      var sansevBase = hPt(3.52, -0.18, 3.4);
-      mb.addBox(sansevBase[0], sansevBase[1], sansevBase[2], 0.55, 0.28, 5.4, houseYaw, concreteGrey, 0, ink);
-      for (var sv = 0; sv < 9; sv++) {
-        var svPt = hPt(3.52 + ((sv % 2) * 0.12 - 0.06), 0.10, 1.1 + sv * 0.58);
-        mb.addCylinder(svPt[0], svPt[1], svPt[2], 0.11, 0.02, 0.65 + (sv % 3) * 0.14, 4, [0.18, 0.56, 0.24, 1.0], 0);
+      // 4) REAL FRONT HOUSE COURTYARD, CONTINUOUS WELDED BEZIER CURBS, KIDNEY ISLAND ('Ilha/Escada'), 6 CURVED STEPS & PAVED GARAGEM:
+      //    Exact SVG Cubic Bezier evaluation of lote.html lines 3332-3385 with continuous mitered 3D ribbon curbs & grounded side skirts (zero floating boxes or sawtooth borders!)
+      function sampleCubicBezierChain(segs, nSub) {
+        var out = [];
+        for (var s = 0; s < segs.length; s++) {
+          var sg = segs[s];
+          var p0 = sg[0], p1 = sg[1], p2 = sg[2], p3 = sg[3];
+          var kStart = (s === 0) ? 0 : 1;
+          for (var k = kStart; k <= nSub; k++) {
+            var t = k / nSub, mt = 1.0 - t;
+            var b0 = mt * mt * mt, b1 = 3 * mt * mt * t, b2 = 3 * mt * t * t, b3 = t * t * t;
+            out.push([
+              b0 * p0[0] + b1 * p1[0] + b2 * p2[0] + b3 * p3[0],
+              b0 * p0[1] + b1 * p1[1] + b2 * p2[1] + b3 * p3[1]
+            ]);
+          }
+        }
+        return out;
       }
 
-      // Stainless Steel Wood-Stove Chimney Flue + Ridge-Peak Starlink Dish!
+      function addSmoothMiteredCurbRibbon(pts, isClosed, halfW, topLift, skirtDrop, topCol, sideCol) {
+        var n = pts.length;
+        if (n < 2) return;
+        var stList = [];
+        for (var i = 0; i < n; i++) {
+          var pPrev = isClosed ? pts[(i - 1 + n) % n] : pts[Math.max(0, i - 1)];
+          var pCurr = pts[i];
+          var pNext = isClosed ? pts[(i + 1) % n] : pts[Math.min(n - 1, i + 1)];
+          var dx1 = pCurr[0] - pPrev[0], dz1 = pCurr[1] - pPrev[1];
+          var dx2 = pNext[0] - pCurr[0], dz2 = pNext[1] - pCurr[1];
+          var l1 = Math.hypot(dx1, dz1), l2 = Math.hypot(dx2, dz2);
+          var n1x = l1 > 1e-4 ? -dz1 / l1 : 0, n1z = l1 > 1e-4 ? dx1 / l1 : 0;
+          var n2x = l2 > 1e-4 ? -dz2 / l2 : 0, n2z = l2 > 1e-4 ? dx2 / l2 : 0;
+          var mx = (l1 > 1e-4 && l2 > 1e-4) ? (n1x + n2x) : (l1 > 1e-4 ? n1x : n2x);
+          var mz = (l1 > 1e-4 && l2 > 1e-4) ? (n1z + n2z) : (l1 > 1e-4 ? n1z : n2z);
+          var mL = Math.hypot(mx, mz) || 1;
+          mx /= mL; mz /= mL;
+          var mScale = 1.0;
+          if (l1 > 1e-4 && l2 > 1e-4) {
+            mScale = clamp(1.0 / Math.max(0.55, mx * n2x + mz * n2z), 1.0, 1.35);
+          }
+          var nx = mx * mScale * halfW, nz = mz * mScale * halfW;
+          var xl = pCurr[0] - nx, zl = pCurr[1] - nz;
+          var xr = pCurr[0] + nx, zr = pCurr[1] + nz;
+          var yl = computeTerrainElevation(xl, zl);
+          var yr = computeTerrainElevation(xr, zr);
+          stList.push({
+            tL: [xl, yl + topLift, zl],
+            tR: [xr, yr + topLift, zr],
+            bL: [xl, yl - skirtDrop, zl],
+            bR: [xr, yr - skirtDrop, zr]
+          });
+        }
+        var segCount = isClosed ? n : (n - 1);
+        for (var j = 0; j < segCount; j++) {
+          var a = stList[j], b = stList[(j + 1) % n];
+          mb.addQuad(a.tL, b.tL, b.tR, a.tR, topCol, 0, [0, 1, 0]);
+          mb.addQuad(a.bL, b.bL, b.tL, a.tL, sideCol, 0);
+          mb.addQuad(b.bR, a.bR, a.tR, b.tR, sideCol, 0);
+        }
+        if (!isClosed) {
+          var s0 = stList[0], sE = stList[n - 1];
+          mb.addQuad(s0.bR, s0.bL, s0.tL, s0.tR, sideCol, 0);
+          mb.addQuad(sE.bL, sE.bR, sE.tR, sE.tL, sideCol, 0);
+        }
+      }
+
+      // Exact West S-Curve Bezier border from lote.html lines 3332-3340 (welded flush at (93.15, 31.12) on the South patio edge down to (93.60, 41.04) on the retaining wall!)
+      var westFullBezierPts = sampleCubicBezierChain([
+        [[93.15, 31.12], [93.30, 31.75], [94.50, 32.10], [95.80, 32.30]],
+        [[95.80, 32.30], [96.70, 32.50], [97.10, 32.90], [97.10, 33.30]],
+        [[97.10, 33.30], [97.10, 33.70], [96.40, 33.90], [95.60, 34.00]],
+        [[95.60, 34.00], [94.90, 34.10], [94.50, 34.60], [94.50, 35.30]],
+        [[94.50, 35.30], [94.50, 35.90], [94.90, 36.30], [95.30, 36.60]],
+        [[95.30, 36.60], [95.70, 36.90], [96.10, 37.20], [96.00, 37.60]],
+        [[96.00, 37.60], [95.90, 38.00], [94.80, 38.30], [94.30, 39.00]],
+        [[94.30, 39.00], [94.00, 39.50], [93.80, 40.20], [93.60, 41.04]]
+      ], 7);
+      // Courtyard throat stops at Z <= 40.05 (where it welds flush at 5.90 m into the stone car ramp entrance!)
+      var westThroatPts = [];
+      for (var wti = 0; wti < westFullBezierPts.length; wti++) {
+        if (westFullBezierPts[wti][1] <= 40.08) {
+          westThroatPts.push(westFullBezierPts[wti]);
+        }
+      }
+      westThroatPts.push([93.78, 40.05]);
+
+      // Exact East Throat Bezier border welded from SE patio corner (94.38, 30.72) -> (96.55, 31.05) -> (99.30, 32.60) -> (99.20, 36.80), extended to ramp seam (99.20, 38.55)
+      var eastUpperThroat = sampleCubicBezierChain([
+        [[94.38, 30.72], [95.15, 30.75], [95.88, 30.86], [96.55, 31.05]],
+        [[96.55, 31.05], [97.45, 31.38], [98.60, 31.72], [99.30, 32.60]],
+        [[99.30, 32.60], [99.90, 33.60], [99.80, 35.20], [99.20, 36.80]]
+      ], 10);
+      var eastBoundaryPts = eastUpperThroat.slice();
+      for (var eb = 1; eb <= 8; eb++) {
+        eastBoundaryPts.push([99.20, lerp(36.80, 38.55, eb / 8)]);
+      }
+
+      function evalXAtMonotonicZ(poly, targetZ) {
+        if (targetZ <= poly[0][1]) return poly[0][0];
+        var last = poly[poly.length - 1];
+        if (targetZ >= last[1]) return last[0];
+        for (var m = 0; m < poly.length - 1; m++) {
+          var zA = poly[m][1], zB = poly[m + 1][1];
+          if (targetZ >= zA && targetZ <= zB) {
+            var span = (zB - zA) || 1e-6;
+            return lerp(poly[m][0], poly[m + 1][0], (targetZ - zA) / span);
+          }
+        }
+        return last[0];
+      }
+
+      var garagePaveBase = [0.28, 0.31, 0.35, 1.0];
+      var garageBlockA = [0.34, 0.37, 0.42, 1.0];
+      var garageBlockB = [0.44, 0.35, 0.28, 1.0];
+      var paveLift = 0.068;
+      function addPaveQuad(ax, az, bx, bz, cx, cz, dx, dz, col) {
+        mb.addQuad(
+          [ax, computeTerrainElevation(ax, az) + paveLift, az],
+          [bx, computeTerrainElevation(bx, bz) + paveLift, bz],
+          [cx, computeTerrainElevation(cx, cz) + paveLift, cz],
+          [dx, computeTerrainElevation(dx, dz) + paveLift, dz],
+          col, 0, [0, 1, 0]
+        );
+      }
+
+      // a) Proportional Z-Sliced Bezier Courtyard & Throat Stone Pavement (52 rows x 10 cols -> flat/smooth 5.40->5.90 m around Ilha/Escada!)
+      var nRowsThroat = westThroatPts.length - 1;
+      var nColsThroat = 10;
+      var zWStart = westThroatPts[0][1], zWEnd = westThroatPts[nRowsThroat][1];
+      var zEStart = eastBoundaryPts[0][1], zEEnd = eastBoundaryPts[eastBoundaryPts.length - 1][1];
+      for (var trR = 0; trR < nRowsThroat; trR++) {
+        var w0 = westThroatPts[trR], w1 = westThroatPts[trR + 1];
+        var fracZ0 = clamp((w0[1] - zWStart) / (zWEnd - zWStart), 0, 1);
+        var fracZ1 = clamp((w1[1] - zWStart) / (zWEnd - zWStart), 0, 1);
+        var eZ0 = lerp(zEStart, zEEnd, fracZ0);
+        var eZ1 = lerp(zEStart, zEEnd, fracZ1);
+        var e0 = [evalXAtMonotonicZ(eastBoundaryPts, eZ0), eZ0];
+        var e1 = [evalXAtMonotonicZ(eastBoundaryPts, eZ1), eZ1];
+        for (var trC = 0; trC < nColsThroat; trC++) {
+          var u0T = trC / nColsThroat, u1T = (trC + 1) / nColsThroat;
+          var p00x = lerp(w0[0], e0[0], u0T), p00z = lerp(w0[1], e0[1], u0T);
+          var p10x = lerp(w1[0], e1[0], u0T), p10z = lerp(w1[1], e1[1], u0T);
+          var p11x = lerp(w1[0], e1[0], u1T), p11z = lerp(w1[1], e1[1], u1T);
+          var p01x = lerp(w0[0], e0[0], u1T), p01z = lerp(w0[1], e0[1], u1T);
+          var cellTone = ((Math.floor(trR * 0.5) + trC) % 4 === 0) ? garageBlockB : (((Math.floor(trR * 0.5) + trC) % 2 === 0) ? garageBlockA : garagePaveBase);
+          addPaveQuad(p00x, p00z, p10x, p10z, p11x, p11z, p01x, p01z, cellTone);
+        }
+      }
+
+      // b1) Lower 5.90 m Sidewalk Continuation & Garage Parking Shelf (X = 99.20 .. 111.40, north of the Stone Car Ramp cheek wall!)
+      var garCols = 16, garShelfRows = 4;
+      for (var gc = 0; gc < garCols; gc++) {
+        var gt0 = gc / garCols, gt1 = (gc + 1) / garCols;
+        var sX0 = lerp(99.20, 111.40, gt0), sX1 = lerp(99.20, 111.40, gt1);
+        var topZ0 = lerp(36.80, 38.80, gt0), topZ1 = lerp(36.80, 38.80, gt1);
+        var botZ0 = computeRetainingWallRampProfile(sX0).rampNorthZ;
+        var botZ1 = computeRetainingWallRampProfile(sX1).rampNorthZ;
+        for (var gr = 0; gr < garShelfRows; gr++) {
+          var gv0 = gr / garShelfRows, gv1 = (gr + 1) / garShelfRows;
+          var gx00 = sX0, gz00 = lerp(topZ0, botZ0, gv0);
+          var gx01 = sX0, gz01 = lerp(topZ0, botZ0, gv1);
+          var gx11 = sX1, gz11 = lerp(topZ1, botZ1, gv1);
+          var gx10 = sX1, gz10 = lerp(topZ1, botZ1, gv0);
+          var gBlockCol = ((Math.floor(gc * 0.5) + gr) % 2 === 0) ? garagePaveBase : garageBlockA;
+          mb.addQuad(
+            [gx00, 5.90 + paveLift, gz00],
+            [gx01, 5.90 + paveLift, gz01],
+            [gx11, 5.90 + paveLift, gz11],
+            [gx10, 5.90 + paveLift, gz10],
+            gBlockCol, 0, [0, 1, 0]
+          );
+        }
+      }
+
+      // b2) NATURAL STONE CAR DRIVEWAY RAMP ('rua rente ao muro como uma rampa feita de pedras que segue subindo com os cedros portugueses'):
+      //     - Viewed from the front of the house (X=94.4, Y=31.4 looking South):
+      //       Starts on the LEFT at the 5.90 m Divisa Jair garage bay (X=111.90, where the basalt wall is 2.95 m tall),
+      //       climbs UP from LEFT to RIGHT alongside the basalt wall to X=93.40 (8.60 m, where the basalt wall ends at 0.30 m),
+      //       and KEEPS CLIMBING alongside the 9 Cedro-Português trees (X=93.40 -> 84.80, 8.60 -> 8.95 m) flush into the +3.0 m street!
+      var stonePalette = [
+        [0.31, 0.34, 0.38, 1.0],
+        [0.37, 0.39, 0.43, 1.0],
+        [0.46, 0.37, 0.30, 1.0],
+        [0.26, 0.29, 0.33, 1.0],
+        [0.42, 0.39, 0.36, 1.0]
+      ];
+      var stoneJointInk = [0.16, 0.18, 0.21, 0.62];
+      var rampCols = 54, rampLaneRows = 9;
+      var rampNorthCurbPts = [];
+      var rampSouthToePts = [];
+      var cheekStoneCol = [0.36, 0.30, 0.26, 1.0];
+      var cheekMortarLine = [0.76, 0.73, 0.69, 0.62];
+
+      // Sample from X = 111.90 (LEFT from house, 5.90 m) -> X = 84.80 (RIGHT from house past Cedros, 8.95 m)
+      for (var rc = 0; rc <= rampCols; rc++) {
+        var rxC = lerp(111.90, 84.80, rc / rampCols);
+        var rpC = computeRetainingWallRampProfile(rxC);
+        rampSouthToePts.push([rxC, rpC.wallFrontZ, rpC.rampY + paveLift]);
+        if (rxC <= 109.6) {
+          rampNorthCurbPts.push([rxC, rpC.rampNorthZ, rpC.rampY + paveLift]);
+        }
+      }
+
+      for (var rcQ = 0; rcQ < rampCols; rcQ++) {
+        var rxA = lerp(111.90, 84.80, rcQ / rampCols);
+        var rxB = lerp(111.90, 84.80, (rcQ + 1) / rampCols);
+        // Keep rx0 < rx1 so quad winding always faces +Y (upward)!
+        var rx0 = rxB, rx1 = rxA;
+        var rp0 = computeRetainingWallRampProfile(rx0);
+        var rp1 = computeRetainingWallRampProfile(rx1);
+        var ry0 = rp0.rampY + paveLift;
+        var ry1 = rp1.rampY + paveLift;
+        var rSlopeVec = [-(ry1 - ry0), rx1 - rx0, 0];
+        var rSlopeLen = Math.hypot(rSlopeVec[0], rSlopeVec[1]) || 1;
+        var rNorm = [rSlopeVec[0] / rSlopeLen, rSlopeVec[1] / rSlopeLen, 0];
+
+        for (var rr = 0; rr < rampLaneRows; rr++) {
+          var rv0 = rr / rampLaneRows, rv1 = (rr + 1) / rampLaneRows;
+          // Staggered running-bond irregular stone offset for authentic hand-laid stone ramp texture!
+          var rz00 = lerp(rp0.rampNorthZ, rp0.wallFrontZ, rv0);
+          var rz01 = lerp(rp0.rampNorthZ, rp0.wallFrontZ, rv1);
+          var rz11 = lerp(rp1.rampNorthZ, rp1.wallFrontZ, rv1);
+          var rz10 = lerp(rp1.rampNorthZ, rp1.wallFrontZ, rv0);
+          var stIdx = Math.floor(hashString01('st_' + rcQ + '_' + rr) * stonePalette.length) % stonePalette.length;
+          var rStoneTone = stonePalette[stIdx];
+          mb.addQuad([rx0, ry0, rz00], [rx0, ry0, rz01], [rx1, ry1, rz11], [rx1, ry1, rz10], rStoneTone, 0, rNorm);
+          if ((rcQ + rr) % 2 === 0) {
+            mb.addLine([rx0, ry0 + 0.004, rz00], [rx1, ry1 + 0.004, rz10], stoneJointInk);
+          }
+        }
+        mb.addLine([rx0, ry0 + 0.005, rp0.rampNorthZ + 0.06], [rx0, ry0 + 0.005, rp0.wallFrontZ - 0.06], stoneJointInk);
+
+        // Grounded mortared stone north cheek wall supporting the rising stone ramp above the 5.90 m courtyard & Cedro shoulder!
+        if (rx0 < 109.6) {
+          var northGround0 = (rx0 >= 93.2) ? 5.82 : Math.min(ry0 - 0.14, computeTerrainElevation(rx0, rp0.rampNorthZ - 0.35) - 0.12);
+          var northGround1 = (rx1 >= 93.2) ? 5.82 : Math.min(ry1 - 0.14, computeTerrainElevation(rx1, rp1.rampNorthZ - 0.35) - 0.12);
+          mb.addQuad(
+            [rx1, northGround1, rp1.rampNorthZ],
+            [rx0, northGround0, rp0.rampNorthZ],
+            [rx0, ry0 + 0.08, rp0.rampNorthZ],
+            [rx1, ry1 + 0.08, rp1.rampNorthZ],
+            cheekStoneCol, 0
+          );
+          mb.addLine([rx0, ry0 + 0.02, rp0.rampNorthZ - 0.01], [rx1, ry1 + 0.02, rp1.rampNorthZ - 0.01], cheekMortarLine);
+        }
+        // South outer masonry edge along the Cedro-Português street section (X < 93.4, where the 0.30 m wall has ended!)
+        if (rx0 < 93.4) {
+          var southGround0 = Math.min(ry0 - 0.18, computeTerrainElevation(rx0, rp0.wallFrontZ + 0.4) - 0.15);
+          var southGround1 = Math.min(ry1 - 0.18, computeTerrainElevation(rx1, rp1.wallFrontZ + 0.4) - 0.15);
+          mb.addQuad(
+            [rx0, southGround0, rp0.wallFrontZ],
+            [rx1, southGround1, rp1.wallFrontZ],
+            [rx1, ry1 + 0.06, rp1.wallFrontZ],
+            [rx0, ry0 + 0.06, rp0.wallFrontZ],
+            cheekStoneCol, 0
+          );
+        }
+      }
+
+      // Helper for 3D explicit-Y curb ribbons ([x, z, baseY]) along elevated ramp edges
+      function addExplicitYCurbRibbon(pts3, halfW, riseH, skirtH, topCol, sideCol) {
+        if (pts3.length < 2) return;
+        var stC = [];
+        for (var ic = 0; ic < pts3.length; ic++) {
+          var pP = pts3[Math.max(0, ic - 1)], pC = pts3[ic], pN = pts3[Math.min(pts3.length - 1, ic + 1)];
+          var dxA = pC[0] - pP[0], dzA = pC[1] - pP[1];
+          var dxB = pN[0] - pC[0], dzB = pN[1] - pC[1];
+          var lA = Math.hypot(dxA, dzA), lB = Math.hypot(dxB, dzB);
+          var txC = (lA > 1e-5 ? dxA / lA : 0) + (lB > 1e-5 ? dxB / lB : 0);
+          var tzC = (lA > 1e-5 ? dzA / lA : 0) + (lB > 1e-5 ? dzB / lB : 0);
+          var tlC = Math.hypot(txC, tzC) || 1;
+          txC /= tlC; tzC /= tlC;
+          var nxC = -tzC * halfW, nzC = txC * halfW;
+          var yTopC = pC[2] + riseH, yBotC = pC[2] - skirtH;
+          stC.push({
+            tL: [pC[0] - nxC, yTopC, pC[1] - nzC],
+            tR: [pC[0] + nxC, yTopC, pC[1] + nzC],
+            bL: [pC[0] - nxC, yBotC, pC[1] - nzC],
+            bR: [pC[0] + nxC, yBotC, pC[1] + nzC]
+          });
+        }
+        for (var jc = 0; jc < stC.length - 1; jc++) {
+          var c0 = stC[jc], c1 = stC[jc + 1];
+          mb.addQuad(c0.tL, c1.tL, c1.tR, c0.tR, topCol, 0, [0, 1, 0]);
+          mb.addQuad(c0.bL, c1.bL, c1.tL, c0.tL, sideCol, 0);
+          mb.addQuad(c1.bR, c0.bR, c0.tR, c1.tR, sideCol, 0);
+        }
+      }
+
+      // c) Continuous Welded White Concrete Curb Ribbons along West S-Curve, East Throat -> 5.90 m Divisa Jair Garage End, AND Rising Stone Ramp!
+      var eastFullCurbPts = eastUpperThroat.slice();
+      for (var egc = 1; egc <= 14; egc++) {
+        var tEg = egc / 14;
+        eastFullCurbPts.push([lerp(99.20, 111.40, tEg), lerp(36.80, 38.80, tEg)]);
+      }
+      for (var egClose = 1; egClose <= 6; egClose++) {
+        eastFullCurbPts.push([lerp(111.40, 111.90, egClose / 6), lerp(38.80, 44.56, egClose / 6)]);
+      }
+      addSmoothMiteredCurbRibbon(westFullBezierPts, false, 0.068, 0.108, 0.10, curbWhite, curbSide);
+      addSmoothMiteredCurbRibbon(eastFullCurbPts, false, 0.065, 0.105, 0.12, curbWhite, curbSide);
+
+      addExplicitYCurbRibbon(rampNorthCurbPts, 0.072, 0.095, 0.08, curbWhite, curbSide);
+      addExplicitYCurbRibbon(rampSouthToePts, 0.058, 0.055, 0.06, curbWhite, curbSide);
+
+      // Stepped Golden Bamboo Organ Planter, Carved Stone Sphere on Cedar Log, Stacked River-Pebble Cairn & Sandstone Boulders
+      // (102.6 -> 98.2, ascending FROM LEFT TO RIGHT when looking from the front of the house — exact match to atelie-orgao-bambu-cairns-rio.jpg!)
+      var organBambooCol = [0.78, 0.58, 0.30, 1.0];
+      var organFlowers = [[0.96, 0.80, 0.14, 1.0], [0.94, 0.94, 0.96, 1.0], [0.52, 0.22, 0.68, 1.0], [0.88, 0.26, 0.38, 1.0]];
+      var organHeights = [0.22, 0.28, 0.33, 0.38, 0.45, 0.54, 0.68, 0.92, 0.32];
+      for (var ob = 0; ob < organHeights.length; ob++) {
+        // Starts on the LEFT (X = 102.75) and climbs to the RIGHT (X = 100.83) when facing South from the house!
+        var obX = 102.75 - ob * 0.24;
+        var obZ = 38.85 - ob * 0.042;
+        var obH = organHeights[ob];
+        mb.addCylinder(obX, 5.90, obZ, 0.088, 0.084, obH, 7, organBambooCol, 0);
+        mb.addJewel(obX, 5.90 + obH + 0.04, obZ, 0.065, 0.75, organFlowers[ob % organFlowers.length], 0);
+      }
+      // Carved Grey River-Stone Sphere on Cedar Stump + 6-Stone Stacked River Cairn on the RIGHT of the tallest bamboo pipe (atelie-orgao-bambu-cairns-rio.jpg!)
+      mb.addCylinder(100.46, 5.90, 38.48, 0.13, 0.125, 0.26, 8, [0.64, 0.44, 0.25, 1.0], 0);
+      mb.addLowPolySphere(100.46, 5.90 + 0.38, 38.48, 0.135, 0.135, 0.135, 5, 8, [0.56, 0.55, 0.52, 1.0], 0);
+      for (var crn = 0; crn < 6; crn++) {
+        var crR = lerp(0.14, 0.055, crn / 5);
+        mb.addLowPolySphere(100.12, 5.95 + crn * 0.068, 38.44, crR, 0.036, crR * 0.88, 4, 7, (crn % 2 === 0) ? [0.52, 0.51, 0.49, 1.0] : [0.62, 0.60, 0.57, 1.0], 0);
+      }
+      // Ochre sandstone boulder embankment on the right of the bamboo organ banking into the rising stone ramp (atelie-orgao-bambu-cairns-rio.jpg right!)
+      var organBoulders = [
+        [99.75, 6.28, 38.68, 0.42, 0.28, 0.28],
+        [99.15, 6.55, 38.82, 0.46, 0.30, 0.30],
+        [98.55, 6.82, 39.15, 0.40, 0.26, 0.26]
+      ];
+      for (var obB = 0; obB < organBoulders.length; obB++) {
+        var bd = organBoulders[obB];
+        mb.addLowPolySphere(bd[0], bd[1], bd[2], bd[3], bd[4], bd[5], 4, 6, (obB % 2 === 0) ? [0.64, 0.45, 0.24, 1.0] : [0.52, 0.37, 0.22, 1.0], 0);
+      }
+
+      // d) True Organic Kidney-Shaped Raised Green Garden Island ('Ilha/Escada' — exact 7-segment Cubic Bezier contour from lote.html lines 3377-3385!)
+      var kidneyBezierChain = sampleCubicBezierChain([
+        [[96.30, 35.90], [95.70, 35.50], [95.50, 34.90], [95.75, 34.45]],
+        [[95.75, 34.45], [96.05, 34.05], [96.85, 34.05], [97.55, 34.50]],
+        [[97.55, 34.50], [98.35, 35.00], [98.75, 36.00], [98.55, 37.40]],
+        [[98.55, 37.40], [98.35, 38.50], [98.00, 39.35], [97.60, 39.70]],
+        [[97.60, 39.70], [96.80, 39.95], [95.80, 39.80], [95.30, 39.35]],
+        [[95.30, 39.35], [95.45, 38.75], [96.10, 38.15], [97.10, 37.50]],
+        [[97.10, 37.50], [97.20, 36.90], [96.80, 36.30], [96.30, 35.90]]
+      ], 6);
+      kidneyBezierChain.pop(); // remove duplicate start=end vertex for closed loop!
+      var islCx = 97.35, islCz = 36.85;
+      var islCy = computeTerrainElevation(islCx, islCz) + 0.195;
+      for (var ki = 0; ki < kidneyBezierChain.length; ki++) {
+        var k0 = kidneyBezierChain[ki];
+        var k1 = kidneyBezierChain[(ki + 1) % kidneyBezierChain.length];
+        var km0 = [lerp(islCx, k0[0], 0.52), lerp(islCz, k0[1], 0.52)];
+        var km1 = [lerp(islCx, k1[0], 0.52), lerp(islCz, k1[1], 0.52)];
+        var yK0 = computeTerrainElevation(k0[0], k0[1]) + 0.175;
+        var yK1 = computeTerrainElevation(k1[0], k1[1]) + 0.175;
+        var yKm0 = computeTerrainElevation(km0[0], km0[1]) + 0.19;
+        var yKm1 = computeTerrainElevation(km1[0], km1[1]) + 0.19;
+        mb.addTri([islCx, islCy, islCz], [km1[0], yKm1, km1[1]], [km0[0], yKm0, km0[1]], [0.17, 0.49, 0.23, 1.0], 0, [0, 1, 0]);
+        mb.addQuad([km0[0], yKm0, km0[1]], [km1[0], yKm1, km1[1]], [k1[0], yK1, k1[1]], [k0[0], yK0, k0[1]], [0.15, 0.46, 0.22, 1.0], 0, [0, 1, 0]);
+      }
+      addSmoothMiteredCurbRibbon(kidneyBezierChain, true, 0.068, 0.195, 0.06, curbWhite, curbSide);
+
+      // e) Curved Stone Staircase ('Caminho da Escada' — climbs from 5.90 m courtyard up to meet the ~8.52 m stone ramp at Z=40.02!)
+      var stairStations = [
+        [95.40, 36.45, 96.35, 35.95],
+        [95.62, 36.88, 96.65, 36.45],
+        [95.88, 37.30, 96.95, 36.98],
+        [95.82, 37.75, 96.88, 37.55],
+        [95.32, 38.20, 96.36, 38.08],
+        [94.82, 38.65, 95.86, 38.60],
+        [94.42, 39.10, 95.48, 39.10],
+        [94.12, 39.55, 95.24, 39.58],
+        [93.88, 40.02, 95.08, 40.02]
+      ];
+      for (var ist = 0; ist < stairStations.length - 1; ist++) {
+        var sgA = stairStations[ist], sgB = stairStations[ist + 1];
+        var yStBot = lerp(5.90, 8.52, ist / (stairStations.length - 1)) + paveLift;
+        var yStTop = lerp(5.90, 8.52, (ist + 1) / (stairStations.length - 1)) + paveLift;
+        var stTone = stonePalette[ist % stonePalette.length];
+        // Vertical stone/white step riser, stone tread top, and grounded mortared side cheeks!
+        mb.addQuad([sgA[0], yStBot - 0.04, sgA[1]], [sgA[2], yStBot - 0.04, sgA[3]], [sgA[2], yStTop, sgA[3]], [sgA[0], yStTop, sgA[1]], curbWhite, 0);
+        mb.addQuad([sgA[0], yStTop, sgA[1]], [sgA[2], yStTop, sgA[3]], [sgB[2], yStTop, sgB[3]], [sgB[0], yStTop, sgB[1]], stTone, 0, [0, 1, 0]);
+        mb.addQuad([sgB[0], 5.85, sgB[1]], [sgA[0], 5.85, sgA[1]], [sgA[0], yStTop, sgA[1]], [sgB[0], yStTop, sgB[1]], cheekStoneCol, 0);
+        mb.addQuad([sgA[2], 5.85, sgA[3]], [sgB[2], 5.85, sgB[3]], [sgB[2], yStTop, sgB[3]], [sgA[2], yStTop, sgA[3]], cheekStoneCol, 0);
+      }
+
+      // Cedar Doghouse w/ Blue-Zinc Roof by West Ramp (86.4, 26.8)!
+      var dogY = computeTerrainElevation(86.4, 26.8);
+      mb.addBox(86.4, dogY - 0.08, 26.8, 0.95, 0.76, 1.15, 0.08, [0.74, 0.44, 0.18, 1.0], 0, ink);
+      addAlignedPitchedRoof(86.4, dogY + 0.68, 26.8, 1.12, 1.30, 0.34, 0.08, [0.36, 0.58, 0.68, 1.0]);
+
+      // T-Crossbar Concrete Utility Poles along the South-East Municipal Road (Video u0 t=0,7 & Video u1 t=4!)
+      var roadPoles = [[73.8, 30.8], [101.6, 45.2]];
+      for (var rpl = 0; rpl < roadPoles.length; rpl++) {
+        var rpxP = roadPoles[rpl][0], rpzP = roadPoles[rpl][1];
+        var rpyP = computeTerrainElevation(rpxP, rpzP);
+        mb.addCylinder(rpxP, rpyP - 0.2, rpzP, 0.13, 0.09, 6.2, 6, [0.62, 0.63, 0.61, 1.0], 0);
+        mb.addBox(rpxP, rpyP + 5.75, rpzP, 1.45, 0.10, 0.10, 0.42, [0.54, 0.56, 0.55, 1.0], 0);
+      }
+
+      // Sansevieria (Espada-de-São-Jorge) Raised Mortared-Stone Planter Bed along the East wall of the 6x6m Cabin (IMG_6704.MOV t=0.0..3.0s & uploaded_media_0!)
+      for (var svSeg = 0; svSeg < 6; svSeg++) {
+        var svZMid = 1.05 + svSeg * 0.90;
+        var svBoxPos = hPt(3.46, 0, svZMid);
+        var svBoxGy = computeTerrainElevation(svBoxPos[0], svBoxPos[2]);
+        mb.addBox(svBoxPos[0], svBoxGy - 0.14, svBoxPos[2], 0.44, 0.42, 0.94, houseYaw, [0.46, 0.42, 0.39, 1.0], 0, curbWhite);
+        mb.addBox(svBoxPos[0], svBoxGy + 0.25, svBoxPos[2], 0.32, 0.05, 0.86, houseYaw, [0.22, 0.15, 0.10, 1.0], 0);
+      }
+      for (var sv = 0; sv < 22; sv++) {
+        var svLocalZ = 0.78 + sv * 0.25;
+        var svWorld = hPt(3.45 + ((sv % 3) - 1) * 0.08, 0, svLocalZ);
+        var svGroundY = computeTerrainElevation(svWorld[0], svWorld[2]) + 0.28;
+        var bladeCol = (sv % 2 === 0) ? [0.16, 0.50, 0.22, 1.0] : [0.26, 0.60, 0.25, 1.0];
+        mb.addCylinder(svWorld[0], svGroundY, svWorld[2], 0.085, 0.015, 0.56 + (sv % 4) * 0.11, 4, bladeCol, 0);
+      }
+      // SE Corner Outdoor Standpipe Faucet & Translucent Glass Demijohn (garrafão de vidro — uploaded_media_0 bottom-left!)
+      var tapPos = hPt(3.26, 0.0, 5.85), bottlePos = hPt(3.38, 0.0, 6.26);
+      var tapGy = computeTerrainElevation(tapPos[0], tapPos[2]);
+      mb.addCylinder(tapPos[0], tapGy, tapPos[2], 0.025, 0.025, 0.62, 5, [0.22, 0.24, 0.28, 1.0], 0);
+      mb.addLowPolySphere(bottlePos[0], tapGy + 0.22, bottlePos[2], 0.16, 0.22, 0.16, 4, 7, [0.76, 0.88, 0.92, 0.68], 0);
+      mb.addCylinder(bottlePos[0], tapGy + 0.40, bottlePos[2], 0.045, 0.04, 0.12, 6, [0.80, 0.90, 0.94, 0.75], 0);
+
+      // Stainless Steel Wood-Stove Chimney Flue + White Curved Eave Exhaust Pipe (uploaded_media_0 right!) + Ridge-Peak Starlink Dish!
       var fluePt = hPt(2.05, 2.35, 0.52);
       mb.addCylinder(fluePt[0], fluePt[1], fluePt[2], 0.08, 0.08, 2.15, 7, [0.78, 0.82, 0.86, 1.0], 0);
+      var eavePipeOut = hPt(3.98, 2.02, -0.32), eavePipeWall = hPt(3.52, 1.98, -0.32), eavePipeTop = hPt(3.86, 3.35, -0.32);
+      mb.addBranch(eavePipeWall, eavePipeOut, 0.055, 0.055, 6, whiteFrame);
+      mb.addBranch(eavePipeOut, eavePipeTop, 0.055, 0.052, 6, [0.84, 0.87, 0.90, 1.0]);
+      mb.addCylinder(eavePipeTop[0], eavePipeTop[1], eavePipeTop[2], 0.10, 0.03, 0.08, 6, [0.70, 0.74, 0.78, 1.0], 0);
       var starlinkBase = hPt(0, yApexS, 6.25);
       mb.addCylinder(starlinkBase[0], starlinkBase[1], starlinkBase[2], 0.04, 0.04, 0.62, 5, [0.75, 0.78, 0.82, 1.0], 0);
       mb.addQuad(
@@ -1347,19 +4343,12 @@
         mb.addLine(hPt(rpx, 2.55, zRail - 0.01), hPt(rpx, 3.53, zRail - 0.01), whiteFrame);
       }
 
-      // Stepped Stone Garden Staircase along the 3.0m East Corridor Slope + Red-Brick Garden Pillar + Organ-Pipe Bamboo Planters!
-      for (var stp = 0; stp < 9; stp++) {
-        var stFrac = stp / 8;
-        var stZ = lerp(24.9, 19.6, stFrac);
-        var stX = lerp(95.75, 96.15, stFrac);
-        var stY = computeTerrainElevation(stX, stZ);
-        mb.addBox(stX, stY - 0.14, stZ, 1.18, 0.22, 0.56, 0.06, [0.34, 0.30, 0.28, 1.0], 0, curbWhite);
-      }
-      // Little Red-Brick Garden Pillar with Pitched Terracotta Cap in the Y-Walkway Fork (98.0, 24.0)
+      // Little Red-Brick Garden Pillar with Pitched Terracotta Cap in the Y-Walkway Fork (98.0, 24.0) + Organ-Pipe Bamboo Planters
+      // (No stairs on either side of the house — the East and West corridors are smooth continuous stone-paved paths!)
       var pilY = computeTerrainElevation(98.0, 24.0);
       mb.addBox(98.0, pilY, 24.0, 0.46, 0.82, 0.46, 0.12, terracottaBrick, 0, ink);
       mb.addCylinder(98.0, pilY + 0.82, 24.0, 0.38, 0.06, 0.22, 4, [0.72, 0.36, 0.18, 1.0], 0);
-      // Stepped Giant Golden-Bamboo Organ-Pipe Planters (paraiso-2025-aug-bamboo-organ-planters.jpg!)
+      // Giant Golden-Bamboo Organ-Pipe Planters seated smoothly on the sloped garden border (paraiso-2025-aug-bamboo-organ-planters.jpg!)
       for (var bop = 0; bop < 7; bop++) {
         var bxOp = 94.8 + bop * 0.26;
         var bzOp = 25.4 - bop * 0.12;
@@ -1369,61 +4358,286 @@
         mb.addLowPolySphere(bxOp, byOp + bHeight + 0.05, bzOp, 0.11, 0.07, 0.11, 3, 5, [0.22, 0.64, 0.28, 1.0], 0);
       }
 
-      // --- B. Ø 6,0 m Geodesic Dome Greenhouse (cx=100.15, cz=18.85, r=3.0m) + Interior Brick Mandala ---
+      // --- B. Ø 6,0 m Geodesic Dome Greenhouse (cx=100.15, cz=18.85, r=3.0m) ---
+      //     Calibrated from IMG_6420.MOV (4K inside Dome) & uploaded_media_1:
+      //     1) 40 cm (0.40 m) outer circular base wall built of horizontally stacked roof tiles
+      //     2) 40 cm (0.40 m) internal elevated circular plant bed retained by an inner curved stacked-tile wall + wide terracotta mortar coping
+      //     3) 7 concentric rings of radially laid terracotta bricks forming the mandala floor + central Capim-Limão tussock
+      //     4) V3 wooden geodesic frame + raised pentagonal apex ventilation cupola + propped-open upper vent window
       var dCx = 100.15, dCz = 18.85, dR = 3.0;
       var dY = computeTerrainElevation(dCx, dCz);
+      var domeStemH = 0.40; // Exact 40 cm stacked-tile base & internal elevated plant bed!
       mb.addGroundShadowDisc(dCx, dCz, 3.3, sun.dir);
 
-      // Interior Concentric Terracotta Brick Mandala & Raised Circular Mosaic Vegetable Ring!
-      mb.addCylinder(dCx, dY + 0.02, dCz, 2.75, 2.75, 0.08, 16, [0.64, 0.32, 0.20, 1.0], 0);
-      mb.addCylinder(dCx, dY + 0.08, dCz, 0.62, 0.62, 0.35, 10, [0.22, 0.58, 0.28, 1.0], 0);
-      for (var mbSeg = 0; mbSeg < 14; mbSeg++) {
-        if (mbSeg === 7) continue; // West portal walkway gap!
-        var ma0 = (mbSeg / 14) * Math.PI * 2;
-        var ma1 = ((mbSeg + 0.82) / 14) * Math.PI * 2;
-        var bedX = dCx + Math.cos((ma0 + ma1) * 0.5) * 2.25;
-        var bedZ = dCz + Math.sin((ma0 + ma1) * 0.5) * 2.25;
-        mb.addBox(bedX, dY + 0.06, bedZ, 0.72, 0.44, 0.85, -(ma0 + ma1) * 0.5, [0.85, 0.88, 0.92, 1.0], 0);
-        mb.addLowPolySphere(bedX, dY + 0.62, bedZ, 0.42, 0.32, 0.42, 3, 5, [0.16, 0.62, 0.26, 1.0], 0);
+      var domeSegCount = 28;
+      var tileSlateCol = [0.58, 0.60, 0.59, 1.0];
+      var tileTerraCol = [0.68, 0.41, 0.25, 1.0];
+      var tileMortarCore = [0.46, 0.41, 0.37, 1.0];
+      var innerCopingTerra = [0.80, 0.55, 0.37, 1.0];
+      var bedSoilRich = [0.23, 0.15, 0.10, 1.0];
+
+      // Helper: Seamless curved annular masonry band between angles a0 -> a1 (inner face, outer face & top cap with exact outward normals!)
+      function addCurvedRingArc(rIn, rOut, y0, y1, a0, a1, col) {
+        var c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+        var cm = Math.cos((a0 + a1) * 0.5), sm = Math.sin((a0 + a1) * 0.5);
+        var ib0 = [dCx + c0 * rIn, y0, dCz + s0 * rIn], ib1 = [dCx + c1 * rIn, y0, dCz + s1 * rIn];
+        var it0 = [dCx + c0 * rIn, y1, dCz + s0 * rIn], it1 = [dCx + c1 * rIn, y1, dCz + s1 * rIn];
+        var ob0 = [dCx + c0 * rOut, y0, dCz + s0 * rOut], ob1 = [dCx + c1 * rOut, y0, dCz + s1 * rOut];
+        var ot0 = [dCx + c0 * rOut, y1, dCz + s0 * rOut], ot1 = [dCx + c1 * rOut, y1, dCz + s1 * rOut];
+        // Outer cylindrical face (normal points radially outward +cm, +sm)
+        mb.addQuad(ob0, ob1, ot1, ot0, col, 0, [cm, 0.08, sm]);
+        // Inner cylindrical face (normal points radially inward toward center -cm, -sm)
+        mb.addQuad(ib1, ib0, it0, it1, col, 0, [-cm, 0.08, -sm]);
+        // Top horizontal annular face (normal points straight up +Y)
+        mb.addQuad(it0, it1, ot1, ot0, col, 0, [0, 1, 0]);
       }
 
-      // West Portal Vestibule of the Dome
-      mb.addBox(97.1, dY, 18.75, 0.9, 1.95, 1.15, 0, [0.76, 0.88, 0.80, 0.55], sun.isNight ? 2.0 : 0, [0.55, 0.38, 0.20, 0.85]);
+      // 1) Outer 40 cm (0.40 m) Circular Base Made of Horizontally Stacked Roof Tiles (interrupted at West portal segs 13 & 14)
+      for (var dSeg = 0; dSeg < domeSegCount; dSeg++) {
+        if (dSeg === 13 || dSeg === 14) continue; // West doorway opening (~0.90m clear)
+        var oa0 = (dSeg / domeSegCount) * Math.PI * 2;
+        var oa1 = ((dSeg + 1) / domeSegCount) * Math.PI * 2;
+        addCurvedRingArc(dR - 0.16, dR + 0.02, dY - 0.04, dY + domeStemH, oa0, oa1, tileMortarCore);
+        // 5 continuous horizontal protruding courses of stacked old roof tiles along the 40 cm outer base!
+        for (var tc = 0; tc < 5; tc++) {
+          var tcy = dY + 0.03 + tc * 0.072;
+          var tCol = ((tc + dSeg) % 2 === 0) ? tileSlateCol : tileTerraCol;
+          addCurvedRingArc(dR - 0.18, dR + 0.045, tcy, tcy + 0.036, oa0, oa1, tCol);
+        }
+        // Smooth mortared sill cap where the V3 wooden geodesic base struts bolt down
+        addCurvedRingArc(dR - 0.19, dR + 0.05, dY + domeStemH - 0.025, dY + domeStemH + 0.008, oa0, oa1, [0.74, 0.71, 0.67, 1.0]);
+      }
 
-      // Geodesic Triangulated Dome Shell + Wooden V3 Strut Wireframe
-      var domeRings = 5, domeSectors = 14;
-      var domeFilmCol = sun.isNight ? [0.88, 0.82, 0.52, 0.46] : [0.78, 0.93, 0.84, 0.42];
+      // 2) Internal 40 cm (0.40 m) Elevated Circular Plant Space Made of Stacked Roof Tiles (r = 1.84 m .. 2.86 m)
+      var rInnerWall = 1.86;
+      var rSoilIn = 1.94, rSoilOut = 2.85;
+      for (var iSeg = 0; iSeg < domeSegCount; iSeg++) {
+        if (iSeg === 13 || iSeg === 14) continue; // Walk-in doorway gap from West vestibule onto the brick mandala!
+        var ia0 = (iSeg / domeSegCount) * Math.PI * 2;
+        var ia1 = ((iSeg + 1) / domeSegCount) * Math.PI * 2;
+        var imAng = (ia0 + ia1) * 0.5;
+
+        // Continuous curved 40 cm inner retaining wall core + 5 horizontal stacked-roof-tile courses facing the brick mandala!
+        addCurvedRingArc(rInnerWall - 0.06, rInnerWall + 0.08, dY + 0.02, dY + domeStemH - 0.015, ia0, ia1, [0.48, 0.32, 0.22, 1.0]);
+        for (var itc = 0; itc < 5; itc++) {
+          var itcy = dY + 0.045 + itc * 0.066;
+          var itCol = ((itc + iSeg) % 2 === 0) ? [0.70, 0.41, 0.25, 1.0] : [0.58, 0.49, 0.42, 1.0];
+          addCurvedRingArc(rInnerWall - 0.085, rInnerWall + 0.085, itcy, itcy + 0.034, ia0, ia1, itCol);
+        }
+        // Wide smooth terracotta-ochre mortared curved coping rim on top of the 40 cm tile wall (uploaded_media_1 & IMG_6420.MOV foreground!)
+        addCurvedRingArc(rInnerWall - 0.10, rInnerWall + 0.10, dY + domeStemH - 0.018, dY + domeStemH + 0.016, ia0, ia1, innerCopingTerra);
+        mb.addLine(
+          [dCx + Math.cos(ia0) * (rInnerWall - 0.10), dY + domeStemH + 0.018, dCz + Math.sin(ia0) * (rInnerWall - 0.10)],
+          [dCx + Math.cos(ia1) * (rInnerWall - 0.10), dY + domeStemH + 0.018, dCz + Math.sin(ia1) * (rInnerWall - 0.10)],
+          [0.54, 0.33, 0.19, 0.65]
+        );
+
+        // Continuous elevated dark-compost soil bed surface at y = +0.38 m between inner & outer 40 cm tile walls!
+        var sIn0 = [dCx + Math.cos(ia0) * rSoilIn, dY + domeStemH - 0.02, dCz + Math.sin(ia0) * rSoilIn];
+        var sIn1 = [dCx + Math.cos(ia1) * rSoilIn, dY + domeStemH - 0.02, dCz + Math.sin(ia1) * rSoilIn];
+        var sOut1 = [dCx + Math.cos(ia1) * rSoilOut, dY + domeStemH - 0.02, dCz + Math.sin(ia1) * rSoilOut];
+        var sOut0 = [dCx + Math.cos(ia0) * rSoilOut, dY + domeStemH - 0.02, dCz + Math.sin(ia0) * rSoilOut];
+        mb.addQuad(sIn0, sIn1, sOut1, sOut0, bedSoilRich, 0, [0, 1, 0]);
+
+        // Black drip-irrigation ring hoses curving along the elevated soil bed (IMG_6420.MOV #6..#18!)
+        var h1A = [dCx + Math.cos(ia0) * 2.16, dY + domeStemH - 0.005, dCz + Math.sin(ia0) * 2.16];
+        var h1B = [dCx + Math.cos(ia1) * 2.16, dY + domeStemH - 0.005, dCz + Math.sin(ia1) * 2.16];
+        var h2A = [dCx + Math.cos(ia0) * 2.58, dY + domeStemH - 0.005, dCz + Math.sin(ia0) * 2.58];
+        var h2B = [dCx + Math.cos(ia1) * 2.58, dY + domeStemH - 0.005, dCz + Math.sin(ia1) * 2.58];
+        mb.addLine(h1A, h1B, [0.09, 0.10, 0.12, 0.92]);
+        mb.addLine(h2A, h2B, [0.09, 0.10, 0.12, 0.92]);
+
+        // Lush Multi-Species Greenhouse Crops on the 40 cm Elevated Bed (Broccoli, Lettuce, Kale/Couve & Chives — IMG_6420.MOV!):
+        var bedSoilY = dY + domeStemH - 0.01;
+        var cropInX = dCx + Math.cos(imAng) * 2.18, cropInZ = dCz + Math.sin(imAng) * 2.18;
+        var cropOutX = dCx + Math.cos(imAng + 0.06) * 2.60, cropOutZ = dCz + Math.sin(imAng + 0.06) * 2.60;
+        if (iSeg === 12 || iSeg === 15) {
+          // Tall Collard / Kale (Couve-Manteiga) flanking the West doorway (IMG_6420.MOV #2, #3!)
+          mb.addBranch([cropInX, bedSoilY, cropInZ], [cropInX, bedSoilY + 0.34, cropInZ], 0.03, 0.02, 4, [0.34, 0.56, 0.24, 1.0]);
+          for (var kl = 0; kl < 5; kl++) {
+            var kla = imAng + kl * 1.25;
+            mb.addLeafCluster(cropInX + Math.cos(kla) * 0.15, bedSoilY + 0.28 + (kl % 2) * 0.07, cropInZ + Math.sin(kla) * 0.15, 0.18, 0.06, 0.12, kla, 0.25, [0.18, 0.54, 0.22, 1.0], [0.32, 0.68, 0.26, 1.0]);
+          }
+        } else if (iSeg % 3 === 0) {
+          // Blue-Green Broccoli (Brócolis) with broad glaucous leaves & sunlit domed floret crown (IMG_6420.MOV #6..#24!)
+          for (var bl = 0; bl < 4; bl++) {
+            var bla = imAng + bl * 1.57 + 0.3;
+            mb.addLeafCluster(cropInX + Math.cos(bla) * 0.15, bedSoilY + 0.12, cropInZ + Math.sin(bla) * 0.15, 0.16, 0.05, 0.11, bla, 0.28, [0.18, 0.46, 0.35, 1.0], [0.28, 0.58, 0.44, 1.0]);
+          }
+          mb.addLeafCluster(cropInX, bedSoilY + 0.20, cropInZ, 0.14, 0.09, 0.14, imAng, 0, [0.16, 0.42, 0.31, 1.0], [0.26, 0.56, 0.41, 1.0]);
+        } else {
+          // Crisp bright-green & bronze Lettuce / Herb rosettes along the inner rim (IMG_6420.MOV #3, #4!)
+          var letBase = (iSeg % 5 === 0) ? [0.36, 0.24, 0.18, 1.0] : [0.26, 0.62, 0.22, 1.0];
+          var letTip = (iSeg % 5 === 0) ? [0.52, 0.34, 0.24, 1.0] : [0.46, 0.78, 0.28, 1.0];
+          mb.addLeafCluster(cropInX, bedSoilY + 0.11, cropInZ, 0.18, 0.09, 0.18, imAng, 0.1, letBase, letTip);
+        }
+        // Outer ring upright Chives / Scallions / Trellised Greens (IMG_6420.MOV #6..#17!)
+        for (var chv = -1; chv <= 1; chv++) {
+          var chx = cropOutX + Math.cos(imAng + chv * 0.7) * 0.08;
+          var chz = cropOutZ + Math.sin(imAng + chv * 0.7) * 0.08;
+          mb.addBranch([chx, bedSoilY, chz], [chx + Math.cos(imAng + chv) * 0.07, bedSoilY + 0.35 + (iSeg % 2) * 0.08, chz + Math.sin(imAng + chv) * 0.07], 0.016, 0.006, 3, [0.20, 0.58, 0.23, 1.0]);
+        }
+        if (iSeg % 4 === 1) {
+          mb.addLine([cropOutX, bedSoilY + 0.1, cropOutZ], [dCx + Math.cos(imAng) * 2.45, dY + domeStemH + 1.65, dCz + Math.sin(imAng) * 2.45], [0.82, 0.78, 0.68, 0.55]);
+        }
+      }
+      // Two Stacked-Tile End-Return Cheek Walls closing the 40 cm elevated plant ring cleanly on both sides of the West doorway (+dAng radial alignment!)
+      var doorAngles = [(13 / domeSegCount) * Math.PI * 2, (15 / domeSegCount) * Math.PI * 2];
+      for (var dwSide = 0; dwSide < 2; dwSide++) {
+        var dAng = doorAngles[dwSide];
+        var retR = (rInnerWall + rSoilOut) * 0.5;
+        mb.addBox(
+          dCx + Math.cos(dAng) * retR, dY + 0.02, dCz + Math.sin(dAng) * retR,
+          rSoilOut - rInnerWall + 0.08, domeStemH - 0.01, 0.14,
+          dAng, innerCopingTerra, 0
+        );
+      }
+      // Small Tied-Bamboo Lattice Side Trellis inside the South-East elevated plant bed
+      for (var btr = 0; btr < 4; btr++) {
+        var trA = 0.52 + btr * 0.14;
+        var trX = dCx + Math.cos(trA) * 2.02, trZ = dCz + Math.sin(trA) * 2.02;
+        mb.addLine([trX, dY + domeStemH, trZ], [trX, dY + domeStemH + 0.95, trZ], [0.76, 0.62, 0.30, 0.92]);
+      }
+
+      // 3) Internal Concentric Terracotta-Brick Mandala Floor (7 radial brick rings + dark sand mortar + central Capim-Limão tussock!)
+      var yMortarBed = dY + 0.042;
+      var yBk = dY + 0.056;
+      for (var mDisc = 0; mDisc < domeSegCount; mDisc++) {
+        var md0 = (mDisc / domeSegCount) * Math.PI * 2;
+        var md1 = ((mDisc + 1) / domeSegCount) * Math.PI * 2;
+        mb.addTri(
+          [dCx, yMortarBed, dCz],
+          [dCx + Math.cos(md1) * (rInnerWall - 0.04), yMortarBed, dCz + Math.sin(md1) * (rInnerWall - 0.04)],
+          [dCx + Math.cos(md0) * (rInnerWall - 0.04), yMortarBed, dCz + Math.sin(md0) * (rInnerWall - 0.04)],
+          [0.24, 0.16, 0.12, 1.0], 0, [0, 1, 0]
+        );
+      }
+      // West doorway terracotta-brick threshold connecting the screen vestibule to the mandala rings
+      mb.addBox(dCx - 2.38, dY + 0.030, dCz, 1.15, 0.028, 0.76, 0, [0.68, 0.36, 0.20, 1.0], 0);
+      var brickRingCount = 7;
+      var rMandalaIn = 0.45, rMandalaOut = 1.77;
+      var ringStep = (rMandalaOut - rMandalaIn) / brickRingCount;
+      for (var br = 0; br < brickRingCount; br++) {
+        var rB0 = rMandalaIn + br * ringStep + 0.014;
+        var rB1 = rMandalaIn + (br + 1) * ringStep - 0.014;
+        var nBricks = 14 + br * 4;
+        var halfGapAng = 0.012 / ((rB0 + rB1) * 0.5);
+        for (var bi = 0; bi < nBricks; bi++) {
+          var ba0 = (bi / nBricks) * Math.PI * 2 + (br % 2) * (Math.PI / nBricks) + halfGapAng;
+          var ba1 = ((bi + 1) / nBricks) * Math.PI * 2 + (br % 2) * (Math.PI / nBricks) - halfGapAng;
+          var bkTone = ((bi + br) % 3 === 0)
+            ? [0.76, 0.43, 0.24, 1.0]
+            : (((bi + br) % 2 === 0) ? [0.70, 0.37, 0.20, 1.0] : [0.64, 0.33, 0.18, 1.0]);
+          // CCW winding from above (+Y): inner-a0 -> outer-a0 -> outer-a1 -> inner-a1
+          mb.addQuad(
+            [dCx + Math.cos(ba0) * rB0, yBk, dCz + Math.sin(ba0) * rB0],
+            [dCx + Math.cos(ba0) * rB1, yBk, dCz + Math.sin(ba0) * rB1],
+            [dCx + Math.cos(ba1) * rB1, yBk, dCz + Math.sin(ba1) * rB1],
+            [dCx + Math.cos(ba1) * rB0, yBk, dCz + Math.sin(ba1) * rB0],
+            bkTone, 0, [0, 1, 0]
+          );
+        }
+      }
+      // Central Herb Pocket (r = 0.43 m) + Fountain-Arching Capim-Limão (Lemongrass) Clump (uploaded_media_1 center!)
+      addCurvedRingArc(0.36, 0.44, yMortarBed, yBk + 0.035, 0, Math.PI, [0.58, 0.34, 0.20, 1.0]);
+      addCurvedRingArc(0.36, 0.44, yMortarBed, yBk + 0.035, Math.PI, Math.PI * 2, [0.58, 0.34, 0.20, 1.0]);
+      for (var lg = 0; lg < 16; lg++) {
+        var lga = (lg / 16) * Math.PI * 2;
+        var lgTier = (lg % 3);
+        var lgR0 = 0.05 + lgTier * 0.05;
+        var lgMidR = 0.22 + lgTier * 0.09;
+        var lgTipR = 0.42 + lgTier * 0.13;
+        var lgMidH = 0.64 + (2 - lgTier) * 0.16;
+        var lgTipH = 0.40 + (2 - lgTier) * 0.22;
+        var lgCol = (lg % 2 === 0) ? [0.28, 0.62, 0.22, 1.0] : [0.38, 0.70, 0.26, 1.0];
+        var pLg0 = [dCx + Math.cos(lga) * lgR0, yBk + 0.03, dCz + Math.sin(lga) * lgR0];
+        var pLg1 = [dCx + Math.cos(lga) * lgMidR, dY + lgMidH, dCz + Math.sin(lga) * lgMidR];
+        var pLg2 = [dCx + Math.cos(lga + 0.12) * lgTipR, dY + lgTipH, dCz + Math.sin(lga + 0.12) * lgTipR];
+        mb.addBranch(pLg0, pLg1, 0.022, 0.014, 3, lgCol);
+        mb.addBranch(pLg1, pLg2, 0.014, 0.004, 3, [0.44, 0.74, 0.28, 1.0]);
+      }
+
+      // West Timber-Framed Screen Portal Vestibule of the Dome (aligned to West doorway at X=97.15, Z=18.85)
+      var vestFrameCol = [0.68, 0.48, 0.24, 0.95];
+      var vestScreenCol = [0.76, 0.88, 0.80, 0.34];
+      mb.addLine([96.55, dY, 18.25], [96.55, dY + 2.15, 18.25], vestFrameCol);
+      mb.addLine([96.55, dY, 19.45], [96.55, dY + 2.15, 19.45], vestFrameCol);
+      mb.addLine([96.55, dY + 2.15, 18.25], [97.45, dY + 2.15, 18.25], vestFrameCol);
+      mb.addLine([96.55, dY + 2.15, 19.45], [97.45, dY + 2.15, 19.45], vestFrameCol);
+      mb.addLine([96.55, dY + 2.15, 18.25], [96.55, dY + 2.15, 19.45], vestFrameCol);
+      deferredDomeFilmTris.push([[96.55, dY + 2.15, 18.25], [96.55, dY + 2.15, 19.45], [97.42, dY + 2.15, 19.45], vestScreenCol, sun.isNight ? 2.0 : 0]);
+      deferredDomeFilmTris.push([[96.55, dY + 2.15, 18.25], [97.42, dY + 2.15, 19.45], [97.42, dY + 2.15, 18.25], vestScreenCol, sun.isNight ? 2.0 : 0]);
+
+      // 4) Geodesic V3 Wooden Strut Frame + Raised Pentagonal Apex Ventilation Cupola + Propped-Open Triangular Vent!
+      //    (Translucent film triangles are deferred until after Pergolado, Bambu & Trees so looking out from inside Dome is 100% see-through!)
+      var domeRings = 5, domeSectors = 15;
+      var domeFilmCol = sun.isNight ? [0.88, 0.82, 0.52, 0.42] : [0.82, 0.94, 0.88, 0.30];
       var domeFilmFlag = sun.isNight ? 2.0 : 0.0;
-      var strutWoodCol = [0.62, 0.42, 0.22, 0.92];
-      for (var dr = 0; dr < domeRings; dr++) {
-        var phi0 = (dr / domeRings) * (Math.PI * 0.52);
-        var phi1 = ((dr + 1) / domeRings) * (Math.PI * 0.52);
+      var strutWoodCol = [0.64, 0.42, 0.22, 0.96];
+      function dPt(phi, th) {
+        return [
+          dCx + Math.sin(phi) * Math.cos(th) * dR,
+          dY + domeStemH + Math.cos(phi) * dR * 0.96,
+          dCz + Math.sin(phi) * Math.sin(th) * dR
+        ];
+      }
+      // Rings dr = 1..4 form the main geodesic shell below the raised apex cupola (dr = 0 is the open apex exhaust collar!)
+      for (var dr = 1; dr < domeRings; dr++) {
+        var phi0 = (dr / domeRings) * (Math.PI * 0.50);
+        var phi1 = ((dr + 1) / domeRings) * (Math.PI * 0.50);
         for (var ds = 0; ds < domeSectors; ds++) {
+          var isWestPortalCut = (dr === domeRings - 1 && (ds === 7 || ds === 8));
           var thA0 = ((ds + (dr % 2) * 0.5) / domeSectors) * Math.PI * 2;
           var thA1 = ((ds + 1 + (dr % 2) * 0.5) / domeSectors) * Math.PI * 2;
           var thB0 = ((ds + ((dr + 1) % 2) * 0.5) / domeSectors) * Math.PI * 2;
           var thB1 = ((ds + 1 + ((dr + 1) % 2) * 0.5) / domeSectors) * Math.PI * 2;
 
-          function dPt(phi, th) {
-            return [
-              dCx + Math.sin(phi) * Math.cos(th) * dR,
-              dY + Math.cos(phi) * dR * 1.02,
-              dCz + Math.sin(phi) * Math.sin(th) * dR
-            ];
-          }
           var vA0 = dPt(phi0, thA0), vA1 = dPt(phi0, thA1);
           var vB0 = dPt(phi1, thB0), vB1 = dPt(phi1, thB1);
-          if (dr > 0) {
-            mb.addTri(vA0, vB0, vA1, domeFilmCol, domeFilmFlag);
+          var isProppedVent = (dr === 1 && (ds === 1 || ds === 13));
+          if (!isWestPortalCut) {
+            if (isProppedVent) {
+              // Propped-open hinged triangular vent window tilted outward for hot-air exhaust (IMG_6420.MOV #1, #2!)
+              var ventTip = [
+                vB0[0] + (vB0[0] - dCx) * 0.14,
+                vB0[1] + 0.22,
+                vB0[2] + (vB0[2] - dCz) * 0.14
+              ];
+              deferredDomeFilmTris.push([vA0, ventTip, vA1, domeFilmCol, domeFilmFlag]);
+              mb.addLine(vA0, ventTip, strutWoodCol);
+              mb.addLine(vA1, ventTip, strutWoodCol);
+              mb.addLine(vB0, ventTip, [0.78, 0.58, 0.30, 0.95]); // wooden vent prop stick!
+            } else {
+              deferredDomeFilmTris.push([vA0, vB0, vA1, domeFilmCol, domeFilmFlag]);
+            }
+            deferredDomeFilmTris.push([vA1, vB0, vB1, domeFilmCol, domeFilmFlag]);
           }
-          mb.addTri(vA1, vB0, vB1, domeFilmCol, domeFilmFlag);
-          mb.addLine(vB0, vB1, strutWoodCol);
-          mb.addLine(vA1, vB0, strutWoodCol);
-          mb.addLine(vA1, vB1, strutWoodCol);
+          mb.addLine(vA0, vA1, strutWoodCol);
+          if (!isWestPortalCut) {
+            mb.addLine(vB0, vB1, strutWoodCol);
+            mb.addLine(vA1, vB0, strutWoodCol);
+            mb.addLine(vA1, vB1, strutWoodCol);
+          }
         }
       }
+      // Raised Pentagonal Geodesic Apex Ventilation Cupola (lanternim pentagonal elevado — IMG_6704.MOV #4, #5 & uploaded_media_1!)
+      var phiCollar = (1 / domeRings) * (Math.PI * 0.50);
+      var cupolaLift = 0.22;
+      var cupolaApex = [dCx, dY + domeStemH + dR * 0.96 + cupolaLift + 0.12, dCz];
+      for (var cp = 0; cp < 5; cp++) {
+        var cAng0 = ((cp * 3 + 0.5) / domeSectors) * Math.PI * 2;
+        var cAng1 = (((cp + 1) * 3 + 0.5) / domeSectors) * Math.PI * 2;
+        var baseP0 = dPt(phiCollar, cAng0);
+        var liftP0 = [baseP0[0] + (baseP0[0] - dCx) * 0.06, baseP0[1] + cupolaLift, baseP0[2] + (baseP0[2] - dCz) * 0.06];
+        var baseP1 = dPt(phiCollar, cAng1);
+        var liftP1 = [baseP1[0] + (baseP1[0] - dCx) * 0.06, baseP1[1] + cupolaLift, baseP1[2] + (baseP1[2] - dCz) * 0.06];
+        mb.addBranch(baseP0, liftP0, 0.025, 0.022, 4, strutWoodCol); // Vertical wooden cupola standoff post!
+        mb.addLine(liftP0, liftP1, strutWoodCol);
+        mb.addLine(liftP0, cupolaApex, strutWoodCol);
+        deferredDomeFilmTris.push([liftP0, liftP1, cupolaApex, domeFilmCol, domeFilmFlag]);
+      }
 
-      // --- C. 3-Tier Concentric Stepped Basalt & Cobblestone Lake + Deep Circular Stone Refuge Well (98.1, 10.1 • 5,4x6,8m) ---
+      // --- C. 3-Tier Concentric Stepped Basalt & Cobblestone Lake + Cut-Basalt Rim Blocks + SE Stone Peninsula + NW Water Spout (uploaded_media_2!) ---
       var pondCx = 98.1, pondCz = 10.1;
       var pondRimY = computeTerrainElevation(94.6, 10.1);
       var basaltStone = [0.22, 0.25, 0.30, 1.0];
@@ -1438,6 +4652,30 @@
         mb.addBox(pondCx - rxT, yTier - 0.28, pondCz, 0.38, 0.34, rzT * 2 - 0.2, 0.04, tierCol, 0, ink);
         mb.addBox(pondCx + rxT, yTier - 0.28, pondCz, 0.38, 0.34, rzT * 2 - 0.2, 0.04, tierCol, 0, ink);
       }
+      // Individual Dark Cut-Basalt Rim Coping Blocks around the Pond + Semicircular SE Stone Peninsula Pocket + South Dome Retaining Wall (uploaded_media_2!)
+      for (var pBlk = 0; pBlk < 14; pBlk++) {
+        var bTone = (pBlk % 2 === 0) ? [0.25, 0.19, 0.18, 1.0] : [0.32, 0.26, 0.24, 1.0];
+        var zBlk = 6.15 + pBlk * 0.59;
+        mb.addBox(95.02, pondRimY - 0.12, zBlk, 0.42, 0.22, 0.52, 0.03, bTone, 0, ink);
+        mb.addBox(101.22, pondRimY - 0.12, zBlk, 0.42, 0.22, 0.52, 0.03, bTone, 0, ink);
+      }
+      for (var pBlkX = 0; pBlkX < 10; pBlkX++) {
+        var bToneX = (pBlkX % 2 === 0) ? [0.28, 0.21, 0.19, 1.0] : [0.21, 0.18, 0.19, 1.0];
+        var xBlk = 95.45 + pBlkX * 0.58;
+        mb.addBox(xBlk, pondRimY - 0.12, 5.95, 0.52, 0.22, 0.42, 0.03, bToneX, 0, ink);
+        mb.addBox(xBlk, pondRimY - 0.10, 14.18, 0.52, 0.38, 0.44, 0.03, [0.42, 0.37, 0.32, 1.0], 0, curbWhite); // Mortared stone retaining wall below Dome!
+      }
+      // Curved Semicircular Stone Peninsula Pocket on the SE Corner of the Pond right in front of Bambu & Redes (uploaded_media_2 center-right!)
+      for (var penS = 0; penS < 7; penS++) {
+        var penA = Math.PI * 0.55 + (penS / 6) * Math.PI * 0.85;
+        mb.addBox(101.05 + Math.cos(penA) * 0.92, pondRimY - 0.24, 12.65 + Math.sin(penA) * 0.92, 0.38, 0.34, 0.42, -penA, [0.26, 0.20, 0.19, 1.0], 0, ink);
+      }
+      // NW Water Inlet Pipe & Glistening Arcing Water Stream Pouring into the Lake (uploaded_media_2 bottom-left!)
+      mb.addBranch([94.45, pondRimY + 0.12, 7.25], [95.32, pondRimY + 0.08, 7.35], 0.024, 0.022, 4, [0.36, 0.28, 0.22, 1.0]);
+      mb.addBranch([95.32, pondRimY + 0.08, 7.35], [95.55, pondRimY - 0.20, 7.38], 0.022, 0.036, 4, [0.78, 0.94, 0.98, 0.88]);
+      // Hanging Spherical Black Rattan Egg-Chair between Dome Terrace and Bamboo Deck (uploaded_media_2 right!)
+      mb.addLine([102.05, pondRimY + 1.85, 14.65], [102.05, pondRimY + 1.05, 14.65], [0.18, 0.18, 0.20, 0.9]);
+      mb.addLowPolySphere(102.05, pondRimY + 0.78, 14.65, 0.36, 0.42, 0.34, 4, 7, [0.16, 0.17, 0.20, 0.92], 0);
       // Deep Circular Basalt Stone Thermal-Refuge Well on the SW corner of the Pond (paraiso-2025-feb-terraced-stone-pond.jpg!)
       var wellCx = 96.35, wellCz = 12.35;
       for (var wsSeg = 0; wsSeg < 12; wsSeg++) {
@@ -1462,93 +4700,850 @@
         }
       }
 
-      // --- D. Bamboo Web Pavilion (105.0, 10.0 • 4,5m x 8,6m arched canopy) ---
-      var bCx = 104.9, bCz = 10.0;
-      var bY = computeTerrainElevation(bCx, bCz);
-      mb.addGroundShadowDisc(bCx, bCz, 4.6, sun.dir);
-      // Wooden deck platform
-      mb.addBox(bCx, bY, bCz, 5.8, 0.32, 8.8, 0.05, [0.46, 0.32, 0.20, 1.0], 0, ink);
-      var bambooCol = sun.isNight ? [0.95, 0.78, 0.42, 1.0] : [0.76, 0.62, 0.30, 1.0];
-      var bambooCanopy = sun.isNight ? [0.38, 0.54, 0.92, 0.65] : [0.68, 0.58, 0.28, 0.78];
-      var bambooFlag = sun.isNight ? 2.0 : 0.0;
-      // 4 Bamboo corner culm clusters + central tree-column of arches!
-      var bCorners = [[-2.6, -4.0], [2.6, -4.0], [2.6, 4.0], [-2.6, 4.0], [0, 0]];
-      for (var bc = 0; bc < bCorners.length; bc++) {
-        mb.addCylinder(bCx + bCorners[bc][0], bY + 0.32, bCz + bCorners[bc][1], 0.16, 0.12, 3.4, 6, [0.72, 0.58, 0.26, 1.0], 0);
+      // --- D1. Pergolado de Madeira & Deck Behind the Dome (105.35, 17.85 • 4.2m x 5.1m, IMG_6704.MOV #12..#15 & IMG_6420.MOV #1, #20!) ---
+      var pgCx = 105.35, pgCz = 17.85, pgYaw = 0.05;
+      var pgY = computeTerrainElevation(pgCx, pgCz);
+      var pgCos = Math.cos(pgYaw), pgSin = Math.sin(pgYaw);
+      function pgPt(lx, ly, lz) {
+        return [pgCx + lx * pgCos - lz * pgSin, pgY + ly, pgCz + lx * pgSin + lz * pgCos];
       }
-      // Woven Bamboo Web Arched Roof
-      for (var ba = -4; ba <= 4; ba++) {
-        var zOff = ba * 1.0;
-        var archPts = [];
-        for (var asg = 0; asg <= 8; asg++) {
-          var u = (asg / 8) * 2 - 1; // -1..1
-          var archH = 3.85 - u * u * 0.95 + Math.cos(ba * 0.5) * 0.18;
-          archPts.push([bCx + u * 3.1, bY + archH, bCz + zOff]);
+      mb.addGroundShadowDisc(pgCx, pgCz, 3.0, sun.dir);
+      var deckWeathered = [0.56, 0.46, 0.37, 1.0];
+      var pergolaBeamCol = [0.46, 0.35, 0.25, 1.0];
+      // Grounded weathered timber plank deck + South step meeting the East curved stone path (105.2, 20.5) + North bridge into Bambu & Redes!
+      mb.addBox(pgCx, pgY - 0.14, pgCz, 4.10, 0.38, 5.15, pgYaw, deckWeathered, 0, ink);
+      var pgStepPos = pgPt(-0.1, -0.06, 2.75);
+      mb.addBox(pgStepPos[0], pgY - 0.08, pgStepPos[2], 1.85, 0.20, 0.42, pgYaw, [0.50, 0.40, 0.32, 1.0], 0, ink);
+      var pgBridgePos = pgPt(-0.1, -0.10, -3.05);
+      mb.addBox(pgBridgePos[0], pgY - 0.12, pgBridgePos[2], 3.80, 0.36, 1.05, pgYaw, deckWeathered, 0);
+      // Deck plank joint lines
+      for (var dpl = -9; dpl <= 9; dpl++) {
+        var pzPl = dpl * 0.26;
+        mb.addLine(pgPt(-2.02, 0.246, pzPl), pgPt(2.02, 0.246, pzPl), [0.30, 0.24, 0.19, 0.55]);
+      }
+      // 6 sturdy square wooden Pergolado posts (3x2 bay grid) + longitudinal side beams
+      var pgPostZ = [-2.30, 0.0, 2.30];
+      var pgPostX = [-1.88, 1.88];
+      for (var pxi = 0; pxi < pgPostX.length; pxi++) {
+        for (var pzi = 0; pzi < pgPostZ.length; pzi++) {
+          var postW = pgPt(pgPostX[pxi], 0.24, pgPostZ[pzi]);
+          mb.addBox(postW[0], pgY + 0.24, postW[2], 0.15, 2.24, 0.15, pgYaw, pergolaBeamCol, 0, ink);
         }
-        for (var k = 0; k < archPts.length - 1; k++) {
-          mb.addLine(archPts[k], archPts[k + 1], bambooCol);
-          if (ba < 4) {
-            var nextZ = (ba + 1) * 1.0;
-            var u0 = (k / 8) * 2 - 1, u1 = ((k + 1) / 8) * 2 - 1;
-            var h0N = 3.85 - u0 * u0 * 0.95 + Math.cos((ba + 1) * 0.5) * 0.18;
-            var h1N = 3.85 - u1 * u1 * 0.95 + Math.cos((ba + 1) * 0.5) * 0.18;
-            mb.addQuad(
-              archPts[k],
-              [bCx + u0 * 3.1, bY + h0N, bCz + nextZ],
-              [bCx + u1 * 3.1, bY + h1N, bCz + nextZ],
-              archPts[k + 1],
-              bambooCanopy, bambooFlag
-            );
+        var beamMid = pgPt(pgPostX[pxi], 2.48, 0.0);
+        mb.addBox(beamMid[0], pgY + 2.46, beamMid[2], 0.14, 0.16, 5.35, pgYaw, pergolaBeamCol, 0, ink);
+      }
+      // 6 Overhanging Horizontal Wooden Cross-Rafters + Festoon Globe String-Light Bulbs (IMG_6704.MOV #13, #14, #15!)
+      var bulbCol = sun.isNight ? [1.0, 0.88, 0.52, 1.0] : [0.98, 0.94, 0.82, 0.96];
+      for (var pgr = 0; pgr < 6; pgr++) {
+        var rzPg = -2.35 + (pgr / 5) * 4.70;
+        var rafMid = pgPt(0, 2.62, rzPg);
+        mb.addBox(rafMid[0], pgY + 2.62, rafMid[2], 4.56, 0.13, 0.10, pgYaw, [0.52, 0.40, 0.28, 1.0], 0, ink);
+        if (pgr < 5) {
+          var rzNext = -2.35 + ((pgr + 1) / 5) * 4.70;
+          for (var blb = -1; blb <= 1; blb++) {
+            var bxL = blb * 1.10;
+            var sagPt = pgPt(bxL, 2.44, (rzPg + rzNext) * 0.5);
+            mb.addLine(pgPt(bxL, 2.60, rzPg), sagPt, [0.15, 0.15, 0.18, 0.75]);
+            mb.addLine(sagPt, pgPt(bxL, 2.60, rzNext), [0.15, 0.15, 0.18, 0.75]);
+            mb.addJewel(sagPt[0], sagPt[1] - 0.04, sagPt[2], 0.048, 1.25, bulbCol, 2.0);
           }
         }
       }
+      // Gently Arched Wooden Portal Beam on the West / Dome-Facing Bay (clearly visible from inside Dome in uploaded_media_1!)
+      var archSegs = 8;
+      for (var pas = 0; pas < archSegs; pas++) {
+        var at0 = (pas / archSegs) * 2 - 1, at1 = ((pas + 1) / archSegs) * 2 - 1;
+        var az0 = at0 * 1.95, az1 = at1 * 1.95;
+        var ay0 = 2.52 + (1 - at0 * at0) * 0.34;
+        var ay1 = 2.52 + (1 - at1 * at1) * 0.34;
+        mb.addBranch(pgPt(-1.88, ay0, az0), pgPt(-1.88, ay1, az1), 0.065, 0.065, 4, [0.58, 0.44, 0.30, 1.0]);
+      }
+      // Ornamental Spoked Iron Wagon Wheel + Hanging Fern Pot on the SE Pergolado Post (IMG_6704.MOV #12, #13 & IMG_6420.MOV #20!)
+      var wheelC = pgPt(1.52, 1.08, 2.34);
+      var wheelRimCol = [0.20, 0.18, 0.17, 0.96];
+      for (var wsp = 0; wsp < 12; wsp++) {
+        var wAng0 = (wsp / 12) * Math.PI * 2, wAng1 = ((wsp + 1) / 12) * Math.PI * 2;
+        var wp0 = pgPt(1.52 + Math.cos(wAng0) * 0.44, 1.08 + Math.sin(wAng0) * 0.44, 2.34);
+        var wp1 = pgPt(1.52 + Math.cos(wAng1) * 0.44, 1.08 + Math.sin(wAng1) * 0.44, 2.34);
+        mb.addBranch(wp0, wp1, 0.022, 0.022, 4, wheelRimCol);
+        if (wsp % 2 === 0) mb.addLine(wheelC, wp0, wheelRimCol);
+      }
+      var fernPos = pgPt(1.62, 1.62, 2.26);
+      mb.addLine(pgPt(1.62, 2.46, 2.26), fernPos, [0.20, 0.20, 0.22, 0.8]);
+      mb.addLeafCluster(fernPos[0], fernPos[1], fernPos[2], 0.24, 0.18, 0.24, 0.3, 0, [0.16, 0.48, 0.20, 1.0], [0.30, 0.64, 0.24, 1.0]);
 
-      // --- E. Ateliê (63.6, 11.2 • 8,6m x 8,2m + NW Wing, Chevron Wood + Emerald Glass-Bottle Wall!) ---
-      var aCx = 63.6, aCz = 11.2, aYaw = 0.47; // aligned with Limite Leste/Oeste angle!
-      var aY = computeTerrainElevation(aCx, aCz);
-      mb.addGroundShadowDisc(aCx, aCz, 5.4, sun.dir);
-      mb.addBox(aCx, aY, aCz, 8.2, 3.2, 7.8, aYaw, [0.48, 0.31, 0.18, 1.0], 0, ink);
-      // NW Wing with Glowing Emerald Recycled Glass-Bottle Wall!
-      var emeraldWall = sun.isNight ? [0.18, 0.92, 0.55, 0.95] : [0.14, 0.68, 0.45, 0.92];
-      mb.addBox(aCx - 4.4, aY, aCz - 2.4, 3.4, 2.8, 3.0, aYaw, emeraldWall, sun.isNight ? 2.0 : 0.0, ink);
-      // Hipped Roof of Ateliê + White Slatted Overhead Gate
-      mb.addCylinder(aCx, aY + 3.2, aCz, 6.1, 0.3, 2.0, 4, [0.54, 0.36, 0.24, 1.0], 0);
-      mb.addBox(aCx + 2.4, aY + 2.55, aCz + 3.2, 3.6, 0.12, 2.2, aYaw, [0.92, 0.95, 0.98, 0.95], 0, ink);
+      // --- D2. Estrutura de Bambu & Redes (105.0, 10.0 • 4,5m x 8,6m Woven Diagrid Vault + Deck Hammock-Net Lounge Pit, IMG_6704.MOV #13..#24!) ---
+      var bCx = 105.0, bCz = 10.0, bYaw = 0.05;
+      var bY = computeTerrainElevation(bCx, bCz);
+      var bCos = Math.cos(bYaw), bSin = Math.sin(bYaw);
+      function bmPt(lx, ly, lz) {
+        return [bCx + lx * bCos - lz * bSin, bY + ly, bCz + lx * bSin + lz * bCos];
+      }
+      mb.addGroundShadowDisc(bCx, bCz, 4.4, sun.dir);
+      // Grounded wooden plank deck platform connected to Pergolado, strictly inside X=102.1..107.9!
+      mb.addBox(bCx, bY - 0.24, bCz, 5.4, 0.52, 9.2, bYaw, deckWeathered, 0, ink);
+      // Embedded Square Hammock-Net Lounge Pit in the SW Bay of the Deck (rede horizontal esticada em quadro de madeira — IMG_6704.MOV #13..#17!)
+      var netPitPos = bmPt(-1.05, 0.28, 2.35);
+      mb.addBox(netPitPos[0], bY + 0.05, netPitPos[2], 1.96, 0.22, 2.24, bYaw, [0.14, 0.12, 0.11, 1.0], 0); // recessed dark shadow pit
+      // Raised timber surround curbs framing the taut horizontal net
+      var frameH = 0.18, frameCol = [0.54, 0.40, 0.27, 1.0];
+      mb.addBox(bmPt(-1.05, 0, 1.20)[0], bY + 0.26, bmPt(-1.05, 0, 1.20)[2], 2.16, frameH, 0.18, bYaw, frameCol, 0, ink);
+      mb.addBox(bmPt(-1.05, 0, 3.50)[0], bY + 0.26, bmPt(-1.05, 0, 3.50)[2], 2.16, frameH, 0.18, bYaw, frameCol, 0, ink);
+      mb.addBox(bmPt(-2.04, 0, 2.35)[0], bY + 0.26, bmPt(-2.04, 0, 2.35)[2], 0.18, frameH, 2.14, bYaw, frameCol, 0, ink);
+      mb.addBox(bmPt(-0.06, 0, 2.35)[0], bY + 0.26, bmPt(-0.06, 0, 2.35)[2], 0.18, frameH, 2.14, bYaw, frameCol, 0, ink);
+      var netMeshCol = [0.88, 0.83, 0.72, 0.52];
+      var netRopeCol = [0.92, 0.88, 0.78, 0.88];
+      mb.addQuad(bmPt(-1.94, 0.36, 1.30), bmPt(-1.94, 0.36, 3.40), bmPt(-0.16, 0.36, 3.40), bmPt(-0.16, 0.36, 1.30), netMeshCol, 0, [0, 1, 0]);
+      for (var nr = 0; nr <= 6; nr++) {
+        var nt = nr / 6;
+        mb.addLine(bmPt(lerp(-1.94, -0.16, nt), 0.37, 1.30), bmPt(lerp(-1.94, -0.16, nt), 0.37, 3.40), netRopeCol);
+        mb.addLine(bmPt(-1.94, 0.37, lerp(1.30, 3.40, nt)), bmPt(-0.16, 0.37, lerp(1.30, 3.40, nt)), netRopeCol);
+      }
+      // Second Suspended Catenary Woven Hammock (rede suspensa) slung between NE & Central Bamboo Columns!
+      for (var hm = 0; hm < 6; hm++) {
+        var ht0 = hm / 6, ht1 = (hm + 1) / 6;
+        var hy0 = 1.48 - Math.sin(ht0 * Math.PI) * 0.48;
+        var hy1 = 1.48 - Math.sin(ht1 * Math.PI) * 0.48;
+        var hw0 = 0.08 + Math.sin(ht0 * Math.PI) * 0.34;
+        var hw1 = 0.08 + Math.sin(ht1 * Math.PI) * 0.34;
+        var hz0 = lerp(-1.85, 0.95, ht0), hz1 = lerp(-1.85, 0.95, ht1);
+        mb.addQuad(bmPt(1.35 - hw0, hy0, hz0), bmPt(1.35 - hw1, hy1, hz1), bmPt(1.35 + hw1, hy1, hz1), bmPt(1.35 + hw0, hy0, hz0), [0.86, 0.80, 0.66, 0.85], 0, [0, 1, 0]);
+      }
+      // Split-Level Waterfront Boardwalk Dock + Twin 3-Rail Horizontal Dark-Timber Balustrades + NW Sloped Stair w/ Handrail (uploaded_media_2!)
+      var dockLow = bmPt(-2.92, -0.04, -0.20);
+      mb.addBox(dockLow[0], bY - 0.06, dockLow[2], 0.92, 0.14, 3.65, bYaw, [0.24, 0.18, 0.14, 1.0], 0, ink);
+      var stepRiser = bmPt(-2.48, 0.12, -0.20);
+      mb.addBox(stepRiser[0], bY + 0.06, stepRiser[2], 0.14, 0.26, 3.55, bYaw, [0.34, 0.22, 0.15, 1.0], 0);
+      // North (-3.9..-1.95) & South (+1.55..+3.95) 3-rail horizontal rustic dark-wood balustrades flanking the open lake dock!
+      var railSpans = [[-3.95, -1.95], [1.55, 4.05]];
+      for (var rsB = 0; rsB < railSpans.length; rsB++) {
+        var rz0B = railSpans[rsB][0], rz1B = railSpans[rsB][1];
+        var postA = bmPt(-2.52, 0.28, rz0B), postB = bmPt(-2.52, 0.28, rz1B);
+        mb.addBox(postA[0], bY + 0.28, postA[2], 0.11, 0.96, 0.11, bYaw, [0.26, 0.19, 0.14, 1.0], 0);
+        mb.addBox(postB[0], bY + 0.28, postB[2], 0.11, 0.96, 0.11, bYaw, [0.26, 0.19, 0.14, 1.0], 0);
+        for (var hBar = 0; hBar < 3; hBar++) {
+          var ryBar = 0.56 + hBar * 0.28;
+          mb.addBranch(bmPt(-2.52, ryBar, rz0B), bmPt(-2.52, ryBar, rz1B), 0.042, 0.042, 4, [0.30, 0.21, 0.15, 1.0]);
+        }
+      }
+      // NW sloped wooden stairs & diagonal timber handrail descending onto the lakeside stone path (uploaded_media_2 left of pavilion!)
+      for (var bst = 0; bst < 4; bst++) {
+        var stW = bmPt(-2.76 - bst * 0.24, 0.02 + (3 - bst) * 0.07, -3.55);
+        mb.addBox(stW[0], bY + (3 - bst) * 0.07 - 0.04, stW[2], 0.26, 0.09, 1.05, bYaw, [0.32, 0.23, 0.16, 1.0], 0, ink);
+      }
+      mb.addBranch(bmPt(-2.52, 1.15, -4.02), bmPt(-3.55, 0.42, -4.02), 0.040, 0.038, 4, [0.32, 0.22, 0.15, 1.0]);
+      mb.addBranch(bmPt(-2.52, 1.15, -3.05), bmPt(-3.55, 0.42, -3.05), 0.040, 0.038, 4, [0.32, 0.22, 0.15, 1.0]);
+      // East Wooden Bar Shelf (#18..#20) + North Round Glass Café Table & Two Dark Woven Chairs (#19, #20)!
+      var barW = bmPt(2.35, 0.28, 1.1);
+      mb.addBox(barW[0], bY + 0.28, barW[2], 0.44, 0.82, 1.95, bYaw, [0.52, 0.38, 0.24, 1.0], 0, ink);
+      var tblW = bmPt(0.35, 0.28, -3.15), ch1W = bmPt(1.10, 0.28, -3.10), ch2W = bmPt(-0.38, 0.28, -3.20);
+      mb.addCylinder(tblW[0], bY + 0.28, tblW[2], 0.05, 0.05, 0.70, 5, [0.75, 0.78, 0.82, 1.0], 0);
+      mb.addCylinder(tblW[0], bY + 0.98, tblW[2], 0.48, 0.48, 0.03, 10, [0.74, 0.88, 0.92, 0.62], 0);
+      mb.addBox(ch1W[0], bY + 0.28, ch1W[2], 0.48, 0.56, 0.48, bYaw - 0.3, [0.20, 0.21, 0.24, 1.0], 0);
+      mb.addBox(ch2W[0], bY + 0.28, ch2W[2], 0.48, 0.56, 0.48, bYaw + 0.3, [0.20, 0.21, 0.24, 1.0], 0);
 
-      // --- F. Casinha (79.7, 9.8 • 6,4m x 7,9m) ---
-      var cCx = 79.7, cCz = 9.8;
-      var cY = computeTerrainElevation(cCx, cCz);
-      mb.addGroundShadowDisc(cCx, cCz, 4.4, sun.dir);
-      mb.addBox(cCx, cY, cCz, 8.2, 2.7, 6.4, 0.07, [0.52, 0.35, 0.21, 1.0], 0, ink);
-      mb.addCylinder(cCx, cY + 2.7, cCz, 5.4, 0.4, 1.45, 4, [0.62, 0.42, 0.24, 1.0], 0);
-
-      // --- G. Área do Fogo (Half-Moon Stone Bench + Campfire at 70.0, 13.55) ---
-      var fCx = 70.0, fCz = 13.55;
-      var fY = computeTerrainElevation(fCx, fCz);
-      mb.addCylinder(fCx, fY, fCz, 1.05, 0.95, 0.32, 10, [0.34, 0.24, 0.20, 1.0], 0);
-      // Glowing campfire core
-      var firePulse = 0.88 + 0.12 * Math.sin((state.timeSec || 0) * 6.5);
-      mb.addLowPolySphere(fCx, fY + 0.45, fCz, 0.48 * firePulse, 0.62 * firePulse, 0.48 * firePulse, 4, 6, [1.0, 0.46, 0.10, 0.95], 2.0);
-      // Curved stone bench arc south of firepit
-      for (var fb = 0; fb < 7; fb++) {
-        var fa = 0.25 + (fb / 6) * 2.4;
-        mb.addBox(fCx + Math.cos(fa) * 3.1, fY, fCz + Math.sin(fa) * 2.6, 1.05, 0.48, 0.55, -fa, [0.42, 0.32, 0.26, 1.0], 0);
+      // OPEN-AIR WOVEN BAMBOO ARCHES & RIPA LATTICE NET PAVILION (~600 ripas & ~280 arcs — uploaded_media_2_1797360406868.jpg!):
+      // Zero solid roof tarp quads so the blue sky shines right through the woven bamboo ripas, crowned by projecting diagonal ripa tips!
+      var culmGold = sun.isNight ? [0.92, 0.76, 0.42, 1.0] : [0.72, 0.58, 0.30, 1.0];
+      var ripaWarm = sun.isNight ? [0.96, 0.80, 0.46, 0.96] : [0.64, 0.51, 0.26, 0.96];
+      var ripaDark = sun.isNight ? [0.78, 0.64, 0.36, 0.92] : [0.45, 0.36, 0.19, 0.94];
+      var bColPositions = [[-2.48, -4.15], [2.48, -4.15], [-2.48, 0.0], [2.48, 0.0], [-2.48, 4.15], [2.48, 4.15]];
+      for (var bc = 0; bc < bColPositions.length; bc++) {
+        var cxB = bColPositions[bc][0], czB = bColPositions[bc][1];
+        var sgnX = cxB < 0 ? -1 : 1;
+        var baseCulm = bmPt(cxB, 0.28, czB);
+        // Sturdy bundled bamboo culm columns flaring into curved vault springings
+        mb.addBranch(baseCulm, bmPt(cxB, 2.88, czB), 0.092, 0.075, 5, culmGold);
+        mb.addBranch(bmPt(cxB - sgnX * 0.10, 0.28, czB), bmPt(cxB - sgnX * 0.48, 2.96, czB), 0.068, 0.050, 4, ripaWarm);
+        mb.addBranch(baseCulm, bmPt(cxB - sgnX * 0.38, 2.92, czB + (czB <= 0 ? 0.68 : -0.68)), 0.060, 0.042, 4, culmGold);
       }
 
-      // --- H. Depósito (48.7, 15.0 • 6,0m x 10,2m) ---
-      var dpCx = 48.7, dpCz = 15.0, dpYaw = 0.35;
-      var dpY = computeTerrainElevation(dpCx, dpCz);
-      mb.addGroundShadowDisc(dpCx, dpCz, 5.2, sun.dir);
-      mb.addBox(dpCx, dpY, dpCz, 9.2, 2.8, 5.4, dpYaw, [0.44, 0.28, 0.17, 1.0], 0, ink);
-      mb.addBox(dpCx + 0.3, dpY + 2.8, dpCz - 0.8, 9.8, 0.22, 7.6, dpYaw, [0.55, 0.38, 0.24, 1.0], 0, ink);
+      // 1) Lateral Semicircular Bamboo Arches along the West (Lake-facing), North & South bays (uploaded_media_2 left & right side arches!)
+      var sideArchBays = [
+        { x: -2.48, z0: -4.15, z1: -1.85, yBase: 0.95, yPeak: 2.90 },
+        { x: -2.48, z0: 1.75,  z1: 4.15,  yBase: 0.95, yPeak: 2.90 },
+        { x: -2.48, z0: -2.05, z1: 1.95,  yBase: 2.05, yPeak: 3.48 }
+      ];
+      for (var sab = 0; sab < sideArchBays.length; sab++) {
+        var sbA = sideArchBays[sab];
+        for (var sSeg = 0; sSeg < 8; sSeg++) {
+          var st0A = (sSeg / 8) * 2 - 1, st1A = ((sSeg + 1) / 8) * 2 - 1;
+          var sz0A = lerp(sbA.z0, sbA.z1, sSeg / 8), sz1A = lerp(sbA.z0, sbA.z1, (sSeg + 1) / 8);
+          var sy0A = lerp(sbA.yPeak, sbA.yBase, st0A * st0A), sy1A = lerp(sbA.yPeak, sbA.yBase, st1A * st1A);
+          mb.addBranch(bmPt(sbA.x, sy0A, sz0A), bmPt(sbA.x, sy1A, sz1A), 0.042, 0.042, 4, culmGold);
+        }
+      }
 
-      // --- I. Basalt Retaining Wall along South Garage Border (93.4, 41.0 -> 111.9, 44.8) ---
-      for (var rw = 0; rw < 12; rw++) {
-        var rt = (rw + 0.5) / 12;
-        var wx = lerp(93.4, 111.9, rt);
-        var wz = lerp(41.0, 44.8, rt);
-        var wy = computeTerrainElevation(wx, wz - 0.8);
-        mb.addBox(wx, wy - 1.35, wz, 1.65, 1.55, 0.55, 0.20, [0.36, 0.26, 0.20, 1.0], 0, ink);
+      // 2) Iconic Central East "Tree-of-Life" Fan of 11 Slender Bamboo Ripas fanning into Twin Circular Arches (reflected in the Lake in uploaded_media_2!)
+      var fanOrigin = bmPt(2.42, 0.42, -0.10);
+      for (var tf = -5; tf <= 5; tf++) {
+        var spreadZ = tf * 0.42;
+        var midFan = bmPt(2.38, 1.85 + (1 - Math.abs(tf) / 6) * 0.32, -0.10 + spreadZ * 0.46);
+        var topFan = bmPt(2.26, 2.95 + Math.cos(tf * 0.35) * 0.24, -0.10 + spreadZ);
+        mb.addBranch(fanOrigin, midFan, 0.022, 0.018, 3, ripaDark);
+        mb.addBranch(midFan, topFan, 0.018, 0.014, 3, ripaWarm);
+      }
+      for (var tca = 0; tca < 2; tca++) {
+        var cZCenter = (tca === 0) ? -2.10 : 1.95;
+        for (var csA = 0; csA < 8; csA++) {
+          var ca0 = (csA / 8) * Math.PI, ca1 = ((csA + 1) / 8) * Math.PI;
+          var pCa0 = bmPt(2.36, 1.35 + Math.sin(ca0) * 1.62, cZCenter - Math.cos(ca0) * 1.95);
+          var pCa1 = bmPt(2.36, 1.35 + Math.sin(ca1) * 1.62, cZCenter - Math.cos(ca1) * 1.95);
+          mb.addBranch(pCa0, pCa1, 0.034, 0.034, 4, culmGold);
+        }
+      }
+
+      // 3) Open-Air Woven Vault of 9 Transverse Bamboo Arches + Longitudinal Ripas + Dense Criss-Cross Ripa Lattice + Projecting Skyward Ripa Tips!
+      function vaultHeightAt(uNorm, zCoord) {
+        return 3.86 - (uNorm * uNorm) * 0.98 + Math.cos(zCoord * 0.42) * 0.12;
+      }
+      var nVaultZ = 8, nVaultU = 10;
+      for (var vz = 0; vz <= nVaultZ; vz++) {
+        var zV0 = lerp(-4.25, 4.25, vz / nVaultZ);
+        var isPortalArch = (vz === 0 || vz === 4 || vz === nVaultZ);
+        for (var vu = 0; vu < nVaultU; vu++) {
+          var uA = (vu / nVaultU) * 2 - 1, uB = ((vu + 1) / nVaultU) * 2 - 1;
+          var xVA = uA * 2.68, xVB = uB * 2.68;
+          var pVA = bmPt(xVA, vaultHeightAt(uA, zV0), zV0);
+          var pVB = bmPt(xVB, vaultHeightAt(uB, zV0), zV0);
+          // Transverse bamboo arch ribs (stouter on portals, slender ripa bundles in between!)
+          mb.addBranch(pVA, pVB, isPortalArch ? 0.044 : 0.024, isPortalArch ? 0.044 : 0.024, 4, isPortalArch ? culmGold : ripaWarm);
+
+          if (vz < nVaultZ) {
+            var zV1 = lerp(-4.25, 4.25, (vz + 1) / nVaultZ);
+            var pNA = bmPt(xVA, vaultHeightAt(uA, zV1), zV1);
+            var pNB = bmPt(xVB, vaultHeightAt(uB, zV1), zV1);
+            // Longitudinal ripa purlins
+            if (vu % 2 === 0 || vu === nVaultU - 1) {
+              mb.addBranch(pVA, pNA, 0.018, 0.018, 3, ripaDark);
+            }
+            // Dense two-way diagonal criss-cross woven ripa net (+45° and -45° + mid-subdivided cross ripas!)
+            mb.addBranch(pVA, pNB, 0.016, 0.016, 3, ripaWarm);
+            mb.addBranch(pVB, pNA, 0.016, 0.016, 3, ripaDark);
+            var pMidZ0 = bmPt((xVA + xVB) * 0.5, vaultHeightAt((uA + uB) * 0.5, zV0), zV0);
+            var pMidZ1 = bmPt((xVA + xVB) * 0.5, vaultHeightAt((uA + uB) * 0.5, zV1), zV1);
+            var pMidX0 = bmPt(xVA, vaultHeightAt(uA, (zV0 + zV1) * 0.5), (zV0 + zV1) * 0.5);
+            var pMidX1 = bmPt(xVB, vaultHeightAt(uB, (zV0 + zV1) * 0.5), (zV0 + zV1) * 0.5);
+            mb.addLine(pMidZ0, pMidX1, ripaWarm);
+            mb.addLine(pMidZ0, pMidX0, ripaDark);
+            mb.addLine(pMidZ1, pMidX1, ripaDark);
+            mb.addLine(pMidZ1, pMidX0, ripaWarm);
+          }
+        }
+      }
+      // 4) Sculptural Crown of Raw Projecting Diagonal Bamboo Ripa Tips jutting 35-65cm above the arch rim against the sky (uploaded_media_2!)
+      for (var rtIdx = 0; rtIdx < 22; rtIdx++) {
+        var uTip = -0.82 + (rtIdx / 21) * 1.64;
+        var zTip = (rtIdx % 3 === 0) ? -4.18 : ((rtIdx % 3 === 1) ? -2.85 + (rtIdx % 5) * 1.35 : 4.10 - (rtIdx % 4) * 1.6);
+        var baseTipY = vaultHeightAt(uTip, zTip);
+        var tiltX = ((rtIdx % 2 === 0) ? 0.24 : -0.24) + uTip * 0.14;
+        var tiltZ = ((rtIdx % 3 === 0) ? -0.18 : 0.16);
+        var tipLen = 0.42 + (rtIdx % 3) * 0.11;
+        mb.addBranch(
+          bmPt(uTip * 2.62, baseTipY - 0.08, zTip),
+          bmPt(uTip * 2.62 + tiltX, baseTipY + tipLen, zTip + tiltZ),
+          0.015, 0.009, 3, (rtIdx % 2 === 0) ? ripaDark : ripaWarm
+        );
+      }
+
+      // Helper for grounded, properly yaw-aligned gabled/hipped roofs (never pokes unrotated corners into neighbor areas!)
+      function addAlignedPitchedRoof(cx, yEave, cz, sx, sz, ridgeH, rotY, roofCol) {
+        var hx = sx * 0.5, hz = sz * 0.5;
+        var cR = Math.cos(rotY), sR = Math.sin(rotY);
+        function rPt(lx, ly, lz) {
+          return [cx + lx * cR - lz * sR, yEave + ly, cz + lx * sR + lz * cR];
+        }
+        var e00 = rPt(-hx, 0, -hz), e10 = rPt(hx, 0, -hz), e11 = rPt(hx, 0, hz), e01 = rPt(-hx, 0, hz);
+        var p0 = rPt(-hx * 0.45, ridgeH, 0), p1 = rPt(hx * 0.45, ridgeH, 0);
+        mb.addQuad(e00, e10, p1, p0, roofCol, 0); // North slope
+        mb.addQuad(e11, e01, p0, p1, roofCol, 0); // South slope
+        mb.addTri(e10, e11, p1, roofCol, 0);      // East hip
+        mb.addTri(e01, e00, p0, roofCol, 0);      // West hip
+        mb.addLine(p0, p1, ink);
+        mb.addLine(e00, p0, ink); mb.addLine(e01, p0, ink);
+        mb.addLine(e10, p1, ink); mb.addLine(e11, p1, ink);
+      }
+
+      // --- E. Ateliê (63.75, 10.9 • 5.00m Tall Bioconstructed Hall + Chevron/Herringbone Facade + TWO MIRRORED WHITE GATES!) ---
+      //     Calibrated from atelie-fachada-espinha-peixe.jpg, atelie-entrada-bancada-bruta.jpg, atelie-oficina-domo-suspenso.jpg & IMG_8864.MOV:
+      //     - Total ridge height = exact 5.00 m above the 2.40 m workshop concrete slab (peak y = 7.40 m)
+      //     - SE Entrance Facade (lx = +3.80): Horizontal rustic hardwood plank piers + herringbone/chevron ("espinha-de-peixe") upper plank frieze
+      //       + TWO MIRRORED WHITE VERTICAL-BAR BASCULATING GATES (Left bay closed w/ wicket door; Right bay swung open horizontally overhead!)
+      //     - Walk-in visible workshop interior: concrete floor, live-edge rolling workbench, suspended wooden geodesic dome chandelier,
+      //       white projection screen, bamboo bar w/ stools & glowing green glass-bottle clerestory + honeycomb bottle wall!
+      var aCx = 63.75, aCz = 10.9, aYaw = 0.475;
+      var aY = computeTerrainElevation(aCx, aCz);
+      var aCos = Math.cos(aYaw), aSin = Math.sin(aYaw);
+      function aPt(lx, ly, lz) {
+        return [aCx + lx * aCos - lz * aSin, aY + ly, aCz + lx * aSin + lz * aCos];
+      }
+      mb.addGroundShadowDisc(aCx, aCz, 5.4, sun.dir);
+
+      var atConcreteFloor = [0.58, 0.56, 0.54, 1.0];
+      var atTileWall = [0.56, 0.53, 0.50, 1.0];
+      var atTileStripe = [0.69, 0.65, 0.60, 1.0];
+      var atWoodPier = [0.56, 0.39, 0.24, 1.0];
+      var atWoodChevronA = [0.58, 0.40, 0.23, 1.0];
+      var atWoodChevronB = [0.45, 0.29, 0.16, 1.0];
+      var gateWhite = [0.94, 0.95, 0.93, 1.0];
+
+      // 1) Continuous Smooth Concrete Workshop Floor & Covered Front Apron (lx = -3.85 .. +4.85, lz = -3.95 .. +3.95)
+      var flCenter = aPt(0.50, -0.14, 0.0);
+      mb.addBox(flCenter[0], aY - 0.14, flCenter[2], 8.70, 0.18, 7.90, aYaw, atConcreteFloor, 0);
+
+      // 2) SW Side Wall (lz = +3.90, facing Ø 5m Tile Dome — IMG_8864.MOV t=10.5s):
+      //    2.15m Stacked-Roof-Tile Base + Twin Dusty-Pink Shutters + Sculptural Driftwood Bench + Upper 2.15..3.85m Tan Clerestory & Window!
+      var swWallMid = aPt(0, 0, 3.84);
+      mb.addBox(swWallMid[0], aY, swWallMid[2], 7.62, 2.15, 0.20, aYaw, atTileWall, 0, ink);
+      for (var swC = 0; swC < 7; swC++) {
+        mb.addBox(swWallMid[0], aY + 0.16 + swC * 0.28, swWallMid[2], 7.68, 0.05, 0.25, aYaw, atTileStripe, 0);
+      }
+      mb.addBox(swWallMid[0], aY + 2.15, swWallMid[2], 7.64, 1.70, 0.18, aYaw, [0.64, 0.52, 0.36, 1.0], 0, ink);
+      var swShutterA = aPt(-2.05, 0.45, 3.96), swShutterB = aPt(0.55, 0.45, 3.96), swClerestory = aPt(-0.55, 2.55, 3.96), driftLog = aPt(-0.5, 0.14, 4.32);
+      mb.addBox(swShutterA[0], aY + 0.44, swShutterA[2], 1.48, 1.22, 0.09, aYaw, [0.74, 0.55, 0.56, 1.0], 0, woodWarm);
+      mb.addBox(swShutterB[0], aY + 0.44, swShutterB[2], 1.56, 1.22, 0.09, aYaw, [0.74, 0.55, 0.56, 1.0], 0, woodWarm);
+      mb.addBox(swClerestory[0], aY + 2.52, swClerestory[2], 2.55, 0.78, 0.09, aYaw, glassCol, glassFlag, woodDark);
+      mb.addBranch(aPt(-1.9, 0.16, 4.35), aPt(1.2, 0.22, 4.25), 0.15, 0.11, 5, [0.60, 0.52, 0.44, 1.0]);
+      mb.addBranch(driftLog, [driftLog[0], aY + 0.90, driftLog[2]], 0.11, 0.06, 4, [0.60, 0.52, 0.44, 1.0]);
+
+      // 3) NE Side Wall (lz = -3.90, facing Limite Oeste Banana Grove — atelie-entrada-bancada-bruta.jpg):
+      //    2.15m Stacked-Roof-Tile Base + Dusty-Brown 4-Panel Casement Window + GIANT Full-Span Upper Panoramic Window (y = 2.20..3.76m)!
+      var neWallMid = aPt(0, 0, -3.84);
+      mb.addBox(neWallMid[0], aY, neWallMid[2], 7.62, 2.15, 0.20, aYaw, atTileWall, 0, ink);
+      for (var neC = 0; neC < 7; neC++) {
+        mb.addBox(neWallMid[0], aY + 0.16 + neC * 0.28, neWallMid[2], 7.68, 0.05, 0.25, aYaw, atTileStripe, 0);
+      }
+      var neLowWin = aPt(1.25, 0.52, -3.84);
+      mb.addBox(neLowWin[0], aY + 0.48, neLowWin[2], 2.35, 1.32, 0.24, aYaw, [0.46, 0.35, 0.30, 1.0], 0, woodWarm);
+      // Giant upper panoramic window frame & translucent glass on NE wall so light floods into the open right bay!
+      var nePostBack = aPt(-3.65, 2.15, -3.84), nePostFront = aPt(3.65, 2.15, -3.84), neTopBeam = aPt(0, 3.72, -3.84);
+      mb.addBox(nePostBack[0], aY + 2.15, nePostBack[2], 0.32, 1.70, 0.18, aYaw, atWoodPier, 0);
+      mb.addBox(nePostFront[0], aY + 2.15, nePostFront[2], 0.32, 1.70, 0.18, aYaw, atWoodPier, 0);
+      mb.addBox(neTopBeam[0], aY + 3.70, neTopBeam[2], 7.62, 0.16, 0.18, aYaw, woodDark, 0);
+      deferredDomeFilmTris.push([aPt(-3.45, 2.18, -3.84), aPt(3.45, 2.18, -3.84), aPt(3.45, 3.70, -3.84), [0.58, 0.80, 0.72, 0.34], glassFlag]);
+      deferredDomeFilmTris.push([aPt(-3.45, 2.18, -3.84), aPt(3.45, 3.70, -3.84), aPt(-3.45, 3.70, -3.84), [0.58, 0.80, 0.72, 0.34], glassFlag]);
+
+      // 4) NW Back Interior Wall (lx = -3.74) & Walk-In Interior Landmarks (visible right through the Open Right Gate!):
+      //    - Honeycomb Emerald Glass-Bottle Wall + Bamboo Bar w/ 3 Sculpted Stools & Green Bottle Clerestory + White Projection Screen (y=2.35..3.75m)!
+      var nwBackMid = aPt(-3.74, 0, 0);
+      mb.addBox(nwBackMid[0], aY, nwBackMid[2], 0.20, 3.88, 7.82, aYaw, [0.36, 0.27, 0.19, 1.0], 0, ink);
+      mb.addTri(aPt(-3.63, 3.86, -3.90), aPt(-3.63, 3.86, 3.90), aPt(-3.63, 4.96, 0.0), [0.42, 0.30, 0.20, 1.0], 0);
+      mb.addTri(aPt(-3.84, 3.86, 3.90), aPt(-3.84, 3.86, -3.90), aPt(-3.84, 4.96, 0.0), [0.42, 0.30, 0.20, 1.0], 0);
+      var bottleGlow = sun.isNight ? [0.22, 0.96, 0.56, 0.98] : [0.18, 0.76, 0.44, 0.95];
+      var bottleWallPos = aPt(-3.60, 0.15, -0.35);
+      mb.addBox(bottleWallPos[0], aY + 0.15, bottleWallPos[2], 0.12, 2.05, 2.15, aYaw, [0.76, 0.84, 0.78, 1.0], 2.0);
+      var greenRowPos = aPt(-3.58, 2.02, 1.85);
+      mb.addBox(greenRowPos[0], aY + 1.98, greenRowPos[2], 0.12, 0.34, 2.25, aYaw, bottleGlow, 2.0); // glowing row of green/yellow bottles!
+      // Bamboo Bar Counter + 3 Sculpted Tree-Stump Stools (atelie-fachada-espinha-peixe.jpg center-back!)
+      var barCounter = aPt(-2.45, 0, 1.65);
+      mb.addBox(barCounter[0], aY + 0.04, barCounter[2], 0.68, 0.98, 2.20, aYaw, [0.30, 0.46, 0.24, 1.0], 0, woodWarm);
+      for (var ast = -1; ast <= 1; ast++) {
+        var stP = aPt(-1.75, 0, 1.65 + ast * 0.68);
+        mb.addCylinder(stP[0], aY + 0.04, stP[2], 0.13, 0.16, 0.56, 6, [0.68, 0.58, 0.44, 1.0], 0);
+      }
+      // Huge White Projection Screen hung high on the back truss (atelie-oficina-domo-suspenso.jpg!)
+      var projScreen = aPt(-3.52, 2.35, -1.55);
+      mb.addBox(projScreen[0], aY + 2.32, projScreen[2], 0.08, 1.42, 2.85, aYaw, [0.92, 0.92, 0.89, 1.0], 0, ink);
+      // Live-Edge Rolling Hardwood Workbench just inside the Open Right Gate (atelie-fachada-espinha-peixe.jpg bottom-right!)
+      var wbPos = aPt(1.85, 0.08, -2.92);
+      mb.addBox(wbPos[0], aY + 0.10, wbPos[2], 2.65, 0.82, 0.76, aYaw, [0.54, 0.35, 0.19, 1.0], 0, woodWarm);
+      // Suspended Wooden Geodesic Polyhedron Chandelier ("Domo Geodésico Suspenso") hanging from the 5.0m ceiling rafters!
+      var chandelierC = aPt(0.35, 3.28, -0.95);
+      mb.addLine(aPt(0.35, 4.75, -0.95), chandelierC, [0.76, 0.58, 0.34, 0.9]);
+      for (var gch = 0; gch < 6; gch++) {
+        var ga0 = (gch / 6) * Math.PI * 2, ga1 = ((gch + 1) / 6) * Math.PI * 2;
+        var gp0 = [chandelierC[0] + Math.cos(ga0) * 0.62, chandelierC[1], chandelierC[2] + Math.sin(ga0) * 0.62];
+        var gp1 = [chandelierC[0] + Math.cos(ga1) * 0.62, chandelierC[1], chandelierC[2] + Math.sin(ga1) * 0.62];
+        var gpTop = [chandelierC[0] + Math.cos(ga0) * 0.38, chandelierC[1] + 0.42, chandelierC[2] + Math.sin(ga0) * 0.38];
+        var gpBot = [chandelierC[0] + Math.cos(ga0) * 0.38, chandelierC[1] - 0.38, chandelierC[2] + Math.sin(ga0) * 0.38];
+        mb.addBranch(gp0, gp1, 0.025, 0.025, 4, [0.74, 0.54, 0.30, 1.0]);
+        mb.addBranch(gp0, gpTop, 0.022, 0.022, 4, [0.74, 0.54, 0.30, 1.0]);
+        mb.addBranch(gp0, gpBot, 0.022, 0.022, 4, [0.74, 0.54, 0.30, 1.0]);
+      }
+
+      // 5) MAIN SE ENTRANCE FACADE (lx = +3.80, facing Fogueira & Meia-Lua — atelie-fachada-espinha-peixe.jpg!):
+      //    - 3 Horizontal-Plank Hardwood Piers (Left lz=+3.38..+3.92, Center lz=-0.30..+0.30, Right lz=-3.92..-3.38, height = 2.48m)
+      var pierConfigs = [
+        { zMid: 3.65,  zSpan: 0.54 }, // Left pier
+        { zMid: 0.00,  zSpan: 0.60 }, // Center pier between the two mirrored gates
+        { zMid: -3.65, zSpan: 0.54 }  // Right pier
+      ];
+      for (var api = 0; api < pierConfigs.length; api++) {
+        var pc = pierConfigs[api];
+        var pMid = aPt(3.78, 0, pc.zMid);
+        mb.addBox(pMid[0], aY, pMid[2], 0.22, 2.48, pc.zSpan, aYaw, atWoodPier, 0, ink);
+        for (var plk = 1; plk <= 11; plk++) {
+          var pyPlk = plk * 0.21;
+          mb.addLine(aPt(3.90, pyPlk, pc.zMid - pc.zSpan * 0.48), aPt(3.90, pyPlk, pc.zMid + pc.zSpan * 0.48), [0.28, 0.18, 0.10, 0.72]);
+        }
+      }
+      // Continuous Horizontal Hardwood Lintel Beam above the Twin Mirrored Gates (y = 2.46..2.62m)
+      var lintelMid = aPt(3.78, 2.46, 0);
+      mb.addBox(lintelMid[0], aY + 2.46, lintelMid[2], 0.22, 0.16, 7.84, aYaw, atWoodPier, 0, ink);
+
+      //    - ICONIC CHEVRON / HERRINGBONE ("ESPINHA-DE-PEIXE") UPPER HARDWOOD FRIEZE & GABLE (y = 2.62 .. 4.35 m -> 5.00 m Ridge!)
+      var friezeMid = aPt(3.76, 2.62, 0);
+      mb.addBox(friezeMid[0], aY + 2.62, friezeMid[2], 0.18, 1.32, 7.82, aYaw, atWoodChevronA, 0, ink);
+      // Gable peak triangle rising from y = 3.94 m up to the full 5.00 m ridge!
+      mb.addTri(aPt(3.86, 3.94, 3.90), aPt(3.86, 3.94, -3.90), aPt(3.86, 4.92, 0.0), atWoodChevronB, 0);
+      mb.addTri(aPt(3.66, 3.94, -3.90), aPt(3.66, 3.94, 3.90), aPt(3.66, 4.92, 0.0), atWoodChevronB, 0);
+      // 4 Mirrored Chevron V-Columns of 45-degree diagonal hardwood planks across the frieze (atelie-fachada-espinha-peixe.jpg!)
+      var chevCols = [-2.92, -0.97, 0.97, 2.92];
+      for (var chc = 0; chc < chevCols.length; chc++) {
+        var czMid = chevCols[chc];
+        for (var chvL = 0; chvL < 5; chvL++) {
+          var yBaseV = 2.68 + chvL * 0.24;
+          var yPeakV = Math.min(3.92, yBaseV + 0.46);
+          var chevColLine = (chvL % 2 === 0) ? [0.30, 0.18, 0.09, 0.88] : [0.72, 0.52, 0.30, 0.85];
+          mb.addBranch(aPt(3.88, yBaseV, czMid - 0.94), aPt(3.88, yPeakV, czMid), 0.022, 0.022, 3, chevColLine);
+          mb.addBranch(aPt(3.88, yPeakV, czMid), aPt(3.88, yBaseV, czMid + 0.94), 0.022, 0.022, 3, chevColLine);
+        }
+      }
+      // 4 Diagonal Timber Knee-Braces + 2 Warm Glowing Porch Bulbs supporting the deep 5.0m front roof overhang!
+      var kneeZs = [-3.62, -1.15, 1.15, 3.62];
+      for (var kn = 0; kn < kneeZs.length; kn++) {
+        mb.addBranch(aPt(3.86, 2.65, kneeZs[kn]), aPt(4.92, 3.98, kneeZs[kn]), 0.055, 0.050, 4, woodWarm);
+      }
+      var porchBulbCol = sun.isNight ? [1.0, 0.88, 0.50, 1.0] : [0.98, 0.95, 0.85, 0.95];
+      mb.addJewel(aPt(4.35, 3.72, -1.65)[0], aY + 3.72, aPt(4.35, 3.72, -1.65)[2], 0.055, 1.3, porchBulbCol, 2.0);
+      mb.addJewel(aPt(4.35, 3.72, 1.65)[0], aY + 3.72, aPt(4.35, 3.72, 1.65)[2], 0.055, 1.3, porchBulbCol, 2.0);
+
+      // 6) TWO MIRRORED WHITE VERTICAL-BAR BASCULATING GATES (each 3.04m wide x 2.44m tall — atelie-fachada-espinha-peixe.jpg!):
+      //    - GATE A (Left Bay, lz = +0.32 .. +3.36): CLOSED white vertical-slat steel gate w/ mid-rail & mirrored inner pedestrian wicket door!
+      var gLz0 = 0.33, gLz1 = 3.35, gH = 2.44;
+      // Outer white frame & mid-transom rail
+      mb.addBranch(aPt(3.82, 0.04, gLz0), aPt(3.82, 0.04, gLz1), 0.032, 0.032, 4, gateWhite);
+      mb.addBranch(aPt(3.82, gH, gLz0),   aPt(3.82, gH, gLz1),   0.036, 0.036, 4, gateWhite);
+      mb.addBranch(aPt(3.82, 1.24, gLz0), aPt(3.82, 1.24, gLz1), 0.030, 0.030, 4, gateWhite);
+      mb.addBranch(aPt(3.82, 0.02, gLz0), aPt(3.82, gH, gLz0),   0.036, 0.036, 4, gateWhite);
+      mb.addBranch(aPt(3.82, 0.02, gLz1), aPt(3.82, gH, gLz1),   0.036, 0.036, 4, gateWhite);
+      // Mirrored inner pedestrian wicket door stiles & latch (lz = +0.33 .. +1.22, y = 0.04 .. 1.24m)
+      mb.addBranch(aPt(3.83, 0.04, 1.22), aPt(3.83, 1.24, 1.22), 0.028, 0.028, 4, gateWhite);
+      mb.addBox(aPt(3.85, 0.76, 1.16)[0], aY + 0.74, aPt(3.85, 0.76, 1.16)[2], 0.06, 0.14, 0.08, aYaw, gateWhite, 0);
+      // 17 crisp 3D vertical white bars across the Left Gate (letting you see right between the bars into the workshop!)
+      for (var gbL = 1; gbL < 17; gbL++) {
+        var bzL = lerp(gLz0, gLz1, gbL / 17);
+        mb.addBranch(aPt(3.82, 0.04, bzL), aPt(3.82, gH, bzL), 0.017, 0.017, 4, gateWhite);
+      }
+
+      //    - GATE B (Right Bay, lz = -3.35 .. -0.33): MIRRORED TWIN GATE SWUNG OPEN HORIZONTALLY OVERHEAD at y = 2.36 m!
+      var gRz0 = -3.35, gRz1 = -0.33;
+      // Vertical white steel jamb tracks framing the open walk-in workshop portal
+      mb.addBranch(aPt(3.82, 0.02, gRz0), aPt(3.82, gH, gRz0), 0.036, 0.036, 4, gateWhite);
+      mb.addBranch(aPt(3.82, 0.02, gRz1), aPt(3.82, gH, gRz1), 0.036, 0.036, 4, gateWhite);
+      // Pivoted horizontal gate leaf overhead (lx = +2.50 inside .. +4.94 outside under the overhang, y = 2.36 m!)
+      var openInX = 2.50, openOutX = 4.94, openMidX = (openInX + openOutX) * 0.5, openY = 2.36;
+      mb.addBranch(aPt(openInX, openY, gRz0),  aPt(openInX, openY, gRz1),  0.034, 0.034, 4, gateWhite);
+      mb.addBranch(aPt(openOutX, openY, gRz0), aPt(openOutX, openY, gRz1), 0.036, 0.036, 4, gateWhite);
+      mb.addBranch(aPt(openMidX, openY, gRz0), aPt(openMidX, openY, gRz1), 0.030, 0.030, 4, gateWhite);
+      mb.addBranch(aPt(openInX, openY, gRz0),  aPt(openOutX, openY, gRz0), 0.036, 0.036, 4, gateWhite);
+      mb.addBranch(aPt(openInX, openY, gRz1),  aPt(openOutX, openY, gRz1), 0.036, 0.036, 4, gateWhite);
+      // Mirrored inner wicket door frame on the open right gate (lz = -1.22 .. -0.33, symmetric around center pier!)
+      mb.addBranch(aPt(openMidX, openY, -1.22), aPt(openOutX, openY, -1.22), 0.028, 0.028, 4, gateWhite);
+      for (var gbR = 1; gbR < 17; gbR++) {
+        var bzR = lerp(gRz0, gRz1, gbR / 17);
+        mb.addBranch(aPt(openInX, openY, bzR), aPt(openOutX, openY, bzR), 0.017, 0.017, 4, gateWhite);
+      }
+
+      // 7) 5.00 m High Corrugated Fiber-Cement Gabled/Hipped Roof + Warm Exposed Pine Rafter Underside Soffit!
+      //    (Eaves at y = 3.88 m rising +1.12 m to exact y = 5.00 m ridge, overhanging out to lx = +5.18 m over the twin mirrored gates!)
+      var rAtTop = [0.33, 0.35, 0.37, 1.0];
+      var rAtSoffit = [0.58, 0.43, 0.27, 1.0];
+      var rLx0 = -4.25, rLx1 = 5.18, rLz = 4.42, yAtEave = 3.88, yAtRidge = 5.00;
+      // NE roof slope (+Y outer corrugated sheet + -Y warm pine soffit)
+      mb.addQuad(aPt(rLx0, yAtEave, -rLz), aPt(rLx1, yAtEave, -rLz), aPt(rLx1, yAtRidge, 0), aPt(rLx0, yAtRidge, 0), rAtTop, 0);
+      mb.addQuad(aPt(rLx1, yAtEave - 0.04, -rLz), aPt(rLx0, yAtEave - 0.04, -rLz), aPt(rLx0, yAtRidge - 0.05, 0), aPt(rLx1, yAtRidge - 0.05, 0), rAtSoffit, 0);
+      // SW roof slope (+Y outer corrugated sheet + -Y warm pine soffit)
+      mb.addQuad(aPt(rLx1, yAtEave, rLz), aPt(rLx0, yAtEave, rLz), aPt(rLx0, yAtRidge, 0), aPt(rLx1, yAtRidge, 0), rAtTop, 0);
+      mb.addQuad(aPt(rLx0, yAtEave - 0.04, rLz), aPt(rLx1, yAtEave - 0.04, rLz), aPt(rLx1, yAtRidge - 0.05, 0), aPt(rLx0, yAtRidge - 0.05, 0), rAtSoffit, 0);
+      mb.addLine(aPt(rLx0, yAtRidge + 0.01, 0), aPt(rLx1, yAtRidge + 0.01, 0), ink);
+      // Exposed timber purlins under the front SE overhang (atelie-fachada-espinha-peixe.jpg top!)
+      for (var pur = -3; pur <= 3; pur++) {
+        if (pur === 0) continue;
+        var pzPur = (pur / 3) * (rLz - 0.35);
+        var pyPur = lerp(yAtRidge - 0.08, yAtEave - 0.06, Math.abs(pur) / 3);
+        mb.addBranch(aPt(3.80, pyPur, pzPur), aPt(rLx1 - 0.05, pyPur, pzPur), 0.04, 0.04, 4, woodWarm);
+      }
+
+      // 8) NW 1-Story Lean-To Wing (58.9, 7.9) with Stacked-Tile Base, Dusty-Pink Shutter, Vertical Clerestory Slats & Emerald Bottle Back Wall (IMG_8864.MOV t=11.0s!)
+      var emeraldWall = sun.isNight ? [0.18, 0.92, 0.55, 0.95] : [0.14, 0.68, 0.45, 0.92];
+      mb.addBox(58.9, aY - 0.25, 7.9, 3.4, 2.10, 2.9, aYaw, [0.58, 0.56, 0.54, 1.0], 0, ink);
+      mb.addBox(58.9, aY + 1.85, 7.9, 3.36, 0.48, 2.86, aYaw, emeraldWall, sun.isNight ? 2.0 : 0.0, ink);
+      var nwShut = aPt(-4.8, 0.45, 1.45);
+      mb.addBox(nwShut[0], aY + 0.42, nwShut[2], 1.15, 1.05, 0.12, aYaw, [0.74, 0.55, 0.56, 1.0], 0, woodWarm);
+      addAlignedPitchedRoof(58.9, aY + 2.34, 7.9, 3.8, 3.3, 0.62, aYaw, [0.33, 0.35, 0.37, 1.0]);
+
+      // --- E2. WIP Ø 5,0 m Uncovered Old-Roof-Tile Dome + TRUE SEE-THROUGH Porthole Windows + Radial V-Notch Tile Arches + Dual Dry-Stone Walls (59.9, 19.9!) ---
+      var tdCx = 59.9, tdCz = 19.9, tdR = 2.50, tdInnerR = 2.18, tdH = 2.36;
+      var tdY = computeTerrainElevation(tdCx, tdCz); // 3.35m terrace (+0.95m above 2.40m courtyard!)
+      mb.addGroundShadowDisc(tdCx, tdCz, 2.85, sun.dir);
+      mb.addCylinder(tdCx, tdY - 0.05, tdCz, tdInnerR, tdInnerR, 0.08, 24, [0.46, 0.27, 0.18, 1.0], 0);
+
+      var tileMortarLight = [0.71, 0.72, 0.70, 1.0];
+      var tileLipSlate = [0.44, 0.43, 0.42, 1.0];
+      var tileLipClay = [0.58, 0.39, 0.29, 1.0];
+      // 3 Porthole Window Sectors around 24-sector cylinder:
+      //   - Sector 15 (~232° NW, facing camera at 57.1, 14.7 straight on — right-center porthole in uploaded_media!)
+      //   - Sector 12 (~187° WNW, visible in foreshortened profile on the curved wall — wait: looking from 57.1, 14.7 toward 59.9, 19.9:
+      //     vector dome->camera is (-2.8, -5.2) -> angle = atan2(-5.2, -2.8) = -2.07 rad = 241.7°!
+      //     Left of center in camera view is +X / -Z direction -> smaller angle ~192°..200°? Wait:
+      //     At angle 242°: normal is (-0.47, -0.88). Camera right vector (yaw=151°, forward=(+0.48, +0.87)) has LEFT = (+0.87, -0.48) -> angle atan2(-0.48, +0.87) = -29° = 331°!
+      //     YES!! Camera LEFT from 242° increases angle toward 295° (242° + 53° = 295°, NNE toward Ateliê)!
+      //     Let's verify: at angle 295° (cos=+0.42, sin=-0.91), point on dome is (59.9+1.05, 19.9-2.27) = (60.95, 17.63), which projects to the LEFT edge of the dome from camera (57.1, 14.7)!!
+      var tdSegs = 28;
+      var portholeSectors = { 19: true, 23: true, 7: true }; // 19 = 250° (front-center-right!), 23 = 302° (foreshortened left edge in uploaded_media!), 7 = 96° (rear SE)
+      var doorSector = 25; // ~328° builder doorway facing Ateliê back side
+
+      for (var tds = 0; tds < tdSegs; tds++) {
+        if (tds === doorSector) continue;
+        var ta0 = (tds / tdSegs) * Math.PI * 2;
+        var ta1 = ((tds + 1) / tdSegs) * Math.PI * 2;
+        var cA0 = Math.cos(ta0), sA0 = Math.sin(ta0);
+        var cA1 = Math.cos(ta1), sA1 = Math.sin(ta1);
+        var isPorthole = Boolean(portholeSectors[tds]);
+        // Subtle V-dip notch in the top rim directly above each radial-arch porthole (IMG_8864.MOV t=7.5s & uploaded_media!)
+        var segTopH = isPorthole ? (tdH - 0.16) : tdH;
+        var rTopOut = tdR - 0.09, rTopIn = tdInnerR - 0.07;
+
+        function addWallBand(yBotOff, yTopOff) {
+          var f0 = clamp(yBotOff / tdH, 0, 1), f1 = clamp(yTopOff / tdH, 0, 1);
+          var ro0 = lerp(tdR, rTopOut, f0), ro1 = lerp(tdR, rTopOut, f1);
+          var ri0 = lerp(tdInnerR, rTopIn, f0), ri1 = lerp(tdInnerR, rTopIn, f1);
+          var oB0 = [tdCx + cA0 * ro0, tdY + yBotOff, tdCz + sA0 * ro0];
+          var oB1 = [tdCx + cA1 * ro0, tdY + yBotOff, tdCz + sA1 * ro0];
+          var oT1 = [tdCx + cA1 * ro1, tdY + yTopOff, tdCz + sA1 * ro1];
+          var oT0 = [tdCx + cA0 * ro1, tdY + yTopOff, tdCz + sA0 * ro1];
+          var iB0 = [tdCx + cA0 * ri0, tdY + yBotOff, tdCz + sA0 * ri0];
+          var iB1 = [tdCx + cA1 * ri0, tdY + yBotOff, tdCz + sA1 * ri0];
+          var iT1 = [tdCx + cA1 * ri1, tdY + yTopOff, tdCz + sA1 * ri1];
+          var iT0 = [tdCx + cA0 * ri1, tdY + yTopOff, tdCz + sA0 * ri1];
+          mb.addQuad(oB0, oB1, oT1, oT0, tileMortarLight, 0);
+          mb.addQuad(iB1, iB0, iT0, iT1, tileLipSlate, 0);
+          // Dense 3D protruding stacked roof-tile relief ledges every ~10.5 cm!
+          var nCourses = Math.max(1, Math.round((yTopOff - yBotOff) / 0.105));
+          for (var cr = 0; cr < nCourses; cr++) {
+            var yc = yBotOff + (cr + 0.5) * ((yTopOff - yBotOff) / nCourses);
+            var fc = clamp(yc / tdH, 0, 1);
+            var rc = lerp(tdR, rTopOut, fc) + ((cr % 2 === 0) ? 0.032 : 0.016);
+            var ledgeCol = ((cr + tds) % 5 === 0) ? tileLipClay : ((cr % 2 === 0) ? tileLipSlate : [0.56, 0.57, 0.55, 1.0]);
+            var l0 = [tdCx + cA0 * rc, tdY + yc - 0.022, tdCz + sA0 * rc];
+            var l1 = [tdCx + cA1 * rc, tdY + yc - 0.022, tdCz + sA1 * rc];
+            var l2 = [tdCx + cA1 * rc, tdY + yc + 0.018, tdCz + sA1 * rc];
+            var l3 = [tdCx + cA0 * rc, tdY + yc + 0.018, tdCz + sA0 * rc];
+            mb.addQuad(l0, l1, l2, l3, ledgeCol, 0);
+          }
+        }
+
+        if (isPorthole) {
+          // Leave a TRUE SEE-THROUGH APERTURE between y = 1.24m and y = 1.84m so you look straight through the circular porthole!
+          addWallBand(-0.15, 1.24);
+          addWallBand(1.86, segTopH);
+        } else {
+          addWallBand(-0.15, segTopH);
+        }
+
+        // Uncovered top rim of stacked roof tiles
+        var fTop = segTopH / tdH;
+        var roT = lerp(tdR, rTopOut, fTop), riT = lerp(tdInnerR, rTopIn, fTop);
+        mb.addQuad(
+          [tdCx + cA0 * riT, tdY + segTopH, tdCz + sA0 * riT],
+          [tdCx + cA0 * roT, tdY + segTopH, tdCz + sA0 * roT],
+          [tdCx + cA1 * roT, tdY + segTopH, tdCz + sA1 * roT],
+          [tdCx + cA1 * riT, tdY + segTopH, tdCz + sA1 * riT],
+          tileLipClay, 0
+        );
+      }
+
+      // True Hollow 3D Concrete Pipe Porthole Sleeves + 19-Rib Raised 3D Sunburst Roof-Tile Fan Arches!
+      var portholeIdxList = [19, 23, 7];
+      for (var ph = 0; ph < portholeIdxList.length; ph++) {
+        var pAng = ((portholeIdxList[ph] + 0.5) / tdSegs) * Math.PI * 2;
+        var pNx = Math.cos(pAng), pNz = Math.sin(pAng);
+        var pTx = -pNz, pTz = pNx;
+        var pOutR = tdR - 0.02, pInR = tdInnerR - 0.04;
+        var pCenterY = tdY + 1.54;
+        var phSegs = 12, rInP = 0.24, rOutP = 0.33;
+        var concretePipe = [0.76, 0.78, 0.75, 1.0];
+        var pipeInner = [0.56, 0.59, 0.56, 1.0];
+        for (var ps = 0; ps < phSegs; ps++) {
+          var aP0 = (ps / phSegs) * Math.PI * 2, aP1 = ((ps + 1) / phSegs) * Math.PI * 2;
+          var c0P = Math.cos(aP0), s0P = Math.sin(aP0);
+          var c1P = Math.cos(aP1), s1P = Math.sin(aP1);
+          var oIn0  = [tdCx + pNx * (pOutR + 0.05) + pTx * c0P * rInP,  pCenterY + s0P * rInP,  tdCz + pNz * (pOutR + 0.05) + pTz * c0P * rInP];
+          var oIn1  = [tdCx + pNx * (pOutR + 0.05) + pTx * c1P * rInP,  pCenterY + s1P * rInP,  tdCz + pNz * (pOutR + 0.05) + pTz * c1P * rInP];
+          var oOut1 = [tdCx + pNx * (pOutR + 0.05) + pTx * c1P * rOutP, pCenterY + s1P * rOutP, tdCz + pNz * (pOutR + 0.05) + pTz * c1P * rOutP];
+          var oOut0 = [tdCx + pNx * (pOutR + 0.05) + pTx * c0P * rOutP, pCenterY + s0P * rOutP, tdCz + pNz * (pOutR + 0.05) + pTz * c0P * rOutP];
+          var iIn0  = [tdCx + pNx * pInR + pTx * c0P * rInP, pCenterY + s0P * rInP, tdCz + pNz * pInR + pTz * c0P * rInP];
+          var iIn1  = [tdCx + pNx * pInR + pTx * c1P * rInP, pCenterY + s1P * rInP, tdCz + pNz * pInR + pTz * c1P * rInP];
+          // Outer concrete collar ring + hollow cylindrical tunnel sleeve piercing through the wall (100% see-through center!)
+          mb.addQuad(oIn0, oOut0, oOut1, oIn1, concretePipe, 0);
+          mb.addQuad(iIn0, oIn0, oIn1, iIn1, pipeInner, 0);
+          // Masonry spandrel corner fill around the round collar inside the rectangular wall cutout
+          var crnX = (c0P >= 0 ? 0.34 : -0.34), crnY = (s0P >= 0 ? 0.34 : -0.34);
+          var spCorner = [tdCx + pNx * pOutR + pTx * crnX, pCenterY + crnY, tdCz + pNz * pOutR + pTz * crnX];
+          mb.addTri(oOut0, spCorner, oOut1, tileMortarLight, 0);
+        }
+        // 19 Raised 3D Sunburst Radial Roof-Tile Fan Ribs embedded cleanly below the V-notched top rim (never poking above the wall!)
+        for (var rf = 0; rf < 19; rf++) {
+          var fAng = -Math.PI * 0.06 + (rf / 18) * Math.PI * 1.12;
+          var fcR = Math.cos(fAng), fsR = Math.sin(fAng);
+          var maxUpLen = (fsR > 0.08) ? ((tdY + tdH - 0.17 - pCenterY) / fsR) : 0.76;
+          var ribLen = Math.min(0.74, Math.max(0.42, maxUpLen));
+          var ribStart = [
+            tdCx + pNx * (pOutR + 0.042) + pTx * fcR * 0.34,
+            pCenterY + fsR * 0.34,
+            tdCz + pNz * (pOutR + 0.042) + pTz * fcR * 0.34
+          ];
+          var ribEnd = [
+            tdCx + pNx * (pOutR + 0.032) + pTx * fcR * ribLen,
+            pCenterY + fsR * ribLen,
+            tdCz + pNz * (pOutR + 0.032) + pTz * fcR * ribLen
+          ];
+          var ribCol = (rf % 3 === 0) ? tileLipClay : ((rf % 2 === 0) ? tileMortarLight : tileLipSlate);
+          mb.addBranch(ribStart, ribEnd, 0.022, 0.018, 4, ribCol);
+        }
+      }
+
+      // 1) Solid Red-Earth Excavated Cut-Bank Face behind Depósito & behind the Main Dry-Stone Retaining Wall (IMG_8864.MOV t=1.0..7.5s!)
+      for (var cb = 0; cb < 10; cb++) {
+        var cbx0 = lerp(44.0, 57.6, cb / 10), cbx1 = lerp(44.0, 57.6, (cb + 1) / 10);
+        var cbz0 = lerp(17.15, 17.35, cb / 10), cbz1 = lerp(17.15, 17.35, (cb + 1) / 10);
+        mb.addQuad(
+          [cbx0, 2.35, cbz0 - 0.15], [cbx1, 2.35, cbz1 - 0.15],
+          [cbx1, 3.34, cbz1 + 0.45], [cbx0, 3.34, cbz0 + 0.45],
+          [0.44, 0.22, 0.15, 1.0], 0
+        );
+      }
+      // Solid 3.35m earthen terrace shelf backing the main dry-stone retaining wall from Z = 16.92 back to Z = 18.25 (zero dark gaps & full 5 stone courses exposed!)
+      mb.addBox(59.90, 2.34, 17.58, 4.70, 0.99, 1.32, 0.01, [0.38, 0.22, 0.14, 1.0], 0);
+      mb.addBox(59.90, 3.32, 17.60, 4.68, 0.04, 1.28, 0.01, [0.34, 0.38, 0.20, 1.0], 0); // sparse weedy/earthy top shoulder right behind stones!
+      // Exposed red-earth cut cheek on the left end of the dry-stone wall where the red-earth ramp cuts up (uploaded_media middle-left!)
+      mb.addBox(62.34, 2.36, 17.38, 0.34, 0.84, 0.88, 0.12, [0.48, 0.24, 0.16, 1.0], 0);
+
+      // 2) Main 5-Course Tightly Interlocked Dry-Stone Golden-Ochre Fieldstone Retaining Wall (X = 57.55 .. 62.22, Z ~ 16.90, h = 0.96m!)
+      var fieldstonePalette = [
+        [0.74, 0.53, 0.28, 1.0], // sunlit warm golden-ochre sandstone
+        [0.64, 0.43, 0.22, 1.0], // rich sienna-ochre fieldstone
+        [0.56, 0.41, 0.27, 1.0], // weathered tan-brown cobble
+        [0.47, 0.44, 0.41, 1.0]  // grey-patina basalt accent stone
+      ];
+      for (var rowS = 0; rowS < 5; rowS++) {
+        var nStonesRow = (rowS % 2 === 0) ? 12 : 11;
+        var rowY = 2.40 + rowS * 0.19;
+        var rowZ = 16.88 + rowS * 0.035;
+        for (var colS = 0; colS < nStonesRow; colS++) {
+          var stFrac = (colS + 0.5 + (rowS % 2) * 0.15) / (nStonesRow + (rowS % 2) * 0.3);
+          var stX = lerp(57.58, 62.18, stFrac);
+          var hSeed = hashString01('dsw#' + rowS + '#' + colS);
+          var stW = 0.36 + (hSeed * 0.14);
+          var stH = 0.18 + ((hSeed * 3.7) % 1) * 0.06;
+          var stColF = fieldstonePalette[(rowS * 3 + colS + Math.floor(hSeed * 4)) % 4];
+          mb.addBox(
+            stX, rowY, rowZ + (hSeed - 0.5) * 0.05,
+            stW, stH, 0.28,
+            (hSeed - 0.5) * 0.28, stColF, 0, [0.24, 0.16, 0.11, 0.55]
+          );
+        }
+      }
+
+      // 3) Second Curved Dry-Stone Ochre Planter Wing Wall Flanking the Left/East Side of the Red-Earth Ramp (IMG_8864.MOV t=8.0..10.0s!)
+      for (var pWing = 0; pWing < 7; pWing++) {
+        var pwFrac = pWing / 6;
+        var pwX = lerp(63.85, 64.85, Math.sin(pwFrac * Math.PI * 0.75));
+        var pwZ = lerp(15.75, 17.55, pwFrac);
+        var pwBaseY = computeTerrainElevation(pwX, pwZ) - 0.04;
+        for (var pwR = 0; pwR < 3; pwR++) {
+          var pwCol = fieldstonePalette[(pWing + pwR) % 3];
+          mb.addBox(pwX, pwBaseY + pwR * 0.17, pwZ, 0.36, 0.17, 0.32, pwFrac * 0.5, pwCol, 0, [0.24, 0.16, 0.11, 0.5]);
+        }
+        if (pWing % 2 === 1) {
+          mb.addLeafCluster(pwX + 0.18, pwBaseY + 0.56, pwZ, 0.22, 0.12, 0.22, pWing, 0, [0.24, 0.62, 0.24, 1.0], [0.44, 0.78, 0.28, 1.0]);
+        }
+      }
+
+      // 4) Shallow Glistening Rainwater Drainage Rill / Puddle at the Toe of the Dry-Stone Wall (uploaded_media foreground & t=2.0..7.0s!)
+      mb.addQuad(
+        [53.2, 2.365, 16.22], [53.2, 2.365, 16.54],
+        [61.6, 2.365, 16.56], [61.6, 2.365, 16.24],
+        [0.54, 0.36, 0.22, 0.78], 1.0
+      );
+
+      // 5) Bamboo-Staked Cream Frost-Protection Cloth Sapling Tent on the Upper-Left Green Grass (63.45, 19.35 — uploaded_media left of dome!)
+      var frostX = 63.45, frostZ = 19.35;
+      var frostY = computeTerrainElevation(frostX, frostZ);
+      for (var fsP = 0; fsP < 4; fsP++) {
+        var fsA = (fsP / 4) * Math.PI * 2 + 0.4;
+        mb.addBranch(
+          [frostX + Math.cos(fsA) * 0.30, frostY, frostZ + Math.sin(fsA) * 0.30],
+          [frostX + Math.cos(fsA) * 0.24, frostY + 0.96, frostZ + Math.sin(fsA) * 0.24],
+          0.018, 0.015, 4, [0.78, 0.72, 0.54, 1.0]
+        );
+      }
+      // Upper draped cream frost-cloth hood + lower wrapped stem skirt (matching the two-tier cloth silhouette in uploaded_media!)
+      mb.addCylinder(frostX, frostY + 0.42, frostZ, 0.28, 0.32, 0.54, 5, [0.93, 0.90, 0.78, 0.95], 0);
+      mb.addCylinder(frostX + 0.08, frostY + 0.02, frostZ - 0.06, 0.16, 0.11, 0.38, 5, [0.91, 0.88, 0.76, 0.95], 0);
+
+      // --- F. Casinha (79.72, 9.68 • Video u2 t=2..5: Sculpted Terracotta-Ochre Cob Walls w/ Oval Niches + Blue Tile Porch + Ochre Rockery!) ---
+      var cCx = 79.72, cCz = 9.68, cYaw = 0.066;
+      var cY = computeTerrainElevation(cCx, cCz);
+      mb.addGroundShadowDisc(cCx, cCz, 4.3, sun.dir);
+      var cobTerracotta = [0.72, 0.45, 0.24, 1.0];
+      mb.addBox(cCx, cY - 0.25, cCz, 8.25, 2.90, 6.30, cYaw, cobTerracotta, 0, ink);
+      addAlignedPitchedRoof(cCx, cY + 2.65, cCz, 8.85, 6.90, 1.28, cYaw, [0.58, 0.60, 0.62, 1.0]);
+      // Blue-and-white ceramic tiled porch threshold + crisp white door + sculpted oval cob niches + white-framed window!
+      mb.addBox(cCx - 2.35, cY - 0.01, cCz + 3.05, 2.10, 0.06, 1.05, cYaw, [0.22, 0.42, 0.74, 1.0], 0, whiteFrame);
+      mb.addBox(cCx - 1.95, cY + 0.05, cCz + 3.16, 0.98, 2.05, 0.08, cYaw, whiteFrame, 0, ink);
+      mb.addBox(cCx + 1.55, cY + 0.95, cCz + 3.20, 1.25, 0.95, 0.08, cYaw, glassCol, glassFlag, whiteFrame);
+      for (var cnR = 0; cnR < 3; cnR++) {
+        for (var cnC = 0; cnC < 3; cnC++) {
+          mb.addLowPolySphere(cCx - 0.65 + cnC * 0.46, cY + 0.65 + cnR * 0.56, cCz + 3.19, 0.14, 0.18, 0.05, 3, 5, [0.54, 0.31, 0.15, 1.0], 0);
+        }
+      }
+      // Low Ochre Fieldstone Rockery Border opposite Casinha's White-Curbed Sidewalk (Video u2 t=0, t=4 toe of orchard slope!)
+      for (var rk = 0; rk < 13; rk++) {
+        if (rk === 6) continue; // West stone walkway junction!
+        var rkX = 74.2 + rk * 0.76;
+        var rkZ = 14.35 + rk * 0.06;
+        var rkY = computeTerrainElevation(rkX, rkZ);
+        mb.addLowPolySphere(rkX, rkY + 0.16, rkZ, 0.34, 0.20, 0.26, 3, 5, (rk % 2 === 0) ? [0.72, 0.50, 0.25, 1.0] : [0.58, 0.39, 0.21, 1.0], 0);
+      }
+
+      // --- G. Área do Fogo (70.0, 13.55 • Video u2 t=0,1: Natural Boulder Fire Ring on Green Lawn + Wagon-Wheel Bench + Half-Moon Stone Border!) ---
+      var fCx = 70.0, fCz = 13.55;
+      var fY = computeTerrainElevation(fCx, fCz);
+      // Natural ring of 10 warm ochre & basalt boulders sitting directly on the 2.40m green lawn (no giant brown platform!)
+      for (var fSt = 0; fSt < 10; fSt++) {
+        var fStA = (fSt / 10) * Math.PI * 2;
+        mb.addLowPolySphere(
+          fCx + Math.cos(fStA) * 0.62, fY + 0.14, fCz + Math.sin(fStA) * 0.62,
+          0.22, 0.16, 0.20, 3, 5, (fSt % 2 === 0) ? [0.64, 0.44, 0.24, 1.0] : [0.36, 0.28, 0.24, 1.0], 0
+        );
+      }
+      mb.addCylinder(fCx, fY + 0.02, fCz, 0.52, 0.52, 0.12, 10, [0.16, 0.11, 0.09, 1.0], 0);
+      mb.addBox(fCx, fY + 0.16, fCz, 0.78, 0.11, 0.13, 0.45, woodDark, 0);
+      mb.addBox(fCx, fY + 0.18, fCz, 0.78, 0.11, 0.13, -0.55, woodWarm, 0);
+      var firePulse = 0.88 + 0.12 * Math.sin((state.timeSec || 0) * 6.5);
+      mb.addLowPolySphere(fCx, fY + 0.52, fCz, 0.38 * firePulse, 0.52 * firePulse, 0.38 * firePulse, 4, 6, [1.0, 0.48, 0.10, 0.96], 2.0);
+      // Curved Half-Moon Dry-Stone Border Wall (Meia-Lua) + Rustic Wagon-Wheel Timber Bench under the shade tree (Video u2 t=1!)
+      for (var fb = 0; fb < 8; fb++) {
+        var fa = 0.25 + (fb / 7) * 2.55;
+        var wallBX = fCx + Math.cos(fa) * 2.85;
+        var wallBZ = fCz + Math.sin(fa) * 2.55;
+        var wallBY = computeTerrainElevation(wallBX, wallBZ);
+        mb.addBox(wallBX, wallBY - 0.04, wallBZ, 0.88, 0.42, 0.40, -fa + Math.PI * 0.5, [0.46, 0.34, 0.25, 1.0], 0, ink);
+      }
+      var cartBenchY = computeTerrainElevation(72.6, 11.6);
+      mb.addBox(72.6, cartBenchY + 0.36, 11.6, 1.35, 0.10, 0.52, 0.15, woodWarm, 0, ink);
+      mb.addCylinder(71.95, cartBenchY + 0.02, 11.6, 0.34, 0.34, 0.08, 10, woodDark, 0);
+      mb.addCylinder(73.25, cartBenchY + 0.02, 11.6, 0.34, 0.34, 0.08, 10, woodDark, 0);
+
+      // --- H. Depósito (48.68, 15.0 • Video u1 t=0,1: Open-Sided Timber-Post Shed w/ Silver-White Tarpaulin Roof, Stacked Lumber & Wagon Wheels!) ---
+      var dpCx = 48.68, dpCz = 15.0, dpYaw = 0.34;
+      var dpY = computeTerrainElevation(dpCx, dpCz);
+      mb.addGroundShadowDisc(dpCx, dpCz, 5.0, sun.dir);
+      var dpCos = Math.cos(dpYaw), dpSin = Math.sin(dpYaw);
+      function dpPt(lx, ly, lz) {
+        return [dpCx + lx * dpCos - lz * dpSin, dpY + ly, dpCz + lx * dpSin + lz * dpCos];
+      }
+      // Open-sided 8 grounded timber posts + rear timber cribbing & stacked Dome-Builder lumber piles underneath!
+      for (var dppRow = 0; dppRow < 2; dppRow++) {
+        var pzL = (dppRow === 0) ? -4.8 : 2.3;
+        var topPostH = (dppRow === 0) ? 2.65 : 3.05;
+        for (var dpp = 0; dpp < 4; dpp++) {
+          var pxL = -4.1 + (dpp / 3) * 8.2;
+          var pW = dpPt(pxL, 0, pzL);
+          var pGy = computeTerrainElevation(pW[0], pW[2]);
+          mb.addCylinder(pW[0], pGy - 0.15, pW[2], 0.11, 0.09, (dpY + topPostH) - (pGy - 0.15), 6, [0.58, 0.44, 0.30, 1.0], 0);
+        }
+      }
+      var lum1 = dpPt(-1.4, 0, -0.5), lum2 = dpPt(1.8, 0, -0.8);
+      mb.addBox(lum1[0], dpY - 0.05, lum1[2], 3.2, 1.15, 2.4, dpYaw, woodWarm, 0, ink);
+      mb.addBox(lum2[0], dpY - 0.05, lum2[2], 2.6, 0.95, 2.2, dpYaw + 0.08, [0.64, 0.48, 0.32, 1.0], 0, ink);
+      // Sloped Silver-White Tarpaulin / Sheet Canopy Roof + Golden Bedrock Slab + Antique Two-Wheeled Wooden Ox-Cart (IMG_8864.MOV t=0.0..2.0s!)
+      mb.addQuad(dpPt(-4.6, 2.65, -5.2), dpPt(-4.6, 3.08, 2.7), dpPt(4.6, 3.08, 2.7), dpPt(4.6, 2.65, -5.2), [0.84, 0.87, 0.88, 1.0], 0);
+      mb.addLine(dpPt(-4.6, 2.66, -5.2), dpPt(4.6, 2.66, -5.2), ink);
+      var cartX = 52.8, cartZ = 15.85, cartY = computeTerrainElevation(cartX, cartZ);
+      mb.addBox(cartX - 0.1, cartY - 0.02, cartZ + 0.15, 0.95, 0.14, 0.78, 0.25, [0.76, 0.56, 0.28, 1.0], 0); // flat golden bedrock slab!
+      mb.addLowPolySphere(cartX + 0.32, cartY + 0.40, cartZ - 0.15, 0.40, 0.40, 0.08, 4, 8, [0.24, 0.18, 0.14, 1.0], 0);
+      mb.addLowPolySphere(cartX + 0.74, cartY + 0.34, cartZ - 0.30, 0.34, 0.34, 0.08, 4, 8, [0.34, 0.24, 0.16, 1.0], 0);
+      mb.addBranch([cartX + 0.52, cartY + 0.36, cartZ - 0.22], [cartX - 0.85, cartY + 1.35, cartZ + 0.35], 0.04, 0.03, 4, [0.58, 0.50, 0.42, 1.0]); // angled ox-cart tongue!
+
+      // --- I. Tapered Mortared Cut-Basalt Retaining Wall (2.95 m on the Left X=93.4 -> 0.30 m on the Right X=111.9!) ---
+      //     Holds up the +3.0 m Palmeira-Azul upper triangle & street while the stone car ramp climbs alongside its north face!
+      var wallSegs = 28;
+      var basaltWallCol = [0.36, 0.28, 0.24, 1.0];
+      var basaltBackCol = [0.30, 0.24, 0.20, 1.0];
+      var basaltCapCol = [0.64, 0.62, 0.59, 1.0];
+      var mortarJointCol = [0.80, 0.77, 0.72, 0.68];
+      var wallHalfThick = 0.24;
+      // Normal perpendicular to (93.4, 41.0 -> 111.9, 44.8): dx=18.5, dz=3.8, len=18.886
+      var wNx = -3.8 / 18.886, wNz = 18.5 / 18.886; // points South (+Z) into the upper terrace!
+
+      for (var rw = 0; rw < wallSegs; rw++) {
+        var wt0 = rw / wallSegs, wt1 = (rw + 1) / wallSegs;
+        var wx0 = lerp(93.4, 111.9, wt0), wz0 = lerp(41.0, 44.8, wt0);
+        var wx1 = lerp(93.4, 111.9, wt1), wz1 = lerp(41.0, 44.8, wt1);
+        var wp0 = computeRetainingWallRampProfile(wx0);
+        var wp1 = computeRetainingWallRampProfile(wx1);
+        var yBot0 = wp0.rampY - 0.18, yBot1 = wp1.rampY - 0.18;
+        var yTop0 = wp0.wallTopY, yTop1 = wp1.wallTopY;
+
+        var fn0 = [wx0 - wNx * wallHalfThick, yBot0, wz0 - wNz * wallHalfThick];
+        var fn1 = [wx1 - wNx * wallHalfThick, yBot1, wz1 - wNz * wallHalfThick];
+        var fnt0 = [wx0 - wNx * wallHalfThick, yTop0, wz0 - wNz * wallHalfThick];
+        var fnt1 = [wx1 - wNx * wallHalfThick, yTop1, wz1 - wNz * wallHalfThick];
+        var bk0 = [wx0 + wNx * wallHalfThick, yBot0, wz0 + wNz * wallHalfThick];
+        var bk1 = [wx1 + wNx * wallHalfThick, yBot1, wz1 + wNz * wallHalfThick];
+        var bkt0 = [wx0 + wNx * wallHalfThick, yTop0, wz0 + wNz * wallHalfThick];
+        var bkt1 = [wx1 + wNx * wallHalfThick, yTop1, wz1 + wNz * wallHalfThick];
+
+        // North exposed basalt masonry face (2.95 m high on left -> 0.30 m high on right!), South face, and Stone Coping Cap
+        mb.addQuad(fn1, fn0, fnt0, fnt1, basaltWallCol, 0);
+        mb.addQuad(bk0, bk1, bkt1, bkt0, basaltBackCol, 0);
+        mb.addQuad(fnt0, bkt0, bkt1, fnt1, basaltCapCol, 0, [0, 1, 0]);
+        if (rw === 0) {
+          mb.addQuad(fn0, bk0, bkt0, fnt0, basaltBackCol, 0);
+        }
+
+        // Horizontal mortared basalt block course joints (~0.32 m courses that run out naturally against the climbing stone ramp!)
+        for (var crsY = 6.20; crsY < 8.82; crsY += 0.32) {
+          if (crsY > wp0.rampY + 0.09 && crsY > wp1.rampY + 0.09 && crsY < yTop0 - 0.04) {
+            mb.addLine(
+              [wx0 - wNx * (wallHalfThick + 0.01), crsY, wz0 - wNz * (wallHalfThick + 0.01)],
+              [wx1 - wNx * (wallHalfThick + 0.01), crsY, wz1 - wNz * (wallHalfThick + 0.01)],
+              mortarJointCol
+            );
+          }
+        }
+        // Vertical mortared block joints
+        mb.addLine(
+          [wx0 - wNx * (wallHalfThick + 0.01), wp0.rampY + 0.07, wz0 - wNz * (wallHalfThick + 0.01)],
+          [wx0 - wNx * (wallHalfThick + 0.01), yTop0 - 0.02, wz0 - wNz * (wallHalfThick + 0.01)],
+          mortarJointCol
+        );
+
+        // Flush grassy upper-terrace shoulder directly behind the wall coping so the 8.85..8.90 m lawn meets the wall top seamlessly
+        var shA0 = [wx0 + wNx * wallHalfThick, yTop0 - 0.03, wz0 + wNz * wallHalfThick];
+        var shA1 = [wx1 + wNx * wallHalfThick, yTop1 - 0.03, wz1 + wNz * wallHalfThick];
+        var shB0 = [wx0 + wNx * 1.45, computeTerrainElevation(wx0 + wNx * 1.45, wz0 + wNz * 1.45), wz0 + wNz * 1.45];
+        var shB1 = [wx1 + wNx * 1.45, computeTerrainElevation(wx1 + wNx * 1.45, wz1 + wNz * 1.45), wz1 + wNz * 1.45];
+        mb.addQuad(shA0, shB0, shB1, shA1, [0.20, 0.53, 0.27, 1.0], 0, [0, 1, 0]);
+      }
+
+      // Rustic Wooden Fence Posts & Twin Wire Guard along the Upper Wall Crest (construcao-muro-pedra-orgao-bambu.jpg!)
+      var prevFenceTop = null, prevFenceMid = null;
+      for (var fp = 0; fp <= 9; fp++) {
+        var ftP = 0.06 + (fp / 9) * 0.94; // stops cleanly before the 0.30 m right-hand car entrance at X=93.4!
+        var fxP = lerp(93.4, 111.9, ftP), fzP = lerp(41.00, 44.80, ftP);
+        var fyP = computeRetainingWallRampProfile(fxP).wallTopY;
+        mb.addCylinder(fxP, fyP - 0.05, fzP, 0.045, 0.040, 0.72, 5, [0.52, 0.40, 0.26, 1.0], 0);
+        var curTop = [fxP, fyP + 0.60, fzP], curMid = [fxP, fyP + 0.34, fzP];
+        if (prevFenceTop) {
+          mb.addLine(prevFenceTop, curTop, [0.76, 0.78, 0.80, 0.55]);
+          mb.addLine(prevFenceMid, curMid, [0.76, 0.78, 0.80, 0.50]);
+        }
+        prevFenceTop = curTop;
+        prevFenceMid = curMid;
       }
     }
 
@@ -1559,9 +5554,12 @@
       pickTargets.push(
         { type: 'structure', id: 'dome', label: 'Domo • Estufa (Ø 6m)', x: 100.15, y: computeTerrainElevation(100.15, 18.85) + 3.2, z: 18.85, color: '#4ade80' },
         { type: 'structure', id: 'main-house', label: 'Casa A-Frame (3 Pisos • 13 Painéis)', x: 91.85, y: computeTerrainElevation(91.4, 29.8) + 6.9, z: 22.75, color: '#10b981' },
-        { type: 'structure', id: 'atelie', label: 'Ateliê & Dome-Builder', x: 63.6, y: computeTerrainElevation(63.6, 11.2) + 4.8, z: 11.2, color: '#c084fc' },
+        { type: 'structure', id: 'atelie', label: 'Ateliê & Dome-Builder (5,0m)', x: 63.6, y: computeTerrainElevation(63.6, 11.2) + 5.25, z: 11.2, color: '#c084fc' },
+        { type: 'structure', id: 'tile-dome-wip', label: 'Domo de Telhas Antigas (Ø 5m • WIP)', x: 59.9, y: computeTerrainElevation(59.9, 19.9) + 2.6, z: 19.9, color: '#eab308' },
+        { type: 'structure', id: 'pergolado-bambu', label: 'Pergolado & Deck', x: 105.35, y: computeTerrainElevation(105.35, 17.85) + 2.85, z: 17.85, color: '#f59e0b' },
         { type: 'structure', id: 'bamboo-structure', label: 'Bambu & Redes', x: 104.9, y: computeTerrainElevation(104.9, 10.0) + 4.0, z: 10.0, color: '#84cc16' },
         { type: 'structure', id: 'wip-pond', label: 'Lago de Pedra', x: 98.1, y: computeTerrainElevation(98.1, 10.1) + 0.8, z: 10.1, color: '#38bdf8' },
+        { type: 'structure', id: 'house-drainage', label: 'Drenagem & Calhas → Lago', x: 95.7, y: computeTerrainElevation(95.7, 16.5) + 0.65, z: 16.5, color: '#38bdf8' },
         { type: 'structure', id: 'little-house', label: 'Casinha', x: 79.7, y: computeTerrainElevation(79.7, 9.8) + 3.9, z: 9.8, color: '#f59e0b' },
         { type: 'structure', id: 'half-moon-campfire', label: 'Fogueira & Meia-Lua', x: 70.0, y: computeTerrainElevation(70.0, 13.55) + 1.4, z: 13.55, color: '#fb923c' },
         { type: 'structure', id: 'deposito-madeira', label: 'Depósito', x: 48.7, y: computeTerrainElevation(48.7, 15.0) + 3.2, z: 15.0, color: '#fb923c' }
@@ -1603,119 +5601,24 @@
         var plant = visiblePlants[pi];
         var pins = parsePinsFn ? parsePinsFn(plant) : [];
         var catMeta = (state.categoryMap && state.categoryMap[plant.categoria_id]) || { cor_hex: '#10b981' };
-        var catRgb = hexToRgb01(catMeta.cor_hex, [0.15, 0.68, 0.36]);
-
-        // Growth scale factor based on planting year vs growthYear slider (2022..2032)
-        var plantYr = Number(plant.ano_base) || 2026;
-        var ageYears = Math.max(0.45, growthYear - plantYr + 1.2);
-        var maturity = clamp(0.48 + Math.sqrt(ageYears) * 0.28, 0.45, 1.42);
 
         for (var pk = 0; pk < pins.length; pk++) {
+          var plantOntogeny = computeTreeOntogeny(plant, growthYear, pk);
           var tx = Number(pins[pk].x), tz = Number(pins[pk].y);
           if (!Number.isFinite(tx) || !Number.isFinite(tz)) continue;
           var ty = computeTerrainElevation(tx, tz);
-          var cid = String(plant.categoria_id || '');
           var pid = String(plant.id || '');
           var isSelected = Boolean(selectedPlantMap[pid]);
           var isHoveredExt = state.hoveredPlantId === pid;
           var isBumping = isSelected || isHoveredExt || Boolean(state.fewPlantBump);
-          var topY = ty + 2.4 * maturity;
+          var topY = renderBotanicalPlant3D(mb, plant, tx, ty, tz, growthYear, sun.dir, pid + '#' + pk, pk);
 
-          mb.addGroundShadowDisc(tx, tz, 1.05 * maturity, sun.dir);
-
-          if (cid.indexOf('bananeiras') !== -1 || pid.indexOf('banana') !== -1 || pid.indexOf('heliconia') !== -1) {
-            // Tropical Banana / Heliconia Arching Leaf Rosette
-            var bH = 2.1 * maturity;
-            mb.addCylinder(tx, ty, tz, 0.16 * maturity, 0.11 * maturity, bH * 0.65, 6, [0.36, 0.52, 0.22, 1.0], 0);
-            for (var bl = 0; bl < 6; bl++) {
-              var baAng = (bl / 6) * Math.PI * 2 + (pi % 3) * 0.3;
-              var lx1B = tx + Math.cos(baAng) * 1.45 * maturity;
-              var lz1B = tz + Math.sin(baAng) * 1.45 * maturity;
-              var lxMid = tx + Math.cos(baAng) * 0.78 * maturity;
-              var lzMid = tz + Math.sin(baAng) * 0.78 * maturity;
-              var perpX = -Math.sin(baAng) * 0.24 * maturity;
-              var perpZ = Math.cos(baAng) * 0.24 * maturity;
-              mb.addQuad(
-                [tx, ty + bH * 0.62, tz],
-                [lxMid + perpX, ty + bH * 0.96, lzMid + perpZ],
-                [lx1B, ty + bH * 0.55, lz1B],
-                [lxMid - perpX, ty + bH * 0.92, lzMid - perpZ],
-                [0.24, 0.68, 0.24, 1.0], 0
-              );
-            }
-            topY = ty + bH * 1.05;
-          } else if (pid.indexOf('araucaria') !== -1) {
-            // Iconic Southern Brazilian Araucaria angustifolia Candelabrum!
-            var arH = 4.2 * maturity;
-            mb.addCylinder(tx, ty, tz, 0.22 * maturity, 0.14 * maturity, arH, 7, [0.38, 0.24, 0.16, 1.0], 0);
-            mb.addLowPolySphere(tx, ty + arH, tz, 1.85 * maturity, 0.42 * maturity, 1.85 * maturity, 3, 8, [0.10, 0.44, 0.22, 1.0], 0);
-            topY = ty + arH + 0.5;
-          } else if (cid.indexOf('palmeiras') !== -1 || pid.indexOf('palmeira') !== -1 || pid.indexOf('coco') !== -1 || pid.indexOf('pupunha') !== -1 || pid.indexOf('acai') !== -1) {
-            // Pinnate / Bismarckia Silver-Blue or Tropical Palm Crown
-            var plmH = 3.1 * maturity;
-            var isBluePalm = pid.indexOf('azul') !== -1 || pid.indexOf('bismarckia') !== -1;
-            var frondCol = isBluePalm ? [0.42, 0.66, 0.72, 1.0] : [0.18, 0.60, 0.26, 1.0];
-            mb.addCylinder(tx, ty, tz, 0.18 * maturity, 0.12 * maturity, plmH * 0.75, 6, [0.46, 0.38, 0.28, 1.0], 0);
-            for (var pf = 0; pf < 7; pf++) {
-              var pAng = (pf / 7) * Math.PI * 2;
-              var fxEnd = tx + Math.cos(pAng) * 1.55 * maturity;
-              var fzEnd = tz + Math.sin(pAng) * 1.55 * maturity;
-              mb.addTri(
-                [tx, ty + plmH * 0.76, tz],
-                [tx + Math.cos(pAng + 0.22) * 0.9 * maturity, ty + plmH * 0.98, tz + Math.sin(pAng + 0.22) * 0.9 * maturity],
-                [fxEnd, ty + plmH * 0.54, fzEnd],
-                frondCol, 0
-              );
-            }
-            topY = ty + plmH;
-          } else if (cid.indexOf('viticultura') !== -1 || pid.indexOf('uva-') === 0 || pid.indexOf('maracuja') !== -1) {
-            // Wooden Espalier / Grapevine Trellis with Purple Fruit Accent
-            var trH = 1.65;
-            mb.addBox(tx - 0.55, ty, tz, 0.10, trH, 0.10, 0, [0.45, 0.30, 0.18, 1.0], 0);
-            mb.addBox(tx + 0.55, ty, tz, 0.10, trH, 0.10, 0, [0.45, 0.30, 0.18, 1.0], 0);
-            mb.addBox(tx, ty + trH * 0.75, tz, 1.35, 0.55, 0.38, 0, [0.22, 0.58, 0.25, 1.0], 0);
-            mb.addLowPolySphere(tx, ty + trH * 0.62, tz + 0.18, 0.16, 0.22, 0.16, 3, 5, [0.52, 0.22, 0.68, 1.0], 0);
-            topY = ty + trH + 0.35;
-          } else if (cid.indexOf('especiarias') !== -1 || cid.indexOf('medicinais') !== -1 || pid.indexOf('hortela') !== -1 || pid.indexOf('babosa') !== -1 || pid.indexOf('morango') !== -1) {
-            // Compact Understory Herb / Spice Mound
-            var shR = 0.65 * maturity;
-            mb.addLowPolySphere(tx, ty + shR * 0.65, tz, shR, shR * 0.75, shR, 4, 6, [0.20, 0.62, 0.34, 1.0], 0);
-            topY = ty + shR * 1.45;
-          } else {
-            // Standard Orchard Fruit Tree (Citrus, Stone Fruit, Native Myrtaceae, Tropicals)
-            var trkH = 1.15 * maturity;
-            var crnR = 1.08 * maturity;
-            mb.addCylinder(tx, ty, tz, 0.15 * maturity, 0.10 * maturity, trkH, 6, [0.40, 0.26, 0.16, 1.0], 0);
-            var foliageCol = [
-              lerp(0.14, catRgb[0], 0.25),
-              lerp(0.54, catRgb[1], 0.28),
-              lerp(0.22, catRgb[2], 0.20),
-              1.0
-            ];
-            if (pid.indexOf('sakura') !== -1) {
-              foliageCol = [0.92, 0.56, 0.72, 1.0]; // Cherry blossom crown!
-            }
-            mb.addLowPolySphere(tx, ty + trkH + crnR * 0.62, tz, crnR, crnR * 0.88, crnR, 4, 7, foliageCol, 0);
-
-            // Fruit / blossom jewels on mature citrus & stone-fruit crowns
-            if (cid === 'citricas' || cid.indexOf('caroco') !== -1) {
-              var fruitCol = cid === 'citricas' ? [0.98, 0.62, 0.08, 1.0] : [0.92, 0.26, 0.38, 1.0];
-              for (var fj = 0; fj < 3; fj++) {
-                var fAng = fj * 2.1 + pi;
-                mb.addLowPolySphere(
-                  tx + Math.cos(fAng) * crnR * 0.78,
-                  ty + trkH + crnR * 0.55,
-                  tz + Math.sin(fAng) * crnR * 0.78,
-                  0.13, 0.13, 0.13, 3, 4, fruitCol, 0
-                );
-              }
-            }
-            topY = ty + trkH + crnR * 1.55;
-          }
-
-          // Physical 3D 4-Line Botanical Plaque Stake at the base of every planted tree!
-          mb.addBox(tx + 0.38, ty, tz + 0.32, 0.05, 0.42, 0.05, 0, [0.55, 0.40, 0.24, 1.0], 0);
-          mb.addBox(tx + 0.38, ty + 0.38, tz + 0.32, 0.34, 0.22, 0.04, 0.25, isSelected ? [0.98, 0.78, 0.18, 1.0] : [0.12, 0.16, 0.22, 1.0], isSelected ? 2.0 : 0.0);
+          // Physical 3D 4-Line Botanical Plaque Stake at the base of every planted tree (compact tag next to <50cm mudas!)
+          var isSmallPlaque = plantOntogeny.heightM < 0.75;
+          var plqX = tx + (isSmallPlaque ? 0.21 : 0.38);
+          var plqZ = tz + (isSmallPlaque ? 0.17 : 0.32);
+          mb.addBox(plqX, ty, plqZ, isSmallPlaque ? 0.026 : 0.05, isSmallPlaque ? 0.16 : 0.42, isSmallPlaque ? 0.026 : 0.05, 0, [0.55, 0.40, 0.24, 1.0], 0);
+          mb.addBox(plqX, ty + (isSmallPlaque ? 0.14 : 0.38), plqZ, isSmallPlaque ? 0.18 : 0.34, isSmallPlaque ? 0.10 : 0.22, 0.03, 0.25, isSelected ? [0.98, 0.78, 0.18, 1.0] : [0.12, 0.16, 0.22, 1.0], isSelected ? 2.0 : 0.0);
 
           if (isSelected || isHoveredExt || (isBumping && beat3dActive)) {
             var ringR = (isHoveredExt ? 1.15 : 0.95) * (beat3dActive ? beat3d : 1.0);
@@ -1730,7 +5633,9 @@
             type: 'plant',
             id: plant.id,
             pinIndex: pk,
+            pinCount: pins.length,
             plant: plant,
+            ontogeny: plantOntogeny,
             lines: pLines,
             label: plant.nome_popular + suffix,
             isSelected: isSelected,
@@ -1778,9 +5683,9 @@
           mb.addLowPolySphere(bx, by + 0.28, bz, 0.22, 0.14, 0.22, 3, 6, gRgb, sun.isNight ? 2.0 : 0.0);
           markerY = by + 0.55;
         } else {
-          // Glowing floating diamond/gemstone beacon
-          mb.addLowPolySphere(bx, by + 0.75 + bob * 0.5, bz, 0.20, 0.26, 0.20, 2, 4, gRgb, 2.0);
-          markerY = by + 1.05;
+          // Compact glowing floating diamond/gemstone photo beacon (kept sleek so close-up Dome/Ateliê walk interiors stay unobstructed)
+          mb.addLowPolySphere(bx, by + 0.68 + bob * 0.4, bz, 0.12, 0.16, 0.12, 2, 4, gRgb, 2.0);
+          markerY = by + 0.92;
         }
 
         var isBioSelected = Boolean(selectedBioMap[bio.id]);
@@ -1807,6 +5712,16 @@
           color: gMeta.color || '#f59e0b'
         });
       }
+    }
+
+    // 5. Append deferred see-through Home Office window glass & Geodesic Dome film AFTER all outdoor structures, Pergolado, Lake & 142 trees!
+    for (var dwq = 0; dwq < deferredWindowQuads.length; dwq++) {
+      var dq = deferredWindowQuads[dwq];
+      mb.addQuad(dq[0], dq[1], dq[2], dq[3], dq[4], dq[5]);
+    }
+    for (var dft = 0; dft < deferredDomeFilmTris.length; dft++) {
+      var dt = deferredDomeFilmTris[dft];
+      mb.addTri(dt[0], dt[1], dt[2], dt[3], dt[4]);
     }
 
     return {
@@ -1936,6 +5851,7 @@
     var onInspectTarget = options.onInspectTarget || null;
     var onHoverTarget = options.onHoverTarget || function () {};
     var onStatusAnnounce = options.onStatusAnnounce || function () {};
+    var onFloorChange = options.onFloorChange || function () {};
     var optLm = options.loteManager || null;
     var formatPlaqueLines = options.formatPlaqueLines || (optLm && optLm.formatPlaqueLines) || function (p) {
       return { line1: p.nome_popular, line2: p.nome_cientifico, line3: p.placa_linha_3 || '', line4: 'Plantio: ' + p.plantio };
@@ -1969,6 +5885,7 @@
       x: 96.2,
       z: 26.8,
       eyeOffset: 1.70,
+      floorLevel: 0,
       yawRad: (-38 * Math.PI) / 180,
       pitchRad: (-3 * Math.PI) / 180
     };
@@ -2029,9 +5946,30 @@
       gl.bufferData(gl.ARRAY_BUFFER, meshCache.lines, gl.DYNAMIC_DRAW);
     }
 
+    function resolveWalkerFloorY(wx, wz) {
+      var surf = resolveWalkerSurface({ x: wx, z: wz, floorLevel: walkState.floorLevel });
+      walkState.eyeOffset = surf.eyeOffset;
+      return surf.y;
+    }
+
+    function applyWalkerMove(rawNextX, rawNextZ) {
+      var prevFl = walkState.floorLevel || 0;
+      var stepped = stepWalkerState(walkState, rawNextX, rawNextZ);
+      walkState.x = stepped.x;
+      walkState.z = stepped.z;
+      walkState.floorLevel = stepped.floorLevel;
+      walkState.eyeOffset = stepped.eyeOffset;
+      if (stepped.floorLevel !== prevFl) {
+        onFloorChange(stepped.floorLevel, stepped.floorLabel);
+        if (stepped.announcedFloor) {
+          onStatusAnnounce('Entrou em: ' + stepped.announcedFloor);
+        }
+      }
+    }
+
     function computeViewProj(aspect) {
       if (cameraMode === 'walk') {
-        var groundY = computeTerrainElevation(walkState.x, walkState.z);
+        var groundY = resolveWalkerFloorY(walkState.x, walkState.z);
         var eye = [walkState.x, groundY + walkState.eyeOffset, walkState.z];
         var cosP = Math.cos(walkState.pitchRad);
         var dir = [
@@ -2074,8 +6012,7 @@
       var sinY = Math.sin(walkState.yawRad), cosY = Math.cos(walkState.yawRad);
       var dx = (sinY * fwd + cosY * str) * speed * dtSec;
       var dz = (-cosY * fwd + sinY * str) * speed * dtSec;
-      walkState.x = clamp(walkState.x + dx, 4.0, 115.0);
-      walkState.z = clamp(walkState.z + dz, 2.5, 55.0);
+      applyWalkerMove(walkState.x + dx, walkState.z + dz);
     }
 
     function renderHudOverlay(viewProj, eye, cssW, cssH, dpr) {
@@ -2173,7 +6110,7 @@
         // In First-Person Walk mode: render realistic 4-line botanical plaque card when within 8.5m of a tree!
         if (cameraMode === 'walk' && tg.type === 'plant' && item.dist3d <= 8.5) {
           var plq = formatPlaqueLines(tg.plant);
-          var pw = 224, ph = 68;
+          var pw = 236, ph = 68;
           var px0 = clamp(item.sx - pw * 0.5, 8, cssW - pw - 8);
           var py0 = clamp(item.sy - ph - 10, 8, cssH - ph - 8);
           if (isHov || isClosest || canPlaceBox(px0 - 4, py0 - 4, pw + 8, ph + 8)) {
@@ -2187,7 +6124,8 @@
 
             ctx2d.fillStyle = '#ffffff';
             ctx2d.font = '700 11px system-ui, -apple-system, sans-serif';
-            var pHead = (isClosest ? '[E] ' : '') + String(plq.line1 || '').slice(0, 25);
+            var pinTag = (tg.pinCount > 1 && typeof tg.pinIndex === 'number') ? (' #' + (tg.pinIndex + 1)) : '';
+            var pHead = (isClosest ? '[E] ' : '') + String(plq.line1 || '').slice(0, 22) + pinTag;
             ctx2d.fillText(pHead, px0 + 9, py0 + 14);
             ctx2d.fillStyle = '#7dd3fc';
             ctx2d.font = 'italic 10px system-ui, -apple-system, sans-serif';
@@ -2197,7 +6135,8 @@
             ctx2d.fillText(String(plq.line3 || '').slice(0, 36), px0 + 9, py0 + 44);
             ctx2d.fillStyle = '#fde68a';
             ctx2d.font = '600 9.5px JetBrains Mono, monospace';
-            ctx2d.fillText(plq.line4 + ' • ' + item.dist3d.toFixed(1) + 'm', px0 + 9, py0 + 58);
+            var hTag = (tg.ontogeny && tg.ontogeny.heightLabel) ? (' • h ' + tg.ontogeny.heightLabel) : '';
+            ctx2d.fillText(plq.line4 + hTag + ' • ' + item.dist3d.toFixed(1) + 'm', px0 + 9, py0 + 58);
           }
           continue;
         }
@@ -2435,8 +6374,7 @@
             } else {
               var pinchStep = clamp((curPinchDist - lastPinchDist) * 0.028, -0.65, 0.65);
               var sinYP = Math.sin(walkState.yawRad), cosYP = Math.cos(walkState.yawRad);
-              walkState.x = clamp(walkState.x + sinYP * pinchStep, 4, 115);
-              walkState.z = clamp(walkState.z - cosYP * pinchStep, 2.5, 55);
+              applyWalkerMove(walkState.x + sinYP * pinchStep, walkState.z - cosYP * pinchStep);
             }
           }
           lastPinchDist = curPinchDist;
@@ -2535,8 +6473,7 @@
       } else {
         var sinY = Math.sin(walkState.yawRad), cosY = Math.cos(walkState.yawRad);
         var stepM = -clampedDy * (e.ctrlKey ? 0.020 : 0.011);
-        walkState.x = clamp(walkState.x + sinY * stepM, 4, 115);
-        walkState.z = clamp(walkState.z - cosY * stepM, 2.5, 55);
+        applyWalkerMove(walkState.x + sinY * stepM, walkState.z - cosY * stepM);
       }
     }, { passive: false });
 
@@ -2557,6 +6494,22 @@
         if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight'].indexOf(e.code) !== -1) {
           pressedKeys[e.code] = true;
           if (e.code.indexOf('Arrow') === 0) e.preventDefault();
+        } else if (e.code === 'PageUp' || e.code === 'BracketRight') {
+          e.preventDefault();
+          var nextUp = walkState.floorLevel === 0 ? 2 : Math.min(3, walkState.floorLevel + 1);
+          var jumpedUp = changeHouseFloor(walkState, nextUp);
+          walkState.x = jumpedUp.x; walkState.z = jumpedUp.z; walkState.floorLevel = jumpedUp.floorLevel;
+          walkState.eyeOffset = jumpedUp.eyeOffset; walkState.yawRad = jumpedUp.yawRad; walkState.pitchRad = jumpedUp.pitchRad;
+          onFloorChange(walkState.floorLevel, jumpedUp.floorLabel);
+          onStatusAnnounce('Subiu para: ' + jumpedUp.floorLabel);
+        } else if (e.code === 'PageDown' || e.code === 'BracketLeft') {
+          e.preventDefault();
+          var nextDn = walkState.floorLevel <= 1 ? 0 : (walkState.floorLevel - 1);
+          var jumpedDn = changeHouseFloor(walkState, nextDn);
+          walkState.x = jumpedDn.x; walkState.z = jumpedDn.z; walkState.floorLevel = jumpedDn.floorLevel;
+          walkState.eyeOffset = jumpedDn.eyeOffset; walkState.yawRad = jumpedDn.yawRad; walkState.pitchRad = jumpedDn.pitchRad;
+          onFloorChange(walkState.floorLevel, jumpedDn.floorLabel);
+          onStatusAnnounce('Desceu para: ' + jumpedDn.floorLabel);
         }
       } else if (cameraMode === 'isometric') {
         if (e.code === 'KeyQ') isoState.yawRad -= Math.PI / 8;
@@ -2619,18 +6572,34 @@
         isoState.orthoHalfH = 22.5;
       },
       getWalkPosition: function () {
+        var surf = resolveWalkerSurface(walkState);
         return {
           x: walkState.x,
           z: walkState.z,
-          elevation: computeTerrainElevation(walkState.x, walkState.z)
+          floorLevel: walkState.floorLevel || 0,
+          floorLabel: surf.floorLabel,
+          elevation: surf.y
         };
       },
+      setHouseFloor: function (targetFloor) {
+        cameraMode = 'walk';
+        var jumped = changeHouseFloor(walkState, targetFloor);
+        walkState.x = jumped.x;
+        walkState.z = jumped.z;
+        walkState.floorLevel = jumped.floorLevel;
+        walkState.eyeOffset = jumped.eyeOffset;
+        walkState.yawRad = jumped.yawRad;
+        walkState.pitchRad = jumped.pitchRad;
+        onFloorChange(walkState.floorLevel, jumped.floorLabel);
+        onStatusAnnounce('Andar ativo: ' + jumped.floorLabel);
+        return jumped;
+      },
       focusWorldPoint: function (xm, zm, zoomHalfH) {
-        var nx = clamp(Number(xm) || 88, 6, 114);
-        var nz = clamp(Number(zm) || 22, 3, 55);
+        var nx = clamp(Number(xm) || 88, 6, 116.5);
+        var nz = clamp(Number(zm) || 22, 3, 57.5);
         if (cameraMode === 'walk') {
-          walkState.x = clamp(nx - 2.5, 4, 115);
-          walkState.z = clamp(nz + 2.5, 2.5, 55);
+          walkState.x = clamp(nx - 2.5, 4, 116.8);
+          walkState.z = clamp(nz + 2.5, 2.5, 57.6);
           walkState.yawRad = Math.atan2(nx - walkState.x, -(nz - walkState.z));
         } else {
           isoState.targetX = nx;
@@ -2643,8 +6612,12 @@
         cameraMode = 'walk';
         walkState.x = pr.x;
         walkState.z = pr.z;
+        walkState.floorLevel = pr.floorLevel || 0;
+        var surf = resolveWalkerSurface(walkState);
+        walkState.eyeOffset = surf.eyeOffset;
         walkState.yawRad = (pr.yawDeg * Math.PI) / 180;
         walkState.pitchRad = (pr.pitchDeg * Math.PI) / 180;
+        onFloorChange(walkState.floorLevel, surf.floorLabel);
         onStatusAnnounce('Caminhando a partir de: ' + pr.label);
       },
       setVirtualMove: function (fwd, str, trn) {
@@ -2684,9 +6657,22 @@
   return {
     LOT_POLYGON_METERS: LOT_POLYGON_METERS,
     WALK_PRESETS: WALK_PRESETS,
+    HOUSE_FLOOR_LABELS: HOUSE_FLOOR_LABELS,
+    SCANNED_HOUSE_INTERIOR: SCANNED_HOUSE_INTERIOR,
     PARAISO_GEO_PIN: PARAISO_GEO_PIN,
+    BOTANICAL_ARCHETYPES: BOTANICAL_ARCHETYPES,
+    toHouseLocal: toHouseLocal,
+    fromHouseLocal: fromHouseLocal,
+    resolveWalkerSurface: resolveWalkerSurface,
+    stepWalkerState: stepWalkerState,
+    changeHouseFloor: changeHouseFloor,
+    classifyPlantArchitecture: classifyPlantArchitecture,
+    computeTreeOntogeny: computeTreeOntogeny,
+    formatPlantHeightLabel: formatPlantHeightLabel,
     isPointInPolygon: isPointInPolygon,
     minDistanceToWalkways: minDistanceToWalkways,
+    computeRetainingWallRampProfile: computeRetainingWallRampProfile,
+    evaluateStoneCarRampSurfaceY: evaluateStoneCarRampSurfaceY,
     computeTerrainElevation: computeTerrainElevation,
     computeHeartbeatScale: computeHeartbeatScale,
     findClosestDioramaTarget: findClosestDioramaTarget,

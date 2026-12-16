@@ -968,6 +968,111 @@ permalink: /lote/
     outline-offset: 4px;
   }
 
+  #snapshot-split-slider.lote-brand-slider {
+    --slider-fill-color: #38bdf8;
+    inline-size: 120px;
+    block-size: 1.5rem;
+  }
+
+  /* Aerial Snapshot Timeline & Before/After Curtain Bar + Drone Calibrator Bar */
+  .lote-snapshot-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem 0.65rem;
+    padding: 0.36rem 0.65rem;
+    border-radius: 11px;
+    background: linear-gradient(145deg, rgba(11, 18, 31, 0.92) 0%, rgba(8, 13, 23, 0.94) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+  }
+
+  .lote-snapshot-bar[hidden],
+  .lote-calibrator-bar[hidden],
+  #snapshot-compare-controls[hidden],
+  #svg-satellite-compare-group[hidden] {
+    display: none !important;
+  }
+
+  .lote-snapshot-select {
+    background-color: rgba(15, 23, 42, 0.92);
+    color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 7px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.16rem 0.45rem;
+    min-block-size: 28px;
+    max-inline-size: 245px;
+  }
+
+  .lote-snapshot-select:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
+  }
+
+  .lote-calibrator-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem 0.7rem;
+    padding: 0.42rem 0.7rem;
+    border-radius: 11px;
+    background: linear-gradient(145deg, rgba(28, 20, 9, 0.94) 0%, rgba(16, 12, 7, 0.96) 100%);
+    border: 1px solid rgba(245, 158, 11, 0.5);
+  }
+
+  .lote-gsd-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.14rem 0.48rem;
+    border-radius: 999px;
+    background: rgba(14, 116, 144, 0.28);
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    color: #bae6fd;
+  }
+
+  .lote-cal-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.16rem 0.5rem;
+    border-radius: 7px;
+    background: rgba(245, 158, 11, 0.24);
+    border: 1px solid rgba(251, 191, 36, 0.65);
+    color: #fef08a;
+  }
+
+  .lote-cal-metrics-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.16rem 0.52rem;
+    border-radius: 7px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(251, 191, 36, 0.48);
+    color: #fde68a;
+  }
+
+  .svg-canopy-ring {
+    pointer-events: none;
+    transition: fill-opacity 0.15s ease, stroke-opacity 0.15s ease;
+  }
+
+  .svg-cal-handle {
+    cursor: grab;
+  }
+
+  .svg-cal-handle:active {
+    cursor: grabbing;
+  }
+
+  .svg-cal-handle:focus-visible {
+    outline: 2px solid #fde047;
+    outline-offset: 2px;
+  }
+
   /* Bottom-Right Touch/Click First-Person Walk D-Pad */
   .diorama-walk-dpad {
     position: absolute;
@@ -2638,6 +2743,7 @@ permalink: /lote/
   @media (max-width: 767.98px) {
     .page-title-header,
     .lote-maintenance-only,
+    .lote-snapshot-bar.is-single-snapshot,
     .map-bottom-dock,
     .btn-edit-plant,
     .desktop-table-only {
@@ -2975,6 +3081,10 @@ permalink: /lote/
       <button type="button" id="btn-toggle-grid" class="btn btn-sm btn-outline-secondary lote-pressable" aria-pressed="true">
         <i class="bi bi-grid-3x3 me-1" aria-hidden="true"></i> Grade<span class="d-none d-sm-inline"> 10m</span>
       </button>
+      <button type="button" id="btn-toggle-calibrator" class="btn btn-sm btn-outline-warning d-inline-flex align-items-center lote-maintenance-only lote-pressable" aria-pressed="false" aria-controls="lote-drone-calibrator-bar" title="Ativar calibrador de vértices das construções e diâmetro real das copas sobre a ortofoto do drone">
+        <i class="bi bi-bounding-box-circles me-1" aria-hidden="true"></i>
+        <span>Calibrar Drone</span>
+      </button>
       <button type="button" id="btn-toggle-bottom-dock" class="btn btn-sm btn-outline-success d-inline-flex align-items-center lote-maintenance-only" aria-pressed="true" title="Mostrar ou ocultar o painel inferior de frutíferas faltantes (oculto por padrão em Tela Cheia)">
         <i class="bi bi-layout-sidebar-inset-reverse me-1" aria-hidden="true"></i>
         <span id="bottom-dock-btn-label">Frutas Faltantes</span>
@@ -3017,6 +3127,10 @@ permalink: /lote/
         <i class="bi bi-tree-fill" aria-hidden="true"></i>
         <span>Pomar</span>
         <span class="layer-chip-count" id="layer-count-plants">{{ lote_plantas | size }}</span>
+      </button>
+      <button type="button" class="layer-toggle-chip lote-pressable" style="--layer-color: #34d399;" data-layer-id="canopies" aria-pressed="false" title="Alternar círculos de copa em escala real 1:1 (copa_d_m medido via drone ou estimado pela idade)">
+        <i class="bi bi-bullseye" aria-hidden="true"></i>
+        <span>Copas 1:1</span>
       </button>
     </div>
 
@@ -3084,6 +3198,59 @@ permalink: /lote/
   </div>
 
   <div class="map-studio-body">
+    <!-- Barra de Snapshots Aéreos (DJI Mini 5 Pro / Ortofotos) & Comparador Antes/Depois -->
+    <div id="lote-snapshot-bar" class="lote-snapshot-bar mb-2">
+      <div class="d-inline-flex flex-wrap align-items-center gap-2">
+        <i class="bi bi-layers-half text-info" aria-hidden="true"></i>
+        <label for="snapshot-primary-select" class="small text-light fw-semibold mb-0">Ortofoto:</label>
+        <select id="snapshot-primary-select" name="snapshot_primary" class="lote-snapshot-select"></select>
+        <span id="snapshot-gsd-badge" class="lote-gsd-pill">5,0 cm/px</span>
+      </div>
+
+      <div class="d-inline-flex flex-wrap align-items-center gap-2">
+        <button type="button" id="btn-toggle-snapshot-compare" class="btn btn-sm btn-outline-info py-0 px-2 d-inline-flex align-items-center gap-1 lote-pressable" style="min-block-size: 28px; font-size: 0.75rem;" aria-pressed="false" aria-controls="snapshot-compare-controls">
+          <i class="bi bi-vr" aria-hidden="true"></i>
+          <span>Antes / Depois</span>
+        </button>
+
+        <div id="snapshot-compare-controls" class="d-inline-flex flex-wrap align-items-center gap-2" hidden>
+          <label for="snapshot-compare-select" class="small text-white-50 mb-0">Esquerda:</label>
+          <select id="snapshot-compare-select" name="snapshot_compare" class="lote-snapshot-select"></select>
+          <label for="snapshot-split-slider" class="small text-white-50 mb-0">Cortina:</label>
+          <input type="range" id="snapshot-split-slider" name="snapshot_split" class="lote-brand-slider" min="0" max="100" step="1" value="50">
+          <span id="snapshot-split-readout" class="font-monospace small text-info" style="min-inline-size: 34px;">50%</span>
+        </div>
+
+        <label for="input-local-ortho-preview" class="btn btn-sm btn-outline-secondary py-0 px-2 d-inline-flex align-items-center gap-1 mb-0 lote-maintenance-only lote-pressable" style="min-block-size: 28px; font-size: 0.74rem; cursor: pointer;" title="Carregar ortofoto local do DJI Mini 5 Pro (.webp/.jpg) para pré-visualizar e calibrar antes de commitar">
+          <i class="bi bi-folder2-open" aria-hidden="true"></i>
+          <span class="d-none d-md-inline">Testar Ortofoto Local</span>
+        </label>
+        <input type="file" id="input-local-ortho-preview" name="local_ortho_preview" class="visually-hidden" accept="image/webp,image/jpeg,image/png">
+      </div>
+    </div>
+
+    <!-- Barra de Calibração Geométrica via Drone (Construções + Diâmetro de Copas 1:1) -->
+    <div id="lote-drone-calibrator-bar" class="lote-calibrator-bar mb-2 lote-maintenance-only" hidden>
+      <div class="d-inline-flex flex-wrap align-items-center gap-2">
+        <span class="lote-cal-tag"><i class="bi bi-bounding-box-circles me-1" aria-hidden="true"></i>Calibrador</span>
+        <label for="calibrator-structure-select" class="small text-warning fw-semibold mb-0">Construção:</label>
+        <select id="calibrator-structure-select" name="calibrator_structure" class="lote-snapshot-select" style="border-color: rgba(245, 158, 11, 0.5);"></select>
+        <span id="calibrator-metrics-readout" class="lote-cal-metrics-pill">--</span>
+      </div>
+      <div class="d-inline-flex flex-wrap align-items-center gap-2">
+        <span class="small text-white-50 d-none d-xl-inline" style="font-size: 0.72rem;">Arraste vértices âmbar (construção) ou a alça verde na borda da árvore selecionada (copa_d_m)</span>
+        <button type="button" id="btn-calibrator-download-sync" class="btn btn-sm btn-success py-0 px-2 fw-semibold" style="min-block-size: 28px; font-size: 0.74rem;" title="Baixar pacote único lote-sync.json (construções + _data/lote.csv completo c/ copa_d_m e altura_m) p/ atualizar os arquivos no desktop">
+          <i class="bi bi-download me-1" aria-hidden="true"></i><span>Sync Desktop</span>
+        </button>
+        <button type="button" id="btn-calibrator-copy-json" class="btn btn-sm btn-warning py-0 px-2 fw-semibold" style="min-block-size: 28px; font-size: 0.74rem;" title="Copiar pacote único JSON (construções + plantas + lote.csv) para sincronizar os arquivos no desktop">
+          <i class="bi bi-clipboard-check me-1" aria-hidden="true"></i><span id="calibrator-copy-json-label">Copiar Sync</span>
+        </button>
+        <button type="button" id="btn-calibrator-reset" class="btn btn-sm btn-outline-light py-0 px-2" style="min-block-size: 28px; font-size: 0.73rem;">
+          Restaurar Geometria
+        </button>
+      </div>
+    </div>
+
     <!-- Stage Superior: Mapa Horizontal Largura Total Expandido (viewBox -30 -30 1280 680 sem cortar a foto aérea) -->
     <div class="lote-svg-viewport-wrapper mb-2">
       <!-- HUD Flutuante Embutido no Mapa: Busca Semi-Transparente Cmd-K de Plantas + Menu de Biodiversidade + Compartilhar URL -->
@@ -3175,6 +3342,9 @@ permalink: /lote/
           <clipPath id="triangle-lot-clip">
             <polygon points="1086,60 1127.9,548 846.5,365.8 742.6,310.2 450.4,164.4 192.7,81.4 60,60 227.1,40.2 359.5,36.9 539.5,32.5 613,34.6 865.8,43.5 1048.1,55.1" />
           </clipPath>
+          <clipPath id="satellite-compare-clip">
+            <rect id="satellite-compare-clip-rect" x="-30" y="-30" width="640" height="680" />
+          </clipPath>
           <pattern id="metric-grid-10m" width="100" height="100" patternUnits="userSpaceOnUse">
             <path d="M 100 0 L 0 0 0 100" fill="none" stroke="rgba(148, 163, 184, 0.18)" stroke-width="1" stroke-dasharray="3,3" />
           </pattern>
@@ -3199,10 +3369,27 @@ permalink: /lote/
         <!-- Imagem Aérea de Fundo em Alta Resolução Expandida (Sem recorte pelo triângulo para exibir todo o entorno do lote) -->
         <g id="svg-satellite-layer" opacity="0.82">
           <image
+            id="svg-satellite-primary-img"
             href="/images/lote-aereo.jpg?v=3"
             x="-30" y="-30"
             width="1280" height="680"
             preserveAspectRatio="none" />
+          <g id="svg-satellite-compare-group" hidden>
+            <image
+              id="svg-satellite-compare-img"
+              href="/images/lote-aereo.jpg?v=3"
+              x="-30" y="-30"
+              width="1280" height="680"
+              clip-path="url(#satellite-compare-clip)"
+              preserveAspectRatio="none" />
+            <line
+              id="svg-satellite-split-line"
+              x1="610" y1="-30" x2="610" y2="650"
+              stroke="#38bdf8"
+              stroke-width="2.4"
+              stroke-dasharray="7,3.5"
+              pointer-events="none" />
+          </g>
         </g>
 
         <!-- Preenchimento Base Sutil do Triângulo do Lote -->
@@ -3264,8 +3451,10 @@ permalink: /lote/
           <g fill="rgba(226, 232, 240, 0.90)" stroke="rgba(226, 232, 240, 0.90)" stroke-linecap="round" stroke-linejoin="round">
             <!-- Calçada Frontal e Lateral da Casinha -->
             <polygon points="736.0,123.0 837.5,129.5 836.5,141.5 735.0,135.0" stroke-width="2.0" />
-            <!-- Pátio Leste Superior entre a Casa 7×6m e o Portal do Domo -->
-            <polygon points="958.0,160.0 972.5,161.5 970.5,202.0 955.0,201.0" stroke-width="2.0" />
+            <!-- Pátio Frontal de Pedra do Subsolo (em frente às portas verdes da fachada 3 pisos voltada p/ o Lago) -->
+            <polygon points="882.5,142.5 953.5,148.5 952.5,160.5 882.0,154.5" stroke-width="1.8" />
+            <!-- Terraço Frontal Sul em Lajota Terracota da Casa 6×6m -->
+            <polygon points="877.5,294.5 948.5,301.0 947.0,318.0 876.0,311.8" stroke-width="2.0" />
 
             <!-- Pátio Arredondado (Linha Azul), Contorno Leste da Ilha (Linha Verde), Caminho da Escada em Calçamento (Linha Vermelha) e Reconexão c/ a Saída de Calçamento / Garagem mais abaixo -->
             <path
@@ -3280,6 +3469,10 @@ permalink: /lote/
                  C 940.0 395.0, 938.0 402.0, 936.0 410.0
                  L 972.0 418.0
                  L 1119.0 448.0
+                 L 1127.2 551.0
+                 L 1151.5 555.5
+                 L 1145.5 446.5
+                 C 1143.0 416.0, 1131.0 401.0, 1119.0 408.0
                  L 1114.0 388.0
                  L 992.0 368.0
                  C 998.0 352.0, 999.0 336.0, 993.0 326.0
@@ -3287,30 +3480,45 @@ permalink: /lote/
                  Z"
               stroke-width="2.0" />
 
-            <!-- Caminho Reto Diagonal Superior: Casinha -> Canto Noroeste da Casa 7×6m (largura real ~13.5px) -->
-            <path d="M 832.0 139.0 L 883.5 159.0" fill="none" stroke-width="13.5" />
-            <!-- Caminho Lateral Oeste da Casa (dobrado p/ ~14px acompanhando a lateral dos 2 A-Frames) -->
-            <path d="M 881.0 156.0 L 874.5 232.0 L 879.0 232.5 L 875.5 301.0" fill="none" stroke-width="14.0" />
-            <!-- Terraço Frontal Sul da Casa 6×6m (dobrado p/ ~14px) -->
-            <path d="M 875.5 301.0 L 957.0 307.5" fill="none" stroke-width="14.0" />
-            <!-- Corredor Lateral Leste da Casa entre os 2 A-Frames e o Domo (dobrado p/ ~14.5px) -->
-            <path d="M 964.0 161.5 L 961.5 198.0 L 956.5 242.0 L 953.0 307.5" fill="none" stroke-width="14.5" />
+            <!-- Caminho Diagonal em Tijolo/Pedra Espinha-de-Peixe: Casinha -> Lado Direito do Pátio Frontal do Subsolo -->
+            <path d="M 835.5 135.2 C 858.0 137.0, 879.0 140.2, 895.0 145.0" fill="none" stroke-width="12.2" />
+            <path d="M 832.0 139.0 L 882.5 157.5" fill="none" stroke-width="12.2" />
+            <!-- Caminho Lateral Oeste da Casa (rampa suave contínua acompanhando os 2 A-Frames até a borda Oeste do Terraço Sul) -->
+            <path d="M 881.0 156.0 L 874.5 232.0 L 879.0 232.5 L 876.5 303.5" fill="none" stroke-width="13.8" />
+            <!-- Corredor Lateral Leste da Casa (ao lado externo do sistema de drenagem pluvial e junto ao Portal do Domo até a borda Leste do Terraço Sul) -->
+            <path d="M 966.5 155.5 L 966.0 187.5 L 962.5 218.0 L 956.5 248.0 L 948.2 308.0" fill="none" stroke-width="13.0" />
             <!-- Conexão p/ o Portal Oeste do Domo -->
-            <path d="M 961.5 187.5 L 972.5 187.5" fill="none" stroke-width="11.0" />
+            <path d="M 966.0 187.5 L 972.5 187.5" fill="none" stroke-width="10.5" />
 
-            <!-- Caminho Curvo Oeste: Casinha -> Gramado Oeste -> Canto Sudoeste da Casa (exatamente sobre o caminho real da Foto 3, largura 12.5px) -->
-            <path d="M 784.0 133.0 L 784.5 172.0 L 790.0 206.0 L 791.0 225.0 C 792.0 236.0, 798.0 243.0, 810.0 251.0 L 860.0 289.5 C 867.0 295.0, 872.5 300.0, 878.0 301.5" fill="none" stroke-width="12.5" />
+            <!-- Caminho Curvo Oeste: Casinha -> Gramado Oeste -> Canto Sudoeste do Terraço da Casa -->
+            <path d="M 784.0 133.0 L 784.5 172.0 L 790.0 206.0 L 791.0 225.0 C 792.0 236.0, 798.0 243.0, 810.0 251.0 L 860.0 289.5 C 867.0 295.0, 872.5 300.5, 876.8 304.0" fill="none" stroke-width="12.5" />
 
-            <!-- Caminho Curvo ao Sul do Domo (apenas o segmento esquerdo real) + Extensão Leste que sobe entre as Ameixas (x=1052.5 até y=205) -->
-            <path d="M 962.0 198.0 C 966.0 212.0, 969.0 235.0, 984.0 251.0 L 1011.0 268.0 L 1038.0 271.5 C 1048.0 272.0, 1052.0 267.0, 1052.5 256.0 L 1052.0 205.0" fill="none" stroke-width="12.5" />
+            <!-- Caminho Curvo ao Sul do Domo + Extensão Leste entre as Ameixas -->
+            <path d="M 966.0 198.0 C 968.0 214.0, 970.0 235.0, 984.0 251.0 L 1011.0 268.0 L 1038.0 271.5 C 1048.0 272.0, 1052.0 267.0, 1052.5 256.0 L 1052.0 205.0" fill="none" stroke-width="12.5" />
             <!-- Arco Inferior da Bifurcação: (1011, 268) -> Curva Arredondada do Pátio e Ilha -->
             <path d="M 1011.0 268.0 C 990.0 269.0, 972.0 276.0, 962.0 291.0 C 958.0 300.0, 958.0 310.0, 962.0 318.0" fill="none" stroke-width="13.0" />
           </g>
 
-          <!-- Camada 2: Revestimento Interno Unificado em Pedra Cinza-Escura (sobrepõe todas as junções eliminando linhas brancas internas) -->
+          <!-- Camada 2: Revestimento Interno Unificado em Pedra Cinza-Escura e Pátio de Tijolo/Pedra Frontal -->
           <g stroke-linecap="round" stroke-linejoin="round">
             <polygon points="736.0,123.0 837.5,129.5 836.5,141.5 735.0,135.0" class="map-structure-shape" fill="url(#stone-path-pattern)" stroke="none" />
-            <polygon points="958.0,160.0 972.5,161.5 970.5,202.0 955.0,201.0" class="map-structure-shape" fill="url(#stone-path-pattern)" stroke="none" />
+            <!-- Canteiro / Mureta Baixa de Pedra Seca Ocre em frente à Calçada da Casinha (início suave do talude Fogueira -> Casinha -> Pomar) -->
+            <polyline points="742.0,143.2 762.0,144.8 781.0,146.2" fill="none" stroke="#d97706" stroke-width="3.2" stroke-dasharray="4,1.8" stroke-linecap="round" pointer-events="none" />
+            <polyline points="790.5,146.8 815.0,148.5 834.0,150.5" fill="none" stroke="#d97706" stroke-width="3.2" stroke-dasharray="4,1.8" stroke-linecap="round" pointer-events="none" />
+            <polygon points="883.0,143.2 953.0,149.0 952.0,159.8 882.5,154.0" class="map-structure-shape" fill="rgba(198, 162, 128, 0.82)" stroke="rgba(226, 232, 240, 0.65)" stroke-width="0.8" />
+            <!-- Juntas irregulares das lajes de pedra do pátio frontal do subsolo -->
+            <line x1="900.5" y1="144.6" x2="899.5" y2="155.3" stroke="rgba(120, 92, 68, 0.55)" stroke-width="0.7" pointer-events="none" />
+            <line x1="918.0" y1="146.1" x2="917.0" y2="156.8" stroke="rgba(120, 92, 68, 0.55)" stroke-width="0.7" pointer-events="none" />
+            <line x1="935.5" y1="147.5" x2="934.5" y2="158.2" stroke="rgba(120, 92, 68, 0.55)" stroke-width="0.7" pointer-events="none" />
+            <!-- Degrau central de pedra + Canteiros em patamar (esquerdo mais largo junto à grelha, direito estreito liberando o caminho diagonal em tijolo) -->
+            <polygon points="901.5,136.0 916.2,137.1 915.7,143.6 901.0,142.5" fill="rgba(116, 72, 46, 0.82)" stroke="#cbd5e1" stroke-width="0.9" pointer-events="none" />
+            <polygon points="917.2,137.2 924.8,137.8 924.3,144.2 916.7,143.6" fill="rgba(182, 168, 152, 0.88)" stroke="#e2e8f0" stroke-width="0.8" pointer-events="none" />
+            <polygon points="925.8,137.5 951.8,139.6 951.2,146.4 925.3,144.3" fill="rgba(116, 72, 46, 0.82)" stroke="#cbd5e1" stroke-width="0.9" pointer-events="none" />
+            <!-- Terraço Frontal Sul da Casa 6×6m (lajota terracota + borda em mosaico azul + daybed redondo + banco de concreto) -->
+            <polygon points="878.0,295.0 948.0,301.4 946.6,317.4 876.5,311.2" class="map-structure-shape" fill="rgba(180, 108, 72, 0.78)" stroke="rgba(226, 232, 240, 0.55)" stroke-width="0.8" />
+            <line x1="876.5" y1="311.2" x2="946.6" y2="317.4" stroke="#38bdf8" stroke-width="1.35" pointer-events="none" />
+            <circle cx="891.5" cy="304.2" r="5.4" fill="rgba(120, 74, 46, 0.88)" stroke="#fef3c7" stroke-width="0.9" pointer-events="none" />
+            <rect x="933.5" y="309.5" width="9.6" height="4.2" rx="0.8" transform="rotate(5.2 938.3 311.6)" fill="rgba(203, 213, 225, 0.85)" stroke="#64748b" stroke-width="0.7" pointer-events="none" />
             <path
               d="M 932.0 307.0
                  C 933.0 317.0, 945.0 321.0, 958.0 323.0
@@ -3323,6 +3531,10 @@ permalink: /lote/
                  C 940.0 395.0, 938.0 402.0, 936.0 410.0
                  L 972.0 418.0
                  L 1119.0 448.0
+                 L 1127.2 551.0
+                 L 1151.5 555.5
+                 L 1145.5 446.5
+                 C 1143.0 416.0, 1131.0 401.0, 1119.0 408.0
                  L 1114.0 388.0
                  L 992.0 368.0
                  C 998.0 352.0, 999.0 336.0, 993.0 326.0
@@ -3331,14 +3543,27 @@ permalink: /lote/
               class="map-structure-shape"
               fill="url(#stone-path-pattern)"
               stroke="none" />
+            <!-- Meio-fio interno separando a continuação plana da calçada/garagem (5,90m) da Rampa de Pedras Rente ao Muro (5,90m -> 8,60m -> Rua 8,90m) -->
+            <path
+              d="M 972.0 400.0 C 980.0 398.0, 986.0 387.0, 992.0 385.5 L 1119.0 410.6 C 1131.0 403.0, 1143.0 417.0, 1145.5 446.5 L 1151.5 555.5"
+              fill="none"
+              stroke="rgba(226, 232, 240, 0.82)"
+              stroke-width="1.5"
+              pointer-events="none" />
+            <!-- Juntas transversais de tração na Rampa de Pedra p/ Carros -->
+            <line x1="1008.0" y1="388.7" x2="1006.5" y2="424.9" stroke="rgba(148, 163, 184, 0.42)" stroke-width="0.9" pointer-events="none" />
+            <line x1="1032.0" y1="393.4" x2="1030.5" y2="429.8" stroke="rgba(148, 163, 184, 0.42)" stroke-width="0.9" pointer-events="none" />
+            <line x1="1056.0" y1="398.1" x2="1054.5" y2="434.7" stroke="rgba(148, 163, 184, 0.42)" stroke-width="0.9" pointer-events="none" />
+            <line x1="1080.0" y1="402.9" x2="1078.5" y2="439.6" stroke="rgba(148, 163, 184, 0.42)" stroke-width="0.9" pointer-events="none" />
+            <line x1="1104.0" y1="407.6" x2="1102.5" y2="444.6" stroke="rgba(148, 163, 184, 0.42)" stroke-width="0.9" pointer-events="none" />
 
-            <path d="M 832.0 139.0 L 883.5 159.0" fill="none" stroke="url(#stone-path-pattern)" stroke-width="11.0" />
-            <path d="M 881.0 156.0 L 874.5 232.0 L 879.0 232.5 L 875.5 301.0" fill="none" stroke="url(#stone-path-pattern)" stroke-width="11.5" />
-            <path d="M 875.5 301.0 L 957.0 307.5" fill="none" stroke="url(#stone-path-pattern)" stroke-width="11.5" />
-            <path d="M 964.0 161.5 L 961.5 198.0 L 956.5 242.0 L 953.0 307.5" fill="none" stroke="url(#stone-path-pattern)" stroke-width="12.0" />
-            <path d="M 961.5 187.5 L 972.5 187.5" fill="none" stroke="url(#stone-path-pattern)" stroke-width="8.6" />
-            <path d="M 784.0 133.0 L 784.5 172.0 L 790.0 206.0 L 791.0 225.0 C 792.0 236.0, 798.0 243.0, 810.0 251.0 L 860.0 289.5 C 867.0 295.0, 872.5 300.0, 878.0 301.5" fill="none" stroke="url(#stone-path-pattern)" stroke-width="10.0" />
-            <path d="M 962.0 198.0 C 966.0 212.0, 969.0 235.0, 984.0 251.0 L 1011.0 268.0 L 1038.0 271.5 C 1048.0 272.0, 1052.0 267.0, 1052.5 256.0 L 1052.0 205.0" fill="none" stroke="url(#stone-path-pattern)" stroke-width="10.0" />
+            <path d="M 835.5 135.2 C 858.0 137.0, 879.0 140.2, 895.0 145.0" fill="none" stroke="rgba(176, 102, 66, 0.88)" stroke-width="9.6" />
+            <path d="M 832.0 139.0 L 882.5 157.5" fill="none" stroke="url(#stone-path-pattern)" stroke-width="9.8" />
+            <path d="M 881.0 156.0 L 874.5 232.0 L 879.0 232.5 L 876.5 303.5" fill="none" stroke="url(#stone-path-pattern)" stroke-width="11.2" />
+            <path d="M 966.5 155.5 L 966.0 187.5 L 962.5 218.0 L 956.5 248.0 L 948.2 308.0" fill="none" stroke="url(#stone-path-pattern)" stroke-width="10.4" />
+            <path d="M 966.0 187.5 L 972.5 187.5" fill="none" stroke="url(#stone-path-pattern)" stroke-width="8.2" />
+            <path d="M 784.0 133.0 L 784.5 172.0 L 790.0 206.0 L 791.0 225.0 C 792.0 236.0, 798.0 243.0, 810.0 251.0 L 860.0 289.5 C 867.0 295.0, 872.5 300.5, 876.8 304.0" fill="none" stroke="url(#stone-path-pattern)" stroke-width="10.0" />
+            <path d="M 966.0 198.0 C 968.0 214.0, 970.0 235.0, 984.0 251.0 L 1011.0 268.0 L 1038.0 271.5 C 1048.0 272.0, 1052.0 267.0, 1052.5 256.0 L 1052.0 205.0" fill="none" stroke="url(#stone-path-pattern)" stroke-width="10.0" />
             <path d="M 1011.0 268.0 C 990.0 269.0, 972.0 276.0, 962.0 291.0 C 958.0 300.0, 958.0 310.0, 962.0 318.0" fill="none" stroke="url(#stone-path-pattern)" stroke-width="10.5" />
 
             <!-- Degraus do Caminho da Escada (Linha Vermelha: entre a curva azul superior e a reconexão c/ o calçamento inferior) -->
@@ -3348,6 +3573,9 @@ permalink: /lote/
             <line x1="954.0" y1="381.0" x2="964.0" y2="380.0" stroke="rgba(226, 232, 240, 0.70)" stroke-width="1.1" pointer-events="none" />
             <line x1="946.0" y1="387.5" x2="956.5" y2="387.5" stroke="rgba(226, 232, 240, 0.70)" stroke-width="1.1" pointer-events="none" />
             <line x1="941.5" y1="395.0" x2="953.0" y2="395.5" stroke="rgba(226, 232, 240, 0.70)" stroke-width="1.1" pointer-events="none" />
+            <!-- Canteiro Lateral Leste de Pedra c/ Espada-de-São-Jorge (junto à parede leste da Casa 6×6m) + Pilarzinho de Tijolo na Bifurcação em Y -->
+            <polygon points="953.4,241.0 957.6,241.5 952.6,300.5 948.6,300.0" fill="rgba(22, 101, 52, 0.72)" stroke="#cbd5e1" stroke-width="0.85" pointer-events="none" />
+            <rect x="977.6" y="237.6" width="4.8" height="4.8" rx="0.7" fill="#c2410c" stroke="#fed7aa" stroke-width="0.8" pointer-events="none" />
           </g>
         </g>
 
@@ -3372,27 +3600,27 @@ permalink: /lote/
           </text>
         </g>
 
-        <!-- ESTRUTURA 1E: Garagem & Pátio de Acesso (alinhada perfeitamente à ortofoto e ao muro de contenção até a Divisa Jair) -->
+        <!-- ESTRUTURA 1E: Garagem, Continuação da Calçada & Rampa de Pedras Rente ao Muro até a Rua (+3m) -->
         <g class="map-structure-group" data-structure-id="garage">
           <polygon
-            points="938,352 978,356 1114,388 1119,448 972,418 934,410"
+            points="938,352 978,356 1114,388 1119,408 1145,446 1151,555 1127,551 1119,448 972,418 934,410"
             class="map-structure-shape"
-            fill="rgba(16, 185, 129, 0.24)"
+            fill="rgba(16, 185, 129, 0.20)"
             stroke="#34d399"
             stroke-width="1.8"
             stroke-dasharray="4,2" />
           <line x1="952" y1="354" x2="948" y2="412" stroke="rgba(110, 231, 183, 0.38)" stroke-width="1.0" pointer-events="none" />
           <line x1="966" y1="355" x2="962" y2="415" stroke="rgba(110, 231, 183, 0.38)" stroke-width="1.0" pointer-events="none" />
           <line x1="980" y1="357" x2="976" y2="418" stroke="rgba(110, 231, 183, 0.38)" stroke-width="1.0" pointer-events="none" />
-          <text class="map-element-label" data-label-px="1024" data-label-py="398" x="1024" y="393" fill="#ffffff" font-size="9.0" font-weight="700" text-anchor="middle" pointer-events="none">
-            Garagem &amp; Acesso
+          <text class="map-element-label" data-label-px="1044" data-label-py="384" x="1044" y="384" fill="#ffffff" font-size="8.2" font-weight="700" text-anchor="middle" pointer-events="none">
+            Garagem &amp; Calçada (5,9m)
           </text>
-          <text class="map-element-label" data-label-px="1024" data-label-py="398" x="1024" y="404" fill="#a7f3d0" font-size="7.4" font-family="JetBrains Mono, monospace" text-anchor="middle" pointer-events="none">
-            até Divisa Jair
+          <text class="map-element-label" data-label-px="1055" data-label-py="418" data-label-rot="11.5" x="1055" y="418" fill="#fde68a" font-size="7.4" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle" transform="rotate(11.5, 1055, 418)" pointer-events="none">
+            Rampa de Pedras ↗ Rua (+3m)
           </text>
         </g>
 
-        <!-- ESTRUTURA 1F: Muro de Pedra & Fatia Triangular do Muro até a Estrada -->
+        <!-- ESTRUTURA 1F: Muro de Pedra (2,95m Esq -> 0,30m Dir) & Fatia Triangular Superior (+3m) até a Estrada -->
         <g class="map-structure-group" data-structure-id="wall-slice-triangle">
           <polygon
             points="934,410 972,418 1119,448 1127.9,548 936,428"
@@ -3400,9 +3628,35 @@ permalink: /lote/
             fill="rgba(132, 204, 22, 0.20)"
             stroke="#84cc16"
             stroke-width="1.5" />
-          <!-- Muro de Contenção em Blocos de Pedra (divisa real na ortofoto entre o Pátio da Garagem e o Talude Sul) -->
-          <polyline points="934,410 972,418 1119,448" fill="none" stroke="#78350f" stroke-width="4.2" stroke-linecap="round" pointer-events="none" />
-          <polyline points="934,410 972,418 1119,448" fill="none" stroke="#f59e0b" stroke-width="2.6" stroke-dasharray="5,2.5" stroke-linecap="round" pointer-events="none" />
+          <!-- Muro de Contenção em Blocos de Basalto (2,95m na esquerda -> 0,30m na direita acompanhando a subida da rampa de pedras) -->
+          <polyline points="934,410 972,418 1119,448 1126.8,546" fill="none" stroke="#78350f" stroke-width="4.2" stroke-linecap="round" pointer-events="none" />
+          <polyline points="934,410 972,418 1119,448 1126.8,546" fill="none" stroke="#f59e0b" stroke-width="2.6" stroke-dasharray="5,2.5" stroke-linecap="round" pointer-events="none" />
+          <text class="map-element-label" data-label-px="1028" data-label-py="436" data-label-rot="11.6" x="1028" y="436" fill="#fed7aa" font-size="6.8" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle" transform="rotate(11.6, 1028, 436)" pointer-events="none">
+            Muro 2,95m → 0,30m
+          </text>
+        </g>
+
+        <!-- ESTRUTURA 1G: Sistema de Drenagem Pluvial Lateral (Calhas Meia-Cana Escalonadas + Canaleta + Grelha Metálica -> Lago) -->
+        <g class="map-structure-group" data-structure-id="house-drainage">
+          <title>Sistema de Drenagem Pluvial Lateral: 5 calhas meia-cana escalonadas em concreto c/ pedras, canaleta e grelha metálica desaguando no Lago</title>
+          <polygon
+            points="954.8,137.5 961.2,138.0 960.2,226.0 954.2,225.5"
+            class="map-structure-shape"
+            fill="rgba(148, 163, 184, 0.34)"
+            stroke="#cbd5e1"
+            stroke-width="1.2" />
+          <line x1="957.4" y1="224.0" x2="957.8" y2="138.0" stroke="#38bdf8" stroke-width="2.0" stroke-dasharray="3,2" pointer-events="none" />
+          <!-- 5 Calhas Meia-Cana Escalonadas de Concreto na rampa lateral esquerda/leste -->
+          <path d="M 954.8 218.0 Q 957.4 215.0, 960.0 218.0" fill="none" stroke="#e2e8f0" stroke-width="1.6" pointer-events="none" />
+          <path d="M 954.9 205.0 Q 957.5 202.0, 960.1 205.0" fill="none" stroke="#e2e8f0" stroke-width="1.6" pointer-events="none" />
+          <path d="M 955.0 192.0 Q 957.6 189.0, 960.2 192.0" fill="none" stroke="#e2e8f0" stroke-width="1.6" pointer-events="none" />
+          <path d="M 955.1 179.0 Q 957.7 176.0, 960.3 179.0" fill="none" stroke="#e2e8f0" stroke-width="1.6" pointer-events="none" />
+          <path d="M 955.2 166.0 Q 957.8 163.0, 960.4 166.0" fill="none" stroke="#e2e8f0" stroke-width="1.6" pointer-events="none" />
+          <!-- Grelha Metálica de Drenagem (ponte de passagem entre o pátio frontal do subsolo e o jardim do Domo) -->
+          <rect x="953.2" y="141.5" width="9.2" height="8.2" rx="1.2" fill="#7c2d12" stroke="#d97706" stroke-width="1.1" pointer-events="none" />
+          <line x1="954.2" y1="143.6" x2="961.4" y2="143.6" stroke="#fdba74" stroke-width="0.8" pointer-events="none" />
+          <line x1="954.2" y1="145.6" x2="961.4" y2="145.6" stroke="#fdba74" stroke-width="0.8" pointer-events="none" />
+          <line x1="954.2" y1="147.6" x2="961.4" y2="147.6" stroke="#fdba74" stroke-width="0.8" pointer-events="none" />
         </g>
 
         <!-- ESTRUTURA 1A: Lago / Tanque (WIP Pond • Azul) -->
@@ -3431,15 +3685,50 @@ permalink: /lote/
             fill="url(#bamboo-web-pattern)"
             stroke="#84cc16"
             stroke-width="2.2" />
-          <text class="map-element-label" data-label-px="1050.0" data-label-py="100" x="1050.0" y="94" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle" pointer-events="none">
+          <!-- Quadro de Rede Horizontal Suspensa Embutido no Deck Sudoeste + Escada Noroeste p/ o Lago -->
+          <polygon points="1024.0,113.0 1046.0,114.5 1045.0,138.5 1023.0,137.0" fill="rgba(254, 243, 199, 0.24)" stroke="#fde68a" stroke-width="1.2" pointer-events="none" />
+          <line x1="1024.0" y1="121.5" x2="1045.6" y2="123.0" stroke="rgba(254, 243, 199, 0.45)" stroke-width="0.7" pointer-events="none" />
+          <line x1="1023.5" y1="129.5" x2="1045.3" y2="131.0" stroke="rgba(254, 243, 199, 0.45)" stroke-width="0.7" pointer-events="none" />
+          <line x1="1031.5" y1="113.5" x2="1030.5" y2="137.5" stroke="rgba(254, 243, 199, 0.45)" stroke-width="0.7" pointer-events="none" />
+          <line x1="1038.5" y1="114.0" x2="1037.5" y2="138.0" stroke="rgba(254, 243, 199, 0.45)" stroke-width="0.7" pointer-events="none" />
+          <circle cx="1058.0" cy="68.0" r="4.8" fill="rgba(226, 232, 240, 0.28)" stroke="#cbd5e1" stroke-width="0.8" pointer-events="none" />
+          <text class="map-element-label" data-label-px="1050.0" data-label-py="96" x="1050.0" y="90" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle" pointer-events="none">
             Bambu &amp; Redes
           </text>
-          <text class="map-element-label" data-label-px="1050.0" data-label-py="100" x="1050.0" y="106" fill="#d9f99d" font-size="8" font-family="JetBrains Mono, monospace" text-anchor="middle" pointer-events="none">
+          <text class="map-element-label" data-label-px="1050.0" data-label-py="96" x="1050.0" y="102" fill="#d9f99d" font-size="8" font-family="JetBrains Mono, monospace" text-anchor="middle" pointer-events="none">
             4,5m × 8,6m
           </text>
         </g>
 
-        <!-- ESTRUTURA 1C: Domo • Estufa (Ø 6,0 m = 60 px • Verde) -->
+        <!-- ESTRUTURA 1B-2: Pergolado de Madeira & Deck (atrás do Domo 6m, no canto da Estrutura de Bambu & Redes) -->
+        <g class="map-structure-group" data-structure-id="pergolado-bambu">
+          <title>Pergolado de Madeira &amp; Deck atrás do Domo 6m, conectado ao canto Sul de Bambu &amp; Redes e ao caminho curvo leste</title>
+          <!-- Passarela de Deck conectando o Pergolado ao Deck de Bambu & Redes -->
+          <polygon points="1035.0,147.0 1073.0,149.5 1072.5,154.5 1034.5,152.0" fill="rgba(180, 130, 86, 0.42)" stroke="none" pointer-events="none" />
+          <!-- Deck Principal em Tábua Corrida + Caibros Superiores do Pergolado -->
+          <polygon
+            points="1034.0,151.0 1075.0,154.0 1072.0,205.0 1031.0,202.0"
+            class="map-structure-shape"
+            fill="rgba(180, 120, 68, 0.36)"
+            stroke="#f59e0b"
+            stroke-width="2.0" />
+          <line x1="1033.5" y1="160.0" x2="1074.4" y2="163.0" stroke="rgba(253, 230, 138, 0.58)" stroke-width="1.3" pointer-events="none" />
+          <line x1="1032.9" y1="170.0" x2="1073.8" y2="173.0" stroke="rgba(253, 230, 138, 0.58)" stroke-width="1.3" pointer-events="none" />
+          <line x1="1032.3" y1="180.0" x2="1073.2" y2="183.0" stroke="rgba(253, 230, 138, 0.58)" stroke-width="1.3" pointer-events="none" />
+          <line x1="1031.7" y1="190.0" x2="1072.6" y2="193.0" stroke="rgba(253, 230, 138, 0.58)" stroke-width="1.3" pointer-events="none" />
+          <line x1="1031.2" y1="199.0" x2="1072.1" y2="202.0" stroke="rgba(253, 230, 138, 0.58)" stroke-width="1.3" pointer-events="none" />
+          <!-- Arco de Madeira Voltado ao Domo (oeste) + Roda de Ferro Ornamental (poste sudeste) -->
+          <path d="M 1033.0 162.0 Q 1029.5 177.5, 1031.8 194.0" fill="none" stroke="#fde68a" stroke-width="1.6" pointer-events="none" />
+          <circle cx="1071.5" cy="201.5" r="3.2" fill="none" stroke="#cbd5e1" stroke-width="1.1" pointer-events="none" />
+          <text class="map-element-label" data-label-px="1053.0" data-label-py="178.5" x="1053.0" y="175.5" fill="#ffffff" font-size="8.6" font-weight="700" text-anchor="middle" pointer-events="none">
+            Pergolado
+          </text>
+          <text class="map-element-label" data-label-px="1053.0" data-label-py="178.5" x="1053.0" y="185.0" fill="#fde68a" font-size="7.2" font-family="JetBrains Mono, monospace" text-anchor="middle" pointer-events="none">
+            4,2m × 5,1m
+          </text>
+        </g>
+
+        <!-- ESTRUTURA 1C: Domo • Estufa (Ø 6,0 m = 60 px • Base 40 cm em Telhas + Canteiro Anelar Elevado 40 cm + Mandala de Tijolos) -->
         <g class="map-structure-group" data-structure-id="dome">
           <!-- Portal / Vestíbulo Oeste do Domo -->
           <polygon
@@ -3448,13 +3737,27 @@ permalink: /lote/
             stroke="#4ade80"
             stroke-width="1.3"
             pointer-events="none" />
+          <!-- Base Circular Externa Elevada de 40 cm em Telhas Empilhadas -->
+          <circle
+            cx="1001.5" cy="188.5" r="31.0"
+            fill="none"
+            stroke="rgba(217, 119, 6, 0.82)"
+            stroke-width="2.2"
+            stroke-dasharray="3.5,1.6"
+            pointer-events="none" />
           <circle
             cx="1001.5" cy="188.5" r="29.8"
             class="map-structure-shape"
-            fill="rgba(34, 197, 94, 0.30)"
+            fill="rgba(34, 197, 94, 0.28)"
             stroke="#4ade80"
             stroke-width="2.5" />
-          <line x1="971.7" y1="188.5" x2="1031.3" y2="188.5" stroke="#bbf7d0" stroke-width="1.5" stroke-dasharray="2,2" pointer-events="none" />
+          <!-- Canteiro Anelar Interno Elevado (40 cm) + Mureta Interna de Telhas (r = 18.8px, aberta no portal oeste) + Mandala Concêntrica de Tijolos Terracota -->
+          <circle cx="1001.5" cy="188.5" r="18.6" fill="rgba(194, 92, 48, 0.34)" stroke="none" pointer-events="none" />
+          <path d="M 983.5 183.5 A 18.8 18.8 0 1 1 983.5 193.5" fill="none" stroke="#f59e0b" stroke-width="2.0" pointer-events="none" />
+          <circle cx="1001.5" cy="188.5" r="13.8" fill="none" stroke="rgba(251, 146, 60, 0.55)" stroke-width="0.8" stroke-dasharray="2.4,1.4" pointer-events="none" />
+          <circle cx="1001.5" cy="188.5" r="9.2" fill="none" stroke="rgba(251, 146, 60, 0.55)" stroke-width="0.8" stroke-dasharray="2.2,1.3" pointer-events="none" />
+          <circle cx="1001.5" cy="188.5" r="4.4" fill="rgba(34, 197, 94, 0.68)" stroke="#fde68a" stroke-width="0.9" pointer-events="none" />
+          <line x1="971.7" y1="188.5" x2="1031.3" y2="188.5" stroke="#bbf7d0" stroke-width="1.3" stroke-dasharray="2,2" pointer-events="none" />
           <text class="map-element-label" data-label-px="1001.5" data-label-py="185.5" x="1001.5" y="184.5" fill="#ffffff" font-size="10.5" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle" pointer-events="none">
             Ø 6,0m
           </text>
@@ -3587,22 +3890,75 @@ permalink: /lote/
             Fogo
           </text>
         </g>
-        <g class="map-structure-group" data-structure-id="atelie" tabindex="0" role="button" aria-label="Ateliê (8,6m × 8,2m): Clique para abrir a vitrine de marcenaria, luteria, mosaicos e protótipos do Dome-Builder">
+        <g class="map-structure-group" data-structure-id="atelie" tabindex="0" role="button" aria-label="Ateliê (8,6m × 8,2m, altura 5,0m com dois portões espelhados): Clique para abrir a vitrine de marcenaria, luteria, mosaicos e protótipos do Dome-Builder">
           <polygon
             points="622.0,55.0 692.0,91.0 653.0,163.0 585.0,127.0 598.0,104.0 563.0,73.0 568.0,61.0"
             class="map-structure-shape"
             fill="rgba(168, 85, 247, 0.28)"
             stroke="#a855f7"
             stroke-width="2.4" />
-          <!-- Cumeeiras e Águas do Telhado do Ateliê -->
+          <!-- Dois Portões Brancos Basculantes Espelhados na Fachada Sudeste (692,91 -> 653,163: direito aberto projetado sob o beiral, esquerdo fechado) -->
+          <line x1="687.5" y1="99.3" x2="674.5" y2="123.3" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round" pointer-events="none" />
+          <polygon points="687.5,99.3 696.2,103.8 683.2,127.8 674.5,123.3" fill="rgba(248, 250, 252, 0.22)" stroke="#f8fafc" stroke-width="0.9" stroke-dasharray="2,1.4" pointer-events="none" />
+          <line x1="670.5" y1="130.7" x2="657.5" y2="154.7" stroke="#f8fafc" stroke-width="2.4" stroke-dasharray="2.2,1.4" stroke-linecap="round" pointer-events="none" />
+          <!-- Cumeeiras (5,0 m de altura) e Águas do Telhado do Ateliê -->
           <line x1="631.0" y1="93.0" x2="632.0" y2="152.0" stroke="rgba(233, 213, 255, 0.65)" stroke-width="1.3" pointer-events="none" />
           <line x1="631.0" y1="93.0" x2="676.0" y2="83.0" stroke="rgba(233, 213, 255, 0.55)" stroke-width="1.1" pointer-events="none" />
           <line x1="631.0" y1="93.0" x2="565.0" y2="70.0" stroke="rgba(233, 213, 255, 0.55)" stroke-width="1.1" pointer-events="none" />
           <text class="map-element-label" data-label-px="636.0" data-label-py="112" x="636.0" y="105" fill="#ffffff" font-size="11.5" font-weight="700" text-anchor="middle" pointer-events="none">
-            Ateliê
+            Ateliê • 5,0m
           </text>
-          <text class="map-element-label" data-label-px="636.0" data-label-py="112" x="636.0" y="119" fill="#e9d5ff" font-size="9.5" font-family="JetBrains Mono, monospace" text-anchor="middle" pointer-events="none">
+          <text class="map-element-label" data-label-px="636.0" data-label-py="112" x="636.0" y="119" fill="#e9d5ff" font-size="9.0" font-family="JetBrains Mono, monospace" text-anchor="middle" pointer-events="none">
             8,6m × 8,2m
+          </text>
+        </g>
+
+        <!-- ESTRUTURA 4B: Domo Circular de Telhas Antigas s/ Cobertura (Ø 5,0 m = 50 px • WIP) + Talude Escavado, Valeta, Rampa & Muros de Pedra Seca Ocre -->
+        <g class="map-structure-group" data-structure-id="tile-dome-wip">
+          <title>Domo Circular de Telhas Antigas (Ø 5,0 m • WIP sem cobertura) c/ óculos circulares vazados em arco radial, rampa de terra vermelha e muros de contenção em pedra seca ocre (+0,95 m)</title>
+          <!-- Talude Escavado de Terra Vermelha atrás do Depósito (degrau de +0,95 m p/ o patamar superior) -->
+          <polyline points="442.0,169.0 518.0,170.0 575.5,170.2" fill="none" stroke="rgba(180, 83, 9, 0.72)" stroke-width="2.4" stroke-dasharray="5,2.5" stroke-linecap="round" pointer-events="none" />
+          <!-- Valeta Natural de Drenagem Pluvial na Base do Muro de Pedra Seca -->
+          <line x1="532.0" y1="163.8" x2="616.0" y2="164.2" stroke="rgba(56, 189, 248, 0.55)" stroke-width="1.6" stroke-dasharray="3,2" stroke-linecap="round" pointer-events="none" />
+          <!-- Rampa Diagonal de Terra Vermelha (acesso entre o pátio do Ateliê 2,40m e o patamar 3,35m do Domo de Telhas) -->
+          <polygon points="622.5,163.5 637.5,162.5 639.0,187.0 623.5,186.0" fill="rgba(180, 88, 52, 0.44)" stroke="none" pointer-events="none" />
+          <!-- Muro Principal de Contenção em Pedra Seca Ocre (frente Norte/Noroeste do Domo de Telhas) -->
+          <polyline points="575.5,169.5 598.5,169.0 622.0,169.8" fill="none" stroke="#92400e" stroke-width="4.2" stroke-linecap="round" pointer-events="none" />
+          <polyline points="575.5,169.5 598.5,169.0 622.0,169.8" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="3.6,1.8" stroke-linecap="round" pointer-events="none" />
+          <!-- Segundo Muro Curvo / Canteiro Elevado em Pedra Seca Ocre flanqueando a esquerda da Rampa (junto ao Ateliê) -->
+          <path d="M 638.5 157.5 Q 647.5 165.0, 648.5 175.5" fill="none" stroke="#92400e" stroke-width="3.8" stroke-linecap="round" pointer-events="none" />
+          <path d="M 638.5 157.5 Q 647.5 165.0, 648.5 175.5" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="3.2,1.8" stroke-linecap="round" pointer-events="none" />
+          <!-- Parede Cilíndrica Aberta (s/ telhado) de Telhas Antigas Empilhadas (Ø 5,0 m -> r_ext = 25px, r_int = 21.8px) -->
+          <circle
+            cx="599.0" cy="199.0" r="25.0"
+            class="map-structure-shape"
+            fill="rgba(180, 130, 92, 0.22)"
+            stroke="#cbd5e1"
+            stroke-width="3.4" />
+          <circle
+            cx="599.0" cy="199.0" r="25.0"
+            fill="none"
+            stroke="#d97706"
+            stroke-width="1.8"
+            stroke-dasharray="4,2.2"
+            pointer-events="none" />
+          <circle
+            cx="599.0" cy="199.0" r="21.8"
+            fill="rgba(124, 58, 28, 0.18)"
+            stroke="rgba(226, 232, 240, 0.65)"
+            stroke-width="1.0"
+            stroke-dasharray="2.5,2"
+            pointer-events="none" />
+          <!-- Óculos Circulares Vazados (frente NW 250°, lateral NE 302° e SE 96°) + Abertura de Entrada (328°) -->
+          <circle cx="590.4" cy="175.5" r="2.4" fill="#0f172a" stroke="#f8fafc" stroke-width="1.2" pointer-events="none" />
+          <circle cx="612.2" cy="177.8" r="2.4" fill="#0f172a" stroke="#f8fafc" stroke-width="1.2" pointer-events="none" />
+          <circle cx="596.4" cy="223.8" r="2.3" fill="#0f172a" stroke="#f8fafc" stroke-width="1.1" pointer-events="none" />
+          <line x1="618.5" y1="184.0" x2="622.5" y2="187.5" stroke="#fde68a" stroke-width="3.0" stroke-linecap="round" pointer-events="none" />
+          <text class="map-element-label" data-label-px="599.0" data-label-py="199" x="599.0" y="196" fill="#ffffff" font-size="8.6" font-weight="700" text-anchor="middle" pointer-events="none">
+            Domo Telhas
+          </text>
+          <text class="map-element-label" data-label-px="599.0" data-label-py="199" x="599.0" y="206" fill="#fde68a" font-size="7.4" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle" pointer-events="none">
+            Ø 5,0m • WIP
           </text>
         </g>
 
@@ -3633,11 +3989,17 @@ permalink: /lote/
         <!-- Camada de Linhas de Correlação Fruto Fotografado <-> Árvore Plantada -->
         <g id="svg-correlation-link-layer" pointer-events="none"></g>
 
+        <!-- Camada de Círculos de Copa em Escala Real 1:1 (copa_d_m via Drone ou Estimado) -->
+        <g id="svg-canopy-rings-layer" pointer-events="none"></g>
+
         <!-- Camada Dinâmica de Pinos Arrastáveis das Plantas -->
         <g id="svg-plants-pin-layer"></g>
 
         <!-- Camada Dinâmica de Pinos Fotográficos da Biodiversidade (Insetos, Flores, Frutos, Hortaliças e Fungos) -->
         <g id="svg-biodiversity-pin-layer"></g>
+
+        <!-- Camada de Alças Interativas de Calibração (Vértices das Construções e Raio de Copa) -->
+        <g id="svg-calibrator-handles-layer"></g>
       </svg>
       </div>
 
@@ -3700,10 +4062,23 @@ permalink: /lote/
             </button>
           </div>
 
-          <!-- Teleportes Rápidos do Modo Caminhar em 1ª Pessoa -->
-          <div id="diorama-walk-controls" class="diorama-pill-bar" role="group" aria-label="Pontos de partida para caminhar no terreno" hidden>
+          <!-- Teleportes Rápidos do Modo Caminhar em 1ª Pessoa + Seletor de Andares da Casa (Subsolo / 1º Andar / 2º Andar) -->
+          <div id="diorama-walk-controls" class="diorama-pill-bar" role="group" aria-label="Pontos de partida e andares da casa para caminhar no terreno" hidden>
             <span class="small text-info fw-bold px-1"><i class="bi bi-compass me-1" aria-hidden="true"></i>Ir para:</span>
             <div id="diorama-walk-presets-group" class="d-inline-flex flex-wrap align-items-center gap-1"></div>
+            <span class="lote-toolbar-sep" role="separator" aria-orientation="vertical"></span>
+            <div id="diorama-house-floor-group" class="d-inline-flex flex-wrap align-items-center gap-1" role="group" aria-label="Alternar andar da Casa A-Frame (atalhos: teclas [ e ] ou PageUp e PageDown)">
+              <span class="small text-warning fw-bold px-1" title="Você também pode entrar pelas portas ou subir/descer caminhando pelas escadas internas!"><i class="bi bi-layers-half me-1" aria-hidden="true"></i>Casa:</span>
+              <button type="button" class="diorama-ctrl-btn house-floor-chip lote-pressable" data-house-floor="1" aria-pressed="false" title="Ir para o Subsolo / Porão (2,4 m — portas verdes p/ o Lago e porta branca p/ o Domo)">
+                <span>Subsolo</span>
+              </button>
+              <button type="button" class="diorama-ctrl-btn house-floor-chip lote-pressable" data-house-floor="2" aria-pressed="false" title="Ir para o 1º Andar • Casa &amp; Home Office (5,4 m — porta de correr sul e janelas chanfradas)">
+                <span>1º Andar</span>
+              </button>
+              <button type="button" class="diorama-ctrl-btn house-floor-chip lote-pressable" data-house-floor="3" aria-pressed="false" title="Subir para o 2º Andar • Mezanino, Mansardas &amp; Varanda de Vidro (7,9 m — escada Tansu ou tecla ])">
+                <span>2º Andar ↗</span>
+              </button>
+            </div>
             <button type="button" id="btn-walk-back-iso" class="diorama-ctrl-btn lote-pressable" title="Voltar para a maquete isométrica 3D aérea">
               <i class="bi bi-box-fill text-info" aria-hidden="true"></i>
               <span>Visão Maquete</span>
@@ -3741,7 +4116,7 @@ permalink: /lote/
             <label for="diorama-growth-slider" class="diorama-slider-label">
               <i class="bi bi-tree-fill text-success me-1" aria-hidden="true"></i>Porte
             </label>
-            <input type="range" id="diorama-growth-slider" class="lote-brand-slider" min="2022" max="2032" step="1" value="2026">
+            <input type="range" id="diorama-growth-slider" class="lote-brand-slider" min="2022" max="2045" step="1" value="2026">
             <span id="diorama-growth-readout" class="diorama-slider-readout" style="color: #6ee7b7;">2026</span>
           </div>
         </div>
@@ -4450,6 +4825,16 @@ permalink: /lote/
         <input type="text" id="edit-mapa-y" class="form-control form-control-sm bg-dark border-secondary text-white" placeholder="Ex: 24.0 ou 24.0;25.1">
       </div>
 
+      <div class="col-md-6">
+        <label for="edit-copa-d" class="form-label small text-muted mb-1">Diâmetro da Copa <code>copa_d_m</code> (m, múltiplos por <code>;</code>)</label>
+        <input type="text" id="edit-copa-d" name="copa_d_m" class="form-control form-control-sm bg-dark border-secondary text-white" placeholder="Ex: 2.4 ou 2.6;2.1 (Drone)">
+      </div>
+
+      <div class="col-md-6">
+        <label for="edit-altura-m" class="form-label small text-muted mb-1">Altura Medida <code>altura_m</code> (m, múltiplos por <code>;</code>)</label>
+        <input type="text" id="edit-altura-m" name="altura_m" class="form-control form-control-sm bg-dark border-secondary text-white" placeholder="Ex: 2.8 ou 3.1;2.5 (CHM Drone)">
+      </div>
+
       <div class="col-md-12">
         <label for="edit-nota-variedade" class="form-label small text-muted mb-1">Nota / Observação de Variedade (opcional)</label>
         <input type="text" id="edit-nota-variedade" class="form-control form-control-sm bg-dark border-secondary text-white" placeholder="Ex: Polinizadora, Porta-enxerto, Seleção SC...">
@@ -4755,9 +5140,12 @@ permalink: /lote/
 <script id="lote-initial-categories-json" type="application/json">
   {{ site.data.lote_categorias | jsonify }}
 </script>
+<script id="lote-initial-snapshots-json" type="application/json">
+  {{ site.data.lote_snapshots | jsonify }}
+</script>
 
-<script src="/assets/js/lote-3d-diorama.js?v=5"></script>
-<script src="/assets/js/lote-manager.js?v=25"></script>
+<script src="/assets/js/lote-3d-diorama.js?v=29"></script>
+<script src="/assets/js/lote-manager.js?v=31"></script>
 <script>
   (function () {
     'use strict';
@@ -4768,10 +5156,12 @@ permalink: /lote/
 
       var initialUnifiedEl = document.getElementById('lote-initial-unified-json');
       var initialCategoriesEl = document.getElementById('lote-initial-categories-json');
+      var initialSnapshotsEl = document.getElementById('lote-initial-snapshots-json');
       var defaultPlants = [];
       var categories = [];
       var defaultBiodiversity = [];
       var biodiversityItems = [];
+      var snapshotsList = [];
 
       try {
         var rawUnified = initialUnifiedEl ? JSON.parse(initialUnifiedEl.textContent || '[]') : [];
@@ -4781,8 +5171,13 @@ permalink: /lote/
         defaultPlants = splitData.plants;
         defaultBiodiversity = splitData.biodiversity;
         categories = JSON.parse(initialCategoriesEl.textContent || '[]');
+        var rawSnaps = initialSnapshotsEl ? JSON.parse(initialSnapshotsEl.textContent || '[]') : [];
+        snapshotsList = Lote.normalizeSnapshotsList ? Lote.normalizeSnapshotsList(rawSnaps) : [];
       } catch (err) {
         console.error('Erro ao carregar dados iniciais unificados do lote:', err);
+      }
+      if (!snapshotsList || snapshotsList.length === 0) {
+        snapshotsList = Lote.normalizeSnapshotsList ? Lote.normalizeSnapshotsList([]) : [];
       }
 
       biodiversityItems = defaultBiodiversity.map(function (b) {
@@ -4943,13 +5338,43 @@ permalink: /lote/
       var mapStudioPanel = document.getElementById('lote-map-studio-panel');
       var svgMap = document.getElementById('lote-proportional-svg');
       var svgSatelliteLayer = document.getElementById('svg-satellite-layer');
+      var svgSatellitePrimaryImg = document.getElementById('svg-satellite-primary-img');
+      var svgSatelliteCompareGroup = document.getElementById('svg-satellite-compare-group');
+      var svgSatelliteCompareImg = document.getElementById('svg-satellite-compare-img');
+      var satelliteCompareClipRect = document.getElementById('satellite-compare-clip-rect');
+      var svgSatelliteSplitLine = document.getElementById('svg-satellite-split-line');
       var svgGridLayer = document.getElementById('svg-grid-layer');
       var svgStructuresLayer = document.getElementById('svg-structures-layer');
       var svgCorrelationLayer = document.getElementById('svg-correlation-link-layer');
+      var svgCanopyRingsLayer = document.getElementById('svg-canopy-rings-layer');
       var svgPinsLayer = document.getElementById('svg-plants-pin-layer');
       var svgBioPinsLayer = document.getElementById('svg-biodiversity-pin-layer');
+      var svgCalibratorHandlesLayer = document.getElementById('svg-calibrator-handles-layer');
       var btnToggleSatellite = document.getElementById('btn-toggle-satellite');
       var btnToggleGrid = document.getElementById('btn-toggle-grid');
+      var btnToggleCalibrator = document.getElementById('btn-toggle-calibrator');
+      var loteSnapshotBar = document.getElementById('lote-snapshot-bar');
+      var snapshotPrimarySelect = document.getElementById('snapshot-primary-select');
+      var snapshotGsdBadge = document.getElementById('snapshot-gsd-badge');
+      var btnToggleSnapshotCompare = document.getElementById('btn-toggle-snapshot-compare');
+      var snapshotCompareControls = document.getElementById('snapshot-compare-controls');
+      var snapshotCompareSelect = document.getElementById('snapshot-compare-select');
+      var snapshotSplitSlider = document.getElementById('snapshot-split-slider');
+      var snapshotSplitReadout = document.getElementById('snapshot-split-readout');
+      var inputLocalOrthoPreview = document.getElementById('input-local-ortho-preview');
+      var droneCalibratorBar = document.getElementById('lote-drone-calibrator-bar');
+      var calibratorStructureSelect = document.getElementById('calibrator-structure-select');
+      var calibratorMetricsReadout = document.getElementById('calibrator-metrics-readout');
+      var btnCalibratorDownloadSync = document.getElementById('btn-calibrator-download-sync');
+      var btnCalibratorCopyJson = document.getElementById('btn-calibrator-copy-json');
+      var calibratorCopyJsonLabel = document.getElementById('calibrator-copy-json-label');
+      var btnCalibratorReset = document.getElementById('btn-calibrator-reset');
+      var activeSnapshotId = snapshotsList.length > 0 ? snapshotsList[snapshotsList.length - 1].id : '2026-base';
+      var compareSnapshotId = '';
+      var snapshotSplitPercent = 50;
+      var calibratorActive = false;
+      var activeCalibratorStructureId = 'dome';
+      var renderCalibratorHandlesOverlay = function () {};
       var btnMapFullscreen = document.getElementById('btn-map-fullscreen');
       var fullscreenBtnLabel = document.getElementById('fullscreen-btn-label');
       var zoomBtns = document.querySelectorAll('.map-zoom-btn');
@@ -5182,11 +5607,16 @@ permalink: /lote/
       var STRUCTURE_PHOTO_IDS = {
         'dome': ['domo-geodesico-exterior', 'domo-geodesico-interior-mosaico', 'domo-geodesico-mandala-tijolos'],
         'atelie': ['atelie-oficina-domo-suspenso', 'atelie-dome-builder-visao-ar', 'atelie-fachada-espinha-peixe'],
+        'tile-dome-wip': ['construcao-domo-telhas-antigas-5m'],
         'main-house': ['construcao-casa-aframe-fachada', 'construcao-casa-aframe-solar', 'construcao-casa-aframe-noite'],
+        'house-drainage': ['construcao-casa-aframe-fachada'],
         'bamboo-structure': ['construcao-bambu-pavilhao-noite'],
+        'pergolado-bambu': ['construcao-conjunto-caminhos-domo', 'construcao-bambu-pavilhao-noite'],
         'wip-pond': ['construcao-lago-pedra-basalto'],
         'stone-paths': ['construcao-conjunto-caminhos-domo'],
+        'casinha': ['construcao-casinha-espiral-ervas', 'construcao-fogao-lenha-barro'],
         'little-house': ['construcao-casinha-espiral-ervas', 'construcao-fogao-lenha-barro'],
+        'patio-circle': ['construcao-casinha-espiral-ervas'],
         'wall-slice-triangle': ['construcao-muro-pedra-orgao-bambu'],
         'garage': ['construcao-muro-pedra-orgao-bambu']
       };
@@ -6414,7 +6844,65 @@ permalink: /lote/
         if (svgPinsLayer) {
           svgPinsLayer.style.display = activeLayerState.plants ? '' : 'none';
         }
+        renderCanopyRingsOverlay(pinnedItems, matchedIds, hasAnyFocusContext, isFewPlantResults);
         renderBiodiversityMapPins(zScale);
+        renderCalibratorHandlesOverlay();
+      }
+
+      // Render 1:1 scale botanical canopy circles (measured via DJI Mini 5 Pro CHM or estimated by ontogeny)
+      function resolvePinCanopyDiameterMeters(plantObj, pinIndex, pinObj) {
+        if (pinObj && typeof pinObj.copaD === 'number' && pinObj.copaD > 0) {
+          return { diameterM: pinObj.copaD, isMeasured: true };
+        }
+        if (window.LoteDiorama3D && window.LoteDiorama3D.computeTreeOntogeny) {
+          var onto = window.LoteDiorama3D.computeTreeOntogeny(plantObj, 2026, pinIndex || 0);
+          return {
+            diameterM: Math.max(0.24, Number(onto.crownDiameterM || (onto.crownRadiusM * 2)) || 0.5),
+            isMeasured: Boolean(onto.measuredCrownDiameterM)
+          };
+        }
+        return { diameterM: 1.2, isMeasured: false };
+      }
+
+      function renderCanopyRingsOverlay(pinnedItems, matchedIds, hasAnyFocusContext, isFewPlantResults) {
+        if (!svgCanopyRingsLayer) return;
+        while (svgCanopyRingsLayer.firstChild) svgCanopyRingsLayer.removeChild(svgCanopyRingsLayer.firstChild);
+        var showRings = Boolean((activeLayerState.canopies || calibratorActive) && activeLayerState.plants);
+        svgCanopyRingsLayer.style.display = showRings ? '' : 'none';
+        if (!showRings || !Array.isArray(pinnedItems)) return;
+
+        var pinsByPlant = {};
+        for (var i = 0; i < pinnedItems.length; i++) {
+          var it = pinnedItems[i];
+          var p = it.plant;
+          if (!pinsByPlant[p.id]) {
+            pinsByPlant[p.id] = Lote.parsePlantPins(p);
+          }
+          var pinObj = pinsByPlant[p.id][it.pinIndex] || null;
+          var catObj = categoryMap[p.categoria_id] || { cor_hex: '#10b981' };
+          var color = catObj.cor_hex || '#10b981';
+          var canopyInfo = resolvePinCanopyDiameterMeters(p, it.pinIndex, pinObj);
+          var radiusPx = Math.max(2.2, Lote.metersToPx(canopyInfo.diameterM * 0.5));
+          var isVis = Boolean(matchedIds[p.id]);
+          var isSelected = selectedSpotlightPlantId === p.id || selectedPlantIds.indexOf(p.id) !== -1;
+          var isHov = hoveredCorrelatedPlantId === p.id || hoveredSearchPlantId === p.id;
+          var isHi = isSelected || isHov || (isVis && isFewPlantResults);
+
+          var ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          ring.setAttribute('class', 'svg-canopy-ring');
+          ring.setAttribute('cx', String(it.cx));
+          ring.setAttribute('cy', String(it.cy));
+          ring.setAttribute('r', String(Math.round(radiusPx * 10) / 10));
+          ring.setAttribute('fill', color);
+          ring.setAttribute('fill-opacity', isHi ? '0.24' : (isVis ? (hasAnyFocusContext ? '0.07' : '0.14') : '0.03'));
+          ring.setAttribute('stroke', isHi ? '#fde047' : color);
+          ring.setAttribute('stroke-width', isHi ? '1.6' : (canopyInfo.isMeasured ? '1.35' : '1.0'));
+          ring.setAttribute('stroke-opacity', isHi ? '0.95' : (isVis ? '0.72' : '0.2'));
+          if (!canopyInfo.isMeasured) {
+            ring.setAttribute('stroke-dasharray', '3.2,2.2');
+          }
+          svgCanopyRingsLayer.appendChild(ring);
+        }
       }
 
       // Draw dashed gold correlation link(s) between a biodiversity record and its correlated planted tree(s)
@@ -7798,6 +8286,9 @@ permalink: /lote/
         if (svgPinsLayer) {
           svgPinsLayer.style.display = activeLayerState.plants ? '' : 'none';
         }
+        if (svgCanopyRingsLayer) {
+          svgCanopyRingsLayer.style.display = ((activeLayerState.canopies || calibratorActive) && activeLayerState.plants) ? '' : 'none';
+        }
 
         var showOrchard = Boolean(activeLayerState.plants);
         if (orchardCategoriesSection) orchardCategoriesSection.hidden = !showOrchard;
@@ -8789,7 +9280,9 @@ permalink: /lote/
             placa_linha_3: 'Nativa do Brasil',
             status_cultivar: 'Confirmado',
             mapa_x: '',
-            mapa_y: ''
+            mapa_y: '',
+            copa_d_m: '',
+            altura_m: ''
           };
         }
 
@@ -8808,6 +9301,10 @@ permalink: /lote/
         document.getElementById('edit-status-cultivar').value = p.status_cultivar || 'Confirmado';
         document.getElementById('edit-mapa-x').value = p.mapa_x || '';
         document.getElementById('edit-mapa-y').value = p.mapa_y || '';
+        var editCopaEl = document.getElementById('edit-copa-d');
+        var editAlturaEl = document.getElementById('edit-altura-m');
+        if (editCopaEl) editCopaEl.value = p.copa_d_m || '';
+        if (editAlturaEl) editAlturaEl.value = p.altura_m || '';
         document.getElementById('edit-nota-variedade').value = p.nota_variedade || '';
 
         editDialog.showModal();
@@ -8882,7 +9379,9 @@ permalink: /lote/
             placa_linha_3: document.getElementById('edit-placa-linha-3').value.trim(),
             status_cultivar: document.getElementById('edit-status-cultivar').value,
             mapa_x: document.getElementById('edit-mapa-x').value.trim(),
-            mapa_y: document.getElementById('edit-mapa-y').value.trim()
+            mapa_y: document.getElementById('edit-mapa-y').value.trim(),
+            copa_d_m: (document.getElementById('edit-copa-d') || { value: '' }).value.trim(),
+            altura_m: (document.getElementById('edit-altura-m') || { value: '' }).value.trim()
           };
 
           var existingIdx = plants.findIndex(function (item) { return item.id === id; });
@@ -9049,6 +9548,9 @@ permalink: /lote/
           localStorage.removeItem(Lote.STORAGE_KEY_PLANTS);
           if (Lote.STORAGE_KEY_BIODIVERSITY) {
             localStorage.removeItem(Lote.STORAGE_KEY_BIODIVERSITY);
+          }
+          if (Lote.STORAGE_KEY_STRUCTURES_CAL) {
+            localStorage.removeItem(Lote.STORAGE_KEY_STRUCTURES_CAL);
           }
           localStorage.removeItem('ideiame_lote_plantas_v4');
           localStorage.removeItem('ideiame_lote_plantas_v3');
@@ -9303,7 +9805,17 @@ permalink: /lote/
         if (l3El) l3El.textContent = lines.line3;
         if (l4El) l4El.textContent = lines.line4;
         if (origEl) origEl.textContent = pObj.origem || pObj.placa_linha_3 || 'Brasil';
-        if (batchEl) batchEl.textContent = (pObj.plantio || '') + ' • Qtd: ' + (pObj.quantidade || '1');
+        if (batchEl) {
+          var batchTxt = (pObj.plantio || '') + ' • Qtd: ' + (pObj.quantidade || '1');
+          if (window.LoteDiorama3D && window.LoteDiorama3D.computeTreeOntogeny) {
+            var onto = window.LoteDiorama3D.computeTreeOntogeny(pObj, dioramaGrowthYear, pinIdx || 0);
+            var hTxt = onto.heightLabel || (onto.heightM < 1.0 ? Math.round(onto.heightM * 100) + 'cm' : onto.heightM.toFixed(1) + 'm');
+            var cDiamTxt = onto.crownDiameterM ? (' • Ø copa ' + onto.crownDiameterM.toFixed(1) + 'm') : '';
+            var srcTag = onto.measuredFromDrone ? ' [Drone]' : '';
+            batchTxt += ' • Em ' + dioramaGrowthYear + ': ' + onto.stageLabel + ' (~' + hTxt + cDiamTxt + ')' + srcTag;
+          }
+          batchEl.textContent = batchTxt;
+        }
 
         var isSelNow = selectedPlantIds.indexOf(pObj.id) !== -1;
         if (plantDetailSelLabel) {
@@ -9457,13 +9969,34 @@ permalink: /lote/
                 'X ' + target.x.toFixed(1) + 'm, Y ' + target.z.toFixed(1) + 'm';
             } else if (activeBaseView === 'walk' && dioramaViewer && dioramaViewer.getWalkPosition) {
               var wp = dioramaViewer.getWalkPosition();
-              mapCursorReadout.textContent = 'Caminhando: X ' + wp.x.toFixed(1) + 'm, Y ' + wp.z.toFixed(1) + 'm';
+              mapCursorReadout.textContent = 'Caminhando (' + (wp.floorLabel || 'Terreno') + '): X ' + wp.x.toFixed(1) + 'm, Y ' + wp.z.toFixed(1) + 'm • Alt ' + wp.elevation.toFixed(1) + 'm';
+            }
+          },
+          onFloorChange: function (floorNum, floorLabel) {
+            var floorBtns = document.querySelectorAll('.house-floor-chip');
+            for (var fb = 0; fb < floorBtns.length; fb++) {
+              var btnFl = Number(floorBtns[fb].getAttribute('data-house-floor'));
+              floorBtns[fb].setAttribute('aria-pressed', btnFl === floorNum ? 'true' : 'false');
+            }
+            if (mapCursorReadout && dioramaViewer && dioramaViewer.getWalkPosition) {
+              var wpNow = dioramaViewer.getWalkPosition();
+              mapCursorReadout.textContent = (floorLabel || 'Terreno') + ' • X ' + wpNow.x.toFixed(1) + 'm, Y ' + wpNow.z.toFixed(1) + 'm';
             }
           },
           onStatusAnnounce: function (msg) {
             announceStatus(msg);
           }
         });
+
+        var houseFloorChips = document.querySelectorAll('.house-floor-chip');
+        for (var hfc = 0; hfc < houseFloorChips.length; hfc++) {
+          houseFloorChips[hfc].addEventListener('click', function (e) {
+            if (!dioramaViewer || !dioramaViewer.setHouseFloor) return;
+            var targetFl = Number(e.currentTarget.getAttribute('data-house-floor')) || 2;
+            dioramaViewer.setHouseFloor(targetFl);
+            if (dioramaCanvasFocus) dioramaCanvasFocus.focus({ preventScroll: true });
+          });
+        }
 
         // Populate Walk Viewpoint Teleport buttons safely without innerHTML
         if (dioramaWalkPresetsGroup && Array.isArray(Diorama3D.WALK_PRESETS)) {
@@ -9512,6 +10045,9 @@ permalink: /lote/
         if (mapFloatingControls2D) mapFloatingControls2D.hidden = is3D;
         if (map2dZoomGroup) map2dZoomGroup.hidden = is3D;
         if (btnToggleGrid) btnToggleGrid.hidden = is3D;
+        if (btnToggleCalibrator) btnToggleCalibrator.hidden = is3D;
+        if (loteSnapshotBar) loteSnapshotBar.hidden = is3D;
+        if (droneCalibratorBar) droneCalibratorBar.hidden = is3D || !calibratorActive;
         if (dioramaStageEl) dioramaStageEl.hidden = !is3D;
 
         if (!is3D) {
@@ -9634,8 +10170,12 @@ permalink: /lote/
           dioramaGrowthYear = parseInt(dioramaGrowthSlider.value, 10) || 2026;
           if (dioramaGrowthReadout) dioramaGrowthReadout.textContent = String(dioramaGrowthYear);
           var desc = dioramaGrowthYear <= 2023
-            ? 'mudas jovens recém-plantadas'
-            : (dioramaGrowthYear >= 2030 ? 'pomar adulto com copa fechada' : 'porte em desenvolvimento');
+            ? 'mudas jovens do pomar base'
+            : (dioramaGrowthYear <= 2026
+              ? 'pomar 2022 frutificando + mudas 2026 (<50cm e Jequitibá 1,40m)'
+              : (dioramaGrowthYear <= 2032
+                ? 'pomar sub-adulto em expansão'
+                : (dioramaGrowthYear <= 2038 ? 'agrofloresta adulta estratificada' : 'dossel maduro com emergentes Jequitibá, Araucária e Palmeiras')));
           syncBrandSlider(dioramaGrowthSlider, 'Ano ' + dioramaGrowthYear + ' (' + desc + ')');
           syncDioramaWorldState();
         };
@@ -9659,7 +10199,9 @@ permalink: /lote/
             btnEl.addEventListener('pointerdown', function (e) {
               e.preventDefault();
               btnEl.classList.add('is-held');
-              if (btnEl.setPointerCapture) btnEl.setPointerCapture(e.pointerId);
+              if (btnEl.setPointerCapture && e.pointerId != null) {
+                try { btnEl.setPointerCapture(e.pointerId); } catch (_err) {}
+              }
               if (dioramaViewer) dioramaViewer.setVirtualMove(fwdVal, 0, turnVal);
             });
             btnEl.addEventListener('pointerup', stopVirtualWalk);
@@ -9773,13 +10315,655 @@ permalink: /lote/
           query: activeFilters.query,
           categoria_id: activeFilters.categoria_id,
           bioQuery: activeBioFilters.query,
-          bioGroup: activeBioFilters.grupo_id
+          bioGroup: activeBioFilters.grupo_id,
+          canopies: Boolean(activeLayerState.canopies),
+          snapshotId: activeSnapshotId && activeSnapshotId.indexOf('local-preview-') !== 0 ? activeSnapshotId : '',
+          compareSnapshotId: compareSnapshotId && compareSnapshotId.indexOf('local-preview-') !== 0 ? compareSnapshotId : '',
+          splitPercent: snapshotSplitPercent
         });
         var nextUrl = window.location.pathname + nextSearch + (window.location.hash || '');
         if (window.history && window.history.replaceState) {
           window.history.replaceState(null, '', nextUrl);
         }
       };
+
+      // =========================================================================
+      // Multi-Date Aerial Snapshot Switcher, Before/After Split Curtain,
+      // Local Orthophoto Preview & Interactive Construction/Canopy Calibrator
+      // =========================================================================
+      function findSnapshotById(snapId) {
+        if (!snapId) return null;
+        for (var i = 0; i < snapshotsList.length; i++) {
+          if (snapshotsList[i].id === snapId) return snapshotsList[i];
+        }
+        return null;
+      }
+
+      function populateSnapshotSelectOptions() {
+        var targets = [snapshotPrimarySelect, snapshotCompareSelect];
+        for (var t = 0; t < targets.length; t++) {
+          var sel = targets[t];
+          if (!sel) continue;
+          while (sel.firstChild) sel.removeChild(sel.firstChild);
+          for (var i = 0; i < snapshotsList.length; i++) {
+            var snap = snapshotsList[i];
+            var opt = document.createElement('option');
+            opt.value = snap.id;
+            opt.textContent = snap.label + (snap.gsdCm ? ' (' + String(snap.gsdCm).replace('.', ',') + ' cm/px)' : '');
+            sel.appendChild(opt);
+          }
+        }
+      }
+
+      function syncSnapshotViewportUI() {
+        if (loteSnapshotBar) {
+          loteSnapshotBar.classList.toggle('is-single-snapshot', snapshotsList.length <= 1);
+        }
+        var primarySnap = findSnapshotById(activeSnapshotId) || snapshotsList[snapshotsList.length - 1] || Lote.DEFAULT_BASE_SNAPSHOT;
+        if (!primarySnap) return;
+        activeSnapshotId = primarySnap.id;
+
+        if (snapshotPrimarySelect && snapshotPrimarySelect.value !== activeSnapshotId) {
+          snapshotPrimarySelect.value = activeSnapshotId;
+        }
+        if (svgSatellitePrimaryImg) {
+          svgSatellitePrimaryImg.setAttribute('href', primarySnap.src);
+        }
+        if (snapshotGsdBadge) {
+          snapshotGsdBadge.textContent = String(primarySnap.gsdCm || 5.0).replace('.', ',') + ' cm/px';
+          snapshotGsdBadge.title = (primarySnap.source || '') + (primarySnap.notes ? ' — ' + primarySnap.notes : '');
+        }
+
+        var isComparing = Boolean(compareSnapshotId);
+        if (btnToggleSnapshotCompare) {
+          btnToggleSnapshotCompare.setAttribute('aria-pressed', isComparing ? 'true' : 'false');
+          btnToggleSnapshotCompare.classList.toggle('btn-info', isComparing);
+          btnToggleSnapshotCompare.classList.toggle('text-dark', isComparing);
+          btnToggleSnapshotCompare.classList.toggle('btn-outline-info', !isComparing);
+        }
+        if (snapshotCompareControls) {
+          snapshotCompareControls.hidden = !isComparing;
+        }
+        if (svgSatelliteCompareGroup) {
+          svgSatelliteCompareGroup.hidden = !isComparing;
+        }
+
+        if (isComparing) {
+          var cmpSnap = findSnapshotById(compareSnapshotId) || snapshotsList[0] || primarySnap;
+          compareSnapshotId = cmpSnap.id;
+          if (snapshotCompareSelect && snapshotCompareSelect.value !== compareSnapshotId) {
+            snapshotCompareSelect.value = compareSnapshotId;
+          }
+          if (svgSatelliteCompareImg) {
+            svgSatelliteCompareImg.setAttribute('href', cmpSnap.src);
+          }
+          var clipGeom = Lote.computeSnapshotCompareGeometry
+            ? Lote.computeSnapshotCompareGeometry(snapshotSplitPercent)
+            : { percent: 50, x: -30, y: -30, width: 640, height: 680, dividerX: 610 };
+          snapshotSplitPercent = clipGeom.percent;
+          if (satelliteCompareClipRect) {
+            satelliteCompareClipRect.setAttribute('x', String(clipGeom.x));
+            satelliteCompareClipRect.setAttribute('y', String(clipGeom.y));
+            satelliteCompareClipRect.setAttribute('width', String(clipGeom.width));
+            satelliteCompareClipRect.setAttribute('height', String(clipGeom.height));
+          }
+          if (svgSatelliteSplitLine) {
+            svgSatelliteSplitLine.setAttribute('x1', String(clipGeom.dividerX));
+            svgSatelliteSplitLine.setAttribute('x2', String(clipGeom.dividerX));
+          }
+          if (snapshotSplitSlider) {
+            snapshotSplitSlider.value = String(Math.round(snapshotSplitPercent));
+            syncBrandSlider(
+              snapshotSplitSlider,
+              Math.round(snapshotSplitPercent) + '% ' + cmpSnap.shortLabel + ' à esquerda / ' + primarySnap.shortLabel + ' à direita'
+            );
+          }
+          if (snapshotSplitReadout) {
+            snapshotSplitReadout.textContent = Math.round(snapshotSplitPercent) + '%';
+          }
+        }
+      }
+
+      populateSnapshotSelectOptions();
+      syncSnapshotViewportUI();
+
+      if (snapshotPrimarySelect) {
+        snapshotPrimarySelect.addEventListener('change', function () {
+          activeSnapshotId = snapshotPrimarySelect.value;
+          syncSnapshotViewportUI();
+          syncUrlWithShareState();
+          var snap = findSnapshotById(activeSnapshotId);
+          if (snap) announceStatus('Ortofoto ativa alterada para ' + snap.label);
+        });
+      }
+
+      if (btnToggleSnapshotCompare) {
+        btnToggleSnapshotCompare.addEventListener('click', function () {
+          if (compareSnapshotId) {
+            compareSnapshotId = '';
+          } else {
+            var fallbackOther = snapshotsList[0];
+            for (var i = 0; i < snapshotsList.length; i++) {
+              if (snapshotsList[i].id !== activeSnapshotId) {
+                fallbackOther = snapshotsList[i];
+                break;
+              }
+            }
+            compareSnapshotId = fallbackOther ? fallbackOther.id : activeSnapshotId;
+          }
+          syncSnapshotViewportUI();
+          syncUrlWithShareState();
+          announceStatus(compareSnapshotId ? 'Comparador Antes e Depois ativado' : 'Comparador Antes e Depois desativado');
+        });
+      }
+
+      if (snapshotCompareSelect) {
+        snapshotCompareSelect.addEventListener('change', function () {
+          compareSnapshotId = snapshotCompareSelect.value;
+          syncSnapshotViewportUI();
+          syncUrlWithShareState();
+          var snap = findSnapshotById(compareSnapshotId);
+          if (snap) announceStatus('Ortofoto de comparação à esquerda: ' + snap.label);
+        });
+      }
+
+      if (snapshotSplitSlider) {
+        snapshotSplitSlider.addEventListener('input', function () {
+          snapshotSplitPercent = Number(snapshotSplitSlider.value) || 0;
+          syncSnapshotViewportUI();
+          syncUrlWithShareState();
+        });
+      }
+
+      if (inputLocalOrthoPreview) {
+        inputLocalOrthoPreview.addEventListener('change', function () {
+          var file = inputLocalOrthoPreview.files && inputLocalOrthoPreview.files[0];
+          if (!file) return;
+          var blobUrl = URL.createObjectURL(file);
+          var prevActiveId = activeSnapshotId;
+          var previewId = 'local-preview-' + Date.now();
+          var cleanName = String(file.name || 'ortofoto-drone').replace(/\.[a-z0-9]+$/i, '');
+          snapshotsList.push({
+            id: previewId,
+            date: new Date().toISOString().slice(0, 10),
+            label: 'Local Drone: ' + cleanName,
+            shortLabel: cleanName,
+            src: blobUrl,
+            gsdCm: 1.5,
+            source: 'Pré-visualização Local DJI Mini 5 Pro',
+            notes: 'Sessão local temporária no navegador (zero upload)'
+          });
+          populateSnapshotSelectOptions();
+          activeSnapshotId = previewId;
+          compareSnapshotId = prevActiveId || (snapshotsList[0] && snapshotsList[0].id) || '';
+          snapshotSplitPercent = 50;
+          syncSnapshotViewportUI();
+          announceStatus('Ortofoto local ' + cleanName + ' carregada com cortina Antes/Depois em 50%');
+          inputLocalOrthoPreview.value = '';
+        });
+      }
+
+      // Interactive Structure Footprint & Tree Canopy Diameter Calibrator
+      var defaultStructuresBackup = JSON.parse(JSON.stringify(Lote.LOTE_GEOMETRY.structures || []));
+
+      function getCalibratableStructures() {
+        return (Lote.LOTE_GEOMETRY.structures || []).filter(function (st) {
+          return st && (st.type === 'circle' || (st.type === 'polygon' && st.points));
+        });
+      }
+
+      function applyStructureGeometryToSvgDom(structObj) {
+        if (!structObj || !svgStructuresLayer) return;
+        var grp = svgStructuresLayer.querySelector('.map-structure-group[data-structure-id="' + structObj.id + '"]');
+        if (!grp) return;
+        var shapes = grp.querySelectorAll('.map-structure-shape');
+        if (shapes.length !== 1) return; // Multi-slope structures like main-house render their live polygon via calibrator outline
+        var shape = shapes[0];
+        if (structObj.type === 'circle' && shape.tagName.toLowerCase() === 'circle') {
+          shape.setAttribute('cx', String(structObj.cx));
+          shape.setAttribute('cy', String(structObj.cy));
+          shape.setAttribute('r', String(structObj.r));
+        } else if (structObj.type === 'polygon' && structObj.points && shape.tagName.toLowerCase() === 'polygon') {
+          shape.setAttribute('points', structObj.points);
+        }
+      }
+
+      function saveCalibratedStructuresToStorage() {
+        try {
+          if (!Lote.STORAGE_KEY_STRUCTURES_CAL) return;
+          var payload = {};
+          var list = getCalibratableStructures();
+          for (var i = 0; i < list.length; i++) {
+            var s = list[i];
+            if (s.type === 'circle') {
+              payload[s.id] = { type: 'circle', cx: s.cx, cy: s.cy, r: s.r };
+            } else if (s.points) {
+              payload[s.id] = { type: 'polygon', points: s.points };
+            }
+          }
+          localStorage.setItem(Lote.STORAGE_KEY_STRUCTURES_CAL, JSON.stringify(payload));
+        } catch (_err) {
+          // Ignore private mode storage errors
+        }
+      }
+
+      function loadCalibratedStructuresFromStorage() {
+        try {
+          if (!Lote.STORAGE_KEY_STRUCTURES_CAL) return;
+          var raw = localStorage.getItem(Lote.STORAGE_KEY_STRUCTURES_CAL);
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return;
+          var list = getCalibratableStructures();
+          for (var i = 0; i < list.length; i++) {
+            var s = list[i];
+            var saved = parsed[s.id];
+            if (!saved) continue;
+            if (s.type === 'circle' && Number.isFinite(Number(saved.cx)) && Number.isFinite(Number(saved.cy)) && Number.isFinite(Number(saved.r))) {
+              s.cx = Number(saved.cx);
+              s.cy = Number(saved.cy);
+              s.r = Math.max(4, Number(saved.r));
+              applyStructureGeometryToSvgDom(s);
+            } else if (s.type === 'polygon' && typeof saved.points === 'string' && saved.points.trim()) {
+              s.points = saved.points.trim();
+              applyStructureGeometryToSvgDom(s);
+            }
+          }
+        } catch (_err) {
+          // Ignore malformed storage
+        }
+      }
+
+      loadCalibratedStructuresFromStorage();
+
+      function populateCalibratorStructureSelect() {
+        if (!calibratorStructureSelect) return;
+        while (calibratorStructureSelect.firstChild) calibratorStructureSelect.removeChild(calibratorStructureSelect.firstChild);
+        var list = getCalibratableStructures();
+        for (var i = 0; i < list.length; i++) {
+          var opt = document.createElement('option');
+          opt.value = list[i].id;
+          opt.textContent = list[i].shortName || list[i].name;
+          calibratorStructureSelect.appendChild(opt);
+        }
+        if (activeCalibratorStructureId) {
+          calibratorStructureSelect.value = activeCalibratorStructureId;
+        }
+      }
+
+      function updateCalibratorMetricsReadout() {
+        if (!calibratorMetricsReadout) return;
+        var st = (Lote.LOTE_GEOMETRY.structures || []).find(function (s) { return s.id === activeCalibratorStructureId; });
+        if (!st || !Lote.computeStructureMetricsMeters) {
+          calibratorMetricsReadout.textContent = '--';
+          return;
+        }
+        var m = Lote.computeStructureMetricsMeters(st);
+        if (!m) {
+          calibratorMetricsReadout.textContent = st.shortName || st.id;
+          return;
+        }
+        if (m.type === 'circle') {
+          calibratorMetricsReadout.textContent =
+            'Ø ' + m.diameterM.toFixed(2) + 'm • ' + m.areaSqMeters.toFixed(1) + ' m² • Centro (' + m.centerM.x + ', ' + m.centerM.y + 'm)';
+        } else {
+          calibratorMetricsReadout.textContent =
+            m.widthM.toFixed(1) + '×' + m.lengthM.toFixed(1) + 'm • ' + m.areaSqMeters.toFixed(1) + ' m² • Centro (' + m.centerM.x + ', ' + m.centerM.y + 'm)';
+        }
+      }
+
+      renderCalibratorHandlesOverlay = function () {
+        if (!svgCalibratorHandlesLayer) return;
+        while (svgCalibratorHandlesLayer.firstChild) svgCalibratorHandlesLayer.removeChild(svgCalibratorHandlesLayer.firstChild);
+        if (!calibratorActive || isMobileReadOnlyMode()) return;
+
+        var zScale = Math.max(1, currentZoomScale || 1);
+        var handleR = Math.round((5.2 / zScale) * 100) / 100;
+        var strokeW = Math.round((1.6 / zScale) * 100) / 100;
+
+        var st = (Lote.LOTE_GEOMETRY.structures || []).find(function (s) { return s.id === activeCalibratorStructureId; });
+        if (st) {
+          if (st.type === 'circle') {
+            var guideCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            guideCircle.setAttribute('cx', String(st.cx));
+            guideCircle.setAttribute('cy', String(st.cy));
+            guideCircle.setAttribute('r', String(st.r));
+            guideCircle.setAttribute('fill', 'none');
+            guideCircle.setAttribute('stroke', '#fbbf24');
+            guideCircle.setAttribute('stroke-width', String(strokeW * 1.25));
+            guideCircle.setAttribute('stroke-dasharray', '4,2');
+            guideCircle.setAttribute('pointer-events', 'none');
+            svgCalibratorHandlesLayer.appendChild(guideCircle);
+
+            // Center drag handle
+            var centerHandle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            centerHandle.setAttribute('class', 'svg-cal-handle');
+            centerHandle.setAttribute('cx', String(st.cx));
+            centerHandle.setAttribute('cy', String(st.cy));
+            centerHandle.setAttribute('r', String(handleR));
+            centerHandle.setAttribute('fill', '#f59e0b');
+            centerHandle.setAttribute('stroke', '#090d16');
+            centerHandle.setAttribute('stroke-width', String(strokeW));
+            centerHandle.setAttribute('tabindex', '0');
+            centerHandle.setAttribute('role', 'button');
+            centerHandle.setAttribute('aria-label', 'Centro de ' + (st.shortName || st.id) + '. Use as setas para mover.');
+            wireCalibratorDrag(centerHandle, function (svgPt) {
+              var cl = clampSvgCoord(svgPt.x, svgPt.y);
+              st.cx = Math.round(cl.x * 10) / 10;
+              st.cy = Math.round(cl.y * 10) / 10;
+              applyStructureGeometryToSvgDom(st);
+              updateCalibratorMetricsReadout();
+              renderCalibratorHandlesOverlay();
+            }, function (dxPx, dyPx) {
+              st.cx = Math.round((st.cx + dxPx) * 10) / 10;
+              st.cy = Math.round((st.cy + dyPx) * 10) / 10;
+              applyStructureGeometryToSvgDom(st);
+              saveCalibratedStructuresToStorage();
+              updateCalibratorMetricsReadout();
+              renderCalibratorHandlesOverlay();
+            });
+            svgCalibratorHandlesLayer.appendChild(centerHandle);
+
+            // East rim radius drag handle
+            var rimHandle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            rimHandle.setAttribute('class', 'svg-cal-handle');
+            rimHandle.setAttribute('cx', String(Math.round((st.cx + st.r) * 10) / 10));
+            rimHandle.setAttribute('cy', String(st.cy));
+            rimHandle.setAttribute('r', String(handleR));
+            rimHandle.setAttribute('fill', '#fde047');
+            rimHandle.setAttribute('stroke', '#090d16');
+            rimHandle.setAttribute('stroke-width', String(strokeW));
+            rimHandle.setAttribute('tabindex', '0');
+            rimHandle.setAttribute('role', 'slider');
+            rimHandle.setAttribute('aria-label', 'Raio de ' + (st.shortName || st.id));
+            rimHandle.setAttribute('aria-valuemin', '0.5');
+            rimHandle.setAttribute('aria-valuemax', '20');
+            rimHandle.setAttribute('aria-valuenow', String(Lote.pxToMeters(st.r)));
+            wireCalibratorDrag(rimHandle, function (svgPt) {
+              st.r = Math.max(5, Math.round(Math.hypot(svgPt.x - st.cx, svgPt.y - st.cy) * 10) / 10);
+              applyStructureGeometryToSvgDom(st);
+              updateCalibratorMetricsReadout();
+              renderCalibratorHandlesOverlay();
+            }, function (dxPx) {
+              st.r = Math.max(5, Math.round((st.r + dxPx) * 10) / 10);
+              applyStructureGeometryToSvgDom(st);
+              saveCalibratedStructuresToStorage();
+              updateCalibratorMetricsReadout();
+              renderCalibratorHandlesOverlay();
+            });
+            svgCalibratorHandlesLayer.appendChild(rimHandle);
+          } else if (st.type === 'polygon' && st.points) {
+            var pts = Lote.parseSvgPointsString(st.points);
+            var guidePoly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+            guidePoly.setAttribute('points', st.points);
+            guidePoly.setAttribute('fill', 'rgba(251, 191, 36, 0.08)');
+            guidePoly.setAttribute('stroke', '#fbbf24');
+            guidePoly.setAttribute('stroke-width', String(strokeW * 1.25));
+            guidePoly.setAttribute('stroke-dasharray', '4,2');
+            guidePoly.setAttribute('pointer-events', 'none');
+            svgCalibratorHandlesLayer.appendChild(guidePoly);
+
+            for (var vi = 0; vi < pts.length; vi++) {
+              (function (vIdx) {
+                var vh = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                vh.setAttribute('class', 'svg-cal-handle');
+                vh.setAttribute('cx', String(pts[vIdx].x));
+                vh.setAttribute('cy', String(pts[vIdx].y));
+                vh.setAttribute('r', String(handleR));
+                vh.setAttribute('fill', '#fbbf24');
+                vh.setAttribute('stroke', '#090d16');
+                vh.setAttribute('stroke-width', String(strokeW));
+                vh.setAttribute('tabindex', '0');
+                vh.setAttribute('role', 'button');
+                vh.setAttribute('aria-label', (st.shortName || st.id) + ' vértice #' + (vIdx + 1) + ' (' + Lote.pxToMeters(pts[vIdx].x) + 'm, ' + Lote.pxToMeters(pts[vIdx].y) + 'm)');
+                wireCalibratorDrag(vh, function (svgPt) {
+                  var curPts = Lote.parseSvgPointsString(st.points);
+                  var cl = clampSvgCoord(svgPt.x, svgPt.y);
+                  curPts[vIdx] = { x: Math.round(cl.x * 10) / 10, y: Math.round(cl.y * 10) / 10 };
+                  st.points = Lote.serializeSvgPointsList(curPts);
+                  applyStructureGeometryToSvgDom(st);
+                  updateCalibratorMetricsReadout();
+                  guidePoly.setAttribute('points', st.points);
+                  vh.setAttribute('cx', String(curPts[vIdx].x));
+                  vh.setAttribute('cy', String(curPts[vIdx].y));
+                }, function (dxPx, dyPx) {
+                  var curPts = Lote.parseSvgPointsString(st.points);
+                  curPts[vIdx] = {
+                    x: Math.round((curPts[vIdx].x + dxPx) * 10) / 10,
+                    y: Math.round((curPts[vIdx].y + dyPx) * 10) / 10
+                  };
+                  st.points = Lote.serializeSvgPointsList(curPts);
+                  applyStructureGeometryToSvgDom(st);
+                  saveCalibratedStructuresToStorage();
+                  updateCalibratorMetricsReadout();
+                  renderCalibratorHandlesOverlay();
+                });
+                svgCalibratorHandlesLayer.appendChild(vh);
+              })(vi);
+            }
+          }
+        }
+
+        // Active Spotlight Plant Canopy Diameter Handle (drag rim to set real copa_d_m!)
+        if (selectedSpotlightPlantId) {
+          var selPlant = plants.find(function (pl) { return pl.id === selectedSpotlightPlantId; });
+          var selPins = selPlant ? Lote.parsePlantPins(selPlant) : [];
+          var selIdx = (selectedSpotlightPinIndex >= 0 && selectedSpotlightPinIndex < selPins.length) ? selectedSpotlightPinIndex : 0;
+          var activePin = selPins[selIdx];
+          if (selPlant && activePin) {
+            var pcx = Lote.metersToPx(activePin.x);
+            var pcy = Lote.metersToPx(activePin.y);
+            var cInfo = resolvePinCanopyDiameterMeters(selPlant, selIdx, activePin);
+            var cRadPx = Math.max(2.5, Lote.metersToPx(cInfo.diameterM * 0.5));
+
+            var activeCanopyGuide = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            activeCanopyGuide.setAttribute('cx', String(pcx));
+            activeCanopyGuide.setAttribute('cy', String(pcy));
+            activeCanopyGuide.setAttribute('r', String(cRadPx));
+            activeCanopyGuide.setAttribute('fill', 'none');
+            activeCanopyGuide.setAttribute('stroke', '#34d399');
+            activeCanopyGuide.setAttribute('stroke-width', String(strokeW * 1.2));
+            activeCanopyGuide.setAttribute('pointer-events', 'none');
+            svgCalibratorHandlesLayer.appendChild(activeCanopyGuide);
+
+            var canopyHandle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            canopyHandle.setAttribute('class', 'svg-cal-handle');
+            canopyHandle.setAttribute('cx', String(Math.round((pcx + cRadPx) * 10) / 10));
+            canopyHandle.setAttribute('cy', String(pcy));
+            canopyHandle.setAttribute('r', String(handleR));
+            canopyHandle.setAttribute('fill', '#34d399');
+            canopyHandle.setAttribute('stroke', '#042f2e');
+            canopyHandle.setAttribute('stroke-width', String(strokeW));
+            canopyHandle.setAttribute('tabindex', '0');
+            canopyHandle.setAttribute('role', 'slider');
+            canopyHandle.setAttribute('aria-label', 'Diâmetro da copa de ' + selPlant.nome_popular + ' (metros)');
+            canopyHandle.setAttribute('aria-valuemin', '0.2');
+            canopyHandle.setAttribute('aria-valuemax', '20');
+            canopyHandle.setAttribute('aria-valuenow', String(cInfo.diameterM));
+            wireCalibratorDrag(canopyHandle, function (svgPt) {
+              var newRadPx = Math.max(1.0, Math.hypot(svgPt.x - pcx, svgPt.y - pcy));
+              var newDiamM = Math.round((Lote.pxToMeters(newRadPx) * 2) * 100) / 100;
+              Lote.setPlantPinCanopyMetrics(selPlant, selIdx, newDiamM, undefined);
+              activeCanopyGuide.setAttribute('r', String(Math.round(newRadPx * 10) / 10));
+              canopyHandle.setAttribute('cx', String(Math.round((pcx + newRadPx) * 10) / 10));
+              if (mapCursorReadout) {
+                mapCursorReadout.textContent = selPlant.nome_popular + ' • Copa Ø ' + newDiamM.toFixed(2) + 'm';
+              }
+            }, function (dxPx) {
+              var nextDiam = Math.max(0.2, Math.round((cInfo.diameterM + Lote.pxToMeters(dxPx) * 2) * 100) / 100);
+              Lote.setPlantPinCanopyMetrics(selPlant, selIdx, nextDiam, undefined);
+              savePlantsToStorage();
+              renderMapPins();
+              syncDioramaWorldState();
+              announceStatus('Copa de ' + selPlant.nome_popular + ' calibrada para Ø ' + nextDiam.toFixed(2) + 'm');
+            }, function () {
+              savePlantsToStorage();
+              renderMapPins();
+              syncDioramaWorldState();
+            });
+            svgCalibratorHandlesLayer.appendChild(canopyHandle);
+          }
+        }
+      };
+
+      function wireCalibratorDrag(handleEl, onPointerDrag, onKeyboardStep, onDragFinish) {
+        handleEl.addEventListener('pointerdown', function (evt) {
+          if (evt.button !== 0) return;
+          evt.stopPropagation();
+          evt.preventDefault();
+          isDraggingAnyPin = true;
+          handleEl.setPointerCapture(evt.pointerId);
+        });
+        handleEl.addEventListener('pointermove', function (evt) {
+          if (!handleEl.hasPointerCapture(evt.pointerId)) return;
+          evt.stopPropagation();
+          var pt = getSvgPointFromEvent(evt);
+          onPointerDrag(pt);
+        });
+        handleEl.addEventListener('pointerup', function (evt) {
+          if (!handleEl.hasPointerCapture(evt.pointerId)) return;
+          handleEl.releasePointerCapture(evt.pointerId);
+          isDraggingAnyPin = false;
+          saveCalibratedStructuresToStorage();
+          if (onDragFinish) onDragFinish();
+          else renderCalibratorHandlesOverlay();
+        });
+        handleEl.addEventListener('lostpointercapture', function () {
+          isDraggingAnyPin = false;
+        });
+        handleEl.addEventListener('keydown', function (evt) {
+          var step = evt.shiftKey ? 1 : 2.5;
+          if (evt.key === 'ArrowLeft' || evt.key === '-') {
+            evt.preventDefault();
+            onKeyboardStep(-step, 0);
+          } else if (evt.key === 'ArrowRight' || evt.key === '+' || evt.key === '=') {
+            evt.preventDefault();
+            onKeyboardStep(step, 0);
+          } else if (evt.key === 'ArrowUp') {
+            evt.preventDefault();
+            onKeyboardStep(0, -step);
+          } else if (evt.key === 'ArrowDown') {
+            evt.preventDefault();
+            onKeyboardStep(0, step);
+          }
+        });
+      }
+
+      populateCalibratorStructureSelect();
+      updateCalibratorMetricsReadout();
+
+      if (btnToggleCalibrator) {
+        btnToggleCalibrator.addEventListener('click', function () {
+          calibratorActive = !calibratorActive;
+          btnToggleCalibrator.setAttribute('aria-pressed', calibratorActive ? 'true' : 'false');
+          btnToggleCalibrator.classList.toggle('btn-warning', calibratorActive);
+          btnToggleCalibrator.classList.toggle('text-dark', calibratorActive);
+          btnToggleCalibrator.classList.toggle('btn-outline-warning', !calibratorActive);
+          if (droneCalibratorBar) {
+            droneCalibratorBar.hidden = !calibratorActive || activeBaseView !== 'satellite';
+          }
+          if (calibratorActive) {
+            activeLayerState.structures = true;
+            activeLayerState.plants = true;
+            activeLayerState.canopies = true;
+          }
+          updateCalibratorMetricsReadout();
+          syncLayerToolbarAndSections();
+          announceStatus(calibratorActive
+            ? 'Modo Calibrar Drone ativado: arraste vértices das construções ou a borda verde da árvore selecionada'
+            : 'Modo Calibrar Drone concluído');
+        });
+      }
+
+      if (calibratorStructureSelect) {
+        calibratorStructureSelect.addEventListener('change', function () {
+          activeCalibratorStructureId = calibratorStructureSelect.value;
+          updateCalibratorMetricsReadout();
+          renderCalibratorHandlesOverlay();
+          var st = (Lote.LOTE_GEOMETRY.structures || []).find(function (s) { return s.id === activeCalibratorStructureId; });
+          if (st && Lote.computeStructureMetricsMeters) {
+            var m = Lote.computeStructureMetricsMeters(st);
+            if (m && m.centerM) {
+              panAndZoomMapToMeters(m.centerM.x, m.centerM.y, Math.max(currentZoomScale || 1, 2.2), true);
+            }
+          }
+        });
+      }
+
+      function buildUnifiedDesktopSyncBundleString() {
+        var structsOut = getCalibratableStructures().map(function (s) {
+          var metrics = Lote.computeStructureMetricsMeters ? Lote.computeStructureMetricsMeters(s) : null;
+          return s.type === 'circle'
+            ? { id: s.id, type: 'circle', cx: s.cx, cy: s.cy, r: s.r, metrics: metrics }
+            : { id: s.id, type: 'polygon', points: s.points, metrics: metrics };
+        });
+        var measuredPlants = plants.filter(function (p) { return Boolean(p.copa_d_m || p.altura_m); }).map(function (p) {
+          return { id: p.id, mapa_x: p.mapa_x, mapa_y: p.mapa_y, copa_d_m: p.copa_d_m || '', altura_m: p.altura_m || '' };
+        });
+        return JSON.stringify({
+          calibratedAt: new Date().toISOString(),
+          activeSnapshotId: activeSnapshotId,
+          structures: structsOut,
+          measuredPlants: measuredPlants,
+          unifiedLoteCsv: buildUnifiedCsvString()
+        }, null, 2);
+      }
+
+      if (btnCalibratorDownloadSync) {
+        btnCalibratorDownloadSync.addEventListener('click', function () {
+          var bundle = buildUnifiedDesktopSyncBundleString();
+          var blob = new Blob([bundle], { type: 'application/json;charset=utf-8;' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'lote-sync.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          announceStatus('Pacote único lote-sync.json exportado para sincronização no desktop');
+        });
+      }
+
+      if (btnCalibratorCopyJson) {
+        btnCalibratorCopyJson.addEventListener('click', function () {
+          var bundle = buildUnifiedDesktopSyncBundleString();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(bundle).then(function () {
+              if (calibratorCopyJsonLabel) {
+                calibratorCopyJsonLabel.textContent = 'Sync Copiado!';
+                setTimeout(function () { calibratorCopyJsonLabel.textContent = 'Copiar Sync'; }, 2000);
+              }
+              announceStatus('Pacote único de sincronização (construções + lote.csv) copiado');
+            });
+          }
+        });
+      }
+
+      if (btnCalibratorReset) {
+        btnCalibratorReset.addEventListener('click', function () {
+          try {
+            if (Lote.STORAGE_KEY_STRUCTURES_CAL) localStorage.removeItem(Lote.STORAGE_KEY_STRUCTURES_CAL);
+          } catch (_err) {}
+          for (var i = 0; i < defaultStructuresBackup.length; i++) {
+            var defS = defaultStructuresBackup[i];
+            var liveS = (Lote.LOTE_GEOMETRY.structures || []).find(function (s) { return s.id === defS.id; });
+            if (liveS) {
+              if (defS.type === 'circle') {
+                liveS.cx = defS.cx;
+                liveS.cy = defS.cy;
+                liveS.r = defS.r;
+              } else if (defS.points) {
+                liveS.points = defS.points;
+              }
+              applyStructureGeometryToSvgDom(liveS);
+            }
+          }
+          updateCalibratorMetricsReadout();
+          renderCalibratorHandlesOverlay();
+          announceStatus('Geometria das construções restaurada para o padrão oficial');
+        });
+      }
 
       function panMapToMetersAdaptive(mx, my) {
         if (!Number.isFinite(Number(mx)) || !Number.isFinite(Number(my))) return;
@@ -10493,6 +11677,17 @@ permalink: /lote/
           if (parsed.bioGroup === 'correlated') activeBioFilters.correlatedOnly = true;
           else activeBioFilters.grupo_id = parsed.bioGroup;
         }
+        if (parsed.canopies) {
+          activeLayerState.canopies = true;
+        }
+        if (parsed.snapshotId && findSnapshotById(parsed.snapshotId)) {
+          activeSnapshotId = parsed.snapshotId;
+        }
+        if (parsed.compareSnapshotId && findSnapshotById(parsed.compareSnapshotId)) {
+          compareSnapshotId = parsed.compareSnapshotId;
+          snapshotSplitPercent = parsed.splitPercent;
+        }
+        syncSnapshotViewportUI();
 
         // Ensure layers for selected items are enabled
         if (selectedPlantIds.length > 0) {

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "2026-base",
+    "date": "2026-09-01",
+    "label": "Foto Aérea Base (Pré-Drone)",
+    "shortLabel": "Base Pré-Drone",
+    "src": "/images/lote-aereo.jpg?v=3",
+    "gsdCm": 5.0,
+    "source": "Satélite / Aéreo Histórico",
+    "notes": "Ortofoto base calibrada pelo Domo Ø 6,0m (10px/m, 2560×1360px)"
+  }
+]

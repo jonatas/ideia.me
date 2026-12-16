@@ -1,7 +1,7 @@
 ---
 layout: null
 ---
-{%- assign cols = "tipo_registro,id,grupo_id,categoria_id,nome_popular,nota_variedade,nome_cientifico,familia,origem,plantio,ano_base,secao_lote,quantidade,placa_linha_3,status_cultivar,photo_ref,data_registro,estagio_qualificacao,papel_ecologico,planta_id,local_lote,foto_url,thumb_url,mapa_x,mapa_y" | split: "," -%}
+{%- assign cols = "tipo_registro,id,grupo_id,categoria_id,nome_popular,nota_variedade,nome_cientifico,familia,origem,plantio,ano_base,secao_lote,quantidade,placa_linha_3,status_cultivar,photo_ref,data_registro,estagio_qualificacao,papel_ecologico,planta_id,local_lote,foto_url,thumb_url,mapa_x,mapa_y,copa_d_m,altura_m" | split: "," -%}
 {{ cols | join: "," }}
 {% for row in site.data.lote -%}
 {%- for c in cols -%}

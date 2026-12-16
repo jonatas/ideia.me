@@ -18,11 +18,13 @@
 
   var STORAGE_KEY_PLANTS = 'ideiame_lote_plantas_v6';
   var STORAGE_KEY_BIODIVERSITY = 'ideiame_lote_biodiversidade_v1';
+  var STORAGE_KEY_STRUCTURES_CAL = 'ideiame_lote_structures_cal_v1';
 
   var PLANT_CSV_COLUMNS = [
     'id', 'nome_popular', 'nota_variedade', 'nome_cientifico', 'familia',
     'origem', 'plantio', 'ano_base', 'secao_lote', 'quantidade',
-    'categoria_id', 'placa_linha_3', 'status_cultivar', 'mapa_x', 'mapa_y'
+    'categoria_id', 'placa_linha_3', 'status_cultivar', 'mapa_x', 'mapa_y',
+    'copa_d_m', 'altura_m'
   ];
 
   var BIODIVERSITY_CSV_COLUMNS = [
@@ -38,7 +40,7 @@
     'placa_linha_3', 'status_cultivar',
     'photo_ref', 'data_registro', 'estagio_qualificacao', 'papel_ecologico',
     'planta_id', 'local_lote', 'foto_url', 'thumb_url',
-    'mapa_x', 'mapa_y'
+    'mapa_x', 'mapa_y', 'copa_d_m', 'altura_m'
   ];
 
   var ROTATION_DEG = 103.4132;
@@ -118,9 +120,9 @@
         r: 29.8,
         labelX: 1001.5,
         labelY: 154.5,
-        dimensionsMeters: 'Ø 6,0 m',
+        dimensionsMeters: 'Ø 6,0 m (Base 40 cm em Telhas + Canteiro Interno Elevado 40 cm)',
         areaSqMeters: 28.3,
-        description: 'Estufa Geodésica (Greenhouse) de Ø 6,0 m c/ portal oeste — referência oficial de escala do mapa (60 px = 6,0 m)',
+        description: 'Estufa Geodésica V3 de Ø 6,0 m c/ base circular de 40 cm em telhas empilhadas, canteiro anelar interno elevado de 40 cm em telhas, piso em mandala concêntrica de tijolos c/ capim-limão central e lanternim pentagonal elevado',
         color: '#22c55e'
       },
       {
@@ -147,8 +149,21 @@
         dimensionsMeters: '4,5 m × 8,6 m',
         areaSqMeters: 38.7,
         url: '/bamboo-web-structure-project',
-        description: 'Estrutura de Bambu & Redes (~600 ripas de 9m e ~280 arcos construídos c/ Edegar) • Clique p/ abrir o artigo do projeto',
+        description: 'Estrutura de Bambu & Redes (~600 ripas de 9m, ~280 arcos construídos c/ Edegar, quadro de rede horizontal embutido no deck e vista p/ o Lago) • Clique p/ abrir o artigo do projeto',
         color: '#84cc16'
+      },
+      {
+        id: 'pergolado-bambu',
+        name: 'Pergolado de Madeira & Deck (Conexão Domo ↔ Bambu & Redes)',
+        shortName: 'Pergolado',
+        type: 'polygon',
+        points: '1034.0,151.0 1075.0,154.0 1072.0,205.0 1031.0,202.0',
+        labelX: 1053.0,
+        labelY: 178.5,
+        dimensionsMeters: '4,2 m × 5,1 m',
+        areaSqMeters: 21.4,
+        description: 'Pergolado de madeira e deck de tábua corrida atrás do Domo 6m, no canto da Estrutura de Bambu & Redes, com arco de madeira voltado ao Domo, varal de luzes, roda de ferro antiga e acesso direto pelo caminho curvo leste',
+        color: '#f59e0b'
       },
       {
         id: 'main-house',
@@ -171,15 +186,28 @@
       },
       {
         id: 'stone-paths',
-        name: 'Caminhos de Pedra & Pátios (Casa, Garagem, Casinha e Domo)',
+        name: 'Caminhos de Pedra & Pátios (Casa, Subsolo, Garagem, Casinha e Domo)',
         shortName: 'Caminhos de Pedra',
         type: 'path',
         labelX: 960.0,
         labelY: 300.0,
-        dimensionsMeters: 'Caminho Reto e Curvo da Casinha, Bifurcação em Y do Domo e Acesso à Garagem',
-        areaSqMeters: 112.0,
-        description: 'Caminhos de pedra basalto c/ meio-fio branco calibrados na ortofoto: ligação reta e curva c/ a Casinha, corredor e bifurcação em Y ao sul do Domo, e integração c/ a Garagem',
+        dimensionsMeters: 'Pátio de Pedra do Subsolo, Caminho Tijolo/Pedra da Casinha, Corredor do Domo e Acesso à Garagem',
+        areaSqMeters: 118.0,
+        description: 'Caminhos de pedra basalto e tijolo c/ meio-fio calibrados na ortofoto: pátio frontal do subsolo 3 pisos, passeio em espinha-de-peixe p/ a Casinha, corredor leste do Domo e integração c/ a Garagem',
         color: '#d97706'
+      },
+      {
+        id: 'house-drainage',
+        name: 'Sistema de Drenagem Pluvial Lateral & Grelha → Lago',
+        shortName: 'Drenagem → Lago',
+        type: 'polygon',
+        points: '954.0,137.0 962.0,137.5 960.5,230.0 953.5,229.5',
+        labelX: 958.0,
+        labelY: 165.0,
+        dimensionsMeters: '~9,3 m (5 Calhas Meia-Cana Escalonadas + Canaleta de Concreto + Grelha Metálica → Lago)',
+        areaSqMeters: 7.4,
+        description: 'Sistema de drenagem pluvial entre a lateral esquerda/leste da Casa 3 pisos e o Domo: calhas meia-cana escalonadas em concreto c/ pedras de contenção, canaleta e grelha metálica desaguando no Lago de Pedra',
+        color: '#38bdf8'
       },
       {
         id: 'stone-island-stairs',
@@ -222,7 +250,7 @@
       },
       {
         id: 'casinha',
-        name: 'Casinha',
+        name: 'Casinha (Taipa/Adobe Esculpido c/ Nichos & Varanda)',
         shortName: 'Casinha',
         type: 'polygon',
         points: '841.5,67.5 836.5,131.5 753.0,126.0 757.5,62.0',
@@ -230,7 +258,7 @@
         labelY: 98.0,
         dimensionsMeters: '6,4 m × 7,9 m',
         areaSqMeters: 50.6,
-        description: 'Casinha conectada pelo caminho reto diagonal ao canto norte da Casa 7×6m, pelo caminho curvo oeste ao terraço 6×6m e à Área do Fogo',
+        description: 'Casinha em bioconstrução com paredes ocre-terracota esculpidas em nichos ovais, soleira de ladrilhos azuis, calçamento irregular de pedras ocres/basalto c/ meio-fio branco e canteiro frontal de pedras secas',
         color: '#f59e0b'
       },
       {
@@ -243,9 +271,9 @@
         r: 24,
         labelX: 700.0,
         labelY: 135.5,
-        dimensionsMeters: 'Meia-lua ~8,2 m × 4,1 m (Fogueira Ø 1,1 m)',
+        dimensionsMeters: 'Meia-lua ~8,2 m × 4,1 m (Fogueira Ø 1,2 m)',
         areaSqMeters: 26.5,
-        description: 'Área do Fogo em meia-lua com mureta curva de pedra entre a Casinha e o Ateliê, com a Fogueira circular e cadeiras ao centro',
+        description: 'Área do Fogo em meia-lua no patamar de 2,40 m entre o Ateliê e a Casinha, com anel natural de pedras sobre o gramado, banco de roda de carroça sob a sombra e mureta curva',
         color: '#f97316'
       },
       {
@@ -256,15 +284,30 @@
         points: '622.0,55.0 692.0,91.0 653.0,163.0 585.0,127.0 598.0,104.0 563.0,73.0 568.0,61.0',
         labelX: 636.0,
         labelY: 112.0,
-        dimensionsMeters: '8,6 m × 8,2 m (+ Ala Noroeste)',
+        dimensionsMeters: '8,6 m × 8,2 m • Pé-direito 5,0 m (2 Portões Espelhados + Ala Noroeste)',
         areaSqMeters: 70.5,
         url: '/dome-builder/',
-        description: 'Oficina de Marcenaria, Luteria em Bambu, Parede de Garrafas, Mosaicos e Laboratório Físico do Geodesic Dome-Builder • Clique p/ abrir a vitrine do Ateliê',
+        description: 'Oficina bioconstruída de 5,0 m de altura c/ fachada em espinha-de-peixe e 2 portões brancos basculantes espelhados, base de telhas empilhadas, janelão panorâmico, parede de garrafas e Laboratório Dome-Builder • Clique p/ abrir vitrine',
         color: '#a855f7'
       },
       {
+        id: 'tile-dome-wip',
+        name: 'Domo Circular de Telhas Antigas (Ø 5,0 m • WIP s/ Cobertura)',
+        shortName: 'Domo de Telhas (5m)',
+        type: 'circle',
+        cx: 599.0,
+        cy: 199.0,
+        r: 25.0,
+        labelX: 599.0,
+        labelY: 199.0,
+        dimensionsMeters: 'Ø 5,0 m (Patamar +0,95 m • Muros de Pedra Seca & Rampa)',
+        areaSqMeters: 19.6,
+        description: 'Domo circular em construção (WIP sem cobertura, Ø 5,0 m) erguido com telhas antigas empilhadas, óculos circulares vazados c/ arco radial em leque, rampa de acesso em terra vermelha e dois muros de contenção em pedra seca ocre',
+        color: '#eab308'
+      },
+      {
         id: 'deposito-madeira',
-        name: 'Depósito',
+        name: 'Depósito Coberto & Apoio de Bioconstrução',
         shortName: 'Depósito',
         type: 'polygon',
         points: '538.5,139.5 520.0,189.5 435.0,159.5 453.5,110.5',
@@ -273,6 +316,7 @@
         labelY: 150.0,
         dimensionsMeters: '6,0 m × 10,2 m (+2,9 m aba)',
         areaSqMeters: 61.2,
+        description: 'Abrigo aberto de pilares roliços de madeira e cobertura clara p/ estocagem de pranchas, telhas recicladas, rodas de carroça e materiais de bioconstrução',
         color: '#f97316'
       }
     ]
@@ -313,9 +357,19 @@
     };
   }
 
+  function parsePositiveMetricPart(rawPart) {
+    if (rawPart === null || rawPart === undefined) return null;
+    var s = String(rawPart).trim();
+    if (!s || s === 'null') return null;
+    var n = Number(s);
+    if (!Number.isFinite(n) || n <= 0) return null;
+    return Math.round(n * 100) / 100;
+  }
+
   /**
-   * Parse all map pins for a plant. Supports single "88.5" or multi-pin "88.5;90.1" coordinates.
-   * Returns Array<{ index: number, x: number, y: number }>
+   * Parse all map pins for a plant. Supports single "88.5" or multi-pin "88.5;90.1" coordinates,
+   * plus optional drone-measured canopy diameter (copa_d_m) and tree height (altura_m) per pin.
+   * Returns Array<{ index: number, x: number, y: number, copaD: number|null, alturaM: number|null }>
    */
   function parsePlantPins(p) {
     if (!p || p.mapa_x === null || p.mapa_x === undefined || p.mapa_y === null || p.mapa_y === undefined) {
@@ -327,25 +381,54 @@
 
     var xParts = sx.split(';');
     var yParts = sy.split(';');
+    var copaParts = (p.copa_d_m !== null && p.copa_d_m !== undefined && String(p.copa_d_m).trim() !== '')
+      ? String(p.copa_d_m).split(';')
+      : [];
+    var altParts = (p.altura_m !== null && p.altura_m !== undefined && String(p.altura_m).trim() !== '')
+      ? String(p.altura_m).split(';')
+      : [];
     var count = Math.min(xParts.length, yParts.length);
     var pins = [];
     for (var i = 0; i < count; i++) {
       var nx = Number(xParts[i].trim());
       var ny = Number(yParts[i].trim());
       if (Number.isFinite(nx) && Number.isFinite(ny)) {
+        var inlineCopa = ptHasOwnMetric(p, copaParts, i);
+        var inlineAlt = ptHasOwnMetric(p, altParts, i);
         pins.push({
           index: pins.length,
           x: Math.round(nx * 10) / 10,
-          y: Math.round(ny * 10) / 10
+          y: Math.round(ny * 10) / 10,
+          copaD: inlineCopa,
+          alturaM: inlineAlt
         });
       }
     }
     return pins;
   }
 
+  function ptHasOwnMetric(_p, partsArr, idx) {
+    if (!Array.isArray(partsArr) || idx >= partsArr.length) return null;
+    return parsePositiveMetricPart(partsArr[idx]);
+  }
+
+  function serializeOptionalPinMetrics(validPins, propName) {
+    var hasAny = false;
+    var formatted = validPins.map(function (pt) {
+      var val = parsePositiveMetricPart(pt && pt[propName]);
+      if (val !== null) {
+        hasAny = true;
+        return String(val);
+      }
+      return '';
+    });
+    return hasAny ? formatted.join(';') : '';
+  }
+
   /**
-   * Save an array of {x, y} pins back into plant.mapa_x and plant.mapa_y (semicolon-separated)
-   * and automatically update plant.quantidade when more pins are added.
+   * Save an array of {x, y, copaD?, alturaM?} pins back into plant.mapa_x, plant.mapa_y,
+   * plant.copa_d_m, and plant.altura_m (semicolon-separated) and automatically update
+   * plant.quantidade when more pins are added.
    */
   function setPlantPins(p, pinsArray, updateQuantityOnChange) {
     if (!p) return;
@@ -353,10 +436,14 @@
     if (valid.length === 0) {
       p.mapa_x = '';
       p.mapa_y = '';
+      p.copa_d_m = '';
+      p.altura_m = '';
       return;
     }
     p.mapa_x = valid.map(function (pt) { return String(Math.round(Number(pt.x) * 10) / 10); }).join(';');
     p.mapa_y = valid.map(function (pt) { return String(Math.round(Number(pt.y) * 10) / 10); }).join(';');
+    p.copa_d_m = serializeOptionalPinMetrics(valid, 'copaD');
+    p.altura_m = serializeOptionalPinMetrics(valid, 'alturaM');
 
     var currentQty = parseNumericQuantity(p.quantidade);
     if (valid.length > currentQty) {
@@ -364,6 +451,25 @@
     } else if (updateQuantityOnChange && currentQty > 1 && valid.length >= 1) {
       p.quantidade = String(valid.length);
     }
+  }
+
+  /**
+   * Set or clear drone-measured canopy diameter (copa_d_m) and/or height (altura_m) for a specific pin index.
+   * Pass undefined for either metric to keep its existing value; pass null or '' or <=0 to clear it.
+   */
+  function setPlantPinCanopyMetrics(plant, pinIndex, copaDiameterMeters, heightMeters) {
+    if (!plant) return null;
+    var pins = parsePlantPins(plant);
+    var idx = (typeof pinIndex === 'number' && pinIndex >= 0 && pinIndex < pins.length) ? pinIndex : 0;
+    if (!pins[idx]) return null;
+    if (copaDiameterMeters !== undefined) {
+      pins[idx].copaD = parsePositiveMetricPart(copaDiameterMeters);
+    }
+    if (heightMeters !== undefined) {
+      pins[idx].alturaM = parsePositiveMetricPart(heightMeters);
+    }
+    setPlantPins(plant, pins, false);
+    return pins[idx];
   }
 
   /**
@@ -933,6 +1039,7 @@
     grid: true,
     structures: true,
     plants: true,
+    canopies: false,
     fauna: true,
     insetos: true,
     flores: true,
@@ -1307,14 +1414,186 @@
     return clean;
   }
 
+  var DEFAULT_BASE_SNAPSHOT = {
+    id: '2026-base',
+    date: '2026-09-01',
+    label: 'Foto Aérea Base (Pré-Drone)',
+    shortLabel: 'Base Pré-Drone',
+    src: '/images/lote-aereo.jpg?v=3',
+    gsdCm: 5.0,
+    source: 'Satélite / Aéreo Histórico',
+    notes: 'Ortofoto base calibrada pelo Domo Ø 6,0m (10px/m, 2560×1360px)'
+  };
+
   /**
-   * Parse shareable map selection, filters & base-view state from URL query string (?plants=a,b&bio=c&view=diorama&q=...)
+   * Normalize aerial snapshot definitions from _data/lote_snapshots.json, guaranteeing
+   * at least the baseline orthophoto and sorting chronologically (oldest -> newest).
+   */
+  function normalizeSnapshotsList(rawList) {
+    var list = Array.isArray(rawList) ? rawList : [];
+    var out = [];
+    var seen = {};
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i];
+      if (!item || !item.id || !item.src) continue;
+      var cleanId = String(item.id).trim();
+      if (!cleanId || seen[cleanId]) continue;
+      seen[cleanId] = true;
+      out.push({
+        id: cleanId,
+        date: String(item.date || '').trim() || '2026-09-01',
+        label: String(item.label || cleanId).trim(),
+        shortLabel: String(item.shortLabel || item.label || cleanId).trim(),
+        src: String(item.src).trim(),
+        gsdCm: Number(item.gsdCm || item.gsd_cm) > 0 ? Math.round(Number(item.gsdCm || item.gsd_cm) * 100) / 100 : 5.0,
+        source: String(item.source || 'DJI Mini 5 Pro • OpenDroneMap').trim(),
+        notes: String(item.notes || '').trim()
+      });
+    }
+    if (out.length === 0) {
+      out.push(Object.assign({}, DEFAULT_BASE_SNAPSHOT));
+    }
+    out.sort(function (a, b) {
+      return String(a.date).localeCompare(String(b.date));
+    });
+    return out;
+  }
+
+  /**
+   * Compute SVG clip-rect geometry inside viewBox (-30, -30, 1280, 680) for the Before/After aerial split curtain.
+   */
+  function computeSnapshotCompareGeometry(splitPercent) {
+    var num = Number(splitPercent);
+    var pct = Number.isFinite(num) ? Math.max(0, Math.min(100, num)) : 50;
+    var vb = LOTE_GEOMETRY.viewBox;
+    var clipWidth = Math.round((vb.width * (pct / 100)) * 10) / 10;
+    var dividerX = Math.round((vb.minX + clipWidth) * 10) / 10;
+    return {
+      percent: Math.round(pct * 10) / 10,
+      x: vb.minX,
+      y: vb.minY,
+      width: clipWidth,
+      height: vb.height,
+      dividerX: dividerX
+    };
+  }
+
+  /**
+   * Parse an SVG polygon/polyline points string ("952.0,58.0 1014.0,62.0 ...") into [{x, y}, ...]
+   */
+  function parseSvgPointsString(pointsStr) {
+    if (!pointsStr) return [];
+    var tokens = String(pointsStr).trim().split(/\s+/);
+    var pts = [];
+    for (var i = 0; i < tokens.length; i++) {
+      var pair = tokens[i].split(',');
+      if (pair.length >= 2) {
+        var x = Number(pair[0]);
+        var y = Number(pair[1]);
+        if (Number.isFinite(x) && Number.isFinite(y)) {
+          pts.push({
+            x: Math.round(x * 10) / 10,
+            y: Math.round(y * 10) / 10
+          });
+        }
+      }
+    }
+    return pts;
+  }
+
+  /**
+   * Serialize [{x, y}, ...] back into a canonical SVG points attribute string ("952.0,58.0 ...")
+   */
+  function serializeSvgPointsList(pointsList) {
+    if (!Array.isArray(pointsList) || pointsList.length === 0) return '';
+    return pointsList.map(function (pt) {
+      var rx = Math.round((Number(pt.x) || 0) * 10) / 10;
+      var ry = Math.round((Number(pt.y) || 0) * 10) / 10;
+      return rx.toFixed(1) + ',' + ry.toFixed(1);
+    }).join(' ');
+  }
+
+  /**
+   * Compute real-world meter metrics (area m², perimeter m, bounding width × length m, centroid m)
+   * for any structure definition (circle or polygon) in LOTE_GEOMETRY.structures (10 px = 1.0 m).
+   */
+  function computeStructureMetricsMeters(structGeom) {
+    if (!structGeom) return null;
+    var scale = LOTE_GEOMETRY.scalePxPerMeter || 10.0;
+    if (structGeom.type === 'circle' || (Number.isFinite(Number(structGeom.r)) && !structGeom.points)) {
+      var rMeters = (Number(structGeom.r) || 0) / scale;
+      var dMeters = Math.round(rMeters * 2 * 100) / 100;
+      return {
+        type: 'circle',
+        diameterM: dMeters,
+        widthM: dMeters,
+        lengthM: dMeters,
+        perimeterM: Math.round(2 * Math.PI * rMeters * 100) / 100,
+        areaSqMeters: Math.round(Math.PI * rMeters * rMeters * 10) / 10,
+        centerM: {
+          x: pxToMeters(structGeom.cx || 0),
+          y: pxToMeters(structGeom.cy || 0)
+        }
+      };
+    }
+
+    var pts = Array.isArray(structGeom.vertices)
+      ? structGeom.vertices
+      : parseSvgPointsString(structGeom.points || '');
+    if (pts.length < 3) return null;
+
+    var minX = Infinity;
+    var maxX = -Infinity;
+    var minY = Infinity;
+    var maxY = -Infinity;
+    var sumX = 0;
+    var sumY = 0;
+    var shoelace2 = 0;
+    var perimPx = 0;
+
+    for (var i = 0; i < pts.length; i++) {
+      var cur = pts[i];
+      var nxt = pts[(i + 1) % pts.length];
+      if (cur.x < minX) minX = cur.x;
+      if (cur.x > maxX) maxX = cur.x;
+      if (cur.y < minY) minY = cur.y;
+      if (cur.y > maxY) maxY = cur.y;
+      sumX += cur.x;
+      sumY += cur.y;
+      shoelace2 += (cur.x * nxt.y) - (nxt.x * cur.y);
+      perimPx += Math.hypot(nxt.x - cur.x, nxt.y - cur.y);
+    }
+
+    var areaPx2 = Math.abs(shoelace2) * 0.5;
+    var areaM2 = areaPx2 / (scale * scale);
+    return {
+      type: 'polygon',
+      vertexCount: pts.length,
+      widthM: Math.round(((maxX - minX) / scale) * 100) / 100,
+      lengthM: Math.round(((maxY - minY) / scale) * 100) / 100,
+      perimeterM: Math.round((perimPx / scale) * 100) / 100,
+      areaSqMeters: Math.round(areaM2 * 10) / 10,
+      centerM: {
+        x: pxToMeters(sumX / pts.length),
+        y: pxToMeters(sumY / pts.length)
+      }
+    };
+  }
+
+  /**
+   * Parse shareable map selection, filters, snapshot & base-view state from URL query string
    */
   function parseShareStateFromSearch(searchString) {
     var raw = String(searchString || '').replace(/^\?/, '');
     var params = new URLSearchParams(raw);
     var viewParam = (params.get('view') || '').trim().toLowerCase();
     var view = (viewParam === 'diorama' || viewParam === 'walk') ? viewParam : 'satellite';
+    var snapList = sanitizeSlugList(params.get('snap') || '');
+    var cmpList = sanitizeSlugList(params.get('cmp') || '');
+    var rawSplit = params.get('split');
+    var splitPct = (rawSplit !== null && rawSplit !== '' && Number.isFinite(Number(rawSplit)))
+      ? Math.max(0, Math.min(100, Number(rawSplit)))
+      : 50;
     return {
       plantIds: sanitizeSlugList(params.get('plants') || params.get('sel') || ''),
       bioIds: sanitizeSlugList(params.get('bio') || ''),
@@ -1322,12 +1601,16 @@
       query: (params.get('q') || '').trim(),
       categoria_id: (params.get('cat') || 'all').trim() || 'all',
       bioQuery: (params.get('bq') || '').trim(),
-      bioGroup: (params.get('bgroup') || 'all').trim() || 'all'
+      bioGroup: (params.get('bgroup') || 'all').trim() || 'all',
+      snapshotId: snapList[0] || '',
+      compareSnapshotId: cmpList[0] || '',
+      splitPercent: splitPct,
+      canopies: params.get('canopies') === '1'
     };
   }
 
   /**
-   * Serialize current map selection, filters & base-view state into a compact URL query string (or '' when empty/default)
+   * Serialize current map selection, filters, snapshot & base-view state into a compact URL query string (or '' when empty/default)
    */
   function serializeShareStateToSearch(state) {
     var st = state || {};
@@ -1342,6 +1625,17 @@
     if (st.categoria_id && st.categoria_id !== 'all') params.set('cat', String(st.categoria_id));
     if (st.bioQuery && String(st.bioQuery).trim()) params.set('bq', String(st.bioQuery).trim());
     if (st.bioGroup && st.bioGroup !== 'all') params.set('bgroup', String(st.bioGroup));
+    if (st.canopies) params.set('canopies', '1');
+    var snapSlug = sanitizeSlugList(st.snapshotId || '')[0] || '';
+    var cmpSlug = sanitizeSlugList(st.compareSnapshotId || '')[0] || '';
+    if (snapSlug && snapSlug !== DEFAULT_BASE_SNAPSHOT.id) params.set('snap', snapSlug);
+    if (cmpSlug) {
+      params.set('cmp', cmpSlug);
+      var sp = Number(st.splitPercent);
+      if (Number.isFinite(sp) && Math.round(sp) !== 50) {
+        params.set('split', String(Math.max(0, Math.min(100, Math.round(sp)))));
+      }
+    }
 
     var str = params.toString();
     // Keep commas human-readable in shared URLs (?plants=bergamota-mimosa,lichia-bengal)
@@ -1351,11 +1645,18 @@
   return {
     STORAGE_KEY_PLANTS: STORAGE_KEY_PLANTS,
     STORAGE_KEY_BIODIVERSITY: STORAGE_KEY_BIODIVERSITY,
+    STORAGE_KEY_STRUCTURES_CAL: STORAGE_KEY_STRUCTURES_CAL,
+    DEFAULT_BASE_SNAPSHOT: DEFAULT_BASE_SNAPSHOT,
     PLANT_CSV_COLUMNS: PLANT_CSV_COLUMNS,
     BIODIVERSITY_CSV_COLUMNS: BIODIVERSITY_CSV_COLUMNS,
     UNIFIED_LOTE_CSV_COLUMNS: UNIFIED_LOTE_CSV_COLUMNS,
     FEW_RESULTS_BUMP_THRESHOLD: FEW_RESULTS_BUMP_THRESHOLD,
     shouldTriggerFewResultsBump: shouldTriggerFewResultsBump,
+    normalizeSnapshotsList: normalizeSnapshotsList,
+    computeSnapshotCompareGeometry: computeSnapshotCompareGeometry,
+    parseSvgPointsString: parseSvgPointsString,
+    serializeSvgPointsList: serializeSvgPointsList,
+    computeStructureMetricsMeters: computeStructureMetricsMeters,
     parseShareStateFromSearch: parseShareStateFromSearch,
     serializeShareStateToSearch: serializeShareStateToSearch,
     splitUnifiedLoteRecords: splitUnifiedLoteRecords,
@@ -1378,6 +1679,7 @@
     metersToPx: metersToPx,
     parsePlantPins: parsePlantPins,
     setPlantPins: setPlantPins,
+    setPlantPinCanopyMetrics: setPlantPinCanopyMetrics,
     removePlantOrPinInTrash: removePlantOrPinInTrash,
     hasValidCoords: hasValidCoords,
     pinMetersToViewBoxFraction: pinMetersToViewBoxFraction,

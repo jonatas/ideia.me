@@ -18,14 +18,14 @@ function loadUnifiedSplit() {
   };
 }
 
-test('Unified _data/lote.csv exists and parses all 120 plant varieties, 166 photo records, and 10 categories', () => {
+test('Unified _data/lote.csv exists and parses all 120 plant varieties, 167 photo records, and 10 categories', () => {
   const { unifiedRows, plants, biodiversity } = loadUnifiedSplit();
   const categoriesRaw = fs.readFileSync(CATEGORIES_CSV_PATH, 'utf8');
   const categories = LoteManager.parseCSV(categoriesRaw);
 
-  assert.equal(unifiedRows.length, 286, 'Unified lote.csv should contain 286 total records (120 plants + 166 photos)');
-  assert.equal(plants.length, 120, 'Should contain all 120 plant entries');
-  assert.equal(biodiversity.length, 166, 'Should contain all 166 biodiversity, fauna, construction & Ateliê entries');
+  assert.equal(unifiedRows.length, 289, 'Unified lote.csv should contain 289 total records (122 plants + 167 photos)');
+  assert.equal(plants.length, 122, 'Should contain all 122 plant entries');
+  assert.equal(biodiversity.length, 167, 'Should contain all 167 biodiversity, fauna, construction & Ateliê entries');
   assert.equal(categories.length, 10, 'Should contain 10 structured botanical/agronomic categories');
 
   const categoryIds = new Set(categories.map((c) => c.categoria_id));
@@ -58,11 +58,11 @@ test('computeLoteStats and filterPlants aggregate and filter accurately', () => 
   const categories = LoteManager.parseCSV(fs.readFileSync(CATEGORIES_CSV_PATH, 'utf8'));
 
   const stats = LoteManager.computeLoteStats(plants, categories);
-  assert.equal(stats.totalVarieties, 120);
+  assert.equal(stats.totalVarieties, 122);
   assert.equal(stats.byYear['2022'], 38);
-  assert.equal(stats.byYear['2026'], 76);
+  assert.equal(stats.byYear['2026'], 77);
   assert.equal(stats.pendingConfirmCount, 11);
-  assert.equal(stats.pinnedCount, 111);
+  assert.equal(stats.pinnedCount, 113);
 
   const dec2026 = LoteManager.filterPlants(plants, { plantio: 'Dez/2026' });
   assert.equal(dec2026.length, 18);
@@ -91,7 +91,7 @@ test('computeLoteStats and filterPlants aggregate and filter accurately', () => 
   );
 
   const pinnedOnly = LoteManager.filterPlants(plants, { pinned: 'pinned' });
-  assert.equal(pinnedOnly.length, 111);
+  assert.equal(pinnedOnly.length, 113);
   const unpinnedOnly = LoteManager.filterPlants(plants, { pinned: 'unpinned' });
   assert.equal(unpinnedOnly.length, 9);
 
@@ -139,8 +139,8 @@ test('Unified lote.csv has no separate plant/biodiversity duplicate CSVs and aut
   const { plants, biodiversity } = loadUnifiedSplit();
   const roundTrippedUnifiedCsv = LoteManager.toUnifiedLoteCSV(plants, biodiversity);
   const reparsedSplit = LoteManager.splitUnifiedLoteRecords(LoteManager.parseCSV(roundTrippedUnifiedCsv));
-  assert.equal(reparsedSplit.plants.length, 120);
-  assert.equal(reparsedSplit.biodiversity.length, 166);
+  assert.equal(reparsedSplit.plants.length, 122);
+  assert.equal(reparsedSplit.biodiversity.length, 167);
 });
 
 test('LOTE_GEOMETRY calibrates proportions from 6m Dome (10px = 1m) and maps key structures', () => {
@@ -155,6 +155,7 @@ test('LOTE_GEOMETRY calibrates proportions from 6m Dome (10px = 1m) and maps key
   assert.ok(ids.includes('bamboo-structure'));
   assert.ok(ids.includes('main-house'));
   assert.ok(ids.includes('stone-paths'));
+  assert.ok(ids.includes('house-drainage'), '2D LOTE_GEOMETRY must include left-side house-drainage structure feeding the pond');
   assert.ok(ids.includes('casinha'));
   assert.ok(ids.includes('atelie'));
   assert.ok(ids.includes('deposito-madeira'));
@@ -237,7 +238,7 @@ test('computeElementLabelTransform normalizes lot element labels dynamically on 
 
   const loteHtml = fs.readFileSync(path.join(ROOT, 'lote.html'), 'utf8');
   const labelMatches = loteHtml.match(/<text class="map-element-label"[^>]*>/g) || [];
-  assert.equal(labelMatches.length, 23, 'All 23 lot structure and boundary SVG text labels must be zoom-normalized');
+  assert.equal(labelMatches.length, 28, 'All 28 lot structure and boundary SVG text labels (including Pergolado, 5m Tile Dome & Tapered Retaining Wall) must be zoom-normalized');
 });
 
 test('removePlantOrPinInTrash removes a specific pin, last pin, or unpinned plant dropped into trash', () => {
@@ -284,7 +285,7 @@ test('Biodiversity & Ateliê catalog records inside unified _data/lote.csv have 
   const { plants, biodiversity: bioItems } = loadUnifiedSplit();
   const plantIds = new Set(plants.map((p) => p.id));
 
-  assert.equal(bioItems.length, 166, 'Should contain 166 curated Paraíso biodiversity, fauna, construction & Ateliê woodwork records');
+  assert.equal(bioItems.length, 167, 'Should contain 167 curated Paraíso biodiversity, fauna, construction & Ateliê woodwork records');
 
   const stats = LoteManager.computeBiodiversityStats(bioItems);
   assert.equal(stats.byGroup.fauna, 8);
@@ -293,7 +294,7 @@ test('Biodiversity & Ateliê catalog records inside unified _data/lote.csv have 
   assert.equal(stats.byGroup.frutos, 24);
   assert.equal(stats.byGroup.hortalicas, 19);
   assert.equal(stats.byGroup.fungos, 11);
-  assert.equal(stats.byGroup.construcoes, 20);
+  assert.equal(stats.byGroup.construcoes, 21);
   assert.equal(stats.byGroup.marcenaria, 22);
   assert.ok(stats.correlatedFruitsCount >= 21, 'At least 21 fruit photos must be correlated to planted orchard varieties');
   assert.ok(bioItems.some((b) => b.id === 'fauna-tucano-bico-verde' && b.planta_id === 'abacate-2022'), 'Must include Green-billed Toucan correlated to Abacate');
@@ -372,26 +373,59 @@ test('3D Isometric Diorama & First-Person Walkthrough engine builds valid WebGL 
   const houseFrontBottomElev = Diorama3D.computeTerrainElevation(91.4, 29.8);
   const house6x7UnderfloorElev = Diorama3D.computeTerrainElevation(92.1, 17.8);
   const geodesicDomeElev = Diorama3D.computeTerrainElevation(100.15, 18.85);
+  const pergoladoElev = Diorama3D.computeTerrainElevation(105.35, 17.85);
+  const bambooElev = Diorama3D.computeTerrainElevation(105.0, 10.0);
+  const casinhaElev = Diorama3D.computeTerrainElevation(79.7, 9.8);
+  const fogueiraElev = Diorama3D.computeTerrainElevation(70.0, 13.55);
+  const atelieElev = Diorama3D.computeTerrainElevation(63.6, 11.2);
+  const garageElev = Diorama3D.computeTerrainElevation(102.0, 39.0);
+  const palmeiraAzulTopElev = Diorama3D.computeTerrainElevation(107.9, 48.5);
+  const upperTriangleElev = Diorama3D.computeTerrainElevation(102.0, 46.5);
+
+  // Shared 2.40m topological valley plateau: Ateliê, Fogueira, Casinha, Porão 6×7m, Domo, Pergolado, and Bambu & Redes
+  assert.ok(
+    Math.abs(house6x7UnderfloorElev - geodesicDomeElev) < 0.06 &&
+    Math.abs(pergoladoElev - geodesicDomeElev) < 0.06 &&
+    Math.abs(bambooElev - geodesicDomeElev) < 0.06 &&
+    Math.abs(casinhaElev - geodesicDomeElev) < 0.06 &&
+    Math.abs(fogueiraElev - geodesicDomeElev) < 0.06 &&
+    Math.abs(atelieElev - geodesicDomeElev) < 0.06,
+    `Ateliê (${atelieElev.toFixed(2)}m), Fogueira (${fogueiraElev.toFixed(2)}m), Casinha (${casinhaElev.toFixed(2)}m), Porão (${house6x7UnderfloorElev.toFixed(2)}m), Domo (${geodesicDomeElev.toFixed(2)}m), Pergolado (${pergoladoElev.toFixed(2)}m) & Bambu (${bambooElev.toFixed(2)}m) must share the same 2.40m topological level`
+  );
   assert.ok(
     Math.abs((houseFrontBottomElev - geodesicDomeElev) - 3.0) < 0.08,
-    `Front bottom of 6x6m house (${houseFrontBottomElev.toFixed(3)}m) must sit 3.00m above Geodesic Dome (${geodesicDomeElev.toFixed(3)}m)`
+    `Front bottom of 6x6m house (${houseFrontBottomElev.toFixed(3)}m) must sit 3.00m above Porão & Geodesic Dome (${geodesicDomeElev.toFixed(3)}m)`
   );
   assert.ok(
-    Math.abs(house6x7UnderfloorElev - geodesicDomeElev) < 0.08,
-    `Walk-out underground floor of 6x7m A-Frame (${house6x7UnderfloorElev.toFixed(3)}m) must be level with Geodesic Dome (${geodesicDomeElev.toFixed(3)}m)`
+    Math.abs((garageElev - houseFrontBottomElev) - 0.5) < 0.08,
+    `Garage (${garageElev.toFixed(3)}m) must sit 0.50m higher than the 6x6m house front (${houseFrontBottomElev.toFixed(3)}m)`
   );
   assert.ok(
-    Diorama3D.computeTerrainElevation(48.7, 15.0) > houseFrontBottomElev + 1.0,
-    'Upper SSW hillside (Depósito / Ateliê ridge) must rise above the house front terrace'
+    (upperTriangleElev - garageElev) >= 2.85 && (palmeiraAzulTopElev - garageElev) >= 2.95,
+    `Upper retaining-wall triangle (${upperTriangleElev.toFixed(2)}m) & Palmeira-Azul apex (${palmeiraAzulTopElev.toFixed(2)}m) must sit ~3.0m above Garage (${garageElev.toFixed(2)}m)`
+  );
+  assert.ok(
+    palmeiraAzulTopElev > garageElev && palmeiraAzulTopElev > houseFrontBottomElev && palmeiraAzulTopElev > atelieElev,
+    'Palmeira-Azul (107.9, 48.5) must be the top elevation benchmark of the land'
+  );
+
+  // Smooth curve invariant on both side paths (no stairs/cliffs), with Dome-side East path steeper than West path
+  for (let z = 30; z > 16; z -= 1) {
+    const eastStepDrop = Diorama3D.computeTerrainElevation(96.0, z) - Diorama3D.computeTerrainElevation(96.0, z - 1);
+    const westStepDrop = Diorama3D.computeTerrainElevation(87.5, z) - Diorama3D.computeTerrainElevation(87.5, z - 1);
+    assert.ok(eastStepDrop >= -0.02 && eastStepDrop <= 0.50, `East Dome-side path must be a smooth ramp without cliff/stairs at Z=${z} (drop=${eastStepDrop.toFixed(3)}m/m)`);
+    assert.ok(westStepDrop >= -0.02 && westStepDrop <= 0.36, `West path must be a gentle smooth ramp without cliff/stairs at Z=${z} (drop=${westStepDrop.toFixed(3)}m/m)`);
+  }
+  const eastMidSlope = Diorama3D.computeTerrainElevation(96.0, 28.5) - Diorama3D.computeTerrainElevation(96.0, 19.2);
+  const westMidSlope = Diorama3D.computeTerrainElevation(87.5, 28.5) - Diorama3D.computeTerrainElevation(87.5, 19.2);
+  assert.ok(
+    eastMidSlope > westMidSlope + 0.45,
+    `East path closer to the Dome (${eastMidSlope.toFixed(2)}m drop over Z=28.5->19.2) must be steeper than West path (${westMidSlope.toFixed(2)}m drop)`
   );
 
   const pondCenterElev = Diorama3D.computeTerrainElevation(98.1, 10.1);
   const pondRimElev = Diorama3D.computeTerrainElevation(93.5, 10.1);
   assert.ok(pondCenterElev < pondRimElev - 0.8, 'Basalt pond basin must be recessed below surrounding hillside terrain');
-
-  const upperWallElev = Diorama3D.computeTerrainElevation(102.0, 40.0);
-  const lowerRoadElev = Diorama3D.computeTerrainElevation(102.0, 46.5);
-  assert.ok(upperWallElev > lowerRoadElev + 0.7, 'Stone retaining wall terrace must drop toward southeast road');
 
   // 2. Solar azimuth/altitude & night mode transitions
   const afternoonSun = Diorama3D.computeSunState(15.5);
@@ -422,7 +456,18 @@ test('3D Isometric Diorama & First-Person Walkthrough engine builds valid WebGL 
   const structTargets = world.pickTargets.filter((t) => t.type === 'structure');
   const plantTargets = world.pickTargets.filter((t) => t.type === 'plant');
   const bioTargets = world.pickTargets.filter((t) => t.type === 'bio');
-  assert.equal(structTargets.length, 8, 'All 8 Paraíso constructions must be pickable in 3D');
+  assert.equal(structTargets.length, 11, 'All 11 Paraíso constructions (including pergolado-bambu, house-drainage & 5m tile-dome-wip) must be pickable in 3D');
+  assert.ok(structTargets.some((t) => t.id === 'house-drainage'), '3D pickTargets must include house-drainage');
+  assert.ok(structTargets.some((t) => t.id === 'tile-dome-wip'), '3D pickTargets must include WIP Ø 5m Old-Roof-Tile Dome');
+  assert.ok(structTargets.some((t) => t.id === 'pergolado-bambu'), '3D pickTargets must include Pergolado behind Dome');
+  const atelieStruct = LoteManager.LOTE_GEOMETRY.structures.find((s) => s.id === 'atelie');
+  assert.ok(atelieStruct && atelieStruct.dimensionsMeters.includes('5,0 m') && atelieStruct.description.includes('2 portões'), 'Ateliê metadata must reflect 5.0m height and two mirrored gates');
+  const atelieTarget = structTargets.find((t) => t.id === 'atelie');
+  assert.ok(atelieTarget && (atelieTarget.y - atelieElev) >= 5.0, '3D Ateliê structure marker must sit above its 5.0m ridge');
+  assert.ok(LoteManager.LOTE_GEOMETRY.structures.some((s) => s.id === 'pergolado-bambu'), 'LOTE_GEOMETRY.structures must register pergolado-bambu');
+  assert.ok(Diorama3D.WALK_PRESETS.some((p) => p.id === 'pergolado-bambu'), 'WALK_PRESETS must include pergolado-bambu viewpoint');
+  assert.ok(Diorama3D.WALK_PRESETS.some((p) => p.id === 'inside-office' && p.floorLevel === 2), 'WALK_PRESETS must include inside-office on Floor 2');
+  assert.ok(Diorama3D.WALK_PRESETS.some((p) => p.id === 'tile-dome'), 'WALK_PRESETS must include tile-dome viewpoint');
   assert.ok(plantTargets.length >= 140, `All 142 pinned trees must be pickable in 3D, got ${plantTargets.length}`);
   assert.ok(bioTargets.length >= 150, `All 155 pinned biodiversity items must be pickable in 3D, got ${bioTargets.length}`);
 
@@ -521,6 +566,521 @@ test('Embedded Cmd-K search, Biodiversity map menu, heartbeat pin bump logic, an
     'Isometric mode with pointer inside canvas must pick projected object closest to cursor'
   );
 });
+
+test('Species-accurate 3D botanical architecture, young-to-adult ontogeny (2022..2038), and WIP Ø 5m Old-Roof-Tile Dome invariants hold across all 120 varieties', () => {
+  const Diorama3D = require('../../assets/js/lote-3d-diorama.js');
+  const { plants, biodiversity } = loadUnifiedSplit();
+
+  // 1. WIP Ø 5m Old-Roof-Tile Dome geometry, +0.95m dry-stone retaining terrace step & walkable red-earth ramp
+  const tileDomeStruct = LoteManager.LOTE_GEOMETRY.structures.find((s) => s.id === 'tile-dome-wip');
+  assert.ok(tileDomeStruct, 'LOTE_GEOMETRY.structures must register tile-dome-wip');
+  assert.equal(tileDomeStruct.r, 25.0, 'Ø 5.0m Old-Roof-Tile Dome must have radius 25px (2.5m at 10px/m)');
+  const tileDomeElev = Diorama3D.computeTerrainElevation(59.9, 19.9);
+  const atelieYardElev = Diorama3D.computeTerrainElevation(63.6, 11.2);
+  const rampMidElev = Diorama3D.computeTerrainElevation(63.1, 17.5);
+  assert.ok(
+    Math.abs((tileDomeElev - atelieYardElev) - 0.95) < 0.08,
+    `Ø 5m Old-Roof-Tile Dome terrace (${tileDomeElev.toFixed(2)}m) must sit ~0.95m above Ateliê/Depósito floor (${atelieYardElev.toFixed(2)}m)`
+  );
+  assert.ok(
+    rampMidElev > atelieYardElev + 0.25 && rampMidElev < tileDomeElev - 0.20,
+    `Diagonal red-earth ramp (${rampMidElev.toFixed(2)}m) must smoothly bridge the 2.40m courtyard and 3.35m Tile Dome terrace`
+  );
+
+  // 2. Audit every single one of the 122 planted varieties across all 20 botanical archetypes & ontogenetic growth curves!
+  const validArchetypes = new Set(Diorama3D.BOTANICAL_ARCHETYPES);
+  assert.equal(validArchetypes.size, 20, 'Engine must define 20 distinct botanical 3D architectural archetypes');
+  const seenArchetypes = new Set();
+
+  for (const plant of plants) {
+    const profile = Diorama3D.classifyPlantArchitecture(plant);
+    assert.ok(validArchetypes.has(profile.archetype), `Plant ${plant.id} classified into unknown archetype ${profile.archetype}`);
+    assert.ok(profile.habitLabel && profile.leafMorphology, `Plant ${plant.id} must expose botanical habitLabel and leafMorphology`);
+    seenArchetypes.add(profile.archetype);
+
+    const o2022 = Diorama3D.computeTreeOntogeny(plant, 2022);
+    const o2026 = Diorama3D.computeTreeOntogeny(plant, 2026);
+    const o2030 = Diorama3D.computeTreeOntogeny(plant, 2030);
+    const o2038 = Diorama3D.computeTreeOntogeny(plant, 2038);
+
+    assert.ok(
+      o2022.heightM <= o2026.heightM && o2026.heightM <= o2030.heightM && o2030.heightM <= o2038.heightM,
+      `Height of ${plant.id} must grow monotonically from 2022 (${o2022.heightM}m) -> 2038 (${o2038.heightM}m)`
+    );
+    assert.ok(
+      o2026.crownRadiusM <= o2038.crownRadiusM && o2026.trunkRadiusM <= o2038.trunkRadiusM,
+      `Crown and trunk of ${plant.id} must thicken monotonically from young to adult`
+    );
+  }
+
+  assert.equal(seenArchetypes.size, 20, `All 20 botanical archetypes must be actively utilized across the 122 varieties (got ${seenArchetypes.size}: ${[...seenArchetypes].join(', ')})`);
+
+  // 3. Key species morphological & ontogenetic lifecycle checks
+  const bergamota = plants.find((p) => p.id === 'bergamota-mimosa');
+  const araucaria = plants.find((p) => p.id === 'pinheiro-do-parana');
+  const bismarckia = plants.find((p) => p.id === 'palmeira-azul');
+  const cacau = plants.find((p) => p.id === 'cacau');
+  const jabuticaba = plants.find((p) => p.id === 'jabuticaba-preta');
+  const jequitiba = plants.find((p) => p.id === 'jequitiba-branco');
+  const babosa = plants.find((p) => p.id === 'babosa-2022');
+  const pessego = plants.find((p) => p.id === 'pessego-amarelo');
+
+  assert.equal(Diorama3D.classifyPlantArchitecture(bergamota).archetype, 'citrus-upright');
+  assert.equal(Diorama3D.classifyPlantArchitecture(pessego).archetype, 'prunus-vase');
+  assert.equal(Diorama3D.classifyPlantArchitecture(bismarckia).archetype, 'bismarckia-fan-palm');
+  assert.equal(Diorama3D.classifyPlantArchitecture(jabuticaba).cauliflorous, true, 'Jabuticaba must model trunk cauliflory');
+  assert.equal(Diorama3D.classifyPlantArchitecture(cacau).cauliflorous, true, 'Cacau must model trunk/jorquette cauliflory');
+
+  // Young 2026 Cacau sapling vs 2038 adult Cacao tree
+  const cacau2026 = Diorama3D.computeTreeOntogeny(cacau, 2026);
+  const cacau2038 = Diorama3D.computeTreeOntogeny(cacau, 2038);
+  assert.equal(cacau2026.stage, 'sapling');
+  assert.equal(cacau2026.hasNurseryStake, true);
+  assert.equal(cacau2026.fruitingIntensity, 0, 'Newly planted Nov/2026 Cacau sapling must not bear pods yet in 2026');
+  assert.equal(cacau2038.stage, 'adult');
+  assert.ok(cacau2038.fruitingIntensity > 0.8, '12-year-old adult Cacau in 2038 must bear abundant cauliflorous pods');
+
+  // Araucaria angustifolia ontogenetic metamorphosis: 110cm (1.10m) juvenile conical whorls in 2026 -> tall self-pruned candelabra umbrella in 2038/2045!
+  const arau2026 = Diorama3D.computeTreeOntogeny(araucaria, 2026);
+  const arau2038 = Diorama3D.computeTreeOntogeny(araucaria, 2038);
+  assert.ok(Math.abs(arau2026.heightM - 1.10) <= 0.02, `Pinheiro-do-Paraná must stand at ~110cm (1.10m) in 2026, got ${arau2026.heightM}m`);
+  assert.ok(arau2026.selfPrunedRatio < 0.36, `Juvenile 2026 Araucária must retain low conifer whorls (${arau2026.selfPrunedRatio})`);
+  assert.ok(arau2038.selfPrunedRatio > 0.68 && arau2038.heightM > 7.2, `Adult 2038 Araucária must self-prune into tall candelabra crown (${arau2038.heightM}m, ratio=${arau2038.selfPrunedRatio})`);
+
+  // Scale realism, planting-month progression, <50cm 2026 mudas, & 8m/6m/4m/2m Caneleiras surrounding Jequitibá:
+  // - Nov/Dez 2026 newly-planted mudas are compact (<= 25cm), while Jan/2026 mudas (other than Jequitibá) are ~21-44cm (< 50cm).
+  // - Jequitibá-Branco arrived at 50cm (mudaHeightM = 0.50) in Jan/2026 and reached 140cm (1.40m) in 2026.
+  // - The 4 Caneleiras (canela pins #0..#3) surrounding Jequitibá-Branco stand at 8m, 6m, 4m, and 2m in 2026!
+  const plants2026 = plants.filter((p) => String(p.ano_base) === '2026');
+  assert.ok(plants2026.length >= 70, `Expected >= 70 varieties planted in 2026, got ${plants2026.length}`);
+  for (const p26 of plants2026) {
+    const onto26 = Diorama3D.computeTreeOntogeny(p26, 2026, 0);
+    if (p26.id === 'jequitiba-branco') {
+      assert.equal(onto26.mudaHeightM, 0.50, 'Jequitibá-Branco must arrive as a 50cm (0.50m) muda');
+      assert.ok(
+        Math.abs(onto26.heightM - 1.40) <= 0.02,
+        `Jequitibá-Branco must stand at ~140cm (1.40m) in 2026, got ${onto26.heightM}m`
+      );
+    } else {
+      assert.ok(
+        onto26.mudaHeightM <= 0.25 && onto26.heightM < 0.50,
+        `2026-planted variety ${p26.id} (${p26.plantio}) must be a compact muda < 50cm in 2026, got heightM=${onto26.heightM}m (muda=${onto26.mudaHeightM}m)`
+      );
+      if (p26.plantio === 'Nov/2026' || p26.plantio === 'Dez/2026') {
+        assert.ok(
+          onto26.heightM <= 0.26,
+          `Newly planted ${p26.plantio} muda ${p26.id} must be extra compact (<= 26cm), got ${onto26.heightM}m`
+        );
+      }
+    }
+  }
+
+  // Compound planting-month schedule ('Jan/2026 e Nov/2026') differentiates older Jan pin from newer Nov pin
+  const cerejaRG = plants.find((p) => p.id === 'cereja-do-rio-grande');
+  assert.ok(
+    Diorama3D.computeTreeOntogeny(cerejaRG, 2026, 0).heightM > Diorama3D.computeTreeOntogeny(cerejaRG, 2026, 1).heightM + 0.06,
+    'Jan/2026 pin #0 of Cereja-do-Rio-Grande must be taller than Nov/2026 pin #1'
+  );
+
+  // Caneleiras surrounding Jequitibá-Branco (pins #0..#3) must stand at 8m, 6m, 4m, and 2m in 2026!
+  const canela = plants.find((p) => p.id === 'canela');
+  assert.ok(canela, 'canela must exist in _data/lote.csv');
+  const canelaSurroundHeights = [0, 1, 2, 3]
+    .map((idx) => Diorama3D.computeTreeOntogeny(canela, 2026, idx).heightM)
+    .sort((a, b) => b - a);
+  assert.deepEqual(
+    canelaSurroundHeights,
+    [8.0, 6.0, 4.0, 2.0],
+    `Four Caneleiras surrounding Jequitibá-Branco must measure 8m, 6m, 4m, and 2m in 2026 (got ${canelaSurroundHeights.join(', ')})`
+  );
+
+  const pupunha = plants.find((p) => p.id === 'palmito-pupunha');
+  const jucara = plants.find((p) => p.id === 'palmeira-jucara');
+  const macaEva = plants.find((p) => p.id === 'maca-eva');
+  const jeq2045 = Diorama3D.computeTreeOntogeny(jequitiba, 2045);
+  const arau2045 = Diorama3D.computeTreeOntogeny(araucaria, 2045);
+  const pup2045 = Diorama3D.computeTreeOntogeny(pupunha, 2045);
+  const juc2045 = Diorama3D.computeTreeOntogeny(JucaraOrCheck(jucara), 2045);
+  const bis2045 = Diorama3D.computeTreeOntogeny(bismarckia, 2045);
+  const berg2045 = Diorama3D.computeTreeOntogeny(bergamota, 2045);
+  const maca2045 = Diorama3D.computeTreeOntogeny(macaEva, 2045);
+
+  function JucaraOrCheck(item) {
+    assert.ok(item, 'palmeira-jucara must exist in _data/lote.csv');
+    return item;
+  }
+
+  assert.ok(Diorama3D.computeTreeOntogeny(babosa, 2038).heightM < 0.65);
+  assert.ok(Diorama3D.computeTreeOntogeny(jequitiba, 2038).heightM > 14.5, 'Jequitibá-Branco must exceed 14.5m by 2038');
+  assert.ok(jeq2045.heightM > 18.0 && arau2045.heightM > 16.5, `Emergent Jequitibá (${jeq2045.heightM}m) & Pinheiro (${arau2045.heightM}m) must soar above 16.5-19m by 2045`);
+  assert.ok(
+    pup2045.heightM > 12.0 && juc2045.heightM > 11.0 && bis2045.heightM > 9.8,
+    `Tall Palms (Pupunha=${pup2045.heightM}m, Juçara=${juc2045.heightM}m, Palmeira-Azul=${bis2045.heightM}m) must tower well above orchard trees`
+  );
+  assert.ok(
+    jeq2045.heightM > pup2045.heightM && arau2045.heightM > pup2045.heightM && bis2045.heightM > berg2045.heightM * 2.3 && maca2045.heightM < 4.3,
+    'Stratified canopy order must hold: Emergent Giants (Jequitibá, Pinheiro) > Tall Palms > Orchard Fruit Trees'
+  );
+
+  // 4. Verify WebGL mesh generation across young (2022), current (2026), mature (2038), and emergent canopy (2045) timelines without any NaN vertices
+  for (const yr of [2022, 2026, 2038, 2045]) {
+    const w = Diorama3D.buildParaisoWorldMeshes({
+      plants,
+      biodiversity,
+      loteManager: LoteManager,
+      layerState: Object.assign({}, LoteManager.DEFAULT_LAYER_STATE),
+      sunHour: 15.5,
+      growthYear: yr,
+      timeSec: 1.0
+    });
+    assert.ok(w.triVertexCount > 16000, `World at growthYear=${yr} must generate rich geometry, got ${w.triVertexCount}`);
+    for (let i = 0; i < w.triangles.length; i += 97) {
+      assert.ok(Number.isFinite(w.triangles[i]), `Non-finite triangle float at index ${i} in year ${yr}`);
+    }
+  }
+});
+
+test('Walkable multi-floor doorways, decks, and internal staircases allow entering first floor without falling and climbing upstairs to second floor & lake balcony', () => {
+  const Diorama3D = require('../../assets/js/lote-3d-diorama.js');
+
+  // 1. Round-trip House local <-> world coordinate transforms
+  const worldPt = Diorama3D.fromHouseLocal(1.1, 6.45);
+  const localBack = Diorama3D.toHouseLocal(worldPt.x, worldPt.z);
+  assert.ok(Math.abs(localBack.lx - 1.1) < 1e-6 && Math.abs(localBack.lz - 6.45) < 1e-6);
+
+  // 2. Walking from South Reading Terrace (outdoor floorLevel = 0) straight through the South Sliding Door into 1º Andar MUST NOT fall!
+  const southPatioStart = Diorama3D.fromHouseLocal(0.95, 7.25);
+  let state = { x: southPatioStart.x, z: southPatioStart.z, floorLevel: 0 };
+  assert.ok(Diorama3D.resolveWalkerSurface(state).y >= 5.40, 'South Reading Terrace outside door must sit at ~5.44m');
+
+  for (let lz = 6.8; lz >= -5.6; lz -= 0.8) {
+    const nextW = Diorama3D.fromHouseLocal(0.95, lz);
+    state = Diorama3D.stepWalkerState(state, nextW.x, nextW.z);
+    assert.ok(
+      state.elevation >= 5.40,
+      `Walker entering South Sliding Door must NEVER fall through the 5.42m floor at lz=${lz.toFixed(1)} (got y=${state.elevation}m, floorLevel=${state.floorLevel})`
+    );
+  }
+  assert.equal(state.floorLevel, 2, 'Walker inside main living & Home Office must be on floorLevel 2 (1º Andar)');
+
+  // 3. Climbing UPSTAIRS via the 95°-rotated Transverse Tansu Bookshelf Stairs (lz = -0.70, lx: -2.65 -> +0.20) from 1º Andar (5.42m) to 2º Andar (7.94m)!
+  const stairEntry = Diorama3D.fromHouseLocal(-2.65, -0.70);
+  state = Diorama3D.stepWalkerState(state, stairEntry.x, stairEntry.z);
+  let prevElev = state.elevation;
+  for (let lx = -2.35; lx <= 0.25; lx += 0.42) {
+    const nextStair = Diorama3D.fromHouseLocal(lx, -0.68);
+    state = Diorama3D.stepWalkerState(state, nextStair.x, nextStair.z);
+    assert.ok(state.elevation >= prevElev - 0.01, `Climbing 95°-rotated Tansu stairs must ascend monotonically at lx=${lx.toFixed(2)} (${prevElev} -> ${state.elevation})`);
+    prevElev = state.elevation;
+  }
+  assert.equal(state.floorLevel, 3, 'Reaching the top of the 95°-rotated Tansu stairs must transition walker to floorLevel 3 (2º Andar • Mezanino & Varanda)');
+  assert.ok(Math.abs(state.elevation - 7.94) < 0.05, `2º Andar loft floor must sit at ~7.94m, got ${state.elevation}m`);
+
+  // Walk out through the open Upstairs Balcony Door onto the 3rd-Floor Panoramic Tempered-Glass Lake Balcony (lz = -6.8)
+  const midLoft = Diorama3D.fromHouseLocal(0.4, -5.5);
+  state = Diorama3D.stepWalkerState(state, midLoft.x, midLoft.z);
+  const onBalcony = Diorama3D.fromHouseLocal(0.4, -6.85);
+  state = Diorama3D.stepWalkerState(state, onBalcony.x, onBalcony.z);
+  assert.equal(state.floorLevel, 3, 'Walking onto the 3rd-floor Lake Glass Balcony must stay safely on floorLevel 3');
+  assert.ok(Math.abs(state.elevation - 7.94) < 0.05);
+
+  // Tempered-glass railing at lz = -7.20 must prevent falling off the 3rd-floor balcony
+  const beyondRail = Diorama3D.fromHouseLocal(0.4, -8.5);
+  state = Diorama3D.stepWalkerState(state, beyondRail.x, beyondRail.z);
+  assert.equal(state.floorLevel, 3);
+  assert.ok(Diorama3D.toHouseLocal(state.x, state.z).lz >= -7.21, 'Tempered-glass balcony railing must stop walker safely at lz >= -7.20');
+
+  // 4. Descending back DOWN the 95°-rotated Tansu Stairs to 1º Andar (5.42m), then DOWN the adjacent Right-to-Left Porão Stairs to Subsolo (2.44m)!
+  state = Diorama3D.stepWalkerState(state, midLoft.x, midLoft.z);
+  const topTansu = Diorama3D.fromHouseLocal(0.10, -0.68);
+  state = Diorama3D.stepWalkerState(state, topTansu.x, topTansu.z);
+  for (let lx = -0.35; lx >= -2.60; lx -= 0.45) {
+    const pDn = Diorama3D.fromHouseLocal(lx, -0.68);
+    state = Diorama3D.stepWalkerState(state, pDn.x, pDn.z);
+  }
+  assert.equal(state.floorLevel, 2, 'Walking down the 95°-rotated Tansu stairs must return cleanly to 1º Andar (floorLevel 2)');
+
+  // Descend West Porão Stairs 50cm parallel to the West wall (lx = -2.56, lz: -1.32 -> -4.55) right from the bottom of the upstairs stairs into Subsolo (2.44m)!
+  const topPoraoStair = Diorama3D.fromHouseLocal(-2.56, -1.32);
+  state = Diorama3D.stepWalkerState(state, topPoraoStair.x, topPoraoStair.z);
+  for (let lz = -1.75; lz >= -4.55; lz -= 0.50) {
+    const pSub = Diorama3D.fromHouseLocal(-2.56, lz);
+    state = Diorama3D.stepWalkerState(state, pSub.x, pSub.z);
+  }
+  assert.equal(state.floorLevel, 1, 'Descending West-wall-parallel interior staircase must arrive in Subsolo / Porão (floorLevel 1)');
+  assert.ok(Math.abs(state.elevation - 2.44) < 0.05, `Subsolo / Porão floor must be flat at 2.44m, got ${state.elevation}m`);
+
+  // Climb back UP from Subsolo (lx = -2.56, lz: -4.45 -> -1.35) to verify two-way Subsolo <-> 1º Andar traversal, then descend again!
+  for (let lz = -4.35; lz <= -1.35; lz += 0.50) {
+    const pUp1 = Diorama3D.fromHouseLocal(-2.56, lz);
+    state = Diorama3D.stepWalkerState(state, pUp1.x, pUp1.z);
+  }
+  assert.equal(state.floorLevel, 2, 'Climbing up West-wall-parallel Subsolo stairs must return cleanly to 1º Andar (floorLevel 2)');
+  for (let lz = -1.75; lz >= -4.55; lz -= 0.50) {
+    const pSub2 = Diorama3D.fromHouseLocal(-2.56, lz);
+    state = Diorama3D.stepWalkerState(state, pSub2.x, pSub2.z);
+  }
+  assert.equal(state.floorLevel, 1);
+
+  // 5. Walking out North Lake Green French Doors and back in from outdoors without falling or hitting hillside bumps!
+  const outNorthPatio = Diorama3D.fromHouseLocal(0.8, -7.35);
+  state = Diorama3D.stepWalkerState(state, outNorthPatio.x, outNorthPatio.z);
+  assert.equal(state.floorLevel, 0, 'Stepping out North Lake French Doors must transition cleanly to outdoor sandstone patio');
+  assert.ok(Math.abs(state.elevation - 2.44) < 0.05);
+
+  const backInSubsolo = Diorama3D.fromHouseLocal(0.8, -6.20);
+  state = Diorama3D.stepWalkerState(state, backInSubsolo.x, backInSubsolo.z);
+  assert.equal(state.floorLevel, 1, 'Walking back in through North Lake French Doors must enter Subsolo (floorLevel 1)');
+  const deepBackSubsolo = Diorama3D.fromHouseLocal(-1.2, -0.40);
+  state = Diorama3D.stepWalkerState(state, deepBackSubsolo.x, deepBackSubsolo.z);
+  assert.ok(Math.abs(state.elevation - 2.44) < 0.05, 'Deep back of Subsolo must remain completely level at 2.44m');
+
+  // 6. Direct floor switcher helper & raised outdoor decks (Pergolado 2.64m, Bambu & Redes 2.68m, Ateliê 2.44m)
+  assert.equal(Diorama3D.changeHouseFloor(state, 3).floorLevel, 3);
+  assert.ok(Math.abs(Diorama3D.resolveWalkerSurface({ x: 105.3, z: 18.0, floorLevel: 0 }).y - 2.64) < 0.03, 'Pergolado wooden deck must be walkable at 2.64m');
+  assert.ok(Math.abs(Diorama3D.resolveWalkerSurface({ x: 105.0, z: 10.0, floorLevel: 0 }).y - 2.68) < 0.03, 'Bambu & Redes wooden deck must be walkable at 2.68m');
+  assert.ok(Math.abs(Diorama3D.resolveWalkerSurface({ x: 63.75, z: 10.9, floorLevel: 0 }).y - 2.44) < 0.03, 'Ateliê concrete slab must be walkable at 2.44m');
+});
+
+test('DJI Mini 5 Pro drone pipeline: canopy/height per-pin metrics, 3D CHM anchoring, aerial snapshots, split-compare curtain, and structure calibrator', () => {
+  const Diorama3D = require('../../assets/js/lote-3d-diorama.js');
+
+  // 1. Multi-pin canopy diameter (copa_d_m) & height (altura_m) parsing, updating, splicing & CSV round-trip
+  const multiCitrus = {
+    id: 'bergamota-mimosa',
+    nome_popular: 'Bergamota Mimosa (Comum)',
+    nome_cientifico: 'Citrus deliciosa',
+    familia: 'Rutaceae',
+    categoria_id: 'citricas',
+    plantio: 'Set/2022',
+    ano_base: '2022',
+    quantidade: '3',
+    mapa_x: '85.8;108.0;81.3',
+    mapa_y: '7.9;27.2;27.1',
+    copa_d_m: '2.6;;2.1',
+    altura_m: '2.9;2.4;2.5'
+  };
+
+  const pins = LoteManager.parsePlantPins(multiCitrus);
+  assert.equal(pins.length, 3);
+  assert.equal(pins[0].copaD, 2.6);
+  assert.equal(pins[0].alturaM, 2.9);
+  assert.equal(pins[1].copaD, null, 'Empty middle semicolon slot must parse as null');
+  assert.equal(pins[1].alturaM, 2.4);
+  assert.equal(pins[2].copaD, 2.1);
+  assert.equal(pins[2].alturaM, 2.5);
+
+  // Calibrate pin #1 canopy diameter via setPlantPinCanopyMetrics
+  LoteManager.setPlantPinCanopyMetrics(multiCitrus, 1, 2.35, undefined);
+  assert.equal(multiCitrus.copa_d_m, '2.6;2.35;2.1');
+  assert.equal(multiCitrus.altura_m, '2.9;2.4;2.5');
+
+  // Removing pin #0 in trash must splice its copa_d_m & altura_m in lockstep so pin #1 & #2 keep theirs!
+  const listCopy = [Object.assign({}, multiCitrus)];
+  LoteManager.removePlantOrPinInTrash(listCopy, 'bergamota-mimosa', 0);
+  assert.equal(listCopy[0].mapa_x, '108;81.3');
+  assert.equal(listCopy[0].copa_d_m, '2.35;2.1');
+  assert.equal(listCopy[0].altura_m, '2.4;2.5');
+
+  // Round-trip through unified CSV
+  const csvStr = LoteManager.toUnifiedLoteCSV(listCopy, []);
+  const reparsed = LoteManager.splitUnifiedLoteRecords(LoteManager.parseCSV(csvStr));
+  assert.equal(reparsed.plants[0].copa_d_m, '2.35;2.1');
+  assert.equal(reparsed.plants[0].altura_m, '2.4;2.5');
+
+  // 2. 3D Diorama ontogeny anchors directly to drone-measured altura_m & copa_d_m while growing monotonically 2022..2045
+  const o22 = Diorama3D.computeTreeOntogeny(multiCitrus, 2022, 0);
+  const o26 = Diorama3D.computeTreeOntogeny(multiCitrus, 2026, 0);
+  const o32 = Diorama3D.computeTreeOntogeny(multiCitrus, 2032, 0);
+  const o45 = Diorama3D.computeTreeOntogeny(multiCitrus, 2045, 0);
+  assert.equal(o26.measuredFromDrone, true);
+  assert.equal(o26.heightM, 2.9, '2026 height must match drone-measured altura_m (2.9m) on pin #0');
+  assert.equal(o26.crownDiameterM, 2.6, '2026 crown diameter must match drone-measured copa_d_m (2.6m) on pin #0');
+  assert.equal(o26.crownRadiusM, 1.3);
+  assert.ok(
+    o22.heightM <= o26.heightM && o26.heightM <= o32.heightM && o32.heightM <= o45.heightM,
+    `Drone-anchored height must remain monotonic (${o22.heightM} -> ${o26.heightM} -> ${o32.heightM} -> ${o45.heightM})`
+  );
+  assert.ok(
+    o22.crownRadiusM <= o26.crownRadiusM && o26.crownRadiusM <= o32.crownRadiusM && o32.crownRadiusM <= o45.crownRadiusM,
+    `Drone-anchored crown radius must remain monotonic (${o22.crownRadiusM} -> ${o26.crownRadiusM} -> ${o32.crownRadiusM} -> ${o45.crownRadiusM})`
+  );
+
+  // 3. Snapshots registry (_data/lote_snapshots.json) & Before/After split-curtain clip geometry
+  const snapsPath = path.join(ROOT, '_data/lote_snapshots.json');
+  assert.ok(fs.existsSync(snapsPath), '_data/lote_snapshots.json must exist');
+  const rawSnaps = JSON.parse(fs.readFileSync(snapsPath, 'utf8'));
+  const normalizedSnaps = LoteManager.normalizeSnapshotsList(rawSnaps);
+  assert.ok(normalizedSnaps.length >= 1);
+  assert.equal(normalizedSnaps[0].id, '2026-base');
+
+  const clip50 = LoteManager.computeSnapshotCompareGeometry(50);
+  assert.deepEqual(clip50, { percent: 50, x: -30, y: -30, width: 640, height: 680, dividerX: 610 });
+  const clip25 = LoteManager.computeSnapshotCompareGeometry(25);
+  assert.equal(clip25.width, 320);
+  assert.equal(clip25.dividerX, 290);
+
+  // 4. Structure Calibrator SVG polygon/circle metrics in meters (10 px = 1.0 m)
+  const domeStruct = LoteManager.LOTE_GEOMETRY.structures.find((s) => s.id === 'dome');
+  const domeMetrics = LoteManager.computeStructureMetricsMeters(domeStruct);
+  assert.equal(domeMetrics.type, 'circle');
+  assert.ok(Math.abs(domeMetrics.diameterM - 5.96) < 0.05);
+  assert.ok(Math.abs(domeMetrics.areaSqMeters - 27.9) < 0.6);
+
+  const pondStruct = LoteManager.LOTE_GEOMETRY.structures.find((s) => s.id === 'wip-pond');
+  const pondPts = LoteManager.parseSvgPointsString(pondStruct.points);
+  assert.equal(pondPts.length, 4);
+  assert.equal(LoteManager.serializeSvgPointsList(pondPts), pondStruct.points);
+  const pondMetrics = LoteManager.computeStructureMetricsMeters(pondStruct);
+  assert.equal(pondMetrics.type, 'polygon');
+  assert.ok(pondMetrics.areaSqMeters > 45 && pondMetrics.areaSqMeters < 55);
+
+  // 5. Shareable URL query parameters for snapshots, split compare & 1:1 canopies
+  const snapQuery = LoteManager.serializeShareStateToSearch({
+    view: 'satellite',
+    canopies: true,
+    snapshotId: '2026-12-mini5',
+    compareSnapshotId: '2026-base',
+    splitPercent: 35
+  });
+  const parsedSnapState = LoteManager.parseShareStateFromSearch(snapQuery);
+  assert.equal(parsedSnapState.canopies, true);
+  assert.equal(parsedSnapState.snapshotId, '2026-12-mini5');
+  assert.equal(parsedSnapState.compareSnapshotId, '2026-base');
+  assert.equal(parsedSnapState.splitPercent, 35);
+
+  // 6. Verify lote.html UI controls & air-gapped Docker ODM skill documentation
+  const html = fs.readFileSync(path.join(ROOT, 'lote.html'), 'utf8');
+  assert.ok(html.includes('id="lote-snapshot-bar"'), 'lote.html must include aerial snapshot switcher bar');
+  assert.ok(html.includes('id="snapshot-split-slider"'), 'lote.html must include Before/After curtain range slider');
+  assert.ok(html.includes('id="svg-canopy-rings-layer"'), 'lote.html must include 1:1 canopy rings SVG layer');
+  assert.ok(html.includes('data-layer-id="canopies"'), 'lote.html must include Copas 1:1 layer chip');
+  assert.ok(html.includes('id="btn-toggle-calibrator"'), 'lote.html must include Calibrar Drone maintenance toggle');
+  assert.ok(html.includes('id="lote-drone-calibrator-bar"'), 'lote.html must include drone geometry calibrator bar');
+  assert.ok(html.includes('id="edit-copa-d"') && html.includes('id="edit-altura-m"'), 'Edit dialog must include copa_d_m and altura_m inputs');
+
+  const droneSkillPath = path.join(ROOT, '.agents/skills/paraiso-drone-mapper/SKILL.md');
+  assert.ok(fs.existsSync(droneSkillPath), 'paraiso-drone-mapper skill must exist');
+  const droneSkillMd = fs.readFileSync(droneSkillPath, 'utf8');
+  assert.ok(droneSkillMd.includes('--network none'), 'OpenDroneMap Docker workflow must enforce --network none air-gapped execution');
+});
+
+test('3D LiDAR house scan calibration: true see-through West/East/North/South window cutouts, wall-mounted musical instruments gallery, and music-wall Walk preset', () => {
+  const Diorama3D = require('../../assets/js/lote-3d-diorama.js');
+  const { plants, biodiversity } = loadUnifiedSplit();
+
+  assert.ok(Diorama3D.SCANNED_HOUSE_INTERIOR, 'Diorama3D must expose SCANNED_HOUSE_INTERIOR registry');
+  const wins = Diorama3D.SCANNED_HOUSE_INTERIOR.windows;
+  const insts = Diorama3D.SCANNED_HOUSE_INTERIOR.wallInstruments;
+
+  assert.ok(wins.length >= 15, `Expected >= 15 LiDAR-calibrated windows across North, West, West-return, East, and South walls, got ${wins.length}`);
+  assert.ok(wins.some((w) => w.id === 'west-panoramic-sofa' && w.wall === 'west'), 'Must include Tall Panoramic West Sofa Window');
+  assert.equal(wins.filter((w) => w.id.startsWith('west-clerestory-')).length, 4, 'West wall must place all 4 horizontal clerestory ribbon windows beneath the instrument gallery');
+  assert.ok(wins.some((w) => w.id === 'west-setback-eave' && w.wall === 'west-return'), 'West setback return wall must include eave clerestory window above medals rack');
+  assert.ok(wins.some((w) => w.id === 'east-panoramic-lake' && w.wall === 'east'), 'East wall must include Tall Panoramic Lake Window');
+  assert.equal(wins.filter((w) => w.id.startsWith('east-kitchen-')).length, 3, 'East wall must place the 3 horizontal kitchen windows above stove, counter & sink');
+  assert.ok(wins.some((w) => w.id === 'south-west-multipane' && w.wall === 'south'), 'South gable wall must include see-through West multi-pane window');
+
+  assert.equal(insts.length, 11, 'Must model all 11 scanned wall & music-corner instruments with exact reference sizes');
+  assert.ok(insts.some((i) => i.id === 'oud-bandolim-amber' && i.lenM === 0.82), 'Must feature the 82cm honey-amber pear-bodied Oud/Mandocello across mullion 1-2');
+  assert.ok(insts.some((i) => i.id === 'ukulele-bambu-atelie' && i.lenM === 0.58), 'Must feature the 58cm Ateliê Monobloc Bamboo Ukulele on the West pine wall');
+  assert.ok(insts.some((i) => i.id === 'ukulele-mahogany-concert' && i.widthM === 0.20), 'Must feature the 55cm x 20cm waisted mahogany concert ukulele');
+  assert.ok(insts.some((i) => i.id === 'handpan-mandala-disc' && i.diameterM === 0.39), 'Must feature the Ø 39cm painted Mandala Handpan disc above West Clerestory #4');
+  assert.ok(insts.some((i) => i.id === 'digital-piano-88'), 'Must feature the 88-key digital piano on X-stand below West Clerestories #3 & #4');
+
+  const musicPreset = Diorama3D.WALK_PRESETS.find((p) => p.id === 'music-wall');
+  assert.ok(musicPreset && musicPreset.floorLevel === 2, 'WALK_PRESETS must include 1st-person Parede de Instrumentos viewpoint on Floor 2');
+  const surf = Diorama3D.resolveWalkerSurface({ x: musicPreset.x, z: musicPreset.z, floorLevel: musicPreset.floorLevel });
+  assert.ok(Math.abs(surf.y - 5.42) < 0.03, 'music-wall preset must stand cleanly on the 5.42m 1º Andar hardwood floor');
+
+  const world = Diorama3D.buildParaisoWorldMeshes({
+    plants,
+    biodiversity,
+    loteManager: LoteManager,
+    layerState: Object.assign({}, LoteManager.DEFAULT_LAYER_STATE),
+    sunHour: 15.5,
+    growthYear: 2026,
+    timeSec: 1.0
+  });
+  for (let i = 0; i < world.triangles.length; i += 31) {
+    assert.ok(Number.isFinite(world.triangles[i]), `Non-finite triangle vertex float at index ${i}`);
+  }
+
+  const scanSkillPath = path.join(ROOT, '.agents/skills/paraiso-3d-scan-diorama/SKILL.md');
+  assert.ok(fs.existsSync(scanSkillPath), 'paraiso-3d-scan-diorama skill must exist');
+  const scanSkillMd = fs.readFileSync(scanSkillPath, 'utf8');
+  assert.ok(scanSkillMd.includes('10 cm') && scanSkillMd.includes('deferredWindowQuads'), '3D scan diorama skill must document 10cm orthographic grid extraction and see-through window cutouts');
+});
+
+test('Stone car driveway ramp alongside tapered basalt retaining wall (2.95m left at X=111.9 -> 0.30m right at X=93.4 -> Cedro-Português street entry) climbs smoothly from 5.90m garage to +3.0m street', () => {
+  const Diorama3D = require('../../assets/js/lote-3d-diorama.js');
+
+  const leftFromHouse = Diorama3D.computeRetainingWallRampProfile(111.9);
+  const midWall = Diorama3D.computeRetainingWallRampProfile(102.65);
+  const rightFromHouse = Diorama3D.computeRetainingWallRampProfile(93.4);
+
+  assert.equal(leftFromHouse.wallHeightM, 2.95, `Left end of retaining wall from house (X=111.9, Divisa Jair) must start at 2.95m, got ${leftFromHouse.wallHeightM}m`);
+  assert.equal(rightFromHouse.wallHeightM, 0.30, `Right end of retaining wall from house (X=93.4) must end at 0.30m, got ${rightFromHouse.wallHeightM}m`);
+  assert.ok(
+    leftFromHouse.wallHeightM > midWall.wallHeightM && midWall.wallHeightM > rightFromHouse.wallHeightM,
+    `Retaining wall height must taper monotonically from 2.95m -> ${midWall.wallHeightM}m -> 0.30m`
+  );
+  assert.ok(
+    Math.abs(leftFromHouse.rampY - 5.90) < 0.02 && Math.abs(rightFromHouse.rampY - 8.60) < 0.02,
+    `Stone ramp alongside wall must climb from 5.90m (${leftFromHouse.rampY}m) up to 8.60m (${rightFromHouse.rampY}m)`
+  );
+
+  // Continuation alongside the 9 Cedro-Português trees (X=93.4 -> 85.0) climbs final 0.35m (8.60m -> 8.95m) to enter flush onto the +3.0m street
+  const cedroStartY = Diorama3D.evaluateStoneCarRampSurfaceY(93.2, 40.2);
+  const streetEntryY = Diorama3D.evaluateStoneCarRampSurfaceY(85.2, 37.2);
+  assert.ok(cedroStartY >= 8.58 && streetEntryY >= 8.90, `Cedro-Português continuation must climb smoothly from ${cedroStartY}m to ${streetEntryY}m street level`);
+
+  // Walk mode follows the stone car ramp smoothly from garage side (5.97m) up past the Cedros to the street (~9.01m)
+  let walker = { x: 111.5, z: 43.0, floorLevel: 0 };
+  const startSurf = Diorama3D.resolveWalkerSurface(walker);
+  walker = Diorama3D.stepWalkerState(walker, 101.0, 41.0);
+  const midSurf = Diorama3D.resolveWalkerSurface(walker);
+  walker = Diorama3D.stepWalkerState(walker, 85.4, 37.3);
+  const topSurf = Diorama3D.resolveWalkerSurface(walker);
+  assert.ok(
+    startSurf.y < midSurf.y && midSurf.y < topSurf.y && (topSurf.y - startSurf.y) > 2.85,
+    `Walker climbing stone car ramp must ascend ~3.0m smoothly (${startSurf.y}m -> ${midSurf.y}m -> ${topSurf.y}m)`
+  );
+});
+
+test('Cedro-Português (Cupressus lusitanica) models 9 5m 2021 front-house screen trees and 20 Jan/2026 mudas at 0.5m along Divisa Jair to Pergolado', () => {
+  const Diorama3D = require('../../assets/js/lote-3d-diorama.js');
+  const { plants } = loadUnifiedSplit();
+
+  const cedro2021 = plants.find((p) => p.id === 'cedro-portugues-2021');
+  const cedroJair = plants.find((p) => p.id === 'cedro-portugues-divisa-jair');
+  assert.ok(cedro2021, 'cedro-portugues-2021 must exist in _data/lote.csv');
+  assert.ok(cedroJair, 'cedro-portugues-divisa-jair must exist in _data/lote.csv');
+
+  // 1. 9 trees planted in 2021 next to the flower island in front of the house, all 5.0m tall in 2026
+  const pinsFront = LoteManager.parsePlantPins(cedro2021);
+  assert.equal(pinsFront.length, 9, 'Front-house 2021 Cedro-Português row must have 9 trees');
+  for (let i = 0; i < pinsFront.length; i++) {
+    const onto = Diorama3D.computeTreeOntogeny(cedro2021, 2026, i);
+    assert.equal(onto.archetype, 'cupressus-pyramid');
+    assert.equal(onto.heightM, 5.0, `Front Cedro-Português #${i + 1} must stand at 5.0m in 2026`);
+    assert.ok(Diorama3D.isPointInPolygon(pinsFront[i].x, pinsFront[i].y), `Front Cedro-Português #${i + 1} must sit inside lot polygon`);
+  }
+
+  // 2. 20 mudas planted in Jan/2026 along Divisa Jair (108.6, 6.0 -> 112.79, 54.8) from corner (Z~38.4) to Pergolado (Z~19.4) at 0.5m setback
+  const pinsJair = LoteManager.parsePlantPins(cedroJair);
+  assert.equal(pinsJair.length, 20, 'Divisa Jair Jan/2026 Cedro-Português row must have 20 mudas');
+  for (let j = 0; j < pinsJair.length; j++) {
+    const pt = pinsJair[j];
+    const ontoJ = Diorama3D.computeTreeOntogeny(cedroJair, 2026, j);
+    assert.ok(ontoJ.heightM < 0.50, `Jan/2026 Cedro-Português muda #${j + 1} must be <50cm in 2026 (${ontoJ.heightM}m)`);
+    // Perpendicular distance to Divisa Jair line (108.6, 6.0) -> (112.79, 54.8)
+    const dx = 4.19, dz = 48.8, len = Math.hypot(dx, dz);
+    const perpDist = Math.abs((pt.x - 108.6) * dz - (pt.y - 6.0) * dx) / len;
+    assert.ok(Math.abs(perpDist - 0.50) <= 0.06, `Divisa Jair muda #${j + 1} must sit ~0.50m inside Divisa Jair at 0.1m grid precision (got ${perpDist.toFixed(3)}m)`);
+  }
+});
+
 
 
 
