@@ -179,11 +179,6 @@
         return prof.rampY;
       }
     }
-    // Pedestrian curved staircase ('Caminho da Escada' on the west side of Ilha/Escada: X=93.9..96.9, Z=36.3..40.02)
-    if (x >= 93.85 && x <= 96.85 && z >= 36.25 && z <= 40.05) {
-      var stT = clamp((z - 36.25) / 3.75, 0, 1);
-      return Math.round(lerp(5.90, 8.52, stT) * 1000) / 1000;
-    }
     return null;
   }
 
@@ -2111,19 +2106,20 @@
       }
     }
 
-    // E2. Embankment climbing alongside the 9 Cedro-Português trees & Western Stone Ramp Extension into the +3.0 m Street (X = 78.0 .. 93.6)!
-    if (x >= 78.0 && x < 94.0 && z >= 32.5) {
-      var cedroRampWestFade = smoothstep(78.0, 85.2, x);
-      var cedroEastStop = 1.0 - smoothstep(92.7, 93.6, x); // stops cleanly west of Ingá-Banana #2 (93.5, 36.2) & Ilha/Escada!
+    // E2. Embankment climbing alongside the 9 Cedro-Português trees & Western Stone Ramp Extension into the +3.0 m Street (X = 66.0 .. 93.6)!
+    if (x >= 66.0 && x < 94.0 && z >= 29.0) {
+      // Gentle municipal street climb outside Limite Leste across X = 66 -> 85.2 so Estrada Leste meets the top of the stone ramp smoothly!
+      var roadHillBlend = smoothstep(66.0, 85.2, x);
+      var cedroBankBlend = smoothstep(82.5, 85.5, x) * (1.0 - smoothstep(92.7, 93.6, x));
       var zCedroBankStart = lerp(33.2, 36.8, clamp((x - 84.8) / 8.6, 0, 1));
       var zCedroRoadTop = lerp(36.0, 39.6, clamp((x - 84.8) / 8.6, 0, 1));
-      // Smooth green shoulder rising under the 9 Cedro-Português trees + full ramp elevation across the stone path & Estrada Leste!
       var bankRise = smoothstep(zCedroBankStart, zCedroRoadTop, z);
-      var inRoadSouth = smoothstep(37.2, 39.8, z + (93.4 - x) * 0.42);
+      var zLimiteApprox = 31.0 + Math.max(0, x - 74.2) * 0.56;
+      var inRoadSouth = smoothstep(zLimiteApprox - 0.4, zLimiteApprox + 1.4, z);
       var targetWestY = Math.min(8.95, wallProf.rampY);
-      var cedroMask = Math.max(bankRise * cedroEastStop, inRoadSouth) * cedroRampWestFade;
+      var cedroMask = Math.max(bankRise * cedroBankBlend, inRoadSouth * roadHillBlend);
       if (cedroMask > 0.001) {
-        h = lerp(h, targetWestY - 0.04, cedroMask);
+        h = lerp(h, targetWestY - 0.02, cedroMask);
       }
     }
 
@@ -4223,28 +4219,30 @@
       }
       addSmoothMiteredCurbRibbon(kidneyBezierChain, true, 0.068, 0.195, 0.06, curbWhite, curbSide);
 
-      // e) Curved Stone Staircase ('Caminho da Escada' — climbs from 5.90 m courtyard up to meet the ~8.52 m stone ramp at Z=40.02!)
-      var stairStations = [
-        [95.40, 36.45, 96.35, 35.95],
-        [95.62, 36.88, 96.65, 36.45],
-        [95.88, 37.30, 96.95, 36.98],
-        [95.82, 37.75, 96.88, 37.55],
-        [95.32, 38.20, 96.36, 38.08],
-        [94.82, 38.65, 95.86, 38.60],
-        [94.42, 39.10, 95.48, 39.10],
-        [94.12, 39.55, 95.24, 39.58],
-        [93.88, 40.02, 95.08, 40.02]
+      // e) 6 Low Curved Courtyard Stone Steps ('Caminho da Escada' — hugs the 5.65 -> 5.95 m courtyard around Ilha/Escada without obstructing the stone ramp!)
+      var islandSteps = [
+        [95.35, 36.55, 96.30, 35.95],
+        [95.70, 37.00, 96.75, 36.55],
+        [96.00, 37.50, 97.05, 37.25],
+        [95.40, 38.10, 96.40, 38.00],
+        [94.60, 38.75, 95.65, 38.75],
+        [94.15, 39.50, 95.30, 39.55]
       ];
-      for (var ist = 0; ist < stairStations.length - 1; ist++) {
-        var sgA = stairStations[ist], sgB = stairStations[ist + 1];
-        var yStBot = lerp(5.90, 8.52, ist / (stairStations.length - 1)) + paveLift;
-        var yStTop = lerp(5.90, 8.52, (ist + 1) / (stairStations.length - 1)) + paveLift;
-        var stTone = stonePalette[ist % stonePalette.length];
-        // Vertical stone/white step riser, stone tread top, and grounded mortared side cheeks!
-        mb.addQuad([sgA[0], yStBot - 0.04, sgA[1]], [sgA[2], yStBot - 0.04, sgA[3]], [sgA[2], yStTop, sgA[3]], [sgA[0], yStTop, sgA[1]], curbWhite, 0);
-        mb.addQuad([sgA[0], yStTop, sgA[1]], [sgA[2], yStTop, sgA[3]], [sgB[2], yStTop, sgB[3]], [sgB[0], yStTop, sgB[1]], stTone, 0, [0, 1, 0]);
-        mb.addQuad([sgB[0], 5.85, sgB[1]], [sgA[0], 5.85, sgA[1]], [sgA[0], yStTop, sgA[1]], [sgB[0], yStTop, sgB[1]], cheekStoneCol, 0);
-        mb.addQuad([sgA[2], 5.85, sgA[3]], [sgB[2], 5.85, sgB[3]], [sgB[2], yStTop, sgB[3]], [sgA[2], yStTop, sgA[3]], cheekStoneCol, 0);
+      for (var ist = 0; ist < islandSteps.length; ist++) {
+        var sgS = islandSteps[ist];
+        var sx0 = sgS[0], sz0 = sgS[1], sx1 = sgS[2], sz1 = sgS[3];
+        var sdx = sx1 - sx0, sdz = sz1 - sz0;
+        var sLenS = Math.hypot(sdx, sdz) || 1;
+        var tnx = -sdz / sLenS, tnz = sdx / sLenS;
+        if (tnz < 0) { tnx = -tnx; tnz = -tnz; }
+        var bx0 = sx0 + tnx * 0.44, bz0 = sz0 + tnz * 0.44;
+        var bx1 = sx1 + tnx * 0.44, bz1 = sz1 + tnz * 0.44;
+        var yFront0 = computeTerrainElevation(sx0, sz0) + paveLift;
+        var yFront1 = computeTerrainElevation(sx1, sz1) + paveLift;
+        var yTop0 = Math.max(yFront0 + 0.055, computeTerrainElevation(bx0, bz0) + paveLift + 0.015);
+        var yTop1 = Math.max(yFront1 + 0.055, computeTerrainElevation(bx1, bz1) + paveLift + 0.015);
+        mb.addQuad([sx0, yFront0 - 0.02, sz0], [sx1, yFront1 - 0.02, sz1], [sx1, yTop1, sz1], [sx0, yTop0, sz0], curbWhite, 0);
+        mb.addQuad([sx0, yTop0, sz0], [sx1, yTop1, sz1], [bx1, yTop1, bz1], [bx0, yTop0, bz0], stonePalette[ist % stonePalette.length], 0, [0, 1, 0]);
       }
 
       // Cedar Doghouse w/ Blue-Zinc Roof by West Ramp (86.4, 26.8)!
