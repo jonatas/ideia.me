@@ -1073,15 +1073,55 @@ permalink: /lote/
     outline-offset: 2px;
   }
 
+  html.lote-playing, html.lote-playing body { overflow: hidden; }
+  /* Keep the scene edge-to-edge; secondary controls remain available on demand. */
+  .diorama-play-bar { position: absolute; top: .65rem; left: .65rem; right: .65rem; z-index: 8; display: flex; gap: .4rem; pointer-events: none; }
+  .diorama-play-bar button { pointer-events: auto; min-height: 44px; }
+  .diorama-play-bar .diorama-ctrl-btn { background: #111d2e; color: #f8fafc; }
+  .diorama-play-bar .diorama-ctrl-btn[aria-pressed="true"] { background: #064e3b; color: #a7f3d0; }
+  .lote-map-panel.is-3d:not(.map-fullscreen-active):not(:fullscreen) .diorama-play-bar { top: 4rem; }
+  .lote-map-panel.is-3d:not(.map-fullscreen-active):not(:fullscreen) .diorama-top-bar { top: 7.5rem; }
+  .diorama-play-bar button:last-child { margin-left: auto; }
+  .lote-diorama-stage .diorama-top-bar { top: 4rem; }
+  .lote-diorama-stage:not(.controls-open) .diorama-top-bar,
+  .lote-diorama-stage:not(.controls-open) .diorama-env-dock { display: none; }
+  .diorama-inspect-action { position: absolute; right: max(.65rem, env(safe-area-inset-right)); bottom: max(.65rem, env(safe-area-inset-bottom)); z-index: 7; min-height: 48px; background: #111d2e; }
+  .diorama-touch-hint { position: absolute; bottom: 4rem; right: 1rem; max-width: 42%; z-index: 5; color: #fff; background: #090d16d9; padding: .5rem .7rem; border-radius: 10px; pointer-events: none; font-size: .8rem; }
+  .lote-diorama-stage:not(.is-walk) .diorama-touch-hint { display: none; }
+  .lote-diorama-stage.controls-open .diorama-env-dock { left: auto; right: .65rem; bottom: 12rem; max-width: calc(100% - 1.3rem); }
+  .lote-map-panel.is-3d.map-fullscreen-active > :not(.map-studio-body),
+  .lote-map-panel.is-3d:fullscreen > :not(.map-studio-body),
+  .lote-map-panel.is-3d.map-fullscreen-active .map-studio-body > :not(.lote-svg-viewport-wrapper),
+  .lote-map-panel.is-3d:fullscreen .map-studio-body > :not(.lote-svg-viewport-wrapper),
+  .lote-map-panel.is-3d.map-fullscreen-active #map-overlay-hud-top,
+  .lote-map-panel.is-3d:fullscreen #map-overlay-hud-top { display: none !important; }
+  .lote-map-panel.is-3d.map-fullscreen-active,
+  .lote-map-panel.is-3d:fullscreen { padding: 0 !important; }
+  .lote-map-panel.is-3d.map-fullscreen-active .lote-diorama-stage,
+  .lote-map-panel.is-3d:fullscreen .lote-diorama-stage { border-radius: 0; content-visibility: visible; }
+  .lote-map-panel.is-3d.map-fullscreen-active .diorama-play-bar,
+  .lote-map-panel.is-3d:fullscreen .diorama-play-bar { top: max(.65rem, env(safe-area-inset-top)); left: max(.65rem, env(safe-area-inset-left)); right: max(.65rem, env(safe-area-inset-right)); }
+  @media (max-width: 800px), (pointer: coarse) {
+    .diorama-ctrl-btn { min-height: 44px; min-width: 44px; }
+    .diorama-top-bar { max-height: calc(100% - 15rem); overflow-y: auto; pointer-events: auto; }
+    .is-walk .diorama-walk-dpad { grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px); }
+  }
+
+  @media (max-height: 500px) and (orientation: landscape) {
+    .lote-diorama-stage.controls-open .diorama-env-dock { bottom: 5rem; width: 280px; }
+    .lote-diorama-stage.controls-open .diorama-top-bar { left: .65rem; right: auto; max-width: calc(100% - 310px); max-height: calc(100% - 5rem); }
+    .lote-diorama-stage.controls-open .diorama-walk-dpad { visibility: hidden; }
+  }
+
   /* Bottom-Right Touch/Click First-Person Walk D-Pad */
   .diorama-walk-dpad {
     position: absolute;
-    right: 0.65rem;
-    bottom: 0.65rem;
+    left: max(.65rem, env(safe-area-inset-left));
+    bottom: max(.65rem, env(safe-area-inset-bottom));
     z-index: 6;
     display: grid;
     grid-template-columns: repeat(3, 38px);
-    grid-template-rows: repeat(2, 38px);
+    grid-template-rows: repeat(3, 38px);
     gap: 4px;
     padding: 0.35rem;
     border-radius: 12px;
@@ -4034,7 +4074,12 @@ permalink: /lote/
 
       <!-- Stage Alternativo 3D: Diorama Isométrico (isomap.app) + Caminhar em 1ª Pessoa no Terreno -->
       <div id="lote-diorama-3d-stage" class="lote-diorama-stage" hidden>
-        <div class="diorama-top-bar">
+        <div class="diorama-play-bar" role="group" aria-label="Explorar o lote">
+          <button type="button" id="btn-diorama-settings" class="diorama-ctrl-btn" aria-expanded="false" aria-controls="diorama-options diorama-environment">Opções</button>
+          <button type="button" id="btn-diorama-mode" class="diorama-ctrl-btn" aria-pressed="false">Caminhar</button>
+          <button type="button" id="btn-diorama-fullscreen" class="diorama-ctrl-btn" aria-pressed="false">Tela cheia</button>
+        </div>
+        <div id="diorama-options" class="diorama-top-bar" inert>
           <!-- Controles de Câmera Isométrica 3D -->
           <div id="diorama-iso-controls" class="diorama-pill-bar" role="group" aria-label="Controles da câmera do Diorama 3D">
             <button type="button" id="btn-diorama-rot-ccw" class="diorama-ctrl-btn lote-pressable" aria-label="Girar diorama 45 graus à esquerda (tecla Q)" title="Girar 45° à esquerda (Q)">
@@ -4103,7 +4148,7 @@ permalink: /lote/
         </div>
 
         <!-- Controles Ambientais: Hora do Sol (Sombras Reais SC -27.2°) & Crescimento das Árvores -->
-        <div class="diorama-env-dock" role="group" aria-label="Simulação solar e crescimento do pomar 3D">
+        <div id="diorama-environment" class="diorama-env-dock" inert role="group" aria-label="Simulação solar e crescimento do pomar 3D">
           <div class="diorama-slider-row">
             <label for="diorama-sun-slider" class="diorama-slider-label">
               <i class="bi bi-sun-fill text-warning me-1" aria-hidden="true"></i>Sol &amp; Luz
@@ -4120,22 +4165,20 @@ permalink: /lote/
           </div>
         </div>
 
+        <button type="button" id="btn-diorama-touch-inspect" class="diorama-ctrl-btn diorama-inspect-action" aria-label="Ver detalhes do objeto mais próximo">Ver detalhes</button>
+        <p class="diorama-touch-hint">Use as setas para andar · Arraste a cena para olhar</p>
+
         <!-- D-Pad Virtual Touch/Click para Caminhar em 1ª Pessoa no Mobile ou Mouse -->
         <div id="diorama-walk-dpad" class="diorama-walk-dpad" role="group" aria-label="Controles direcionais para caminhar no terreno" hidden>
           <span></span>
-          <button type="button" class="dpad-btn" data-walk-fwd="1" data-walk-turn="0" aria-label="Andar para frente">
-            <i class="bi bi-caret-up-fill" aria-hidden="true"></i>
-          </button>
+          <button type="button" class="dpad-btn" data-walk-fwd="1" aria-label="Andar para frente">▲</button>
           <span></span>
-          <button type="button" class="dpad-btn" data-walk-fwd="0" data-walk-turn="-1" aria-label="Virar à esquerda">
-            <i class="bi bi-caret-left-fill" aria-hidden="true"></i>
-          </button>
-          <button type="button" class="dpad-btn" data-walk-fwd="-1" data-walk-turn="0" aria-label="Andar para trás">
-            <i class="bi bi-caret-down-fill" aria-hidden="true"></i>
-          </button>
-          <button type="button" class="dpad-btn" data-walk-fwd="0" data-walk-turn="1" aria-label="Virar à direita">
-            <i class="bi bi-caret-right-fill" aria-hidden="true"></i>
-          </button>
+          <button type="button" class="dpad-btn" data-walk-strafe="-1" aria-label="Andar para a esquerda">◀</button>
+          <span aria-hidden="true"></span>
+          <button type="button" class="dpad-btn" data-walk-strafe="1" aria-label="Andar para a direita">▶</button>
+          <button type="button" class="dpad-btn" data-walk-turn="-1" aria-label="Virar à esquerda">↶</button>
+          <button type="button" class="dpad-btn" data-walk-fwd="-1" aria-label="Andar para trás">▼</button>
+          <button type="button" class="dpad-btn" data-walk-turn="1" aria-label="Virar à direita">↷</button>
         </div>
       </div>
 
@@ -8684,6 +8727,13 @@ permalink: /lote/
 
       function updateFullscreenButtonUI() {
         var active = isMapFullscreen();
+        document.documentElement.classList.toggle('lote-playing', Boolean(active));
+        if (!active && walkInputs) stopVirtualWalk();
+        var playFullscreen = document.getElementById('btn-diorama-fullscreen');
+        if (playFullscreen) {
+          playFullscreen.setAttribute('aria-pressed', String(Boolean(active)));
+          playFullscreen.textContent = active ? 'Sair da tela cheia' : 'Tela cheia';
+        }
         if (active && !wasFullscreenActive) {
           normalModeDockHidden = Boolean(mapStudioPanel && mapStudioPanel.classList.contains('bottom-dock-hidden'));
           wasFullscreenActive = true;
@@ -8736,6 +8786,9 @@ permalink: /lote/
       });
 
       document.addEventListener('keydown', function (e) {
+        // Native dialogs own Escape until their close request has been handled.
+        // Leave the default dialog cancellation intact and preserve the immersive scene.
+        if (e.defaultPrevented || document.querySelector('dialog[open]')) return;
         if (e.key === 'Escape' && mapStudioPanel && mapStudioPanel.classList.contains('map-fullscreen-active') && !document.fullscreenElement) {
           mapStudioPanel.classList.remove('map-fullscreen-active');
           updateFullscreenButtonUI();
@@ -10033,6 +10086,12 @@ permalink: /lote/
       function setBaseViewMode(nextMode) {
         var mode = (nextMode === 'diorama' || nextMode === 'walk') ? nextMode : 'satellite';
         activeBaseView = mode;
+        if (walkInputs) stopVirtualWalk();
+        mapStudioPanel.classList.toggle('is-3d', mode !== 'satellite');
+        dioramaStageEl.classList.toggle('is-walk', mode === 'walk');
+        var playMode = document.getElementById('btn-diorama-mode');
+        playMode.setAttribute('aria-pressed', String(mode === 'walk'));
+        playMode.textContent = mode === 'walk' ? 'Ver maquete' : 'Caminhar';
 
         for (var i = 0; i < baseViewBtns.length; i++) {
           var bMode = baseViewBtns[i].getAttribute('data-base-view');
@@ -10086,6 +10145,7 @@ permalink: /lote/
         baseViewBtns[bv].addEventListener('click', function (e) {
           var targetMode = e.currentTarget.getAttribute('data-base-view') || 'satellite';
           setBaseViewMode(targetMode);
+          if (targetMode !== 'satellite' && window.matchMedia('(max-width: 800px), (pointer: coarse)').matches && !isMapFullscreen()) btnMapFullscreen.click();
         });
       }
 
@@ -10182,33 +10242,67 @@ permalink: /lote/
         dioramaGrowthSlider.addEventListener('input', onGrowthSliderInput);
       }
 
-      // Virtual Touch/Click Walk D-Pad handlers
-      if (dioramaWalkDpad) {
-        var dpadButtons = dioramaWalkDpad.querySelectorAll('.dpad-btn');
-        var stopVirtualWalk = function () {
-          for (var db = 0; db < dpadButtons.length; db++) {
-            dpadButtons[db].classList.remove('is-held');
-          }
-          if (dioramaViewer) dioramaViewer.setVirtualMove(0, 0, 0);
-        };
-        for (var dbIdx = 0; dbIdx < dpadButtons.length; dbIdx++) {
-          (function (btnEl) {
-            var fwdVal = Number(btnEl.getAttribute('data-walk-fwd')) || 0;
-            var turnVal = Number(btnEl.getAttribute('data-walk-turn')) || 0;
-            btnEl.addEventListener('pointerdown', function (e) {
-              e.preventDefault();
-              btnEl.classList.add('is-held');
-              if (btnEl.setPointerCapture && e.pointerId != null) {
-                try { btnEl.setPointerCapture(e.pointerId); } catch (_err) {}
-              }
-              if (dioramaViewer) dioramaViewer.setVirtualMove(fwdVal, 0, turnVal);
-            });
-            btnEl.addEventListener('pointerup', stopVirtualWalk);
-            btnEl.addEventListener('pointercancel', stopVirtualWalk);
-            btnEl.addEventListener('lostpointercapture', stopVirtualWalk);
-          })(dpadButtons[dbIdx]);
-        }
+      var playSettings = document.getElementById('btn-diorama-settings');
+      var playOptions = document.getElementById('diorama-options');
+      var playEnvironment = document.getElementById('diorama-environment');
+      playSettings.addEventListener('click', function () {
+        stopVirtualWalk();
+        var open = dioramaStageEl.classList.toggle('controls-open');
+        playSettings.setAttribute('aria-expanded', String(open));
+        playOptions.inert = !open;
+        playEnvironment.inert = !open;
+        announceStatus(open ? 'Opções de câmera, destinos e ambiente abertas' : 'Opções fechadas');
+      });
+      document.getElementById('btn-diorama-fullscreen').addEventListener('click', function () { btnMapFullscreen.click(); });
+      document.getElementById('btn-diorama-touch-inspect').addEventListener('click', function () { btnDioramaInspectClosest.click(); });
+      document.getElementById('btn-diorama-mode').addEventListener('click', function () {
+        setBaseViewMode(activeBaseView === 'walk' ? 'diorama' : 'walk');
+      });
+
+      // Each pointer/key owns its input so releasing one thumb preserves the other.
+      var dpadButtons = dioramaWalkDpad.querySelectorAll('.dpad-btn');
+      var walkInputs = new Map();
+      function syncVirtualWalk() {
+        var fwd = 0, strafe = 0, turn = 0;
+        walkInputs.forEach(function (button) {
+          fwd += Number(button.dataset.walkFwd) || 0;
+          strafe += Number(button.dataset.walkStrafe) || 0;
+          turn += Number(button.dataset.walkTurn) || 0;
+        });
+        dpadButtons.forEach(function (button) {
+          button.classList.toggle('is-held', Array.from(walkInputs.values()).indexOf(button) !== -1);
+        });
+        if (dioramaViewer) dioramaViewer.setVirtualMove(Math.max(-1, Math.min(1, fwd)), Math.max(-1, Math.min(1, strafe)), Math.max(-1, Math.min(1, turn)));
       }
+      function stopVirtualWalk() { walkInputs.clear(); syncVirtualWalk(); }
+      dpadButtons.forEach(function (button, index) {
+        button.addEventListener('pointerdown', function (event) {
+          event.preventDefault();
+          button.focus({ preventScroll: true });
+          if (button.setPointerCapture && event.pointerId != null) {
+            try { button.setPointerCapture(event.pointerId); } catch (_err) {}
+          }
+          walkInputs.set(event.pointerId, button);
+          syncVirtualWalk();
+        });
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (type) {
+          button.addEventListener(type, function (event) { walkInputs.delete(event.pointerId); syncVirtualWalk(); });
+        });
+        button.addEventListener('keydown', function (event) {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          walkInputs.set('key' + index, button);
+          syncVirtualWalk();
+        });
+        button.addEventListener('keyup', function (event) {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          walkInputs.delete('key' + index); syncVirtualWalk();
+        });
+        button.addEventListener('blur', function () { walkInputs.delete('key' + index); syncVirtualWalk(); });
+      });
+      window.addEventListener('blur', stopVirtualWalk);
+      document.addEventListener('visibilitychange', function () { if (document.hidden) stopVirtualWalk(); });
 
       // Pause WebGL render loop automatically when scrolled off-screen (modern-web-guidance: efficient-background-processing)
       if (dioramaStageEl) {

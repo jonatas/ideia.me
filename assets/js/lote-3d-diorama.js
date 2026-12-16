@@ -5858,6 +5858,7 @@
     var gl = glCanvas.getContext('webgl', { antialias: true, alpha: false }) ||
              glCanvas.getContext('experimental-webgl', { antialias: true, alpha: false });
     var ctx2d = hudCanvas.getContext('2d');
+    var touchControls = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 
     var triProg = null, lineProg = null, triBuf = null, lineBuf = null;
     if (gl) {
@@ -5880,12 +5881,12 @@
     };
 
     var walkState = {
-      x: 96.2,
-      z: 26.8,
+      x: WALK_PRESETS[0].x,
+      z: WALK_PRESETS[0].z,
       eyeOffset: 1.70,
       floorLevel: 0,
-      yawRad: (-38 * Math.PI) / 180,
-      pitchRad: (-3 * Math.PI) / 180
+      yawRad: (WALK_PRESETS[0].yawDeg * Math.PI) / 180,
+      pitchRad: (WALK_PRESETS[0].pitchDeg * Math.PI) / 180
     };
 
     var worldConfig = {
@@ -6006,6 +6007,9 @@
         walkState.yawRad += turn * 1.65 * dtSec;
       }
       if (fwd === 0 && str === 0) return;
+      var magnitude = Math.max(1, Math.hypot(fwd, str));
+      fwd /= magnitude;
+      str /= magnitude;
       var speed = (pressedKeys.ShiftLeft || pressedKeys.ShiftRight) ? 11.0 : 5.8;
       var sinY = Math.sin(walkState.yawRad), cosY = Math.cos(walkState.yawRad);
       var dx = (sinY * fwd + cosY * str) * speed * dtSec;
@@ -6074,6 +6078,10 @@
         var isCanvasHov = isSamePickTarget(hoveredTarget, tg);
         var isClosest = isSamePickTarget(closestTarget, tg);
         if (isClosest) closestDistM = item.dist3d;
+        // Reserve the thumb-control areas so labels do not compete with movement and inspection.
+        if (touchControls && cameraMode === 'walk' &&
+            ((item.sx < 190 && item.sy > cssH - 190) ||
+             (item.sx > cssW * 0.55 && item.sy > cssH - 150))) continue;
         var isHov = Boolean(isCanvasHov || tg.isHoveredExt);
         var isBump = Boolean((isHov || tg.isBumping) && isHudPulseActive);
 
@@ -6173,7 +6181,7 @@
       }
 
       // Bottom-center subtle [E] closest-object action bar on 3D HUD
-      if (closestTarget) {
+      if (closestTarget && !touchControls) {
         var promptText = '[E] Ver detalhes: ' + closestTarget.label +
           (cameraMode === 'walk' && closestDistM !== null ? ' (' + closestDistM.toFixed(1) + 'm)' : '');
         ctx2d.font = '700 11.5px system-ui, -apple-system, sans-serif';
@@ -6515,6 +6523,16 @@
       }
     });
 
+    function resetInput() {
+      pressedKeys = {};
+      virtualMove.forward = virtualMove.strafe = virtualMove.turn = 0;
+      activeTouches = {};
+      dragInfo = null;
+      lastPinchDist = 0;
+    }
+    window.addEventListener('blur', resetInput);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) resetInput(); });
+
     window.addEventListener('keyup', function (e) {
       delete pressedKeys[e.code];
     });
@@ -6543,7 +6561,7 @@
       },
       setMode: function (mode) {
         cameraMode = mode === 'walk' ? 'walk' : 'isometric';
-        pressedKeys = {};
+        resetInput();
         onStatusAnnounce(
           cameraMode === 'walk'
             ? 'Modo Caminhar em 1ª Pessoa ativado — use W A S D, setas ou os botões na tela para caminhar pelo terreno'
