@@ -440,7 +440,7 @@ test('3D Isometric Diorama & First-Person Walkthrough engine builds valid WebGL 
     plants,
     biodiversity,
     loteManager: LoteManager,
-    layerState: Object.assign({}, LoteManager.DEFAULT_LAYER_STATE),
+    layerState: Object.assign({}, LoteManager.DEFAULT_LAYER_STATE, { structures: true, construcoes: true, marcenaria: true }),
     sunHour: 16.0,
     growthYear: 2026,
     selectedPlantId: 'bergamota-mimosa',
@@ -728,7 +728,7 @@ test('Species-accurate 3D botanical architecture, young-to-adult ontogeny (2022.
       plants,
       biodiversity,
       loteManager: LoteManager,
-      layerState: Object.assign({}, LoteManager.DEFAULT_LAYER_STATE),
+      layerState: Object.assign({}, LoteManager.DEFAULT_LAYER_STATE, { structures: true, construcoes: true, marcenaria: true }),
       sunHour: 15.5,
       growthYear: yr,
       timeSec: 1.0
@@ -997,7 +997,7 @@ test('3D LiDAR house scan calibration: true see-through West/East/North/South wi
     plants,
     biodiversity,
     loteManager: LoteManager,
-    layerState: Object.assign({}, LoteManager.DEFAULT_LAYER_STATE),
+    layerState: Object.assign({}, LoteManager.DEFAULT_LAYER_STATE, { structures: true, construcoes: true, marcenaria: true }),
     sunHour: 15.5,
     growthYear: 2026,
     timeSec: 1.0
@@ -1089,3 +1089,10 @@ test('Cedro-Português (Cupressus lusitanica) models 9 5m 2021 front-house scree
 
 
 
+
+
+test('Default map layers prioritize living biodiversity over buildings and workshop photos', () => {
+  const layers = LoteManager.DEFAULT_LAYER_STATE;
+  for (const id of ['structures', 'construcoes', 'marcenaria']) assert.equal(layers[id], false);
+  for (const id of ['plants', 'fauna', 'insetos', 'flores', 'frutos', 'hortalicas', 'fungos']) assert.equal(layers[id], true);
+});

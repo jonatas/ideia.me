@@ -3162,7 +3162,7 @@ permalink: /lote/
     <span class="lote-toolbar-sep" role="separator" aria-orientation="vertical"></span>
 
     <div class="lote-toolbar-group" role="group" aria-label="Mapa base e construções">
-      <button type="button" class="layer-toggle-chip lote-pressable" style="--layer-color: #38bdf8;" data-layer-id="structures" aria-pressed="true" title="Alternar camada de construções, caminhos de pedra e limites">
+      <button type="button" class="layer-toggle-chip lote-pressable" style="--layer-color: #38bdf8;" data-layer-id="structures" aria-pressed="false" title="Alternar camada de construções, caminhos de pedra e limites">
         <i class="bi bi-house-gear-fill" aria-hidden="true"></i>
         <span>Construções</span>
       </button>
@@ -3210,12 +3210,12 @@ permalink: /lote/
         <span>Fungos</span>
         <span class="layer-chip-count" data-bio-layer-count="fungos">0</span>
       </button>
-      <button type="button" class="layer-toggle-chip lote-pressable" style="--layer-color: #38bdf8;" data-layer-id="construcoes" aria-pressed="true" title="Camada de Fotos das Construções (Domo exterior/interior, Ateliê, Casa A-Frame, Bambu, Lago e Caminhos)">
+      <button type="button" class="layer-toggle-chip lote-pressable" style="--layer-color: #38bdf8;" data-layer-id="construcoes" aria-pressed="false" title="Camada de Fotos das Construções (Domo exterior/interior, Ateliê, Casa A-Frame, Bambu, Lago e Caminhos)">
         <i class="bi bi-camera-reels-fill" aria-hidden="true"></i>
         <span>Fotos Construções</span>
         <span class="layer-chip-count" data-bio-layer-count="construcoes">0</span>
       </button>
-      <button type="button" class="layer-toggle-chip lote-pressable" style="--layer-color: #c084fc;" data-layer-id="marcenaria" aria-pressed="true" title="Camada de Marcenaria, Luteria &amp; Protótipos do Dome-Builder no Ateliê">
+      <button type="button" class="layer-toggle-chip lote-pressable" style="--layer-color: #c084fc;" data-layer-id="marcenaria" aria-pressed="false" title="Camada de Marcenaria, Luteria &amp; Protótipos do Dome-Builder no Ateliê">
         <i class="bi bi-hammer" aria-hidden="true"></i>
         <span>Ateliê &amp; Marcenaria</span>
         <span class="layer-chip-count" data-bio-layer-count="marcenaria">0</span>
@@ -5470,7 +5470,7 @@ permalink: /lote/
       var activeLayerState = Object.assign({}, Lote.DEFAULT_LAYER_STATE || {
         satellite: true,
         grid: true,
-        structures: true,
+        structures: false,
         plants: true,
         fauna: true,
         insetos: true,
@@ -5478,8 +5478,8 @@ permalink: /lote/
         frutos: true,
         hortalicas: true,
         fungos: true,
-        construcoes: true,
-        marcenaria: true
+        construcoes: false,
+        marcenaria: false
       });
       var activeBioFilters = {
         query: '',
@@ -8795,11 +8795,13 @@ permalink: /lote/
         if (e.key === 'Escape') {
           var searchOpen = mapCmdkPanel && !mapCmdkPanel.hidden;
           var bioOpen = mapBioMenuPanel && !mapBioMenuPanel.hidden;
-          if (searchOpen || bioOpen) {
+          var optionsOpen = dioramaStageEl && dioramaStageEl.classList.contains('controls-open');
+          if (searchOpen || bioOpen || optionsOpen) {
             e.preventDefault();
             e.stopImmediatePropagation();
             if (searchOpen) setCmdkPanelOpen(false);
             if (bioOpen) setBioMenuOpen(false);
+            if (optionsOpen) closeDioramaOptions(true);
             if (searchOpen && btnCmdkToggle) btnCmdkToggle.focus({ preventScroll: true });
             if (bioOpen && btnMapBioMenu) btnMapBioMenu.focus({ preventScroll: true });
             return;
@@ -10102,6 +10104,7 @@ permalink: /lote/
       function setBaseViewMode(nextMode) {
         var mode = (nextMode === 'diorama' || nextMode === 'walk') ? nextMode : 'satellite';
         activeBaseView = mode;
+        if (playSettings) closeDioramaOptions(false);
         if (walkInputs) stopVirtualWalk();
         mapStudioPanel.classList.toggle('is-3d', mode !== 'satellite');
         dioramaStageEl.classList.toggle('is-walk', mode === 'walk');
@@ -10261,6 +10264,19 @@ permalink: /lote/
       var playSettings = document.getElementById('btn-diorama-settings');
       var playOptions = document.getElementById('diorama-options');
       var playEnvironment = document.getElementById('diorama-environment');
+      function closeDioramaOptions(restoreFocus) {
+        dioramaStageEl.classList.remove('controls-open');
+        playSettings.setAttribute('aria-expanded', 'false');
+        playOptions.inert = true;
+        playEnvironment.inert = true;
+        if (walkInputs) stopVirtualWalk();
+        if (restoreFocus) playSettings.focus({ preventScroll: true });
+      }
+      document.addEventListener('pointerdown', function (event) {
+        if (!dioramaStageEl.classList.contains('controls-open')) return;
+        if (playOptions.contains(event.target) || playEnvironment.contains(event.target) || playSettings.contains(event.target)) return;
+        closeDioramaOptions(false);
+      });
       playSettings.addEventListener('click', function () {
         stopVirtualWalk();
         var open = dioramaStageEl.classList.toggle('controls-open');

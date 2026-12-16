@@ -1037,7 +1037,7 @@
   var DEFAULT_LAYER_STATE = {
     satellite: true,
     grid: true,
-    structures: true,
+    structures: false,
     plants: true,
     canopies: false,
     fauna: true,
@@ -1046,8 +1046,8 @@
     frutos: true,
     hortalicas: true,
     fungos: true,
-    construcoes: true,
-    marcenaria: true
+    construcoes: false,
+    marcenaria: false
   };
 
   function getBiodiversityGroupMeta(grupoId) {
