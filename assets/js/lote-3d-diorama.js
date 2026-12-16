@@ -1286,13 +1286,68 @@
     };
   }
 
+  /** Illustrative Southern Hemisphere leaf cycle, not a cultivar harvest forecast. */
+  function computePlantSeasonState(plant, dateString) {
+    var arch = classifyPlantArchitecture(plant);
+    var deciduous = ['prunus-vase', 'fig-gnarled-palmate', 'pome-persimmon-leader', 'vitis-espalier'].indexOf(arch.archetype) >= 0;
+    var match = /^\d{4}-(\d{2})-\d{2}$/.exec(String(dateString || '2026-12-21'));
+    var month = match ? Number(match[1]) : 12;
+    var leaves = !deciduous ? 1 : (month === 6 || month === 7 ? 0 : (month === 8 ? 0.18 : (month === 9 ? 0.65 : (month === 4 ? 0.75 : (month === 5 ? 0.30 : 1)))));
+    return {
+      deciduous: deciduous, leafFraction: leaves,
+      autumnTint: deciduous && (month === 4 || month === 5) ? 0.7 : 0,
+      flowers: arch.archetype === 'prunus-vase' && (month === 8 || month === 9),
+      fruitAllowed: !deciduous || (month !== 5 && month !== 6 && month !== 7 && month !== 8 && month !== 9)
+    };
+  }
+
+  // Give thin foliage an upward-facing normal regardless of the leaf's radial angle.
+  function addBotanicalLeafTri(mb, a, b, c, color) {
+    var normalY = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]);
+    if (normalY < 0) mb.addTri(a, c, b, color, 0);
+    else mb.addTri(a, b, c, color, 0);
+  }
+
+  // A shallow palmate blade with broad lobes and narrow sinuses; twenty triangles.
+  function addLobedLeaf(mb, center, radius, yaw, lobes, color) {
+    function point(angle, scale) {
+      return [center[0] + Math.cos(angle + yaw) * radius * scale,
+        center[1] - radius * scale * 0.12, center[2] + Math.sin(angle + yaw) * radius * scale];
+    }
+    for (var lobe = 0; lobe < lobes; lobe++) {
+      var angle = lobe / lobes * Math.PI * 2;
+      var notchLeft = point(angle - Math.PI / lobes, 0.48);
+      var shoulderLeft = point(angle - 0.18, 0.92);
+      var tip = point(angle, 1);
+      var shoulderRight = point(angle + 0.18, 0.92);
+      var notchRight = point(angle + Math.PI / lobes, 0.48);
+      addBotanicalLeafTri(mb, center, notchLeft, shoulderLeft, color);
+      addBotanicalLeafTri(mb, center, shoulderLeft, tip, color);
+      addBotanicalLeafTri(mb, center, tip, shoulderRight, color);
+      addBotanicalLeafTri(mb, center, shoulderRight, notchRight, color);
+    }
+  }
+
   /**
    * Render a species-accurate 3D plant/tree mesh according to its researched botanical archetype
    * and young-to-adult ontogenetic age state, returning the top Y coordinate for label placement.
    */
-  function renderBotanicalPlant3D(mb, plant, tx, ty, tz, growthYear, sunDir, seedKey, pinIndex) {
+  function renderBotanicalPlant3D(mb, plant, tx, ty, tz, growthYear, sunDir, seedKey, pinIndex, solarDate) {
     var onto = computeTreeOntogeny(plant, growthYear, pinIndex);
-    var arch = onto.profile;
+    var arch = Object.assign({}, onto.profile);
+    var season = computePlantSeasonState(plant, solarDate);
+    if (onto.subType === 'sakura') { arch.foliageColor = [0.22, 0.52, 0.24, 1]; arch.flushColor = [0.40, 0.68, 0.28, 1]; }
+    if (!season.fruitAllowed) onto.fruitingIntensity = 0;
+    function addSeasonalFoliage(x, y, z, rx, ry, rz, yaw, pitch, color, flush) {
+      if (season.leafFraction === 0) return;
+      var scale = Math.sqrt(season.leafFraction);
+      function tint(c) { return c.map(function (value, index) { return index === 3 ? value : lerp(value, [0.70, 0.39, 0.12][index], season.autumnTint); }); }
+      if (onto.archetype === 'fig-gnarled-palmate') {
+        addLobedLeaf(mb, [x, y, z], Math.min(0.34, Math.max(rx, rz) * 0.7) * scale, yaw, 5, tint(color));
+        return;
+      }
+      mb.addLeafCluster(x, y, z, rx * scale, ry * scale, rz * scale, yaw, pitch, tint(color), tint(flush));
+    }
     var H = onto.heightM;
     var R = onto.crownRadiusM;
     var trkR = onto.trunkRadiusM;
@@ -1344,7 +1399,7 @@
         for (var hp = 0; hp < nPads; hp++) {
           var hA = baseRot + (hp / nPads) * Math.PI * 2;
           var radOff = (hp === 0) ? 0 : R * 0.46;
-          mb.addLeafCluster(tx + Math.cos(hA) * radOff, ty + H * 0.48, tz + Math.sin(hA) * radOff, R * 0.56, H * 0.45, R * 0.52, hA, 0, arch.foliageColor, arch.flushColor);
+          addSeasonalFoliage(tx + Math.cos(hA) * radOff, ty + H * 0.48, tz + Math.sin(hA) * radOff, R * 0.56, H * 0.45, R * 0.52, hA, 0, arch.foliageColor, arch.flushColor);
         }
       }
       return ty + H + 0.22;
@@ -1388,7 +1443,7 @@
       if (onto.ageYears >= 1.6) {
         var skX = tx + Math.cos(baseRot) * 0.36, skZ = tz + Math.sin(baseRot) * 0.36;
         mb.addBranch([skX, ty, skZ], [skX, ty + stemH * 0.45, skZ], trkR * 0.75, trkR * 0.5, 5, arch.barkColor);
-        mb.addLeafCluster(skX, ty + stemH * 0.58, skZ, R * 0.38, 0.12, 0.18, baseRot, 0.2, arch.flushColor, arch.flushColor);
+        addSeasonalFoliage(skX, ty + stemH * 0.58, skZ, R * 0.38, 0.12, 0.18, baseRot, 0.2, arch.flushColor, arch.flushColor);
       }
       var nBananaLeaves = clamp(Math.round(4 + onto.growthFrac * 4), 4, 8);
       var crownTop = [tx + leanX * 0.4, ty + stemH, tz + leanZ * 0.4];
@@ -1431,10 +1486,10 @@
             var tipWX = tx + Math.cos(aAngW) * wRad, tipWZ = tz + Math.sin(aAngW) * wRad;
             var upLift = H * 0.055;
             mb.addBranch([tx, wy, tz], [tipWX, wy + upLift, tipWZ], Math.max(0.008, trkR * 0.36), Math.max(0.005, trkR * 0.14), 4, arch.foliageColor);
-            mb.addLeafCluster(tipWX, wy + upLift * 1.2, tipWZ, wRad * 0.34, Math.max(0.04, H * 0.045), wRad * 0.34, aAngW, 0, arch.foliageColor, arch.flushColor);
+            addSeasonalFoliage(tipWX, wy + upLift * 1.2, tipWZ, wRad * 0.34, Math.max(0.04, H * 0.045), wRad * 0.34, aAngW, 0, arch.foliageColor, arch.flushColor);
           }
         }
-        mb.addLeafCluster(tx, ty + H * 0.95, tz, R * 0.28, Math.max(0.05, H * 0.09), R * 0.28, baseRot, 0, arch.foliageColor, arch.flushColor);
+        addSeasonalFoliage(tx, ty + H * 0.95, tz, R * 0.28, Math.max(0.05, H * 0.09), R * 0.28, baseRot, 0, arch.foliageColor, arch.flushColor);
       } else {
         var nCandArms = H > 12.0 ? 8 : 7;
         var forkY = ty + H * 0.76;
@@ -1445,16 +1500,16 @@
           var tuftY = ty + H * (0.96 + (ca % 2) * 0.025);
           mb.addBranch([tx, forkY, tz], [elbowX, ty + H * 0.83, elbowZ], trkR * 0.44, trkR * 0.26, 4, arch.barkColor);
           mb.addBranch([elbowX, ty + H * 0.83, elbowZ], [tuftX, tuftY - 0.10, tuftZ], trkR * 0.26, 0.035, 4, arch.barkColor);
-          mb.addLeafCluster(tuftX, tuftY, tuftZ, R * 0.42, 0.26, R * 0.42, cAng, 0, arch.foliageColor, arch.flushColor);
+          addSeasonalFoliage(tuftX, tuftY, tuftZ, R * 0.42, 0.26, R * 0.42, cAng, 0, arch.foliageColor, arch.flushColor);
           if (H > 11.0 && ca % 2 === 1) {
             var innerX = tx + Math.cos(cAng + 0.38) * R * 0.56, innerZ = tz + Math.sin(cAng + 0.38) * R * 0.56;
-            mb.addLeafCluster(innerX, ty + H * 0.97, innerZ, R * 0.36, 0.22, R * 0.36, cAng, 0, arch.foliageColor, arch.flushColor);
+            addSeasonalFoliage(innerX, ty + H * 0.97, innerZ, R * 0.36, 0.22, R * 0.36, cAng, 0, arch.foliageColor, arch.flushColor);
           }
           if (onto.fruitingIntensity > 0 && ca % 2 === 0) {
             mb.addJewel(tuftX * 0.85 + tx * 0.15, tuftY - 0.14, tuftZ * 0.85 + tz * 0.15, 0.14, 1.0, arch.fruitColor, 0);
           }
         }
-        mb.addLeafCluster(tx, ty + H * 0.985, tz, R * 0.48, 0.24, R * 0.48, baseRot, 0, arch.foliageColor, arch.flushColor);
+        addSeasonalFoliage(tx, ty + H * 0.985, tz, R * 0.48, 0.24, R * 0.48, baseRot, 0, arch.foliageColor, arch.flushColor);
       }
       return ty + H + 0.30;
     }
@@ -1473,13 +1528,13 @@
         var tierH = Math.max(0.05, (H * (1.0 - baseSkirtFrac) / nCupTiers) * 0.84);
         var tierCol = (ct >= nCupTiers - 2) ? arch.flushColor : arch.foliageColor;
         // Central conical cypress tier + 4 feathery lateral bough sprays for natural Cupressus silhouette
-        mb.addLeafCluster(tx, tierY, tz, tierR * 0.92, tierH, tierR * 0.92, baseRot + ct * 0.52, 0, arch.foliageColor, tierCol);
+        addSeasonalFoliage(tx, tierY, tz, tierR * 0.92, tierH, tierR * 0.92, baseRot + ct * 0.52, 0, arch.foliageColor, tierCol);
         if (H >= 1.2 && ct < nCupTiers - 1) {
           for (var cb = 0; cb < 4; cb++) {
             var cbA = baseRot + ct * 0.45 + (cb / 4) * Math.PI * 2;
             var spX = tx + Math.cos(cbA) * tierR * 0.56;
             var spZ = tz + Math.sin(cbA) * tierR * 0.56;
-            mb.addLeafCluster(spX, tierY - tierH * 0.14, spZ, tierR * 0.48, tierH * 0.62, tierR * 0.48, cbA, 0.08, arch.foliageColor, arch.flushColor);
+            addSeasonalFoliage(spX, tierY - tierH * 0.14, spZ, tierR * 0.48, tierH * 0.62, tierR * 0.48, cbA, 0.08, arch.foliageColor, arch.flushColor);
           }
         }
         if (onto.fruitingIntensity > 0 && H >= 2.8 && ct === 2) {
@@ -1511,20 +1566,21 @@
           heartB[2] + Math.sin(fAngB) * R * 0.48
         ];
         mb.addBranch(heartB, petEnd, Math.max(0.008, trkR * 0.24), Math.max(0.005, trkR * 0.15), 4, arch.barkColor);
-        for (var fn = -1; fn <= 1; fn++) {
-          var subA = fAngB + fn * 0.26;
-          var fanTip = [
-            petEnd[0] + Math.cos(subA) * R * 0.54,
-            petEnd[1] + crownSpanB * (elevF * 0.44 - Math.abs(fn) * 0.08),
-            petEnd[2] + Math.sin(subA) * R * 0.54
-          ];
-          var sideW = Math.max(0.035, R * 0.075);
-          mb.addTri(
-            petEnd,
-            [fanTip[0] - Math.sin(subA) * sideW, fanTip[1], fanTip[2] + Math.cos(subA) * sideW],
-            [fanTip[0] + Math.sin(subA) * sideW, fanTip[1], fanTip[2] - Math.cos(subA) * sideW],
-            fn === 0 ? arch.flushColor : arch.foliageColor, 0
-          );
+        var fanRadius = R * 0.60;
+        var tilt = isUpperFan ? 0.88 : 0.40;
+        function fanPoint(angle, length) {
+          var across = Math.sin(angle) * fanRadius * length;
+          var outward = Math.cos(angle) * fanRadius * length;
+          return [petEnd[0] + Math.cos(fAngB) * outward * Math.cos(tilt) - Math.sin(fAngB) * across,
+            petEnd[1] + outward * Math.sin(tilt),
+            petEnd[2] + Math.sin(fAngB) * outward * Math.cos(tilt) + Math.cos(fAngB) * across];
+        }
+        for (var segment = 0; segment < 7; segment++) {
+          var start = -1.28 + segment / 7 * 2.56;
+          var end = -1.28 + (segment + 1) / 7 * 2.56;
+          var rib = fanPoint((start + end) * 0.5, 1.0);
+          addBotanicalLeafTri(mb, petEnd, fanPoint(start, 0.84), rib, arch.foliageColor);
+          addBotanicalLeafTri(mb, petEnd, rib, fanPoint(end, 0.84), arch.flushColor);
         }
       }
       return ty + H + 0.22;
@@ -1593,6 +1649,17 @@
           mb.addTri(crownP, midF, [midF[0] - nxF, midF[1] - pw * 0.25, midF[2] - nzF], fCol, 0);
           mb.addTri(midF, [midF[0] + nxF, midF[1] - pw * 0.25, midF[2] + nzF], tipF, fCol, 0);
           mb.addTri(midF, tipF, [midF[0] - nxF, midF[1] - pw * 0.25, midF[2] - nzF], fCol, 0);
+          if (!isSpear) {
+            for (var pair = 1; pair <= 3; pair++) {
+              var along = pair / 4;
+              var attach = [lerp(crownP[0], tipF[0], along), lerp(crownP[1], tipF[1], along) + Math.sin(along * Math.PI) * archRise * 0.85, lerp(crownP[2], tipF[2], along)];
+              var width = fSpan * (0.19 - along * 0.08);
+              for (var side = -1; side <= 1; side += 2) {
+                var leaflet = [attach[0] - Math.sin(pA) * width * side + Math.cos(pA) * width * 0.3, attach[1] - width * 0.4, attach[2] + Math.cos(pA) * width * side + Math.sin(pA) * width * 0.3];
+                addBotanicalLeafTri(mb, attach, leaflet, [attach[0] + Math.cos(pA) * fSpan * 0.08, attach[1], attach[2] + Math.sin(pA) * fSpan * 0.08], fCol);
+              }
+            }
+          }
         }
         if (onto.fruitingIntensity > 0 && sp === 0 && sH > 2.2) {
           mb.addJewel(shaftBot[0] + 0.14, shaftBot[1] + 0.06, shaftBot[2] + 0.10, onto.subType === 'coconut' ? 0.16 : 0.13, 1.25, arch.fruitColor, 0);
@@ -1614,8 +1681,8 @@
         if (H < 0.95) {
           // Young <50cm grapevine muda tied at the base of the espalier wire!
           mb.addBranch([tx, ty, tz], [tx + 0.02, ty + H * 0.85, tz], Math.max(0.008, trkR * 0.9), 0.006, 4, arch.barkColor);
-          mb.addLeafCluster(tx, ty + H * 0.65, tz, R * 0.65, H * 0.22, R * 0.55, baseRot, 0.1, arch.foliageColor, arch.flushColor);
-          mb.addLeafCluster(tx + 0.02, ty + H * 0.90, tz, R * 0.50, H * 0.18, R * 0.45, baseRot + 0.8, 0, arch.flushColor, arch.flushColor);
+          addSeasonalFoliage(tx, ty + H * 0.65, tz, R * 0.65, H * 0.22, R * 0.55, baseRot, 0.1, arch.foliageColor, arch.flushColor);
+          addSeasonalFoliage(tx + 0.02, ty + H * 0.90, tz, R * 0.50, H * 0.18, R * 0.45, baseRot + 0.8, 0, arch.flushColor, arch.flushColor);
           return ty + H + 0.22;
         }
         var wireY = Math.min(trH * 0.66, H * 0.68);
@@ -1626,7 +1693,7 @@
         var nVineClusters = clamp(Math.round(2 + onto.growthFrac * 3), 2, 5);
         for (var vc = 0; vc < nVineClusters; vc++) {
           var vxOff = (nVineClusters === 1) ? 0 : lerp(-cordonSpan * 0.48, cordonSpan * 0.48, vc / (nVineClusters - 1));
-          mb.addLeafCluster(tx + vxOff, ty + H * 0.86, tz, 0.22 + onto.growthFrac * 0.14, 0.19, 0.20, vc * 0.7, 0, arch.foliageColor, arch.flushColor);
+          addSeasonalFoliage(tx + vxOff, ty + H * 0.86, tz, 0.22 + onto.growthFrac * 0.14, 0.19, 0.20, vc * 0.7, 0, arch.foliageColor, arch.flushColor);
           if (onto.fruitingIntensity > 0 && vc % 2 === 0) {
             mb.addJewel(tx + vxOff, ty + wireY - 0.10, tz + 0.11, 0.10, 1.5, arch.fruitColor, 0);
           }
@@ -1642,7 +1709,7 @@
           var lAng = baseRot + lw * 1.45;
           var lyC = ty + climbH * lf;
           var cRad = H < 0.75 ? R * 0.65 : (0.20 + onto.growthFrac * 0.18);
-          mb.addLeafCluster(tx + Math.cos(lAng) * (H < 0.75 ? 0.05 : 0.15), lyC, tz + Math.sin(lAng) * (H < 0.75 ? 0.05 : 0.15), cRad, Math.max(0.06, H * 0.12), cRad, lAng, 0.15, arch.foliageColor, arch.flushColor);
+          addSeasonalFoliage(tx + Math.cos(lAng) * (H < 0.75 ? 0.05 : 0.15), lyC, tz + Math.sin(lAng) * (H < 0.75 ? 0.05 : 0.15), cRad, Math.max(0.06, H * 0.12), cRad, lAng, 0.15, arch.foliageColor, arch.flushColor);
           if (onto.fruitingIntensity > 0 && lw >= 2 && lw % 2 === 0) {
             mb.addJewel(tx + Math.cos(lAng + 0.8) * 0.28, lyC - 0.08, tz + Math.sin(lAng + 0.8) * 0.28, 0.095, 1.2, arch.fruitColor, 0);
           }
@@ -1660,7 +1727,7 @@
           var cf = ct / nCoffeeTiers;
           var cyT = ty + H * lerp(0.24, 0.88, cf);
           var crT = R * (1.0 - cf * 0.58);
-          mb.addLeafCluster(tx, cyT, tz, crT, 0.13, crT, baseRot + ct * 0.5, 0, arch.foliageColor, arch.flushColor);
+          addSeasonalFoliage(tx, cyT, tz, crT, 0.13, crT, baseRot + ct * 0.5, 0, arch.foliageColor, arch.flushColor);
           if (onto.fruitingIntensity > 0 && ct < nCoffeeTiers - 1) {
             mb.addJewel(tx + Math.cos(baseRot + ct * 1.8) * crT * 0.72, cyT - 0.02, tz + Math.sin(baseRot + ct * 1.8) * crT * 0.72, 0.075, 0.9, arch.fruitColor, 0);
           }
@@ -1674,12 +1741,12 @@
         var tipSX = tx + Math.cos(sA) * caneSpread, tipSZ = tz + Math.sin(sA) * caneSpread;
         var tipSY = ty + H * (0.58 + (ss % 2) * 0.22);
         mb.addBranch([tx, ty, tz], [tipSX, tipSY, tipSZ], trkR * 0.55, 0.015, 4, arch.barkColor);
-        mb.addLeafCluster(tipSX, tipSY + 0.10, tipSZ, R * 0.46, H * 0.24, R * 0.42, sA, -0.15, arch.foliageColor, arch.flushColor);
+        addSeasonalFoliage(tipSX, tipSY + 0.10, tipSZ, R * 0.46, H * 0.24, R * 0.42, sA, -0.15, arch.foliageColor, arch.flushColor);
         if (onto.fruitingIntensity > 0 && (ss % 2 === 0 || onto.subType === 'camellia')) {
           mb.addJewel(tipSX * 1.06 - tx * 0.06, tipSY + 0.16, tipSZ * 1.06 - tz * 0.06, 0.09, 0.95, arch.fruitColor, 0);
         }
       }
-      mb.addLeafCluster(tx, ty + H * 0.76, tz, R * 0.48, H * 0.26, R * 0.48, baseRot, 0, arch.foliageColor, arch.flushColor);
+      addSeasonalFoliage(tx, ty + H * 0.76, tz, R * 0.48, H * 0.26, R * 0.48, baseRot, 0, arch.foliageColor, arch.flushColor);
       return ty + H + 0.24;
     }
 
@@ -1731,9 +1798,9 @@
         var spY = ty + H * (0.42 + spB * 0.14);
         var spTip = [tx + Math.cos(spAng) * R * 0.76, spY + H * 0.09, tz + Math.sin(spAng) * R * 0.76];
         mb.addBranch([tx, spY - H * 0.04, tz], spTip, Math.max(0.006, trkR * 0.45), Math.max(0.004, trkR * 0.24), 4, arch.barkColor);
-        mb.addLeafCluster(spTip[0], spTip[1] + H * 0.03, spTip[2], R * 0.56, H * 0.14, R * 0.52, spAng, 0.15, arch.foliageColor, arch.flushColor);
+        addSeasonalFoliage(spTip[0], spTip[1] + H * 0.03, spTip[2], R * 0.56, H * 0.14, R * 0.52, spAng, 0.15, arch.foliageColor, arch.flushColor);
       }
-      mb.addLeafCluster(apexSap[0], ty + H * 0.90, apexSap[2], R * 0.52, H * 0.14, R * 0.52, baseRot, 0, arch.flushColor, arch.flushColor);
+      addSeasonalFoliage(apexSap[0], ty + H * 0.90, apexSap[2], R * 0.52, H * 0.14, R * 0.52, baseRot, 0, arch.flushColor, arch.flushColor);
       return ty + H + 0.20;
     }
 
@@ -1782,7 +1849,7 @@
       } else if (onto.archetype === 'tropical-broad-evergreen') {
         spreadFactor = 0.74;
         limbTopFrac = 0.68 + (lb % 2) * 0.12;
-        clRx = R * 0.58; clRy = H * 0.22; clRz = R * 0.56;
+        clRx = R * 0.58; clRy = H * 0.15; clRz = R * 0.56;
       }
 
       var limbStart = hasCentralLeader
@@ -1794,7 +1861,36 @@
         limbStart[2] + Math.sin(lAng) * R * spreadFactor
       ];
       mb.addBranch(limbStart, limbEnd, trkR * 0.58, trkR * 0.22, 4, arch.barkColor);
-      mb.addLeafCluster(limbEnd[0], limbEnd[1] + clRy * 0.32, limbEnd[2], clRx, clRy, clRz, lAng, clPitch, arch.foliageColor, arch.flushColor);
+      if (onto.archetype === 'fig-gnarled-palmate') {
+        if (season.leafFraction > 0) {
+          for (var figLeaf = 0; figLeaf < 3; figLeaf++) {
+            var figAngle = lAng + figLeaf * 2.1;
+            var figCenter = [limbEnd[0] + Math.cos(figAngle) * clRx * 0.55, limbEnd[1] + clRy * 0.25, limbEnd[2] + Math.sin(figAngle) * clRz * 0.55];
+            addLobedLeaf(mb, figCenter, Math.min(0.34, R * 0.23) * Math.sqrt(season.leafFraction), figAngle, 5, arch.foliageColor);
+          }
+        }
+      } else {
+        addSeasonalFoliage(limbEnd[0], limbEnd[1] + clRy * 0.32, limbEnd[2], clRx, clRy, clRz, lAng, clPitch, arch.foliageColor, arch.flushColor);
+      }
+      // Fine twigs remain legible when deciduous foliage drops in winter.
+      if (season.deciduous && season.leafFraction < 0.5) {
+        for (var twig = -1; twig <= 1; twig += 2) {
+          var twigTip = [limbEnd[0] + Math.cos(lAng + twig * 0.45) * R * 0.24, limbEnd[1] + H * 0.12, limbEnd[2] + Math.sin(lAng + twig * 0.45) * R * 0.24];
+          mb.addBranch(limbEnd, twigTip, Math.max(0.006, trkR * 0.18), 0.005, 3, arch.barkColor);
+        }
+      }
+      if (season.flowers) {
+        mb.addJewel(limbEnd[0], limbEnd[1] + clRy * 0.45, limbEnd[2], Math.min(0.18, R * 0.13), 0.6, [0.98, 0.68, 0.79, 1], 0);
+      }
+      if (onto.subType === 'mango') {
+        for (var mangoLeaf = 0; mangoLeaf < 3; mangoLeaf++) {
+          var ma = lAng + mangoLeaf * 2.1;
+          var leafBase = [limbEnd[0] + Math.cos(ma) * clRx * 0.70, limbEnd[1], limbEnd[2] + Math.sin(ma) * clRz * 0.70];
+          var leafTip = [leafBase[0] + Math.cos(ma) * 0.32, leafBase[1] - 0.22, leafBase[2] + Math.sin(ma) * 0.32];
+          var leafMid = [lerp(leafBase[0], leafTip[0], 0.45), leafBase[1] - 0.05, lerp(leafBase[2], leafTip[2], 0.45)];
+          mb.addQuad(leafBase, [leafMid[0] - Math.sin(ma) * 0.05, leafMid[1], leafMid[2] + Math.cos(ma) * 0.05], leafTip, [leafMid[0] + Math.sin(ma) * 0.05, leafMid[1], leafMid[2] - Math.cos(ma) * 0.05], arch.foliageColor, 0);
+        }
+      }
 
       if (onto.archetype === 'citrus-upright') {
         mb.addJewel(limbEnd[0], limbEnd[1] + clRy * 1.28, limbEnd[2], 0.085 + 0.05 * onto.growthFrac, 2.1, arch.flushColor, 0);
@@ -1811,9 +1907,9 @@
     }
 
     if (!isOpenCenterVase) {
-      var topRy = (onto.archetype === 'pinnate-umbrella-forest') ? H * 0.12 : H * 0.22;
+      var topRy = (onto.archetype === 'pinnate-umbrella-forest' || onto.archetype === 'tropical-broad-evergreen') ? H * 0.12 : H * 0.22;
       var topRx = (onto.subType === 'pear' || onto.subType === 'spice-pyramid') ? R * 0.44 : R * 0.60;
-      mb.addLeafCluster(forkPt[0], ty + H * 0.88, forkPt[2], topRx, topRy, topRx, baseRot, 0, arch.foliageColor, arch.flushColor);
+      addSeasonalFoliage(forkPt[0], ty + H * 0.88, forkPt[2], topRx, topRy, topRx, baseRot, 0, arch.foliageColor, arch.flushColor);
       if (onto.archetype === 'citrus-upright') {
         mb.addJewel(forkPt[0], ty + H * 0.88 + topRy * 1.15, forkPt[2], 0.095, 2.2, arch.flushColor, 0);
       }
@@ -2146,52 +2242,54 @@
   }
 
   /**
-   * Compute solar direction vector [x, y, z] & atmosphere colors for Paraíso, SC
-   * (-26.6648° S, -53.6547° W, map rotated +103.41°: True East = +Z, True North = +X, True West = -Z)
-   * given decimal hour (6.0 .. 22.0).
+   * NOAA fractional-year approximation, local civil time UTC−3 in Paraíso.
+   * https://gml.noaa.gov/grad/solcalc/solareqns.PDF
+   * Geometric altitude/azimuth; sunrise/set use the standard −0.833° horizon.
+   * North-up source imagery is rotated by the same angle as lote-manager.js.
    */
-  function computeSunState(hourDecimal) {
-    var hr = clamp(Number(hourDecimal) || 15.5, 5.5, 22.5);
-    var dayFrac = (hr - 6.25) / 12.25;
-    var isNight = hr < 6.1 || hr > 18.7;
-    var elevRad = Math.sin(clamp(dayFrac, -0.25, 1.25) * Math.PI) * 1.12;
-    if (isNight) {
-      elevRad = -0.35;
-    }
-    // Sun sweeps from True East (+Z, morning) -> True North (+X, Southern Hemisphere noon!) -> True West (-Z, sunset)
-    var azimRad = lerp(0.18, Math.PI - 0.18, clamp(dayFrac, 0, 1));
-    var cosE = Math.cos(Math.max(0.14, Math.abs(elevRad)));
-    var sx = Math.sin(azimRad) * cosE * 0.85 + 0.18;
-    var sy = isNight ? 0.55 : Math.max(0.18, Math.sin(elevRad));
-    var sz = Math.cos(azimRad) * cosE;
-    var len = Math.hypot(sx, sy, sz) || 1;
-
-    var nightBlend = clamp((hr - 17.8) / 1.4, 0, 1);
-    if (hr < 7.0) {
-      nightBlend = Math.max(nightBlend, clamp((7.0 - hr) / 1.1, 0, 1));
-    }
-    var goldenBlend = Math.exp(-Math.pow((hr - 17.4) / 1.1, 2)) + Math.exp(-Math.pow((hr - 6.8) / 0.9, 2));
-    goldenBlend = clamp(goldenBlend, 0, 1);
-
-    var skyBg = [
-      lerp(lerp(0.07, 0.16, goldenBlend), 0.03, nightBlend),
-      lerp(lerp(0.11, 0.11, goldenBlend), 0.04, nightBlend),
-      lerp(lerp(0.18, 0.16, goldenBlend), 0.08, nightBlend)
-    ];
-    var sunColor = [
-      lerp(lerp(1.0, 1.05, goldenBlend), 0.34, nightBlend),
-      lerp(lerp(0.97, 0.76, goldenBlend), 0.42, nightBlend),
-      lerp(lerp(0.90, 0.52, goldenBlend), 0.66, nightBlend)
-    ];
-
+  function computeSunState(hourDecimal, dateString) {
+    var inputHour = Number(hourDecimal);
+    var hr = clamp(Number.isFinite(inputHour) ? inputHour : 15.5, 0, 24);
+    var date = /^\d{4}-\d{2}-\d{2}$/.test(String(dateString || ''))
+      ? new Date(dateString + 'T12:00:00Z') : new Date('2026-12-21T12:00:00Z');
+    if (!Number.isFinite(date.getTime()) || (dateString && date.toISOString().slice(0, 10) !== dateString)) date = new Date('2026-12-21T12:00:00Z');
+    var year = date.getUTCFullYear();
+    var day = Math.floor((date.getTime() - Date.UTC(year, 0, 1)) / 86400000) + 1;
+    var daysInYear = (Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / 86400000;
+    var gamma = 2 * Math.PI / daysInYear * (day - 1);
+    var eqtime = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma)
+      - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+    var decl = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma)
+      - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma)
+      - 0.002697 * Math.cos(3 * gamma) + 0.001480 * Math.sin(3 * gamma);
+    var rad = Math.PI / 180;
+    var lat = PARAISO_GEO_PIN.lat * rad;
+    var offsetMinutes = eqtime + 4 * PARAISO_GEO_PIN.lon - 60 * (-3);
+    var ha = (hr * 60 + offsetMinutes) / 4 * rad - Math.PI;
+    var east = -Math.cos(decl) * Math.sin(ha);
+    var north = Math.cos(lat) * Math.sin(decl) - Math.sin(lat) * Math.cos(decl) * Math.cos(ha);
+    var up = Math.sin(lat) * Math.sin(decl) + Math.cos(lat) * Math.cos(decl) * Math.cos(ha);
+    var elevationDeg = Math.asin(clamp(up, -1, 1)) / rad;
+    var azimuthDeg = (Math.atan2(east, north) / rad + 360) % 360;
+    var rotation = PARAISO_GEO_PIN.mapRotationDeg * rad;
+    var dir = [north * Math.sin(rotation) + east * Math.cos(rotation), up,
+      -north * Math.cos(rotation) + east * Math.sin(rotation)];
+    var noon = (720 - offsetMinutes) / 60;
+    var horizonCos = (Math.sin(-0.833 * rad) - Math.sin(lat) * Math.sin(decl)) / (Math.cos(lat) * Math.cos(decl));
+    var halfDayHours = Math.acos(clamp(horizonCos, -1, 1)) / rad / 15;
+    var nightBlend = 1 - smoothstep(-6, 3, elevationDeg);
+    var goldenBlend = Math.exp(-Math.pow((elevationDeg - 2) / 9, 2));
+    var daylight = smoothstep(-0.833, 3, elevationDeg);
     return {
-      hour: hr,
-      isNight: nightBlend > 0.55,
-      nightBlend: nightBlend,
-      goldenBlend: goldenBlend,
-      dir: [sx / len, sy / len, sz / len],
-      skyBg: skyBg,
-      sunColor: sunColor
+      hour: hr, date: date.toISOString().slice(0, 10), timezone: -3,
+      elevationDeg: elevationDeg, azimuthDeg: azimuthDeg, declinationDeg: decl / rad,
+      solarNoonHour: noon, sunriseHour: noon - halfDayHours, sunsetHour: noon + halfDayHours,
+      dayLengthHours: halfDayHours * 2,
+      isNight: elevationDeg < -0.833, nightBlend: nightBlend, goldenBlend: goldenBlend,
+      dir: dir,
+      skyBg: [lerp(0.16 + goldenBlend * 0.20, 0.015, nightBlend),
+        lerp(0.40 - goldenBlend * 0.13, 0.025, nightBlend), lerp(0.68 - goldenBlend * 0.35, 0.065, nightBlend)],
+      sunColor: [daylight, daylight * (1 - goldenBlend * 0.22), daylight * (0.91 - goldenBlend * 0.43)]
     };
   }
 
@@ -2401,19 +2499,22 @@
 
     // Flat projected ground shadow disc (matFlag = 3 -> darkened ground shadow)
     function addGroundShadowDisc(cx, cz, radius, sunDir) {
-      var y0 = computeTerrainElevation(cx, cz) + 0.035;
-      var offX = -sunDir[0] * radius * 0.65;
-      var offZ = -sunDir[2] * radius * 0.65;
-      var segs = 10;
-      var center = [cx + offX, y0, cz + offZ];
-      var col = [0.02, 0.04, 0.06, 0.28];
-      for (var i = 0; i < segs; i++) {
-        var a0 = (i / segs) * Math.PI * 2;
-        var a1 = ((i + 1) / segs) * Math.PI * 2;
-        var p0 = [center[0] + Math.cos(a0) * radius * 1.15, computeTerrainElevation(center[0] + Math.cos(a0) * radius, center[2] + Math.sin(a0) * radius) + 0.035, center[2] + Math.sin(a0) * radius * 0.95];
-        var p1 = [center[0] + Math.cos(a1) * radius * 1.15, computeTerrainElevation(center[0] + Math.cos(a1) * radius, center[2] + Math.sin(a1) * radius) + 0.035, center[2] + Math.sin(a1) * radius * 0.95];
-        addTri(center, p1, p0, col, 3.0, [0, 1, 0]);
+      if (sunDir[1] <= 0.015) return;
+      // A cheap canopy footprint: low winter sun stretches the shadow away from the light.
+      var horizontal = Math.hypot(sunDir[0], sunDir[2]) || 1;
+      var awayX = -sunDir[0] / horizontal, awayZ = -sunDir[2] / horizontal;
+      var cast = Math.min(radius * 5, radius * horizontal / Math.max(0.12, sunDir[1]));
+      var centerX = cx + awayX * cast * 0.5, centerZ = cz + awayZ * cast * 0.5;
+      var longR = radius + cast * 0.5;
+      var center = [centerX, computeTerrainElevation(centerX, centerZ) + 0.035, centerZ];
+      var col = [0.02, 0.04, 0.06, 0.24];
+      function point(angle) {
+        var along = Math.cos(angle) * longR, across = Math.sin(angle) * radius;
+        var x = centerX + awayX * along - awayZ * across;
+        var z = centerZ + awayZ * along + awayX * across;
+        return [x, computeTerrainElevation(x, z) + 0.035, z];
       }
+      for (var i = 0; i < 10; i++) addTri(center, point((i + 1) / 10 * Math.PI * 2), point(i / 10 * Math.PI * 2), col, 3, [0, 1, 0]);
     }
 
     // Oriented 3D tapered woody branch/trunk prism between p0=[x0,y0,z0] and p1=[x1,y1,z1]
@@ -2455,7 +2556,9 @@
       }
       var top = lPt(0, ry, 0);
       var bot = lPt(0, -ry * 0.78, 0);
-      var topC = tipCol || baseCol;
+      var flush = tipCol || baseCol;
+      // New growth occupies only part of an evergreen crown; mango stays predominantly green.
+      var topC = [lerp(baseCol[0], flush[0], 0.22), lerp(baseCol[1], flush[1], 0.22), lerp(baseCol[2], flush[2], 0.22), baseCol[3]];
       var shadeC = [baseCol[0] * 0.80, baseCol[1] * 0.82, baseCol[2] * 0.80, baseCol[3] || 1.0];
       var ring = [];
       for (var k = 0; k < 6; k++) {
@@ -2501,7 +2604,7 @@
   // --- Build Complete 3D Paraíso Diorama World ---
   function buildParaisoWorldMeshes(state) {
     var mb = createMeshBuilder();
-    var sun = computeSunState(state.sunHour);
+    var sun = computeSunState(state.sunHour, state.solarDate);
     var growthYear = Number(state.growthYear) || 2026;
     var layerState = state.layerState || {};
     var ink = [0.06, 0.09, 0.14, 0.58];
@@ -5609,7 +5712,7 @@
           var isSelected = Boolean(selectedPlantMap[pid]);
           var isHoveredExt = state.hoveredPlantId === pid;
           var isBumping = isSelected || isHoveredExt || Boolean(state.fewPlantBump);
-          var topY = renderBotanicalPlant3D(mb, plant, tx, ty, tz, growthYear, sun.dir, pid + '#' + pk, pk);
+          var topY = renderBotanicalPlant3D(mb, plant, tx, ty, tz, growthYear, sun.dir, pid + '#' + pk, pk, sun.date);
 
           // Physical 3D 4-Line Botanical Plaque Stake at the base of every planted tree (compact tag next to <50cm mudas!)
           var isSmallPlaque = plantOntogeny.heightM < 0.75;
@@ -5840,6 +5943,27 @@
   /**
    * Mount interactive 3D Isometric Diorama + First-Person Walkthrough onto a stage container
    */
+  // Two triangles paint the distant sky; the terrain naturally occludes the sun.
+  var SKY_VERT_SRC = 'attribute vec2 aSkyPosition; varying vec2 vSky; void main(){ vSky=aSkyPosition; gl_Position=vec4(aSkyPosition,1.0,1.0); }';
+  var SKY_FRAG_SRC = [
+    'precision highp float;',
+    'varying vec2 vSky;',
+    'uniform vec3 uForward, uRight, uUp, uSunDir, uSkyBg;',
+    'uniform float uAspect, uDaylight;',
+    'void main(){',
+    ' vec3 ray=normalize(uForward + 0.554309*(vSky.x*uAspect*uRight + vSky.y*uUp));',
+    ' float horizon=pow(1.0-clamp(abs(ray.y),0.0,1.0),3.0);',
+    ' vec3 color=mix(uSkyBg, uSkyBg*1.25+vec3(0.08,0.055,0.01)*uDaylight, horizon*0.65);',
+    ' float facing=dot(ray,uSunDir);',
+    // Slightly enlarged disc (1.2° radius) stays legible on a phone; its center is astronomical.
+    ' float disc=smoothstep(0.99970,0.99986,facing);',
+    ' float glow=pow(max(0.0,facing),180.0)*0.3;',
+    ' float above=smoothstep(-0.0145,0.006,uSunDir.y);',
+    ' color+=vec3(1.0,0.70,0.26)*(disc*1.7+glow)*above;',
+    ' gl_FragColor=vec4(color,1.0);',
+    '}'
+  ].join('\n');
+
   function createDioramaViewer(options) {
     var glCanvas = options.glCanvas;
     var hudCanvas = options.hudCanvas;
@@ -5861,7 +5985,16 @@
     var touchControls = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 
     var triProg = null, lineProg = null, triBuf = null, lineBuf = null;
+    var skyProg = null, skyBuf = null, skyUniforms = {}, skyPosition;
     if (gl) {
+      skyProg = createProgram(gl, SKY_VERT_SRC, SKY_FRAG_SRC);
+      skyBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+      skyPosition = gl.getAttribLocation(skyProg, 'aSkyPosition');
+      ['uForward', 'uRight', 'uUp', 'uSunDir', 'uSkyBg', 'uAspect', 'uDaylight'].forEach(function (name) {
+        skyUniforms[name] = gl.getUniformLocation(skyProg, name);
+      });
       triProg = createProgram(gl, VERT_SRC, FRAG_SRC);
       lineProg = createProgram(gl, LINE_VERT_SRC, LINE_FRAG_SRC);
       triBuf = gl.createBuffer();
@@ -5891,6 +6024,7 @@
 
     var worldConfig = {
       sunHour: 15.5,
+      solarDate: '2026-12-21',
       growthYear: 2026,
       layerState: {},
       loteManager: optLm,
@@ -6215,6 +6349,29 @@
       ctx2d.restore();
     }
 
+    function drawSky(sun, aspect) {
+      if (!skyProg) return;
+      var yaw = cameraMode === 'walk' ? walkState.yawRad : isoState.yawRad;
+      var pitch = cameraMode === 'walk' ? walkState.pitchRad : -isoState.pitchRad;
+      var sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch);
+      gl.disable(gl.DEPTH_TEST);
+      gl.depthMask(false);
+      gl.useProgram(skyProg);
+      gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
+      gl.enableVertexAttribArray(skyPosition);
+      gl.vertexAttribPointer(skyPosition, 2, gl.FLOAT, false, 0, 0);
+      gl.uniform3fv(skyUniforms.uForward, [sy * cp, sp, -cy * cp]);
+      gl.uniform3fv(skyUniforms.uRight, [cy, 0, sy]);
+      gl.uniform3fv(skyUniforms.uUp, [-sy * sp, cp, cy * sp]);
+      gl.uniform3fv(skyUniforms.uSunDir, sun.dir);
+      gl.uniform3fv(skyUniforms.uSkyBg, sun.skyBg);
+      gl.uniform1f(skyUniforms.uAspect, aspect);
+      gl.uniform1f(skyUniforms.uDaylight, 1 - sun.nightBlend);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      gl.depthMask(true);
+      gl.enable(gl.DEPTH_TEST);
+    }
+
     function drawFrame(nowMs) {
       if (!isRunning) return;
       var dtSec = lastFrameMs ? Math.min(0.08, (nowMs - lastFrameMs) / 1000) : 0.016;
@@ -6237,6 +6394,7 @@
         gl.viewport(0, 0, glCanvas.width, glCanvas.height);
         gl.clearColor(sun.skyBg[0], sun.skyBg[1], sun.skyBg[2], 1.0);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        drawSky(sun, dims.cssW / dims.cssH);
 
         // 1. Draw solid & translucent triangles
         gl.useProgram(triProg);
@@ -6409,7 +6567,7 @@
 
       if (cameraMode === 'walk') {
         walkState.yawRad += dx * 0.0045;
-        walkState.pitchRad = clamp(walkState.pitchRad - dy * 0.0038, -1.05, 1.05);
+        walkState.pitchRad = clamp(walkState.pitchRad - dy * 0.0038, -1.48, 1.48);
       } else if (e.shiftKey || dragInfo.button === 2) {
         // Orbit isometric angle
         isoState.yawRad -= dx * 0.0065;
@@ -6587,6 +6745,14 @@
         isoState.pitchRad = 0.62;
         isoState.orthoHalfH = 22.5;
       },
+      lookAtSun: function () {
+        if (cameraMode !== 'walk') return false;
+        resetInput();
+        var sun = computeSunState(worldConfig.sunHour, worldConfig.solarDate);
+        walkState.yawRad = Math.atan2(sun.dir[0], -sun.dir[2]);
+        walkState.pitchRad = clamp(Math.asin(sun.dir[1]), -1.48, 1.48);
+        return !sun.isNight;
+      },
       getWalkPosition: function () {
         var surf = resolveWalkerSurface(walkState);
         return {
@@ -6684,6 +6850,7 @@
     changeHouseFloor: changeHouseFloor,
     classifyPlantArchitecture: classifyPlantArchitecture,
     computeTreeOntogeny: computeTreeOntogeny,
+    computePlantSeasonState: computePlantSeasonState,
     formatPlantHeightLabel: formatPlantHeightLabel,
     isPointInPolygon: isPointInPolygon,
     minDistanceToWalkways: minDistanceToWalkways,

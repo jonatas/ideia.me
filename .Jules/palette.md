@@ -9,3 +9,7 @@
 ## 2026-12-16 - [Two-thumb navigation in immersive scenes]
 **Learning:** Touch movement must belong to each pointer independently: releasing one thumb must preserve the other input, while focus loss and cancellation must stop motion. Fullscreen scenes also need visible, keyboard-accessible exit and inspection controls when toolbars are collapsed.
 **Action:** Combine held directional inputs, reset on interruption, and keep fullscreen, mode switching, and object inspection available above the canvas with optional settings and safe-area spacing.
+
+## 2026-12-16 - [Seasonal sky orientation and compact scene options]
+**Learning:** A moving sun can leave the camera's field of view, so a visual sky alone does not explain seasonal changes. Separate floating destination and environment panels also compete for the same mobile space.
+**Action:** Pair the sky with a polite altitude/direction and sunrise/sunset readout plus a keyboard-accessible “Olhar para o sol” action. Put environment and destination controls in one bounded, scrollable drawer, closed by default and dismissible before fullscreen. Explicitly preserve its opaque background against the site’s global dark-mode div reset so sky colors cannot reduce text contrast.

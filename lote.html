@@ -1088,7 +1088,6 @@ permalink: /lote/
   .diorama-inspect-action { position: absolute; right: max(.65rem, env(safe-area-inset-right)); bottom: max(.65rem, env(safe-area-inset-bottom)); z-index: 7; min-height: 48px; background: #111d2e; }
   .diorama-touch-hint { position: absolute; bottom: 4rem; right: 1rem; max-width: 42%; z-index: 5; color: #fff; background: #090d16d9; padding: .5rem .7rem; border-radius: 10px; pointer-events: none; font-size: .8rem; }
   .lote-diorama-stage:not(.is-walk) .diorama-touch-hint { display: none; }
-  .lote-diorama-stage.controls-open .diorama-env-dock { left: auto; right: .65rem; bottom: 12rem; max-width: calc(100% - 1.3rem); }
   .lote-map-panel.is-3d.map-fullscreen-active > :not(.map-studio-body),
   .lote-map-panel.is-3d:fullscreen > :not(.map-studio-body),
   .lote-map-panel.is-3d.map-fullscreen-active .map-studio-body > :not(.lote-svg-viewport-wrapper),
@@ -1111,13 +1110,19 @@ permalink: /lote/
   }
 
   @media (max-height: 500px) and (orientation: landscape) {
-    .lote-diorama-stage.controls-open .diorama-env-dock { bottom: 5rem; width: 280px; }
-    .lote-diorama-stage.controls-open .diorama-top-bar { left: .65rem; right: auto; max-width: calc(100% - 310px); max-height: calc(100% - 5rem); }
     .lote-diorama-stage.controls-open .diorama-walk-dpad { visibility: hidden; }
   }
 
+  .lote-diorama-stage .diorama-top-bar { max-height: min(55dvh, 560px); overflow-y: auto; pointer-events: auto; background-color: #090d16 !important; border: 1px solid #475569; border-radius: 12px; padding: .4rem; }
+  .lote-diorama-stage .diorama-top-bar .diorama-env-dock { position: static; width: 100%; max-width: none; margin: 0; pointer-events: auto; background-color: #111d2e !important; }
+  .diorama-calendar-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .4rem; color: #e2e8f0; font-size: .78rem; }
+  .diorama-calendar-row select, .diorama-calendar-row input { min-height: 44px; min-width: 0; width: 100%; background: #111d2e; border: 1px solid #64748b; border-radius: 6px; color: #f8fafc; color-scheme: dark; padding: .25rem; }
+  .diorama-calendar-row :focus-visible { outline: 2px solid #34d399; outline-offset: 2px; }
+  .diorama-solar-summary { font-size: .75rem; color: #e2e8f0; margin: .25rem 0; }
+
   /* Bottom-Right Touch/Click First-Person Walk D-Pad */
   .diorama-walk-dpad {
+    background-color: #090d16 !important;
     position: absolute;
     left: max(.65rem, env(safe-area-inset-left));
     bottom: max(.65rem, env(safe-area-inset-bottom));
@@ -4083,6 +4088,37 @@ permalink: /lote/
           <button type="button" id="btn-diorama-fullscreen" class="diorama-ctrl-btn" aria-pressed="false">Tela cheia</button>
         </div>
         <div id="diorama-options" class="diorama-top-bar" inert>
+          <!-- Ambiente de Paraíso: hora local, data e porte do pomar -->
+        <div id="diorama-environment" class="diorama-env-dock" inert role="group" aria-label="Simulação solar e crescimento do pomar 3D">
+          <div class="diorama-slider-row">
+            <label for="diorama-sun-slider" class="diorama-slider-label">
+              <i class="bi bi-sun-fill text-warning me-1" aria-hidden="true"></i>Hora · UTC−3
+            </label>
+            <input type="range" id="diorama-sun-slider" class="lote-brand-slider" min="0" max="24" step="0.0833333333" value="15.5">
+            <span id="diorama-sun-readout" class="diorama-slider-readout">15:30</span>
+          </div>
+          <div class="diorama-slider-row">
+            <label for="diorama-growth-slider" class="diorama-slider-label">
+              <i class="bi bi-tree-fill text-success me-1" aria-hidden="true"></i>Porte
+            </label>
+            <input type="range" id="diorama-growth-slider" class="lote-brand-slider" min="2022" max="2045" step="1" value="2026">
+            <span id="diorama-growth-readout" class="diorama-slider-readout" style="color: #6ee7b7;">2026</span>
+          </div>
+          <div class="diorama-calendar-row">
+            <label for="diorama-season">Época do ano</label>
+            <select id="diorama-season">
+              <option value="12-21">Verão · 21 dez</option>
+              <option value="03-20">Outono · 20 mar</option>
+              <option value="06-21">Inverno · 21 jun</option>
+              <option value="09-22">Primavera · 22 set</option>
+              <option value="custom">Outra data</option>
+            </select>
+            <label for="diorama-solar-date">Data solar</label>
+            <input id="diorama-solar-date" type="date" min="2020-01-01" max="2100-12-31" value="2026-12-21">
+          </div>
+          <p id="diorama-solar-summary" class="diorama-solar-summary" aria-live="polite"></p>
+          <button type="button" id="btn-diorama-look-sun" class="diorama-ctrl-btn">Olhar para o sol</button>
+        </div>
           <!-- Controles de Câmera Isométrica 3D -->
           <div id="diorama-iso-controls" class="diorama-pill-bar" role="group" aria-label="Controles da câmera do Diorama 3D">
             <button type="button" id="btn-diorama-rot-ccw" class="diorama-ctrl-btn lote-pressable" aria-label="Girar diorama 45 graus à esquerda (tecla Q)" title="Girar 45° à esquerda (Q)">
@@ -4148,24 +4184,6 @@ permalink: /lote/
         <div id="lote-diorama-canvas-focus" class="lote-diorama-canvas-wrap" tabindex="0" role="application" aria-label="Diorama 3D interativo e caminhada em primeira pessoa pelo terreno de Paraíso. Em Caminhar 3D use W A S D ou as setas para andar e arraste para olhar ao redor.">
           <canvas id="lote-diorama-gl-canvas"></canvas>
           <canvas id="lote-diorama-hud-canvas"></canvas>
-        </div>
-
-        <!-- Controles Ambientais: Hora do Sol (Sombras Reais SC -27.2°) & Crescimento das Árvores -->
-        <div id="diorama-environment" class="diorama-env-dock" inert role="group" aria-label="Simulação solar e crescimento do pomar 3D">
-          <div class="diorama-slider-row">
-            <label for="diorama-sun-slider" class="diorama-slider-label">
-              <i class="bi bi-sun-fill text-warning me-1" aria-hidden="true"></i>Sol &amp; Luz
-            </label>
-            <input type="range" id="diorama-sun-slider" class="lote-brand-slider" min="6" max="22" step="0.25" value="15.5">
-            <span id="diorama-sun-readout" class="diorama-slider-readout">15:30</span>
-          </div>
-          <div class="diorama-slider-row">
-            <label for="diorama-growth-slider" class="diorama-slider-label">
-              <i class="bi bi-tree-fill text-success me-1" aria-hidden="true"></i>Porte
-            </label>
-            <input type="range" id="diorama-growth-slider" class="lote-brand-slider" min="2022" max="2045" step="1" value="2026">
-            <span id="diorama-growth-readout" class="diorama-slider-readout" style="color: #6ee7b7;">2026</span>
-          </div>
         </div>
 
         <button type="button" id="btn-diorama-touch-inspect" class="diorama-ctrl-btn diorama-inspect-action" aria-label="Ver detalhes do objeto mais próximo">Ver detalhes</button>
@@ -5189,8 +5207,8 @@ permalink: /lote/
   {{ site.data.lote_snapshots | jsonify }}
 </script>
 
-<script src="/assets/js/lote-3d-diorama.js?v=31"></script>
-<script src="/assets/js/lote-manager.js?v=31"></script>
+<script src="/assets/js/lote-3d-diorama.js?v=32"></script>
+<script src="/assets/js/lote-manager.js?v=32"></script>
 <script>
   (function () {
     'use strict';
@@ -9648,6 +9666,7 @@ permalink: /lote/
       var dioramaViewer = null;
       var isDioramaSkippedByBrowser = false;
       var dioramaSunHour = 15.5;
+      var dioramaSolarDate = '2026-12-21';
       var dioramaGrowthYear = 2026;
 
       var baseViewBtns = document.querySelectorAll('.base-view-mode-btn');
@@ -9667,21 +9686,12 @@ permalink: /lote/
       var dioramaGrowthReadout = document.getElementById('diorama-growth-readout');
 
       function formatSunHourLabel(val) {
-        var num = Number(val) || 15.5;
+        var num = Number(val);
+        if (!Number.isFinite(num)) num = 15.5;
         var hh = Math.floor(num);
         var mm = Math.round((num - hh) * 60);
         if (mm === 60) { hh += 1; mm = 0; }
         return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
-      }
-
-      function describeSunPeriod(val) {
-        var h = Number(val) || 15.5;
-        if (h < 7.5) return 'amanhecer dourado';
-        if (h < 11.5) return 'sol da manhã';
-        if (h < 14.5) return 'sol a pino';
-        if (h < 17.2) return 'sol da tarde';
-        if (h < 18.8) return 'pôr do sol';
-        return 'noite iluminada nas janelas, domo, ateliê e fogueira';
       }
 
       // Sync CSS custom properties & aria-valuetext on native range inputs (modern-web-guidance: slider)
@@ -9720,6 +9730,7 @@ permalink: /lote/
           categoryMap: categoryMap,
           layerState: Object.assign({}, activeLayerState),
           sunHour: dioramaSunHour,
+          solarDate: dioramaSolarDate,
           growthYear: dioramaGrowthYear,
           selectedPlantId: selectedSpotlightPlantId || hoveredCorrelatedPlantId || '',
           selectedPlantIds: selectedPlantIds.slice(),
@@ -10231,17 +10242,42 @@ permalink: /lote/
       }
 
       // Environment Sliders (Sun Time & Tree Growth)
-      if (dioramaSunSlider) {
-        var onSunSliderInput = function () {
-          dioramaSunHour = Number(dioramaSunSlider.value) || 15.5;
-          var label = formatSunHourLabel(dioramaSunHour);
-          if (dioramaSunReadout) dioramaSunReadout.textContent = label;
-          syncBrandSlider(dioramaSunSlider, label + ' (' + describeSunPeriod(dioramaSunHour) + ')');
-          syncDioramaWorldState();
-        };
-        onSunSliderInput();
-        dioramaSunSlider.addEventListener('input', onSunSliderInput);
+      var solarDateInput = document.getElementById('diorama-solar-date');
+      var seasonSelect = document.getElementById('diorama-season');
+      var solarSummary = document.getElementById('diorama-solar-summary');
+      function updateSolarControls() {
+        dioramaSunHour = Number(dioramaSunSlider.value);
+        dioramaSolarDate = solarDateInput.value || '2026-12-21';
+        var sun = Diorama3D.computeSunState(dioramaSunHour, dioramaSolarDate);
+        var time = formatSunHourLabel(dioramaSunHour);
+        dioramaSunReadout.textContent = time;
+        var directions = ['N', 'NE', 'L', 'SE', 'S', 'SO', 'O', 'NO'];
+        var direction = directions[Math.round(sun.azimuthDeg / 45) % 8];
+        var position = sun.elevationDeg < 0 ? 'Sol abaixo do horizonte' : 'Sol a ' + direction + ' · altura ' + Math.round(sun.elevationDeg) + '°';
+        solarSummary.textContent = position + ' · nasce ' + formatSunHourLabel(sun.sunriseHour) + ' · se põe ' + formatSunHourLabel(sun.sunsetHour) + ' · Paraíso, SC';
+        syncBrandSlider(dioramaSunSlider, time + ' · ' + position);
+        syncDioramaWorldState();
       }
+      dioramaSunSlider.addEventListener('input', updateSolarControls);
+      seasonSelect.addEventListener('change', function () {
+        if (seasonSelect.value === 'custom') { solarDateInput.focus(); return; }
+        solarDateInput.value = (solarDateInput.value || '2026-12-21').slice(0, 4) + '-' + seasonSelect.value;
+        updateSolarControls();
+      });
+      solarDateInput.addEventListener('change', function () {
+        if (!solarDateInput.validity.valid || !solarDateInput.value) return;
+        var monthDay = solarDateInput.value.slice(5);
+        seasonSelect.value = ['12-21', '03-20', '06-21', '09-22'].indexOf(monthDay) >= 0 ? monthDay : 'custom';
+        updateSolarControls();
+      });
+      document.getElementById('btn-diorama-look-sun').addEventListener('click', function () {
+        setBaseViewMode('walk');
+        if (dioramaViewer) {
+          var aboveHorizon = dioramaViewer.lookAtSun();
+          announceStatus(aboveHorizon ? 'Olhando na direção do sol' : 'O sol está abaixo do horizonte neste horário');
+        }
+      });
+      updateSolarControls();
 
       if (dioramaGrowthSlider) {
         var onGrowthSliderInput = function () {
@@ -10280,6 +10316,7 @@ permalink: /lote/
       playSettings.addEventListener('click', function () {
         stopVirtualWalk();
         var open = dioramaStageEl.classList.toggle('controls-open');
+        if (open) playOptions.scrollTop = 0;
         playSettings.setAttribute('aria-expanded', String(open));
         playOptions.inert = !open;
         playEnvironment.inert = !open;
