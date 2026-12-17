@@ -3542,7 +3542,7 @@ permalink: /lote/
             <!-- Caminho Lateral Oeste da Casa (rampa suave contínua acompanhando os 2 A-Frames até a Entrada Curva Sudoeste do Terraço Sul) -->
             <path d="M 881.0 156.0 L 874.5 232.0 L 875.5 288.5" fill="none" stroke-width="13.8" />
             <!-- Corredor Lateral Leste da Casa (ao lado externo do sistema de drenagem pluvial e junto ao Portal do Domo até a borda Leste do Terraço Sul) -->
-            <path d="M 966.5 155.5 L 966.0 187.5 L 962.5 218.0 L 956.5 248.0 L 948.2 308.0" fill="none" stroke-width="13.0" />
+            <path d="M 966.5 155.5 L 966.0 187.5 L 962.5 218.0 L 962.5 234.0 L 956.5 248.0 L 948.2 308.0" fill="none" stroke-width="13.0" />
             <!-- Conexão p/ o Portal Oeste do Domo -->
             <path d="M 966.0 187.5 L 972.5 187.5" fill="none" stroke-width="10.5" />
 
@@ -3638,7 +3638,7 @@ permalink: /lote/
             <path d="M 835.5 135.2 C 858.0 137.0, 879.0 140.2, 895.0 145.0" fill="none" stroke="rgba(176, 102, 66, 0.88)" stroke-width="9.6" />
             <path d="M 832.0 139.0 L 882.5 157.5" fill="none" stroke="url(#stone-path-pattern)" stroke-width="9.8" />
             <path d="M 881.0 156.0 L 874.5 232.0 L 875.5 288.5" fill="none" stroke="url(#stone-path-pattern)" stroke-width="11.2" />
-            <path d="M 966.5 155.5 L 966.0 187.5 L 962.5 218.0 L 956.5 248.0 L 948.2 308.0" fill="none" stroke="url(#stone-path-pattern)" stroke-width="10.4" />
+            <path d="M 966.5 155.5 L 966.0 187.5 L 962.5 218.0 L 962.5 234.0 L 956.5 248.0 L 948.2 308.0" fill="none" stroke="url(#stone-path-pattern)" stroke-width="10.4" />
             <path d="M 966.0 187.5 L 972.5 187.5" fill="none" stroke="url(#stone-path-pattern)" stroke-width="8.2" />
             <path d="M 778.5 138.5 L 784.5 185.0 L 790.5 234.0 C 792.5 242.5, 798.5 248.5, 811.0 258.5 L 846.0 285.5" fill="none" stroke="url(#stone-path-pattern)" stroke-width="10.0" />
             <path d="M 965.5 206.0 C 967.5 218.0, 972.0 235.0, 982.0 247.0 L 1003.5 264.5 L 1038.5 272.5 C 1049.5 273.0, 1054.5 267.5, 1055.0 256.5 L 1054.5 204.0" fill="none" stroke="url(#stone-path-pattern)" stroke-width="10.0" />
@@ -5300,8 +5300,8 @@ permalink: /lote/
   {{ site.data.lote_snapshots | jsonify }}
 </script>
 
-<script src="/assets/js/lote-3d-diorama.js?v=39"></script>
-<script src="/assets/js/lote-manager.js?v=38"></script>
+<script src="/assets/js/lote-3d-diorama.js?v=40"></script>
+<script src="/assets/js/lote-manager.js?v=39"></script>
 <script>
   (function () {
     'use strict';
@@ -5772,7 +5772,9 @@ permalink: /lote/
         'stone-paths': ['construcao-conjunto-caminhos-domo'],
         'casinha': ['construcao-casinha-espiral-ervas', 'construcao-fogao-lenha-barro'],
         'little-house': ['construcao-casinha-espiral-ervas', 'construcao-fogao-lenha-barro'],
-        'patio-circle': ['construcao-casinha-espiral-ervas'],
+        'patio-circle': [],
+        'half-moon-campfire': [],
+        'deposito-madeira': [],
         'wall-slice-triangle': ['construcao-muro-pedra-orgao-bambu'],
         'garage': ['construcao-muro-pedra-orgao-bambu']
       };
@@ -9876,8 +9878,7 @@ permalink: /lote/
       }
 
       function resolvePictureThumbForStructure(structureId, labelFallback) {
-        var ids = STRUCTURE_PHOTO_IDS[structureId] ||
-          (structureId === 'half-moon-campfire' ? ['construcao-casinha-espiral-ervas'] : null);
+        var ids = STRUCTURE_PHOTO_IDS[structureId];
         if (!ids || ids.length === 0) return null;
         var bioObj = biodiversityItems.find(function (b) { return b.id === ids[0]; });
         if (!bioObj || !bioObj.thumb_url) return null;
@@ -10086,10 +10087,11 @@ permalink: /lote/
           openAtelieShowcaseDialog('all', 'atelie-oficina-domo-suspenso');
           return;
         }
-        var mappedIds = STRUCTURE_PHOTO_IDS[structureId] ||
-          (structureId === 'half-moon-campfire' ? ['construcao-casinha-espiral-ervas'] : null);
+        var mappedIds = STRUCTURE_PHOTO_IDS[structureId];
         if (mappedIds && mappedIds.length > 0) {
           openBiodiversityDialog(mappedIds[0]);
+        } else {
+          announceStatus('Esta construção ainda não tem uma foto de referência associada.');
         }
       }
 

@@ -13,3 +13,7 @@
 ## 2026-12-16 - [Seasonal sky orientation and compact scene options]
 **Learning:** A moving sun can leave the camera's field of view, so a visual sky alone does not explain seasonal changes. Separate floating destination and environment panels also compete for the same mobile space.
 **Action:** Pair the sky with a polite altitude/direction and sunrise/sunset readout plus a keyboard-accessible “Olhar para o sol” action. Put environment and destination controls in one bounded, scrollable drawer, closed by default and dismissible before fullscreen. Explicitly preserve its opaque background against the site’s global dark-mode div reset so sky colors cannot reduce text contrast.
+
+## 2026-12-16 - [Geometry and photo markers express different visibility choices]
+**Learning:** Hiding construction photo categories must not remove the buildings that orient a first-person walk. Likewise, substituting a nearby structure's photo for an unassociated object creates a misleading spatial correlation.
+**Action:** Keep default 3D building geometry visible independently of construction/workshop photo markers, and announce missing reference associations instead of opening an unrelated photograph.

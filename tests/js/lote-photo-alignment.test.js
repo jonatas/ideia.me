@@ -1,0 +1,90 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const Diorama = require('../../assets/js/lote-3d-diorama.js');
+const Lote = require('../../assets/js/lote-manager.js');
+const root = path.resolve(__dirname, '../..');
+const page = fs.readFileSync(path.join(root, 'lote.html'), 'utf8');
+const ground = Diorama.buildParaisoWorldMeshes({ plants: [], biodiversity: [], layerState: { structures: false }, sunHour: 15.5 });
+const near = (a, b) => Math.abs(a - b) < 1e-5;
+
+test('Building geometry stays visible with construction photo markers disabled', () => {
+  assert.equal(Lote.DEFAULT_LAYER_STATE.structures, true);
+  assert.equal(Lote.DEFAULT_LAYER_STATE.construcoes, false);
+  assert.equal(Lote.DEFAULT_LAYER_STATE.marcenaria, false);
+  const world = Diorama.buildParaisoWorldMeshes({ plants: [], biodiversity: [], layerState: { ...Lote.DEFAULT_LAYER_STATE }, sunHour: 15.5 });
+  assert.equal(world.pickTargets.filter(p => p.type === 'structure').length, 11);
+});
+
+test('Photo-matched white curbs and flagstones have upward-facing tops', () => {
+  let tops = 0;
+  const v = ground.triangles;
+  for (let i = 0; i < v.length; i += 11) {
+    const whiteCurb = near(v[i + 6], 0.87) && near(v[i + 7], 0.89) && near(v[i + 8], 0.91);
+    const rustStone = near(v[i + 6], 0.64) && near(v[i + 7], 0.41) && near(v[i + 8], 0.25);
+    if (!whiteCurb && !rustStone) continue;
+    assert.ok(v[i + 4] > 0.8, 'Paving tops must receive daylight instead of being shaded as undersides');
+    tops++;
+  }
+  assert.ok(tops > 1000);
+});
+
+test('Rust flagstones follow the actual terrain instead of sinking into or floating above sloped paths', () => {
+  let stones = 0;
+  const v = ground.triangles;
+  for (let i = 0; i < v.length; i += 11) {
+    if (!(near(v[i + 6], 0.64) && near(v[i + 7], 0.41) && near(v[i + 8], 0.25))) continue;
+    const clearance = v[i + 1] - Diorama.computeTerrainElevation(v[i], v[i + 2]);
+    assert.ok(clearance > 0.005 && clearance < 0.10, `Paving at (${v[i]}, ${v[i + 2]}) has ${clearance}m clearance`);
+    stones++;
+  }
+  assert.ok(stones > 500);
+});
+
+test('Basement excavation does not create a cross-slope trench in the photographed west path', () => {
+  for (const z of [20, 22, 24]) {
+    const heights = [87, 87.45, 87.9].map(x => Diorama.computeTerrainElevation(x, z));
+    assert.ok(Math.max(...heights) - Math.min(...heights) < 0.15, `Unexpected crossfall at Z=${z}`);
+  }
+  assert.ok(Math.abs(Diorama.computeTerrainElevation(92.1, 17.8) - 2.4) < 0.08, 'The measured basement level is preserved');
+});
+
+test('The photographed circular pond refuge remains excavated below its existing water surface', () => {
+  const x = 97.45, z = 11.45;
+  assert.ok(Diorama.computeTerrainElevation(x, z) < 1.12);
+  // Check the rendered triangles, not only the analytical height function.
+  const v = ground.triangles;
+  const heights = [];
+  for (let i = 0; i < v.length; i += 33) {
+    const ax = v[i], az = v[i + 2], bx = v[i + 11], bz = v[i + 13], cx = v[i + 22], cz = v[i + 24];
+    const denom = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
+    if (Math.abs(denom) < 1e-9) continue;
+    const a = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / denom;
+    const b = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / denom;
+    const c = 1 - a - b;
+    if (a >= -1e-6 && b >= -1e-6 && c >= -1e-6) heights.push(a * v[i + 1] + b * v[i + 12] + c * v[i + 23]);
+  }
+  assert.ok(heights.length > 0);
+  assert.ok(Math.max(...heights) < 1.16, 'The coarse terrain must not bridge over and fill the well');
+});
+
+test('Terrace preset shows the exterior and the 2D east path preserves the 3D corner clearance', () => {
+  const terrace = Diorama.WALK_PRESETS.find(p => p.id === 'terrace');
+  assert.ok(Diorama.toHouseLocal(terrace.x, terrace.z).lz > 8, 'Start outside the front gable rather than at the doorway');
+  assert.equal((page.match(/L 962\.5 218\.0 L 962\.5 234\.0 L 956\.5 248\.0/g) || []).length, 2, 'SVG paving and its outline must agree at the house corner');
+});
+
+test('Structure photo associations reference real inventory items and do not mislabel Casinha as the campfire', () => {
+  const literal = page.match(/var STRUCTURE_PHOTO_IDS = (\{[\s\S]*?\n      \});/)[1];
+  const mapping = vm.runInNewContext('(' + literal + ')');
+  const records = Lote.parseCSV(fs.readFileSync(path.join(root, '_data/lote.csv'), 'utf8'));
+  const ids = new Set(records.map(p => p.id));
+  for (const references of Object.values(mapping)) {
+    for (const id of references) assert.ok(ids.has(id), `Photo ${id} must exist`);
+  }
+  assert.equal(mapping['half-moon-campfire'].length, 0, 'No unrelated garden photo substitutes for a missing campfire reference');
+  assert.equal(mapping['patio-circle'].length, 0, 'The 2D fire area uses the same honest missing-photo state');
+  assert.equal(mapping['deposito-madeira'].length, 0);
+});

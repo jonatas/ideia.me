@@ -48,7 +48,7 @@
     // 1: West side of twin A-Frames terminating cleanly at the top of the flared SW Terraço entrance apron
     [[88.1, 15.6], [87.45, 23.2], [87.55, 28.85]],
     // 2: East corridor along outer side of Left/East Water Drainage System & Espada-de-São-Jorge planter into SE patio edge
-    [[96.65, 15.55], [96.6, 18.75], [96.25, 21.8], [95.65, 24.8], [95.05, 30.15]],
+    [[96.65, 15.55], [96.6, 18.75], [96.25, 21.8], [96.25, 23.4], [95.65, 24.8], [95.05, 30.15]],
     // 3: Dome West Portal entrance spur
     [[96.6, 18.75], [97.3, 18.75]],
     // 4: LiDAR-calibrated West lawn cobblestone walkway: Casinha -> brick shrine bend (80.15, 23.55) -> outer mouth of flared SW Terraço apron!
@@ -69,7 +69,7 @@
     { id: 'inside-office', label: '1º Andar • Home Office', x: 92.2, z: 20.2, yawDeg: -16, pitchDeg: -3, floorLevel: 2 },
     { id: 'music-wall', label: 'Parede de Instrumentos', icon: 'bi-music-note-beamed', x: 91.35, z: 20.92, yawDeg: -82, pitchDeg: -3, floorLevel: 2 },
     { id: 'upstairs-loft', label: '2º Andar • Mezanino & Varanda', x: 91.5, z: 16.3, yawDeg: 12, pitchDeg: -10, floorLevel: 3 },
-    { id: 'terrace', label: 'Terraço Casa A-Frame', x: 92.4, z: 30.6, yawDeg: -5, pitchDeg: -2, floorLevel: 0 },
+    { id: 'terrace', label: 'Terraço Casa A-Frame', x: 92.4, z: 34.8, yawDeg: -5, pitchDeg: 4, floorLevel: 0 },
     { id: 'inside-dome', label: 'Dentro do Domo 6m', x: 98.58, z: 19.38, yawDeg: 76, pitchDeg: -16, floorLevel: 0 },
     { id: 'pergolado-bambu', label: 'Pergolado → Bambu & Redes', x: 105.25, z: 21.15, yawDeg: -3, pitchDeg: -2, floorLevel: 0 },
     { id: 'pond-bamboo', label: 'Lago & Bambu', x: 96.4, z: 13.8, yawDeg: 45, pitchDeg: -4, floorLevel: 0 },
@@ -2199,16 +2199,13 @@
       h = lerp(h, 5.40, smoothstep(0, 1, (1.15 - dFrontHouse) / 0.7));
     }
 
-    // B. Porão / Subsolo 6x7m & North Lake-Facing Stone Patio -> flat excavated 2.400 m pad across the entire Subsolo footprint
-    //    (confined strictly inside |lx| <= 3.80 so East X=96.0 & West X=87.5 outdoor paths preserve their exact smooth hillside ramps!)
+    // B. Excavate only the surveyed 6x7m basement footprint. The former 8.5m-wide,
+    // 2m-overlong pad cut into both outdoor paths and created a false cross-slope trench.
+    // Its abrupt sides are retained by the actual basement walls, not a lawn ramp.
     var hlElev = toHouseLocal(x, z);
-    if (Math.abs(hlElev.lx) < 4.25 && hlElev.lz >= -8.6 && hlElev.lz <= 2.55) {
-      var subMaskX = 1.0 - smoothstep(3.55, 4.25, Math.abs(hlElev.lx));
-      var subMaskZ = smoothstep(-8.6, -7.8, hlElev.lz) * (1.0 - smoothstep(1.85, 2.55, hlElev.lz));
-      h = lerp(h, 2.40, subMaskX * subMaskZ);
-      if (Math.abs(hlElev.lx) <= 3.95 && hlElev.lz >= -7.20 && hlElev.lz <= 2.35) {
-        h = Math.min(h, 2.40);
-      }
+    if (Math.abs(hlElev.lx) <= 3.66 && hlElev.lz >= -8.6 && hlElev.lz <= 0.38) {
+      var subMaskZ = smoothstep(-8.6, -7.8, hlElev.lz);
+      h = lerp(h, 2.40, subMaskZ);
     }
     var dUnderfloor = Math.hypot((x - 92.1) / 3.8, (z - 16.2) / 3.2);
     if (dUnderfloor < 1.15) {
@@ -2304,6 +2301,11 @@
       var edgeFactor = clamp(Math.min(px, pz) * 2.2, 0, 1);
       var stepped = Math.floor(edgeFactor * 3.2) / 3.0;
       h -= 1.20 * clamp(stepped * 0.7 + edgeFactor * 0.3, 0, 1);
+      var wellDistance = Math.hypot(x - 97.45, z - 11.45);
+      if (wellDistance < 0.84) {
+        var bore = 1 - smoothstep(0.76, 0.84, wellDistance);
+        h = lerp(h, Math.min(h, 1.08), bore);
+      }
     }
 
     // G. Upper Palmeira-Azul Triangle & +3.00 m Municipal Street ('a rua fica 3m mais alto' -> 8.85..8.95 m, peaking ~9.05 m at Palmeira-Azul 107.9, 48.5)
@@ -2777,16 +2779,36 @@
     var rowsZ = [];
     for (var gz = minZ; gz <= maxZ; gz += step) rowsZ.push(gz);
 
+    // Refine only where the narrow photo-matched paving or refuge well needs it.
+    // A coarse lawn triangle otherwise bridges across the excavation or pokes through paths.
+    function addTerrainCell(x0, z0, x1, z1, depth) {
+      var y00 = computeTerrainElevation(x0, z0), y10 = computeTerrainElevation(x1, z0);
+      var y11 = computeTerrainElevation(x1, z1), y01 = computeTerrainElevation(x0, z1);
+      var mx = (x0 + x1) * 0.5, mz = (z0 + z1) * 0.5;
+      var wellNearby = Math.hypot(mx - 97.45, mz - 11.45) < 1.6;
+      var pathNearby = mx > 72 && mx < 109 && mz > 4 && mz < 33 && minDistanceToWalkways(mx, mz) < 1.5;
+      if (depth < 4 && (wellNearby || pathNearby)) {
+        var error = Math.max(
+          Math.abs(computeTerrainElevation(mx, mz) - (y00 + y11) * 0.5),
+          Math.abs(computeTerrainElevation(mx, z0) - (y00 + y10) * 0.5),
+          Math.abs(computeTerrainElevation(mx, z1) - (y01 + y11) * 0.5),
+          Math.abs(computeTerrainElevation(x0, mz) - (y00 + y01) * 0.5),
+          Math.abs(computeTerrainElevation(x1, mz) - (y10 + y11) * 0.5)
+        );
+        if (error > 0.018) {
+          addTerrainCell(x0, z0, mx, mz, depth + 1);
+          addTerrainCell(mx, z0, x1, mz, depth + 1);
+          addTerrainCell(x0, mz, mx, z1, depth + 1);
+          addTerrainCell(mx, mz, x1, z1, depth + 1);
+          return;
+        }
+      }
+      var sc = surfaceColorAt(mx, mz, (y00 + y11) * 0.5);
+      mb.addQuad([x0, y00, z0], [x0, y01, z1], [x1, y11, z1], [x1, y10, z0], sc.col, sc.flag);
+    }
     for (var ix = 0; ix < colsX.length - 1; ix++) {
-      var x0 = colsX[ix], x1 = colsX[ix + 1];
       for (var iz = 0; iz < rowsZ.length - 1; iz++) {
-        var z0 = rowsZ[iz], z1 = rowsZ[iz + 1];
-        var y00 = computeTerrainElevation(x0, z0);
-        var y10 = computeTerrainElevation(x1, z0);
-        var y11 = computeTerrainElevation(x1, z1);
-        var y01 = computeTerrainElevation(x0, z1);
-        var sc = surfaceColorAt((x0 + x1) * 0.5, (z0 + z1) * 0.5, (y00 + y11) * 0.5);
-        mb.addQuad([x0, y00, z0], [x0, y01, z1], [x1, y11, z1], [x1, y10, z0], sc.col, sc.flag);
+        addTerrainCell(colsX[ix], rowsZ[iz], colsX[ix + 1], rowsZ[iz + 1], 0);
       }
     }
 
@@ -2865,12 +2887,12 @@
         next.push(cur[cur.length - 1]);
         cur = next;
       }
-      // Subdivide long straight spans to <= 0.95m so the ribbon hugs terrain elevation smoothly
+      // Subdivide long straight spans to <= 0.35m so the ribbon hugs terrain elevation smoothly
       var dense = [cur[0]];
       for (var s = 0; s < cur.length - 1; s++) {
         var a0 = cur[s], a1 = cur[s + 1];
         var dL = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]);
-        var nSub = Math.max(1, Math.ceil(dL / 0.95));
+        var nSub = Math.max(1, Math.ceil(dL / 0.35));
         for (var k = 1; k <= nSub; k++) {
           var t = k / nSub;
           dense.push([lerp(a0[0], a1[0], t), lerp(a0[1], a1[1], t)]);
@@ -2908,6 +2930,7 @@
         var yR = computeTerrainElevation(currP[0] + nxM * halfPathW, currP[1] + nzM * halfPathW) + 0.045;
         stations.push({
           cx: currP[0], cz: currP[1], nx: nxM, nz: nzM,
+          pC: [currP[0], computeTerrainElevation(currP[0], currP[1]) + 0.045, currP[1]],
           pL:  [currP[0] - nxM * halfPathW, yL, currP[1] - nzM * halfPathW],
           pR:  [currP[0] + nxM * halfPathW, yR, currP[1] + nzM * halfPathW],
           cLi: [currP[0] - nxM * halfPathW, yL + 0.055, currP[1] - nzM * halfPathW],
@@ -2923,17 +2946,17 @@
         var isLakeCobble = (wp === 8);
         var bedC = isBrickWalkway ? [0.58, 0.36, 0.24, 1.0] : (isLakeCobble ? [0.42, 0.36, 0.33, 1.0] : [0.30, 0.27, 0.26, 1.0]);
         var crbC = (isBrickWalkway || isLakeCobble) ? [0.64, 0.60, 0.55, 1.0] : curbWhite;
-        mb.addQuad(st0.pL, st1.pL, st1.pR, st0.pR, bedC, 0);
-        mb.addQuad(st0.cLo, st1.cLo, st1.cLi, st0.cLi, crbC, 0);
+        mb.addQuad(st0.pL, st1.pL, st1.pC, st0.pC, bedC, 0, [0, 1, 0]);
+        mb.addQuad(st0.pC, st1.pC, st1.pR, st0.pR, bedC, 0, [0, 1, 0]);
+        mb.addQuad(st0.cLo, st1.cLo, st1.cLi, st0.cLi, crbC, 0, [0, 1, 0]);
         mb.addQuad(st0.pL, st0.cLi, st1.cLi, st1.pL, curbSide, 0);
-        mb.addQuad(st0.cRi, st1.cRi, st1.cRo, st0.cRo, crbC, 0);
+        mb.addQuad(st0.cRi, st1.cRi, st1.cRo, st0.cRo, crbC, 0, [0, 1, 0]);
         mb.addQuad(st1.pR, st1.cRi, st0.cRi, st0.pR, curbSide, 0);
 
         // Rich paired irregular rust-ochre, sandstone & basalt flagstones set in mortar along every curved path (construcao-conjunto-caminhos-domo.jpg!)
         var sLen = Math.hypot(st1.cx - st0.cx, st1.cz - st0.cz);
         if (sLen > 0.14) {
           var txP = (st1.cx - st0.cx) / sLen, tzP = (st1.cz - st0.cz) / sLen;
-          var smy = (st0.pL[1] + st0.pR[1] + st1.pL[1] + st1.pR[1]) * 0.25 + 0.009;
           var fl = Math.min(0.36, sLen * 0.42);
           for (var lane = -1; lane <= 1; lane += 2) {
             var laneOff = lane * 0.20 + (((ws + wp) % 2 === 0) ? 0.03 : -0.03);
@@ -2946,13 +2969,15 @@
                 : (toneIdx === 1 ? [0.52, 0.35, 0.24, 1.0]
                   : (toneIdx === 2 ? [0.69, 0.52, 0.33, 1.0] : flagstoneSlate)));
             var fw = 0.165;
-            mb.addQuad(
-              [smx - st0.nx * fw - txP * fl, smy, smz - st0.nz * fw - tzP * fl],
-              [smx - st0.nx * fw + txP * fl, smy, smz - st0.nz * fw + tzP * fl],
-              [smx + st0.nx * fw + txP * fl, smy, smz + st0.nz * fw + tzP * fl],
-              [smx + st0.nx * fw - txP * fl, smy, smz + st0.nz * fw - tzP * fl],
-              stCol, 0
-            );
+            function flagPoint(alongSign, acrossSign) {
+              var along = clamp(0.5 + alongSign * fl / sLen, 0, 1);
+              var across = clamp((halfPathW + laneOff + acrossSign * fw) / (2 * halfPathW), 0, 1);
+              var y0 = across < 0.5 ? lerp(st0.pL[1], st0.pC[1], across * 2) : lerp(st0.pC[1], st0.pR[1], across * 2 - 1);
+              var y1 = across < 0.5 ? lerp(st1.pL[1], st1.pC[1], across * 2) : lerp(st1.pC[1], st1.pR[1], across * 2 - 1);
+              var y = lerp(y0, y1, along) + 0.009;
+              return [smx + st0.nx * fw * acrossSign + txP * fl * alongSign, y, smz + st0.nz * fw * acrossSign + tzP * fl * alongSign];
+            }
+            mb.addQuad(flagPoint(-1, -1), flagPoint(1, -1), flagPoint(1, 1), flagPoint(-1, 1), stCol, 0, [0, 1, 0]);
           }
         }
       }
