@@ -88,3 +88,29 @@ test('Structure photo associations reference real inventory items and do not mis
   assert.equal(mapping['patio-circle'].length, 0, 'The 2D fire area uses the same honest missing-photo state');
   assert.equal(mapping['deposito-madeira'].length, 0);
 });
+
+test('Both A-frame roofs have parallel planes, shared ridge direction and supported wall tops', () => {
+  const profiles = Diorama.HOUSE_ROOF_PROFILES;
+  const pitch = roof => (roof.ridgeY - roof.eaveY) / roof.halfWidth;
+  assert.ok(Math.abs(pitch(profiles.north) - pitch(profiles.south)) < 1e-12);
+  const north = profiles.north;
+  assert.ok(Math.abs(north.ridgeY - north.wallHalfWidth * pitch(north) - north.wallTopY) < 1e-10, 'The larger roof must meet its existing side walls');
+  const world = Diorama.buildParaisoWorldMeshes({ plants: [], biodiversity: [], layerState: { structures: true }, sunHour: 15.5 });
+  const normals = { north: [], south: [] };
+  const vertices = world.triangles;
+  for (let i = 0; i < vertices.length; i += 33) {
+    if (!near(vertices[i + 6], 0.60) || !near(vertices[i + 7], 0.64) || !near(vertices[i + 8], 0.69)) continue;
+    const points = [0, 11, 22].map(offset => Diorama.toHouseLocal(vertices[i + offset], vertices[i + offset + 2]));
+    if (!points.every(p => p.lx > -0.01 && p.lx < 4.6)) continue;
+    const minZ = Math.min(...points.map(p => p.lz));
+    const maxZ = Math.max(...points.map(p => p.lz));
+    if (maxZ - minZ < 6) continue; // Main roof sheets, excluding dormers and accessories.
+    const module = minZ < -1 ? 'north' : 'south';
+    normals[module].push([vertices[i + 3], vertices[i + 4], vertices[i + 5]]);
+  }
+  assert.equal(normals.north.length, 2);
+  assert.equal(normals.south.length, 2);
+  const a = normals.north[0], b = normals.south[0];
+  const dot = a.reduce((sum, value, index) => sum + value * b[index], 0);
+  assert.ok(Math.abs(dot) > 0.99999, 'The actual rendered larger and smaller roof planes must be parallel');
+});

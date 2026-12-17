@@ -194,6 +194,19 @@
   var HOUSE_COS = Math.cos(HOUSE_YAW_RAD);
   var HOUSE_SIN = Math.sin(HOUSE_YAW_RAD);
 
+  // Twin A-frames share both ridge direction and roof pitch. Keep the scanned
+  // wall width/height fixed and derive the larger roof instead of flattening it.
+  var HOUSE_ROOF_PITCH = (5.22 - 0.28) / 3.56;
+  var HOUSE_ROOF_PROFILES = {
+    south: { halfWidth: 3.56, eaveY: 0.28, ridgeY: 5.22, zStart: 0.38, zEnd: 7.08 },
+    north: {
+      halfWidth: 4.48, wallHalfWidth: 3.65, wallTopY: 2.42,
+      eaveY: 2.42 - (4.48 - 3.65) * HOUSE_ROOF_PITCH,
+      ridgeY: 2.42 + 3.65 * HOUSE_ROOF_PITCH,
+      zStart: -7.95, zEnd: 0.42
+    }
+  };
+
   function toHouseLocal(wx, wz) {
     var dx = wx - HOUSE_ORIGIN_X;
     var dz = wz - HOUSE_ORIGIN_Z;
@@ -2989,14 +3002,14 @@
 
     // 2. 3D Paraíso Structures (when Construções layer is active)
     if (layerState.structures !== false) {
-      // --- A. Twin Joined A-Frame House: Original 6x6m South Cabin (5.40m) + True 3-Floor 6x7m Lake-Facing North Expansion (2.40m..11.75m) ---
+      // --- A. Twin Joined A-Frame House: Original 6x6m South Cabin (5.40m) + True 3-Floor 6x7m Lake-Facing North Expansion (shared-pitch roof) ---
       var hY = computeTerrainElevation(91.4, 29.8); // 5.40m upper terrace level (front bottom of 6x6m cabin)
       var domeFloorY = computeTerrainElevation(100.15, 18.85); // 2.40m lower terrace level (Geodesic Dome & 6x7m Floor 1!)
       var subsoloDrop = Math.max(2.6, hY - domeFloorY); // Exact 3.00m drop from front of house down to Floor 1 / Dome
-      var houseYaw = 0.085; // ~4.9 deg alignment with Divisa Jair
+      var houseYaw = HOUSE_YAW_RAD; // ~4.9 deg alignment with Divisa Jair
       var cosH = Math.cos(houseYaw), sinH = Math.sin(houseYaw);
       function hPt(lx, ly, lz) {
-        return [91.85 + lx * cosH - lz * sinH, hY + ly, 22.75 + lx * sinH + lz * cosH];
+        return [HOUSE_ORIGIN_X + lx * cosH - lz * sinH, hY + ly, HOUSE_ORIGIN_Z + lx * sinH + lz * cosH];
       }
       mb.addGroundShadowDisc(91.5, 27.6, 4.8, sun.dir);
       mb.addGroundShadowDisc(92.2, 18.2, 5.4, sun.dir);
@@ -3779,9 +3792,10 @@
         );
       }
 
-      // --- FLOOR 3 (y = 7.82m .. 11.75m, ly = +2.42 .. +6.35): Recessed Loft + Overhanging Pine-Soffit Roof + Dormers + Glass Balcony! ---
-      var zRoofN0 = -7.95, zRoofN1 = 0.42;
-      var hwRoofN = 4.48, yEaveN = 1.94, yApexN = 6.38;
+      // --- FLOOR 3: existing loft floor, shared-pitch roof, dormers and glass balcony. ---
+      var northRoof = HOUSE_ROOF_PROFILES.north;
+      var zRoofN0 = northRoof.zStart, zRoofN1 = northRoof.zEnd;
+      var hwRoofN = northRoof.halfWidth, yEaveN = northRoof.eaveY, yApexN = northRoof.ridgeY;
 
       // Balcony timber deck beam & WALKABLE Upstairs Loft Hardwood Floor Slab (ly = +2.52, y = 7.92m)
       mb.addQuad(
@@ -3920,8 +3934,9 @@
       // =========================================================================
       // FRONT MODULE (Original 6x6m South Cabin on 5.40m Terrace + Reading Patio)
       // =========================================================================
-      var zS0 = 0.38, zS1 = 6.45, zSRoof1 = 7.08;
-      var hwS = 3.22, hwSRoof = 3.56, yEaveS = 0.28, yApexS = 5.22;
+      var southRoof = HOUSE_ROOF_PROFILES.south;
+      var zS0 = southRoof.zStart, zS1 = 6.45, zSRoof1 = southRoof.zEnd;
+      var hwS = 3.22, hwSRoof = southRoof.halfWidth, yEaveS = southRoof.eaveY, yApexS = southRoof.ridgeY;
 
       // Basalt/masonry foundation plinth under 6x6m cabin (deepened to -1.75m so it seats cleanly into the smooth hillside curve from Z=29.8m to Z=23.2m!)
       var spL0 = hPt(-hwS, -1.75, zS0), spR0 = hPt(hwS, -1.75, zS0);
@@ -7391,6 +7406,7 @@
     LOT_POLYGON_METERS: LOT_POLYGON_METERS,
     WALK_PRESETS: WALK_PRESETS,
     HOUSE_FLOOR_LABELS: HOUSE_FLOOR_LABELS,
+    HOUSE_ROOF_PROFILES: HOUSE_ROOF_PROFILES,
     SCANNED_HOUSE_INTERIOR: SCANNED_HOUSE_INTERIOR,
     GARAGE_SUSPENDED_ARBOR: GARAGE_SUSPENDED_ARBOR,
     SCANNED_EXTERIOR_ZONES: SCANNED_EXTERIOR_ZONES,
