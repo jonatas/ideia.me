@@ -41,26 +41,26 @@
     [104.81, 5.51]
   ];
 
-  // Key stone walkway polylines in meters (matching lote.html Satellite SVG paths & real courtyard stonework!)
+  // Key stone walkway polylines in meters (calibrated 1:1 to lote.html SVG & 3D LiDAR scans lado_casa + casinha + fogueira!)
   var STONE_WALKWAY_POLYLINES = [
     // 0: Casinha front sidewalk & diagonal to House NW
-    [[73.6, 12.9], [83.7, 13.5], [88.2, 15.6]],
-    // 1: West side of twin A-Frames + smooth curved white-curbed wrap around SW corner of South terracotta patio (construcao-casa-aframe-solar.jpg left!)
-    [[88.1, 15.6], [87.45, 23.2], [87.65, 29.1], [86.95, 30.25], [87.85, 31.15]],
+    [[74.9, 13.3], [83.6, 13.7], [88.2, 15.6]],
+    // 1: West side of twin A-Frames terminating cleanly at the top of the flared SW Terraço entrance apron
+    [[88.1, 15.6], [87.45, 23.2], [87.55, 28.85]],
     // 2: East corridor along outer side of Left/East Water Drainage System & Espada-de-São-Jorge planter into SE patio edge
     [[96.65, 15.55], [96.6, 18.75], [96.25, 21.8], [95.65, 24.8], [95.05, 30.15]],
     // 3: Dome West Portal entrance spur
     [[96.6, 18.75], [97.3, 18.75]],
-    // 4: Curved west lawn walkway: Casinha -> smooth merge into West patio curve (zero sharp V-spike!)
-    [[78.4, 13.3], [78.45, 17.2], [79.0, 20.6], [79.4, 23.1], [81.0, 25.1], [85.6, 28.65], [87.05, 30.10]],
-    // 5: Curved path south of Dome past red-brick pillar + eastern plum-orchard arm curving into South step of Pergolado (construcao-conjunto-caminhos-domo.jpg!)
-    [[96.6, 19.8], [96.9, 22.4], [98.4, 25.1], [101.1, 26.8], [103.8, 27.15], [105.15, 26.2], [105.22, 20.45]],
-    // 6: Lower Y-fork arch: (101.1, 26.8) -> sweeping smoothly around SE patio to feed cleanly into the top of the front Bezier courtyard throat (96.05, 30.95)!
-    [[101.1, 26.8], [98.5, 27.15], [96.65, 28.55], [96.00, 29.95], [96.05, 30.95]],
+    // 4: LiDAR-calibrated West lawn cobblestone walkway: Casinha -> brick shrine bend (80.15, 23.55) -> outer mouth of flared SW Terraço apron!
+    [[77.85, 13.85], [78.45, 18.50], [79.05, 23.40], [79.85, 24.85], [84.60, 28.55]],
+    // 5: LiDAR-calibrated East curved path south of Dome -> Y-fork apex (100.35, 26.45) -> East orchard loop -> Pergolado South step!
+    [[96.55, 20.60], [96.85, 22.60], [98.20, 24.70], [100.35, 26.45], [103.85, 27.25], [105.45, 26.05], [105.55, 22.80], [105.45, 20.40]],
+    // 6: LiDAR-calibrated Lower Y-fork arch: (100.35, 26.45) -> enclosing the emerald triangular lawn island & welding into SE Terraço entrance plaza!
+    [[100.35, 26.45], [97.85, 27.25], [96.35, 28.65], [96.00, 29.85]],
     // 7: Diagonal herringbone brick & stone walkway flowing out of the right/West side of North Subsolo Stone Patio to Casinha!
-    [[90.1, 14.55], [87.8, 13.85], [83.6, 13.52]],
-    // 8: Square-cobblestone Lakeside Promenade along West & North rim of Lago de Pedra (uploaded_media_2 foreground & left!)
-    [[94.8, 14.4], [94.35, 10.1], [94.75, 5.55], [101.5, 5.75]]
+    [[90.1, 14.55], [87.8, 13.85], [83.6, 13.68]],
+    // 8: Curved 1.3m-wide Cobblestone Lakeside Promenade wrapping West, rounded NW corner & North rim of D-shaped Lago de Pedra!
+    [[94.45, 14.35], [94.05, 11.20], [94.15, 7.20], [95.15, 5.55], [98.60, 5.45], [102.80, 5.85]]
   ];
 
   var WALK_PRESETS = [
@@ -76,7 +76,7 @@
     { id: 'fire-circle', label: 'Fogueira → Casinha', x: 68.2, z: 14.9, yawDeg: 82, pitchDeg: 1, floorLevel: 0 },
     { id: 'atelie-yard', label: 'Entrada do Ateliê', x: 70.65, z: 15.05, yawDeg: -57, pitchDeg: 8, floorLevel: 0 },
     { id: 'tile-dome', label: 'Domo de Telhas 5m', x: 57.1, z: 14.7, yawDeg: 151, pitchDeg: -2, floorLevel: 0 },
-    { id: 'stone-car-ramp', label: 'Rampa de Pedra → Rua (+3m)', x: 108.2, z: 42.3, yawDeg: -79, pitchDeg: 4, floorLevel: 0 },
+    { id: 'stone-car-ramp', label: 'Garagem, Flores & Rampa (+3m)', x: 109.8, z: 43.4, yawDeg: -78, pitchDeg: 3, floorLevel: 0 },
     { id: 'orchard-west', label: 'Pomar & Estrada', x: 75.0, z: 25.5, yawDeg: 62, pitchDeg: 2, floorLevel: 0 }
   ];
 
@@ -93,28 +93,31 @@
   ];
 
   /**
-   * Exact geometry & elevation profile of the South-East Tapered Basalt Retaining Wall
-   * and the Stone-Paved Car Driveway Ramp ('rua rente ao muro como uma rampa de pedras que segue subindo com os cedros portugueses'):
-   * - Viewed from the front of the house looking out toward the street (+Z):
-   *   * LEFT (Divisa Jair, X = 111.9, Z = 44.8): flat 5.90 m garage floor; retaining wall starts at 2.95 m height (8.85 - 5.90 = 2.95 m)!
-   *   * LEFT -> RIGHT along the basalt wall (X = 111.9 -> 93.4): stone ramp climbs smoothly from 5.90 m up to 8.60 m,
-   *     so the basalt retaining wall tapers from 2.95 m on the left (X = 111.9) down to 0.30 m on the right (X = 93.4, Z = 41.0)!
-   *   * CONTINUING RIGHTWARD alongside the 9 Cedro-Português trees (X = 93.4 -> 84.8, Z = 40.7 -> 36.6):
-   *     the stone ramp keeps climbing smoothly from 8.60 m up to 8.95 m to enter flush onto the +3.0 m street!
+   * Exact LiDAR-calibrated geometry & elevation profile of the South-East Mortared Basalt Retaining Wall
+   * and the Stone-Paved Car Driveway Ramp (calibrated 1:1 from 1.47M-face front yard scan Untitled_Scan_16_02_19.zip):
+   * - Viewed from the front of Casa A-Frame looking South toward Estrada Leste (+Z):
+   *   * LEFT (Divisa Jair garage bay, X = 112.1 -> 100.5, Wall_Z = 47.25 -> 44.38):
+   *     Deep ~9.5 m flat cobblestone garage courtyard (5.90..6.04 m) in front of the full-height mortared basalt block wall
+   *     (starts at 2.95 m height at X = 112.1..111.9, with protruding stone water-meter cubby at X = 104.6 and tap at X = 108.8).
+   *   * CENTER-RIGHT RAMP CLIMB (X = 100.5 -> 88.0, Wall_Z = 44.38 -> 41.30):
+   *     3.35 m-wide hand-laid irregular stone car ramp climbs smoothly from 6.04 m up to 8.60 m alongside the basalt wall,
+   *     tapering the exposed basalt wall from ~2.81 m down to 0.30 m at X = 88.0 (flanked on the North by the Flower Island & 9 Cedro-Português trees!).
+   *   * WESTERN STREET FLARE (X = 88.0 -> 84.0, Z = 41.30 -> 37.80):
+   *     Continues climbing smoothly from 8.60 m up to 8.95 m to merge flush into the paved Estrada Leste road.
    */
   function computeRetainingWallRampProfile(xm) {
     var x = Number(xm);
     if (!Number.isFinite(x)) x = 102.0;
 
-    // Segment B: Continuation of the stone ramp climbing alongside the 9 Cedro-Português trees (X = 93.4 -> 84.8) into the street!
-    if (x < 93.4) {
-      var uCedro = clamp((93.4 - x) / 8.6, 0, 1);
-      var extSouthZ = lerp(40.76, 38.35, uCedro);
-      var extNorthZ = lerp(39.35, 35.85, uCedro);
+    // Segment B: Western street flare past the 0.30 m basalt wall tip (X = 88.0 -> 84.0) into Estrada Leste!
+    if (x < 88.0) {
+      var uCedro = clamp((88.0 - x) / 4.0, 0, 1);
+      var extSouthZ = lerp(41.06, 38.45, uCedro);
+      var extNorthZ = lerp(37.71, 35.40, uCedro);
       var extY = lerp(8.60, 8.95, smoothstep(0.0, 0.96, uCedro));
       return {
         t: 0,
-        uClimb: 1.0 + uCedro * 0.45,
+        uClimb: 1.0 + uCedro * 0.30,
         inWallSpan: false,
         wallZ: extSouthZ + 0.24,
         wallFrontZ: extSouthZ,
@@ -125,40 +128,37 @@
       };
     }
 
-    // Segment A: Along the Mortared Basalt Retaining Wall (X = 111.9 on the LEFT from house -> X = 93.4 on the RIGHT from house)
-    var t = clamp((x - 93.4) / 18.5, 0, 1); // t=1 at X=111.9 (left from house), t=0 at X=93.4 (right from house)
-    var uClimb = 1.0 - t;                   // 0.0 at X=111.9 (5.90 m, wall=2.95 m) -> 1.0 at X=93.4 (8.60 m, wall=0.30 m)
-    var wallZ = 41.0 + t * 3.8;
+    // Segment A: Mortared Basalt Retaining Wall from X = 112.1 (Divisa Jair, Z = 47.25) to X = 88.0 (West tip, Z = 41.30)
+    var tWall = clamp((x - 88.0) / 24.1, 0, 1); // 1.0 at X=112.1 (Divisa Jair), 0.0 at X=88.0 (0.30 m right tip)
+    var wallZ = lerp(41.30, 47.25, tWall);
     var wallFrontZ = wallZ - 0.24;
-    var wallTopY = lerp(8.85, 8.90, uClimb);
+    var wallTopY = lerp(8.90, 8.85, tWall);
 
-    // Gentle garage turnaround apron on the left (X = 109.3..111.9, uClimb in 0..0.14 -> 5.90..6.02 m),
-    // then steady ~16% stone ramp climb up to 8.600 m at X = 93.4 (uClimb = 1 -> 8.900 - 8.600 = exact 0.300 m wall!)
-    var rampFrac = (uClimb <= 0.14)
-      ? (uClimb / 0.14) * 0.045
-      : 0.045 + ((uClimb - 0.14) / 0.86) * 0.955;
-    var rampY = lerp(5.90, 8.60, rampFrac);
+    // Flat 5.90 m Divisa Jair garage bay (X >= 110.8), gentle apron transition (100.5..110.8 -> 5.90..6.04 m),
+    // then steady stone car ramp climb (X = 100.5 -> 88.0 -> 6.04..8.60 m, leaving exact 0.300 m wall at X = 88.0!)
+    var rampY;
+    if (x >= 110.8) {
+      rampY = 5.90;
+    } else if (x >= 100.5) {
+      rampY = lerp(6.04, 5.90, (x - 100.5) / 10.3);
+    } else {
+      var uRamp = clamp((100.5 - x) / 12.5, 0, 1);
+      rampY = lerp(6.04, 8.60, Math.pow(uRamp, 0.94));
+    }
     var wallHeightM = Math.round((wallTopY - rampY) * 1000) / 1000;
 
-    // North boundary of the ~3.45 m wide stone car ramp (passes cleanly south of Ilha/Escada Z<=39.95 around X=95.3..98.4!)
-    var rampNorthZ;
-    if (x >= 99.2) {
-      rampNorthZ = wallFrontZ - 3.45; // 41.11 at X=111.9, 39.08 at X=102.0 (keeps 102.0, 39.0 on 5.90m patio!), 38.50 at X=99.2
-    } else if (x >= 97.4) {
-      rampNorthZ = lerp(40.02, 38.50, smoothstep(97.4, 99.2, x));
-    } else if (x >= 95.0) {
-      rampNorthZ = 40.02;
-    } else {
-      rampNorthZ = lerp(39.35, 40.02, smoothstep(93.4, 95.0, x));
-    }
+    // North curb of the ~3.35 m stone car ramp (passes cleanly south of the Expanded Flower Island Z<=39.9 & 9 Cedro-Português screen!)
+    var rampNorthZ = (x >= 100.5)
+      ? (wallFrontZ - 3.55)
+      : (wallFrontZ - 3.35);
 
     return {
-      t: t,
-      uClimb: uClimb,
+      t: tWall,
+      uClimb: 1.0 - tWall,
       inWallSpan: true,
-      wallZ: wallZ,
-      wallFrontZ: wallFrontZ,
-      rampNorthZ: rampNorthZ,
+      wallZ: Math.round(wallZ * 1000) / 1000,
+      wallFrontZ: Math.round(wallFrontZ * 1000) / 1000,
+      rampNorthZ: Math.round(rampNorthZ * 1000) / 1000,
       wallTopY: Math.round(wallTopY * 1000) / 1000,
       rampY: Math.round(rampY * 1000) / 1000,
       wallHeightM: wallHeightM
@@ -167,17 +167,22 @@
 
   /**
    * Evaluate exact walkable stone car ramp elevation (meters) if (xm, zm) lies on the stone ramp
-   * (either alongside the basalt wall X=111.9->93.4 or continuing up alongside the Cedro-Português row X=93.4->84.8),
+   * (alongside the basalt wall X=112.1->88.0 or continuing into Estrada Leste X=88.0->84.0),
    * or null if outside the ramp footprint.
    */
   function evaluateStoneCarRampSurfaceY(xm, zm) {
     var x = Number(xm) || 0;
     var z = Number(zm) || 0;
-    if (x >= 84.8 && x <= 111.95) {
+    if (x >= 84.0 && x <= 112.15) {
       var prof = computeRetainingWallRampProfile(x);
       if (z >= prof.rampNorthZ - 0.08 && z <= prof.wallFrontZ + 0.32) {
         return prof.rampY;
       }
+    }
+    // Pedestrian curved staircase ('Caminho da Escada' on the west nose of Ilha/Escada: X=93.9..96.6, Z=35.4..39.7)
+    if (x >= 93.85 && x <= 96.65 && z >= 35.35 && z <= 39.75) {
+      var stT = clamp((z - 35.35) / 4.35, 0, 1);
+      return Math.round(lerp(5.48, 6.45, stT) * 1000) / 1000;
     }
     return null;
   }
@@ -229,7 +234,8 @@
       { id: 'east-kitchen-stove', wall: 'east', lz: [-4.22, -3.48], ly: [1.10, 1.48] },
       { id: 'east-kitchen-counter', wall: 'east', lz: [-3.14, -2.06], ly: [1.08, 1.48] },
       { id: 'east-kitchen-sink', wall: 'east', lz: [-1.94, -0.86], ly: [1.08, 1.48] },
-      { id: 'south-west-multipane', wall: 'south', lx: [-2.14, -0.32], ly: [0.92, 1.88] },
+      { id: 'south-west-multipane', wall: 'south', lx: [-2.02, -0.54], ly: [0.92, 1.96] },
+      { id: 'south-front-sliding-door', wall: 'south', lx: [0.28, 1.66], ly: [0.02, 1.96] },
       { id: 'south-loft-twin', wall: 'south', lx: [-0.54, 0.54], ly: [2.98, 4.08] }
     ],
     wallInstruments: [
@@ -245,6 +251,79 @@
       { id: 'atabaque-rawhide-drum', label: 'Tambor Cilíndrico de Tronco & Couro', kind: 'tall-drum', lz: 0.78, ly: 0.72, lenM: 0.78 },
       { id: 'pandeiro-flutes-rack', label: 'Pandeiro Xamânico & Flautas Nativas', kind: 'frame-drum-flutes', lz: 1.28, ly: 0.58, diameterM: 0.28 }
     ]
+  };
+
+  // Calibrated Garage Suspended Flowers Wire System & 5-Post Jasmine Car-Shade Trellis collinear along straight Garage North division ((101.60, 37.20) -> (111.85, 39.73))
+  var GARAGE_SUSPENDED_ARBOR = {
+    mainPosts: [
+      { id: 'garage-main-post-west', label: 'Poste Mestre Oeste dos Cabos Suspensos', x: 101.90, z: 37.14, heightM: 2.94, radiusM: 0.085 },
+      { id: 'garage-main-post-east', label: 'Poste Mestre Leste dos Cabos Suspensos', x: 109.10, z: 38.92, heightM: 2.94, radiusM: 0.085 }
+    ],
+    jasminePosts: [
+      { id: 'jasmine-post-1', x: 103.10, z: 37.44, heightM: 2.16 },
+      { id: 'jasmine-post-2', x: 104.30, z: 37.74, heightM: 2.16 },
+      { id: 'jasmine-post-3', x: 105.50, z: 38.03, heightM: 2.16 },
+      { id: 'jasmine-post-4', x: 106.70, z: 38.33, heightM: 2.16 },
+      { id: 'jasmine-post-5', x: 107.90, z: 38.62, heightM: 2.16 }
+    ],
+    wireCount: 6,
+    suspendedFlowerBaskets: 9
+  };
+
+  // Calibrated 3D Exterior Zones from LiDAR / Photogrammetry Scans (lado_casa_18_24_32, fogueira_18_23_55, casinha_18_23_27)
+  var SCANNED_EXTERIOR_ZONES = {
+    ladoCasa: {
+      pondShape: 'd-stadium-stepped-basalt',
+      pondBoundsX: [94.8, 102.75],
+      pondBoundsZ: [5.8, 14.0],
+      eastPeninsulaAlcove: { x: 102.05, z: 11.95, radiusM: 1.02 },
+      yForkApex: { x: 100.35, z: 26.45 },
+      pergoladoGravelTransitionZ: [15.1, 16.9]
+    },
+    fogueira: {
+      firePitCenter: { x: 71.15, z: 13.55, diameterM: 1.16 },
+      meiaLuaRetainingWall: { spanMeters: 9.6, heightMeters: 1.12, courses: 4, start: [65.8, 16.2], apex: [71.2, 18.35], end: [74.9, 14.4] },
+      atelieCenterPierDiamonds: 2
+    },
+    casinha: {
+      footprintLayout: 'L-room-plus-NE-balustrade-veranda',
+      center: { x: 79.35, z: 9.75 },
+      outerSizeMeters: [8.15, 6.75],
+      verandaBalusters: 11,
+      westWalkwayShrinePillar: { x: 80.15, z: 23.55, heightM: 0.88 },
+      swBrickBottlePavilion: { x: 82.85, z: 31.85, widthM: 2.50, depthM: 2.80, slabHeightM: 1.86, bottleWallHeightM: 1.08 }
+    }
+  };
+
+  // LiDAR-verified Front Courtyard Cubic Bezier Borders (>= 1.155 m clear inner-border width between West S-Curve & Ilha/Escada!)
+  var westCurveSegs = [
+    [[93.39, 31.20], [93.52, 31.95], [94.55, 32.48], [96.05, 32.78]],
+    [[96.05, 32.78], [96.88, 32.95], [97.22, 33.18], [97.16, 33.48]],
+    [[97.16, 33.48], [97.08, 33.80], [96.15, 33.92], [95.25, 34.12]],
+    [[95.25, 34.12], [94.60, 34.30], [94.42, 34.85], [94.62, 35.58]],
+    [[94.62, 35.58], [94.85, 36.22], [95.18, 36.78], [95.22, 37.35]],
+    [[95.22, 37.35], [95.24, 37.88], [94.62, 38.45], [94.18, 39.15]],
+    [[94.18, 39.15], [93.96, 39.62], [93.94, 40.05], [94.00, 40.45]]
+  ];
+  var islandCurveSegs = [
+    [[96.40, 36.12], [96.04, 35.74], [96.06, 35.34], [96.62, 35.16]],
+    [[96.62, 35.16], [97.28, 34.96], [98.28, 35.08], [99.05, 35.58]],
+    [[99.05, 35.58], [99.85, 36.08], [100.22, 37.05], [100.25, 38.05]],
+    [[100.25, 38.05], [100.30, 39.05], [99.65, 39.75], [98.65, 39.95]],
+    [[98.65, 39.95], [97.65, 40.10], [96.52, 39.88], [95.88, 39.42]],
+    [[95.88, 39.42], [95.98, 38.82], [96.50, 38.22], [96.82, 37.50]],
+    [[96.82, 37.50], [96.90, 36.92], [96.70, 36.45], [96.40, 36.12]]
+  ];
+  var eastCurveSegs = [
+    [[96.65, 29.85], [96.62, 30.65], [96.95, 31.30], [97.75, 31.85]],
+    [[97.75, 31.85], [98.85, 32.45], [99.85, 33.25], [100.45, 34.30]],
+    [[100.45, 34.30], [101.02, 35.28], [101.38, 36.25], [101.60, 37.20]]
+  ];
+  var FRONT_COURTYARD_CURVES = {
+    westSBorder: westCurveSegs,
+    islandBorder: islandCurveSegs,
+    eastThroatBorder: eastCurveSegs,
+    curbHalfWidthM: 0.072
   };
 
   /**
@@ -2188,27 +2267,25 @@
       h = lerp(h, 3.35, smoothstep(0, 1, (1.15 - dTileDomePad) / 0.48));
     }
 
-    // E. Lower Garage & Sidewalk Continuation (5.900 m = +0.50 m above 5.40 m House!),
-    //    PLUS the Stone Car Ramp ('rua rente ao muro') climbing from LEFT (Divisa Jair X=111.9 at 5.90 m, wall=2.95 m)
-    //    to RIGHT (X=93.4 at 8.60 m, wall=0.30 m) and continuing to climb alongside the 9 Cedro-Português trees (X=93.4->84.8, 8.60->8.95 m)!
+    // E. LiDAR-Calibrated Deep Garage Courtyard (5.900 m = +0.50 m above 5.40 m House, extending south to Wall_Z = 41.30..47.25 m!)
+    //    PLUS the Stone Car Ramp ('rampa de pedras rente ao muro') climbing from X=100.5 (6.04 m) up to X=88.0 (8.60 m, wall=0.30 m) -> Estrada Leste (8.95 m)!
     var wallProf = computeRetainingWallRampProfile(x);
-    var wallZ = 41.0 + clamp((x - 93.4) / 18.5, 0, 1) * 3.8;
-    if (x >= 92.8 && x <= 112.5 && z >= 35.0 && z <= wallZ + 0.30) {
-      var gPad = smoothstep(34.6, 36.2, z) * smoothstep(92.4, 94.2, x);
+    var wallZ = wallProf.wallZ;
+    if (x >= 87.8 && x <= 112.5 && z >= 35.0 && z <= wallZ + 0.22) {
+      var gPad = smoothstep(34.6, 36.2, z) * smoothstep(87.8, 90.0, x);
       h = lerp(h, 5.90, gPad * 0.98);
-      if (x >= 93.4 && z >= wallProf.rampNorthZ + 0.38) {
-        var inRampBlend = smoothstep(wallProf.rampNorthZ + 0.38, wallProf.rampNorthZ + 1.35, z);
-        h = lerp(h, wallProf.rampY - 0.04, inRampBlend);
+      if (x >= 88.0 && z >= wallProf.rampNorthZ + 0.35) {
+        var inRampBlend = smoothstep(wallProf.rampNorthZ + 0.35, wallProf.rampNorthZ + 1.25, z);
+        h = lerp(h, wallProf.rampY - 0.03, inRampBlend);
       }
     }
 
-    // E2. Embankment climbing alongside the 9 Cedro-Português trees & Western Stone Ramp Extension into the +3.0 m Street (X = 66.0 .. 93.6)!
-    if (x >= 66.0 && x < 94.0 && z >= 29.0) {
-      // Gentle municipal street climb outside Limite Leste across X = 66 -> 85.2 so Estrada Leste meets the top of the stone ramp smoothly!
-      var roadHillBlend = smoothstep(66.0, 85.2, x);
-      var cedroBankBlend = smoothstep(82.5, 85.5, x) * (1.0 - smoothstep(92.7, 93.6, x));
-      var zCedroBankStart = lerp(33.2, 36.8, clamp((x - 84.8) / 8.6, 0, 1));
-      var zCedroRoadTop = lerp(36.0, 39.6, clamp((x - 84.8) / 8.6, 0, 1));
+    // E2. Embankment climbing alongside the Western Cedro-Português trees & Street Flare into Estrada Leste (X = 66.0 .. 90.5)!
+    if (x >= 66.0 && x < 90.5 && z >= 29.0) {
+      var roadHillBlend = smoothstep(66.0, 84.5, x);
+      var cedroBankBlend = smoothstep(81.5, 84.5, x) * (1.0 - smoothstep(89.2, 90.4, x));
+      var zCedroBankStart = lerp(33.2, 36.4, clamp((x - 84.0) / 5.5, 0, 1));
+      var zCedroRoadTop = lerp(35.8, 38.8, clamp((x - 84.0) / 5.5, 0, 1));
       var bankRise = smoothstep(zCedroBankStart, zCedroRoadTop, z);
       var zLimiteApprox = 31.0 + Math.max(0, x - 74.2) * 0.56;
       var inRoadSouth = smoothstep(zLimiteApprox - 0.4, zLimiteApprox + 1.4, z);
@@ -2219,22 +2296,23 @@
       }
     }
 
-    // F. Recessed Stepped Basalt Pond basin (94.8..101.4, 5.8..14.2) -> recessed 1.20 m below the 2.40 m valley floor
-    if (x >= 94.8 && x <= 101.4 && z >= 5.8 && z <= 14.2) {
-      var px = Math.min(x - 94.8, 101.4 - x) / 3.3;
-      var pz = Math.min(z - 5.8, 14.2 - z) / 4.2;
+    // F. Recessed D-Shaped Stepped Basalt Pond basin (94.8..102.7, 5.8..14.1) -> recessed 1.20 m below the 2.40 m valley floor
+    //    (keeps X <= 94.6 flat at 2.40 m for the West cobblestone promenade & keeps X >= 103.0 flat at 2.40 m for Bambu & Redes!)
+    if (x >= 94.8 && x <= 102.7 && z >= 5.8 && z <= 14.1) {
+      var px = Math.min(x - 94.8, 102.7 - x) / 3.4;
+      var pz = Math.min(z - 5.8, 14.1 - z) / 4.15;
       var edgeFactor = clamp(Math.min(px, pz) * 2.2, 0, 1);
       var stepped = Math.floor(edgeFactor * 3.2) / 3.0;
       h -= 1.20 * clamp(stepped * 0.7 + edgeFactor * 0.3, 0, 1);
     }
 
     // G. Upper Palmeira-Azul Triangle & +3.00 m Municipal Street ('a rua fica 3m mais alto' -> 8.85..8.95 m, peaking ~9.05 m at Palmeira-Azul 107.9, 48.5)
-    if (z > wallZ + 0.28 && x >= 91.5) {
-      var triEastBlend = smoothstep(91.5, 93.6, x);
-      var wallStep = smoothstep(wallZ + 0.28, wallZ + 1.45, z);
+    if (z > wallZ + 0.18 && x >= 88.5) {
+      var triEastBlend = smoothstep(88.5, 91.5, x);
+      var wallStep = smoothstep(wallZ + 0.18, wallZ + 1.30, z);
       var palmDist = Math.hypot((x - 107.9) / 7.5, (z - 48.5) / 6.5);
-      var palmCrown = Math.max(0, 1.0 - palmDist) * 0.15;
-      var targetUpperY = lerp(8.90, 8.85, clamp((x - 93.4) / 18.5, 0, 1)) + palmCrown;
+      var palmCrown = Math.max(0, 1.0 - palmDist) * 0.17;
+      var targetUpperY = lerp(8.90, 8.87, clamp((x - 88.0) / 24.1, 0, 1)) + palmCrown;
       h = lerp(h, targetUpperY, wallStep * triEastBlend);
     }
 
@@ -2497,7 +2575,9 @@
       }
     }
 
-    // Flat projected ground shadow disc (matFlag = 3 -> darkened ground shadow)
+    var deferredShadowTris = [];
+
+    // Flat projected ground shadow disc (matFlag = 3 -> darkened ground shadow, subdivided into 3 terrain-hugging rings & flushed after opaque geometry so stretched low-sun shadows never occlude patios/pavements in the depth buffer!)
     function addGroundShadowDisc(cx, cz, radius, sunDir) {
       if (sunDir[1] <= 0.015) return;
       // A cheap canopy footprint: low winter sun stretches the shadow away from the light.
@@ -2508,13 +2588,37 @@
       var longR = radius + cast * 0.5;
       var center = [centerX, computeTerrainElevation(centerX, centerZ) + 0.035, centerZ];
       var col = [0.02, 0.04, 0.06, 0.24];
-      function point(angle) {
-        var along = Math.cos(angle) * longR, across = Math.sin(angle) * radius;
+      var ringFracs = [0.34, 0.68, 1.0];
+      function pointAt(angle, rFrac) {
+        var along = Math.cos(angle) * longR * rFrac, across = Math.sin(angle) * radius * rFrac;
         var x = centerX + awayX * along - awayZ * across;
         var z = centerZ + awayZ * along + awayX * across;
         return [x, computeTerrainElevation(x, z) + 0.035, z];
       }
-      for (var i = 0; i < 10; i++) addTri(center, point((i + 1) / 10 * Math.PI * 2), point(i / 10 * Math.PI * 2), col, 3, [0, 1, 0]);
+      var nSeg = 10;
+      for (var i = 0; i < nSeg; i++) {
+        var a0 = (i / nSeg) * Math.PI * 2;
+        var a1 = ((i + 1) / nSeg) * Math.PI * 2;
+        var p0Prev = pointAt(a0, ringFracs[0]);
+        var p1Prev = pointAt(a1, ringFracs[0]);
+        deferredShadowTris.push([center, p1Prev, p0Prev, col]);
+        for (var rf = 1; rf < ringFracs.length; rf++) {
+          var p0Next = pointAt(a0, ringFracs[rf]);
+          var p1Next = pointAt(a1, ringFracs[rf]);
+          deferredShadowTris.push([p0Prev, p1Prev, p1Next, col]);
+          deferredShadowTris.push([p0Prev, p1Next, p0Next, col]);
+          p0Prev = p0Next;
+          p1Prev = p1Next;
+        }
+      }
+    }
+
+    function flushGroundShadows() {
+      for (var sIdx = 0; sIdx < deferredShadowTris.length; sIdx++) {
+        var st = deferredShadowTris[sIdx];
+        addTri(st[0], st[1], st[2], st[3], 3, [0, 1, 0]);
+      }
+      deferredShadowTris.length = 0;
     }
 
     // Oriented 3D tapered woody branch/trunk prism between p0=[x0,y0,z0] and p1=[x1,y1,z1]
@@ -2595,6 +2699,7 @@
       addCylinder: addCylinder,
       addLowPolySphere: addLowPolySphere,
       addGroundShadowDisc: addGroundShadowDisc,
+      flushGroundShadows: flushGroundShadows,
       addBranch: addBranch,
       addLeafCluster: addLeafCluster,
       addJewel: addJewel
@@ -3808,8 +3913,8 @@
       mb.addQuad(stR1, stR0, hPt(hwS, 0.72, zS0),  hPt(hwS, 0.72, zS1),  woodDark, 0);
       mb.addQuad(stR0, stR1, hPt(hwS, 0.72, zS1),  hPt(hwS, 0.72, zS0),  pineInterior, 0);
 
-      var sdX0 = 0.56, sdX1 = 2.04, sdY0 = 0.02, sdY1 = 2.06;
-      var wwX0 = -2.14, wwX1 = -0.32, wwY0 = 0.92, wwY1 = 1.88;
+      var sdX0 = 0.28, sdX1 = 1.66, sdY0 = 0.02, sdY1 = 1.96;
+      var wwX0 = -2.02, wwX1 = -0.54, wwY0 = 0.92, wwY1 = 1.96;
       function addDoubleSidedSouthQuad(xA, yA, xB, yB) {
         mb.addQuad(hPt(xB, yA, zS1), hPt(xA, yA, zS1), hPt(xA, yB, zS1), hPt(xB, yB, zS1), woodWarm, 0);
         mb.addQuad(hPt(xA, yA, zS1 - 0.02), hPt(xB, yA, zS1 - 0.02), hPt(xB, yB, zS1 - 0.02), hPt(xA, yB, zS1 - 0.02), pineInterior, 0);
@@ -3818,17 +3923,16 @@
         mb.addTri(hPt(xB, yB, zS1), hPt(xA, yA, zS1), hPt(xC, yC, zS1), woodWarm, 0);
         mb.addTri(hPt(xA, yA, zS1 - 0.02), hPt(xB, yB, zS1 - 0.02), hPt(xC, yC, zS1 - 0.02), pineInterior, 0);
       }
-      // Frame South wall cleanly around BOTH the West Multi-Pane Window (-2.14..-0.32, 0.92..1.88) AND East Sliding Glass Door (0.56..2.04, 0..2.06)!
+      // Frame South wall cleanly around BOTH the West 4x3 Colonial Window (-2.02..-0.54, 0.92..1.96) AND East 3-Pane Sliding Glass Front Door (0.28..1.66, 0..1.96)!
       addDoubleSidedSouthQuad(-hwS, 0.0, sdX0, 0.55);
       addDoubleSidedSouthQuad(sdX1, 0.0, hwS, 0.55);
-      addDoubleSidedSouthQuad(-2.14, 0.55, sdX0, wwY0);             // Sill below West South window across to sliding door
-      addDoubleSidedSouthQuad(wwX1, wwY0, sdX0, sdY1);              // Center timber pillar between West window & East sliding door
-      addDoubleSidedSouthQuad(-2.14, wwY1, wwX1, sdY1);             // Header above West window (holds white split AC inside!)
-      addDoubleSidedSouthTri(-2.14, 0.55, -hwS, 0.55, -2.14, sdY1); // West A-Frame slope cheek
-      addDoubleSidedSouthTri(hwS, 0.55, sdX1, 0.55, sdX1, sdY1);    // East A-Frame slope cheek
-      addDoubleSidedSouthTri(-2.04, sdY1, sdX1, sdY1, 0.0, yApexS - 0.08);
+      addDoubleSidedSouthQuad(wwX0, 0.55, sdX0, wwY0);               // Sill below West South window (holds outdoor AC condenser below!)
+      addDoubleSidedSouthQuad(wwX1, wwY0, sdX0, sdY1);               // Center timber post between West window & Front door
+      addDoubleSidedSouthTri(wwX0, 0.55, -hwS, 0.55, wwX0, sdY1);    // West A-Frame slope cheek
+      addDoubleSidedSouthTri(hwS, 0.55, sdX1, 0.55, sdX1, sdY1);     // East A-Frame slope cheek
+      addDoubleSidedSouthTri(wwX0, sdY1, sdX1, sdY1, 0.0, yApexS - 0.08);
 
-      // 1) West White-Framed 4x3 Multi-Pane See-Through Window + Interior Split AC & Round Wall Clock (12_south_gable_wall_clean.jpg!)
+      // 1) West White-Framed 4x3 Multi-Pane Colonial Window + Exterior White Louvered AC Condenser Box under Sill (11_zoom_front_door_bright.jpg!)
       var zSWExt = zS1 + 0.02, zSWInt = zS1 - 0.03;
       mb.addLine(hPt(wwX0, wwY0, zSWExt), hPt(wwX1, wwY0, zSWExt), whiteFrame);
       mb.addLine(hPt(wwX0, wwY1, zSWExt), hPt(wwX1, wwY1, zSWExt), whiteFrame);
@@ -3850,20 +3954,33 @@
         hPt(wwX0 + 0.03, wwY1 - 0.03, zS1 + 0.005), hPt(wwX1 - 0.03, wwY1 - 0.03, zS1 + 0.005),
         seeThroughGlassCol, glassFlag
       ]);
-      var southAc = hPt(-1.24, 1.98, zS1 - 0.12), southClock = hPt(1.56, 2.16, zS1 - 0.04);
+      // Exterior white louvered AC condenser resting on terrace under West window (lx=-1.32..-0.86, ly=0.08..0.90 in 11_zoom_front_door_bright.jpg!)
+      var extCondPos = hPt(-1.09, 0.08, zS1 + 0.17);
+      mb.addBox(extCondPos[0], hY + 0.08, extCondPos[2], 0.48, 0.82, 0.30, houseYaw, [0.90, 0.92, 0.94, 1.0], 0, silverTrim);
+      for (var acLv = 0; acLv < 6; acLv++) {
+        var yLv = 0.16 + acLv * 0.11;
+        mb.addLine(hPt(-1.29, yLv, zS1 + 0.325), hPt(-0.89, yLv, zS1 + 0.325), [0.44, 0.48, 0.54, 0.85]);
+      }
+      var southAc = hPt(-1.24, 1.98, zS1 - 0.12), southClock = hPt(1.46, 2.12, zS1 - 0.04);
       mb.addBox(southAc[0], hY + 1.98, southAc[2], 0.86, 0.26, 0.20, houseYaw, [0.95, 0.96, 0.97, 1.0], 0, silverTrim);
-      mb.addBox(southClock[0], hY + 2.16, southClock[2], 0.22, 0.22, 0.04, houseYaw, [0.16, 0.16, 0.18, 1.0], 0, whiteFrame);
+      mb.addBox(southClock[0], hY + 2.12, southClock[2], 0.22, 0.22, 0.04, houseYaw, [0.16, 0.16, 0.18, 1.0], 0, whiteFrame);
 
-      // 2) East 2-Panel White-Framed Full-Height Sliding Glass Entry Door (left half 0.56..1.30 OPEN for walking at lx=0.95; right half 1.30..2.04 glazed!)
-      var sdMidX = (sdX0 + sdX1) * 0.5;
+      // 2) Front Entry 2-Panel White-Framed Glass Sliding Door (left half 0.28..0.97 OPEN for walking at lx=0.95; right half 0.97..1.66 w/ 3 horizontal panes!)
+      var sdMidX = (sdX0 + sdX1) * 0.5; // 0.97m -> keeps lx=0.95 cleanly inside open doorway!
       mb.addLine(hPt(sdX0, sdY0, zS1 + 0.03), hPt(sdX1, sdY0, zS1 + 0.03), whiteFrame);
       mb.addLine(hPt(sdX0, sdY1, zS1 + 0.03), hPt(sdX1, sdY1, zS1 + 0.03), whiteFrame);
       mb.addLine(hPt(sdX0, sdY0, zS1 + 0.03), hPt(sdX0, sdY1, zS1 + 0.03), whiteFrame);
       mb.addLine(hPt(sdX1, sdY0, zS1 + 0.03), hPt(sdX1, sdY1, zS1 + 0.03), whiteFrame);
       mb.addLine(hPt(sdMidX, sdY0, zS1 + 0.04), hPt(sdMidX, sdY1, zS1 + 0.04), whiteFrame);
+      // Horizontal white transom muntin bars across the glazed right leaf at ly=0.96m & ly=1.46m + dark pull handle & coir welcome mat!
+      mb.addLine(hPt(sdMidX, 0.96, zS1 + 0.04), hPt(sdX1, 0.96, zS1 + 0.04), whiteFrame);
+      mb.addLine(hPt(sdMidX, 1.46, zS1 + 0.04), hPt(sdX1, 1.46, zS1 + 0.04), whiteFrame);
+      mb.addLine(hPt(sdX1 - 0.08, 0.88, zS1 + 0.05), hPt(sdX1 - 0.08, 1.14, zS1 + 0.05), [0.16, 0.16, 0.18, 1.0]);
+      var coirMat = hPt(0.64, 0.082, zS1 + 0.34);
+      mb.addBox(coirMat[0], hY + 0.08, coirMat[2], 0.72, 0.024, 0.44, houseYaw, [0.58, 0.40, 0.23, 1.0], 0, woodDark);
       deferredWindowQuads.push([
-        hPt(sdX1 - 0.04, sdY0 + 0.05, zS1 + 0.02), hPt(sdMidX + 0.02, sdY0 + 0.05, zS1 + 0.02),
-        hPt(sdMidX + 0.02, sdY1 - 0.05, zS1 + 0.02), hPt(sdX1 - 0.04, sdY1 - 0.05, zS1 + 0.02),
+        hPt(sdX1 - 0.03, sdY0 + 0.04, zS1 + 0.02), hPt(sdMidX + 0.02, sdY0 + 0.04, zS1 + 0.02),
+        hPt(sdMidX + 0.02, sdY1 - 0.04, zS1 + 0.02), hPt(sdX1 - 0.03, sdY1 - 0.04, zS1 + 0.02),
         seeThroughGlassCol, glassFlag
       ]);
       // Warm Golden Exterior Wall Sconce under the Upper South Loft Window + Hanging Rustic Bell by East Eave (construcao-casa-aframe-solar.jpg!)
@@ -3928,39 +4045,7 @@
       mb.addBranch(hPt(1.88, 2.75, 0.44), hPt(1.88, 3.65, 0.44), 0.042, 0.040, 5, [0.86, 0.89, 0.92, 1.0]);
       mb.addBranch(hPt(1.88, 2.75, 0.44), hPt(3.48, 0.42, 0.44), 0.038, 0.038, 5, [0.88, 0.91, 0.94, 1.0]);
 
-      // South Grounded Terracotta Reading Patio + Pebbled Curb + Round Daybed w/ Throw Pillows + Sculpted Live-Edge Stool + Concrete Bench!
-      var sPatioCenter = hPt(-0.04, -0.22, 7.36);
-      mb.addBox(sPatioCenter[0], sPatioCenter[1], sPatioCenter[2], 6.52, 0.26, 1.86, houseYaw, terracottaBrick, 0, [0.78, 0.72, 0.66, 0.85]);
-      mb.addQuad(
-        hPt(3.20, 0.05, 8.28), hPt(-3.26, 0.05, 8.28),
-        hPt(-3.26, 0.05, 8.12), hPt(3.20, 0.05, 8.12),
-        [0.44, 0.56, 0.64, 1.0], 0
-      );
-      // 1) Round dark-brown woven rattan daybed lounger with white mattress & two patterned throw pillows (SW corner — construcao-casa-aframe-solar.jpg!)
-      var daybedPos = hPt(-2.22, 0.04, 7.34);
-      mb.addCylinder(daybedPos[0], daybedPos[1], daybedPos[2], 0.76, 0.82, 0.34, 10, [0.26, 0.15, 0.09, 1.0], 0);
-      mb.addCylinder(daybedPos[0], daybedPos[1] + 0.16, daybedPos[2] - 0.18, 0.76, 0.80, 0.36, 10, [0.22, 0.13, 0.08, 1.0], 0);
-      mb.addCylinder(daybedPos[0], daybedPos[1] + 0.34, daybedPos[2], 0.68, 0.68, 0.07, 10, [0.95, 0.95, 0.93, 1.0], 0);
-      var pilA = hPt(-2.42, 0.44, 6.88), pilB = hPt(-2.02, 0.44, 6.90);
-      mb.addBox(pilA[0], pilA[1], pilA[2], 0.28, 0.20, 0.12, houseYaw + 0.22, [0.84, 0.82, 0.78, 1.0], 0, ink);
-      mb.addBox(pilB[0], pilB[1], pilB[2], 0.26, 0.19, 0.12, houseYaw - 0.18, [0.72, 0.70, 0.66, 1.0], 0, ink);
-      // 2) Three-Legged Hand-Sculpted Live-Edge Wooden High Stool / Side Table right beside the Sliding Glass Door (construcao-casa-aframe-solar.jpg!)
-      var stoolTop = hPt(2.04, 0.68, 6.72);
-      mb.addBox(stoolTop[0], hY + 0.66, stoolTop[2], 0.56, 0.06, 0.42, houseYaw - 0.18, [0.66, 0.44, 0.24, 1.0], 0, ink);
-      mb.addBranch(hPt(1.84, 0.04, 6.84), hPt(1.96, 0.66, 6.74), 0.028, 0.024, 4, woodWarm);
-      mb.addBranch(hPt(2.24, 0.04, 6.82), hPt(2.12, 0.66, 6.72), 0.028, 0.024, 4, woodWarm);
-      mb.addBranch(hPt(2.04, 0.04, 6.52), hPt(2.04, 0.66, 6.66), 0.028, 0.024, 4, woodWarm);
-      mb.addBranch(hPt(1.90, 0.28, 6.80), hPt(2.18, 0.28, 6.78), 0.020, 0.020, 4, woodDark);
-      // 3) Two-Legged Cast-Concrete Slab Bench on SE Corner of Patio + Concrete Drainage Channel & Wooden Footbridge Plank!
-      var seBenchPos = hPt(2.18, 0.26, 8.12), seLegA = hPt(1.68, -0.08, 8.12), seLegB = hPt(2.68, -0.08, 8.12);
-      mb.addBox(seLegA[0], seLegA[1], seLegA[2], 0.16, 0.34, 0.44, houseYaw, concreteGrey, 0);
-      mb.addBox(seLegB[0], seLegB[1], seLegB[2], 0.16, 0.34, 0.44, houseYaw, concreteGrey, 0);
-      mb.addBox(seBenchPos[0], seBenchPos[1], seBenchPos[2], 1.24, 0.11, 0.48, houseYaw, [0.68, 0.70, 0.69, 1.0], 0, curbWhite);
-      var seBridge = hPt(3.38, 0.04, 7.62);
-      mb.addBox(seBridge[0], computeTerrainElevation(seBridge[0], seBridge[2]) + 0.055, seBridge[2], 0.58, 0.045, 0.42, houseYaw, woodWarm, 0, ink);
-
-      // 4) REAL FRONT HOUSE COURTYARD, CONTINUOUS WELDED BEZIER CURBS, KIDNEY ISLAND ('Ilha/Escada'), 6 CURVED STEPS & PAVED GARAGEM:
-      //    Exact SVG Cubic Bezier evaluation of lote.html lines 3332-3385 with continuous mitered 3D ribbon curbs & grounded side skirts (zero floating boxes or sawtooth borders!)
+      // Shared Cubic Bezier & Mitered Curb / Stone Pavement helpers for Terraço SW/SE Entrance Aprons & Front House Courtyard
       function sampleCubicBezierChain(segs, nSub) {
         var out = [];
         for (var s = 0; s < segs.length; s++) {
@@ -4026,35 +4111,152 @@
         }
       }
 
-      // Exact West S-Curve Bezier border from lote.html lines 3332-3340 (welded flush at (93.15, 31.12) on the South patio edge down to (93.60, 41.04) on the retaining wall!)
-      var westFullBezierPts = sampleCubicBezierChain([
-        [[93.15, 31.12], [93.30, 31.75], [94.50, 32.10], [95.80, 32.30]],
-        [[95.80, 32.30], [96.70, 32.50], [97.10, 32.90], [97.10, 33.30]],
-        [[97.10, 33.30], [97.10, 33.70], [96.40, 33.90], [95.60, 34.00]],
-        [[95.60, 34.00], [94.90, 34.10], [94.50, 34.60], [94.50, 35.30]],
-        [[94.50, 35.30], [94.50, 35.90], [94.90, 36.30], [95.30, 36.60]],
-        [[95.30, 36.60], [95.70, 36.90], [96.10, 37.20], [96.00, 37.60]],
-        [[96.00, 37.60], [95.90, 38.00], [94.80, 38.30], [94.30, 39.00]],
-        [[94.30, 39.00], [94.00, 39.50], [93.80, 40.20], [93.60, 41.04]]
-      ], 7);
-      // Courtyard throat stops at Z <= 40.05 (where it welds flush at 5.90 m into the stone car ramp entrance!)
-      var westThroatPts = [];
-      for (var wti = 0; wti < westFullBezierPts.length; wti++) {
-        if (westFullBezierPts[wti][1] <= 40.08) {
-          westThroatPts.push(westFullBezierPts[wti]);
+      var garagePaveBase = [0.28, 0.31, 0.35, 1.0];
+      var garageBlockA = [0.34, 0.37, 0.42, 1.0];
+      var garageBlockB = [0.44, 0.35, 0.28, 1.0];
+      var paveLift = 0.068;
+      function addPaveQuad(ax, az, bx, bz, cx, cz, dx, dz, col) {
+        mb.addQuad(
+          [ax, computeTerrainElevation(ax, az) + paveLift, az],
+          [bx, computeTerrainElevation(bx, bz) + paveLift, bz],
+          [cx, computeTerrainElevation(cx, cz) + paveLift, cz],
+          [dx, computeTerrainElevation(dx, dz) + paveLift, dz],
+          col, 0, [0, 1, 0]
+        );
+      }
+
+      // South Grounded Terracotta Reading Patio (top = hY + 0.080m = 5.480m, proud of 5.468m stone aprons!) + Pebbled Curb + Round Daybed + Live-Edge Stool + SE Cobalt Lounge Chair!
+      var sPatioCenter = hPt(-0.04, -0.22, 7.36);
+      mb.addBox(sPatioCenter[0], sPatioCenter[1], sPatioCenter[2], 6.52, 0.30, 1.86, houseYaw, terracottaBrick, 0, [0.78, 0.72, 0.66, 0.85]);
+      mb.addQuad(
+        hPt(3.20, 0.084, 8.28), hPt(-3.26, 0.084, 8.28),
+        hPt(-3.26, 0.084, 8.12), hPt(3.20, 0.084, 8.12),
+        [0.44, 0.56, 0.64, 1.0], 0
+      );
+      // 1) Round dark-brown woven rattan daybed lounger with white mattress & two patterned throw pillows (SW corner — construcao-casa-aframe-solar.jpg!)
+      var daybedPos = hPt(-2.22, 0.08, 7.34);
+      mb.addCylinder(daybedPos[0], daybedPos[1], daybedPos[2], 0.76, 0.82, 0.34, 10, [0.26, 0.15, 0.09, 1.0], 0);
+      mb.addCylinder(daybedPos[0], daybedPos[1] + 0.16, daybedPos[2] - 0.18, 0.76, 0.80, 0.36, 10, [0.22, 0.13, 0.08, 1.0], 0);
+      mb.addCylinder(daybedPos[0], daybedPos[1] + 0.34, daybedPos[2], 0.68, 0.68, 0.07, 10, [0.95, 0.95, 0.93, 1.0], 0);
+      var pilA = hPt(-2.42, 0.48, 6.88), pilB = hPt(-2.02, 0.48, 6.90);
+      mb.addBox(pilA[0], pilA[1], pilA[2], 0.28, 0.20, 0.12, houseYaw + 0.22, [0.84, 0.82, 0.78, 1.0], 0, ink);
+      mb.addBox(pilB[0], pilB[1], pilB[2], 0.26, 0.19, 0.12, houseYaw - 0.18, [0.72, 0.70, 0.66, 1.0], 0, ink);
+      // 2) Three-Legged Hand-Sculpted Live-Edge Wooden High Stool / Side Table right beside the Sliding Glass Door (construcao-casa-aframe-solar.jpg!)
+      var stoolTop = hPt(2.04, 0.70, 6.72);
+      mb.addBox(stoolTop[0], hY + 0.68, stoolTop[2], 0.56, 0.06, 0.42, houseYaw - 0.18, [0.66, 0.44, 0.24, 1.0], 0, ink);
+      mb.addBranch(hPt(1.84, 0.08, 6.84), hPt(1.96, 0.68, 6.74), 0.028, 0.024, 4, woodWarm);
+      mb.addBranch(hPt(2.24, 0.08, 6.82), hPt(2.12, 0.68, 6.72), 0.028, 0.024, 4, woodWarm);
+      mb.addBranch(hPt(2.04, 0.08, 6.52), hPt(2.04, 0.68, 6.66), 0.028, 0.024, 4, woodWarm);
+      mb.addBranch(hPt(1.90, 0.30, 6.80), hPt(2.18, 0.30, 6.78), 0.020, 0.020, 4, woodDark);
+      // 3) Cobalt-Blue Lounge Chair tucked cleanly at SE interior corner, leaving the SE Terraço entrance unobstructed!
+      var blueChair = hPt(2.74, 0.08, 7.18);
+      mb.addBox(blueChair[0], hY + 0.08, blueChair[2], 0.56, 0.34, 0.58, houseYaw - 0.35, [0.10, 0.44, 0.82, 1.0], 0, woodDark);
+
+      // Flared Curved SW Terraço Stone Entrance Apron connecting West cobblestone path (84.60, 28.55) tangentially into West Terraço edge ([88.02, 28.88]..[87.86, 30.73])!
+      var swApronNorthPts = sampleCubicBezierChain([
+        [[84.88, 28.12], [85.85, 28.68], [86.95, 28.85], [88.02, 28.88]]
+      ], 10);
+      var swApronSouthPts = sampleCubicBezierChain([
+        [[84.32, 28.98], [85.45, 29.88], [86.65, 30.62], [87.86, 30.73]]
+      ], 10);
+      var nSwCols = swApronNorthPts.length - 1;
+      var nSwRows = 5;
+      for (var swI = 0; swI < nSwCols; swI++) {
+        var swN0 = swApronNorthPts[swI], swN1 = swApronNorthPts[swI + 1];
+        var swS0 = swApronSouthPts[swI], swS1 = swApronSouthPts[swI + 1];
+        for (var swJ = 0; swJ < nSwRows; swJ++) {
+          var vSw0 = swJ / nSwRows, vSw1 = (swJ + 1) / nSwRows;
+          var nwSwX = lerp(swN0[0], swS0[0], vSw0), nwSwZ = lerp(swN0[1], swS0[1], vSw0);
+          var swSwX = lerp(swN0[0], swS0[0], vSw1), swSwZ = lerp(swN0[1], swS0[1], vSw1);
+          var seSwX = lerp(swN1[0], swS1[0], vSw1), seSwZ = lerp(swN1[1], swS1[1], vSw1);
+          var neSwX = lerp(swN1[0], swS1[0], vSw0), neSwZ = lerp(swN1[1], swS1[1], vSw0);
+          var swCellTone = ((swI + swJ) % 4 === 0) ? garageBlockB : (((swI + swJ) % 2 === 0) ? garageBlockA : garagePaveBase);
+          addPaveQuad(nwSwX, nwSwZ, swSwX, swSwZ, seSwX, seSwZ, neSwX, neSwZ, swCellTone);
         }
       }
-      westThroatPts.push([93.78, 40.05]);
+      addSmoothMiteredCurbRibbon(swApronNorthPts, false, 0.065, 0.105, 0.10, curbWhite, curbSide);
+      addSmoothMiteredCurbRibbon(swApronSouthPts, false, 0.065, 0.105, 0.10, curbWhite, curbSide);
+      // Scanned Front Lawn Circular Brick & Bamboo Garden Dome Hoop (X=88.8, Z=33.6, Ø 1.45m) + Boulders + West Timber Pergola Enclosure (X=82.2, Z=30.8)!
+      var hoopCx = 88.85, hoopCz = 33.65, hoopGy = computeTerrainElevation(hoopCx, hoopCz);
+      mb.addCylinder(hoopCx, hoopGy - 0.06, hoopCz, 0.74, 0.76, 0.24, 10, terracottaBrick, 0);
+      mb.addCylinder(hoopCx, hoopGy + 0.16, hoopCz, 0.64, 0.64, 0.04, 10, [0.24, 0.17, 0.12, 1.0], 0);
+      for (var hpA = 0; hpA < 4; hpA++) {
+        var hAng = (hpA / 4) * Math.PI;
+        var hx0 = hoopCx + Math.cos(hAng) * 0.68, hz0 = hoopCz + Math.sin(hAng) * 0.68;
+        var hx1 = hoopCx - Math.cos(hAng) * 0.68, hz1 = hoopCz - Math.sin(hAng) * 0.68;
+        var hTop = [hoopCx, hoopGy + 0.74, hoopCz];
+        mb.addLine([hx0, hoopGy + 0.18, hz0], hTop, [0.84, 0.76, 0.52, 0.90]);
+        mb.addLine(hTop, [hx1, hoopGy + 0.18, hz1], [0.84, 0.76, 0.52, 0.90]);
+      }
+      var ring2Gy = computeTerrainElevation(90.55, 35.30);
+      mb.addCylinder(90.55, ring2Gy - 0.05, 35.30, 0.52, 0.54, 0.26, 9, [0.58, 0.56, 0.52, 1.0], 0);
+      mb.addLowPolySphere(89.65, computeTerrainElevation(89.65, 35.05) + 0.12, 35.05, 0.28, 0.18, 0.24, 3, 6, [0.68, 0.48, 0.28, 1.0], 0);
 
-      // Exact East Throat Bezier border welded from SE patio corner (94.38, 30.72) -> (96.55, 31.05) -> (99.30, 32.60) -> (99.20, 36.80), extended to ramp seam (99.20, 38.55)
-      var eastUpperThroat = sampleCubicBezierChain([
-        [[94.38, 30.72], [95.15, 30.75], [95.88, 30.86], [96.55, 31.05]],
-        [[96.55, 31.05], [97.45, 31.38], [98.60, 31.72], [99.30, 32.60]],
-        [[99.30, 32.60], [99.90, 33.60], [99.80, 35.20], [99.20, 36.80]]
-      ], 10);
+      // SW Bioconstruction Brick & Honeycomb Glass-Bottle Garden Pavilion (X=82.85, Z=31.85 • 2.50m x 2.80m x 1.86m flat concrete roof slab!)
+      // Calibrated 1:1 from casinha_18_23_27.zip orthographic elevations (verified_elev_pavilion_north.jpg & verified_elev_pavilion_east.jpg):
+      var pavCx = 82.85, pavCz = 31.85, pavYaw = 0.14;
+      var pavY = computeTerrainElevation(pavCx, pavCz);
+      var pavCos = Math.cos(pavYaw), pavSin = Math.sin(pavYaw);
+      function pavPt(lx, ly, lz) {
+        return [pavCx + lx * pavCos - lz * pavSin, pavY + ly, pavCz + lx * pavSin + lz * pavCos];
+      }
+      mb.addGroundShadowDisc(pavCx, pavCz, 2.0, sun.dir);
+      mb.addBox(pavCx, pavY - 0.18, pavCz, 2.56, 0.22, 2.84, pavYaw, [0.52, 0.50, 0.47, 1.0], 0, curbSide);
+      // 4 Stacked-Brick Corner Columns (1.68m tall) + 45° Diagonal Knee-Braces supporting the Overhanging Cast-Concrete Slab Roof!
+      var pavBrickCol = [0.64, 0.41, 0.24, 1.0];
+      var pavBottleMortar = [0.76, 0.78, 0.75, 1.0];
+      var pavBottleGlow = sun.isNight ? [0.22, 0.94, 0.54, 0.96] : [0.16, 0.62, 0.36, 0.92];
+      var pavCorners = [[-1.12, -1.26], [1.12, -1.26], [1.12, 1.26], [-1.12, 1.26]];
+      for (var pvc = 0; pvc < 4; pvc++) {
+        var pcX = pavCorners[pvc][0], pcZ = pavCorners[pvc][1];
+        var colW = pavPt(pcX, 0.02, pcZ);
+        var isNWBrickPier = (pvc === 0);
+        mb.addBox(colW[0], pavY + 0.02, colW[2], isNWBrickPier ? 0.54 : 0.32, 1.66, isNWBrickPier ? 0.42 : 0.32, pavYaw, pavBrickCol, 0, ink);
+        mb.addBranch(pavPt(pcX, 1.22, pcZ), pavPt(pcX * 0.62, 1.68, pcZ), 0.045, 0.042, 4, [0.58, 0.56, 0.52, 1.0]);
+        mb.addBranch(pavPt(pcX, 1.22, pcZ), pavPt(pcX, 1.68, pcZ * 0.62), 0.045, 0.042, 4, [0.58, 0.56, 0.52, 1.0]);
+      }
+      // Honeycomb Glass-Bottle Masonry Half-Walls (height 1.08m, leaving a 0.58m open upper clerestory band below the roof slab!)
+      var nWallPos = pavPt(0.18, 0.04, -1.24);
+      mb.addBox(nWallPos[0], pavY + 0.04, nWallPos[2], 1.72, 1.06, 0.18, pavYaw, pavBottleMortar, 0, ink);
+      var eWallPos = pavPt(1.12, 0.04, 0.0);
+      mb.addBox(eWallPos[0], pavY + 0.04, eWallPos[2], 0.18, 1.08, 2.18, pavYaw, [0.18, 0.38, 0.24, 1.0], 0, ink);
+      // Rhythmic glowing emerald & clear bottle-bottom courses on North and East half-walls
+      for (var bRow = 0; bRow < 4; bRow++) {
+        var byR = 0.20 + bRow * 0.23;
+        mb.addLine(pavPt(-0.56, byR, -1.34), pavPt(0.92, byR, -1.34), [0.88, 0.92, 0.90, 0.88]);
+        for (var bColE = -3; bColE <= 3; bColE++) {
+          var bPtE = pavPt(1.22, byR, bColE * 0.28 + (bRow % 2) * 0.12);
+          mb.addJewel(bPtE[0], bPtE[1], bPtE[2], 0.052, 0.85, pavBottleGlow, sun.isNight ? 2.0 : 0.0);
+        }
+      }
+      // Overhanging Flat Cast-Concrete Roof Slab (2.86m x 3.14m x 0.21m thick at y = +1.68..+1.89m!)
+      var slabMid = pavPt(0, 1.68, 0);
+      mb.addBox(slabMid[0], pavY + 1.68, slabMid[2], 2.86, 0.21, 3.14, pavYaw, [0.68, 0.70, 0.68, 1.0], 0, curbWhite);
+
+      // Flat-Topped Rustic Brick Garden Shrine / Pillar on the inside of the West Cobblestone Walkway Bend (80.15, 23.55 • casinha_18_23_27.zip!)
+      var westShrineY = computeTerrainElevation(80.15, 23.55);
+      mb.addBox(80.15, westShrineY - 0.05, 23.55, 0.52, 0.84, 0.48, 0.12, terracottaBrick, 0, ink);
+      mb.addBox(80.15, westShrineY + 0.79, 23.55, 0.68, 0.08, 0.62, 0.12, [0.66, 0.48, 0.34, 1.0], 0, curbWhite);
+
+      // 4) REAL FRONT HOUSE COURTYARD, CONTINUOUS WELDED BEZIER CURBS, KIDNEY ISLAND ('Ilha/Escada'), 6 CURVED STEPS & PAVED GARAGEM:
+      //    Exact SVG Cubic Bezier evaluation of lote.html lines 3332-3385 with continuous mitered 3D ribbon curbs & grounded side skirts (zero floating boxes or sawtooth borders!)
+      // Exact West S-Curve Bezier border welding perpendicular off Terraço South front edge (93.39, 31.20),
+      // sweeping around Upper S-Curve Lawn Nose (97.16, 33.48) -> Island West Steps (>= 1.155 m clear inner-border width!) -> Ramp Entrance (94.00, 40.45):
+      var westFullBezierPts = sampleCubicBezierChain(FRONT_COURTYARD_CURVES.westSBorder, 8);
+      // Prepend open SE Terraço East-edge pavement boundary points (tucked 15cm under the 5.48m Terraço slab so zero green crack appears!)
+      // ONLY to westThroatPts (NOT to westFullBezierPts curb so Terraço East/SE opening & East Sansevieria walkway are 100% unobstructed!)
+      var seTerraceOpenPts = [
+        [94.35, 29.85],
+        [94.28, 30.30],
+        [94.22, 30.78]
+      ];
+      var westThroatPts = seTerraceOpenPts.concat(westFullBezierPts);
+
+      // Exact East Throat Bezier border welded seamlessly onto Lower Y-fork path's East curb at (96.65, 29.85) -> (97.75, 31.85) -> (100.45, 34.30) -> (101.60, 37.20) -> (101.60, 40.45)
+      var eastUpperThroat = sampleCubicBezierChain(FRONT_COURTYARD_CURVES.eastThroatBorder, 10);
       var eastBoundaryPts = eastUpperThroat.slice();
       for (var eb = 1; eb <= 8; eb++) {
-        eastBoundaryPts.push([99.20, lerp(36.80, 38.55, eb / 8)]);
+        eastBoundaryPts.push([101.60, lerp(37.20, 40.45, eb / 8)]);
       }
 
       function evalXAtMonotonicZ(poly, targetZ) {
@@ -4071,33 +4273,13 @@
         return last[0];
       }
 
-      var garagePaveBase = [0.28, 0.31, 0.35, 1.0];
-      var garageBlockA = [0.34, 0.37, 0.42, 1.0];
-      var garageBlockB = [0.44, 0.35, 0.28, 1.0];
-      var paveLift = 0.068;
-      function addPaveQuad(ax, az, bx, bz, cx, cz, dx, dz, col) {
-        mb.addQuad(
-          [ax, computeTerrainElevation(ax, az) + paveLift, az],
-          [bx, computeTerrainElevation(bx, bz) + paveLift, bz],
-          [cx, computeTerrainElevation(cx, cz) + paveLift, cz],
-          [dx, computeTerrainElevation(dx, dz) + paveLift, dz],
-          col, 0, [0, 1, 0]
-        );
-      }
-
-      // a) Proportional Z-Sliced Bezier Courtyard & Throat Stone Pavement (52 rows x 10 cols -> flat/smooth 5.40->5.90 m around Ilha/Escada!)
+      // a) Same-Z Horizontal-Aligned Bezier Courtyard & SE Terraço Plaza Stone Pavement (Z = 29.85 -> 40.45 on both West & East boundaries!)
       var nRowsThroat = westThroatPts.length - 1;
       var nColsThroat = 10;
-      var zWStart = westThroatPts[0][1], zWEnd = westThroatPts[nRowsThroat][1];
-      var zEStart = eastBoundaryPts[0][1], zEEnd = eastBoundaryPts[eastBoundaryPts.length - 1][1];
       for (var trR = 0; trR < nRowsThroat; trR++) {
         var w0 = westThroatPts[trR], w1 = westThroatPts[trR + 1];
-        var fracZ0 = clamp((w0[1] - zWStart) / (zWEnd - zWStart), 0, 1);
-        var fracZ1 = clamp((w1[1] - zWStart) / (zWEnd - zWStart), 0, 1);
-        var eZ0 = lerp(zEStart, zEEnd, fracZ0);
-        var eZ1 = lerp(zEStart, zEEnd, fracZ1);
-        var e0 = [evalXAtMonotonicZ(eastBoundaryPts, eZ0), eZ0];
-        var e1 = [evalXAtMonotonicZ(eastBoundaryPts, eZ1), eZ1];
+        var e0 = [evalXAtMonotonicZ(eastBoundaryPts, w0[1]), w0[1]];
+        var e1 = [evalXAtMonotonicZ(eastBoundaryPts, w1[1]), w1[1]];
         for (var trC = 0; trC < nColsThroat; trC++) {
           var u0T = trC / nColsThroat, u1T = (trC + 1) / nColsThroat;
           var p00x = lerp(w0[0], e0[0], u0T), p00z = lerp(w0[1], e0[1], u0T);
@@ -4109,12 +4291,15 @@
         }
       }
 
-      // b1) Lower 5.90 m Sidewalk Continuation & Garage Parking Shelf (X = 99.20 .. 111.40, north of the Stone Car Ramp cheek wall!)
-      var garCols = 16, garShelfRows = 4;
+      // b1) Deep ~9.5 m Cobblestone Garage Courtyard bounded by the true straight North division curb ((101.60, 37.20) -> (111.85, 39.73), parallel to South basalt wall)
+      function evalGarageNorthZ(gxVal) {
+        return lerp(37.20, 39.73, clamp((gxVal - 101.60) / 10.25, 0, 1));
+      }
+      var garCols = 18, garShelfRows = 6;
       for (var gc = 0; gc < garCols; gc++) {
         var gt0 = gc / garCols, gt1 = (gc + 1) / garCols;
-        var sX0 = lerp(99.20, 111.40, gt0), sX1 = lerp(99.20, 111.40, gt1);
-        var topZ0 = lerp(36.80, 38.80, gt0), topZ1 = lerp(36.80, 38.80, gt1);
+        var sX0 = lerp(100.50, 111.85, gt0), sX1 = lerp(100.50, 111.85, gt1);
+        var topZ0 = evalGarageNorthZ(sX0), topZ1 = evalGarageNorthZ(sX1);
         var botZ0 = computeRetainingWallRampProfile(sX0).rampNorthZ;
         var botZ1 = computeRetainingWallRampProfile(sX1).rampNorthZ;
         for (var gr = 0; gr < garShelfRows; gr++) {
@@ -4134,11 +4319,10 @@
         }
       }
 
-      // b2) NATURAL STONE CAR DRIVEWAY RAMP ('rua rente ao muro como uma rampa feita de pedras que segue subindo com os cedros portugueses'):
-      //     - Viewed from the front of the house (X=94.4, Y=31.4 looking South):
-      //       Starts on the LEFT at the 5.90 m Divisa Jair garage bay (X=111.90, where the basalt wall is 2.95 m tall),
-      //       climbs UP from LEFT to RIGHT alongside the basalt wall to X=93.40 (8.60 m, where the basalt wall ends at 0.30 m),
-      //       and KEEPS CLIMBING alongside the 9 Cedro-Português trees (X=93.40 -> 84.80, 8.60 -> 8.95 m) flush into the +3.0 m street!
+      // b2) NATURAL STONE CAR DRIVEWAY RAMP (Calibrated 1:1 to 16_true_locked_canonical_with_svg.jpg & 13_basalt_wall_and_ramp_from_house.jpg):
+      //     Starts flat at the 5.90 m Divisa Jair garage bay (X=112.10, Wall_Z=47.25, wall=2.95 m),
+      //     begins climbing smoothly at X=100.50 alongside the basalt wall up to X=88.00 (8.60 m, wall=0.30 m),
+      //     and flares smoothly across X=88.00 -> 84.00 (8.60 -> 8.95 m) flush into Estrada Leste!
       var stonePalette = [
         [0.31, 0.34, 0.38, 1.0],
         [0.37, 0.39, 0.43, 1.0],
@@ -4147,26 +4331,25 @@
         [0.42, 0.39, 0.36, 1.0]
       ];
       var stoneJointInk = [0.16, 0.18, 0.21, 0.62];
-      var rampCols = 54, rampLaneRows = 9;
+      var rampCols = 58, rampLaneRows = 9;
       var rampNorthCurbPts = [];
       var rampSouthToePts = [];
       var cheekStoneCol = [0.36, 0.30, 0.26, 1.0];
       var cheekMortarLine = [0.76, 0.73, 0.69, 0.62];
 
-      // Sample from X = 111.90 (LEFT from house, 5.90 m) -> X = 84.80 (RIGHT from house past Cedros, 8.95 m)
+      // Sample from X = 112.10 (LEFT from house, 5.90 m) -> X = 84.00 (RIGHT flare into Estrada Leste, 8.95 m)
       for (var rc = 0; rc <= rampCols; rc++) {
-        var rxC = lerp(111.90, 84.80, rc / rampCols);
+        var rxC = lerp(112.10, 84.00, rc / rampCols);
         var rpC = computeRetainingWallRampProfile(rxC);
         rampSouthToePts.push([rxC, rpC.wallFrontZ, rpC.rampY + paveLift]);
-        if (rxC <= 109.6) {
+        if (rxC <= 101.2) {
           rampNorthCurbPts.push([rxC, rpC.rampNorthZ, rpC.rampY + paveLift]);
         }
       }
 
       for (var rcQ = 0; rcQ < rampCols; rcQ++) {
-        var rxA = lerp(111.90, 84.80, rcQ / rampCols);
-        var rxB = lerp(111.90, 84.80, (rcQ + 1) / rampCols);
-        // Keep rx0 < rx1 so quad winding always faces +Y (upward)!
+        var rxA = lerp(112.10, 84.00, rcQ / rampCols);
+        var rxB = lerp(112.10, 84.00, (rcQ + 1) / rampCols);
         var rx0 = rxB, rx1 = rxA;
         var rp0 = computeRetainingWallRampProfile(rx0);
         var rp1 = computeRetainingWallRampProfile(rx1);
@@ -4178,7 +4361,6 @@
 
         for (var rr = 0; rr < rampLaneRows; rr++) {
           var rv0 = rr / rampLaneRows, rv1 = (rr + 1) / rampLaneRows;
-          // Staggered running-bond irregular stone offset for authentic hand-laid stone ramp texture!
           var rz00 = lerp(rp0.rampNorthZ, rp0.wallFrontZ, rv0);
           var rz01 = lerp(rp0.rampNorthZ, rp0.wallFrontZ, rv1);
           var rz11 = lerp(rp1.rampNorthZ, rp1.wallFrontZ, rv1);
@@ -4192,10 +4374,10 @@
         }
         mb.addLine([rx0, ry0 + 0.005, rp0.rampNorthZ + 0.06], [rx0, ry0 + 0.005, rp0.wallFrontZ - 0.06], stoneJointInk);
 
-        // Grounded mortared stone north cheek wall supporting the rising stone ramp above the 5.90 m courtyard & Cedro shoulder!
-        if (rx0 < 109.6) {
-          var northGround0 = (rx0 >= 93.2) ? 5.82 : Math.min(ry0 - 0.14, computeTerrainElevation(rx0, rp0.rampNorthZ - 0.35) - 0.12);
-          var northGround1 = (rx1 >= 93.2) ? 5.82 : Math.min(ry1 - 0.14, computeTerrainElevation(rx1, rp1.rampNorthZ - 0.35) - 0.12);
+        // Grounded mortared stone north cheek wall supporting the rising stone ramp above the courtyard, Island toe & Cedro shoulder!
+        if (rx0 < 101.2) {
+          var northGround0 = (rx0 >= 88.0) ? Math.min(ry0 - 0.10, 5.82) : Math.min(ry0 - 0.14, computeTerrainElevation(rx0, rp0.rampNorthZ - 0.35) - 0.12);
+          var northGround1 = (rx1 >= 88.0) ? Math.min(ry1 - 0.10, 5.82) : Math.min(ry1 - 0.14, computeTerrainElevation(rx1, rp1.rampNorthZ - 0.35) - 0.12);
           mb.addQuad(
             [rx1, northGround1, rp1.rampNorthZ],
             [rx0, northGround0, rp0.rampNorthZ],
@@ -4205,8 +4387,8 @@
           );
           mb.addLine([rx0, ry0 + 0.02, rp0.rampNorthZ - 0.01], [rx1, ry1 + 0.02, rp1.rampNorthZ - 0.01], cheekMortarLine);
         }
-        // South outer masonry edge along the Cedro-Português street section (X < 93.4, where the 0.30 m wall has ended!)
-        if (rx0 < 93.4) {
+        // South outer masonry edge along the western street flare section (X < 88.0, where the 0.30 m wall has ended!)
+        if (rx0 < 88.0) {
           var southGround0 = Math.min(ry0 - 0.18, computeTerrainElevation(rx0, rp0.wallFrontZ + 0.4) - 0.15);
           var southGround1 = Math.min(ry1 - 0.18, computeTerrainElevation(rx1, rp1.wallFrontZ + 0.4) - 0.15);
           mb.addQuad(
@@ -4249,14 +4431,14 @@
         }
       }
 
-      // c) Continuous Welded White Concrete Curb Ribbons along West S-Curve, East Throat -> 5.90 m Divisa Jair Garage End, AND Rising Stone Ramp!
+      // c) Continuous Welded White Concrete Curb Ribbons along West S-Curve, East Throat -> Straight Garage North Division -> Divisa Jair, AND Rising Stone Ramp!
       var eastFullCurbPts = eastUpperThroat.slice();
-      for (var egc = 1; egc <= 14; egc++) {
-        var tEg = egc / 14;
-        eastFullCurbPts.push([lerp(99.20, 111.40, tEg), lerp(36.80, 38.80, tEg)]);
+      for (var egc = 1; egc <= 18; egc++) {
+        var gxCurb = lerp(101.60, 111.85, egc / 18);
+        eastFullCurbPts.push([gxCurb, evalGarageNorthZ(gxCurb)]);
       }
       for (var egClose = 1; egClose <= 6; egClose++) {
-        eastFullCurbPts.push([lerp(111.40, 111.90, egClose / 6), lerp(38.80, 44.56, egClose / 6)]);
+        eastFullCurbPts.push([lerp(111.85, 112.10, egClose / 6), lerp(39.73, 47.00, egClose / 6)]);
       }
       addSmoothMiteredCurbRibbon(westFullBezierPts, false, 0.068, 0.108, 0.10, curbWhite, curbSide);
       addSmoothMiteredCurbRibbon(eastFullCurbPts, false, 0.065, 0.105, 0.12, curbWhite, curbSide);
@@ -4265,71 +4447,74 @@
       addExplicitYCurbRibbon(rampSouthToePts, 0.058, 0.055, 0.06, curbWhite, curbSide);
 
       // Stepped Golden Bamboo Organ Planter, Carved Stone Sphere on Cedar Log, Stacked River-Pebble Cairn & Sandstone Boulders
-      // (102.6 -> 98.2, ascending FROM LEFT TO RIGHT when looking from the front of the house — exact match to atelie-orgao-bambu-cairns-rio.jpg!)
+      // seated along the South-East garage-facing border of the Expanded Flower Island (X = 100.1 -> 98.1, Z = 39.2 -> 39.7)!
       var organBambooCol = [0.78, 0.58, 0.30, 1.0];
       var organFlowers = [[0.96, 0.80, 0.14, 1.0], [0.94, 0.94, 0.96, 1.0], [0.52, 0.22, 0.68, 1.0], [0.88, 0.26, 0.38, 1.0]];
       var organHeights = [0.22, 0.28, 0.33, 0.38, 0.45, 0.54, 0.68, 0.92, 0.32];
       for (var ob = 0; ob < organHeights.length; ob++) {
-        // Starts on the LEFT (X = 102.75) and climbs to the RIGHT (X = 100.83) when facing South from the house!
-        var obX = 102.75 - ob * 0.24;
-        var obZ = 38.85 - ob * 0.042;
+        var obX = 100.15 - ob * 0.22;
+        var obZ = 39.32 + ob * 0.038;
         var obH = organHeights[ob];
-        mb.addCylinder(obX, 5.90, obZ, 0.088, 0.084, obH, 7, organBambooCol, 0);
-        mb.addJewel(obX, 5.90 + obH + 0.04, obZ, 0.065, 0.75, organFlowers[ob % organFlowers.length], 0);
+        mb.addCylinder(obX, 5.96, obZ, 0.088, 0.084, obH, 7, organBambooCol, 0);
+        mb.addJewel(obX, 5.96 + obH + 0.04, obZ, 0.065, 0.75, organFlowers[ob % organFlowers.length], 0);
       }
-      // Carved Grey River-Stone Sphere on Cedar Stump + 6-Stone Stacked River Cairn on the RIGHT of the tallest bamboo pipe (atelie-orgao-bambu-cairns-rio.jpg!)
-      mb.addCylinder(100.46, 5.90, 38.48, 0.13, 0.125, 0.26, 8, [0.64, 0.44, 0.25, 1.0], 0);
-      mb.addLowPolySphere(100.46, 5.90 + 0.38, 38.48, 0.135, 0.135, 0.135, 5, 8, [0.56, 0.55, 0.52, 1.0], 0);
+      mb.addCylinder(98.22, 5.98, 39.62, 0.13, 0.125, 0.26, 8, [0.64, 0.44, 0.25, 1.0], 0);
+      mb.addLowPolySphere(98.22, 5.98 + 0.38, 39.62, 0.135, 0.135, 0.135, 5, 8, [0.56, 0.55, 0.52, 1.0], 0);
       for (var crn = 0; crn < 6; crn++) {
         var crR = lerp(0.14, 0.055, crn / 5);
-        mb.addLowPolySphere(100.12, 5.95 + crn * 0.068, 38.44, crR, 0.036, crR * 0.88, 4, 7, (crn % 2 === 0) ? [0.52, 0.51, 0.49, 1.0] : [0.62, 0.60, 0.57, 1.0], 0);
+        mb.addLowPolySphere(97.88, 6.02 + crn * 0.068, 39.68, crR, 0.036, crR * 0.88, 4, 7, (crn % 2 === 0) ? [0.52, 0.51, 0.49, 1.0] : [0.62, 0.60, 0.57, 1.0], 0);
       }
-      // Ochre sandstone boulder embankment on the right of the bamboo organ banking into the rising stone ramp (atelie-orgao-bambu-cairns-rio.jpg right!)
       var organBoulders = [
-        [99.75, 6.28, 38.68, 0.42, 0.28, 0.28],
-        [99.15, 6.55, 38.82, 0.46, 0.30, 0.30],
-        [98.55, 6.82, 39.15, 0.40, 0.26, 0.26]
+        [99.85, 6.14, 38.92, 0.36, 0.24, 0.26],
+        [98.95, 6.24, 39.48, 0.42, 0.26, 0.28],
+        [97.35, 6.32, 39.72, 0.44, 0.28, 0.28],
+        [96.15, 6.18, 39.32, 0.38, 0.24, 0.26]
       ];
       for (var obB = 0; obB < organBoulders.length; obB++) {
         var bd = organBoulders[obB];
         mb.addLowPolySphere(bd[0], bd[1], bd[2], bd[3], bd[4], bd[5], 4, 6, (obB % 2 === 0) ? [0.64, 0.45, 0.24, 1.0] : [0.52, 0.37, 0.22, 1.0], 0);
       }
 
-      // d) True Organic Kidney-Shaped Raised Green Garden Island ('Ilha/Escada' — exact 7-segment Cubic Bezier contour from lote.html lines 3377-3385!)
-      var kidneyBezierChain = sampleCubicBezierChain([
-        [[96.30, 35.90], [95.70, 35.50], [95.50, 34.90], [95.75, 34.45]],
-        [[95.75, 34.45], [96.05, 34.05], [96.85, 34.05], [97.55, 34.50]],
-        [[97.55, 34.50], [98.35, 35.00], [98.75, 36.00], [98.55, 37.40]],
-        [[98.55, 37.40], [98.35, 38.50], [98.00, 39.35], [97.60, 39.70]],
-        [[97.60, 39.70], [96.80, 39.95], [95.80, 39.80], [95.30, 39.35]],
-        [[95.30, 39.35], [95.45, 38.75], [96.10, 38.15], [97.10, 37.50]],
-        [[97.10, 37.50], [97.20, 36.90], [96.80, 36.30], [96.30, 35.90]]
-      ], 6);
-      kidneyBezierChain.pop(); // remove duplicate start=end vertex for closed loop!
-      var islCx = 97.35, islCz = 36.85;
-      var islCy = computeTerrainElevation(islCx, islCz) + 0.195;
+      // d) LiDAR-Calibrated Sculpted Organic Flower & Rockery Island ('Ilha/Escada' — >= 1.155 m clear inner-border separation from West S-Curve & >= 1.275 m from East Throat!)
+      var kidneyBezierChain = sampleCubicBezierChain(FRONT_COURTYARD_CURVES.islandBorder, 6);
+      kidneyBezierChain.pop();
+      var islCx = 97.95, islCz = 37.25;
+      var islCy = computeTerrainElevation(islCx, islCz) + 0.24;
       for (var ki = 0; ki < kidneyBezierChain.length; ki++) {
         var k0 = kidneyBezierChain[ki];
         var k1 = kidneyBezierChain[(ki + 1) % kidneyBezierChain.length];
         var km0 = [lerp(islCx, k0[0], 0.52), lerp(islCz, k0[1], 0.52)];
         var km1 = [lerp(islCx, k1[0], 0.52), lerp(islCz, k1[1], 0.52)];
-        var yK0 = computeTerrainElevation(k0[0], k0[1]) + 0.175;
-        var yK1 = computeTerrainElevation(k1[0], k1[1]) + 0.175;
-        var yKm0 = computeTerrainElevation(km0[0], km0[1]) + 0.19;
-        var yKm1 = computeTerrainElevation(km1[0], km1[1]) + 0.19;
-        mb.addTri([islCx, islCy, islCz], [km1[0], yKm1, km1[1]], [km0[0], yKm0, km0[1]], [0.17, 0.49, 0.23, 1.0], 0, [0, 1, 0]);
+        var yK0 = computeTerrainElevation(k0[0], k0[1]) + 0.185;
+        var yK1 = computeTerrainElevation(k1[0], k1[1]) + 0.185;
+        var yKm0 = computeTerrainElevation(km0[0], km0[1]) + 0.22;
+        var yKm1 = computeTerrainElevation(km1[0], km1[1]) + 0.22;
+        mb.addTri([islCx, islCy, islCz], [km1[0], yKm1, km1[1]], [km0[0], yKm0, km0[1]], [0.18, 0.51, 0.24, 1.0], 0, [0, 1, 0]);
         mb.addQuad([km0[0], yKm0, km0[1]], [km1[0], yKm1, km1[1]], [k1[0], yK1, k1[1]], [k0[0], yK0, k0[1]], [0.15, 0.46, 0.22, 1.0], 0, [0, 1, 0]);
       }
-      addSmoothMiteredCurbRibbon(kidneyBezierChain, true, 0.068, 0.195, 0.06, curbWhite, curbSide);
+      addSmoothMiteredCurbRibbon(kidneyBezierChain, true, 0.072, 0.205, 0.08, curbWhite, curbSide);
+      // Sculpted interior rockery boulders & ornamental bromeliad/flower cushions inside the Expanded Island (15_island_and_cedros_from_garage.jpg!)
+      var islAccents = [
+        [97.15, 35.65, 0.32, [0.88, 0.24, 0.34, 1.0]],
+        [98.55, 35.85, 0.36, [0.96, 0.76, 0.16, 1.0]],
+        [99.15, 37.35, 0.38, [0.22, 0.62, 0.30, 1.0]],
+        [97.45, 38.65, 0.34, [0.68, 0.28, 0.76, 1.0]]
+      ];
+      for (var ia = 0; ia < islAccents.length; ia++) {
+        var acc = islAccents[ia];
+        var ayAcc = computeTerrainElevation(acc[0], acc[1]) + 0.24;
+        mb.addLowPolySphere(acc[0], ayAcc + 0.10, acc[1], acc[2], 0.22, acc[2], 3, 6, [0.14, 0.48, 0.22, 1.0], 0);
+        mb.addJewel(acc[0], ayAcc + 0.32, acc[1], 0.085, 0.9, acc[3], 0);
+      }
 
-      // e) 6 Low Curved Courtyard Stone Steps ('Caminho da Escada' — hugs the 5.65 -> 5.95 m courtyard around Ilha/Escada without obstructing the stone ramp!)
+      // e) 6 Low Curved Courtyard Stone Steps ('Caminho da Escada' — spans cleanly from westFullBezierPts to kidneyBezierChain!)
       var islandSteps = [
-        [95.35, 36.55, 96.30, 35.95],
-        [95.70, 37.00, 96.75, 36.55],
-        [96.00, 37.50, 97.05, 37.25],
-        [95.40, 38.10, 96.40, 38.00],
-        [94.60, 38.75, 95.65, 38.75],
-        [94.15, 39.50, 95.30, 39.55]
+        [94.88, 36.18, 96.40, 36.12],
+        [95.12, 36.76, 96.72, 36.72],
+        [95.22, 37.35, 96.82, 37.45],
+        [94.96, 37.96, 96.55, 38.08],
+        [94.52, 38.60, 96.15, 38.78],
+        [94.15, 39.25, 95.88, 39.42]
       ];
       for (var ist = 0; ist < islandSteps.length; ist++) {
         var sgS = islandSteps[ist];
@@ -4377,12 +4562,15 @@
         var bladeCol = (sv % 2 === 0) ? [0.16, 0.50, 0.22, 1.0] : [0.26, 0.60, 0.25, 1.0];
         mb.addCylinder(svWorld[0], svGroundY, svWorld[2], 0.085, 0.015, 0.56 + (sv % 4) * 0.11, 4, bladeCol, 0);
       }
-      // SE Corner Outdoor Standpipe Faucet & Translucent Glass Demijohn (garrafão de vidro — uploaded_media_0 bottom-left!)
+      // SE Corner Outdoor Standpipe Faucet, Translucent Glass Demijohn & Scanned Blue Rainwater Barrel (94.68, 30.48 — verified_zoom_a_lado.jpg!)
       var tapPos = hPt(3.26, 0.0, 5.85), bottlePos = hPt(3.38, 0.0, 6.26);
       var tapGy = computeTerrainElevation(tapPos[0], tapPos[2]);
       mb.addCylinder(tapPos[0], tapGy, tapPos[2], 0.025, 0.025, 0.62, 5, [0.22, 0.24, 0.28, 1.0], 0);
       mb.addLowPolySphere(bottlePos[0], tapGy + 0.22, bottlePos[2], 0.16, 0.22, 0.16, 4, 7, [0.76, 0.88, 0.92, 0.68], 0);
       mb.addCylinder(bottlePos[0], tapGy + 0.40, bottlePos[2], 0.045, 0.04, 0.12, 6, [0.80, 0.90, 0.94, 0.75], 0);
+      var seBarrelY = computeTerrainElevation(94.68, 30.48);
+      mb.addCylinder(94.68, seBarrelY, 30.48, 0.24, 0.25, 0.68, 8, [0.08, 0.42, 0.84, 1.0], 0);
+      mb.addCylinder(94.68, seBarrelY + 0.66, 30.48, 0.255, 0.255, 0.04, 8, [0.05, 0.28, 0.62, 1.0], 0);
 
       // Stainless Steel Wood-Stove Chimney Flue + White Curved Eave Exhaust Pipe (uploaded_media_0 right!) + Ridge-Peak Starlink Dish!
       var fluePt = hPt(2.05, 2.35, 0.52);
@@ -4444,11 +4632,10 @@
         mb.addLine(hPt(rpx, 2.55, zRail - 0.01), hPt(rpx, 3.53, zRail - 0.01), whiteFrame);
       }
 
-      // Little Red-Brick Garden Pillar with Pitched Terracotta Cap in the Y-Walkway Fork (98.0, 24.0) + Organ-Pipe Bamboo Planters
-      // (No stairs on either side of the house — the East and West corridors are smooth continuous stone-paved paths!)
-      var pilY = computeTerrainElevation(98.0, 24.0);
-      mb.addBox(98.0, pilY, 24.0, 0.46, 0.82, 0.46, 0.12, terracottaBrick, 0, ink);
-      mb.addCylinder(98.0, pilY + 0.82, 24.0, 0.38, 0.06, 0.22, 4, [0.72, 0.36, 0.18, 1.0], 0);
+      // Little Red-Brick Garden Pillar with Pitched Terracotta Cap at the Scanned Y-Walkway Fork Nose (99.45, 25.45) + Organ-Pipe Bamboo Planters
+      var pilY = computeTerrainElevation(99.45, 25.45);
+      mb.addBox(99.45, pilY, 25.45, 0.46, 0.82, 0.46, 0.12, terracottaBrick, 0, ink);
+      mb.addCylinder(99.45, pilY + 0.82, 25.45, 0.38, 0.06, 0.22, 4, [0.72, 0.36, 0.18, 1.0], 0);
       // Giant Golden-Bamboo Organ-Pipe Planters seated smoothly on the sloped garden border (paraiso-2025-aug-bamboo-organ-planters.jpg!)
       for (var bop = 0; bop < 7; bop++) {
         var bxOp = 94.8 + bop * 0.26;
@@ -4738,47 +4925,90 @@
         deferredDomeFilmTris.push([liftP0, liftP1, cupolaApex, domeFilmCol, domeFilmFlag]);
       }
 
-      // --- C. 3-Tier Concentric Stepped Basalt & Cobblestone Lake + Cut-Basalt Rim Blocks + SE Stone Peninsula + NW Water Spout (uploaded_media_2!) ---
-      var pondCx = 98.1, pondCz = 10.1;
+      // --- C. LiDAR-Calibrated D-Shaped / Stadium-Curved 3-Tier Stepped Basalt Lake + Ø 2.0m East Stone Peninsula Alcove + NW Water Spout! ---
+      //     Calibrated 1:1 from lado_casa_18_24_32.zip (verified_zoom_a_lado.jpg: X=94.8..102.7, Z=5.8..14.0):
       var pondRimY = computeTerrainElevation(94.6, 10.1);
       var basaltStone = [0.22, 0.25, 0.30, 1.0];
-      var basaltShelf = [0.34, 0.32, 0.30, 1.0];
+      var basaltShelf = [0.36, 0.34, 0.31, 1.0];
+      // Helper: stadium / D-shaped lake contour (straight East boardwalk wall at xEast, smoothly rounded North/West/South arc!)
+      function evalPondDContour(uParam, insetM) {
+        // uParam in [0..1] runs CCW around the West/North/South D-arc from NE corner (xEast, zNorth) -> West arc -> SE corner (xEast, zSouth)
+        var xEast = 102.65 - insetM * 0.45;
+        var xWest = 94.95 + insetM;
+        var zNorth = 5.95 + insetM;
+        var zSouth = 13.95 - insetM;
+        var zMid = (zNorth + zSouth) * 0.5;
+        var rZ = Math.max(0.8, (zSouth - zNorth) * 0.5);
+        var xArcCenter = Math.min(xEast - 0.4, xWest + rZ * 0.72);
+        if (uParam < 0.18) {
+          var tN = uParam / 0.18;
+          return [lerp(xEast, xArcCenter, tN), zNorth];
+        }
+        if (uParam > 0.82) {
+          var tS = (uParam - 0.82) / 0.18;
+          return [lerp(xArcCenter, xEast, tS), zSouth];
+        }
+        var ang = -Math.PI * 0.5 - ((uParam - 0.18) / 0.64) * Math.PI; // -90° (North) -> -180° (West) -> -270° (South)
+        var rxArc = Math.max(0.6, xArcCenter - xWest);
+        return [xArcCenter + Math.cos(ang) * rxArc, zMid + Math.sin(ang) * rZ];
+      }
+
+      var nPondArcSegs = 20;
       for (var ptier = 0; ptier < 3; ptier++) {
-        var rxT = 3.05 - ptier * 0.46;
-        var rzT = 4.05 - ptier * 0.50;
-        var yTier = pondRimY - 0.14 - ptier * 0.30;
+        var inOuter = ptier * 0.56;
+        var inInner = (ptier + 1) * 0.56;
+        var yTopT = pondRimY - 0.06 - ptier * 0.32;
+        var yBotT = yTopT - 0.34;
         var tierCol = (ptier % 2 === 0) ? basaltStone : basaltShelf;
-        mb.addBox(pondCx, yTier - 0.28, pondCz - rzT, rxT * 2 + 0.36, 0.34, 0.38, 0.04, tierCol, 0, ink);
-        mb.addBox(pondCx, yTier - 0.28, pondCz + rzT, rxT * 2 + 0.36, 0.34, 0.38, 0.04, tierCol, 0, ink);
-        mb.addBox(pondCx - rxT, yTier - 0.28, pondCz, 0.38, 0.34, rzT * 2 - 0.2, 0.04, tierCol, 0, ink);
-        mb.addBox(pondCx + rxT, yTier - 0.28, pondCz, 0.38, 0.34, rzT * 2 - 0.2, 0.04, tierCol, 0, ink);
+        var riserCol = (ptier % 2 === 0) ? [0.27, 0.23, 0.22, 1.0] : [0.20, 0.22, 0.26, 1.0];
+        for (var pasI = 0; pasI < nPondArcSegs; pasI++) {
+          var u0P = pasI / nPondArcSegs, u1P = (pasI + 1) / nPondArcSegs;
+          var o0 = evalPondDContour(u0P, inOuter), o1 = evalPondDContour(u1P, inOuter);
+          var i0 = evalPondDContour(u0P, inInner), i1 = evalPondDContour(u1P, inInner);
+          // Horizontal stepped basalt terrace tread
+          mb.addQuad([o0[0], yTopT, o0[1]], [o1[0], yTopT, o1[1]], [i1[0], yTopT, i1[1]], [i0[0], yTopT, i0[1]], tierCol, 0, [0, 1, 0]);
+          // Vertical mortared basalt riser stepping down into basin
+          mb.addQuad([i0[0], yBotT, i0[1]], [i0[0], yTopT, i0[1]], [i1[0], yTopT, i1[1]], [i1[0], yBotT, i1[1]], riserCol, 0);
+          mb.addLine([i0[0], yTopT + 0.005, i0[1]], [i1[0], yTopT + 0.005, i1[1]], [0.68, 0.65, 0.60, 0.45]);
+        }
+        // Straight East lakeside basalt wall below Bambu & Redes boardwalk
+        var eN0 = evalPondDContour(0, inOuter), eS0 = evalPondDContour(1, inOuter);
+        var eN1 = evalPondDContour(0, inInner), eS1 = evalPondDContour(1, inInner);
+        mb.addQuad([eS0[0], yTopT, eS0[1]], [eN0[0], yTopT, eN0[1]], [eN1[0], yTopT, eN1[1]], [eS1[0], yTopT, eS1[1]], tierCol, 0, [0, 1, 0]);
+        mb.addQuad([eS1[0], yBotT, eS1[1]], [eS1[0], yTopT, eS1[1]], [eN1[0], yTopT, eN1[1]], [eN1[0], yBotT, eN1[1]], riserCol, 0);
       }
-      // Individual Dark Cut-Basalt Rim Coping Blocks around the Pond + Semicircular SE Stone Peninsula Pocket + South Dome Retaining Wall (uploaded_media_2!)
-      for (var pBlk = 0; pBlk < 14; pBlk++) {
-        var bTone = (pBlk % 2 === 0) ? [0.25, 0.19, 0.18, 1.0] : [0.32, 0.26, 0.24, 1.0];
-        var zBlk = 6.15 + pBlk * 0.59;
-        mb.addBox(95.02, pondRimY - 0.12, zBlk, 0.42, 0.22, 0.52, 0.03, bTone, 0, ink);
-        mb.addBox(101.22, pondRimY - 0.12, zBlk, 0.42, 0.22, 0.52, 0.03, bTone, 0, ink);
+      // Cut-basalt rim coping stones along the curved D-perimeter + South mortared retaining curb below Dome
+      for (var pCop = 0; pCop < 18; pCop++) {
+        var cpP = evalPondDContour((pCop + 0.5) / 18, -0.08);
+        var cpNext = evalPondDContour(Math.min(1, (pCop + 1.0) / 18), -0.08);
+        var cpYaw = Math.atan2(cpNext[1] - cpP[1], cpNext[0] - cpP[0]);
+        var cpCol = (pCop % 2 === 0) ? [0.27, 0.21, 0.19, 1.0] : [0.34, 0.28, 0.25, 1.0];
+        mb.addBox(cpP[0], pondRimY - 0.10, cpP[1], 0.52, 0.18, 0.38, -cpYaw, cpCol, 0, ink);
       }
-      for (var pBlkX = 0; pBlkX < 10; pBlkX++) {
-        var bToneX = (pBlkX % 2 === 0) ? [0.28, 0.21, 0.19, 1.0] : [0.21, 0.18, 0.19, 1.0];
-        var xBlk = 95.45 + pBlkX * 0.58;
-        mb.addBox(xBlk, pondRimY - 0.12, 5.95, 0.52, 0.22, 0.42, 0.03, bToneX, 0, ink);
-        mb.addBox(xBlk, pondRimY - 0.10, 14.18, 0.52, 0.38, 0.44, 0.03, [0.42, 0.37, 0.32, 1.0], 0, curbWhite); // Mortared stone retaining wall below Dome!
+      for (var pBlkX = 0; pBlkX < 11; pBlkX++) {
+        var xBlk = 95.35 + pBlkX * 0.62;
+        mb.addBox(xBlk, pondRimY - 0.10, 14.18, 0.56, 0.36, 0.44, 0.03, [0.42, 0.37, 0.32, 1.0], 0, curbWhite);
       }
-      // Curved Semicircular Stone Peninsula Pocket on the SE Corner of the Pond right in front of Bambu & Redes (uploaded_media_2 center-right!)
-      for (var penS = 0; penS < 7; penS++) {
-        var penA = Math.PI * 0.55 + (penS / 6) * Math.PI * 0.85;
-        mb.addBox(101.05 + Math.cos(penA) * 0.92, pondRimY - 0.24, 12.65 + Math.sin(penA) * 0.92, 0.38, 0.34, 0.42, -penA, [0.26, 0.20, 0.19, 1.0], 0, ink);
+      // Sculpted Ø 2.0m Semicircular Mortared Basalt Peninsula Planter Alcove on the East side of the Lake (102.05, 11.95 — verified_zoom_a_lado.jpg!)
+      var penCx = 102.05, penCz = 11.95, penR = 1.02;
+      for (var penS = 0; penS < 9; penS++) {
+        var penA = Math.PI * 0.52 + (penS / 8) * Math.PI * 0.96;
+        mb.addBox(
+          penCx + Math.cos(penA) * penR, pondRimY - 0.48, penCz + Math.sin(penA) * penR,
+          0.38, 0.56, 0.40, -penA, (penS % 2 === 0) ? [0.28, 0.22, 0.20, 1.0] : [0.36, 0.30, 0.26, 1.0], 0, curbWhite
+        );
       }
-      // NW Water Inlet Pipe & Glistening Arcing Water Stream Pouring into the Lake (uploaded_media_2 bottom-left!)
+      mb.addCylinder(penCx - 0.28, pondRimY - 0.12, penCz, 0.68, 0.72, 0.18, 9, [0.24, 0.18, 0.13, 1.0], 0);
+      mb.addLeafCluster(penCx - 0.34, pondRimY + 0.16, penCz, 0.38, 0.22, 0.36, 0.4, 0, [0.18, 0.52, 0.24, 1.0], [0.34, 0.68, 0.28, 1.0]);
+
+      // NW Water Inlet Pipe & Glistening Arcing Water Stream Pouring into the Lake
       mb.addBranch([94.45, pondRimY + 0.12, 7.25], [95.32, pondRimY + 0.08, 7.35], 0.024, 0.022, 4, [0.36, 0.28, 0.22, 1.0]);
       mb.addBranch([95.32, pondRimY + 0.08, 7.35], [95.55, pondRimY - 0.20, 7.38], 0.022, 0.036, 4, [0.78, 0.94, 0.98, 0.88]);
-      // Hanging Spherical Black Rattan Egg-Chair between Dome Terrace and Bamboo Deck (uploaded_media_2 right!)
-      mb.addLine([102.05, pondRimY + 1.85, 14.65], [102.05, pondRimY + 1.05, 14.65], [0.18, 0.18, 0.20, 0.9]);
-      mb.addLowPolySphere(102.05, pondRimY + 0.78, 14.65, 0.36, 0.42, 0.34, 4, 7, [0.16, 0.17, 0.20, 0.92], 0);
-      // Deep Circular Basalt Stone Thermal-Refuge Well on the SW corner of the Pond (paraiso-2025-feb-terraced-stone-pond.jpg!)
-      var wellCx = 96.35, wellCz = 12.35;
+      // Hanging Spherical Black Rattan Egg-Chair between Dome Terrace and Bamboo Deck
+      mb.addLine([102.35, pondRimY + 1.85, 14.65], [102.35, pondRimY + 1.05, 14.65], [0.18, 0.18, 0.20, 0.9]);
+      mb.addLowPolySphere(102.35, pondRimY + 0.78, 14.65, 0.36, 0.42, 0.34, 4, 7, [0.16, 0.17, 0.20, 0.92], 0);
+      // Deep Circular Basalt Stone Thermal-Refuge Well inside the Basin
+      var wellCx = 97.45, wellCz = 11.45;
       for (var wsSeg = 0; wsSeg < 12; wsSeg++) {
         var wa = (wsSeg / 12) * Math.PI * 2;
         mb.addBox(
@@ -4789,17 +5019,17 @@
         );
       }
       mb.addCylinder(wellCx, pondRimY - 1.28, wellCz, 0.80, 0.80, 0.08, 12, [0.05, 0.24, 0.30, 1.0], 0);
-      // Translucent Rippling Water Sheet across the Pond Basin (drawn AFTER stepped shelves & cobblestone floor so underwater tiers remain visible!)
-      var wGridX = 5, wGridZ = 6;
-      var yWater = pondRimY - 0.22;
+      // Translucent D-Shaped Rippling Water Sheet across the Pond Basin (drawn AFTER stepped shelves so underwater basalt tiers shine through!)
+      var yWater = pondRimY - 0.24;
       var waterTranslucent = [0.10, 0.50, 0.58, 0.62];
-      for (var wxI = 0; wxI < wGridX; wxI++) {
-        var wxA = lerp(95.3, 100.9, wxI / wGridX), wxB = lerp(95.3, 100.9, (wxI + 1) / wGridX);
-        for (var wzI = 0; wzI < wGridZ; wzI++) {
-          var wzA = lerp(6.3, 13.9, wzI / wGridZ), wzB = lerp(6.3, 13.9, (wzI + 1) / wGridZ);
-          mb.addQuad([wxA, yWater, wzA], [wxA, yWater, wzB], [wxB, yWater, wzB], [wxB, yWater, wzA], waterTranslucent, 1.0);
-        }
+      var waterCenter = [99.4, yWater, 9.95];
+      for (var wArc = 0; wArc < nPondArcSegs; wArc++) {
+        var wp0 = evalPondDContour(wArc / nPondArcSegs, 0.42);
+        var wp1 = evalPondDContour((wArc + 1) / nPondArcSegs, 0.42);
+        mb.addTri(waterCenter, [wp0[0], yWater, wp0[1]], [wp1[0], yWater, wp1[1]], waterTranslucent, 1.0, [0, 1, 0]);
       }
+      var weN = evalPondDContour(0, 0.42), weS = evalPondDContour(1, 0.42);
+      mb.addTri(waterCenter, [weS[0], yWater, weS[1]], [weN[0], yWater, weN[1]], waterTranslucent, 1.0, [0, 1, 0]);
 
       // --- D1. Pergolado de Madeira & Deck Behind the Dome (105.35, 17.85 • 4.2m x 5.1m, IMG_6704.MOV #12..#15 & IMG_6420.MOV #1, #20!) ---
       var pgCx = 105.35, pgCz = 17.85, pgYaw = 0.05;
@@ -4815,8 +5045,15 @@
       mb.addBox(pgCx, pgY - 0.14, pgCz, 4.10, 0.38, 5.15, pgYaw, deckWeathered, 0, ink);
       var pgStepPos = pgPt(-0.1, -0.06, 2.75);
       mb.addBox(pgStepPos[0], pgY - 0.08, pgStepPos[2], 1.85, 0.20, 0.42, pgYaw, [0.50, 0.40, 0.32, 1.0], 0, ink);
-      var pgBridgePos = pgPt(-0.1, -0.10, -3.05);
-      mb.addBox(pgBridgePos[0], pgY - 0.12, pgBridgePos[2], 3.80, 0.36, 1.05, pgYaw, deckWeathered, 0);
+      // Scanned Crushed-Basalt Dark Gravel Transition Courtyard + Straight Terracotta-Brick South Threshold Curb into Bambu & Redes (verified_zoom_a_lado.jpg!)
+      var pgBridgePos = pgPt(-0.05, -0.10, -2.25);
+      mb.addBox(pgBridgePos[0], pgY + 0.02, pgBridgePos[2], 4.25, 0.16, 1.55, pgYaw, [0.27, 0.29, 0.33, 1.0], 0);
+      var brickCurbPos = pgPt(0.05, 0.12, -3.02);
+      mb.addBox(brickCurbPos[0], pgY + 0.14, brickCurbPos[2], 4.65, 0.14, 0.22, pgYaw + 0.05, [0.74, 0.39, 0.22, 1.0], 0, ink);
+      for (var gBld = -2; gBld <= 2; gBld++) {
+        var gbPt = pgPt(gBld * 0.78, 0.22, -1.48);
+        mb.addLowPolySphere(gbPt[0], pgY + 0.24, gbPt[2], 0.22, 0.14, 0.18, 3, 5, (gBld % 2 === 0) ? [0.66, 0.48, 0.26, 1.0] : [0.46, 0.42, 0.38, 1.0], 0);
+      }
       // Deck plank joint lines
       for (var dpl = -9; dpl <= 9; dpl++) {
         var pzPl = dpl * 0.26;
@@ -5178,6 +5415,21 @@
           mb.addLine(aPt(3.90, pyPlk, pc.zMid - pc.zSpan * 0.48), aPt(3.90, pyPlk, pc.zMid + pc.zSpan * 0.48), [0.28, 0.18, 0.10, 0.72]);
         }
       }
+      // Scanned Twin Carved Wooden Diamond / Lozenge Relief Plaques on the Center Pier (lz=0.0, ly=1.45 & 1.94 — fogueira_03 & fogueira_05!)
+      var diamondYs = [1.45, 1.94];
+      for (var dmi = 0; dmi < diamondYs.length; dmi++) {
+        var dyM = diamondYs[dmi];
+        var dTop = aPt(3.91, dyM + 0.18, 0.0), dBot = aPt(3.91, dyM - 0.18, 0.0);
+        var dL = aPt(3.91, dyM, 0.22), dR = aPt(3.91, dyM, -0.22), dApex = aPt(3.94, dyM, 0.0);
+        mb.addTri(dTop, dL, dApex, [0.72, 0.50, 0.28, 1.0], 0);
+        mb.addTri(dL, dBot, dApex, [0.50, 0.32, 0.17, 1.0], 0);
+        mb.addTri(dBot, dR, dApex, [0.44, 0.28, 0.15, 1.0], 0);
+        mb.addTri(dR, dTop, dApex, [0.68, 0.47, 0.26, 1.0], 0);
+        mb.addLine(dTop, dL, ink); mb.addLine(dL, dBot, ink); mb.addLine(dBot, dR, ink); mb.addLine(dR, dTop, ink);
+      }
+      // SW Workshop Rainwater Blue Barrel & Concrete Apron Boulders (verified_zoom_b_fogueira.jpg!)
+      var atBarrelPos = aPt(4.15, 0.0, 4.18);
+      mb.addCylinder(atBarrelPos[0], aY, atBarrelPos[2], 0.23, 0.24, 0.66, 8, [0.10, 0.44, 0.84, 1.0], 0);
       // Continuous Horizontal Hardwood Lintel Beam above the Twin Mirrored Gates (y = 2.46..2.62m)
       var lintelMid = aPt(3.78, 2.46, 0);
       mb.addBox(lintelMid[0], aY + 2.46, lintelMid[2], 0.22, 0.16, 7.84, aYaw, atWoodPier, 0, ink);
@@ -5484,59 +5736,173 @@
       mb.addCylinder(frostX, frostY + 0.42, frostZ, 0.28, 0.32, 0.54, 5, [0.93, 0.90, 0.78, 0.95], 0);
       mb.addCylinder(frostX + 0.08, frostY + 0.02, frostZ - 0.06, 0.16, 0.11, 0.38, 5, [0.91, 0.88, 0.76, 0.95], 0);
 
-      // --- F. Casinha (79.72, 9.68 • Video u2 t=2..5: Sculpted Terracotta-Ochre Cob Walls w/ Oval Niches + Blue Tile Porch + Ochre Rockery!) ---
-      var cCx = 79.72, cCz = 9.68, cYaw = 0.066;
+      // --- F. Casinha (79.35, 9.75 • Calibrated 1:1 from 334MB LiDAR scan casinha_18_23_27.zip!) ---
+      //     True L-shaped bioconstruction cottage (South + West terracotta-brick/cob rooms) + North-East Open Covered Veranda
+      //     with 0.90m Masonry Colonnette Balustrade, Asymmetric Gable + Golden-Tan Corner Hip Roof, Woodstove Counter & Herb Ring!
+      var cCx = 79.35, cCz = 9.75, cYaw = 0.066;
       var cY = computeTerrainElevation(cCx, cCz);
-      mb.addGroundShadowDisc(cCx, cCz, 4.3, sun.dir);
-      var cobTerracotta = [0.72, 0.45, 0.24, 1.0];
-      mb.addBox(cCx, cY - 0.25, cCz, 8.25, 2.90, 6.30, cYaw, cobTerracotta, 0, ink);
-      addAlignedPitchedRoof(cCx, cY + 2.65, cCz, 8.85, 6.90, 1.28, cYaw, [0.58, 0.60, 0.62, 1.0]);
-      // Blue-and-white ceramic tiled porch threshold + crisp white door + sculpted oval cob niches + white-framed window!
-      mb.addBox(cCx - 2.35, cY - 0.01, cCz + 3.05, 2.10, 0.06, 1.05, cYaw, [0.22, 0.42, 0.74, 1.0], 0, whiteFrame);
-      mb.addBox(cCx - 1.95, cY + 0.05, cCz + 3.16, 0.98, 2.05, 0.08, cYaw, whiteFrame, 0, ink);
-      mb.addBox(cCx + 1.55, cY + 0.95, cCz + 3.20, 1.25, 0.95, 0.08, cYaw, glassCol, glassFlag, whiteFrame);
-      for (var cnR = 0; cnR < 3; cnR++) {
-        for (var cnC = 0; cnC < 3; cnC++) {
-          mb.addLowPolySphere(cCx - 0.65 + cnC * 0.46, cY + 0.65 + cnR * 0.56, cCz + 3.19, 0.14, 0.18, 0.05, 3, 5, [0.54, 0.31, 0.15, 1.0], 0);
-        }
+      var cCos = Math.cos(cYaw), cSin = Math.sin(cYaw);
+      function casPt(lx, ly, lz) {
+        return [cCx + lx * cCos - lz * cSin, cY + ly, cCz + lx * cSin + lz * cCos];
       }
-      // Low Ochre Fieldstone Rockery Border opposite Casinha's White-Curbed Sidewalk (Video u2 t=0, t=4 toe of orchard slope!)
-      for (var rk = 0; rk < 13; rk++) {
-        if (rk === 6) continue; // West stone walkway junction!
-        var rkX = 74.2 + rk * 0.76;
-        var rkZ = 14.35 + rk * 0.06;
+      mb.addGroundShadowDisc(cCx, cCz, 4.5, sun.dir);
+      var cobTerracotta = [0.71, 0.44, 0.24, 1.0];
+      var cobPlaster = [0.66, 0.56, 0.45, 1.0];
+      var brickPierWarm = [0.78, 0.46, 0.22, 1.0];
+      var casBalustradeCol = [0.60, 0.57, 0.52, 1.0];
+
+      // 1) Grounded Concrete/Stone Foundation Slab & Perimeter Apron (8.15m x 6.75m, lx = -4.05..+4.05, lz = -3.35..+3.35)
+      mb.addBox(cCx, cY - 0.20, cCz, 8.20, 0.24, 6.80, cYaw, [0.54, 0.53, 0.50, 1.0], 0, curbSide);
+
+      // 2) Enclosed L-Shaped Terracotta-Brick & Earth-Plastered Rooms:
+      //    - South Wing (full width lx = -3.95..+3.95, lz = +0.35..+3.25 -> 7.90m x 2.90m, wall height 2.12m)
+      var sWingPos = casPt(0.0, 0.04, 1.80);
+      mb.addBox(sWingPos[0], cY + 0.04, sWingPos[2], 7.90, 2.12, 2.90, cYaw, cobPlaster, 0, ink);
+      //    - West Wing (lx = -3.95..-1.45, lz = -3.25..+0.40 -> 2.50m x 3.65m, rising to ridge!)
+      var wWingPos = casPt(-2.70, 0.04, -1.42);
+      mb.addBox(wWingPos[0], cY + 0.04, wWingPos[2], 2.50, 2.08, 3.65, cYaw, cobTerracotta, 0, ink);
+      //    - Warm Ochre-Brick SW Corner Pier + Vertical Slit Lattice Window + White Vertical Trim Post (verified_elev_casinha_south.jpg X=75.6..77.3m!)
+      var swPierPos = casPt(-2.98, 0.04, 1.82);
+      mb.addBox(swPierPos[0], cY + 0.04, swPierPos[2], 1.96, 2.13, 2.94, cYaw, brickPierWarm, 0, ink);
+      var slitWinPos = casPt(-2.62, 1.08, 3.30);
+      mb.addBox(slitWinPos[0], cY + 1.08, slitWinPos[2], 0.34, 0.68, 0.08, cYaw, [0.20, 0.18, 0.17, 1.0], 0, whiteFrame);
+      var whiteTrimPost = casPt(-1.96, 0.04, 3.30);
+      mb.addBox(whiteTrimPost[0], cY + 0.04, whiteTrimPost[2], 0.14, 2.12, 0.09, cYaw, whiteFrame, 0);
+      //    - Central South Doorway/Window Panel (lx = -0.35), Turquoise Circular Wall Medallion (lx = +2.45) & East High Square Window (lz = +2.15)!
+      var sDoorPos = casPt(-0.35, 0.05, 3.28);
+      mb.addBox(sDoorPos[0], cY + 0.05, sDoorPos[2], 0.96, 1.94, 0.08, cYaw, [0.76, 0.74, 0.70, 1.0], 0, whiteFrame);
+      var medPos = casPt(2.45, 0.88, 3.30);
+      mb.addLowPolySphere(medPos[0], cY + 0.88, medPos[2], 0.24, 0.24, 0.06, 4, 8, [0.16, 0.68, 0.56, 1.0], 0);
+      var eBrickFace = casPt(3.92, 0.04, 1.80);
+      mb.addBox(eBrickFace[0], cY + 0.04, eBrickFace[2], 0.14, 2.12, 2.86, cYaw, cobTerracotta, 0, ink);
+      var eHighWin = casPt(3.98, 1.36, 2.15);
+      mb.addBox(eHighWin[0], cY + 1.36, eHighWin[2], 0.09, 0.52, 0.58, cYaw, glassCol, glassFlag, whiteFrame);
+
+      // 3) North-East Open Covered Veranda (lx = -1.45..+3.95, lz = -3.25..+0.35 -> 5.40m x 3.60m) w/ 0.90m Colonnette Balustrade!
+      //    (Matches verified_elev_casinha_east.jpg Z=6.4..10.2m open baluster railing, corner pillar, blue chair/hammock & woodstove counter!)
+      var balBaseE = casPt(3.86, 0.04, -1.45), balTopE = casPt(3.86, 0.82, -1.45);
+      mb.addBox(balBaseE[0], cY + 0.04, balBaseE[2], 0.20, 0.18, 3.56, cYaw, casBalustradeCol, 0, ink);
+      mb.addBox(balTopE[0], cY + 0.82, balTopE[2], 0.24, 0.10, 3.60, cYaw, casBalustradeCol, 0, curbWhite);
+      for (var ebIdx = 0; ebIdx < 7; ebIdx++) {
+        var bzBal = lerp(-3.05, 0.05, ebIdx / 6);
+        var bColPos = casPt(3.86, 0.22, bzBal);
+        mb.addBox(bColPos[0], cY + 0.22, bColPos[2], 0.15, 0.60, 0.18, cYaw, casBalustradeCol, 0, ink);
+      }
+      var balBaseN = casPt(1.22, 0.04, -3.16), balTopN = casPt(1.22, 0.82, -3.16);
+      mb.addBox(balBaseN[0], cY + 0.04, balBaseN[2], 5.18, 0.18, 0.20, cYaw, casBalustradeCol, 0, ink);
+      mb.addBox(balTopN[0], cY + 0.82, balTopN[2], 5.22, 0.10, 0.24, cYaw, casBalustradeCol, 0, curbWhite);
+      for (var nbIdx = 0; nbIdx < 6; nbIdx++) {
+        var bxBal = lerp(-1.15, 3.55, nbIdx / 5);
+        var nbColPos = casPt(bxBal, 0.22, -3.16);
+        mb.addBox(nbColPos[0], cY + 0.22, nbColPos[2], 0.18, 0.60, 0.15, cYaw, casBalustradeCol, 0, ink);
+      }
+      // NE & Center Veranda Masonry Support Pillars + Clay/Brick Woodstove Counter & Cobalt-Blue Veranda Chair!
+      var nePost = casPt(3.82, 0.90, -3.14), midVPost = casPt(1.25, 0.90, -3.14);
+      mb.addBox(nePost[0], cY + 0.90, nePost[2], 0.24, 0.82, 0.24, cYaw, casBalustradeCol, 0, ink);
+      mb.addBox(midVPost[0], cY + 0.90, midVPost[2], 0.22, 0.82, 0.22, cYaw, woodDark, 0);
+      var stoveCounter = casPt(-0.55, 0.04, -0.35);
+      mb.addBox(stoveCounter[0], cY + 0.04, stoveCounter[2], 1.45, 0.86, 0.68, cYaw, brickPierWarm, 0, ink);
+      var vBlueChair = casPt(2.55, 0.35, -0.45);
+      mb.addLowPolySphere(vBlueChair[0], cY + 0.72, vBlueChair[2], 0.36, 0.42, 0.34, 3, 6, [0.10, 0.48, 0.88, 1.0], 0);
+
+      // 4) Asymmetric Gable Roof + Golden-Tan NE Corner Veranda Hip Roof (verified_zoom_c_casinha.jpg & verified_elev_casinha_east.jpg!):
+      //    Ridge runs East-West at lz = +0.38 (y = +2.50m -> 4.92m), dropping gently South to +2.06m (lz=+3.68) and sweeping North over Veranda to +1.68m (lz=-3.62)!
+      var casRoofMain = [0.46, 0.42, 0.38, 1.0];
+      var casRoofGold = [0.68, 0.50, 0.24, 1.0];
+      var rX0 = -4.38, rXM = 1.65, rX1 = 4.38;
+      var rZN = -3.62, rZR = 0.38, rZS = 3.68;
+      var yRN = 1.68, yRR = 2.50, yRS = 2.06;
+      // Gable infill triangles along the ridge plane (lz = +0.38)
+      mb.addTri(casPt(-3.95, 2.12, rZS - 0.42), casPt(-3.95, 2.12, rZN + 0.38), casPt(-3.95, yRR - 0.04, rZR), cobTerracotta, 0);
+      mb.addTri(casPt(3.95, 2.12, rZR), casPt(3.95, 2.12, rZS - 0.42), casPt(3.95, yRR - 0.04, rZR), cobTerracotta, 0);
+      // South Roof Slope (full width rX0..rX1, ridge rZR -> South eave rZS)
+      mb.addQuad(casPt(rX1, yRS, rZS), casPt(rX0, yRS, rZS), casPt(rX0, yRR, rZR), casPt(rX1, yRR, rZR), casRoofMain, 0);
+      // North-West Main Roof Slope (rX0..rXM, North eave rZN -> ridge rZR)
+      mb.addQuad(casPt(rX0, yRN, rZN), casPt(rXM, yRN, rZN), casPt(rXM, yRR, rZR), casPt(rX0, yRR, rZR), casRoofMain, 0);
+      // Golden-Tan North-East Corner Hip Veranda Roof (rXM..rX1,lz=rZN..rZR — iconic bright golden hip in verified_zoom_c_casinha.jpg!)
+      var hipPeak = casPt(rXM + 0.55, yRR - 0.02, rZR);
+      mb.addTri(casPt(rXM, yRN, rZN), casPt(rX1, yRN, rZN), hipPeak, casRoofGold, 0);
+      mb.addTri(casPt(rX1, yRN, rZN), casPt(rX1, yRR - 0.22, rZR), hipPeak, casRoofGold, 0);
+      mb.addTri(casPt(rXM, yRN, rZN), hipPeak, casPt(rXM, yRR, rZR), casRoofGold, 0);
+      mb.addLine(casPt(rX0, yRR + 0.01, rZR), casPt(rX1, yRR + 0.01, rZR), ink);
+      mb.addLine(casPt(rX1, yRN, rZN), hipPeak, ink);
+
+      // SW Circular Stone Herb Planter Ring (Ø 1.30m at 75.75, 14.75) + Low Ochre Fieldstone Rockery Border along Casinha's South Sidewalk!
+      var herbRingY = computeTerrainElevation(75.75, 14.75);
+      mb.addCylinder(75.75, herbRingY - 0.05, 14.75, 0.64, 0.66, 0.24, 10, [0.46, 0.44, 0.42, 1.0], 0);
+      mb.addLeafCluster(75.75, herbRingY + 0.24, 14.75, 0.46, 0.18, 0.46, 0.2, 0, [0.18, 0.54, 0.26, 1.0], [0.34, 0.70, 0.30, 1.0]);
+      for (var rk = 0; rk < 12; rk++) {
+        if (rk === 4) continue; // West stone walkway junction at X=77.85!
+        var rkX = 74.8 + rk * 0.78;
+        var rkZ = 14.45 + rk * 0.06;
         var rkY = computeTerrainElevation(rkX, rkZ);
         mb.addLowPolySphere(rkX, rkY + 0.16, rkZ, 0.34, 0.20, 0.26, 3, 5, (rk % 2 === 0) ? [0.72, 0.50, 0.25, 1.0] : [0.58, 0.39, 0.21, 1.0], 0);
       }
 
-      // --- G. Área do Fogo (70.0, 13.55 • Video u2 t=0,1: Natural Boulder Fire Ring on Green Lawn + Wagon-Wheel Bench + Half-Moon Stone Border!) ---
-      var fCx = 70.0, fCz = 13.55;
+      // --- G. Área do Fogo & Meia-Lua Amphitheater (71.15, 13.55 • Calibrated 1:1 from 1.65M-vertex scan fogueira_18_23_55.zip!) ---
+      var fCx = 71.15, fCz = 13.55;
       var fY = computeTerrainElevation(fCx, fCz);
-      // Natural ring of 10 warm ochre & basalt boulders sitting directly on the 2.40m green lawn (no giant brown platform!)
-      for (var fSt = 0; fSt < 10; fSt++) {
-        var fStA = (fSt / 10) * Math.PI * 2;
-        mb.addLowPolySphere(
-          fCx + Math.cos(fStA) * 0.62, fY + 0.14, fCz + Math.sin(fStA) * 0.62,
-          0.22, 0.16, 0.20, 3, 5, (fSt % 2 === 0) ? [0.64, 0.44, 0.24, 1.0] : [0.36, 0.28, 0.24, 1.0], 0
+      // Semi-circular crushed dark-basalt gravel amphitheater apron around the fire pit (verified_zoom_b_fogueira.jpg!)
+      var amphSegs = 14;
+      for (var amS = 0; amS < amphSegs; amS++) {
+        var amA0 = -0.15 + (amS / amphSegs) * (Math.PI + 0.30);
+        var amA1 = -0.15 + ((amS + 1) / amphSegs) * (Math.PI + 0.30);
+        mb.addTri(
+          [fCx, fY + 0.025, fCz + 0.25],
+          [fCx + Math.cos(amA1) * 3.85, fY + 0.025, fCz + 0.25 + Math.sin(amA1) * 3.95],
+          [fCx + Math.cos(amA0) * 3.85, fY + 0.025, fCz + 0.25 + Math.sin(amA0) * 3.95],
+          (amS % 2 === 0) ? [0.25, 0.27, 0.30, 1.0] : [0.22, 0.25, 0.28, 1.0], 0, [0, 1, 0]
         );
       }
-      mb.addCylinder(fCx, fY + 0.02, fCz, 0.52, 0.52, 0.12, 10, [0.16, 0.11, 0.09, 1.0], 0);
-      mb.addBox(fCx, fY + 0.16, fCz, 0.78, 0.11, 0.13, 0.45, woodDark, 0);
-      mb.addBox(fCx, fY + 0.18, fCz, 0.78, 0.11, 0.13, -0.55, woodWarm, 0);
-      var firePulse = 0.88 + 0.12 * Math.sin((state.timeSec || 0) * 6.5);
-      mb.addLowPolySphere(fCx, fY + 0.52, fCz, 0.38 * firePulse, 0.52 * firePulse, 0.38 * firePulse, 4, 6, [1.0, 0.48, 0.10, 0.96], 2.0);
-      // Curved Half-Moon Dry-Stone Border Wall (Meia-Lua) + Rustic Wagon-Wheel Timber Bench under the shade tree (Video u2 t=1!)
-      for (var fb = 0; fb < 8; fb++) {
-        var fa = 0.25 + (fb / 7) * 2.55;
-        var wallBX = fCx + Math.cos(fa) * 2.85;
-        var wallBZ = fCz + Math.sin(fa) * 2.55;
-        var wallBY = computeTerrainElevation(wallBX, wallBZ);
-        mb.addBox(wallBX, wallBY - 0.04, wallBZ, 0.88, 0.42, 0.40, -fa + Math.PI * 0.5, [0.46, 0.34, 0.25, 1.0], 0, ink);
+      // Natural Ø 1.16m ring of 12 warm ochre & basalt boulders + white wood-ash bed + crossed logs & glowing campfire!
+      for (var fSt = 0; fSt < 12; fSt++) {
+        var fStA = (fSt / 12) * Math.PI * 2;
+        mb.addLowPolySphere(
+          fCx + Math.cos(fStA) * 0.58, fY + 0.14, fCz + Math.sin(fStA) * 0.58,
+          0.20, 0.16, 0.18, 3, 5, (fSt % 2 === 0) ? [0.64, 0.44, 0.24, 1.0] : [0.38, 0.32, 0.29, 1.0], 0
+        );
       }
-      var cartBenchY = computeTerrainElevation(72.6, 11.6);
-      mb.addBox(72.6, cartBenchY + 0.36, 11.6, 1.35, 0.10, 0.52, 0.15, woodWarm, 0, ink);
-      mb.addCylinder(71.95, cartBenchY + 0.02, 11.6, 0.34, 0.34, 0.08, 10, woodDark, 0);
-      mb.addCylinder(73.25, cartBenchY + 0.02, 11.6, 0.34, 0.34, 0.08, 10, woodDark, 0);
+      mb.addCylinder(fCx, fY + 0.03, fCz, 0.48, 0.48, 0.10, 10, [0.76, 0.75, 0.73, 1.0], 0); // white wood-ash core!
+      mb.addBox(fCx, fY + 0.15, fCz, 0.74, 0.10, 0.12, 0.45, woodDark, 0);
+      mb.addBox(fCx, fY + 0.17, fCz, 0.74, 0.10, 0.12, -0.55, woodWarm, 0);
+      var firePulse = 0.88 + 0.12 * Math.sin((state.timeSec || 0) * 6.5);
+      mb.addLowPolySphere(fCx, fY + 0.50, fCz, 0.36 * firePulse, 0.50 * firePulse, 0.36 * firePulse, 4, 6, [1.0, 0.48, 0.10, 0.96], 2.0);
+
+      // Monumental ~9.6m-Span, 1.12m-Tall 4-Course Curved Dry-Stone Ochre & Basalt Retaining Wall ('Meia-Lua' — fogueira_03 & verified_zoom_b_fogueira.jpg!)
+      // Sweeps from (65.8, 16.2) outside Ateliê's SW corner around (71.2, 18.35) up to (74.9, 14.4) near Casinha's SW corner!
+      var mlCols = 16;
+      for (var mlI = 0; mlI < mlCols; mlI++) {
+        var mlFrac = (mlI + 0.5) / mlCols;
+        // Smooth semi-elliptical arc from West-SW (angle PI*0.88) -> South apex (PI*0.50) -> East-NE (PI*0.04)
+        var mlAng = lerp(Math.PI * 0.90, Math.PI * 0.04, mlFrac);
+        var mlX = 70.45 - Math.cos(mlAng) * 4.75;
+        var mlZ = 14.15 + Math.sin(mlAng) * 4.25;
+        var mlBaseY = Math.min(2.48, computeTerrainElevation(mlX, mlZ));
+        var endTaper = Math.sin(clamp(mlFrac * 1.08 + 0.04, 0.18, 0.96) * Math.PI);
+        var nCoursesML = (endTaper < 0.48) ? 3 : 4;
+        var tangYaw = -Math.atan2(Math.cos(mlAng) * 4.25, Math.sin(mlAng) * 4.75);
+        for (var mlR = 0; mlR < nCoursesML; mlR++) {
+          var stSeed = hashString01('ml_' + mlI + '_' + mlR);
+          var stColML = fieldstonePalette[(mlI + mlR * 2) % fieldstonePalette.length];
+          mb.addBox(
+            mlX + Math.cos(mlAng) * (-mlR * 0.03),
+            mlBaseY + mlR * 0.27,
+            mlZ + Math.sin(mlAng) * (mlR * 0.03),
+            0.66 + stSeed * 0.12, 0.26, 0.44,
+            tangYaw + (stSeed - 0.5) * 0.16, stColML, 0, [0.24, 0.16, 0.11, 0.55]
+          );
+        }
+        // Earthen hillside backing & lush cascading shrubs along the crest of the Meia-Lua retaining wall (fogueira_03 U=0..+3m!)
+        var topWallY = mlBaseY + nCoursesML * 0.27;
+        mb.addBox(mlX - Math.cos(mlAng) * 0.34, mlBaseY, mlZ + Math.sin(mlAng) * 0.34, 0.68, nCoursesML * 0.26, 0.52, tangYaw, [0.42, 0.26, 0.16, 1.0], 0);
+        if (mlI % 3 === 1) {
+          mb.addLeafCluster(mlX - Math.cos(mlAng) * 0.26, topWallY + 0.14, mlZ + Math.sin(mlAng) * 0.26, 0.38, 0.20, 0.34, mlI * 0.7, 0, [0.20, 0.56, 0.22, 1.0], [0.42, 0.76, 0.26, 1.0]);
+        }
+      }
+      var cartBenchY = computeTerrainElevation(73.1, 11.4);
+      mb.addBox(73.1, cartBenchY + 0.36, 11.4, 1.35, 0.10, 0.52, 0.18, woodWarm, 0, ink);
+      mb.addCylinder(72.45, cartBenchY + 0.02, 11.4, 0.34, 0.34, 0.08, 10, woodDark, 0);
+      mb.addCylinder(73.75, cartBenchY + 0.02, 11.4, 0.34, 0.34, 0.08, 10, woodDark, 0);
 
       // --- H. Depósito (48.68, 15.0 • Video u1 t=0,1: Open-Sided Timber-Post Shed w/ Silver-White Tarpaulin Roof, Stacked Lumber & Wagon Wheels!) ---
       var dpCx = 48.68, dpCz = 15.0, dpYaw = 0.34;
@@ -5571,19 +5937,20 @@
 
       // --- I. Tapered Mortared Cut-Basalt Retaining Wall (2.95 m on the Left X=93.4 -> 0.30 m on the Right X=111.9!) ---
       //     Holds up the +3.0 m Palmeira-Azul upper triangle & street while the stone car ramp climbs alongside its north face!
-      var wallSegs = 28;
+      //     Calibrated 1:1 to 13_basalt_wall_and_ramp_from_house.jpg: (88.0, 41.30) -> (112.1, 47.25), plus Stone Water-Meter Cubby at X=104.6 & Tap at X=108.8!
+      var wallSegs = 32;
       var basaltWallCol = [0.36, 0.28, 0.24, 1.0];
       var basaltBackCol = [0.30, 0.24, 0.20, 1.0];
       var basaltCapCol = [0.64, 0.62, 0.59, 1.0];
       var mortarJointCol = [0.80, 0.77, 0.72, 0.68];
       var wallHalfThick = 0.24;
-      // Normal perpendicular to (93.4, 41.0 -> 111.9, 44.8): dx=18.5, dz=3.8, len=18.886
-      var wNx = -3.8 / 18.886, wNz = 18.5 / 18.886; // points South (+Z) into the upper terrace!
+      // Normal perpendicular to (88.0, 41.30 -> 112.1, 47.25): dx=24.1, dz=5.95, len=24.824
+      var wNx = -5.95 / 24.824, wNz = 24.1 / 24.824; // points South (+Z) into the upper terrace!
 
       for (var rw = 0; rw < wallSegs; rw++) {
         var wt0 = rw / wallSegs, wt1 = (rw + 1) / wallSegs;
-        var wx0 = lerp(93.4, 111.9, wt0), wz0 = lerp(41.0, 44.8, wt0);
-        var wx1 = lerp(93.4, 111.9, wt1), wz1 = lerp(41.0, 44.8, wt1);
+        var wx0 = lerp(88.0, 112.1, wt0), wz0 = lerp(41.30, 47.25, wt0);
+        var wx1 = lerp(88.0, 112.1, wt1), wz1 = lerp(41.30, 47.25, wt1);
         var wp0 = computeRetainingWallRampProfile(wx0);
         var wp1 = computeRetainingWallRampProfile(wx1);
         var yBot0 = wp0.rampY - 0.18, yBot1 = wp1.rampY - 0.18;
@@ -5631,11 +5998,23 @@
         mb.addQuad(shA0, shB0, shB1, shA1, [0.20, 0.53, 0.27, 1.0], 0, [0, 1, 0]);
       }
 
+      // Scanned Protruding Mortared Stone Utility / Water-Meter Box against the Garage Basalt Wall (X=104.6, 13_basalt_wall_and_ramp_from_house.jpg!)
+      var cubProf = computeRetainingWallRampProfile(104.6);
+      var cubYaw = Math.atan2(5.95, 24.1);
+      var cubCx = 104.6 - wNx * 0.52, cubCz = cubProf.wallZ - wNz * 0.52;
+      mb.addBox(cubCx, cubProf.rampY, cubCz, 0.96, 1.14, 0.62, cubYaw, [0.48, 0.39, 0.32, 1.0], 0, mortarJointCol);
+      mb.addBox(cubCx, cubProf.rampY + 1.14, cubCz, 1.04, 0.07, 0.68, cubYaw, basaltCapCol, 0);
+      mb.addBox(cubCx - wNx * 0.14, cubProf.rampY + 0.18, cubCz - wNz * 0.14, 0.42, 0.72, 0.38, cubYaw, [0.16, 0.14, 0.13, 1.0], 0);
+      // Blue Garden Water Tap Standpipe on East Garage Wall (X=108.8 in 13_basalt_wall_and_ramp_from_house.jpg!)
+      var tapWProf = computeRetainingWallRampProfile(108.8);
+      var wTapX = 108.8 - wNx * 0.36, wTapZ = tapWProf.wallZ - wNz * 0.36;
+      mb.addCylinder(wTapX, tapWProf.rampY, wTapZ, 0.028, 0.026, 0.58, 5, [0.18, 0.54, 0.78, 1.0], 0);
+
       // Rustic Wooden Fence Posts & Twin Wire Guard along the Upper Wall Crest (construcao-muro-pedra-orgao-bambu.jpg!)
       var prevFenceTop = null, prevFenceMid = null;
       for (var fp = 0; fp <= 9; fp++) {
-        var ftP = 0.06 + (fp / 9) * 0.94; // stops cleanly before the 0.30 m right-hand car entrance at X=93.4!
-        var fxP = lerp(93.4, 111.9, ftP), fzP = lerp(41.00, 44.80, ftP);
+        var ftP = 0.14 + (fp / 9) * 0.86; // stops cleanly before the 0.30 m right-hand car entrance!
+        var fxP = lerp(88.0, 112.1, ftP), fzP = lerp(41.30, 47.25, ftP);
         var fyP = computeRetainingWallRampProfile(fxP).wallTopY;
         mb.addCylinder(fxP, fyP - 0.05, fzP, 0.045, 0.040, 0.72, 5, [0.52, 0.40, 0.26, 1.0], 0);
         var curTop = [fxP, fyP + 0.60, fzP], curMid = [fxP, fyP + 0.34, fzP];
@@ -5645,6 +6024,152 @@
         }
         prevFenceTop = curTop;
         prevFenceMid = curMid;
+      }
+
+      // =======================================================================
+      // GARAGE SUSPENDED FLOWERS WIRE SYSTEM (2 MAIN POSTS <-> BASALT STONE WALL)
+      // & 5 SMALL JASMINE POSTS PROVIDING CAR SHADE (gar_01b & gar_04 LiDAR scan!)
+      // =======================================================================
+      var mainPostTimberCol = [0.40, 0.27, 0.17, 1.0];
+      var smallPostTimberCol = [0.48, 0.33, 0.20, 1.0];
+      var steelWireCol = [0.80, 0.84, 0.88, 0.86];
+      var mpW = GARAGE_SUSPENDED_ARBOR.mainPosts[0];
+      var mpE = GARAGE_SUSPENDED_ARBOR.mainPosts[1];
+      var mpWBaseY = Math.max(5.90, computeTerrainElevation(mpW.x, mpW.z));
+      var mpEBaseY = Math.max(5.90, computeTerrainElevation(mpE.x, mpE.z));
+      var mpWTopY = mpWBaseY + mpW.heightM;
+      var mpETopY = mpEBaseY + mpE.heightM;
+
+      // 1) Two Tall Main Wire-Coordinating Posts (Ø ~17cm eucalyptus/hardwood trunks w/ concrete plinth & steel cable collar rings!)
+      for (var mpi = 0; mpi < GARAGE_SUSPENDED_ARBOR.mainPosts.length; mpi++) {
+        var mp = GARAGE_SUSPENDED_ARBOR.mainPosts[mpi];
+        var mpBy = (mpi === 0) ? mpWBaseY : mpEBaseY;
+        mb.addCylinder(mp.x, mpBy - 0.08, mp.z, 0.125, 0.115, 0.22, 6, concreteGrey, 0);
+        mb.addCylinder(mp.x, mpBy + 0.10, mp.z, mp.radiusM, mp.radiusM * 0.88, mp.heightM - 0.10, 7, mainPostTimberCol, 0);
+        mb.addCylinder(mp.x, mpBy + mp.heightM - 0.14, mp.z, mp.radiusM * 1.08, mp.radiusM * 1.08, 0.07, 7, silverTrim, 0);
+      }
+
+      // Master North Spine Steel Cable connecting the tops of the 2 Tall Main Posts (with gentle 5cm catenary dip)
+      var spineAnchorY0 = mpWTopY - 0.08, spineAnchorY1 = mpETopY - 0.08;
+      var spineSegs = 6;
+      for (var spS = 0; spS < spineSegs; spS++) {
+        var st0 = spS / spineSegs, st1 = (spS + 1) / spineSegs;
+        var sag0 = 4.0 * st0 * (1.0 - st0) * 0.055;
+        var sag1 = 4.0 * st1 * (1.0 - st1) * 0.055;
+        mb.addLine(
+          [lerp(mpW.x, mpE.x, st0), lerp(spineAnchorY0, spineAnchorY1, st0) - sag0, lerp(mpW.z, mpE.z, st0)],
+          [lerp(mpW.x, mpE.x, st1), lerp(spineAnchorY0, spineAnchorY1, st1) - sag1, lerp(mpW.z, mpE.z, st1)],
+          steelWireCol
+        );
+      }
+
+      // 2) 5 Small Posts on the North-East ("other") Side of the Car Holding Fragrant Climbing Jasmines & Car-Shade Canopy!
+      var jPosts = GARAGE_SUSPENDED_ARBOR.jasminePosts;
+      var jasmineLeafDark = [0.13, 0.44, 0.20, 1.0];
+      var jasmineLeafLush = [0.20, 0.56, 0.26, 1.0];
+      var jasmineWhiteStar = [0.97, 0.97, 0.95, 1.0];
+      var jasminePinkBud = [0.95, 0.72, 0.80, 1.0];
+      for (var jpi = 0; jpi < jPosts.length; jpi++) {
+        var jp = jPosts[jpi];
+        var jpBy = Math.max(5.90, computeTerrainElevation(jp.x, jp.z));
+        var jpTopY = jpBy + jp.heightM;
+        mb.addCylinder(jp.x, jpBy - 0.06, jp.z, 0.054, 0.048, jp.heightM + 0.06, 6, smallPostTimberCol, 0);
+        // Twining woody jasmine vine stem & lush climbing foliage column around each of the 5 small posts
+        mb.addBranch([jp.x + 0.06, jpBy + 0.05, jp.z + 0.04], [jp.x - 0.05, jpBy + jp.heightM * 0.55, jp.z + 0.06], 0.022, 0.018, 4, [0.36, 0.26, 0.16, 1.0]);
+        mb.addLowPolySphere(jp.x, jpBy + jp.heightM * 0.62, jp.z + 0.06, 0.26, 0.42, 0.24, 3, 5, jasmineLeafDark, 0);
+        mb.addLowPolySphere(jp.x - 0.08, jpTopY - 0.05, jp.z + 0.18, 0.44, 0.22, 0.42, 3, 6, jasmineLeafLush, 0);
+        mb.addJewel(jp.x - 0.04, jpTopY + 0.12, jp.z + 0.22, 0.072, 0.7, jasmineWhiteStar, 0);
+
+        // Horizontal trellis rails & wires linking the 5 small jasmine posts + tie-up wires to the overhead system
+        if (jpi < jPosts.length - 1) {
+          var jpNext = jPosts[jpi + 1];
+          var jnBy = Math.max(5.90, computeTerrainElevation(jpNext.x, jpNext.z));
+          mb.addBranch([jp.x, jpBy + jp.heightM - 0.06, jp.z], [jpNext.x, jnBy + jpNext.heightM - 0.06, jpNext.z], 0.026, 0.026, 4, smallPostTimberCol);
+          mb.addLine([jp.x, jpBy + 1.45, jp.z], [jpNext.x, jnBy + 1.45, jpNext.z], steelWireCol);
+
+          // Cantilevered Jasmine Car-Shade Canopy projecting perpendicularly along inward normal (-0.2396, +0.9709) ~0.80m & ~1.55m into the garage car bay
+          var midJx = (jp.x + jpNext.x) * 0.5, midJz = (jp.z + jpNext.z) * 0.5;
+          var shadeY = (jpTopY + jnBy + jpNext.heightM) * 0.5 + 0.10;
+          var garInNx = -0.2396, garInNz = 0.9709;
+          var carShadeX1 = midJx + garInNx * 0.80, carShadeZ1 = midJz + garInNz * 0.80;
+          var carShadeX2 = midJx + garInNx * 1.55, carShadeZ2 = midJz + garInNz * 1.55;
+          mb.addLine([midJx, shadeY - 0.08, midJz], [carShadeX2, shadeY + 0.12, carShadeZ2], steelWireCol);
+          mb.addLowPolySphere(carShadeX1, shadeY + 0.04, carShadeZ1, 0.62, 0.17, 0.56, 3, 6, jasmineLeafLush, 0);
+          mb.addLowPolySphere(carShadeX2, shadeY + 0.12, carShadeZ2, 0.56, 0.15, 0.52, 3, 6, jasmineLeafDark, 0);
+          mb.addJewel(carShadeX1 + 0.12, shadeY + 0.18, carShadeZ1 + 0.08, 0.075, 0.65, jasmineWhiteStar, 0);
+          mb.addJewel(carShadeX2 - 0.08, shadeY + 0.22, carShadeZ2 - 0.06, 0.068, 0.65, (jpi % 2 === 0) ? jasminePinkBud : jasmineWhiteStar, 0);
+        }
+      }
+      // Collinear tie-back trellis wires connecting the two ends of the 5 small jasmine posts into the 2 Tall Main Posts!
+      var jFirstBy = Math.max(5.90, computeTerrainElevation(jPosts[0].x, jPosts[0].z));
+      var jLast = jPosts[jPosts.length - 1];
+      var jLastBy = Math.max(5.90, computeTerrainElevation(jLast.x, jLast.z));
+      mb.addLine([mpW.x, mpWBaseY + 2.10, mpW.z], [jPosts[0].x, jFirstBy + jPosts[0].heightM - 0.06, jPosts[0].z], steelWireCol);
+      mb.addLine([mpW.x, mpWBaseY + 1.45, mpW.z], [jPosts[0].x, jFirstBy + 1.45, jPosts[0].z], steelWireCol);
+      mb.addLine([jLast.x, jLastBy + jLast.heightM - 0.06, jLast.z], [mpE.x, mpEBaseY + 2.10, mpE.z], steelWireCol);
+      mb.addLine([jLast.x, jLastBy + 1.45, jLast.z], [mpE.x, mpEBaseY + 1.45, mpE.z], steelWireCol);
+
+      // 3) 6 Overhead Tensioned Wires Spanning Between the Stone Basalt Wall and the 2 Main Posts / Spine Cable + 9 Suspended Flower Baskets!
+      var hangingFlowerPalette = [
+        [0.92, 0.24, 0.58, 1.0], // Vibrant magenta trailing petunia
+        [0.96, 0.42, 0.30, 1.0], // Coral-red hanging begonia/geranium
+        [0.98, 0.78, 0.16, 1.0], // Golden-yellow hanging bidens
+        [0.64, 0.30, 0.88, 1.0], // Violet-purple trailing verbena
+        [0.96, 0.94, 0.96, 1.0]  // Cascading white jasmine/alyssum
+      ];
+      var potTerracottaCol = [0.68, 0.36, 0.20, 1.0];
+      var wireCount = GARAGE_SUSPENDED_ARBOR.wireCount;
+      var potCounter = 0;
+      for (var wi = 0; wi < wireCount; wi++) {
+        var wt = wi / (wireCount - 1);
+        // North anchor along the Master Spine Cable between the 2 Tall Main Posts
+        var nAx = lerp(mpW.x, mpE.x, wt);
+        var nAz = lerp(mpW.z, mpE.z, wt);
+        var nAy = lerp(spineAnchorY0, spineAnchorY1, wt) - 4.0 * wt * (1.0 - wt) * 0.055;
+
+        // South anchor pinned via short steel eye-pin bracket onto the Stone Basalt Retaining Wall coping!
+        var sAx = lerp(101.55, 108.75, wt);
+        var sWallProf = computeRetainingWallRampProfile(sAx);
+        var sAz = sWallProf.wallZ - 0.16;
+        var sAy = sWallProf.wallTopY + 0.14;
+        mb.addLine([sAx, sWallProf.wallTopY, sAz], [sAx, sAy, sAz], silverTrim);
+
+        // Draw 6-segment catenary wire across the garage sky (~2.85m clearance above the 5.90m cobblestones!)
+        var cSegs = 6;
+        for (var cs = 0; cs < cSegs; cs++) {
+          var ct0 = cs / cSegs, ct1 = (cs + 1) / cSegs;
+          var cSag0 = 4.0 * ct0 * (1.0 - ct0) * 0.14;
+          var cSag1 = 4.0 * ct1 * (1.0 - ct1) * 0.14;
+          mb.addLine(
+            [lerp(nAx, sAx, ct0), lerp(nAy, sAy, ct0) - cSag0, lerp(nAz, sAz, ct0)],
+            [lerp(nAx, sAx, ct1), lerp(nAy, sAy, ct1) - cSag1, lerp(nAz, sAz, ct1)],
+            steelWireCol
+          );
+        }
+
+        // Suspend hanging flower baskets along the overhead wires (matching gar_01b mid-air detections!)
+        var potPositionsOnWire = (wi % 2 === 1 && wi < wireCount - 1) ? [0.36, 0.68] : [0.52];
+        for (var pwi = 0; pwi < potPositionsOnWire.length; pwi++) {
+          if (potCounter >= GARAGE_SUSPENDED_ARBOR.suspendedFlowerBaskets) break;
+          var ptU = potPositionsOnWire[pwi];
+          var pxPot = lerp(nAx, sAx, ptU);
+          var pzPot = lerp(nAz, sAz, ptU);
+          var pyWire = lerp(nAy, sAy, ptU) - 4.0 * ptU * (1.0 - ptU) * 0.14;
+          var pyRim = pyWire - 0.30;
+          var flCol = hangingFlowerPalette[potCounter % hangingFlowerPalette.length];
+
+          // 3-wire hanger bridle + terracotta/coco hanging basket + trailing green cascade & vibrant blossoms!
+          mb.addLine([pxPot, pyWire, pzPot], [pxPot - 0.10, pyRim, pzPot - 0.08], silverTrim);
+          mb.addLine([pxPot, pyWire, pzPot], [pxPot + 0.10, pyRim, pzPot - 0.08], silverTrim);
+          mb.addLine([pxPot, pyWire, pzPot], [pxPot, pyRim, pzPot + 0.11], silverTrim);
+          mb.addCylinder(pxPot, pyRim - 0.14, pzPot, 0.08, 0.135, 0.15, 6, potTerracottaCol, 0);
+          mb.addLowPolySphere(pxPot, pyRim - 0.03, pzPot, 0.21, 0.14, 0.21, 3, 6, [0.18, 0.54, 0.24, 1.0], 0);
+          mb.addLowPolySphere(pxPot, pyRim - 0.20, pzPot, 0.14, 0.18, 0.14, 3, 5, [0.15, 0.46, 0.21, 1.0], 0);
+          mb.addJewel(pxPot - 0.11, pyRim + 0.04, pzPot + 0.08, 0.072, 0.85, flCol, 0);
+          mb.addJewel(pxPot + 0.10, pyRim - 0.02, pzPot - 0.09, 0.068, 0.85, flCol, 0);
+          mb.addJewel(pxPot, pyRim - 0.26, pzPot + 0.04, 0.062, 1.1, flCol, 0);
+          potCounter++;
+        }
       }
     }
 
@@ -5815,7 +6340,8 @@
       }
     }
 
-    // 5. Append deferred see-through Home Office window glass & Geodesic Dome film AFTER all outdoor structures, Pergolado, Lake & 142 trees!
+    // 5. Flush deferred terrain-hugging ground shadows (AFTER all opaque patios, pavements & curbs!), then see-through window glass & Dome film!
+    mb.flushGroundShadows();
     for (var dwq = 0; dwq < deferredWindowQuads.length; dwq++) {
       var dq = deferredWindowQuads[dwq];
       mb.addQuad(dq[0], dq[1], dq[2], dq[3], dq[4], dq[5]);
@@ -6841,6 +7367,9 @@
     WALK_PRESETS: WALK_PRESETS,
     HOUSE_FLOOR_LABELS: HOUSE_FLOOR_LABELS,
     SCANNED_HOUSE_INTERIOR: SCANNED_HOUSE_INTERIOR,
+    GARAGE_SUSPENDED_ARBOR: GARAGE_SUSPENDED_ARBOR,
+    SCANNED_EXTERIOR_ZONES: SCANNED_EXTERIOR_ZONES,
+    FRONT_COURTYARD_CURVES: FRONT_COURTYARD_CURVES,
     PARAISO_GEO_PIN: PARAISO_GEO_PIN,
     BOTANICAL_ARCHETYPES: BOTANICAL_ARCHETYPES,
     toHouseLocal: toHouseLocal,

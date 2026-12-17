@@ -3167,7 +3167,7 @@ permalink: /lote/
     <span class="lote-toolbar-sep" role="separator" aria-orientation="vertical"></span>
 
     <div class="lote-toolbar-group" role="group" aria-label="Mapa base e construções">
-      <button type="button" class="layer-toggle-chip lote-pressable" style="--layer-color: #38bdf8;" data-layer-id="structures" aria-pressed="false" title="Alternar camada de construções, caminhos de pedra e limites">
+      <button type="button" class="layer-toggle-chip lote-pressable" style="--layer-color: #38bdf8;" data-layer-id="structures" aria-pressed="true" title="Alternar camada de construções, caminhos de pedra e limites">
         <i class="bi bi-house-gear-fill" aria-hidden="true"></i>
         <span>Construções</span>
       </button>
@@ -3497,61 +3497,72 @@ permalink: /lote/
         <g class="map-structure-group" data-structure-id="stone-paths">
           <!-- Camada 1: Meio-fio branco externo unificado -->
           <g fill="rgba(226, 232, 240, 0.90)" stroke="rgba(226, 232, 240, 0.90)" stroke-linecap="round" stroke-linejoin="round">
-            <!-- Calçada Frontal e Lateral da Casinha -->
-            <polygon points="736.0,123.0 837.5,129.5 836.5,141.5 735.0,135.0" stroke-width="2.0" />
+            <!-- Calçada Frontal e Lateral da Casinha + Passeio de Pedras Contornando o Lago em D (Calibrado no LiDAR 3D!) -->
+            <polygon points="748.0,125.0 836.5,131.0 835.5,143.0 747.0,137.0" stroke-width="2.0" />
+            <path d="M 944.5 143.5 L 940.5 112.0 L 941.5 72.0 Q 943.5 55.5, 962.0 54.8 L 1028.0 58.5" fill="none" stroke-width="13.2" />
             <!-- Pátio Frontal de Pedra do Subsolo (em frente às portas verdes da fachada 3 pisos voltada p/ o Lago) -->
             <polygon points="882.5,142.5 953.5,148.5 952.5,160.5 882.0,154.5" stroke-width="1.8" />
             <!-- Terraço Frontal Sul em Lajota Terracota da Casa 6×6m -->
             <polygon points="877.5,294.5 948.5,301.0 947.0,318.0 876.0,311.8" stroke-width="2.0" />
-
-            <!-- Pátio Arredondado (Linha Azul), Contorno Leste da Ilha (Linha Verde), Caminho da Escada em Calçamento (Linha Vermelha) e Reconexão c/ a Saída de Calçamento / Garagem mais abaixo -->
+            <!-- Entrada Curva Sudoeste (SW) Alargada do Terraço da Casa 6×6m (Calibrada no LiDAR 3D!) -->
             <path
-              d="M 932.0 307.0
-                 C 933.0 317.0, 945.0 321.0, 958.0 323.0
-                 C 967.0 325.0, 971.0 329.0, 971.0 333.0
-                 C 971.0 337.0, 964.0 339.0, 956.0 340.0
-                 C 949.0 341.0, 945.0 346.0, 945.0 353.0
-                 C 945.0 359.0, 949.0 363.0, 953.0 366.0
-                 C 957.0 369.0, 961.0 372.0, 960.0 376.0
-                 C 959.0 380.0, 948.0 383.0, 943.0 390.0
-                 C 941.0 393.0, 939.5 395.0, 934.0 393.5
-                 L 852.0 358.5
-                 L 848.0 383.5
-                 L 934.0 410.0
-                 L 972.0 418.0
-                 L 1119.0 448.0
-                 L 1114.0 388.0
-                 L 992.0 368.0
-                 C 998.0 352.0, 999.0 336.0, 993.0 326.0
-                 C 986.0 317.0, 974.0 313.0, 965.0 308.0
+              d="M 848.8 281.2 C 858.5 286.8, 869.5 288.5, 880.2 288.8 L 878.6 307.3 C 866.5 306.2, 854.5 298.8, 843.2 289.8 Z"
+              stroke-width="2.0" />
+
+            <!-- Pátio Arredondado (Curva em S Superior >= 1,15m livre), Entrada Sudeste (SE) Aberta do Terraço, Contorno Leste da Ilha Expandida, Garagem Ampla c/ Baia NE e Rampa de Pedras Rente ao Muro (Calibrado 1:1 no LiDAR 3D!) -->
+            <path
+              d="M 933.9 312.0
+                 C 935.2 319.5, 945.5 324.8, 960.5 327.8
+                 C 968.8 329.5, 972.2 331.8, 971.6 334.8
+                 C 970.8 338.0, 961.5 339.2, 952.5 341.2
+                 C 946.0 343.0, 944.2 348.5, 946.2 355.8
+                 C 948.5 362.2, 951.8 367.8, 952.2 373.5
+                 C 952.4 378.8, 946.2 384.5, 941.8 391.5
+                 C 939.6 396.2, 939.4 400.5, 938.0 399.5
+                 L 880.0 377.1
+                 L 840.0 354.0
+                 L 838.0 384.5
+                 L 880.0 413.0
+                 L 945.0 429.0
+                 L 1121.0 472.5
+                 L 1118.5 397.3
+                 L 1016.0 372.0
+                 C 1013.8 362.5, 1010.2 352.8, 1004.5 343.0
+                 C 998.5 332.5, 988.5 324.5, 977.5 318.5
+                 C 969.5 313.0, 966.2 306.5, 966.5 298.5
+                 L 953.5 298.5
+                 C 949.5 297.2, 946.5 295.6, 945.1 294.3
+                 L 943.5 312.8
                  Z"
               stroke-width="2.0" />
 
             <!-- Caminho Diagonal em Tijolo/Pedra Espinha-de-Peixe: Casinha -> Lado Direito do Pátio Frontal do Subsolo -->
             <path d="M 835.5 135.2 C 858.0 137.0, 879.0 140.2, 895.0 145.0" fill="none" stroke-width="12.2" />
             <path d="M 832.0 139.0 L 882.5 157.5" fill="none" stroke-width="12.2" />
-            <!-- Caminho Lateral Oeste da Casa (rampa suave contínua acompanhando os 2 A-Frames até a borda Oeste do Terraço Sul) -->
-            <path d="M 881.0 156.0 L 874.5 232.0 L 879.0 232.5 L 876.5 303.5" fill="none" stroke-width="13.8" />
+            <!-- Caminho Lateral Oeste da Casa (rampa suave contínua acompanhando os 2 A-Frames até a Entrada Curva Sudoeste do Terraço Sul) -->
+            <path d="M 881.0 156.0 L 874.5 232.0 L 875.5 288.5" fill="none" stroke-width="13.8" />
             <!-- Corredor Lateral Leste da Casa (ao lado externo do sistema de drenagem pluvial e junto ao Portal do Domo até a borda Leste do Terraço Sul) -->
             <path d="M 966.5 155.5 L 966.0 187.5 L 962.5 218.0 L 956.5 248.0 L 948.2 308.0" fill="none" stroke-width="13.0" />
             <!-- Conexão p/ o Portal Oeste do Domo -->
             <path d="M 966.0 187.5 L 972.5 187.5" fill="none" stroke-width="10.5" />
 
-            <!-- Caminho Curvo Oeste: Casinha -> Gramado Oeste -> Canto Sudoeste do Terraço da Casa -->
-            <path d="M 784.0 133.0 L 784.5 172.0 L 790.0 206.0 L 791.0 225.0 C 792.0 236.0, 798.0 243.0, 810.0 251.0 L 860.0 289.5 C 867.0 295.0, 872.5 300.5, 876.8 304.0" fill="none" stroke-width="12.5" />
+            <!-- Caminho Curvo Oeste: Casinha -> Pilar/Santuário de Tijolo na Curva (801.5, 235.5) -> Entrada Curva Sudoeste do Terraço da Casa & Abrigo de Garrafas -->
+            <path d="M 778.5 138.5 L 784.5 185.0 L 790.5 234.0 C 792.5 242.5, 798.5 248.5, 811.0 258.5 L 846.0 285.5" fill="none" stroke-width="12.5" />
 
-            <!-- Caminho Curvo ao Sul do Domo + Extensão Leste entre as Ameixas -->
-            <path d="M 966.0 198.0 C 968.0 214.0, 970.0 235.0, 984.0 251.0 L 1011.0 268.0 L 1038.0 271.5 C 1048.0 272.0, 1052.0 267.0, 1052.5 256.0 L 1052.0 205.0" fill="none" stroke-width="12.5" />
-            <!-- Arco Inferior da Bifurcação: (1011, 268) -> Curva Arredondada do Pátio e Ilha -->
-            <path d="M 1011.0 268.0 C 990.0 269.0, 972.0 276.0, 962.0 291.0 C 958.0 300.0, 958.0 310.0, 962.0 318.0" fill="none" stroke-width="13.0" />
+            <!-- Caminho Curvo ao Sul do Domo + Bifurcação em Y (1003.5, 264.5) + Extensão Leste até o Pergolado (Calibrado 1:1 no LiDAR lado_casa!) -->
+            <path d="M 965.5 206.0 C 967.5 218.0, 972.0 235.0, 982.0 247.0 L 1003.5 264.5 L 1038.5 272.5 C 1049.5 273.0, 1054.5 267.5, 1055.0 256.5 L 1054.5 204.0" fill="none" stroke-width="12.5" />
+            <!-- Arco Inferior da Bifurcação em Y: (1003.5, 264.5) -> Ilha Triangular Verde -> Garganta do Pátio Frontal (960.0, 298.5) -->
+            <path d="M 1003.5 264.5 C 985.0 268.5, 968.5 279.0, 960.0 298.5" fill="none" stroke-width="13.0" />
           </g>
 
           <!-- Camada 2: Revestimento Interno Unificado em Pedra Cinza-Escura e Pátio de Tijolo/Pedra Frontal -->
           <g stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="736.0,123.0 837.5,129.5 836.5,141.5 735.0,135.0" class="map-structure-shape" fill="url(#stone-path-pattern)" stroke="none" />
-            <!-- Canteiro / Mureta Baixa de Pedra Seca Ocre em frente à Calçada da Casinha (início suave do talude Fogueira -> Casinha -> Pomar) -->
-            <polyline points="742.0,143.2 762.0,144.8 781.0,146.2" fill="none" stroke="#d97706" stroke-width="3.2" stroke-dasharray="4,1.8" stroke-linecap="round" pointer-events="none" />
-            <polyline points="790.5,146.8 815.0,148.5 834.0,150.5" fill="none" stroke="#d97706" stroke-width="3.2" stroke-dasharray="4,1.8" stroke-linecap="round" pointer-events="none" />
+            <polygon points="748.0,125.0 836.5,131.0 835.5,143.0 747.0,137.0" class="map-structure-shape" fill="url(#stone-path-pattern)" stroke="none" />
+            <path d="M 944.5 143.5 L 940.5 112.0 L 941.5 72.0 Q 943.5 55.5, 962.0 54.8 L 1028.0 58.5" fill="none" stroke="url(#stone-path-pattern)" stroke-width="10.6" />
+            <!-- Anel Circular de Ervas (Ø 1,3m em 757.5, 147.5) + Mureta Baixa de Pedra Seca Ocre em frente à Calçada da Casinha -->
+            <circle cx="757.5" cy="147.5" r="6.4" fill="rgba(22, 101, 52, 0.45)" stroke="#cbd5e1" stroke-width="1.0" pointer-events="none" />
+            <polyline points="748.0,144.2 764.0,145.5 773.5,146.2" fill="none" stroke="#d97706" stroke-width="3.2" stroke-dasharray="4,1.8" stroke-linecap="round" pointer-events="none" />
+            <polyline points="786.5,147.0 815.0,149.0 834.0,150.8" fill="none" stroke="#d97706" stroke-width="3.2" stroke-dasharray="4,1.8" stroke-linecap="round" pointer-events="none" />
             <polygon points="883.0,143.2 953.0,149.0 952.0,159.8 882.5,154.0" class="map-structure-shape" fill="rgba(198, 162, 128, 0.82)" stroke="rgba(226, 232, 240, 0.65)" stroke-width="0.8" />
             <!-- Juntas irregulares das lajes de pedra do pátio frontal do subsolo -->
             <line x1="900.5" y1="144.6" x2="899.5" y2="155.3" stroke="rgba(120, 92, 68, 0.55)" stroke-width="0.7" pointer-events="none" />
@@ -3561,124 +3572,191 @@ permalink: /lote/
             <polygon points="901.5,136.0 916.2,137.1 915.7,143.6 901.0,142.5" fill="rgba(116, 72, 46, 0.82)" stroke="#cbd5e1" stroke-width="0.9" pointer-events="none" />
             <polygon points="917.2,137.2 924.8,137.8 924.3,144.2 916.7,143.6" fill="rgba(182, 168, 152, 0.88)" stroke="#e2e8f0" stroke-width="0.8" pointer-events="none" />
             <polygon points="925.8,137.5 951.8,139.6 951.2,146.4 925.3,144.3" fill="rgba(116, 72, 46, 0.82)" stroke="#cbd5e1" stroke-width="0.9" pointer-events="none" />
-            <!-- Terraço Frontal Sul da Casa 6×6m (lajota terracota + borda em mosaico azul + daybed redondo + banco de concreto) -->
+            <!-- Terraço Frontal Sul da Casa 6×6m (lajota terracota + borda em mosaico azul + daybed redondo + condensadora AC + poltrona azul — entrada SE livre!) -->
             <polygon points="878.0,295.0 948.0,301.4 946.6,317.4 876.5,311.2" class="map-structure-shape" fill="rgba(180, 108, 72, 0.78)" stroke="rgba(226, 232, 240, 0.55)" stroke-width="0.8" />
             <line x1="876.5" y1="311.2" x2="946.6" y2="317.4" stroke="#38bdf8" stroke-width="1.35" pointer-events="none" />
             <circle cx="891.5" cy="304.2" r="5.4" fill="rgba(120, 74, 46, 0.88)" stroke="#fef3c7" stroke-width="0.9" pointer-events="none" />
-            <rect x="933.5" y="309.5" width="9.6" height="4.2" rx="0.8" transform="rotate(5.2 938.3 311.6)" fill="rgba(203, 213, 225, 0.85)" stroke="#64748b" stroke-width="0.7" pointer-events="none" />
+            <rect x="900.2" y="297.2" width="4.8" height="3.0" rx="0.4" transform="rotate(4.9 902.6 298.7)" fill="#e2e8f0" stroke="#64748b" stroke-width="0.6" pointer-events="none" />
+            <rect x="920.5" y="299.2" width="7.2" height="3.8" rx="0.5" transform="rotate(4.9 924.1 301.1)" fill="rgba(146, 100, 58, 0.88)" stroke="#fde68a" stroke-width="0.6" pointer-events="none" />
+            <rect x="937.2" y="302.6" width="5.6" height="5.6" rx="1.0" transform="rotate(-15 940.0 305.4)" fill="#2563eb" stroke="#bfdbfe" stroke-width="0.7" pointer-events="none" />
+            <!-- Canteiro Circular & Cúpula de Bambu no Gramado Frontal (Ø 1,45m) + Anel Circular + Abrigo Sudoeste de Tijolos e Garrafas c/ Laje Plana (828.5, 318.5 — LiDAR casinha!) -->
+            <circle cx="888.5" cy="336.5" r="7.4" fill="rgba(120, 74, 46, 0.52)" stroke="#fde68a" stroke-width="1.0" stroke-dasharray="2.2,1.2" pointer-events="none" />
+            <circle cx="905.5" cy="353.0" r="5.2" fill="rgba(34, 197, 94, 0.25)" stroke="#cbd5e1" stroke-width="0.9" pointer-events="none" />
+            <g transform="rotate(8.0 828.5 318.5)" pointer-events="none">
+              <rect x="814.2" y="302.8" width="28.6" height="31.4" rx="1.2" fill="rgba(148, 163, 184, 0.36)" stroke="#e2e8f0" stroke-width="1.15" />
+              <rect x="815.8" y="304.4" width="6.2" height="5.2" fill="#c2410c" stroke="#fed7aa" stroke-width="0.6" />
+              <line x1="822.2" y1="305.5" x2="840.2" y2="305.5" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="1.6,1.1" />
+              <line x1="840.8" y1="306.5" x2="840.8" y2="331.5" stroke="#34d399" stroke-width="1.8" stroke-dasharray="1.8,1.1" />
+            </g>
             <path
-              d="M 932.0 307.0
-                 C 933.0 317.0, 945.0 321.0, 958.0 323.0
-                 C 967.0 325.0, 971.0 329.0, 971.0 333.0
-                 C 971.0 337.0, 964.0 339.0, 956.0 340.0
-                 C 949.0 341.0, 945.0 346.0, 945.0 353.0
-                 C 945.0 359.0, 949.0 363.0, 953.0 366.0
-                 C 957.0 369.0, 961.0 372.0, 960.0 376.0
-                 C 959.0 380.0, 948.0 383.0, 943.0 390.0
-                 C 941.0 393.0, 939.5 395.0, 934.0 393.5
-                 L 852.0 358.5
-                 L 848.0 383.5
-                 L 934.0 410.0
-                 L 972.0 418.0
-                 L 1119.0 448.0
-                 L 1114.0 388.0
-                 L 992.0 368.0
-                 C 998.0 352.0, 999.0 336.0, 993.0 326.0
-                 C 986.0 317.0, 974.0 313.0, 965.0 308.0
+              d="M 848.8 281.2 C 858.5 286.8, 869.5 288.5, 880.2 288.8 L 878.6 307.3 C 866.5 306.2, 854.5 298.8, 843.2 289.8 Z"
+              class="map-structure-shape"
+              fill="url(#stone-path-pattern)"
+              stroke="none" />
+            <path
+              d="M 933.9 312.0
+                 C 935.2 319.5, 945.5 324.8, 960.5 327.8
+                 C 968.8 329.5, 972.2 331.8, 971.6 334.8
+                 C 970.8 338.0, 961.5 339.2, 952.5 341.2
+                 C 946.0 343.0, 944.2 348.5, 946.2 355.8
+                 C 948.5 362.2, 951.8 367.8, 952.2 373.5
+                 C 952.4 378.8, 946.2 384.5, 941.8 391.5
+                 C 939.6 396.2, 939.4 400.5, 938.0 399.5
+                 L 880.0 377.1
+                 L 840.0 354.0
+                 L 838.0 384.5
+                 L 880.0 413.0
+                 L 945.0 429.0
+                 L 1121.0 472.5
+                 L 1118.5 397.3
+                 L 1016.0 372.0
+                 C 1013.8 362.5, 1010.2 352.8, 1004.5 343.0
+                 C 998.5 332.5, 988.5 324.5, 977.5 318.5
+                 C 969.5 313.0, 966.2 306.5, 966.5 298.5
+                 L 953.5 298.5
+                 C 949.5 297.2, 946.5 295.6, 945.1 294.3
+                 L 943.5 312.8
                  Z"
               class="map-structure-shape"
               fill="url(#stone-path-pattern)"
               stroke="none" />
-            <!-- Meio-fio interno separando a Garagem/Calçada (5,90m) da Rampa de Pedras Rente ao Muro que sobe acompanhando os Cedros-Portugueses até a Rua (+3m) -->
+            <!-- Meio-fio interno separando o Pátio Amplo da Garagem (5,90m) da Rampa de Pedras Rente ao Muro (X=100.5 -> 88.0 -> Estrada Leste +3m) -->
             <path
-              d="M 1096.0 406.5 L 992.0 385.0 C 984.0 387.0, 980.0 398.5, 972.0 400.2 L 948.0 400.2 L 934.0 393.5 L 852.0 358.5"
+              d="M 1012.0 409.5 L 945.0 393.1 L 880.0 377.1 L 840.0 354.0"
               fill="none"
-              stroke="rgba(226, 232, 240, 0.82)"
+              stroke="rgba(226, 232, 240, 0.85)"
               stroke-width="1.5"
               pointer-events="none" />
-            <!-- Juntas transversais das pedras na Rampa de Carros (Divisa Jair -> Cedros-Portugueses -> Rua) -->
-            <line x1="876.0" y1="368.7" x2="872.5" y2="391.2" stroke="rgba(148, 163, 184, 0.42)" stroke-width="0.9" pointer-events="none" />
-            <line x1="904.0" y1="380.6" x2="900.5" y2="399.8" stroke="rgba(148, 163, 184, 0.42)" stroke-width="0.9" pointer-events="none" />
-            <line x1="1008.0" y1="388.5" x2="1006.5" y2="424.9" stroke="rgba(148, 163, 184, 0.42)" stroke-width="0.9" pointer-events="none" />
-            <line x1="1036.0" y1="394.2" x2="1034.5" y2="430.7" stroke="rgba(148, 163, 184, 0.42)" stroke-width="0.9" pointer-events="none" />
-            <line x1="1064.0" y1="399.9" x2="1062.5" y2="436.4" stroke="rgba(148, 163, 184, 0.42)" stroke-width="0.9" pointer-events="none" />
-            <line x1="1092.0" y1="405.7" x2="1090.5" y2="442.2" stroke="rgba(148, 163, 184, 0.42)" stroke-width="0.9" pointer-events="none" />
+            <!-- Juntas transversais das pedras na Rampa de Carros (X=100.5 -> 88.0 -> Estrada Leste) -->
+            <line x1="862.0" y1="366.8" x2="858.5" y2="397.8" stroke="rgba(148, 163, 184, 0.45)" stroke-width="0.9" pointer-events="none" />
+            <line x1="892.0" y1="380.1" x2="889.0" y2="414.2" stroke="rgba(148, 163, 184, 0.45)" stroke-width="0.9" pointer-events="none" />
+            <line x1="922.0" y1="387.5" x2="919.0" y2="421.8" stroke="rgba(148, 163, 184, 0.45)" stroke-width="0.9" pointer-events="none" />
+            <line x1="952.0" y1="394.9" x2="949.0" y2="429.2" stroke="rgba(148, 163, 184, 0.45)" stroke-width="0.9" pointer-events="none" />
+            <line x1="982.0" y1="402.2" x2="979.0" y2="436.6" stroke="rgba(148, 163, 184, 0.45)" stroke-width="0.9" pointer-events="none" />
+            <line x1="1012.0" y1="409.5" x2="1009.0" y2="444.0" stroke="rgba(148, 163, 184, 0.45)" stroke-width="0.9" pointer-events="none" />
 
             <path d="M 835.5 135.2 C 858.0 137.0, 879.0 140.2, 895.0 145.0" fill="none" stroke="rgba(176, 102, 66, 0.88)" stroke-width="9.6" />
             <path d="M 832.0 139.0 L 882.5 157.5" fill="none" stroke="url(#stone-path-pattern)" stroke-width="9.8" />
-            <path d="M 881.0 156.0 L 874.5 232.0 L 879.0 232.5 L 876.5 303.5" fill="none" stroke="url(#stone-path-pattern)" stroke-width="11.2" />
+            <path d="M 881.0 156.0 L 874.5 232.0 L 875.5 288.5" fill="none" stroke="url(#stone-path-pattern)" stroke-width="11.2" />
             <path d="M 966.5 155.5 L 966.0 187.5 L 962.5 218.0 L 956.5 248.0 L 948.2 308.0" fill="none" stroke="url(#stone-path-pattern)" stroke-width="10.4" />
             <path d="M 966.0 187.5 L 972.5 187.5" fill="none" stroke="url(#stone-path-pattern)" stroke-width="8.2" />
-            <path d="M 784.0 133.0 L 784.5 172.0 L 790.0 206.0 L 791.0 225.0 C 792.0 236.0, 798.0 243.0, 810.0 251.0 L 860.0 289.5 C 867.0 295.0, 872.5 300.5, 876.8 304.0" fill="none" stroke="url(#stone-path-pattern)" stroke-width="10.0" />
-            <path d="M 966.0 198.0 C 968.0 214.0, 970.0 235.0, 984.0 251.0 L 1011.0 268.0 L 1038.0 271.5 C 1048.0 272.0, 1052.0 267.0, 1052.5 256.0 L 1052.0 205.0" fill="none" stroke="url(#stone-path-pattern)" stroke-width="10.0" />
-            <path d="M 1011.0 268.0 C 990.0 269.0, 972.0 276.0, 962.0 291.0 C 958.0 300.0, 958.0 310.0, 962.0 318.0" fill="none" stroke="url(#stone-path-pattern)" stroke-width="10.5" />
+            <path d="M 778.5 138.5 L 784.5 185.0 L 790.5 234.0 C 792.5 242.5, 798.5 248.5, 811.0 258.5 L 846.0 285.5" fill="none" stroke="url(#stone-path-pattern)" stroke-width="10.0" />
+            <path d="M 965.5 206.0 C 967.5 218.0, 972.0 235.0, 982.0 247.0 L 1003.5 264.5 L 1038.5 272.5 C 1049.5 273.0, 1054.5 267.5, 1055.0 256.5 L 1054.5 204.0" fill="none" stroke="url(#stone-path-pattern)" stroke-width="10.0" />
+            <path d="M 1003.5 264.5 C 985.0 268.5, 968.5 279.0, 960.0 298.5" fill="none" stroke="url(#stone-path-pattern)" stroke-width="10.5" />
 
-            <!-- Degraus do Caminho da Escada (Linha Vermelha: entre a curva azul superior e a reconexão c/ o calçamento inferior) -->
-            <line x1="953.5" y1="365.5" x2="963.0" y2="359.5" stroke="rgba(226, 232, 240, 0.75)" stroke-width="1.2" pointer-events="none" />
-            <line x1="957.0" y1="370.0" x2="967.5" y2="365.5" stroke="rgba(226, 232, 240, 0.70)" stroke-width="1.1" pointer-events="none" />
-            <line x1="960.0" y1="375.0" x2="970.5" y2="372.5" stroke="rgba(226, 232, 240, 0.70)" stroke-width="1.1" pointer-events="none" />
-            <line x1="954.0" y1="381.0" x2="964.0" y2="380.0" stroke="rgba(226, 232, 240, 0.70)" stroke-width="1.1" pointer-events="none" />
-            <line x1="946.0" y1="387.5" x2="956.5" y2="387.5" stroke="rgba(226, 232, 240, 0.70)" stroke-width="1.1" pointer-events="none" />
-            <line x1="941.5" y1="395.0" x2="953.0" y2="395.5" stroke="rgba(226, 232, 240, 0.70)" stroke-width="1.1" pointer-events="none" />
-            <!-- Canteiro Lateral Leste de Pedra c/ Espada-de-São-Jorge (junto à parede leste da Casa 6×6m) + Pilarzinho de Tijolo na Bifurcação em Y -->
+            <!-- Degraus do Caminho da Escada na borda oeste da Ilha Expandida (>= 1,15m livre) -->
+            <line x1="948.8" y1="361.8" x2="964.0" y2="361.2" stroke="rgba(226, 232, 240, 0.78)" stroke-width="1.2" pointer-events="none" />
+            <line x1="951.2" y1="367.6" x2="967.2" y2="367.2" stroke="rgba(226, 232, 240, 0.72)" stroke-width="1.1" pointer-events="none" />
+            <line x1="952.2" y1="373.5" x2="968.2" y2="374.5" stroke="rgba(226, 232, 240, 0.72)" stroke-width="1.1" pointer-events="none" />
+            <line x1="949.6" y1="379.6" x2="965.5" y2="380.8" stroke="rgba(226, 232, 240, 0.72)" stroke-width="1.1" pointer-events="none" />
+            <line x1="945.2" y1="386.0" x2="961.5" y2="387.8" stroke="rgba(226, 232, 240, 0.72)" stroke-width="1.1" pointer-events="none" />
+            <line x1="941.5" y1="392.5" x2="958.8" y2="394.2" stroke="rgba(226, 232, 240, 0.72)" stroke-width="1.1" pointer-events="none" />
+            <!-- Canteiro Lateral Leste de Pedra c/ Espada-de-São-Jorge + Tonel Azul SE (946.8, 304.8) + Pilares de Tijolo nas Curvas Leste (994.5, 254.5) e Oeste (801.5, 235.5) -->
             <polygon points="953.4,241.0 957.6,241.5 952.6,300.5 948.6,300.0" fill="rgba(22, 101, 52, 0.72)" stroke="#cbd5e1" stroke-width="0.85" pointer-events="none" />
-            <rect x="977.6" y="237.6" width="4.8" height="4.8" rx="0.7" fill="#c2410c" stroke="#fed7aa" stroke-width="0.8" pointer-events="none" />
+            <circle cx="946.8" cy="304.8" r="2.5" fill="#1d4ed8" stroke="#93c5fd" stroke-width="0.7" pointer-events="none" />
+            <rect x="992.1" y="252.1" width="4.8" height="4.8" rx="0.7" fill="#c2410c" stroke="#fed7aa" stroke-width="0.8" pointer-events="none" />
+            <rect x="798.9" y="233.1" width="5.2" height="4.8" rx="0.7" fill="#c2410c" stroke="#fed7aa" stroke-width="0.85" pointer-events="none" />
           </g>
         </g>
 
-        <!-- ESTRUTURA 1D: Ilha Arredondada (Linha Verde) & Caminho da Escada (Linha Vermelha) -->
+        <!-- ESTRUTURA 1D: Ilha Orgânica Esculpida de Flores, Pedras, Órgão de Bambu & Caminho da Escada (Calibrada 1:1 via LiDAR 3D!) -->
         <g class="map-structure-group" data-structure-id="stone-island-stairs">
           <path
-            d="M 963.0 359.0
-               C 957.0 355.0, 955.0 349.0, 957.5 344.5
-               C 960.5 340.5, 968.5 340.5, 975.5 345.0
-               C 983.5 350.0, 987.5 360.0, 985.5 374.0
-               C 983.5 385.0, 980.0 393.5, 976.0 397.0
-               C 968.0 399.5, 958.0 398.0, 953.0 393.5
-               C 954.5 387.5, 961.0 381.5, 971.0 375.0
-               C 972.0 369.0, 968.0 363.0, 963.0 359.0
+            d="M 964.0 361.2
+               C 960.4 357.4, 960.6 353.4, 966.2 351.6
+               C 972.8 349.6, 982.8 350.8, 990.5 355.8
+               C 998.5 360.8, 1002.2 370.5, 1002.5 380.5
+               C 1003.0 390.5, 996.5 397.5, 986.5 399.5
+               C 976.5 401.0, 965.2 398.8, 958.8 394.2
+               C 959.8 388.2, 965.0 382.2, 968.2 375.0
+               C 969.0 369.2, 967.0 364.5, 964.0 361.2
                Z"
             class="map-structure-shape"
-            fill="rgba(22, 101, 52, 0.58)"
+            fill="rgba(22, 101, 52, 0.62)"
             stroke="#4ade80"
             stroke-width="1.8" />
-          <text class="map-element-label" data-label-px="972" data-label-py="369" x="972" y="369" fill="#dcfce7" font-size="7.2" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle" pointer-events="none">
+          <!-- Rochas de arenito + Órgão de Bambu & Esfera de Pedra na borda Sudeste da Ilha -->
+          <circle cx="998.5" cy="389.2" r="2.6" fill="#b45309" stroke="#fde68a" stroke-width="0.5" pointer-events="none" />
+          <circle cx="989.5" cy="394.8" r="2.8" fill="#92400e" stroke="#fde68a" stroke-width="0.5" pointer-events="none" />
+          <circle cx="982.2" cy="396.2" r="1.9" fill="#94a3b8" stroke="#f8fafc" stroke-width="0.5" pointer-events="none" />
+          <line x1="1001.5" y1="393.2" x2="984.0" y2="396.2" stroke="#eab308" stroke-width="2.0" stroke-dasharray="1.6,1.0" stroke-linecap="round" pointer-events="none" />
+          <text class="map-element-label" data-label-px="981" data-label-py="372" x="981" y="372" fill="#dcfce7" font-size="7.2" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle" pointer-events="none">
             Ilha/Escada
           </text>
         </g>
 
-        <!-- ESTRUTURA 1E: Garagem (Divisa Jair 5,9m) & Rampa de Pedras Rente ao Muro Subindo c/ os Cedros-Portugueses até a Rua (+3m) -->
+        <!-- ESTRUTURA 1E: Garagem Ampla (~9,5m de profundidade até o Muro de Basalto + Baia NE) & Rampa de Pedras Rente ao Muro -> Estrada Leste (+3m) -->
         <g class="map-structure-group" data-structure-id="garage">
           <polygon
-            points="938,352 978,356 1114,388 1119,448 972,418 934,410 848,384 852,359 934,394"
+            points="942,404 1002,380 1016,372 1118.5,397.3 1121,472.5 945,429 880,413 838,384.5 840,354 880,377"
             class="map-structure-shape"
             fill="rgba(16, 185, 129, 0.20)"
             stroke="#34d399"
             stroke-width="1.8"
             stroke-dasharray="4,2" />
-          <line x1="952" y1="354" x2="948" y2="412" stroke="rgba(110, 231, 183, 0.38)" stroke-width="1.0" pointer-events="none" />
-          <line x1="966" y1="355" x2="962" y2="415" stroke="rgba(110, 231, 183, 0.38)" stroke-width="1.0" pointer-events="none" />
-          <line x1="980" y1="357" x2="976" y2="418" stroke="rgba(110, 231, 183, 0.38)" stroke-width="1.0" pointer-events="none" />
-          <text class="map-element-label" data-label-px="1054" data-label-py="388" x="1054" y="388" fill="#ffffff" font-size="8.2" font-weight="700" text-anchor="middle" pointer-events="none">
+          <line x1="922" y1="387.5" x2="919" y2="421.8" stroke="rgba(110, 231, 183, 0.38)" stroke-width="1.0" pointer-events="none" />
+          <line x1="952" y1="394.9" x2="949" y2="429.2" stroke="rgba(110, 231, 183, 0.38)" stroke-width="1.0" pointer-events="none" />
+          <line x1="982" y1="402.2" x2="979" y2="436.6" stroke="rgba(110, 231, 183, 0.38)" stroke-width="1.0" pointer-events="none" />
+          <!-- Sistema de Flores Suspensas (2 Postes Mestres + Cabos até o Muro de Basalto) & Pérgola Sombra de Jasmim (5 Postes Menores em linha reta na divisa Norte da Garagem) -->
+          <g id="garage-suspended-flowers-arbor" pointer-events="none">
+            <!-- Sombra viva dos Jasmins projetada perpendicularmente sobre a vaga do carro a partir dos 5 pequenos postes -->
+            <polygon points="1031.0,374.4 1079.0,386.2 1075.3,401.2 1027.3,389.4" fill="rgba(34, 197, 94, 0.28)" stroke="rgba(134, 239, 172, 0.62)" stroke-width="0.75" stroke-dasharray="2,1.2" />
+            <!-- Cabo mestre norte colinear entre os 2 Postes Principais + 6 cabos transversais tensores até o Muro de Pedra Basalto -->
+            <line x1="1019.0" y1="371.4" x2="1091.0" y2="389.2" stroke="rgba(226, 232, 240, 0.82)" stroke-width="1.05" />
+            <line x1="1019.0" y1="371.4" x2="1015.5" y2="444.8" stroke="rgba(203, 213, 225, 0.62)" stroke-width="0.75" stroke-dasharray="2.4,1.4" />
+            <line x1="1033.4" y1="375.0" x2="1029.9" y2="448.4" stroke="rgba(203, 213, 225, 0.62)" stroke-width="0.75" stroke-dasharray="2.4,1.4" />
+            <line x1="1047.8" y1="378.5" x2="1044.3" y2="451.9" stroke="rgba(203, 213, 225, 0.62)" stroke-width="0.75" stroke-dasharray="2.4,1.4" />
+            <line x1="1062.2" y1="382.1" x2="1058.7" y2="455.5" stroke="rgba(203, 213, 225, 0.62)" stroke-width="0.75" stroke-dasharray="2.4,1.4" />
+            <line x1="1076.6" y1="385.6" x2="1073.1" y2="459.0" stroke="rgba(203, 213, 225, 0.62)" stroke-width="0.75" stroke-dasharray="2.4,1.4" />
+            <line x1="1091.0" y1="389.2" x2="1087.5" y2="462.6" stroke="rgba(203, 213, 225, 0.62)" stroke-width="0.75" stroke-dasharray="2.4,1.4" />
+            <!-- Treliça reta dos 5 pequenos postes de Jasmim alinhada à divisa Norte da Garagem -->
+            <polyline points="1031.0,374.4 1043.0,377.4 1055.0,380.3 1067.0,383.3 1079.0,386.2" fill="none" stroke="#86efac" stroke-width="1.15" />
+            <circle cx="1031.0" cy="374.4" r="1.45" fill="#78350f" stroke="#bbf7d0" stroke-width="0.65" />
+            <circle cx="1043.0" cy="377.4" r="1.45" fill="#78350f" stroke="#bbf7d0" stroke-width="0.65" />
+            <circle cx="1055.0" cy="380.3" r="1.45" fill="#78350f" stroke="#bbf7d0" stroke-width="0.65" />
+            <circle cx="1067.0" cy="383.3" r="1.45" fill="#78350f" stroke="#bbf7d0" stroke-width="0.65" />
+            <circle cx="1079.0" cy="386.2" r="1.45" fill="#78350f" stroke="#bbf7d0" stroke-width="0.65" />
+            <!-- Flores brancas perfumadas do Jasmim sobre a sombra do carro -->
+            <circle cx="1035.0" cy="384.0" r="0.95" fill="#ffffff" />
+            <circle cx="1047.0" cy="387.0" r="0.95" fill="#fdf2f8" />
+            <circle cx="1059.0" cy="390.0" r="0.95" fill="#ffffff" />
+            <circle cx="1071.0" cy="393.0" r="0.95" fill="#fdf2f8" />
+            <!-- 2 Postes Principais colineares com os 5 postes menores na divisa Norte da Garagem -->
+            <circle cx="1019.0" cy="371.4" r="2.25" fill="#451a03" stroke="#e2e8f0" stroke-width="0.9" />
+            <circle cx="1091.0" cy="389.2" r="2.25" fill="#451a03" stroke="#e2e8f0" stroke-width="0.9" />
+            <!-- Vasos de Flores Suspensas ao longo dos 6 cabos aéreos -->
+            <circle cx="1017.3" cy="408.1" r="1.55" fill="#f472b6" stroke="#166534" stroke-width="0.55" />
+            <circle cx="1032.2" cy="400.7" r="1.55" fill="#fb7185" stroke="#166534" stroke-width="0.55" />
+            <circle cx="1031.0" cy="424.9" r="1.55" fill="#facc15" stroke="#166534" stroke-width="0.55" />
+            <circle cx="1046.1" cy="415.2" r="1.55" fill="#c084fc" stroke="#166534" stroke-width="0.55" />
+            <circle cx="1061.0" cy="407.8" r="1.55" fill="#f472b6" stroke="#166534" stroke-width="0.55" />
+            <circle cx="1059.8" cy="432.0" r="1.55" fill="#fb7185" stroke="#166534" stroke-width="0.55" />
+            <circle cx="1075.3" cy="413.5" r="1.55" fill="#facc15" stroke="#166534" stroke-width="0.55" />
+            <circle cx="1074.2" cy="437.0" r="1.55" fill="#c084fc" stroke="#166534" stroke-width="0.55" />
+            <circle cx="1089.3" cy="425.9" r="1.55" fill="#f472b6" stroke="#166534" stroke-width="0.55" />
+          </g>
+          <text class="map-element-label" data-label-px="1062" data-label-py="422" x="1062" y="422" fill="#ffffff" font-size="8.2" font-weight="700" text-anchor="middle" pointer-events="none">
             Garagem &amp; Calçada (5,9m)
           </text>
-          <text class="map-element-label" data-label-px="1032" data-label-py="416" data-label-rot="11.5" x="1032" y="416" fill="#fde68a" font-size="7.3" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle" transform="rotate(11.5, 1032, 416)" pointer-events="none">
+          <text class="map-element-label" data-label-px="954" data-label-py="414" data-label-rot="13.9" x="954" y="414" fill="#fde68a" font-size="7.2" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle" transform="rotate(13.9, 954, 414)" pointer-events="none">
             ↖ Rua (+3m) • Rampa de Pedras
           </text>
         </g>
 
-        <!-- ESTRUTURA 1F: Muro de Basalto (2,95m junto à Divisa Jair -> 0,30m junto aos Cedros) & Fatia Triangular Superior (+3m) -->
+        <!-- ESTRUTURA 1F: Muro de Basalto (2,95m junto à Divisa Jair -> 0,30m na entrada da rua), Nicho de Pedra & Fatia Triangular Superior (+3m) -->
         <g class="map-structure-group" data-structure-id="wall-slice-triangle">
           <polygon
-            points="934,410 972,418 1119,448 1127.9,548 936,428"
+            points="945,429 1121,472.5 1127.9,548"
             class="map-structure-shape"
             fill="rgba(132, 204, 22, 0.20)"
             stroke="#84cc16"
             stroke-width="1.5" />
-          <!-- Muro de Contenção em Blocos de Basalto (2,95m à esquerda olhando da casa -> 0,30m à direita onde a rampa segue c/ os Cedros) -->
-          <polyline points="934,410 972,418 1119,448" fill="none" stroke="#78350f" stroke-width="4.2" stroke-linecap="round" pointer-events="none" />
-          <polyline points="934,410 972,418 1119,448" fill="none" stroke="#f59e0b" stroke-width="2.6" stroke-dasharray="5,2.5" stroke-linecap="round" pointer-events="none" />
-          <text class="map-element-label" data-label-px="1028" data-label-py="436" data-label-rot="11.6" x="1028" y="436" fill="#fed7aa" font-size="6.8" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle" transform="rotate(11.6, 1028, 436)" pointer-events="none">
+          <!-- Muro de Contenção em Blocos de Basalto Rejuntados (880,413 -> 1121,472.5) + Caixa/Nicho de Pedra em X=104.6 & Torneira em X=108.8 -->
+          <polyline points="880,413 945,429 1121,472.5" fill="none" stroke="#78350f" stroke-width="4.4" stroke-linecap="round" pointer-events="none" />
+          <polyline points="880,413 945,429 1121,472.5" fill="none" stroke="#f59e0b" stroke-width="2.6" stroke-dasharray="5,2.5" stroke-linecap="round" pointer-events="none" />
+          <rect x="1041.2" y="446.6" width="9.6" height="6.2" rx="0.8" transform="rotate(13.9 1046.0 449.7)" fill="#78716c" stroke="#fde68a" stroke-width="0.8" pointer-events="none" />
+          <circle cx="1088.0" cy="460.8" r="1.8" fill="#38bdf8" stroke="#f8fafc" stroke-width="0.6" pointer-events="none" />
+          <text class="map-element-label" data-label-px="1026" data-label-py="460" data-label-rot="13.9" x="1026" y="460" fill="#fed7aa" font-size="6.8" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle" transform="rotate(13.9, 1026, 460)" pointer-events="none">
             Muro 0,30m ← 2,95m
           </text>
         </g>
@@ -3706,72 +3784,76 @@ permalink: /lote/
           <line x1="954.2" y1="147.6" x2="961.4" y2="147.6" stroke="#fdba74" stroke-width="0.8" pointer-events="none" />
         </g>
 
-        <!-- ESTRUTURA 1A: Lago / Tanque (WIP Pond • Azul) -->
+        <!-- ESTRUTURA 1A: Lago de Pedra Escalonado em Formato D + Península Semicircular Leste (Calibrado 1:1 via LiDAR lado_casa!) -->
         <g class="map-structure-group" data-structure-id="wip-pond">
-          <polygon
-            points="952.0,58.0 1014.0,62.0 1010.0,142.0 948.0,138.0"
+          <path
+            d="M 1026.5 59.5 L 976.5 59.5 C 958.5 59.5, 949.5 76.5, 949.5 99.5 C 949.5 122.5, 958.5 139.5, 976.5 139.5 L 1026.5 139.5 Z"
             class="map-structure-shape"
             fill="rgba(14, 165, 233, 0.30)"
             stroke="#38bdf8"
             stroke-width="2.0" />
-          <path d="M 960 86 Q 971 83, 982 86 T 1002 86" fill="none" stroke="rgba(186, 230, 253, 0.55)" stroke-width="1.2" pointer-events="none" />
-          <path d="M 958 116 Q 970 113, 982 116 T 1001 116" fill="none" stroke="rgba(186, 230, 253, 0.45)" stroke-width="1.1" pointer-events="none" />
-          <text class="map-element-label" data-label-px="981.0" data-label-py="101" x="981.0" y="95" fill="#ffffff" font-size="10" font-weight="700" text-anchor="middle" pointer-events="none">
-            Lago (WIP)
+          <!-- 2 Degraus Concêntricos Internos em Basalto Escalonado + Península Semicircular Leste (1020.5, 119.5) -->
+          <path d="M 1023.0 66.5 L 980.0 66.5 C 965.5 66.5, 957.5 80.5, 957.5 99.5 C 957.5 118.5, 965.5 132.5, 980.0 132.5 L 1023.0 132.5" fill="none" stroke="rgba(148, 163, 184, 0.65)" stroke-width="1.2" stroke-dasharray="3,1.8" pointer-events="none" />
+          <path d="M 1019.5 73.5 L 983.5 73.5 C 972.0 73.5, 965.5 85.0, 965.5 99.5 C 965.5 114.0, 972.0 125.5, 983.5 125.5 L 1010.0 125.5" fill="none" stroke="rgba(186, 230, 253, 0.55)" stroke-width="1.1" pointer-events="none" />
+          <path d="M 1025.5 109.5 A 10.2 10.2 0 0 0 1025.5 129.5 Z" fill="rgba(51, 65, 85, 0.88)" stroke="#cbd5e1" stroke-width="1.15" pointer-events="none" />
+          <circle cx="1018.5" cy="119.5" r="3.2" fill="rgba(34, 197, 94, 0.65)" pointer-events="none" />
+          <path d="M 970 89 Q 984 86, 998 89 T 1016 89" fill="none" stroke="rgba(186, 230, 253, 0.55)" stroke-width="1.15" pointer-events="none" />
+          <text class="map-element-label" data-label-px="988.0" data-label-py="100" x="988.0" y="94" fill="#ffffff" font-size="10" font-weight="700" text-anchor="middle" pointer-events="none">
+            Lago de Pedra
           </text>
-          <text class="map-element-label" data-label-px="981.0" data-label-py="101" x="981.0" y="107" fill="#bae6fd" font-size="8.2" font-family="JetBrains Mono, monospace" text-anchor="middle" pointer-events="none">
-            5,4m × 6,8m
+          <text class="map-element-label" data-label-px="988.0" data-label-py="100" x="988.0" y="106" fill="#bae6fd" font-size="8.2" font-family="JetBrains Mono, monospace" text-anchor="middle" pointer-events="none">
+            7,8m × 8,0m
           </text>
         </g>
 
         <!-- ESTRUTURA 1B: Estrutura de Bambu & Redes (Bamboo Web Structure • https://ideia.me/bamboo-web-structure-project) -->
         <g class="map-structure-group" data-structure-id="bamboo-structure" data-structure-url="/bamboo-web-structure-project">
           <polygon
-            points="1018.0,50.0 1084.0,54.0 1082.0,150.0 1015.0,146.0"
+            points="1027.0,52.0 1085.0,55.5 1083.0,151.0 1025.0,147.5"
             class="map-structure-shape"
             fill="url(#bamboo-web-pattern)"
             stroke="#84cc16"
             stroke-width="2.2" />
-          <!-- Quadro de Rede Horizontal Suspensa Embutido no Deck Sudoeste + Escada Noroeste p/ o Lago -->
-          <polygon points="1024.0,113.0 1046.0,114.5 1045.0,138.5 1023.0,137.0" fill="rgba(254, 243, 199, 0.24)" stroke="#fde68a" stroke-width="1.2" pointer-events="none" />
-          <line x1="1024.0" y1="121.5" x2="1045.6" y2="123.0" stroke="rgba(254, 243, 199, 0.45)" stroke-width="0.7" pointer-events="none" />
-          <line x1="1023.5" y1="129.5" x2="1045.3" y2="131.0" stroke="rgba(254, 243, 199, 0.45)" stroke-width="0.7" pointer-events="none" />
-          <line x1="1031.5" y1="113.5" x2="1030.5" y2="137.5" stroke="rgba(254, 243, 199, 0.45)" stroke-width="0.7" pointer-events="none" />
-          <line x1="1038.5" y1="114.0" x2="1037.5" y2="138.0" stroke="rgba(254, 243, 199, 0.45)" stroke-width="0.7" pointer-events="none" />
-          <circle cx="1058.0" cy="68.0" r="4.8" fill="rgba(226, 232, 240, 0.28)" stroke="#cbd5e1" stroke-width="0.8" pointer-events="none" />
-          <text class="map-element-label" data-label-px="1050.0" data-label-py="96" x="1050.0" y="90" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle" pointer-events="none">
+          <!-- Guia Reta de Tijolo Terracota na Entrada Sul + Quadro de Rede Horizontal Embutido no Deck -->
+          <line x1="1025.0" y1="147.8" x2="1083.0" y2="151.2" stroke="#ea580c" stroke-width="2.4" pointer-events="none" />
+          <polygon points="1030.0,113.0 1052.0,114.5 1051.0,138.5 1029.0,137.0" fill="rgba(254, 243, 199, 0.24)" stroke="#fde68a" stroke-width="1.2" pointer-events="none" />
+          <line x1="1030.0" y1="121.5" x2="1051.6" y2="123.0" stroke="rgba(254, 243, 199, 0.45)" stroke-width="0.7" pointer-events="none" />
+          <line x1="1029.5" y1="129.5" x2="1051.3" y2="131.0" stroke="rgba(254, 243, 199, 0.45)" stroke-width="0.7" pointer-events="none" />
+          <line x1="1037.5" y1="113.5" x2="1036.5" y2="137.5" stroke="rgba(254, 243, 199, 0.45)" stroke-width="0.7" pointer-events="none" />
+          <line x1="1044.5" y1="114.0" x2="1043.5" y2="138.0" stroke="rgba(254, 243, 199, 0.45)" stroke-width="0.7" pointer-events="none" />
+          <circle cx="1061.0" cy="69.0" r="4.8" fill="rgba(226, 232, 240, 0.28)" stroke="#cbd5e1" stroke-width="0.8" pointer-events="none" />
+          <text class="map-element-label" data-label-px="1055.0" data-label-py="96" x="1055.0" y="90" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle" pointer-events="none">
             Bambu &amp; Redes
           </text>
-          <text class="map-element-label" data-label-px="1050.0" data-label-py="96" x="1050.0" y="102" fill="#d9f99d" font-size="8" font-family="JetBrains Mono, monospace" text-anchor="middle" pointer-events="none">
-            4,5m × 8,6m
+          <text class="map-element-label" data-label-px="1055.0" data-label-py="96" x="1055.0" y="102" fill="#d9f99d" font-size="8" font-family="JetBrains Mono, monospace" text-anchor="middle" pointer-events="none">
+            5,8m × 9,5m
           </text>
         </g>
 
-        <!-- ESTRUTURA 1B-2: Pergolado de Madeira & Deck (atrás do Domo 6m, no canto da Estrutura de Bambu & Redes) -->
+        <!-- ESTRUTURA 1B-2: Pergolado de Madeira & Pátio de Brita Escura (atrás do Domo 6m, conectado a Bambu & Redes) -->
         <g class="map-structure-group" data-structure-id="pergolado-bambu">
-          <title>Pergolado de Madeira &amp; Deck atrás do Domo 6m, conectado ao canto Sul de Bambu &amp; Redes e ao caminho curvo leste</title>
-          <!-- Passarela de Deck conectando o Pergolado ao Deck de Bambu & Redes -->
-          <polygon points="1035.0,147.0 1073.0,149.5 1072.5,154.5 1034.5,152.0" fill="rgba(180, 130, 86, 0.42)" stroke="none" pointer-events="none" />
+          <title>Pergolado de Madeira &amp; Deck atrás do Domo 6m, com transição de brita de basalto e guia de tijolo para Bambu &amp; Redes</title>
+          <!-- Pátio de Transição em Brita Escura de Basalto entre o Pergolado e a guia de tijolos de Bambu & Redes -->
+          <polygon points="1031.5,148.0 1077.5,151.0 1076.5,165.5 1030.5,162.5" fill="rgba(51, 65, 85, 0.62)" stroke="rgba(148, 163, 184, 0.5)" stroke-width="0.8" pointer-events="none" />
           <!-- Deck Principal em Tábua Corrida + Caibros Superiores do Pergolado -->
           <polygon
-            points="1034.0,151.0 1075.0,154.0 1072.0,205.0 1031.0,202.0"
+            points="1034.0,163.0 1075.0,166.0 1072.5,204.5 1031.5,201.5"
             class="map-structure-shape"
-            fill="rgba(180, 120, 68, 0.36)"
+            fill="rgba(180, 120, 68, 0.38)"
             stroke="#f59e0b"
             stroke-width="2.0" />
-          <line x1="1033.5" y1="160.0" x2="1074.4" y2="163.0" stroke="rgba(253, 230, 138, 0.58)" stroke-width="1.3" pointer-events="none" />
-          <line x1="1032.9" y1="170.0" x2="1073.8" y2="173.0" stroke="rgba(253, 230, 138, 0.58)" stroke-width="1.3" pointer-events="none" />
-          <line x1="1032.3" y1="180.0" x2="1073.2" y2="183.0" stroke="rgba(253, 230, 138, 0.58)" stroke-width="1.3" pointer-events="none" />
-          <line x1="1031.7" y1="190.0" x2="1072.6" y2="193.0" stroke="rgba(253, 230, 138, 0.58)" stroke-width="1.3" pointer-events="none" />
-          <line x1="1031.2" y1="199.0" x2="1072.1" y2="202.0" stroke="rgba(253, 230, 138, 0.58)" stroke-width="1.3" pointer-events="none" />
+          <line x1="1033.6" y1="170.5" x2="1074.4" y2="173.5" stroke="rgba(253, 230, 138, 0.58)" stroke-width="1.3" pointer-events="none" />
+          <line x1="1033.0" y1="179.0" x2="1073.8" y2="182.0" stroke="rgba(253, 230, 138, 0.58)" stroke-width="1.3" pointer-events="none" />
+          <line x1="1032.4" y1="188.0" x2="1073.2" y2="191.0" stroke="rgba(253, 230, 138, 0.58)" stroke-width="1.3" pointer-events="none" />
+          <line x1="1031.9" y1="196.5" x2="1072.7" y2="199.5" stroke="rgba(253, 230, 138, 0.58)" stroke-width="1.3" pointer-events="none" />
           <!-- Arco de Madeira Voltado ao Domo (oeste) + Roda de Ferro Ornamental (poste sudeste) -->
-          <path d="M 1033.0 162.0 Q 1029.5 177.5, 1031.8 194.0" fill="none" stroke="#fde68a" stroke-width="1.6" pointer-events="none" />
+          <path d="M 1033.2 167.0 Q 1029.8 181.5, 1032.0 196.5" fill="none" stroke="#fde68a" stroke-width="1.6" pointer-events="none" />
           <circle cx="1071.5" cy="201.5" r="3.2" fill="none" stroke="#cbd5e1" stroke-width="1.1" pointer-events="none" />
-          <text class="map-element-label" data-label-px="1053.0" data-label-py="178.5" x="1053.0" y="175.5" fill="#ffffff" font-size="8.6" font-weight="700" text-anchor="middle" pointer-events="none">
+          <text class="map-element-label" data-label-px="1053.0" data-label-py="183.5" x="1053.0" y="180.5" fill="#ffffff" font-size="8.6" font-weight="700" text-anchor="middle" pointer-events="none">
             Pergolado
           </text>
-          <text class="map-element-label" data-label-px="1053.0" data-label-py="178.5" x="1053.0" y="185.0" fill="#fde68a" font-size="7.2" font-family="JetBrains Mono, monospace" text-anchor="middle" pointer-events="none">
-            4,2m × 5,1m
+          <text class="map-element-label" data-label-px="1053.0" data-label-py="183.5" x="1053.0" y="190.0" fill="#fde68a" font-size="7.2" font-family="JetBrains Mono, monospace" text-anchor="middle" pointer-events="none">
+            4,1m × 3,9m
           </text>
         </g>
 
@@ -3897,43 +3979,51 @@ permalink: /lote/
           </text>
         </g>
 
-        <!-- ESTRUTURA 3: Casinha -->
+        <!-- ESTRUTURA 3: Casinha (Planta em L + Varanda Coberta c/ Balaustrada Nordeste & Telhado Hip Ocre — Calibrada 1:1 via LiDAR casinha!) -->
         <g class="map-structure-group" data-structure-id="casinha">
           <polygon
-            points="841.5,67.5 836.5,131.5 753.0,126.0 757.5,62.0"
+            points="834.5,65.5 831.0,131.5 752.5,126.5 756.5,61.0"
             class="map-structure-shape"
-            fill="rgba(245, 158, 11, 0.30)"
+            fill="rgba(245, 158, 11, 0.26)"
             stroke="#f59e0b"
             stroke-width="2.4" />
-          <line x1="755.2" y1="94.0" x2="839.0" y2="99.5" stroke="rgba(254, 243, 199, 0.65)" stroke-width="1.4" pointer-events="none" />
-          <text class="map-element-label" data-label-px="797.0" data-label-py="98" x="797.0" y="91" fill="#ffffff" font-size="11.5" font-weight="700" text-anchor="middle" pointer-events="none">
+          <!-- Corpo Fechado em L (Ala Sul + Ala Oeste em Tijolo/Taipa) + Varanda Aberta Nordeste c/ Balaustrada e Água Hip Dourada -->
+          <polygon points="756.5,61.0 780.5,62.5 778.5,99.5 832.5,103.0 831.0,131.5 752.5,126.5" fill="rgba(194, 100, 48, 0.42)" stroke="rgba(254, 215, 170, 0.55)" stroke-width="0.9" pointer-events="none" />
+          <polygon points="809.5,64.0 834.5,65.5 832.5,103.0 813.0,101.8" fill="rgba(234, 179, 8, 0.34)" stroke="rgba(254, 240, 138, 0.65)" stroke-width="0.9" pointer-events="none" />
+          <polyline points="780.5,63.2 833.5,66.4 831.8,102.2" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="2.2,1.6" pointer-events="none" />
+          <line x1="754.2" y1="98.0" x2="832.5" y2="103.0" stroke="rgba(254, 243, 199, 0.72)" stroke-width="1.4" pointer-events="none" />
+          <circle cx="819.5" cy="94.0" r="2.6" fill="#2563eb" stroke="#bfdbfe" stroke-width="0.6" pointer-events="none" />
+          <text class="map-element-label" data-label-px="793.5" data-label-py="98" x="793.5" y="91" fill="#ffffff" font-size="11.5" font-weight="700" text-anchor="middle" pointer-events="none">
             Casinha
           </text>
-          <text class="map-element-label" data-label-px="797.0" data-label-py="98" x="797.0" y="105" fill="#fde68a" font-size="9.5" font-family="JetBrains Mono, monospace" text-anchor="middle" pointer-events="none">
-            6,4m × 7,9m
+          <text class="map-element-label" data-label-px="793.5" data-label-py="98" x="793.5" y="105" fill="#fde68a" font-size="9.5" font-family="JetBrains Mono, monospace" text-anchor="middle" pointer-events="none">
+            6,8m × 8,2m
           </text>
         </g>
 
-        <!-- Área do Fogo em Meia-Lua & Fogueira (Fireplace) + ESTRUTURA 4: Ateliê -->
+        <!-- Área do Fogo & Anfiteatro Meia-Lua em Pedra Seca (~9,6m × 1,12m — Calibrada 1:1 via LiDAR fogueira!) + ESTRUTURA 4: Ateliê -->
         <g class="map-structure-group" data-structure-id="patio-circle">
           <path
-            d="M 692.0 91.0 L 753.0 126.0 L 751.0 138.0 C 736.0 154.0, 714.0 171.0, 686.0 174.0 C 670.0 175.0, 658.0 169.0, 653.0 163.0 Z"
+            d="M 692.0 91.0 L 752.5 126.5 L 749.0 144.0 C 742.0 168.0, 725.0 184.5, 704.0 184.0 C 682.0 183.5, 666.0 173.5, 653.0 163.0 Z"
             class="map-structure-shape"
             fill="rgba(249, 115, 22, 0.18)"
             stroke="#fb923c"
             stroke-width="1.8" />
-          <!-- Fogueira (Círculo Vermelho Interno) -->
+          <!-- Muro Curvo de Contenção em Pedra Seca Ocre & Basalto da Meia-Lua (~9,6m de arco, h=1,12m) -->
+          <path d="M 658.0 162.0 C 672.0 178.5, 694.0 185.0, 716.0 183.5 C 734.0 181.5, 745.0 164.0, 749.0 144.0" fill="none" stroke="#92400e" stroke-width="4.4" stroke-linecap="round" pointer-events="none" />
+          <path d="M 658.0 162.0 C 672.0 178.5, 694.0 185.0, 716.0 183.5 C 734.0 181.5, 745.0 164.0, 749.0 144.0" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="3.8,1.9" stroke-linecap="round" pointer-events="none" />
+          <!-- Fogueira de Pedras Naturais & Cinza Branca (711.5, 135.5 • Ø 1,16m) -->
           <circle
-            cx="699.5" cy="135.5" r="5.5"
+            cx="711.5" cy="135.5" r="5.8"
             fill="rgba(239, 68, 68, 0.45)"
             stroke="#ef4444"
             stroke-width="1.8"
             pointer-events="none" />
           <circle
-            cx="699.5" cy="135.5" r="2.2"
-            fill="#fca5a5"
+            cx="711.5" cy="135.5" r="2.4"
+            fill="#f8fafc"
             pointer-events="none" />
-          <text class="map-element-label" data-label-px="700" data-label-py="151" x="700" y="151" fill="#fed7aa" font-size="8.2" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle" pointer-events="none">
+          <text class="map-element-label" data-label-px="711.5" data-label-py="154" x="711.5" y="154" fill="#fed7aa" font-size="8.2" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle" pointer-events="none">
             Fogo
           </text>
         </g>
@@ -3948,6 +4038,9 @@ permalink: /lote/
           <line x1="687.5" y1="99.3" x2="674.5" y2="123.3" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round" pointer-events="none" />
           <polygon points="687.5,99.3 696.2,103.8 683.2,127.8 674.5,123.3" fill="rgba(248, 250, 252, 0.22)" stroke="#f8fafc" stroke-width="0.9" stroke-dasharray="2,1.4" pointer-events="none" />
           <line x1="670.5" y1="130.7" x2="657.5" y2="154.7" stroke="#f8fafc" stroke-width="2.4" stroke-dasharray="2.2,1.4" stroke-linecap="round" pointer-events="none" />
+          <!-- Losango Entalhado no Pilar Central + Tonel Azul Sudoeste (LiDAR fogueira!) -->
+          <polygon points="672.5,125.0 674.3,126.8 672.5,128.6 670.7,126.8" fill="#fbbf24" stroke="#78350f" stroke-width="0.4" pointer-events="none" />
+          <circle cx="655.0" cy="164.8" r="2.3" fill="#1d4ed8" stroke="#93c5fd" stroke-width="0.6" pointer-events="none" />
           <!-- Cumeeiras (5,0 m de altura) e Águas do Telhado do Ateliê -->
           <line x1="631.0" y1="93.0" x2="632.0" y2="152.0" stroke="rgba(233, 213, 255, 0.65)" stroke-width="1.3" pointer-events="none" />
           <line x1="631.0" y1="93.0" x2="676.0" y2="83.0" stroke="rgba(233, 213, 255, 0.55)" stroke-width="1.1" pointer-events="none" />
@@ -5207,8 +5300,8 @@ permalink: /lote/
   {{ site.data.lote_snapshots | jsonify }}
 </script>
 
-<script src="/assets/js/lote-3d-diorama.js?v=32"></script>
-<script src="/assets/js/lote-manager.js?v=32"></script>
+<script src="/assets/js/lote-3d-diorama.js?v=39"></script>
+<script src="/assets/js/lote-manager.js?v=38"></script>
 <script>
   (function () {
     'use strict';
@@ -5488,7 +5581,7 @@ permalink: /lote/
       var activeLayerState = Object.assign({}, Lote.DEFAULT_LAYER_STATE || {
         satellite: true,
         grid: true,
-        structures: false,
+        structures: true,
         plants: true,
         fauna: true,
         insetos: true,

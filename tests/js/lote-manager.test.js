@@ -1012,15 +1012,16 @@ test('3D LiDAR house scan calibration: true see-through West/East/North/South wi
   assert.ok(scanSkillMd.includes('10 cm') && scanSkillMd.includes('deferredWindowQuads'), '3D scan diorama skill must document 10cm orthographic grid extraction and see-through window cutouts');
 });
 
-test('Stone car driveway ramp alongside tapered basalt retaining wall (2.95m left at X=111.9 -> 0.30m right at X=93.4 -> Cedro-Português street entry) climbs smoothly from 5.90m garage to +3.0m street', () => {
+test('Stone car driveway ramp alongside tapered basalt retaining wall (2.95m left at X=112.1 -> 0.30m right at X=88.0 -> Estrada Leste) & 2D/3D front LiDAR proportions hold', () => {
   const Diorama3D = require('../../assets/js/lote-3d-diorama.js');
 
   const leftFromHouse = Diorama3D.computeRetainingWallRampProfile(111.9);
-  const midWall = Diorama3D.computeRetainingWallRampProfile(102.65);
-  const rightFromHouse = Diorama3D.computeRetainingWallRampProfile(93.4);
+  const midWall = Diorama3D.computeRetainingWallRampProfile(96.0);
+  const rightFromHouse = Diorama3D.computeRetainingWallRampProfile(88.0);
 
   assert.equal(leftFromHouse.wallHeightM, 2.95, `Left end of retaining wall from house (X=111.9, Divisa Jair) must start at 2.95m, got ${leftFromHouse.wallHeightM}m`);
-  assert.equal(rightFromHouse.wallHeightM, 0.30, `Right end of retaining wall from house (X=93.4) must end at 0.30m, got ${rightFromHouse.wallHeightM}m`);
+  assert.equal(rightFromHouse.wallHeightM, 0.30, `Right end of retaining wall from house (X=88.0) must end at 0.30m, got ${rightFromHouse.wallHeightM}m`);
+  assert.ok(leftFromHouse.wallZ >= 47.1 && rightFromHouse.wallZ >= 41.2, 'Basalt retaining wall must reflect LiDAR-scanned deep ~9.5m garage alignment');
   assert.ok(
     leftFromHouse.wallHeightM > midWall.wallHeightM && midWall.wallHeightM > rightFromHouse.wallHeightM,
     `Retaining wall height must taper monotonically from 2.95m -> ${midWall.wallHeightM}m -> 0.30m`
@@ -1030,22 +1031,68 @@ test('Stone car driveway ramp alongside tapered basalt retaining wall (2.95m lef
     `Stone ramp alongside wall must climb from 5.90m (${leftFromHouse.rampY}m) up to 8.60m (${rightFromHouse.rampY}m)`
   );
 
-  // Continuation alongside the 9 Cedro-Português trees (X=93.4 -> 85.0) climbs final 0.35m (8.60m -> 8.95m) to enter flush onto the +3.0m street
-  const cedroStartY = Diorama3D.evaluateStoneCarRampSurfaceY(93.2, 40.2);
-  const streetEntryY = Diorama3D.evaluateStoneCarRampSurfaceY(85.2, 37.2);
-  assert.ok(cedroStartY >= 8.58 && streetEntryY >= 8.90, `Cedro-Português continuation must climb smoothly from ${cedroStartY}m to ${streetEntryY}m street level`);
+  // Western flare into Estrada Leste (X=88.0 -> 84.2) climbs final 0.35m (8.60m -> 8.95m) flush into the +3.0m road
+  const rampCrestY = Diorama3D.evaluateStoneCarRampSurfaceY(88.2, 39.5);
+  const streetEntryY = Diorama3D.evaluateStoneCarRampSurfaceY(84.4, 37.2);
+  assert.ok(rampCrestY >= 8.55 && streetEntryY >= 8.90, `Street flare must climb smoothly from ${rampCrestY}m to ${streetEntryY}m street level`);
 
-  // Walk mode follows the stone car ramp smoothly from garage side (5.97m) up past the Cedros to the street (~9.01m)
-  let walker = { x: 111.5, z: 43.0, floorLevel: 0 };
+  // Walk mode follows the stone car ramp smoothly from garage bay (5.97m) up past the Island & Cedros to Estrada Leste (~9.00m)
+  let walker = { x: 111.5, z: 45.2, floorLevel: 0 };
   const startSurf = Diorama3D.resolveWalkerSurface(walker);
-  walker = Diorama3D.stepWalkerState(walker, 101.0, 41.0);
+  walker = Diorama3D.stepWalkerState(walker, 95.0, 41.2);
   const midSurf = Diorama3D.resolveWalkerSurface(walker);
-  walker = Diorama3D.stepWalkerState(walker, 85.4, 37.3);
+  walker = Diorama3D.stepWalkerState(walker, 84.5, 37.3);
   const topSurf = Diorama3D.resolveWalkerSurface(walker);
   assert.ok(
     startSurf.y < midSurf.y && midSurf.y < topSurf.y && (topSurf.y - startSurf.y) > 2.85,
     `Walker climbing stone car ramp must ascend ~3.0m smoothly (${startSurf.y}m -> ${midSurf.y}m -> ${topSurf.y}m)`
   );
+
+  // Verify 2D map structures & scanned South Front Sliding Door registry match the new 3D LiDAR proportions
+  assert.ok(
+    Diorama3D.SCANNED_HOUSE_INTERIOR.windows.some((w) => w.id === 'south-front-sliding-door' && w.wall === 'south'),
+    'SCANNED_HOUSE_INTERIOR must register the calibrated South Front Sliding Glass Door'
+  );
+  const garage2d = LoteManager.LOTE_GEOMETRY.structures.find((s) => s.id === 'garage');
+  const island2d = LoteManager.LOTE_GEOMETRY.structures.find((s) => s.id === 'stone-island-stairs');
+  assert.ok(garage2d && garage2d.points.includes('1121,472.5'), '2D Garage polygon must reflect deep 47.25m LiDAR retaining wall corner');
+  assert.ok(
+    garage2d && garage2d.points.includes('1016,372 1118.5,397.3 1121,472.5') && !garage2d.points.includes('1094,371'),
+    '2D Garage polygon must follow the straight North garage division line without distorted NE curve vertices'
+  );
+  assert.ok(island2d && island2d.points.includes('1002.5,380.5'), '2D Island polygon must reflect expanded 100.25m East nose');
+
+  // Verify Garage Suspended Flowers Wire System (2 main posts <-> stone wall) & 5 small Jasmine car-shade posts in 3D + 2D SVG
+  assert.ok(Diorama3D.GARAGE_SUSPENDED_ARBOR, 'Diorama3D must expose GARAGE_SUSPENDED_ARBOR registry');
+  assert.equal(Diorama3D.GARAGE_SUSPENDED_ARBOR.mainPosts.length, 2, 'Garage suspended flowers system must have 2 main wire-coordinating posts');
+  assert.equal(Diorama3D.GARAGE_SUSPENDED_ARBOR.jasminePosts.length, 5, 'Garage car-shade trellis must have 5 small jasmine posts on the north side of the car');
+  const mp0 = Diorama3D.GARAGE_SUSPENDED_ARBOR.mainPosts[0];
+  const mp1 = Diorama3D.GARAGE_SUSPENDED_ARBOR.mainPosts[1];
+  const lineDx = mp1.x - mp0.x;
+  const lineDz = mp1.z - mp0.z;
+  const lineLen = Math.hypot(lineDx, lineDz);
+  assert.ok(lineDx > 0 && lineDz > 0 && lineLen > 5.0, 'Garage division arbor line must advance monotonically in +x and +z');
+  const orderedArborPosts = [mp0, ...Diorama3D.GARAGE_SUSPENDED_ARBOR.jasminePosts, mp1];
+  let maxArborPerpDist = 0;
+  for (let i = 0; i < orderedArborPosts.length; i++) {
+    const pt = orderedArborPosts[i];
+    const perpDist = Math.abs((pt.x - mp0.x) * lineDz - (pt.z - mp0.z) * lineDx) / lineLen;
+    if (perpDist > maxArborPerpDist) maxArborPerpDist = perpDist;
+    if (i > 0) {
+      const prev = orderedArborPosts[i - 1];
+      assert.ok(
+        pt.x > prev.x && pt.z > prev.z,
+        `Garage arbor post #${i} (${pt.x}, ${pt.z}) must have monotonically increasing x and z after (${prev.x}, ${prev.z})`
+      );
+    }
+  }
+  assert.ok(
+    maxArborPerpDist < 0.03,
+    `All garage mainPosts and 5 jasminePosts must be strictly collinear along the straight garage division line (max perp dist ${maxArborPerpDist.toFixed(4)}m < 0.03m)`
+  );
+  assert.ok(Diorama3D.GARAGE_SUSPENDED_ARBOR.wireCount >= 5 && Diorama3D.GARAGE_SUSPENDED_ARBOR.suspendedFlowerBaskets >= 6, 'Must model tensioned wires to stone wall and suspended flower baskets');
+  const loteHtml = fs.readFileSync(path.join(ROOT, 'lote.html'), 'utf8');
+  assert.ok(loteHtml.includes('id="garage-suspended-flowers-arbor"'), '2D SVG map must render the garage suspended flowers wires and 5 jasmine car-shade posts');
 });
 
 test('Cedro-Português (Cupressus lusitanica) models 9 5m 2021 front-house screen trees and 20 Jan/2026 mudas at 0.5m along Divisa Jair to Pergolado', () => {
@@ -1081,18 +1128,135 @@ test('Cedro-Português (Cupressus lusitanica) models 9 5m 2021 front-house scree
   }
 });
 
+test('3D LiDAR exterior scans (lado_casa, fogueira, casinha) calibrate D-shaped Lago de Pedra, Meia-Lua amphitheater, L-shaped Casinha veranda & SW Bottle Pavilion across 3D and 2D', () => {
+  const Diorama3D = require('../../assets/js/lote-3d-diorama.js');
+  const zones = Diorama3D.SCANNED_EXTERIOR_ZONES;
+  assert.ok(zones && zones.ladoCasa && zones.fogueira && zones.casinha, 'Diorama3D must export SCANNED_EXTERIOR_ZONES for all 3 exterior LiDAR scans');
+
+  // 1. lado_casa: D-shaped stepped basalt lake + Ø 2.0m East peninsula alcove + Y-fork apex (100.35, 26.45)
+  assert.equal(zones.ladoCasa.pondShape, 'd-stadium-stepped-basalt');
+  assert.ok(zones.ladoCasa.eastPeninsulaAlcove.radiusM >= 0.95 && zones.ladoCasa.eastPeninsulaAlcove.x > 101.5);
+  assert.ok(Diorama3D.computeTerrainElevation(101.2, 10.1) < Diorama3D.computeTerrainElevation(93.5, 10.1) - 0.8, 'Expanded D-shaped lake basin must stay recessed while keeping West promenade flat at 2.40m');
+
+  // 2. fogueira: Ø 1.16m fire pit + ~9.6m x 1.12m 4-course curved Meia-Lua dry-stone retaining wall + 2 carved diamonds on Ateliê center pier
+  assert.ok(zones.fogueira.meiaLuaRetainingWall.spanMeters >= 9.0 && zones.fogueira.meiaLuaRetainingWall.heightMeters >= 1.05);
+  assert.equal(zones.fogueira.meiaLuaRetainingWall.courses, 4);
+  assert.equal(zones.fogueira.atelieCenterPierDiamonds, 2);
+
+  // 3. casinha: L-shaped enclosed room + NE 11-baluster covered veranda + West walkway shrine pillar + SW Brick & Bottle Pavilion
+  assert.equal(zones.casinha.footprintLayout, 'L-room-plus-NE-balustrade-veranda');
+  assert.ok(zones.casinha.verandaBalusters >= 10);
+  assert.ok(zones.casinha.swBrickBottlePavilion.slabHeightM >= 1.80 && zones.casinha.swBrickBottlePavilion.bottleWallHeightM >= 1.00);
+
+  // 4. 2D proportional SVG & LOTE_GEOMETRY metadata reflect the 3 exterior LiDAR scans
+  const pond2d = LoteManager.LOTE_GEOMETRY.structures.find((s) => s.id === 'wip-pond');
+  const casinha2d = LoteManager.LOTE_GEOMETRY.structures.find((s) => s.id === 'casinha');
+  const fogueira2d = LoteManager.LOTE_GEOMETRY.structures.find((s) => s.id === 'patio-circle');
+  assert.ok(pond2d && pond2d.dimensionsMeters.includes('7,8 m × 8,0 m'), '2D Lago de Pedra metadata must reflect scanned 7.8m x 8.0m D-shaped basin');
+  assert.ok(casinha2d && casinha2d.description.includes('balaustrada'), '2D Casinha metadata must describe the NE colonnette balustrade veranda');
+  assert.ok(fogueira2d && fogueira2d.cx === 711.5 && fogueira2d.dimensionsMeters.includes('9,6 m'), '2D Área do Fogo metadata must reflect scanned 71.15m fire pit & 9.6m Meia-Lua wall');
+
+  const loteHtml = fs.readFileSync(path.join(ROOT, 'lote.html'), 'utf8');
+  assert.ok(loteHtml.includes('A 10.2 10.2 0 0 0 1025.5 129.5'), '2D SVG wip-pond must render the semicircular East stone peninsula alcove');
+  assert.ok(loteHtml.includes('cx="711.5" cy="135.5"'), '2D SVG patio-circle must render the scanned fire pit center at (711.5, 135.5)');
+});
+
+test('Front courtyard cubic Bezier borders (FRONT_COURTYARD_CURVES) weld to Terraço edges and preserve >= 1.00m clear path around Ilha & Escada', () => {
+  const Diorama3D = require('../../assets/js/lote-3d-diorama.js');
+  const curves = Diorama3D.FRONT_COURTYARD_CURVES;
+  assert.ok(curves, 'Diorama3D must export FRONT_COURTYARD_CURVES');
+
+  const { westSBorder, islandBorder, eastThroatBorder, curbHalfWidthM } = curves;
+  assert.ok(Array.isArray(westSBorder) && westSBorder.length > 0, 'FRONT_COURTYARD_CURVES.westSBorder must be a non-empty cubic Bezier chain');
+  assert.ok(Array.isArray(islandBorder) && islandBorder.length > 0, 'FRONT_COURTYARD_CURVES.islandBorder must be a non-empty cubic Bezier chain');
+  assert.ok(Array.isArray(eastThroatBorder) && eastThroatBorder.length > 0, 'FRONT_COURTYARD_CURVES.eastThroatBorder must be a non-empty cubic Bezier chain');
+  assert.equal(typeof curbHalfWidthM, 'number', 'FRONT_COURTYARD_CURVES.curbHalfWidthM must be a numeric curb half-width in meters');
+  assert.ok(curbHalfWidthM > 0 && curbHalfWidthM < 0.25, `curbHalfWidthM must be positive and realistic (got ${curbHalfWidthM})`);
+
+  // Verify Terraço weld anchors at start of West S-Curve and East Throat chains
+  const westStart = westSBorder[0][0];
+  const eastStart = eastThroatBorder[0][0];
+  assert.ok(
+    Array.isArray(westStart) && Math.abs(westStart[0] - 93.39) <= 0.20 && Math.abs(westStart[1] - 31.20) <= 0.20,
+    `westSBorder[0][0] must weld directly onto South Terraço front edge (~93.39, ~31.20); got (${westStart && westStart[0]}, ${westStart && westStart[1]})`
+  );
+  assert.ok(
+    Array.isArray(eastStart) && Math.abs(eastStart[0] - 96.65) <= 0.20 && Math.abs(eastStart[1] - 29.85) <= 0.20,
+    `eastThroatBorder[0][0] must weld directly onto SE Terraço / Y-fork entrance (~96.65, ~29.85); got (${eastStart && eastStart[0]}, ${eastStart && eastStart[1]})`
+  );
+
+  function sampleCubicBezierChain(segs, stepsPerSeg = 24) {
+    const pts = [];
+    for (let s = 0; s < segs.length; s++) {
+      const seg = segs[s];
+      const kStart = s === 0 ? 0 : 1;
+      if (seg.length === 2) {
+        const [p0, p1] = seg;
+        for (let k = kStart; k <= stepsPerSeg; k++) {
+          const t = k / stepsPerSeg;
+          pts.push([p0[0] + t * (p1[0] - p0[0]), p0[1] + t * (p1[1] - p0[1])]);
+        }
+      } else {
+        const [p0, p1, p2, p3] = seg;
+        for (let k = kStart; k <= stepsPerSeg; k++) {
+          const t = k / stepsPerSeg;
+          const mt = 1 - t;
+          const b0 = mt * mt * mt;
+          const b1 = 3 * mt * mt * t;
+          const b2 = 3 * mt * t * t;
+          const b3 = t * t * t;
+          pts.push([
+            b0 * p0[0] + b1 * p1[0] + b2 * p2[0] + b3 * p3[0],
+            b0 * p0[1] + b1 * p1[1] + b2 * p2[1] + b3 * p3[1]
+          ]);
+        }
+      }
+    }
+    return pts;
+  }
+
+  function minCenterlineDistance(ptsA, ptsB) {
+    let minDist = Infinity;
+    for (let i = 0; i < ptsA.length; i++) {
+      const ax = ptsA[i][0];
+      const az = ptsA[i][1];
+      for (let j = 0; j < ptsB.length; j++) {
+        const d = Math.hypot(ax - ptsB[j][0], az - ptsB[j][1]);
+        if (d < minDist) minDist = d;
+      }
+    }
+    return minDist;
+  }
+
+  const westPts = sampleCubicBezierChain(westSBorder, 24);
+  const islandPts = sampleCubicBezierChain(islandBorder, 24);
+  const eastPts = sampleCubicBezierChain(eastThroatBorder, 24);
+
+  const minWestClearM = minCenterlineDistance(westPts, islandPts) - 2 * curbHalfWidthM;
+  const minEastClearM = minCenterlineDistance(eastPts, islandPts) - 2 * curbHalfWidthM;
+
+  assert.ok(
+    minWestClearM >= 1.00,
+    `Minimum clear inner-border width between westSBorder and islandBorder must be >= 1.00m everywhere (got ${minWestClearM.toFixed(3)}m)`
+  );
+  assert.ok(
+    minEastClearM >= 1.00,
+    `Minimum clear inner-border width between eastThroatBorder and islandBorder must be >= 1.00m everywhere (got ${minEastClearM.toFixed(3)}m)`
+  );
+
+  // Verify 2D LoteManager structure polygon reflects calibrated >= 1.0m clear-path Island anchors
+  const island2d = LoteManager.LOTE_GEOMETRY.structures.find((s) => s.id === 'stone-island-stairs');
+  assert.equal(
+    island2d && island2d.points,
+    '966.2,351.6 990.5,355.8 1002.5,380.5 986.5,399.5 958.8,394.2 968.2,375.0 964.0,361.2',
+    '2D stone-island-stairs polygon must match calibrated >= 1.0m clear-path anchors while preserving 1002.5,380.5 East nose'
+  );
+});
 
 
 
-
-
-
-
-
-
-
-test('Default map layers prioritize living biodiversity over buildings and workshop photos', () => {
+test('Default map layers enable Construções and living biodiversity while keeping construction/workshop photo pins opt-in', () => {
   const layers = LoteManager.DEFAULT_LAYER_STATE;
-  for (const id of ['structures', 'construcoes', 'marcenaria']) assert.equal(layers[id], false);
-  for (const id of ['plants', 'fauna', 'insetos', 'flores', 'frutos', 'hortalicas', 'fungos']) assert.equal(layers[id], true);
+  for (const id of ['construcoes', 'marcenaria']) assert.equal(layers[id], false);
+  for (const id of ['structures', 'plants', 'fauna', 'insetos', 'flores', 'frutos', 'hortalicas', 'fungos']) assert.equal(layers[id], true);
 });
