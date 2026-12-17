@@ -105,20 +105,31 @@ test('Both A-frame roofs have parallel planes (+50 cm upper offset), two-roof al
 
   for (let i = 0; i < vertices.length; i += 33) {
     const isRoofMetal = near(vertices[i + 6], 0.60) && near(vertices[i + 7], 0.64) && near(vertices[i + 8], 0.69);
-    const isPineInterior = near(vertices[i + 6], 0.66) && near(vertices[i + 7], 0.43) && near(vertices[i + 8], 0.23);
-    const isWoodDark = near(vertices[i + 6], 0.40) && near(vertices[i + 7], 0.24) && near(vertices[i + 8], 0.13);
+    const isSolarBlue = near(vertices[i + 6], 0.06) && near(vertices[i + 7], 0.16) && near(vertices[i + 8], 0.36);
+    const isExteriorVentPipe = near(vertices[i + 6], 0.88) && near(vertices[i + 7], 0.91) && near(vertices[i + 8], 0.94);
+    const isMainFloor = near(vertices[i + 6], 0.54) && near(vertices[i + 7], 0.36) && near(vertices[i + 8], 0.21);
     const pts = [0, 11, 22].map(offset => ({
       ...Diorama.toHouseLocal(vertices[i + offset], vertices[i + offset + 2]),
       ly: vertices[i + offset + 1] - hY
     }));
 
-    // Verify ZERO pineInterior wall vertices or non-dormer woodDark beams/guardrails ever cross above the active A-Frame roof plane!
-    const inDormerZone = pts.some(p => p.lz >= -4.85 && p.lz <= -1.85);
-    if ((isPineInterior || (isWoodDark && !inDormerZone)) && pts.every(p => Math.abs(p.lx) < 4.5 && p.lz > -7.5 && p.lz < 7.0)) {
+    // Verify 6x6m South cabin floor slab stays strictly inside ±south.wallHalfWidth (±3.22m)!
+    if (isMainFloor && pts.every(p => p.lz >= profiles.south.zStart + 0.01 && p.lz <= 6.5)) {
       for (const p of pts) {
-        const activeRidge = p.lz <= profiles.north.zEnd ? profiles.north.ridgeY : profiles.south.ridgeY;
+        assert.ok(Math.abs(p.lx) <= profiles.south.wallHalfWidth, `South cabin floor vertex at lx=${p.lx.toFixed(2)} protrudes outside ±${profiles.south.wallHalfWidth}m wall`);
+      }
+    }
+
+    // Verify ZERO non-roof house triangles of ANY color/material come within 5 cm of (or cross above) either A-Frame roof plane!
+    if (!isRoofMetal && !isSolarBlue && !isExteriorVentPipe && pts.some(p => Math.abs(p.lx) < 4.2 && p.lz >= -7.95 && p.lz <= 7.08 && p.ly > 1.2)) {
+      for (const p of pts) {
+        if (Math.abs(p.lx) > 4.2 || p.lz < -7.95 || p.lz > 7.08 || p.ly <= 1.2) continue;
+        if (p.lz >= -4.85 && p.lz <= -1.85 && p.ly > 2.50) continue; // projecting 2nd-floor side dormers
+        if (p.ly > 5.80 && Math.abs(p.lx) < 0.35) continue;          // ridge-top Starlink dish
+        if (p.lx > 1.65 && p.lx < 2.05 && p.lz > 0.65 && p.lz < 1.05) continue; // exterior chimney flue
+        const activeRidge = p.lz <= profiles.north.zEnd + 0.005 ? profiles.north.ridgeY : profiles.south.ridgeY;
         const roofY = activeRidge - Math.abs(p.lx) * mPitch;
-        assert.ok(p.ly <= roofY + 0.01, `House wood/interior vertex at (lx=${p.lx.toFixed(2)}, ly=${p.ly.toFixed(2)}, lz=${p.lz.toFixed(2)}) crosses above roof (${roofY.toFixed(2)}m)`);
+        assert.ok(p.ly <= roofY - 0.05, `House polygon vertex at (lx=${p.lx.toFixed(2)}, ly=${p.ly.toFixed(2)}, lz=${p.lz.toFixed(2)}) comes within 5cm of or crosses roof (${roofY.toFixed(2)}m)`);
       }
     }
 
