@@ -194,16 +194,29 @@
   var HOUSE_COS = Math.cos(HOUSE_YAW_RAD);
   var HOUSE_SIN = Math.sin(HOUSE_YAW_RAD);
 
-  // Twin A-frames share both ridge direction and roof pitch. Keep the scanned
-  // wall width/height fixed and derive the larger roof instead of flattening it.
-  var HOUSE_ROOF_PITCH = (5.22 - 0.28) / 3.56;
+  // Twin A-frames share both ridge direction and roof pitch, with the second larger
+  // North roof parallel to the first South roof and exactly 50 cm (+0.50 m) upper to it.
+  var HOUSE_ROOF_STEP_M = 0.50;
+  var HOUSE_ROOF_PITCH = (5.36 - 1.42) / 3.65;
   var HOUSE_ROOF_PROFILES = {
-    south: { halfWidth: 3.56, eaveY: 0.28, ridgeY: 5.22, zStart: 0.38, zEnd: 7.08 },
+    south: {
+      halfWidth: 3.65,
+      wallHalfWidth: 3.22,
+      wallTopY: 5.36 - 3.22 * HOUSE_ROOF_PITCH,
+      eaveY: 1.42,
+      ridgeY: 5.36,
+      zStart: 0.38,
+      zEnd: 7.08
+    },
     north: {
-      halfWidth: 4.48, wallHalfWidth: 3.65, wallTopY: 2.42,
-      eaveY: 2.42 - (4.48 - 3.65) * HOUSE_ROOF_PITCH,
-      ridgeY: 2.42 + 3.65 * HOUSE_ROOF_PITCH,
-      zStart: -7.95, zEnd: 0.42
+      halfWidth: 4.08,
+      wallHalfWidth: 3.65,
+      wallTopY: 1.42 + HOUSE_ROOF_STEP_M,
+      eaveY: (5.36 + HOUSE_ROOF_STEP_M) - 4.08 * HOUSE_ROOF_PITCH,
+      ridgeY: 5.36 + HOUSE_ROOF_STEP_M,
+      verticalStepM: HOUSE_ROOF_STEP_M,
+      zStart: -7.95,
+      zEnd: 0.62
     }
   };
 
@@ -237,13 +250,13 @@
       { id: 'north-west-chamfer', wall: 'north', lx: [-2.86, -0.18], ly: [0.34, 2.16] },
       { id: 'north-east-chamfer', wall: 'north', lx: [0.18, 2.86], ly: [0.34, 2.16] },
       { id: 'north-far-west-casement', wall: 'north', lx: [-3.44, -3.02], ly: [1.04, 1.62] },
-      { id: 'west-panoramic-sofa', wall: 'west', lz: [-5.68, -4.22], ly: [0.56, 2.24] },
+      { id: 'west-panoramic-sofa', wall: 'west', lz: [-5.68, -4.22], ly: [0.56, 1.78] },
       { id: 'west-clerestory-1', wall: 'west', lz: [-3.18, -2.30], ly: [1.04, 1.48] },
       { id: 'west-clerestory-2', wall: 'west', lz: [-2.25, -1.38], ly: [1.04, 1.48] },
       { id: 'west-clerestory-3', wall: 'west', lz: [-1.33, -0.45], ly: [1.04, 1.48] },
       { id: 'west-clerestory-4', wall: 'west', lz: [-0.41, 0.34], ly: [1.04, 1.48] },
-      { id: 'west-setback-eave', wall: 'west-return', lx: [-3.60, -3.16], ly: [1.78, 2.24] },
-      { id: 'east-panoramic-lake', wall: 'east', lz: [-5.88, -4.40], ly: [0.62, 2.24] },
+      { id: 'west-setback-eave', wall: 'west-return', lx: [-3.58, -3.26], ly: [1.44, 1.82] },
+      { id: 'east-panoramic-lake', wall: 'east', lz: [-5.88, -4.40], ly: [0.62, 1.78] },
       { id: 'east-kitchen-stove', wall: 'east', lz: [-4.22, -3.48], ly: [1.10, 1.48] },
       { id: 'east-kitchen-counter', wall: 'east', lz: [-3.14, -2.06], ly: [1.08, 1.48] },
       { id: 'east-kitchen-sink', wall: 'east', lz: [-1.94, -0.86], ly: [1.08, 1.48] },
@@ -579,13 +592,13 @@
           if (prevHL.lz >= -6.12 && Math.abs(hl.lx) > 1.26) {
             hl.lz = -6.08; // Recessed loft gable wall beside the center sliding balcony door
           } else {
-            hl.lx = clamp(hl.lx, -3.26, 3.26);
+            hl.lx = clamp(hl.lx, -2.76, 2.76);
             hl.lz = Math.max(-7.20, hl.lz); // Tempered-glass balcony railing!
           }
         } else if (hl.lz <= 0.38) {
           // North 6x7m Mezzanine & East/West Dormer Alcoves + Transverse Tansu Stairwell
-          var inDormerBay = (hl.lz >= -4.20 && hl.lz <= -1.80);
-          var maxLoftX = inDormerBay ? 2.95 : 2.38;
+          var inDormerBay = (hl.lz >= -4.55 && hl.lz <= -2.15);
+          var maxLoftX = inDormerBay ? 3.45 : 2.76;
           var minLoftX = (hl.lz >= -1.22 && hl.lz <= -0.18) ? -2.72 : -maxLoftX;
           hl.lx = clamp(hl.lx, minLoftX, maxLoftX);
         } else {
@@ -3297,8 +3310,14 @@
         mb.addLine([grX - 0.44, grY + 0.055, barZ], [grX + 0.44, grY + 0.055, barZ], [0.76, 0.42, 0.24, 0.95]);
       }
 
-      // --- FLOOR 2 (y = 5.22m .. 7.82m, ly = -0.18 .. +2.42): LiDAR-Calibrated Interior, True See-Through Windows & Wall of Instruments! ---
-      var hw2 = 3.66, yF2Bot = -0.18, yF2Top = 2.42;
+      // --- FLOOR 2 (y = 5.22m .. 7.32m, ly = -0.18 .. +1.92): LiDAR-Calibrated Interior, True See-Through Windows & Wall of Instruments! ---
+      var northRoof = HOUSE_ROOF_PROFILES.north;
+      var southRoof = HOUSE_ROOF_PROFILES.south;
+      function yNorthRoofAt(xAbs) { return northRoof.ridgeY - Math.abs(xAbs) * HOUSE_ROOF_PITCH; }
+      function ySouthRoofAt(xAbs) { return southRoof.ridgeY - Math.abs(xAbs) * HOUSE_ROOF_PITCH; }
+      function xNorthRoofAt(yVal) { return Math.max(0, (northRoof.ridgeY - yVal) / HOUSE_ROOF_PITCH); }
+
+      var hw2 = northRoof.wallHalfWidth, yF2Bot = -0.18, yF2Top = northRoof.wallTopY;
       var zNW = zN0 - 0.04;
       var f2L0 = hPt(-hw2, yF2Bot, zNW), f2R0 = hPt(hw2, yF2Bot, zNW);
       var f2Lt0 = hPt(-hw2, yF2Top, zNW), f2Rt0 = hPt(hw2, yF2Top, zNW);
@@ -3336,14 +3355,14 @@
         ]);
       }
 
-      // 1) WEST WALL: Tall Panoramic Sofa Window (lz=-5.68..-4.22, ly=0.56..2.24) + 4 Horizontal Clerestory Ribbon Windows (lz=-3.18..+0.34, ly=1.04..1.48)!
+      // 1) WEST WALL: Tall Panoramic Sofa Window (lz=-5.68..-4.22, ly=0.56..1.78) + 4 Horizontal Clerestory Ribbon Windows (lz=-3.18..+0.34, ly=1.04..1.48)!
       addDoubleSidedWestWall(zNW, yF2Bot, -5.68, yF2Top);            // NW art wall post
       addDoubleSidedWestWall(-5.68, yF2Bot, -4.22, 0.56);            // Sill below tall West sofa window
-      addDoubleSidedWestWall(-5.68, 2.24, -4.22, yF2Top);            // Lintel above tall West sofa window
-      addSideWindowFrameAndGlass(-hw2, -1, -5.68, 0.56, -4.22, 2.24, true);
+      addDoubleSidedWestWall(-5.68, 1.78, -4.22, yF2Top);            // Lintel above tall West sofa window (strictly below Roof 2!)
+      addSideWindowFrameAndGlass(-hw2, -1, -5.68, 0.56, -4.22, 1.78, true);
       addDoubleSidedWestWall(-4.22, yF2Bot, -3.18, yF2Top);          // Solid pine desk wall bay between Tall Window & Clerestory #1
       addDoubleSidedWestWall(-3.18, yF2Bot, 0.34, 1.04);             // Lower pine wall behind framed landscape painting & 88-key digital piano
-      addDoubleSidedWestWall(-3.18, 1.48, 0.34, yF2Top);             // Upper golden-pine INSTRUMENT GALLERY wall (20cm clear wood below Split AC!)
+      addDoubleSidedWestWall(-3.18, 1.48, 0.34, yF2Top);             // Upper golden-pine INSTRUMENT GALLERY wall (strictly below Roof 2!)
       var westClerestories = [
         [-3.18, -2.30], [-2.25, -1.38], [-1.33, -0.45], [-0.41, 0.34]
       ];
@@ -3356,11 +3375,11 @@
       }
       addDoubleSidedWestWall(0.34, yF2Bot, zN1, yF2Top);
 
-      // 2) EAST WALL: Tall Panoramic Lake/Dome Window (lz=-5.88..-4.40, ly=0.62..2.24) + 3 Horizontal Kitchen Windows (ly=1.08..1.48)!
+      // 2) EAST WALL: Tall Panoramic Lake/Dome Window (lz=-5.88..-4.40, ly=0.62..1.78) + 3 Horizontal Kitchen Windows (ly=1.08..1.48)!
       addDoubleSidedEastWall(zNW, yF2Bot, -5.88, yF2Top);            // NE corner plant-shelf post
       addDoubleSidedEastWall(-5.88, yF2Bot, -4.40, 0.62);            // Sill below tall East panoramic window
-      addDoubleSidedEastWall(-5.88, 2.24, -4.40, yF2Top);            // Lintel above tall East panoramic window
-      addSideWindowFrameAndGlass(hw2, 1, -5.88, 0.62, -4.40, 2.24, true);
+      addDoubleSidedEastWall(-5.88, 1.78, -4.40, yF2Top);            // Lintel above tall East panoramic window (strictly below Roof 2!)
+      addSideWindowFrameAndGlass(hw2, 1, -5.88, 0.62, -4.40, 1.78, true);
       addDoubleSidedEastWall(-4.40, yF2Bot, -4.22, yF2Top);          // Post before stove window
       addDoubleSidedEastWall(-4.22, yF2Bot, -0.86, 1.08);            // Lower pine wall behind stove & kitchen counter
       addDoubleSidedEastWall(-4.22, 1.48, -0.86, yF2Top);            // Upper pine wall behind kitchen spice/dish cabinets
@@ -3383,14 +3402,16 @@
         mb.addTri(bT, aT, cT, pineInterior, 0);
       }
       addDoubleSidedNorthQuad(-hw2, yF2Bot, hw2, 0.34, woodWarm);    // Bottom spandrel band (LiDAR Y=0.34m)
-      addDoubleSidedNorthQuad(-hw2, 2.16, hw2, yF2Top, woodWarm);    // Top lintel band
-      // Far-West post framed AROUND the real vertical casement window (lx=-3.44..-3.02, ly=1.04..1.62)
-      addDoubleSidedNorthQuad(-hw2, 0.34, -3.44, 2.16, woodWarm);
+      addDoubleSidedNorthQuad(-2.86, 2.16, 2.86, 2.42, woodWarm);    // Center lintel band below balcony slab (strictly inside Roof 2!)
+      // Far-West post framed AROUND the real vertical casement window (lx=-3.44..-3.02, ly=1.04..1.62) & tapered cleanly under Roof 2!
+      addDoubleSidedNorthQuad(-hw2, 0.34, -3.44, yF2Top, woodWarm);
       addDoubleSidedNorthQuad(-3.44, 0.34, -3.02, 1.04, woodWarm);
-      addDoubleSidedNorthQuad(-3.44, 1.62, -3.02, 2.16, woodWarm);
-      addDoubleSidedNorthQuad(-3.02, 0.34, -2.86, 2.16, woodWarm);
+      addDoubleSidedNorthQuad(-3.44, 1.62, -3.02, yF2Top, woodWarm);
+      addDoubleSidedNorthQuad(-3.02, 0.34, -2.86, yF2Top, woodWarm);
+      addDoubleSidedNorthTri(-hw2, yF2Top, -2.86, yF2Top, -2.86, 2.42, woodWarm);
       addDoubleSidedNorthQuad(-0.18, 0.34, 0.18, 2.16, woodWarm);    // Center timber post between twin panoramic bays
-      addDoubleSidedNorthQuad(2.86, 0.34, hw2, 2.16, woodWarm);      // Far-East post (with 3-tier plant shelves inside!)
+      addDoubleSidedNorthQuad(2.86, 0.34, hw2, yF2Top, woodWarm);    // Far-East post (with 3-tier plant shelves inside!)
+      addDoubleSidedNorthTri(2.86, yF2Top, hw2, yF2Top, 2.86, 2.42, woodWarm);
       // 45-degree triangular timber chamfer gussets (from ly=0.34 up to transom ly=0.98!)
       addDoubleSidedNorthTri(-2.86, 0.34, -2.22, 0.34, -2.86, 0.98, woodWarm);
       addDoubleSidedNorthTri(-0.82, 0.34, -0.18, 0.34, -0.18, 0.98, woodWarm);
@@ -3446,40 +3467,41 @@
         mb.addLine(hPt((cBay.x0 + cBay.x1) * 0.5, yBotWin, zWin), hPt((cBay.x0 + cBay.x1) * 0.5, yMidBar, zWin), silverTrim);
       }
 
-      // Seal the East & West step-in return shoulders at z = zN1 — WITH the scanned West Setback Eave Clerestory Window (lx=-3.60..-3.16, ly=1.78..2.24)!
+      // Seal ONLY the 43cm exterior step-in return shoulders (|lx| = 3.22..3.65, ly = -0.18..1.92) at z = zN1 — NO broken internal wall crossing into the room or roof!
+      var hwStepIn = southRoof.wallHalfWidth; // 3.22m
       function addWestReturnQuad(xA, yA, xB, yB) {
         mb.addQuad(hPt(xA, yA, zN1), hPt(xB, yA, zN1), hPt(xB, yB, zN1), hPt(xA, yB, zN1), pineInterior, 0);
         mb.addQuad(hPt(xB, yA, zN1 + 0.02), hPt(xA, yA, zN1 + 0.02), hPt(xA, yB, zN1 + 0.02), hPt(xB, yB, zN1 + 0.02), woodDark, 0);
       }
-      addWestReturnQuad(-hw2, yF2Bot, -3.60, yF2Top);
-      addWestReturnQuad(-3.60, yF2Bot, -3.16, 1.78);
-      addWestReturnQuad(-3.60, 2.24, -3.16, yF2Top);
-      addWestReturnQuad(-3.16, yF2Bot, -1.95, yF2Top);
-      mb.addLine(hPt(-3.60, 1.78, zN1 - 0.01), hPt(-3.16, 1.78, zN1 - 0.01), whiteFrame);
-      mb.addLine(hPt(-3.60, 2.24, zN1 - 0.01), hPt(-3.16, 2.24, zN1 - 0.01), whiteFrame);
-      mb.addLine(hPt(-3.60, 1.78, zN1 - 0.01), hPt(-3.60, 2.24, zN1 - 0.01), whiteFrame);
-      mb.addLine(hPt(-3.16, 1.78, zN1 - 0.01), hPt(-3.16, 2.24, zN1 - 0.01), whiteFrame);
+      addWestReturnQuad(-hw2, yF2Bot, -3.58, yF2Top);
+      addWestReturnQuad(-3.58, yF2Bot, -3.26, 1.44);
+      addWestReturnQuad(-3.58, 1.82, -3.26, yF2Top);
+      addWestReturnQuad(-3.26, yF2Bot, -hwStepIn, yF2Top);
+      mb.addLine(hPt(-3.58, 1.44, zN1 - 0.01), hPt(-3.26, 1.44, zN1 - 0.01), whiteFrame);
+      mb.addLine(hPt(-3.58, 1.82, zN1 - 0.01), hPt(-3.26, 1.82, zN1 - 0.01), whiteFrame);
+      mb.addLine(hPt(-3.58, 1.44, zN1 - 0.01), hPt(-3.58, 1.82, zN1 - 0.01), whiteFrame);
+      mb.addLine(hPt(-3.26, 1.44, zN1 - 0.01), hPt(-3.26, 1.82, zN1 - 0.01), whiteFrame);
       deferredWindowQuads.push([
-        hPt(-3.58, 1.80, zN1 + 0.01), hPt(-3.18, 1.80, zN1 + 0.01),
-        hPt(-3.18, 2.22, zN1 + 0.01), hPt(-3.58, 2.22, zN1 + 0.01),
+        hPt(-3.56, 1.46, zN1 + 0.01), hPt(-3.28, 1.46, zN1 + 0.01),
+        hPt(-3.28, 1.80, zN1 + 0.01), hPt(-3.56, 1.80, zN1 + 0.01),
         seeThroughGlassCol, glassFlag
       ]);
       // Colorful finisher medals on lanyards hanging below the Setback Eave Clerestory Window (inst_07_true_perp_stairs_setback.jpg!)
-      mb.addLine(hPt(-3.58, 1.66, zN1 - 0.025), hPt(-3.20, 1.66, zN1 - 0.025), woodDark);
+      mb.addLine(hPt(-3.58, 1.36, zN1 - 0.025), hPt(-3.25, 1.36, zN1 - 0.025), woodDark);
       var ribbonCols = [[0.86, 0.22, 0.20, 1.0], [0.18, 0.52, 0.86, 1.0], [0.20, 0.68, 0.34, 1.0], [0.92, 0.72, 0.16, 1.0], [0.64, 0.28, 0.78, 1.0]];
       for (var mdIdx = 0; mdIdx < 5; mdIdx++) {
-        var mdX = -3.55 + mdIdx * 0.082;
-        var mdBotY = 1.12 + (mdIdx % 2) * 0.07;
-        mb.addLine(hPt(mdX - 0.012, 1.66, zN1 - 0.028), hPt(mdX, mdBotY, zN1 - 0.032), ribbonCols[mdIdx]);
-        mb.addLine(hPt(mdX + 0.012, 1.66, zN1 - 0.028), hPt(mdX, mdBotY, zN1 - 0.032), ribbonCols[mdIdx]);
+        var mdX = -3.55 + mdIdx * 0.072;
+        var mdBotY = 0.88 + (mdIdx % 2) * 0.07;
+        mb.addLine(hPt(mdX - 0.012, 1.36, zN1 - 0.028), hPt(mdX, mdBotY, zN1 - 0.032), ribbonCols[mdIdx]);
+        mb.addLine(hPt(mdX + 0.012, 1.36, zN1 - 0.028), hPt(mdX, mdBotY, zN1 - 0.032), ribbonCols[mdIdx]);
         mb.addQuad(
           hPt(mdX - 0.022, mdBotY - 0.044, zN1 - 0.034), hPt(mdX + 0.022, mdBotY - 0.044, zN1 - 0.034),
           hPt(mdX + 0.022, mdBotY, zN1 - 0.034), hPt(mdX - 0.022, mdBotY, zN1 - 0.034),
           [0.92, 0.76, 0.26, 1.0], 0
         );
       }
-      mb.addQuad(hPt(1.95, yF2Bot, zN1), hPt(hw2, yF2Bot, zN1), hPt(hw2, yF2Top, zN1), hPt(1.95, yF2Top, zN1), pineInterior, 0);
-      mb.addQuad(hPt(hw2, yF2Bot, zN1 + 0.02), hPt(1.95, yF2Bot, zN1 + 0.02), hPt(1.95, yF2Top, zN1 + 0.02), hPt(hw2, yF2Top, zN1 + 0.02), woodDark, 0);
+      mb.addQuad(hPt(hwStepIn, yF2Bot, zN1), hPt(hw2, yF2Bot, zN1), hPt(hw2, yF2Top, zN1), hPt(hwStepIn, yF2Top, zN1), pineInterior, 0);
+      mb.addQuad(hPt(hw2, yF2Bot, zN1 + 0.02), hPt(hwStepIn, yF2Bot, zN1 + 0.02), hPt(hwStepIn, yF2Top, zN1 + 0.02), hPt(hw2, yF2Top, zN1 + 0.02), woodDark, 0);
 
       // =======================================================================
       // WALKABLE 1º ANDAR INTERIOR (Calibrated to 3D LiDAR Scan Polygons!)
@@ -3499,10 +3521,10 @@
       mb.addBranch(hPt(-2.14, 0.90, -4.52), hPt(-2.14, 0.90, -1.36), 0.035, 0.035, 4, pineSoffit);
       mb.addBranch(hPt(-2.98, 0.90, -4.52), hPt(-2.14, 0.90, -4.52), 0.035, 0.035, 4, pineSoffit);
 
-      // Exposed timber ceiling beams & Central Structural Timber Pillar (X=0.05, Z=-0.05 in LiDAR scan 07_mid_looking_minusZ!)
+      // Exposed timber ceiling beams (clipped to 5.76m span strictly inside Roof 2!) & Central Structural Timber Pillar
       for (var rbm = -6; rbm <= 0; rbm++) {
         var zBeam = rbm * 1.05;
-        mb.addBox(hPt(0, 2.38, zBeam)[0], hY + 2.38, hPt(0, 2.38, zBeam)[2], 7.0, 0.10, 0.14, houseYaw, woodDark, 0);
+        mb.addBox(hPt(0, 2.38, zBeam)[0], hY + 2.38, hPt(0, 2.38, zBeam)[2], 5.76, 0.10, 0.14, houseYaw, woodDark, 0);
       }
       var ctrPillar = hPt(0.06, 0.0, -0.06);
       mb.addBox(ctrPillar[0], hY, ctrPillar[2], 0.22, 2.42, 0.22, houseYaw, woodWarm, 0, ink);
@@ -3536,19 +3558,19 @@
       mb.addCylinder(chairSeat[0], hY, chairSeat[2], 0.22, 0.05, 0.46, 5, [0.24, 0.26, 0.29, 1.0], 0);
       mb.addBox(chairSeat[0], hY + 0.46, chairSeat[2], 0.48, 0.07, 0.46, houseYaw, [0.58, 0.60, 0.62, 1.0], 0);
       mb.addBox(chairBack[0], hY + 0.53, chairBack[2], 0.44, 0.64, 0.07, houseYaw, [0.64, 0.66, 0.68, 1.0], 0);
-      var westAc = hPt(-3.52, 1.68, -2.68);
-      mb.addBox(westAc[0], hY + 1.68, westAc[2], 0.21, 0.30, 0.67, houseYaw, [0.95, 0.96, 0.97, 1.0], 0, silverTrim);
+      var westAc = hPt(-3.48, 1.56, -2.68);
+      mb.addBox(westAc[0], hY + 1.56, westAc[2], 0.21, 0.28, 0.67, houseYaw, [0.95, 0.96, 0.97, 1.0], 0, silverTrim);
 
       // C) NORTH-EAST LAKE LOUNGE BED, CORNER PLANT SHELVES & FULL WOODEN EAST KITCHEN + CENTER DINING TABLE!
       var neBed = hPt(1.32, 0.0, -5.25), nePillow = hPt(1.32, 0.44, -6.02);
       mb.addBox(neBed[0], hY, neBed[2], 0.98, 0.42, 2.05, houseYaw, [0.88, 0.86, 0.83, 1.0], 0, woodWarm);
       mb.addBox(nePillow[0], hY + 0.42, nePillow[2], 0.74, 0.11, 0.38, houseYaw, [0.96, 0.95, 0.93, 1.0], 0);
-      // 3-tier NE corner plant shelves (13_north_lake_wall_clean.jpg right side!)
+      // 3-tier NE corner plant shelves (13_north_lake_wall_clean.jpg right side — tucked strictly below Roof 2!)
       for (var psTier = 0; psTier < 3; psTier++) {
-        var pySh = 0.98 + psTier * 0.50;
-        var shP = hPt(3.32, pySh, -6.42);
-        mb.addBox(shP[0], hY + pySh, shP[2], 0.42, 0.04, 0.62, houseYaw, woodWarm, 0);
-        mb.addLowPolySphere(shP[0], hY + pySh + 0.16, shP[2], 0.17, 0.15, 0.20, 3, 5, [0.18, 0.54, 0.24, 1.0], 0);
+        var pySh = 0.78 + psTier * 0.42;
+        var shP = hPt(3.26, pySh, -6.42);
+        mb.addBox(shP[0], hY + pySh, shP[2], 0.40, 0.04, 0.62, houseYaw, woodWarm, 0);
+        mb.addLowPolySphere(shP[0], hY + pySh + 0.15, shP[2], 0.16, 0.14, 0.19, 3, 5, [0.18, 0.54, 0.24, 1.0], 0);
       }
       // East Wooden Kitchen: 4-Burner Stove (lz=-3.84) + Long Hardwood Countertop & Sink (lz=-3.42..+0.05) + Upper Glass-Front Cabinets!
       var stoveRange = hPt(3.26, 0.0, -3.84);
@@ -3557,8 +3579,8 @@
       mb.addBox(kCab[0], hY, kCab[2], 0.64, 0.86, 3.44, houseYaw, [0.52, 0.32, 0.17, 1.0], 0, ink);
       mb.addBox(kTop[0], hY + 0.86, kTop[2], 0.68, 0.05, 3.50, houseYaw, [0.64, 0.42, 0.22, 1.0], 0, ink);
       mb.addBox(kSink[0], hY + 0.89, kSink[2], 0.46, 0.03, 0.64, houseYaw, [0.76, 0.80, 0.84, 1.0], 0);
-      var kUpper = hPt(3.40, 1.62, -2.10);
-      mb.addBox(kUpper[0], hY + 1.62, kUpper[2], 0.36, 0.68, 2.55, houseYaw, [0.50, 0.31, 0.16, 1.0], 0, ink);
+      var kUpper = hPt(3.32, 1.50, -2.10);
+      mb.addBox(kUpper[0], hY + 1.50, kUpper[2], 0.34, 0.54, 2.55, houseYaw, [0.50, 0.31, 0.16, 1.0], 0, ink);
       // Center Hardwood Dining Table & 4 Curved-Back Chairs (lx=-0.22, lz=-2.38 in 01_floorplan_main.jpg!)
       var dineTbl = hPt(-0.22, 0.73, -2.38);
       mb.addBox(dineTbl[0], hY + 0.73, dineTbl[2], 0.84, 0.05, 1.44, houseYaw, [0.60, 0.38, 0.20, 1.0], 0, ink);
@@ -3680,31 +3702,31 @@
         mb.addLine(hPt(xFront + 0.004, brY, lzCenter + 0.008), hPt(xBack + depthM * 0.78, yHead + 0.02, lzCenter + 0.006), silverTrim);
       }
 
-      // Exact Wall Lineup from parede_dos_instrumentos_15_08_30.zip (10cm grid, North-to-South lz = -2.24 -> +0.08):
-      // 1. Full-Size Honey-Amber Pear-Bodied Oud / Mandocello (82cm long, 26cm wide, hanging at ly=1.24..2.06 across mullion 1-2!)
-      addWallHangingLute(-2.24, 1.24, 0.82, 0.26, 0.34, 0.072, 'pear-oud',    [0.78, 0.50, 0.20, 1.0], [0.56, 0.33, 0.13, 1.0], [0.22, 0.14, 0.09, 1.0]);
-      // 2. Pale Cream/Ash Slim Solid-Body / Silent Ukulele (50cm long x 12cm wide at ly=1.46..1.96)
-      addWallHangingLute(-1.96, 1.46, 0.50, 0.12, 0.19, 0.038, 'slim-uke',    [0.87, 0.81, 0.68, 1.0], [0.68, 0.60, 0.46, 1.0], [0.24, 0.16, 0.10, 1.0]);
-      // 3. Slender Monobloc Golden Bamboo Travel Ukulele crafted in the Ateliê (58cm long x 9.5cm wide at ly=1.46..2.04)
-      addWallHangingLute(-1.74, 1.46, 0.58, 0.095, 0.17, 0.046, 'bamboo-uke', [0.84, 0.69, 0.36, 1.0], [0.64, 0.49, 0.22, 1.0], [0.20, 0.13, 0.08, 1.0]);
-      // 4. Rustic Long-Necked Folk Lute / Cavaquinho (56cm long, 13.5cm pear soundbox at ly=1.46..2.02)
-      addWallHangingLute(-1.47, 1.46, 0.56, 0.135, 0.15, 0.048, 'folk-pear',  [0.79, 0.67, 0.48, 1.0], [0.56, 0.44, 0.28, 1.0], [0.26, 0.17, 0.10, 1.0]);
+      // Exact Wall Lineup from parede_dos_instrumentos_15_08_30.zip (10cm grid, North-to-South lz = -2.24 -> +0.08, strictly below Roof 2 eave!):
+      // 1. Full-Size Honey-Amber Pear-Bodied Oud / Mandocello (82cm long, 26cm wide, hanging at ly=1.06..1.88 across mullion 1-2!)
+      addWallHangingLute(-2.24, 1.06, 0.82, 0.26, 0.34, 0.072, 'pear-oud',    [0.78, 0.50, 0.20, 1.0], [0.56, 0.33, 0.13, 1.0], [0.22, 0.14, 0.09, 1.0]);
+      // 2. Pale Cream/Ash Slim Solid-Body / Silent Ukulele (50cm long x 12cm wide at ly=1.34..1.84)
+      addWallHangingLute(-1.96, 1.34, 0.50, 0.12, 0.19, 0.038, 'slim-uke',    [0.87, 0.81, 0.68, 1.0], [0.68, 0.60, 0.46, 1.0], [0.24, 0.16, 0.10, 1.0]);
+      // 3. Slender Monobloc Golden Bamboo Travel Ukulele crafted in the Ateliê (58cm long x 9.5cm wide at ly=1.30..1.88)
+      addWallHangingLute(-1.74, 1.30, 0.58, 0.095, 0.17, 0.046, 'bamboo-uke', [0.84, 0.69, 0.36, 1.0], [0.64, 0.49, 0.22, 1.0], [0.20, 0.13, 0.08, 1.0]);
+      // 4. Rustic Long-Necked Folk Lute / Cavaquinho (56cm long, 13.5cm pear soundbox at ly=1.31..1.87)
+      addWallHangingLute(-1.47, 1.31, 0.56, 0.135, 0.15, 0.048, 'folk-pear',  [0.79, 0.67, 0.48, 1.0], [0.56, 0.44, 0.28, 1.0], [0.26, 0.17, 0.10, 1.0]);
       // 5. Carved Terracotta / Cedar Globular Vessel Flute / Ocarina (22cm tall x 10cm wide at ly=1.45..1.67)
       addWallHangingLute(-1.23, 1.45, 0.22, 0.10, 0.22, 0.042, 'ocarina',     [0.64, 0.30, 0.16, 1.0], [0.46, 0.20, 0.10, 1.0], [0.30, 0.16, 0.09, 1.0]);
-      // 6. Classic Warm Reddish-Mahogany Concert Ukulele (55cm long, 20cm figure-8 waisted body at ly=1.45..2.00)
-      addWallHangingLute(-0.98, 1.45, 0.55, 0.20, 0.25, 0.056, 'figure8-uke', [0.58, 0.24, 0.13, 1.0], [0.40, 0.15, 0.08, 1.0], [0.19, 0.11, 0.07, 1.0]);
-      // 7. Vertical Dark-Hardwood Native Flute & Shaker on cord (lz=-0.72, ly=1.56..1.92)
-      var flRattleP = hPt(-3.605, 1.56, -0.72);
-      mb.addCylinder(flRattleP[0], hY + 1.56, flRattleP[2], 0.026, 0.022, 0.13, 6, [0.28, 0.16, 0.09, 1.0], 0);
-      mb.addBranch(hPt(-3.608, 1.69, -0.72), hPt(-3.608, 1.92, -0.72), 0.011, 0.009, 4, [0.44, 0.26, 0.14, 1.0]);
-      // 8. Colorful Carved Wooden Ceremonial Mask (14cm x 24cm, red/turquoise/gold) + Horizontal Feather Plume above (lz=-0.47, ly=1.67..1.96)!
-      addLowPolyContourBody(-hw2 + 0.032, 0.042, 1.67, 0.24, -0.47, 0.072, PROFILE_SLIM, [0.78, 0.20, 0.16, 1.0], [0.42, 0.14, 0.10, 1.0]);
-      mb.addQuad(hPt(-3.582, 1.76, -0.42), hPt(-3.582, 1.76, -0.52), hPt(-3.582, 1.84, -0.52), hPt(-3.582, 1.84, -0.42), [0.16, 0.68, 0.72, 1.0], 0);
-      mb.addLine(hPt(-3.580, 1.80, -0.51), hPt(-3.580, 1.80, -0.48), [0.96, 0.82, 0.24, 1.0]);
-      mb.addLine(hPt(-3.580, 1.80, -0.46), hPt(-3.580, 1.80, -0.43), [0.96, 0.82, 0.24, 1.0]);
-      mb.addQuad(hPt(-3.595, 1.94, -0.39), hPt(-3.595, 1.96, -0.55), hPt(-3.595, 1.99, -0.53), hPt(-3.595, 1.97, -0.39), [0.76, 0.66, 0.54, 1.0], 0);
-      // 9. Hand-Painted Purple/Cyan/Magenta Mandala Disc / Handpan (lz = +0.08, ly = 1.735, Ø 0.39m — 12-segment dome!)
-      var hPanSegs = 12, hPanR = 0.195, hPanZ = 0.08, hPanY = 1.735;
+      // 6. Classic Warm Reddish-Mahogany Concert Ukulele (55cm long, 20cm figure-8 waisted body at ly=1.32..1.87)
+      addWallHangingLute(-0.98, 1.32, 0.55, 0.20, 0.25, 0.056, 'figure8-uke', [0.58, 0.24, 0.13, 1.0], [0.40, 0.15, 0.08, 1.0], [0.19, 0.11, 0.07, 1.0]);
+      // 7. Vertical Dark-Hardwood Native Flute & Shaker on cord (lz=-0.72, ly=1.50..1.86)
+      var flRattleP = hPt(-3.595, 1.50, -0.72);
+      mb.addCylinder(flRattleP[0], hY + 1.50, flRattleP[2], 0.026, 0.022, 0.13, 6, [0.28, 0.16, 0.09, 1.0], 0);
+      mb.addBranch(hPt(-3.598, 1.63, -0.72), hPt(-3.598, 1.86, -0.72), 0.011, 0.009, 4, [0.44, 0.26, 0.14, 1.0]);
+      // 8. Colorful Carved Wooden Ceremonial Mask (14cm x 24cm, red/turquoise/gold) + Horizontal Feather Plume above (lz=-0.47, ly=1.56..1.85)!
+      addLowPolyContourBody(-hw2 + 0.032, 0.042, 1.56, 0.24, -0.47, 0.072, PROFILE_SLIM, [0.78, 0.20, 0.16, 1.0], [0.42, 0.14, 0.10, 1.0]);
+      mb.addQuad(hPt(-3.572, 1.65, -0.42), hPt(-3.572, 1.65, -0.52), hPt(-3.572, 1.73, -0.52), hPt(-3.572, 1.73, -0.42), [0.16, 0.68, 0.72, 1.0], 0);
+      mb.addLine(hPt(-3.570, 1.69, -0.51), hPt(-3.570, 1.69, -0.48), [0.96, 0.82, 0.24, 1.0]);
+      mb.addLine(hPt(-3.570, 1.69, -0.46), hPt(-3.570, 1.69, -0.43), [0.96, 0.82, 0.24, 1.0]);
+      mb.addQuad(hPt(-3.585, 1.82, -0.39), hPt(-3.585, 1.84, -0.55), hPt(-3.585, 1.87, -0.53), hPt(-3.585, 1.85, -0.39), [0.76, 0.66, 0.54, 1.0], 0);
+      // 9. Hand-Painted Purple/Cyan/Magenta Mandala Disc / Handpan (lz = +0.08, ly = 1.665, Ø 0.39m — 12-segment dome!)
+      var hPanSegs = 12, hPanR = 0.195, hPanZ = 0.08, hPanY = 1.665;
       var hPanCenter = hPt(-3.582, hPanY, hPanZ);
       for (var hps = 0; hps < hPanSegs; hps++) {
         var a0P = (hps / hPanSegs) * Math.PI * 2, a1P = ((hps + 1) / hPanSegs) * Math.PI * 2;
@@ -3740,9 +3762,9 @@
       mb.addQuad(hPt(-3.545, 0.44, -1.60), hPt(-3.545, 0.44, -2.20), hPt(-3.602, 0.85, -2.20), hPt(-3.602, 0.85, -1.60), [0.30, 0.40, 0.68, 1.0], 0);
       mb.addQuad(hPt(-3.542, 0.05, -1.60), hPt(-3.542, 0.05, -2.20), hPt(-3.572, 0.44, -2.20), hPt(-3.572, 0.44, -1.60), [0.68, 0.66, 0.28, 1.0], 0);
 
-      // 9) Stepped West Timber Closet/Alcove Wall (lz = +0.38 .. +1.72, lx = -3.08) with Rope-Tuned Rawhide Atabaque Drum, Pandeiro & Flutes!
-      var westAlcove = hPt(-3.14, 0.0, 1.05);
-      mb.addBox(westAlcove[0], hY, westAlcove[2], 0.16, 2.40, 1.34, houseYaw, pineInterior, 0, woodDark);
+      // 9) Stepped West Timber Closet/Alcove Wall (lz = +0.38 .. +1.72, lx = -3.08, capped at 1.76m strictly below South Roof 1!)
+      var westAlcove = hPt(-3.08, 0.0, 1.05);
+      mb.addBox(westAlcove[0], hY, westAlcove[2], 0.14, 1.76, 1.34, houseYaw, pineInterior, 0, woodDark);
       var atabaquePos = hPt(-2.98, 0.72, 0.78);
       mb.addCylinder(atabaquePos[0], hY + 0.72, atabaquePos[2], 0.13, 0.10, 0.76, 7, [0.42, 0.30, 0.22, 1.0], 0);
       mb.addCylinder(atabaquePos[0], hY + 1.45, atabaquePos[2], 0.135, 0.135, 0.05, 7, [0.88, 0.85, 0.78, 1.0], 0); // Rawhide top drumhead
@@ -3763,15 +3785,15 @@
       mb.addQuad(hPt(-2.36, 0.68, 1.68), hPt(-1.90, 0.68, 1.68), hPt(-1.90, 1.56, 1.68), hPt(-2.36, 1.56, 1.68), [0.22, 0.36, 0.44, 0.75], 0);
       mb.addQuad(hPt(-1.78, 0.68, 1.68), hPt(-1.32, 0.68, 1.68), hPt(-1.32, 1.56, 1.68), hPt(-1.78, 1.56, 1.68), [0.22, 0.36, 0.44, 0.75], 0);
       mb.addBox(fridgePos[0], hY, fridgePos[2], 0.86, 1.82, 0.68, houseYaw, [0.76, 0.79, 0.82, 1.0], 0, silverTrim);
-      // Enclosed Timber Bathroom (lz = 1.95..3.58, lx = -2.85..-0.14) with Sage-Green Trimmed White Doorway facing East into the Hall!
-      var bathEastN = hPt(-0.16, 0.0, 2.15), bathEastS = hPt(-0.16, 0.0, 3.35), bathSouthW = hPt(-1.48, 0.0, 3.58);
-      mb.addBox(bathEastN[0], hY, bathEastN[2], 0.10, 2.32, 0.46, houseYaw, pineInterior, 0);
-      mb.addBox(bathEastS[0], hY, bathEastS[2], 0.10, 2.32, 0.48, houseYaw, pineInterior, 0);
-      mb.addBox(hPt(-0.16, 2.02, 2.75)[0], hY + 2.02, hPt(-0.16, 2.02, 2.75)[2], 0.10, 0.30, 0.76, houseYaw, [0.54, 0.66, 0.50, 1.0], 0); // Sage-green door header
-      mb.addLine(hPt(-0.10, 0.0, 2.38), hPt(-0.10, 2.02, 2.38), whiteFrame);
-      mb.addLine(hPt(-0.10, 0.0, 3.12), hPt(-0.10, 2.02, 3.12), whiteFrame);
-      mb.addLine(hPt(-0.10, 2.02, 2.38), hPt(-0.10, 2.02, 3.12), whiteFrame);
-      mb.addBox(bathSouthW[0], hY, bathSouthW[2], 2.68, 2.32, 0.12, houseYaw, pineInterior, 0, woodDark);
+      // Enclosed Timber Bathroom (lz = 1.95..3.58, lx = -2.76..-0.14, height 2.12m strictly inside South Roof 1!)
+      var bathEastN = hPt(-0.16, 0.0, 2.15), bathEastS = hPt(-0.16, 0.0, 3.35), bathSouthW = hPt(-1.45, 0.0, 3.58);
+      mb.addBox(bathEastN[0], hY, bathEastN[2], 0.10, 2.12, 0.46, houseYaw, pineInterior, 0);
+      mb.addBox(bathEastS[0], hY, bathEastS[2], 0.10, 2.12, 0.48, houseYaw, pineInterior, 0);
+      mb.addBox(hPt(-0.16, 1.96, 2.75)[0], hY + 1.96, hPt(-0.16, 1.96, 2.75)[2], 0.10, 0.16, 0.76, houseYaw, [0.54, 0.66, 0.50, 1.0], 0); // Sage-green door header
+      mb.addLine(hPt(-0.10, 0.0, 2.38), hPt(-0.10, 1.96, 2.38), whiteFrame);
+      mb.addLine(hPt(-0.10, 0.0, 3.12), hPt(-0.10, 1.96, 3.12), whiteFrame);
+      mb.addLine(hPt(-0.10, 1.96, 2.38), hPt(-0.10, 1.96, 3.12), whiteFrame);
+      mb.addBox(bathSouthW[0], hY, bathSouthW[2], 2.58, 2.12, 0.12, houseYaw, pineInterior, 0, woodDark);
       // Cozy South-West Lounge Sofa/Daybed backed against the South bathroom wall + Workbench/Bookshelf under the South-West Multi-Pane Window!
       var swCouch = hPt(-1.32, 0.0, 4.18), swBench = hPt(-1.26, 0.72, 6.06);
       mb.addBox(swCouch[0], hY, swCouch[2], 1.88, 0.42, 0.86, houseYaw, [0.90, 0.88, 0.84, 1.0], 0, woodWarm);
@@ -3792,82 +3814,103 @@
         );
       }
 
-      // --- FLOOR 3: existing loft floor, shared-pitch roof, dormers and glass balcony. ---
-      var northRoof = HOUSE_ROOF_PROFILES.north;
+      // --- FLOOR 3: Walkable loft floor, parallel +50 cm upper larger roof, two-roof side dormers & glass balcony ---
       var zRoofN0 = northRoof.zStart, zRoofN1 = northRoof.zEnd;
       var hwRoofN = northRoof.halfWidth, yEaveN = northRoof.eaveY, yApexN = northRoof.ridgeY;
+      var hwLoft2 = Math.min(2.94, xNorthRoofAt(2.54) - 0.12);
 
-      // Balcony timber deck beam & WALKABLE Upstairs Loft Hardwood Floor Slab (ly = +2.52, y = 7.92m)
+      // Balcony timber deck beam & WALKABLE Upstairs Loft Hardwood Floor Slab (ly = +2.52, clipped strictly inside Roof 2!)
       mb.addQuad(
-        hPt(-3.65, 2.34, -7.38), hPt(3.65, 2.34, -7.38),
-        hPt(3.65, 2.54, -7.38),  hPt(-3.65, 2.54, -7.38),
+        hPt(-hwLoft2, 2.34, -7.38), hPt(hwLoft2, 2.34, -7.38),
+        hPt(hwLoft2, 2.54, -7.38),  hPt(-hwLoft2, 2.54, -7.38),
         pineSoffit, 0
       );
       mb.addQuad(
-        hPt(-3.55, 2.54, -7.38), hPt(-3.55, 2.54, -6.10),
-        hPt(3.55, 2.54, -6.10),  hPt(3.55, 2.54, -7.38),
+        hPt(-hwLoft2, 2.54, -7.38), hPt(-hwLoft2, 2.54, -6.10),
+        hPt(hwLoft2, 2.54, -6.10),  hPt(hwLoft2, 2.54, -7.38),
         woodWarm, 0, [0, 1, 0]
       );
-      // Walkable North Mezzanine Loft Floor Slab (split cleanly around the 95°-rotated Transverse Tansu Stairwell lx=-2.68..+0.18, lz=-1.20..-0.18!) + underside pine ceiling
+      // Walkable North Mezzanine Loft Floor Slab (split around 95°-rotated Transverse Tansu Stairwell + extending into East/West dormer bays!)
       var loftFloorCol = [0.54, 0.35, 0.20, 1.0];
       function addDoubleSidedLoftSlab(x0, z0, x1, z1) {
         mb.addQuad(hPt(x0, 2.52, z0), hPt(x0, 2.52, z1), hPt(x1, 2.52, z1), hPt(x1, 2.52, z0), loftFloorCol, 0, [0, 1, 0]);
         mb.addQuad(hPt(x0, 2.43, z1), hPt(x0, 2.43, z0), hPt(x1, 2.43, z0), hPt(x1, 2.43, z1), pineSoffit, 0, [0, -1, 0]);
       }
-      addDoubleSidedLoftSlab(-3.38, -6.15, 3.38, -1.20);
-      addDoubleSidedLoftSlab(0.18, -1.20, 3.38, 0.38);
-      addDoubleSidedLoftSlab(-3.38, -0.18, 0.18, 0.38);
+      addDoubleSidedLoftSlab(-hwLoft2, -6.15, hwLoft2, -1.20);
+      addDoubleSidedLoftSlab(-southRoof.halfWidth + 0.04, -4.55, -hwLoft2, -2.15); // West small-house dormer floor alcove
+      addDoubleSidedLoftSlab(hwLoft2, -4.55, southRoof.halfWidth - 0.04, -2.15);   // East small-house dormer floor alcove
+      addDoubleSidedLoftSlab(0.18, -1.20, hwLoft2, 0.38);
+      addDoubleSidedLoftSlab(-hwLoft2, -0.18, 0.18, 0.38);
       // South 6x6m Sleeping-Loft Floor Slab + Cozy Low Hardwood Futon Bed under the South Loft Windows!
       addDoubleSidedLoftSlab(-1.85, 0.38, 1.85, 6.40);
       var bedPos = hPt(0.0, 2.52, 4.85), pillowPos = hPt(0.0, 2.74, 5.45);
       mb.addBox(bedPos[0], hY + 2.52, bedPos[2], 1.65, 0.22, 1.95, houseYaw, [0.92, 0.90, 0.86, 1.0], 0, woodWarm);
       mb.addBox(pillowPos[0], hY + 2.74, pillowPos[2], 1.25, 0.10, 0.42, houseYaw, [0.80, 0.44, 0.26, 1.0], 0);
       // Upstairs Wooden Guardrail framing the 95°-rotated Transverse Tansu Stairwell (open at center-East top landing lx = +0.18!)
-      mb.addBranch(hPt(-2.68, 2.52, -1.20), hPt(-2.68, 3.38, -1.20), 0.04, 0.04, 4, woodDark);
+      mb.addBranch(hPt(-1.96, 2.52, -1.20), hPt(-1.96, 3.38, -1.20), 0.04, 0.04, 4, woodDark);
       mb.addBranch(hPt(0.16, 2.52, -1.20), hPt(0.16, 3.38, -1.20), 0.04, 0.04, 4, woodDark);
-      mb.addBranch(hPt(-2.68, 2.52, -0.18), hPt(-2.68, 3.38, -0.18), 0.04, 0.04, 4, woodDark);
+      mb.addBranch(hPt(-1.96, 2.52, -0.18), hPt(-1.96, 3.38, -0.18), 0.04, 0.04, 4, woodDark);
       mb.addBranch(hPt(0.16, 2.52, -0.18), hPt(0.16, 3.38, -0.18), 0.04, 0.04, 4, woodDark);
-      mb.addBranch(hPt(-2.68, 3.38, -1.20), hPt(0.16, 3.38, -1.20), 0.035, 0.035, 4, pineSoffit);
-      mb.addBranch(hPt(-2.68, 3.38, -0.18), hPt(0.16, 3.38, -0.18), 0.035, 0.035, 4, pineSoffit);
+      mb.addBranch(hPt(-1.96, 3.38, -1.20), hPt(0.16, 3.38, -1.20), 0.035, 0.035, 4, pineSoffit);
+      mb.addBranch(hPt(-1.96, 3.38, -0.18), hPt(0.16, 3.38, -0.18), 0.035, 0.035, 4, pineSoffit);
 
-      // Underside soffit of balcony overhang
+      // Underside soffit of balcony overhang (strictly inside Roof 2!)
       mb.addQuad(
-        hPt(-3.65, 2.34, -7.38), hPt(-3.65, 2.34, zN0 - 0.04),
-        hPt(3.65, 2.34, zN0 - 0.04), hPt(3.65, 2.34, -7.38),
+        hPt(-hwLoft2, 2.34, -7.38), hPt(-hwLoft2, 2.34, zN0 - 0.04),
+        hPt(hwLoft2, 2.34, zN0 - 0.04), hPt(hwLoft2, 2.34, -7.38),
         pineSoffit, 0, [0, -1, 0]
       );
 
-      // Recessed Floor 3 Wooden Loft Gable Wall (z = -6.15) WITH TRUE WALK-THROUGH BALCONY DOORWAY (right leaf slid open onto Lake Balcony!)
+      // Recessed Floor 3 Wooden Loft Gable Wall (z = -6.15) clipped strictly along Roof 2 inner ceiling slope!
+      var yBalcDoorTop = 4.32;
       function addDoubleSidedLoftGableTri(xA, yA, xB, yB, xC, yC) {
         mb.addTri(hPt(xA, yA, -6.15), hPt(xB, yB, -6.15), hPt(xC, yC, -6.15), woodWarm, 0);
         mb.addTri(hPt(xB, yB, -6.13), hPt(xA, yA, -6.13), hPt(xC, yC, -6.13), pineInterior, 0);
       }
-      addDoubleSidedLoftGableTri(-3.45, 2.54, -1.28, 2.54, -1.28, 4.42);
-      addDoubleSidedLoftGableTri(1.28, 2.54, 3.45, 2.54, 1.28, 4.42);
-      addDoubleSidedLoftGableTri(-1.28, 4.42, 1.28, 4.42, 0.0, yApexN - 0.18);
+      addDoubleSidedLoftGableTri(-hwLoft2, 2.54, -1.28, 2.54, -1.28, yBalcDoorTop);
+      addDoubleSidedLoftGableTri(1.28, 2.54, hwLoft2, 2.54, 1.28, yBalcDoorTop);
+      addDoubleSidedLoftGableTri(-1.28, yBalcDoorTop, 1.28, yBalcDoorTop, 0.0, yApexN - 0.16);
       // Left balcony sliding leaf (see-through glass) + Right leaf (-0.02..+1.26) slid wide OPEN for walking onto the Glass Balcony!
       mb.addLine(hPt(-1.28, 2.56, -6.17), hPt(1.28, 2.56, -6.17), silverTrim);
-      mb.addLine(hPt(-1.28, 4.42, -6.17), hPt(1.28, 4.42, -6.17), silverTrim);
-      mb.addLine(hPt(-1.28, 2.56, -6.17), hPt(-1.28, 4.42, -6.17), silverTrim);
-      mb.addLine(hPt(1.28, 2.56, -6.17), hPt(1.28, 4.42, -6.17), silverTrim);
-      mb.addLine(hPt(0.0, 2.56, -6.17), hPt(0.0, 5.75, -6.17), pineSoffit);
+      mb.addLine(hPt(-1.28, yBalcDoorTop, -6.17), hPt(1.28, yBalcDoorTop, -6.17), silverTrim);
+      mb.addLine(hPt(-1.28, 2.56, -6.17), hPt(-1.28, yBalcDoorTop, -6.17), silverTrim);
+      mb.addLine(hPt(1.28, 2.56, -6.17), hPt(1.28, yBalcDoorTop, -6.17), silverTrim);
+      mb.addLine(hPt(0.0, 2.56, -6.17), hPt(0.0, yApexN - 0.22, -6.17), pineSoffit);
       deferredWindowQuads.push([
         hPt(-1.24, 2.58, -6.17), hPt(-0.02, 2.58, -6.17),
-        hPt(-0.02, 4.40, -6.17), hPt(-1.24, 4.40, -6.17),
+        hPt(-0.02, yBalcDoorTop - 0.02, -6.17), hPt(-1.24, yBalcDoorTop - 0.02, -6.17),
         seeThroughGlassCol, glassFlag
       ]);
       // Upper triangular apex windows above Floor 3 door
-      mb.addTri(hPt(-1.12, 4.54, -6.18), hPt(-0.08, 4.54, -6.18), hPt(-0.08, 5.65, -6.18), glassCol, glassFlag);
-      mb.addTri(hPt(0.08, 4.54, -6.18),  hPt(1.12, 4.54, -6.18),  hPt(0.08, 5.65, -6.18),  glassCol, glassFlag);
+      mb.addTri(hPt(-1.08, yBalcDoorTop + 0.12, -6.18), hPt(-0.08, yBalcDoorTop + 0.12, -6.18), hPt(-0.08, yApexN - 0.32, -6.18), glassCol, glassFlag);
+      mb.addTri(hPt(0.08, yBalcDoorTop + 0.12, -6.18),  hPt(1.08, yBalcDoorTop + 0.12, -6.18),  hPt(0.08, yApexN - 0.32, -6.18),  glassCol, glassFlag);
 
-      // South Gable of 6x7m Expansion WITH OPEN ARCHWAY into South 6x6m Sleeping Loft + Glowing Triangular Clerestory Step above 6x6m Roof!
-      mb.addTri(hPt(hw2, 2.42, zN1), hPt(1.25, 2.42, zN1), hPt(1.25, 4.55, zN1), woodWarm, 0);
-      mb.addTri(hPt(-1.25, 2.42, zN1), hPt(-hw2, 2.42, zN1), hPt(-1.25, 4.55, zN1), woodWarm, 0);
-      mb.addTri(hPt(1.85, 4.45, zN1), hPt(-1.85, 4.45, zN1), hPt(0, yApexN - 0.12, zN1), woodWarm, 0);
-      mb.addTri(hPt(-1.85, 4.45, zN1 - 0.02), hPt(1.85, 4.45, zN1 - 0.02), hPt(0, yApexN - 0.12, zN1 - 0.02), pineInterior, 0);
-      mb.addTri(hPt(1.05, 5.15, zN1 + 0.03), hPt(-1.05, 5.15, zN1 + 0.03), hPt(0, yApexN - 0.25, zN1 + 0.03), glassCol, glassFlag);
+      // Clean 50 cm Parallel Roof-Step Fascia Band between Roof 1 (southRoof) and Roof 2 (northRoof = southRoof + 0.50m) at z = southRoof.zStart (0.38)!
+      // Zero protruding internal wall triangles crossing either roof!
+      var zStep = southRoof.zStart;
+      var hwStepSpan = southRoof.halfWidth;
+      mb.addQuad(
+        hPt(0, southRoof.ridgeY, zStep), hPt(-hwStepSpan, ySouthRoofAt(hwStepSpan), zStep),
+        hPt(-hwStepSpan, yNorthRoofAt(hwStepSpan) - 0.04, zStep), hPt(0, yApexN - 0.04, zStep),
+        woodDark, 0
+      );
+      mb.addQuad(
+        hPt(hwStepSpan, ySouthRoofAt(hwStepSpan), zStep), hPt(0, southRoof.ridgeY, zStep),
+        hPt(0, yApexN - 0.04, zStep), hPt(hwStepSpan, yNorthRoofAt(hwStepSpan) - 0.04, zStep),
+        woodDark, 0
+      );
+      mb.addQuad(
+        hPt(-hwStepSpan, ySouthRoofAt(hwStepSpan), zStep - 0.02), hPt(0, southRoof.ridgeY, zStep - 0.02),
+        hPt(0, yApexN - 0.10, zStep - 0.02), hPt(-hwStepSpan, yNorthRoofAt(hwStepSpan) - 0.10, zStep - 0.02),
+        pineInterior, 0
+      );
+      mb.addQuad(
+        hPt(0, southRoof.ridgeY, zStep - 0.02), hPt(hwStepSpan, ySouthRoofAt(hwStepSpan), zStep - 0.02),
+        hPt(hwStepSpan, yNorthRoofAt(hwStepSpan) - 0.10, zStep - 0.02), hPt(0, yApexN - 0.10, zStep - 0.02),
+        pineInterior, 0
+      );
 
-      // Overhanging 6x7m Steep Corrugated A-Frame Roof + Full Interior Warm Golden-Pine Underside Ceiling!
+      // Overhanging 6x7m Steep Corrugated A-Frame Roof (parallel to South Roof and exact +50 cm upper!) + Full Warm Golden-Pine Underside Ceiling!
       var rNL0 = hPt(-hwRoofN, yEaveN, zRoofN0), rNR0 = hPt(hwRoofN, yEaveN, zRoofN0);
       var rNL1 = hPt(-hwRoofN, yEaveN, zRoofN1), rNR1 = hPt(hwRoofN, yEaveN, zRoofN1);
       var rNP0 = hPt(0, yApexN, zRoofN0),        rNP1 = hPt(0, yApexN, zRoofN1);
@@ -3883,60 +3926,125 @@
       mb.addLine(rNL0, rNP0, pineSoffit); mb.addLine(rNR0, rNP0, pineSoffit);
       mb.addLine(rNL1, rNP1, ink); mb.addLine(rNR1, rNP1, ink);
 
-      // Symmetrical Gabled East & West Roof Dormers (Mansardas) with Pitched Corrugated Roofs & Casement Windows!
+      // Symmetrical Two-Roof Gabled "Small Houses" (Mansardas / Dormers) on the East & West Sides of the 2nd Floor!
+      // Aligned with both roofs: outer wooden gable wall at |lx| = southRoof.halfWidth (3.65m), overhanging twin-slope
+      // corrugated gable eaves at |lx| = northRoof.halfWidth (4.08m), and true valley intersections along North Roof!
       var dormerSides = [-1, 1];
       for (var dms = 0; dms < dormerSides.length; dms++) {
         var dsgn = dormerSides[dms];
-        var dz0 = -4.25, dz1 = -1.75;
-        var dxIn = dsgn * 1.15, dxOut = dsgn * 3.15;
-        var dyBot = 3.10, dyTop = 4.52;
-        var dcA = hPt(dxOut, dyBot, dz0), dcB = hPt(dxOut, dyBot, dz1);
-        var dcC = hPt(dxOut, dyTop, dz1), dcD = hPt(dxOut, dyTop, dz0);
+        var dz0 = -4.55, dz1 = -2.15, dzMid = -3.35;
+        var dyBot = 2.54, dyEaveD = 3.66, dyRidgeD = 4.24, dyOverEaveD = 3.55;
+        var dxWallAbs = southRoof.halfWidth; // 3.65m: aligned vertically with South Roof eave & Floor 2 outer wall!
+        var dxRoofAbs = northRoof.halfWidth; // 4.08m: aligned vertically with North Roof overhanging eave!
+        var dxValBot = xNorthRoofAt(dyBot);
+        var dxValWall = xNorthRoofAt(dyEaveD);
+        var dxValRidge = xNorthRoofAt(dyRidgeD);
+        var dxValOverEave = xNorthRoofAt(dyOverEaveD);
+        var dzOver0 = dz0 - 0.22, dzOver1 = dz1 + 0.22;
+
+        var xOut = dsgn * dxWallAbs;
+        var xRoofOut = dsgn * dxRoofAbs;
+        var dcA = hPt(xOut, dyBot, dz0), dcB = hPt(xOut, dyBot, dz1);
+        var dcC = hPt(xOut, dyEaveD, dz1), dcD = hPt(xOut, dyEaveD, dz0);
+        var dcPeak = hPt(xOut, dyRidgeD - 0.04, dzMid);
+
         if (dsgn > 0) {
-          mb.addQuad(dcA, dcB, dcC, dcD, woodWarm, 0); // East dormer face
-          mb.addQuad(hPt(dxOut, dyBot, dz1), hPt(dxIn, dyBot, dz1), hPt(dxIn, dyTop, dz1), hPt(dxOut, dyTop, dz1), woodDark, 0); // South cheek
-          mb.addQuad(hPt(dxIn, dyBot, dz0), hPt(dxOut, dyBot, dz0), hPt(dxOut, dyTop, dz0), hPt(dxIn, dyTop, dz0), woodDark, 0); // North cheek
-          // Pitched corrugated dormer roof overhang
+          // East small-house outer wooden wall + upper gable triangle + horizontal underside soffit box
+          mb.addQuad(dcA, dcB, dcC, dcD, woodWarm, 0);
+          mb.addTri(dcD, dcC, dcPeak, woodWarm, 0);
+          mb.addQuad(hPt(dxValBot, dyBot, dz0), hPt(dxWallAbs, dyBot, dz0), hPt(dxWallAbs, dyBot, dz1), hPt(dxValBot, dyBot, dz1), woodDark, 0, [0, -1, 0]);
+          // Roof-clipped South & North wooden cheek walls (zero triangles below Roof 2!)
+          mb.addQuad(hPt(dxWallAbs, dyBot, dz1), hPt(dxValBot, dyBot, dz1), hPt(dxValWall, dyEaveD, dz1), hPt(dxWallAbs, dyEaveD, dz1), woodDark, 0);
+          mb.addQuad(hPt(dxValBot, dyBot, dz0), hPt(dxWallAbs, dyBot, dz0), hPt(dxWallAbs, dyEaveD, dz0), hPt(dxValWall, dyEaveD, dz0), woodDark, 0);
+          // TWO PITCHED CORRUGATED ROOFS (South roof slope + North roof slope meeting at horizontal East-West ridge!) + warm pine soffits
           mb.addQuad(
-            hPt(dxIn - 0.1, dyTop + 0.34, dz0 - 0.18), hPt(dxIn - 0.1, dyTop + 0.34, dz1 + 0.18),
-            hPt(dxOut + 0.28, dyTop - 0.04, dz1 + 0.18), hPt(dxOut + 0.28, dyTop - 0.04, dz0 - 0.18),
+            hPt(dxValRidge, dyRidgeD, dzMid), hPt(dxValOverEave, dyOverEaveD, dzOver1),
+            hPt(xRoofOut, dyOverEaveD, dzOver1), hPt(xRoofOut, dyRidgeD, dzMid),
             roofMetal, 0
+          );
+          mb.addQuad(
+            hPt(xRoofOut, dyRidgeD, dzMid), hPt(xRoofOut, dyOverEaveD, dzOver0),
+            hPt(dxValOverEave, dyOverEaveD, dzOver0), hPt(dxValRidge, dyRidgeD, dzMid),
+            roofMetal, 0
+          );
+          mb.addQuad(
+            hPt(xRoofOut - 0.03, dyRidgeD - 0.05, dzMid), hPt(xRoofOut - 0.03, dyOverEaveD - 0.05, dzOver1),
+            hPt(dxValOverEave + 0.05, dyOverEaveD - 0.05, dzOver1), hPt(dxValRidge + 0.05, dyRidgeD - 0.05, dzMid),
+            pineSoffit, 0
+          );
+          mb.addQuad(
+            hPt(dxValRidge + 0.05, dyRidgeD - 0.05, dzMid), hPt(dxValOverEave + 0.05, dyOverEaveD - 0.05, dzOver0),
+            hPt(xRoofOut - 0.03, dyOverEaveD - 0.05, dzOver0), hPt(xRoofOut - 0.03, dyRidgeD - 0.05, dzMid),
+            pineSoffit, 0
           );
         } else {
-          mb.addQuad(dcB, dcA, dcD, dcC, woodWarm, 0); // West dormer face
-          mb.addQuad(hPt(dxIn, dyBot, dz1), hPt(dxOut, dyBot, dz1), hPt(dxOut, dyTop, dz1), hPt(dxIn, dyTop, dz1), woodDark, 0);
-          mb.addQuad(hPt(dxOut, dyBot, dz0), hPt(dxIn, dyBot, dz0), hPt(dxIn, dyTop, dz0), hPt(dxOut, dyTop, dz0), woodDark, 0);
+          // West small-house outer wooden wall + upper gable triangle + horizontal underside soffit box
+          mb.addQuad(dcB, dcA, dcD, dcC, woodWarm, 0);
+          mb.addTri(dcC, dcD, dcPeak, woodWarm, 0);
+          mb.addQuad(hPt(-dxWallAbs, dyBot, dz0), hPt(-dxValBot, dyBot, dz0), hPt(-dxValBot, dyBot, dz1), hPt(-dxWallAbs, dyBot, dz1), woodDark, 0, [0, -1, 0]);
+          // Roof-clipped South & North wooden cheek walls
+          mb.addQuad(hPt(-dxValBot, dyBot, dz1), hPt(-dxWallAbs, dyBot, dz1), hPt(-dxWallAbs, dyEaveD, dz1), hPt(-dxValWall, dyEaveD, dz1), woodDark, 0);
+          mb.addQuad(hPt(-dxWallAbs, dyBot, dz0), hPt(-dxValBot, dyBot, dz0), hPt(-dxValWall, dyEaveD, dz0), hPt(-dxWallAbs, dyEaveD, dz0), woodDark, 0);
+          // TWO PITCHED CORRUGATED ROOFS (South roof slope + North roof slope meeting at horizontal East-West ridge!) + warm pine soffits
           mb.addQuad(
-            hPt(dxOut - 0.28, dyTop - 0.04, dz0 - 0.18), hPt(dxOut - 0.28, dyTop - 0.04, dz1 + 0.18),
-            hPt(dxIn + 0.1, dyTop + 0.34, dz1 + 0.18), hPt(dxIn + 0.1, dyTop + 0.34, dz0 - 0.18),
+            hPt(xRoofOut, dyRidgeD, dzMid), hPt(xRoofOut, dyOverEaveD, dzOver1),
+            hPt(-dxValOverEave, dyOverEaveD, dzOver1), hPt(-dxValRidge, dyRidgeD, dzMid),
             roofMetal, 0
           );
+          mb.addQuad(
+            hPt(-dxValRidge, dyRidgeD, dzMid), hPt(-dxValOverEave, dyOverEaveD, dzOver0),
+            hPt(xRoofOut, dyOverEaveD, dzOver0), hPt(xRoofOut, dyRidgeD, dzMid),
+            roofMetal, 0
+          );
+          mb.addQuad(
+            hPt(-dxValRidge - 0.05, dyRidgeD - 0.05, dzMid), hPt(-dxValOverEave - 0.05, dyOverEaveD - 0.05, dzOver1),
+            hPt(xRoofOut + 0.03, dyOverEaveD - 0.05, dzOver1), hPt(xRoofOut + 0.03, dyRidgeD - 0.05, dzMid),
+            pineSoffit, 0
+          );
+          mb.addQuad(
+            hPt(xRoofOut + 0.03, dyRidgeD - 0.05, dzMid), hPt(xRoofOut + 0.03, dyOverEaveD - 0.05, dzOver0),
+            hPt(-dxValOverEave - 0.05, dyOverEaveD - 0.05, dzOver0), hPt(-dxValRidge - 0.05, dyRidgeD - 0.05, dzMid),
+            pineSoffit, 0
+          );
         }
-        // Outward dormer window + small white-framed South cheek casement window (visible in paraiso-east-solar-array-walkways.jpg!)
-        var wxOut = dxOut + dsgn * 0.03;
-        var dw0 = hPt(wxOut, dyBot + 0.45, dz0 + 0.55), dw1 = hPt(wxOut, dyBot + 0.45, dz1 - 0.55);
-        var dw2 = hPt(wxOut, dyTop - 0.25, dz1 - 0.55), dw3 = hPt(wxOut, dyTop - 0.25, dz0 + 0.55);
+        mb.addLine(hPt(dsgn * dxValRidge, dyRidgeD, dzMid), hPt(xRoofOut, dyRidgeD, dzMid), ink);
+        mb.addLine(hPt(xRoofOut, dyRidgeD, dzMid), hPt(xRoofOut, dyOverEaveD, dzOver1), ink);
+        mb.addLine(hPt(xRoofOut, dyRidgeD, dzMid), hPt(xRoofOut, dyOverEaveD, dzOver0), ink);
+        mb.addLine(hPt(dsgn * dxValOverEave, dyOverEaveD, dzOver1), hPt(xRoofOut, dyOverEaveD, dzOver1), ink);
+        mb.addLine(hPt(dsgn * dxValOverEave, dyOverEaveD, dzOver0), hPt(xRoofOut, dyOverEaveD, dzOver0), ink);
+
+        // Outward gable casement window + square white-framed South cheek casement window right under the corrugated dormer eave!
+        var wxOut = xOut + dsgn * 0.025;
+        var dw0 = hPt(wxOut, dyBot + 0.56, dzMid - 0.34), dw1 = hPt(wxOut, dyBot + 0.56, dzMid + 0.34);
+        var dw2 = hPt(wxOut, dyEaveD + 0.04, dzMid + 0.34), dw3 = hPt(wxOut, dyEaveD + 0.04, dzMid - 0.34);
         if (dsgn > 0) mb.addQuad(dw0, dw1, dw2, dw3, glassCol, glassFlag);
         else mb.addQuad(dw1, dw0, dw3, dw2, glassCol, glassFlag);
         mb.addLine(dw0, dw1, whiteFrame); mb.addLine(dw1, dw2, whiteFrame);
         mb.addLine(dw2, dw3, whiteFrame); mb.addLine(dw3, dw0, whiteFrame);
 
-        var sxA = dsgn * 2.15, sxB = dsgn * 2.72;
-        var sw0 = hPt(Math.max(sxA, sxB), dyBot + 0.72, dz1 + 0.03);
-        var sw1 = hPt(Math.min(sxA, sxB), dyBot + 0.72, dz1 + 0.03);
-        var sw2 = hPt(Math.min(sxA, sxB), dyBot + 1.14, dz1 + 0.03);
-        var sw3 = hPt(Math.max(sxA, sxB), dyBot + 1.14, dz1 + 0.03);
+        var sxA = dsgn * 2.46, sxB = dsgn * 2.98;
+        var sw0 = hPt(Math.max(sxA, sxB), dyEaveD - 0.54, dz1 + 0.025);
+        var sw1 = hPt(Math.min(sxA, sxB), dyEaveD - 0.54, dz1 + 0.025);
+        var sw2 = hPt(Math.min(sxA, sxB), dyEaveD - 0.10, dz1 + 0.025);
+        var sw3 = hPt(Math.max(sxA, sxB), dyEaveD - 0.10, dz1 + 0.025);
         mb.addQuad(sw0, sw1, sw2, sw3, glassCol, glassFlag);
         mb.addLine(sw0, sw1, whiteFrame); mb.addLine(sw1, sw2, whiteFrame);
         mb.addLine(sw2, sw3, whiteFrame); mb.addLine(sw3, sw0, whiteFrame);
       }
+      // Pitched Corrugated Canopy Awning sheltering the Subsolo East Walk-Out Door below the NE corner (visible on right of uploaded_media_1!)
+      mb.addQuad(
+        hPt(hw1 + 0.02, -0.08, -5.08), hPt(hw1 + 0.02, -0.08, -1.85),
+        hPt(hwRoofN + 0.24, -0.58, -1.85), hPt(hwRoofN + 0.24, -0.58, -5.08),
+        roofMetal, 0
+      );
+      mb.addLine(hPt(hwRoofN + 0.24, -0.58, -5.08), hPt(hwRoofN + 0.24, -0.58, -1.85), ink);
 
       // =========================================================================
       // FRONT MODULE (Original 6x6m South Cabin on 5.40m Terrace + Reading Patio)
       // =========================================================================
-      var southRoof = HOUSE_ROOF_PROFILES.south;
       var zS0 = southRoof.zStart, zS1 = 6.45, zSRoof1 = southRoof.zEnd;
-      var hwS = 3.22, hwSRoof = southRoof.halfWidth, yEaveS = southRoof.eaveY, yApexS = southRoof.ridgeY;
+      var hwS = southRoof.wallHalfWidth, hwSRoof = southRoof.halfWidth, yEaveS = southRoof.eaveY, yApexS = southRoof.ridgeY;
+      var ySouthWallTop = southRoof.wallTopY - 0.06;
 
       // Basalt/masonry foundation plinth under 6x6m cabin (deepened to -1.75m so it seats cleanly into the smooth hillside curve from Z=29.8m to Z=23.2m!)
       var spL0 = hPt(-hwS, -1.75, zS0), spR0 = hPt(hwS, -1.75, zS0);
@@ -3947,11 +4055,11 @@
       mb.addQuad(spR1, spR0, stR0, stR1, [0.30, 0.27, 0.25, 1.0], 0);
       mb.addQuad(spR1, spL1, stL1, stR1, [0.30, 0.27, 0.25, 1.0], 0);
 
-      // Low side timber walls + Double-Sided South Hardwood A-Frame Gable Wall WITH TRUE CUTOUTS FOR BOTH SLIDING DOOR & WEST WINDOW (12_south_gable_wall_clean.jpg)!
-      mb.addQuad(stL0, stL1, hPt(-hwS, 0.72, zS1), hPt(-hwS, 0.72, zS0), woodDark, 0);
-      mb.addQuad(hPt(-hwS, 0.72, zS1), stL1, stL0, hPt(-hwS, 0.72, zS0), pineInterior, 0);
-      mb.addQuad(stR1, stR0, hPt(hwS, 0.72, zS0),  hPt(hwS, 0.72, zS1),  woodDark, 0);
-      mb.addQuad(stR0, stR1, hPt(hwS, 0.72, zS1),  hPt(hwS, 0.72, zS0),  pineInterior, 0);
+      // Horizontal-plank timber side walls behind Sansevieria planter up to ySouthWallTop (1.82m) + Double-Sided South Hardwood A-Frame Gable Wall!
+      mb.addQuad(stL0, stL1, hPt(-hwS, ySouthWallTop, zS1), hPt(-hwS, ySouthWallTop, zS0), woodDark, 0);
+      mb.addQuad(hPt(-hwS, ySouthWallTop, zS1), stL1, stL0, hPt(-hwS, ySouthWallTop, zS0), pineInterior, 0);
+      mb.addQuad(stR1, stR0, hPt(hwS, ySouthWallTop, zS0),  hPt(hwS, ySouthWallTop, zS1),  woodDark, 0);
+      mb.addQuad(stR0, stR1, hPt(hwS, ySouthWallTop, zS1),  hPt(hwS, ySouthWallTop, zS0),  pineInterior, 0);
 
       var sdX0 = 0.28, sdX1 = 1.66, sdY0 = 0.02, sdY1 = 1.96;
       var wwX0 = -2.02, wwX1 = -0.54, wwY0 = 0.92, wwY1 = 1.96;
@@ -3963,14 +4071,16 @@
         mb.addTri(hPt(xB, yB, zS1), hPt(xA, yA, zS1), hPt(xC, yC, zS1), woodWarm, 0);
         mb.addTri(hPt(xA, yA, zS1 - 0.02), hPt(xB, yB, zS1 - 0.02), hPt(xC, yC, zS1 - 0.02), pineInterior, 0);
       }
-      // Frame South wall cleanly around BOTH the West 4x3 Colonial Window (-2.02..-0.54, 0.92..1.96) AND East 3-Pane Sliding Glass Front Door (0.28..1.66, 0..1.96)!
-      addDoubleSidedSouthQuad(-hwS, 0.0, sdX0, 0.55);
-      addDoubleSidedSouthQuad(sdX1, 0.0, hwS, 0.55);
-      addDoubleSidedSouthQuad(wwX0, 0.55, sdX0, wwY0);               // Sill below West South window (holds outdoor AC condenser below!)
-      addDoubleSidedSouthQuad(wwX1, wwY0, sdX0, sdY1);               // Center timber post between West window & Front door
-      addDoubleSidedSouthTri(wwX0, 0.55, -hwS, 0.55, wwX0, sdY1);    // West A-Frame slope cheek
-      addDoubleSidedSouthTri(hwS, 0.55, sdX1, 0.55, sdX1, sdY1);     // East A-Frame slope cheek
-      addDoubleSidedSouthTri(wwX0, sdY1, sdX1, sdY1, 0.0, yApexS - 0.08);
+      // Frame South gable wall strictly inside South Roof 1 around BOTH the West 4x3 Colonial Window (-2.02..-0.54, 0.92..1.96) AND East Sliding Door (0.28..1.66, 0..1.96)!
+      addDoubleSidedSouthQuad(-hwS, 0.0, wwX0, ySouthWallTop);
+      addDoubleSidedSouthQuad(wwX0, 0.0, sdX0, wwY0);               // Sill below West South window (holds outdoor AC condenser below!)
+      addDoubleSidedSouthQuad(wwX1, wwY0, sdX0, sdY1);              // Center timber post between West window & Front door
+      addDoubleSidedSouthQuad(sdX1, 0.0, hwS, ySouthWallTop);
+      addDoubleSidedSouthTri(-hwS, ySouthWallTop, wwX0, ySouthWallTop, wwX0, ySouthRoofAt(wwX0) - 0.08);
+      addDoubleSidedSouthTri(sdX1, ySouthWallTop, hwS, ySouthWallTop, sdX1, ySouthRoofAt(sdX1) - 0.08);
+      addDoubleSidedSouthQuad(wwX0, sdY1, sdX1, ySouthRoofAt(wwX0) - 0.08);
+      addDoubleSidedSouthTri(wwX0, ySouthRoofAt(wwX0) - 0.08, sdX1, ySouthRoofAt(wwX0) - 0.08, sdX1, ySouthRoofAt(sdX1) - 0.08);
+      addDoubleSidedSouthTri(wwX0, ySouthRoofAt(wwX0) - 0.08, sdX1, ySouthRoofAt(sdX1) - 0.08, 0.0, yApexS - 0.08);
 
       // 1) West White-Framed 4x3 Multi-Pane Colonial Window + Exterior White Louvered AC Condenser Box under Sill (11_zoom_front_door_bright.jpg!)
       var zSWExt = zS1 + 0.02, zSWInt = zS1 - 0.03;
@@ -4081,9 +4191,9 @@
         mb.addBranch(hPt(-pxPr, pyPr, zS1 - 0.05), hPt(-pxPr, pyPr, zSRoof1 - 0.02), 0.042, 0.040, 4, woodWarm);
         mb.addBranch(hPt(pxPr, pyPr, zS1 - 0.05), hPt(pxPr, pyPr, zSRoof1 - 0.02), 0.042, 0.040, 4, woodWarm);
       }
-      // Roof PVC Ventilation Pipe Running Down the East Corrugated Slope Between the 10-Panel & 3-Panel Solar Arrays (construcao-casa-aframe-solar.jpg!)
-      mb.addBranch(hPt(1.88, 2.75, 0.44), hPt(1.88, 3.65, 0.44), 0.042, 0.040, 5, [0.86, 0.89, 0.92, 1.0]);
-      mb.addBranch(hPt(1.88, 2.75, 0.44), hPt(3.48, 0.42, 0.44), 0.038, 0.038, 5, [0.88, 0.91, 0.94, 1.0]);
+      // L-shaped White PVC Pipe & Wood-Stove Stainless Chimney Flue at the 50 cm step between the 10-Panel & 3-Panel Solar Arrays (uploaded_media_1!)
+      mb.addBranch(hPt(1.52, ySouthRoofAt(2.34) + 0.08, 0.72), hPt(2.34, ySouthRoofAt(2.34) + 0.08, 0.72), 0.036, 0.036, 5, [0.88, 0.91, 0.94, 1.0]);
+      mb.addBranch(hPt(2.34, ySouthRoofAt(2.34) + 0.08, 0.72), hPt(2.02, yNorthRoofAt(2.02) - 0.04, 0.54), 0.036, 0.036, 5, [0.88, 0.91, 0.94, 1.0]);
 
       // Shared Cubic Bezier & Mitered Curb / Stone Pavement helpers for Terraço SW/SE Entrance Aprons & Front House Courtyard
       function sampleCubicBezierChain(segs, nSub) {
@@ -4612,32 +4722,30 @@
       mb.addCylinder(94.68, seBarrelY, 30.48, 0.24, 0.25, 0.68, 8, [0.08, 0.42, 0.84, 1.0], 0);
       mb.addCylinder(94.68, seBarrelY + 0.66, 30.48, 0.255, 0.255, 0.04, 8, [0.05, 0.28, 0.62, 1.0], 0);
 
-      // Stainless Steel Wood-Stove Chimney Flue + White Curved Eave Exhaust Pipe (uploaded_media_0 right!) + Ridge-Peak Starlink Dish!
-      var fluePt = hPt(2.05, 2.35, 0.52);
-      mb.addCylinder(fluePt[0], fluePt[1], fluePt[2], 0.08, 0.08, 2.15, 7, [0.78, 0.82, 0.86, 1.0], 0);
-      var eavePipeOut = hPt(3.98, 2.02, -0.32), eavePipeWall = hPt(3.52, 1.98, -0.32), eavePipeTop = hPt(3.86, 3.35, -0.32);
-      mb.addBranch(eavePipeWall, eavePipeOut, 0.055, 0.055, 6, whiteFrame);
-      mb.addBranch(eavePipeOut, eavePipeTop, 0.055, 0.052, 6, [0.84, 0.87, 0.90, 1.0]);
-      mb.addCylinder(eavePipeTop[0], eavePipeTop[1], eavePipeTop[2], 0.10, 0.03, 0.08, 6, [0.70, 0.74, 0.78, 1.0], 0);
-      var starlinkBase = hPt(0, yApexS, 6.25);
-      mb.addCylinder(starlinkBase[0], starlinkBase[1], starlinkBase[2], 0.04, 0.04, 0.62, 5, [0.75, 0.78, 0.82, 1.0], 0);
+      // Stainless Steel Wood-Stove Chimney Flue emerging between the 10-panel & 3-panel arrays + Ridge-Peak Starlink Dish on Second Roof!
+      var flueBaseY = ySouthRoofAt(1.84);
+      var fluePt = hPt(1.84, flueBaseY, 0.84);
+      mb.addCylinder(fluePt[0], fluePt[1], fluePt[2], 0.072, 0.072, 1.38, 7, [0.76, 0.80, 0.84, 1.0], 0);
+      mb.addCylinder(fluePt[0], fluePt[1] + 1.38, fluePt[2], 0.12, 0.04, 0.06, 7, [0.68, 0.72, 0.76, 1.0], 0);
+      var starlinkBase = hPt(0, yApexN, zRoofN1 - 0.14);
+      mb.addCylinder(starlinkBase[0], starlinkBase[1], starlinkBase[2], 0.035, 0.035, 0.54, 5, [0.75, 0.78, 0.82, 1.0], 0);
       mb.addQuad(
-        hPt(-0.24, yApexS + 0.58, 6.08), hPt(0.24, yApexS + 0.58, 6.08),
-        hPt(0.24, yApexS + 0.74, 6.42),  hPt(-0.24, yApexS + 0.74, 6.42),
+        hPt(-0.22, yApexN + 0.50, zRoofN1 - 0.30), hPt(0.22, yApexN + 0.50, zRoofN1 - 0.30),
+        hPt(0.22, yApexN + 0.66, zRoofN1 + 0.02),  hPt(-0.22, yApexN + 0.66, zRoofN1 + 0.02),
         whiteFrame, 0
       );
 
-      // 13 Monocrystalline Solar Panels on East Roof Slopes (2x5 = 10 on 6x6m + 3 below East Dormer on 6x7m)
+      // 13 Monocrystalline Solar Panels on East Roof Slopes (2x5 = 10 on 6x6m South Roof + 3 tucked cleanly below East Small-House Dormer on 6x7m North Roof!)
       var solarBlue = [0.06, 0.16, 0.36, 1.0];
       var solarFrame = [0.76, 0.86, 0.96, 0.82];
       for (var spR = 0; spR < 2; spR++) {
-        var tLow = 0.14 + spR * 0.39, tHigh = tLow + 0.35;
+        var tLow = 0.08 + spR * 0.44, tHigh = tLow + 0.40;
         for (var spC = 0; spC < 5; spC++) {
-          var zA = 0.68 + spC * 1.14, zB = zA + 1.03;
-          var p00 = hPt(lerp(hwSRoof, 0, tLow) + 0.05,  lerp(yEaveS, yApexS, tLow) + 0.06,  zA);
-          var p10 = hPt(lerp(hwSRoof, 0, tLow) + 0.05,  lerp(yEaveS, yApexS, tLow) + 0.06,  zB);
-          var p11 = hPt(lerp(hwSRoof, 0, tHigh) + 0.05, lerp(yEaveS, yApexS, tHigh) + 0.06, zB);
-          var p01 = hPt(lerp(hwSRoof, 0, tHigh) + 0.05, lerp(yEaveS, yApexS, tHigh) + 0.06, zA);
+          var zA = 0.98 + spC * 1.12, zB = zA + 1.02;
+          var p00 = hPt(lerp(hwSRoof, 0, tLow) + 0.04,  lerp(yEaveS, yApexS, tLow) + 0.05,  zA);
+          var p10 = hPt(lerp(hwSRoof, 0, tLow) + 0.04,  lerp(yEaveS, yApexS, tLow) + 0.05,  zB);
+          var p11 = hPt(lerp(hwSRoof, 0, tHigh) + 0.04, lerp(yEaveS, yApexS, tHigh) + 0.05, zB);
+          var p01 = hPt(lerp(hwSRoof, 0, tHigh) + 0.04, lerp(yEaveS, yApexS, tHigh) + 0.05, zA);
           mb.addQuad(p00, p10, p11, p01, solarBlue, 0);
           mb.addLine(p00, p10, solarFrame); mb.addLine(p10, p11, solarFrame);
           mb.addLine(p11, p01, solarFrame); mb.addLine(p01, p00, solarFrame);
@@ -4645,30 +4753,31 @@
       }
       for (var spN = 0; spN < 3; spN++) {
         var znA = -4.25 + spN * 1.12, znB = znA + 1.00;
-        var q00 = hPt(lerp(hwRoofN, 0, 0.07) + 0.05, lerp(yEaveN, yApexN, 0.07) + 0.06, znA);
-        var q10 = hPt(lerp(hwRoofN, 0, 0.07) + 0.05, lerp(yEaveN, yApexN, 0.07) + 0.06, znB);
-        var q11 = hPt(lerp(hwRoofN, 0, 0.36) + 0.05, lerp(yEaveN, yApexN, 0.36) + 0.06, znB);
-        var q01 = hPt(lerp(hwRoofN, 0, 0.36) + 0.05, lerp(yEaveN, yApexN, 0.36) + 0.06, znA);
+        var q00 = hPt(lerp(hwRoofN, 0, 0.04) + 0.04, lerp(yEaveN, yApexN, 0.04) + 0.05, znA);
+        var q10 = hPt(lerp(hwRoofN, 0, 0.04) + 0.04, lerp(yEaveN, yApexN, 0.04) + 0.05, znB);
+        var q11 = hPt(lerp(hwRoofN, 0, 0.25) + 0.04, lerp(yEaveN, yApexN, 0.25) + 0.05, znB);
+        var q01 = hPt(lerp(hwRoofN, 0, 0.25) + 0.04, lerp(yEaveN, yApexN, 0.25) + 0.05, znA);
         mb.addQuad(q00, q10, q11, q01, solarBlue, 0);
         mb.addLine(q00, q10, solarFrame); mb.addLine(q10, q11, solarFrame);
         mb.addLine(q11, q01, solarFrame); mb.addLine(q01, q00, solarFrame);
       }
 
-      // Translucent 3rd-Floor Tempered Glass Balcony Railing (drawn AFTER opaque Floor 3 loft wall behind it!)
+      // Translucent 3rd-Floor Tempered Glass Balcony Railing (fitted strictly inside Roof 2 slopes!)
       var railGlassCol = [0.64, 0.84, 0.94, 0.48];
       var zRail = -7.30;
+      var xRailRect = Math.min(2.04, xNorthRoofAt(3.52) - 0.12);
       mb.addQuad(
-        hPt(-2.42, 2.55, zRail), hPt(2.42, 2.55, zRail),
-        hPt(2.42, 3.52, zRail),  hPt(-2.42, 3.52, zRail),
+        hPt(-xRailRect, 2.55, zRail), hPt(xRailRect, 2.55, zRail),
+        hPt(xRailRect, 3.52, zRail),  hPt(-xRailRect, 3.52, zRail),
         railGlassCol, 0
       );
       // Triangular side corner glass panes fitting neatly into the A-Frame roof slopes
-      mb.addTri(hPt(-3.45, 2.55, zRail), hPt(-2.46, 2.55, zRail), hPt(-2.46, 3.50, zRail), railGlassCol, 0);
-      mb.addTri(hPt(2.46, 2.55, zRail),  hPt(3.45, 2.55, zRail),  hPt(2.46, 3.50, zRail),  railGlassCol, 0);
-      mb.addLine(hPt(-2.44, 3.53, zRail - 0.01), hPt(2.44, 3.53, zRail - 0.01), whiteFrame);
-      mb.addLine(hPt(-2.44, 2.56, zRail - 0.01), hPt(2.44, 2.56, zRail - 0.01), whiteFrame);
+      mb.addTri(hPt(-hwLoft2, 2.55, zRail), hPt(-xRailRect - 0.02, 2.55, zRail), hPt(-xRailRect - 0.02, 3.50, zRail), railGlassCol, 0);
+      mb.addTri(hPt(xRailRect + 0.02, 2.55, zRail),  hPt(hwLoft2, 2.55, zRail),  hPt(xRailRect + 0.02, 3.50, zRail),  railGlassCol, 0);
+      mb.addLine(hPt(-xRailRect, 3.53, zRail - 0.01), hPt(xRailRect, 3.53, zRail - 0.01), whiteFrame);
+      mb.addLine(hPt(-hwLoft2, 2.56, zRail - 0.01), hPt(hwLoft2, 2.56, zRail - 0.01), whiteFrame);
       for (var rp = -2; rp <= 2; rp++) {
-        var rpx = rp * 1.21;
+        var rpx = rp * (xRailRect * 0.5);
         mb.addLine(hPt(rpx, 2.55, zRail - 0.01), hPt(rpx, 3.53, zRail - 0.01), whiteFrame);
       }
 

@@ -89,28 +89,62 @@ test('Structure photo associations reference real inventory items and do not mis
   assert.equal(mapping['deposito-madeira'].length, 0);
 });
 
-test('Both A-frame roofs have parallel planes, shared ridge direction and supported wall tops', () => {
+test('Both A-frame roofs have parallel planes (+50 cm upper offset), two-roof aligned side dormers, and zero interior walls crossing the roof', () => {
   const profiles = Diorama.HOUSE_ROOF_PROFILES;
   const pitch = roof => (roof.ridgeY - roof.eaveY) / roof.halfWidth;
   assert.ok(Math.abs(pitch(profiles.north) - pitch(profiles.south)) < 1e-12);
+  assert.ok(Math.abs(profiles.north.ridgeY - profiles.south.ridgeY - 0.50) < 1e-10, 'The larger second roof must sit exactly 50 cm (+0.50 m) upper to the first roof');
   const north = profiles.north;
   assert.ok(Math.abs(north.ridgeY - north.wallHalfWidth * pitch(north) - north.wallTopY) < 1e-10, 'The larger roof must meet its existing side walls');
   const world = Diorama.buildParaisoWorldMeshes({ plants: [], biodiversity: [], layerState: { structures: true }, sunHour: 15.5 });
   const normals = { north: [], south: [] };
+  const dormerRoofTris = { east: [], west: [] };
+  const hY = Diorama.computeTerrainElevation(91.4, 29.8);
+  const mPitch = pitch(north);
   const vertices = world.triangles;
+
   for (let i = 0; i < vertices.length; i += 33) {
-    if (!near(vertices[i + 6], 0.60) || !near(vertices[i + 7], 0.64) || !near(vertices[i + 8], 0.69)) continue;
-    const points = [0, 11, 22].map(offset => Diorama.toHouseLocal(vertices[i + offset], vertices[i + offset + 2]));
-    if (!points.every(p => p.lx > -0.01 && p.lx < 4.6)) continue;
-    const minZ = Math.min(...points.map(p => p.lz));
-    const maxZ = Math.max(...points.map(p => p.lz));
-    if (maxZ - minZ < 6) continue; // Main roof sheets, excluding dormers and accessories.
-    const module = minZ < -1 ? 'north' : 'south';
-    normals[module].push([vertices[i + 3], vertices[i + 4], vertices[i + 5]]);
+    const isRoofMetal = near(vertices[i + 6], 0.60) && near(vertices[i + 7], 0.64) && near(vertices[i + 8], 0.69);
+    const isPineInterior = near(vertices[i + 6], 0.66) && near(vertices[i + 7], 0.43) && near(vertices[i + 8], 0.23);
+    const isWoodDark = near(vertices[i + 6], 0.40) && near(vertices[i + 7], 0.24) && near(vertices[i + 8], 0.13);
+    const pts = [0, 11, 22].map(offset => ({
+      ...Diorama.toHouseLocal(vertices[i + offset], vertices[i + offset + 2]),
+      ly: vertices[i + offset + 1] - hY
+    }));
+
+    // Verify ZERO pineInterior wall vertices or non-dormer woodDark beams/guardrails ever cross above the active A-Frame roof plane!
+    const inDormerZone = pts.some(p => p.lz >= -4.85 && p.lz <= -1.85);
+    if ((isPineInterior || (isWoodDark && !inDormerZone)) && pts.every(p => Math.abs(p.lx) < 4.5 && p.lz > -7.5 && p.lz < 7.0)) {
+      for (const p of pts) {
+        const activeRidge = p.lz <= profiles.north.zEnd ? profiles.north.ridgeY : profiles.south.ridgeY;
+        const roofY = activeRidge - Math.abs(p.lx) * mPitch;
+        assert.ok(p.ly <= roofY + 0.01, `House wood/interior vertex at (lx=${p.lx.toFixed(2)}, ly=${p.ly.toFixed(2)}, lz=${p.lz.toFixed(2)}) crosses above roof (${roofY.toFixed(2)}m)`);
+      }
+    }
+
+    if (!isRoofMetal) continue;
+    const minZ = Math.min(...pts.map(p => p.lz));
+    const maxZ = Math.max(...pts.map(p => p.lz));
+    if (pts.every(p => p.lx > -0.01 && p.lx < 4.6) && maxZ - minZ >= 6) {
+      const module = minZ < -1 ? 'north' : 'south';
+      normals[module].push([vertices[i + 3], vertices[i + 4], vertices[i + 5]]);
+    } else if (pts.every(p => p.ly > 3.2 && p.lz > -5.1 && p.lz < -1.7)) {
+      if (pts.every(p => p.lx > 1.2)) dormerRoofTris.east.push(pts);
+      if (pts.every(p => p.lx < -1.2)) dormerRoofTris.west.push(pts);
+    }
   }
+
   assert.equal(normals.north.length, 2);
   assert.equal(normals.south.length, 2);
   const a = normals.north[0], b = normals.south[0];
   const dot = a.reduce((sum, value, index) => sum + value * b[index], 0);
   assert.ok(Math.abs(dot) > 0.99999, 'The actual rendered larger and smaller roof planes must be parallel');
+
+  // Both 2nd-floor side dormers ("small houses") have two pitched roof slopes (4 triangles each) reaching north.halfWidth!
+  assert.equal(dormerRoofTris.east.length, 4, 'East 2nd-floor small house dormer must have two pitched corrugated roof quads (4 triangles)');
+  assert.equal(dormerRoofTris.west.length, 4, 'West 2nd-floor small house dormer must have two pitched corrugated roof quads (4 triangles)');
+  const maxEastDormerX = Math.max(...dormerRoofTris.east.flat().map(p => p.lx));
+  const minWestDormerX = Math.min(...dormerRoofTris.west.flat().map(p => p.lx));
+  assert.ok(Math.abs(maxEastDormerX - profiles.north.halfWidth) < 1e-5, 'East dormer overhanging eaves must align with larger North roof halfWidth');
+  assert.ok(Math.abs(minWestDormerX + profiles.north.halfWidth) < 1e-5, 'West dormer overhanging eaves must align with larger North roof halfWidth');
 });
