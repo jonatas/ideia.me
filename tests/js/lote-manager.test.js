@@ -534,10 +534,26 @@ test('Embedded Cmd-K search, Biodiversity map menu, heartbeat pin bump logic, an
 
   assert.equal(LoteManager.serializeShareStateToSearch({ view: 'satellite', categoria_id: 'all', bioGroup: 'all' }), '', 'Default empty state must produce clean empty query string');
 
-  // 4. Verify embedded Cmd-K widget, Biodiversity menu, heartbeat keyframes & share bar markup in lote.html
+  // 4. Verify unified single Cmd-K search (plants + biodiversity + structures), aligned top HUD icons, and removal of stacked top bars
+  const { plants, biodiversity } = loadUnifiedSplit();
+  const tucanoSearch = LoteManager.searchUnifiedLoteItems(plants, biodiversity, LoteManager.LOTE_GEOMETRY.structures, { query: 'tucano' });
+  assert.ok(tucanoSearch.some((r) => r.kind === 'bio' && r.id === 'fauna-tucano-bico-verde' && r.thumbUrl), 'Unified search must find biodiversity fauna records with thumbnails');
+  const domoSearch = LoteManager.searchUnifiedLoteItems(plants, biodiversity, LoteManager.LOTE_GEOMETRY.structures, { query: 'domo' });
+  assert.ok(domoSearch.some((r) => r.kind === 'structure' && r.id === 'dome'), 'Unified search must find lot structures');
+  assert.ok(domoSearch.some((r) => r.kind === 'bio'), 'Unified search must also find biodiversity/construction photos even when opt-in photo layers are off');
+  const bergamotaSearch = LoteManager.searchUnifiedLoteItems(plants, biodiversity, LoteManager.LOTE_GEOMETRY.structures, { query: 'bergamota' });
+  assert.ok(bergamotaSearch.some((r) => r.kind === 'plant' && r.id === 'bergamota-mimosa'), 'Unified search must find planted orchard varieties');
+  assert.ok(bergamotaSearch.some((r) => r.kind === 'bio' && r.id === 'fruto-bergamota-mimosa'), 'Unified search must surface correlated harvest photos alongside planted trees');
+
   const html = fs.readFileSync(path.join(ROOT, 'lote.html'), 'utf8');
-  assert.ok(html.includes('id="map-cmdk-input"'), 'lote.html must embed semi-transparent Cmd-K search input on map');
-  assert.ok(html.includes('id="btn-map-bio-menu"'), 'lote.html must embed Biodiversity menu trigger on map');
+  assert.ok(html.includes('id="map-cmdk-input"'), 'lote.html must embed unified Cmd-K search input on map');
+  assert.equal(html.includes('id="btn-map-bio-menu"'), false, 'Separate Biodiversity search menu must be removed in favor of the single unified search');
+  assert.equal(html.includes('<section class="lote-hero'), false, 'Stacked top .lote-hero bar must be removed so the game opens almost full screen');
+  assert.ok(html.includes('id="hud-top-actions-toolbar"'), 'lote.html must include aligned top HUD icon toolbar');
+  assert.ok(html.includes('id="btn-hud-time"') && html.includes('id="hud-time-popover"'), 'lote.html must isolate Time of Day as an independent top icon control');
+  assert.ok(html.includes('id="btn-hud-season"') && html.includes('id="hud-season-popover"'), 'lote.html must isolate Season & Growth as an independent top icon control');
+  assert.ok(html.includes('id="btn-hud-layers"') && html.includes('id="hud-layers-popover"'), 'lote.html must integrate Layers inside the map/diorama/walk HUD');
+  assert.ok(html.includes('id="btn-diorama-settings"') && html.includes('id="btn-diorama-mode"') && html.includes('id="btn-map-fullscreen"'), 'Opções, Caminhar and Tela cheia must be aligned in the top HUD');
   assert.ok(html.includes('id="map-selection-share-bar"'), 'lote.html must include persistent selection & URL share bar on map');
   assert.ok(html.includes('@keyframes lote-pin-heartbeat'), 'lote.html must define cardiac double-bump pin animation');
   assert.ok(html.includes('id="map-point-thumb-tooltip"'), 'lote.html must include hover picture thumbnail tooltip');
@@ -1259,4 +1275,61 @@ test('Default map layers enable Construções and living biodiversity while keep
   const layers = LoteManager.DEFAULT_LAYER_STATE;
   for (const id of ['construcoes', 'marcenaria']) assert.equal(layers[id], false);
   for (const id of ['structures', 'plants', 'fauna', 'insetos', 'flores', 'frutos', 'hortalicas', 'fungos']) assert.equal(layers[id], true);
+});
+
+test('Front-door curved stairs climb flush onto stone car ramp and bamboo organ elements sit in the carved right-hand bank closer to Cedros-Portugueses (IMG_0561.HEIC)', () => {
+  const Diorama3D = require('../../assets/js/lote-3d-diorama.js');
+  const { plants, biodiversity } = loadUnifiedSplit();
+
+  // 1. Walking forward from the front-door courtyard (X=95.0, Z=35.4) straight up Caminho da Escada onto the stone ramp (Z=40.4)
+  //    must climb smoothly ~1.5m to meet the ~7.22m stone car ramp flush without any >0.35m vertical cliff!
+  let walker = { x: 95.0, z: 35.4, floorLevel: 0 };
+  const startElev = Diorama3D.resolveWalkerSurface(walker).y;
+  let prevY = startElev;
+  const stairSamplePath = [
+    [95.3, 36.0],
+    [95.6, 36.6],
+    [95.8, 37.3],
+    [95.6, 38.0],
+    [95.3, 38.7],
+    [95.0, 39.35],
+    [95.0, 39.85],
+    [95.0, 40.45]
+  ];
+  for (const [nx, nz] of stairSamplePath) {
+    walker = Diorama3D.stepWalkerState(walker, nx, nz);
+    const curY = walker.elevation;
+    assert.ok(curY >= prevY - 0.02, `Front-door stairs must climb monotonically at (${nx}, ${nz}): ${prevY}m -> ${curY}m`);
+    assert.ok(curY - prevY <= 0.42, `Front-door stairs must meet the stone ramp flush without any vertical wall jump at (${nx}, ${nz}): +${(curY - prevY).toFixed(3)}m`);
+    prevY = curY;
+  }
+  const rampAt95 = Diorama3D.computeRetainingWallRampProfile(95.0).rampY + 0.068;
+  assert.ok(Math.abs(prevY - rampAt95) < 0.02, `Top of front-door stairs must arrive flush on the ${rampAt95}m stone ramp surface (got ${prevY}m)`);
+  assert.ok(prevY - startElev > 1.25, `Front-door stairs must climb >1.25m from courtyard (${startElev}m) to ramp (${prevY}m)`);
+
+  // 2. Bamboo organ, horizontal bamboo border log, stone sphere on log & river-pebble cairn sit on the RIGHT (West, X < 94.15) side of the stairs
+  //    in the carved embankment shelf closer to the 9 Cedro-Português trees (X = 85..93)!
+  const bank = Diorama3D.BAMBOO_ORGAN_CARVED_BANK;
+  assert.ok(bank && bank.sideOfFrontDoorStairs === 'right-west-carved-bank');
+  assert.ok(bank.organPipesSpanX[1] < bank.stairLandingRampMouthX[0], 'Bamboo organ pipes must sit strictly to the right (west, lower X) of the front-door stairs');
+  assert.ok(bank.stoneSphereOnLog.x < bank.organPipesSpanX[0] && bank.riverPebbleCairn.x < bank.stoneSphereOnLog.x, 'Stone sphere and river cairn must continue rightward toward the Portuguese cedars');
+
+  const lowerLawnY = Diorama3D.computeTerrainElevation(93.0, 35.3);
+  const carvedShelfY = Diorama3D.computeTerrainElevation(93.0, 37.25);
+  const upperCedroShoulderY = Diorama3D.computeTerrainElevation(93.0, 38.65);
+  assert.ok(
+    carvedShelfY - lowerLawnY >= 0.55 && upperCedroShoulderY - carvedShelfY >= 0.45,
+    `Right side of stairs must form a 2-tier carved embankment (${lowerLawnY}m lawn -> ${carvedShelfY}m bamboo shelf -> ${upperCedroShoulderY}m Cedro shoulder)`
+  );
+
+  // 3. All 9 front Cedro-Português trees stand on the right (west, X <= 93.2) side of the stairs, and bamboo photo records map to the carved right bank
+  const cedros = LoteManager.parsePlantPins(plants.find((p) => p.id === 'cedro-portugues-2021'));
+  assert.equal(cedros.length, 9);
+  for (const pin of cedros) {
+    assert.ok(pin.x <= 93.5, `Front Cedro-Português pin (${pin.x}, ${pin.y}) must stay on the right/west side of Caminho da Escada without blocking the stairs`);
+  }
+  const organBio = biodiversity.find((b) => b.id === 'atelie-orgao-bambu-cairns-rio');
+  const wallOrganBio = biodiversity.find((b) => b.id === 'construcao-muro-pedra-orgao-bambu');
+  assert.ok(Number(organBio.mapa_x) >= 91.8 && Number(organBio.mapa_x) <= 94.1, 'atelie-orgao-bambu-cairns-rio pin must sit in the carved right-hand bank');
+  assert.ok(Number(wallOrganBio.mapa_x) >= 91.8 && Number(wallOrganBio.mapa_x) <= 94.2, 'construcao-muro-pedra-orgao-bambu pin must sit in the carved right-hand bank');
 });

@@ -179,10 +179,23 @@
         return prof.rampY;
       }
     }
-    // Pedestrian curved staircase ('Caminho da Escada' on the west nose of Ilha/Escada: X=93.9..96.6, Z=35.4..39.7)
-    if (x >= 93.85 && x <= 96.65 && z >= 35.35 && z <= 39.75) {
-      var stT = clamp((z - 35.35) / 4.35, 0, 1);
-      return Math.round(lerp(5.48, 6.45, stT) * 1000) / 1000;
+    // Pedestrian curved staircase ('Caminho da Escada' climbing from front courtyard Z=35.68 up to meet the stone car ramp flush at rampNorthZ!)
+    if (z >= 35.65 && z <= 39.75) {
+      var zSpanSt = clamp((z - 35.68) / 3.78, 0, 1);
+      var xWestSt = (z < 37.35)
+        ? lerp(94.66, 95.20, clamp((z - 35.68) / 1.67, 0, 1))
+        : lerp(95.20, 94.12, clamp((z - 37.35) / 1.88, 0, 1));
+      var xEastSt = (z < 37.45)
+        ? lerp(96.26, 96.76, clamp((z - 35.68) / 1.77, 0, 1))
+        : lerp(96.76, 95.78, clamp((z - 37.45) / 2.18, 0, 1));
+      if (x >= xWestSt - 0.16 && x <= xEastSt + 0.16) {
+        var stRampProf = computeRetainingWallRampProfile(clamp(x, 94.12, 95.82));
+        var zTopSt = stRampProf.rampNorthZ;
+        var stT = clamp((z - 35.68) / Math.max(0.5, zTopSt - 35.68), 0, 1);
+        var stQuant = Math.min(1, (Math.floor(stT * 9) + 0.65) / 9);
+        var ySmooth = lerp(5.83, stRampProf.rampY, stT * 0.65 + stQuant * 0.35);
+        return Math.round(ySmooth * 1000) / 1000;
+      }
     }
     return null;
   }
@@ -350,6 +363,19 @@
     islandBorder: islandCurveSegs,
     eastThroatBorder: eastCurveSegs,
     curbHalfWidthM: 0.072
+  };
+
+  // Calibrated Bamboo Organ, Horizontal Giant-Bamboo Border Log, Carved River-Stone Sphere & River-Pebble Cairns
+  // nestled in the carved right-hand embankment ('talude escavado' on the right/west side of Caminho da Escada, closer to Cedros-Portugueses — IMG_0561.HEIC!)
+  var BAMBOO_ORGAN_CARVED_BANK = {
+    sideOfFrontDoorStairs: 'right-west-carved-bank',
+    stairLandingRampMouthX: [94.14, 95.82],
+    horizontalBambooLog: { left: [94.12, 37.12], right: [91.86, 36.82] },
+    organPipesSpanX: [92.38, 94.04],
+    organPipesSpanZ: [37.18, 37.42],
+    organPipeCount: 10,
+    stoneSphereOnLog: { x: 92.12, z: 37.14, radiusM: 0.135 },
+    riverPebbleCairn: { x: 91.80, z: 37.08, stones: 6 }
   };
 
   /**
@@ -2291,14 +2317,63 @@
     }
 
     // E. LiDAR-Calibrated Deep Garage Courtyard (5.900 m = +0.50 m above 5.40 m House, extending south to Wall_Z = 41.30..47.25 m!)
-    //    PLUS the Stone Car Ramp ('rampa de pedras rente ao muro') climbing from X=100.5 (6.04 m) up to X=88.0 (8.60 m, wall=0.30 m) -> Estrada Leste (8.95 m)!
+    //    PLUS the Stone Car Ramp ('rampa de pedras rente ao muro') climbing from X=100.5 (6.04 m) up to X=88.0 (8.60 m, wall=0.30 m) -> Estrada Leste (8.95 m),
+    //    AND the Carved Right-Hand Hillside Shelf ('talude escavado' on the right/west of Caminho da Escada where the Bamboo Organ & 9 Cedros-Portugueses sit — IMG_0561.HEIC!)
     var wallProf = computeRetainingWallRampProfile(x);
     var wallZ = wallProf.wallZ;
     if (x >= 87.8 && x <= 112.5 && z >= 35.0 && z <= wallZ + 0.22) {
       var gPad = smoothstep(34.6, 36.2, z) * smoothstep(87.8, 90.0, x);
       h = lerp(h, 5.90, gPad * 0.98);
-      if (x >= 88.0 && z >= wallProf.rampNorthZ + 0.35) {
-        var inRampBlend = smoothstep(wallProf.rampNorthZ + 0.35, wallProf.rampNorthZ + 1.25, z);
+
+      // Carved 2-tier bank on the right (west) side of the curved stairs, recessed stair sub-bed following the exact S-curve of Caminho da Escada,
+      // and terraced dry-stone SW rockery mound on Ilha/Escada, normalized cleanly so zero seam spike ever forms!
+      if (x >= 88.0 && x <= 99.4 && z >= 35.35 && z <= wallProf.rampNorthZ + 0.40) {
+        var xCurvW = (z < 37.35)
+          ? lerp(94.68, 95.22, clamp((z - 35.76) / 1.59, 0, 1))
+          : lerp(95.22, 94.14, clamp((z - 37.35) / 1.88, 0, 1));
+        var xCurvE = (z < 37.48)
+          ? lerp(96.26, 96.80, clamp((z - 35.76) / 1.72, 0, 1))
+          : lerp(96.80, 95.82, clamp((z - 37.48) / 2.16, 0, 1));
+
+        var eastGarageFade = 1.0 - smoothstep(98.35, 99.45, x);
+        var splitW = smoothstep(xCurvW - 0.42, xCurvW - 0.04, x);
+        var splitE = smoothstep(xCurvE + 0.04, xCurvE + 0.42, x);
+        var westBankMix = 1.0 - splitW;
+        var stairChannelMix = splitW * (1.0 - splitE);
+        var islandRockMix = splitE * eastGarageFade;
+
+        // 1) Right-of-stairs carved embankment (IMG_0561.HEIC): steep red-earth cut behind lounge chairs -> carved bamboo-organ bench (~6.58 m) -> upper Cedro-Português bank!
+        var uWest = clamp((x - 88.0) / 6.3, 0, 1);
+        var zCutToe = lerp(35.38, 36.05, uWest);
+        var zBenchFront = zCutToe + 0.62;
+        var zBenchBack = Math.min(wallProf.rampNorthZ - 0.52, zCutToe + 1.68);
+        var yBench = lerp(7.05, 6.56, uWest);
+        var yCarvedWest = 5.86;
+        if (z > zCutToe) {
+          var cutRise = smoothstep(zCutToe, zBenchFront, z);
+          var benchSlope = smoothstep(zBenchFront, zBenchBack, z) * 0.14;
+          var upperCedroRise = smoothstep(zBenchBack, wallProf.rampNorthZ + 0.18, z);
+          var yMid = lerp(5.86, yBench, cutRise) + benchSlope;
+          yCarvedWest = lerp(yMid, wallProf.rampY - 0.14, upperCedroRise);
+        }
+
+        // 2) Recessed sub-bed directly under Caminho da Escada (stays ~0.24 m below every stone tread so terrain never pokes through steps or cheeks!)
+        var uStairBed = smoothstep(36.05, wallProf.rampNorthZ + 0.10, z);
+        var yStairBed = lerp(5.76, wallProf.rampY - 0.26, uStairBed);
+
+        // 3) Raised Ilha/Escada SW rockery slope alongside the climbing stairs (keeps Mirra & Jenipapo naturally rooted beside the upper steps!)
+        var uIslandRise = smoothstep(36.15, wallProf.rampNorthZ - 0.05, z);
+        var yIslandSub = lerp(5.90, Math.min(wallProf.rampY - 0.18, 6.82), uIslandRise);
+
+        var weightSum = westBankMix + stairChannelMix + islandRockMix;
+        if (weightSum > 1e-4) {
+          var bankTargetY = (yCarvedWest * westBankMix + yStairBed * stairChannelMix + yIslandSub * islandRockMix) / weightSum;
+          h = lerp(h, bankTargetY, clamp(weightSum, 0, 1) * smoothstep(35.35, 35.90, z));
+        }
+      }
+
+      if (x >= 88.0 && z >= wallProf.rampNorthZ + 0.24) {
+        var inRampBlend = smoothstep(wallProf.rampNorthZ + 0.24, wallProf.rampNorthZ + 1.05, z);
         h = lerp(h, wallProf.rampY - 0.03, inRampBlend);
       }
     }
@@ -2788,6 +2863,24 @@
             flag: 0.0
           };
         }
+        // Carved red-earth face on the right side of the front-door stairs beneath the Bamboo Organ & Portuguese Cedars (IMG_0561.HEIC!)
+        if (x >= 88.2 && x <= 94.35 && z >= 35.35 && z <= 37.05) {
+          var zToeCol = lerp(35.38, 36.05, clamp((x - 88.0) / 6.3, 0, 1));
+          var cutBand = smoothstep(zToeCol - 0.08, zToeCol + 0.16, z) * (1.0 - smoothstep(zToeCol + 0.48, zToeCol + 0.78, z));
+          var xCutFade = smoothstep(88.2, 89.2, x) * (1.0 - smoothstep(93.95, 94.38, x));
+          var carvedSoilMix = cutBand * xCutFade * 0.82;
+          if (carvedSoilMix > 0.03) {
+            return {
+              col: [
+                lerp(0.16, 0.41, carvedSoilMix),
+                lerp(0.43, 0.24, carvedSoilMix),
+                lerp(0.21, 0.15, carvedSoilMix),
+                1.0
+              ],
+              flag: 0.0
+            };
+          }
+        }
         // Rich agroforestry grass & subtle 10m grid tint
         var checker = ((Math.floor(x / 10) + Math.floor(z / 10)) % 2 === 0) ? 0.018 : -0.012;
         var lush = clamp((x - 40) / 75, 0, 1) * 0.04;
@@ -2813,7 +2906,8 @@
       var mx = (x0 + x1) * 0.5, mz = (z0 + z1) * 0.5;
       var wellNearby = Math.hypot(mx - 97.45, mz - 11.45) < 1.6;
       var pathNearby = mx > 72 && mx < 109 && mz > 4 && mz < 33 && minDistanceToWalkways(mx, mz) < 1.5;
-      if (depth < 4 && (wellNearby || pathNearby)) {
+      var carvedStairBankNearby = mx > 87.2 && mx < 99.6 && mz > 35.0 && mz < 40.4;
+      if ((depth < 4 && (wellNearby || pathNearby)) || (depth < 3 && carvedStairBankNearby)) {
         var error = Math.max(
           Math.abs(computeTerrainElevation(mx, mz) - (y00 + y11) * 0.5),
           Math.abs(computeTerrainElevation(mx, z0) - (y00 + y10) * 0.5),
@@ -4444,19 +4538,25 @@
         return last[0];
       }
 
-      // a) Same-Z Horizontal-Aligned Bezier Courtyard & SE Terraço Plaza Stone Pavement (Z = 29.85 -> 40.45 on both West & East boundaries!)
+      // a) Same-Z Horizontal-Aligned Bezier Courtyard & SE Terraço Plaza Stone Pavement:
+      //    Full-width courtyard plaza north of the stairs/island (Z <= 35.80), then continuing cleanly along the East Throat (X >= 99.55) into the 5.90 m Garage
+      //    so flat ground pavement never undercuts the climbing front-door stairs ('Caminho da Escada')!
       var nRowsThroat = westThroatPts.length - 1;
       var nColsThroat = 10;
       for (var trR = 0; trR < nRowsThroat; trR++) {
         var w0 = westThroatPts[trR], w1 = westThroatPts[trR + 1];
         var e0 = [evalXAtMonotonicZ(eastBoundaryPts, w0[1]), w0[1]];
         var e1 = [evalXAtMonotonicZ(eastBoundaryPts, w1[1]), w1[1]];
-        for (var trC = 0; trC < nColsThroat; trC++) {
-          var u0T = trC / nColsThroat, u1T = (trC + 1) / nColsThroat;
-          var p00x = lerp(w0[0], e0[0], u0T), p00z = lerp(w0[1], e0[1], u0T);
-          var p10x = lerp(w1[0], e1[0], u0T), p10z = lerp(w1[1], e1[1], u0T);
-          var p11x = lerp(w1[0], e1[0], u1T), p11z = lerp(w1[1], e1[1], u1T);
-          var p01x = lerp(w0[0], e0[0], u1T), p01z = lerp(w0[1], e0[1], u1T);
+        var rowLeft0 = (w0[1] >= 35.76) ? Math.max(w0[0], 99.55) : w0[0];
+        var rowLeft1 = (w1[1] >= 35.82) ? Math.max(w1[0], 99.55) : w1[0];
+        if (rowLeft0 >= e0[0] - 0.05 && rowLeft1 >= e1[0] - 0.05) continue;
+        var rowCols = (w0[1] >= 35.76) ? 4 : nColsThroat;
+        for (var trC = 0; trC < rowCols; trC++) {
+          var u0T = trC / rowCols, u1T = (trC + 1) / rowCols;
+          var p00x = lerp(rowLeft0, e0[0], u0T), p00z = w0[1];
+          var p10x = lerp(rowLeft1, e1[0], u0T), p10z = w1[1];
+          var p11x = lerp(rowLeft1, e1[0], u1T), p11z = w1[1];
+          var p01x = lerp(rowLeft0, e0[0], u1T), p01z = w0[1];
           var cellTone = ((Math.floor(trR * 0.5) + trC) % 4 === 0) ? garageBlockB : (((Math.floor(trR * 0.5) + trC) % 2 === 0) ? garageBlockA : garagePaveBase);
           addPaveQuad(p00x, p00z, p10x, p10z, p11x, p11z, p01x, p01z, cellTone);
         }
@@ -4503,20 +4603,30 @@
       ];
       var stoneJointInk = [0.16, 0.18, 0.21, 0.62];
       var rampCols = 58, rampLaneRows = 9;
-      var rampNorthCurbPts = [];
+      var rampNorthCurbEastPts = [];
+      var rampNorthCurbWestPts = [];
       var rampSouthToePts = [];
       var cheekStoneCol = [0.36, 0.30, 0.26, 1.0];
       var cheekMortarLine = [0.76, 0.73, 0.69, 0.62];
+      var stairTopWestX = 94.14, stairTopEastX = 95.82;
 
-      // Sample from X = 112.10 (LEFT from house, 5.90 m) -> X = 84.00 (RIGHT flare into Estrada Leste, 8.95 m)
+      // Sample from X = 112.10 (LEFT from house, 5.90 m) -> X = 84.00 (RIGHT flare into Estrada Leste, 8.95 m),
+      // leaving an open flush landing mouth at X = 94.14..95.82 where the front-door stairs meet the stone ramp!
       for (var rc = 0; rc <= rampCols; rc++) {
         var rxC = lerp(112.10, 84.00, rc / rampCols);
         var rpC = computeRetainingWallRampProfile(rxC);
         rampSouthToePts.push([rxC, rpC.wallFrontZ, rpC.rampY + paveLift]);
-        if (rxC <= 101.2) {
-          rampNorthCurbPts.push([rxC, rpC.rampNorthZ, rpC.rampY + paveLift]);
+        if (rxC <= 101.2 && rxC >= stairTopEastX) {
+          rampNorthCurbEastPts.push([rxC, rpC.rampNorthZ, rpC.rampY + paveLift]);
+        }
+        if (rxC <= stairTopWestX) {
+          rampNorthCurbWestPts.push([rxC, rpC.rampNorthZ, rpC.rampY + paveLift]);
         }
       }
+      var rpStairE = computeRetainingWallRampProfile(stairTopEastX);
+      rampNorthCurbEastPts.push([stairTopEastX, rpStairE.rampNorthZ, rpStairE.rampY + paveLift]);
+      var rpStairW = computeRetainingWallRampProfile(stairTopWestX);
+      rampNorthCurbWestPts.unshift([stairTopWestX, rpStairW.rampNorthZ, rpStairW.rampY + paveLift]);
 
       for (var rcQ = 0; rcQ < rampCols; rcQ++) {
         var rxA = lerp(112.10, 84.00, rcQ / rampCols);
@@ -4545,18 +4655,26 @@
         }
         mb.addLine([rx0, ry0 + 0.005, rp0.rampNorthZ + 0.06], [rx0, ry0 + 0.005, rp0.wallFrontZ - 0.06], stoneJointInk);
 
-        // Grounded mortared stone north cheek wall supporting the rising stone ramp above the courtyard, Island toe & Cedro shoulder!
+        // Grounded mortared stone north cheek wall supporting the rising stone ramp above the courtyard, Island toe & carved Cedro shoulder
+        // (tucked cleanly under the top tread across the flush stair landing mouth X = 94.14..95.82!)
         if (rx0 < 101.2) {
-          var northGround0 = (rx0 >= 88.0) ? Math.min(ry0 - 0.10, 5.82) : Math.min(ry0 - 0.14, computeTerrainElevation(rx0, rp0.rampNorthZ - 0.35) - 0.12);
-          var northGround1 = (rx1 >= 88.0) ? Math.min(ry1 - 0.10, 5.82) : Math.min(ry1 - 0.14, computeTerrainElevation(rx1, rp1.rampNorthZ - 0.35) - 0.12);
+          var inStairMouth = (rx1 > stairTopWestX + 0.04 && rx0 < stairTopEastX - 0.04);
+          var northGround0 = inStairMouth
+            ? (ry0 - 0.24)
+            : Math.min(ry0 - 0.14, computeTerrainElevation(rx0, rp0.rampNorthZ - 0.35) - 0.14);
+          var northGround1 = inStairMouth
+            ? (ry1 - 0.24)
+            : Math.min(ry1 - 0.14, computeTerrainElevation(rx1, rp1.rampNorthZ - 0.35) - 0.14);
           mb.addQuad(
             [rx1, northGround1, rp1.rampNorthZ],
             [rx0, northGround0, rp0.rampNorthZ],
-            [rx0, ry0 + 0.08, rp0.rampNorthZ],
-            [rx1, ry1 + 0.08, rp1.rampNorthZ],
+            [rx0, ry0 + (inStairMouth ? 0.0 : 0.06), rp0.rampNorthZ],
+            [rx1, ry1 + (inStairMouth ? 0.0 : 0.06), rp1.rampNorthZ],
             cheekStoneCol, 0
           );
-          mb.addLine([rx0, ry0 + 0.02, rp0.rampNorthZ - 0.01], [rx1, ry1 + 0.02, rp1.rampNorthZ - 0.01], cheekMortarLine);
+          if (!inStairMouth) {
+            mb.addLine([rx0, ry0 + 0.02, rp0.rampNorthZ - 0.01], [rx1, ry1 + 0.02, rp1.rampNorthZ - 0.01], cheekMortarLine);
+          }
         }
         // South outer masonry edge along the western street flare section (X < 88.0, where the 0.30 m wall has ended!)
         if (rx0 < 88.0) {
@@ -4611,39 +4729,125 @@
       for (var egClose = 1; egClose <= 6; egClose++) {
         eastFullCurbPts.push([lerp(111.85, 112.10, egClose / 6), lerp(39.73, 47.00, egClose / 6)]);
       }
-      addSmoothMiteredCurbRibbon(westFullBezierPts, false, 0.068, 0.108, 0.10, curbWhite, curbSide);
+      // West S-Curve courtyard curb ends cleanly at the foot of the climbing front-door stairs (Z <= 35.80)
+      var westCourtyardCurbPts = [];
+      for (var wcp = 0; wcp < westFullBezierPts.length; wcp++) {
+        if (westFullBezierPts[wcp][1] <= 35.82) {
+          westCourtyardCurbPts.push(westFullBezierPts[wcp]);
+        }
+      }
+      westCourtyardCurbPts.push([evalXAtMonotonicZ(westFullBezierPts, 35.78), 35.78]);
+      addSmoothMiteredCurbRibbon(westCourtyardCurbPts, false, 0.068, 0.108, 0.10, curbWhite, curbSide);
       addSmoothMiteredCurbRibbon(eastFullCurbPts, false, 0.065, 0.105, 0.12, curbWhite, curbSide);
 
-      addExplicitYCurbRibbon(rampNorthCurbPts, 0.072, 0.095, 0.08, curbWhite, curbSide);
+      addExplicitYCurbRibbon(rampNorthCurbEastPts, 0.072, 0.085, 0.08, curbWhite, curbSide);
+      addExplicitYCurbRibbon(rampNorthCurbWestPts, 0.072, 0.085, 0.08, curbWhite, curbSide);
       addExplicitYCurbRibbon(rampSouthToePts, 0.058, 0.055, 0.06, curbWhite, curbSide);
 
-      // Stepped Golden Bamboo Organ Planter, Carved Stone Sphere on Cedar Log, Stacked River-Pebble Cairn & Sandstone Boulders
-      // seated along the South-East garage-facing border of the Expanded Flower Island (X = 100.1 -> 98.1, Z = 39.2 -> 39.7)!
-      var organBambooCol = [0.78, 0.58, 0.30, 1.0];
-      var organFlowers = [[0.96, 0.80, 0.14, 1.0], [0.94, 0.94, 0.96, 1.0], [0.52, 0.22, 0.68, 1.0], [0.88, 0.26, 0.38, 1.0]];
-      var organHeights = [0.22, 0.28, 0.33, 0.38, 0.45, 0.54, 0.68, 0.92, 0.32];
-      for (var ob = 0; ob < organHeights.length; ob++) {
-        var obX = 100.15 - ob * 0.22;
-        var obZ = 39.32 + ob * 0.038;
-        var obH = organHeights[ob];
-        mb.addCylinder(obX, 5.96, obZ, 0.088, 0.084, obH, 7, organBambooCol, 0);
-        mb.addJewel(obX, 5.96 + obH + 0.04, obZ, 0.065, 0.75, organFlowers[ob % organFlowers.length], 0);
-      }
-      mb.addCylinder(98.22, 5.98, 39.62, 0.13, 0.125, 0.26, 8, [0.64, 0.44, 0.25, 1.0], 0);
-      mb.addLowPolySphere(98.22, 5.98 + 0.38, 39.62, 0.135, 0.135, 0.135, 5, 8, [0.56, 0.55, 0.52, 1.0], 0);
-      for (var crn = 0; crn < 6; crn++) {
-        var crR = lerp(0.14, 0.055, crn / 5);
-        mb.addLowPolySphere(97.88, 6.02 + crn * 0.068, 39.68, crR, 0.036, crR * 0.88, 4, 7, (crn % 2 === 0) ? [0.52, 0.51, 0.49, 1.0] : [0.62, 0.60, 0.57, 1.0], 0);
-      }
-      var organBoulders = [
-        [99.85, 6.14, 38.92, 0.36, 0.24, 0.26],
-        [98.95, 6.24, 39.48, 0.42, 0.26, 0.28],
-        [97.35, 6.32, 39.72, 0.44, 0.28, 0.28],
-        [96.15, 6.18, 39.32, 0.38, 0.24, 0.26]
+      // c2) Bamboo Organ Planters, Horizontal Giant-Bamboo Border Log, Carved River-Stone Sphere on Cedar Stump & Stacked River-Pebble Cairns
+      //     Nestled in the CARVED RIGHT-HAND EMBANKMENT ('talude escavado' on the right/west side of Caminho da Escada, X = 94.08 -> 91.84, Z = 36.85 -> 38.25),
+      //     closer to the 9 Portuguese Cedars (cedro-portugues-2021) — calibrated 1:1 from IMG_0561.HEIC, atelie-orgao-bambu-cairns-rio.jpg & construcao-muro-pedra-orgao-bambu.jpg!
+      var organBambooGold = [0.77, 0.57, 0.30, 1.0];
+      var organBambooWarm = [0.71, 0.51, 0.26, 1.0];
+      var organNodeRing = [0.58, 0.40, 0.19, 1.0];
+      var weatheredLogBamboo = [0.76, 0.72, 0.58, 1.0];
+      var organLeafGreen = [0.17, 0.50, 0.22, 1.0];
+      var organPansyCols = [
+        [0.54, 0.22, 0.70, 1.0],
+        [0.96, 0.80, 0.14, 1.0],
+        [0.93, 0.93, 0.96, 1.0],
+        [0.86, 0.24, 0.38, 1.0]
       ];
-      for (var obB = 0; obB < organBoulders.length; obB++) {
-        var bd = organBoulders[obB];
-        mb.addLowPolySphere(bd[0], bd[1], bd[2], bd[3], bd[4], bd[5], 4, 6, (obB % 2 === 0) ? [0.64, 0.45, 0.24, 1.0] : [0.52, 0.37, 0.22, 1.0], 0);
+      // Horizontal ~2.25 m giant-bamboo retaining log lying flat along the front lip of the carved grass bench (IMG_0561.HEIC & construcao-muro-pedra-orgao-bambu.jpg!)
+      var weatheredLogCol = [0.85, 0.78, 0.58, 1.0];
+      var weatheredNodeCol = [0.64, 0.55, 0.37, 1.0];
+      var hLogSegs = 5;
+      for (var hSg = 0; hSg < hLogSegs; hSg++) {
+        var uH0 = hSg / hLogSegs, uH1 = (hSg + 1) / hLogSegs;
+        var hx0 = lerp(94.12, 91.86, uH0), hz0 = lerp(37.12, 36.82, uH0);
+        var hx1 = lerp(94.12, 91.86, uH1), hz1 = lerp(37.12, 36.82, uH1);
+        var hy0 = computeTerrainElevation(hx0, hz0) + 0.072;
+        var hy1 = computeTerrainElevation(hx1, hz1) + 0.072;
+        mb.addBranch([hx0, hy0, hz0], [hx1, hy1, hz1], 0.068, 0.068, 8, weatheredLogCol);
+        if (hSg > 0) {
+          mb.addBranch([hx0 + 0.014, hy0, hz0 + 0.002], [hx0 - 0.014, hy0, hz0 - 0.002], 0.075, 0.075, 8, weatheredNodeCol);
+        }
+      }
+
+      // Low dry-stone ledge & smooth rounded grey/tan river cobbles cradling the base of the bamboo organ pipes
+      for (var rCob = 0; rCob < 15; rCob++) {
+        var uCob = rCob / 14;
+        var cobX = lerp(94.06, 91.78, uCob) + ((rCob % 2 === 0) ? 0.03 : -0.03);
+        var cobZ = lerp(37.28, 36.96, uCob) + ((rCob % 3 === 0) ? -0.04 : 0.03);
+        var cobY = computeTerrainElevation(cobX, cobZ) + 0.035;
+        var cobCol = (rCob % 2 === 0) ? [0.54, 0.53, 0.50, 1.0] : [0.64, 0.62, 0.58, 1.0];
+        mb.addLowPolySphere(cobX, cobY, cobZ, 0.085, 0.042, 0.072, 3, 6, cobCol, 0);
+      }
+
+      // 10 Stepped Vertical Giant-Bamboo Culms ascending from LEFT (stair side, X=94.04) to RIGHT (toward Portuguese Cedars, X=92.38):
+      // [outer rosemary culm 0.46m, then 8 ascending organ pipes 0.20 -> 0.96m, then right flank pipe 0.34m next to stone sphere!]
+      var organHeights = [0.46, 0.20, 0.25, 0.31, 0.37, 0.44, 0.54, 0.68, 0.96, 0.34];
+      for (var ob = 0; ob < organHeights.length; ob++) {
+        var uOb = ob / (organHeights.length - 1);
+        var obX = lerp(94.04, 92.38, uOb);
+        var obZ = lerp(37.42, 37.18, uOb);
+        var obBaseY = computeTerrainElevation(obX, obZ) - 0.02;
+        var obH = organHeights[ob];
+        var obR = (ob === 8) ? 0.098 : ((ob >= 6 || ob === 0) ? 0.088 : 0.078);
+        var culmCol = (ob % 2 === 0) ? organBambooGold : organBambooWarm;
+        mb.addCylinder(obX, obBaseY, obZ, obR, obR * 0.96, obH, 8, culmCol, 0);
+        // Authentic raised bamboo culm node rings every ~0.27 m
+        for (var nRingY = 0.24; nRingY < obH - 0.05; nRingY += 0.27) {
+          mb.addCylinder(obX, obBaseY + nRingY, obZ, obR + 0.007, obR + 0.007, 0.020, 8, organNodeRing, 0);
+        }
+        // Carved tribal mask relief lines on the tall front-right bamboo culm (visible in IMG_0561.HEIC!)
+        if (ob === 8) {
+          var maskZ = obZ - obR - 0.004;
+          mb.addLine([obX - 0.036, obBaseY + 0.34, maskZ], [obX - 0.012, obBaseY + 0.34, maskZ], ink);
+          mb.addLine([obX + 0.012, obBaseY + 0.34, maskZ], [obX + 0.036, obBaseY + 0.34, maskZ], ink);
+          mb.addLine([obX, obBaseY + 0.34, maskZ], [obX, obBaseY + 0.23, maskZ], ink);
+          mb.addLine([obX - 0.026, obBaseY + 0.18, maskZ], [obX + 0.026, obBaseY + 0.18, maskZ], ink);
+        }
+        // Dark soil rim + low-poly green foliage cushion + delicate pansy/viola blossoms (no oversized floating gems!)
+        mb.addCylinder(obX, obBaseY + obH - 0.01, obZ, obR * 0.84, obR * 0.84, 0.016, 7, [0.22, 0.15, 0.10, 1.0], 0);
+        mb.addLowPolySphere(obX, obBaseY + obH + 0.032, obZ, obR * 0.92, 0.042, obR * 0.92, 3, 6, organLeafGreen, 0);
+        var pCol = organPansyCols[ob % organPansyCols.length];
+        mb.addLowPolySphere(obX - 0.022, obBaseY + obH + 0.062, obZ - 0.015, 0.032, 0.024, 0.032, 3, 5, pCol, 0);
+        mb.addLowPolySphere(obX + 0.024, obBaseY + obH + 0.058, obZ + 0.014, 0.028, 0.022, 0.028, 3, 5, organPansyCols[(ob + 1) % organPansyCols.length], 0);
+      }
+
+      // Carved Round Grey River-Stone Sphere resting on Vertical Cedar Log Pedestal immediately right of the organ (closer to Cedros-Portugueses!)
+      var sphX = 92.12, sphZ = 37.14;
+      var sphBaseY = computeTerrainElevation(sphX, sphZ) - 0.02;
+      mb.addCylinder(sphX, sphBaseY, sphZ, 0.128, 0.122, 0.26, 8, [0.65, 0.45, 0.25, 1.0], 0);
+      mb.addLowPolySphere(sphX, sphBaseY + 0.375, sphZ, 0.135, 0.132, 0.135, 5, 9, [0.56, 0.55, 0.52, 1.0], 0);
+
+      // Balanced 6-Pebble River Cairn Totem right of the stone sphere (X=91.80, Z=37.08) + Mini 3-Pebble Front Cairn (X=93.04, Z=37.14)
+      var cairnX = 91.80, cairnZ = 37.08;
+      var cairnBaseY = computeTerrainElevation(cairnX, cairnZ) + 0.01;
+      mb.addLowPolySphere(cairnX, cairnBaseY + 0.03, cairnZ, 0.18, 0.052, 0.14, 4, 7, [0.50, 0.49, 0.47, 1.0], 0);
+      for (var crn = 0; crn < 6; crn++) {
+        var crR = lerp(0.125, 0.048, crn / 5);
+        var crTone = (crn % 2 === 0) ? [0.54, 0.53, 0.50, 1.0] : [0.64, 0.62, 0.58, 1.0];
+        mb.addLowPolySphere(cairnX, cairnBaseY + 0.085 + crn * 0.058, cairnZ, crR, 0.032, crR * 0.88, 4, 7, crTone, 0);
+      }
+      var miniCairnY = computeTerrainElevation(93.04, 37.14) + 0.02;
+      for (var mcr = 0; mcr < 3; mcr++) {
+        var mcrR = lerp(0.085, 0.042, mcr / 2);
+        mb.addLowPolySphere(93.04, miniCairnY + mcr * 0.046, 37.14, mcrR, 0.026, mcrR * 0.86, 3, 6, [0.58, 0.57, 0.54, 1.0], 0);
+      }
+
+      // Natural Sandstone & Basalt Boulders set BEHIND the Bamboo Organ & Stone Sphere on the upper carved bank (ZERO overlap with bamboo pipes!)
+      var organBankBoulders = [
+        [93.82, 38.06, 0.34, 0.22, 0.25],
+        [93.05, 37.96, 0.38, 0.25, 0.26],
+        [92.22, 37.84, 0.44, 0.28, 0.28],
+        [91.42, 37.68, 0.36, 0.23, 0.25]
+      ];
+      for (var obB = 0; obB < organBankBoulders.length; obB++) {
+        var bd = organBankBoulders[obB];
+        var bdY = computeTerrainElevation(bd[0], bd[1]) + bd[3] * 0.45;
+        mb.addLowPolySphere(bd[0], bdY, bd[1], bd[2], bd[3], bd[4], 4, 6, (obB % 2 === 0) ? [0.58, 0.41, 0.23, 1.0] : [0.48, 0.34, 0.20, 1.0], 0);
       }
 
       // d) LiDAR-Calibrated Sculpted Organic Flower & Rockery Island ('Ilha/Escada' — >= 1.155 m clear inner-border separation from West S-Curve & >= 1.275 m from East Throat!)
@@ -4678,30 +4882,90 @@
         mb.addJewel(acc[0], ayAcc + 0.32, acc[1], 0.085, 0.9, acc[3], 0);
       }
 
-      // e) 6 Low Curved Courtyard Stone Steps ('Caminho da Escada' — spans cleanly from westFullBezierPts to kidneyBezierChain!)
-      var islandSteps = [
-        [94.88, 36.18, 96.40, 36.12],
-        [95.12, 36.76, 96.72, 36.72],
-        [95.22, 37.35, 96.82, 37.45],
-        [94.96, 37.96, 96.55, 38.08],
-        [94.52, 38.60, 96.15, 38.78],
-        [94.15, 39.25, 95.88, 39.42]
+      // e) 9 Curved Split-Sandstone Steps ('Caminho da Escada') climbing smoothly from the Front Courtyard (5.84 m at Z=35.76)
+      //    ALL THE WAY UP to meet the Rising Stone Car Ramp FLUSH at rampNorthZ (7.43 m at X=94.14, Z=39.225 .. 7.09 m at X=95.82, Z=39.640),
+      //    flanked by dry-stacked red-ochre sandstone cheeks matching IMG_0561.HEIC!
+      var stairEastRail = [
+        [96.26, 35.76],
+        [96.46, 36.19],
+        [96.68, 36.62],
+        [96.79, 37.05],
+        [96.80, 37.48],
+        [96.64, 37.91],
+        [96.38, 38.34],
+        [96.10, 38.77],
+        [95.88, 39.20],
+        [stairTopEastX, rpStairE.rampNorthZ]
       ];
-      for (var ist = 0; ist < islandSteps.length; ist++) {
-        var sgS = islandSteps[ist];
-        var sx0 = sgS[0], sz0 = sgS[1], sx1 = sgS[2], sz1 = sgS[3];
-        var sdx = sx1 - sx0, sdz = sz1 - sz0;
-        var sLenS = Math.hypot(sdx, sdz) || 1;
-        var tnx = -sdz / sLenS, tnz = sdx / sLenS;
-        if (tnz < 0) { tnx = -tnx; tnz = -tnz; }
-        var bx0 = sx0 + tnx * 0.44, bz0 = sz0 + tnz * 0.44;
-        var bx1 = sx1 + tnx * 0.44, bz1 = sz1 + tnz * 0.44;
-        var yFront0 = computeTerrainElevation(sx0, sz0) + paveLift;
-        var yFront1 = computeTerrainElevation(sx1, sz1) + paveLift;
-        var yTop0 = Math.max(yFront0 + 0.055, computeTerrainElevation(bx0, bz0) + paveLift + 0.015);
-        var yTop1 = Math.max(yFront1 + 0.055, computeTerrainElevation(bx1, bz1) + paveLift + 0.015);
-        mb.addQuad([sx0, yFront0 - 0.02, sz0], [sx1, yFront1 - 0.02, sz1], [sx1, yTop1, sz1], [sx0, yTop0, sz0], curbWhite, 0);
-        mb.addQuad([sx0, yTop0, sz0], [sx1, yTop1, sz1], [bx1, yTop1, bz1], [bx0, yTop0, bz0], stonePalette[ist % stonePalette.length], 0, [0, 1, 0]);
+      var stairCount = stairEastRail.length - 1; // 9 treads
+      var stairWestRail = [];
+      for (var swi = 0; swi <= stairCount; swi++) {
+        if (swi === stairCount) {
+          stairWestRail.push([stairTopWestX, rpStairW.rampNorthZ]);
+        } else {
+          var zwS = lerp(35.76, rpStairW.rampNorthZ, swi / stairCount);
+          stairWestRail.push([evalXAtMonotonicZ(westFullBezierPts, zwS), zwS]);
+        }
+      }
+      var stairTreadPalette = [
+        [0.54, 0.39, 0.29, 1.0],
+        [0.48, 0.36, 0.28, 1.0],
+        [0.57, 0.42, 0.31, 1.0],
+        [0.45, 0.38, 0.35, 1.0]
+      ];
+      var stairRiserStone = [0.43, 0.28, 0.19, 1.0];
+      var stairCheekA = [0.53, 0.34, 0.21, 1.0];
+      var stairCheekB = [0.46, 0.29, 0.18, 1.0];
+      var yStairStartW = computeTerrainElevation(stairWestRail[0][0], 35.62) + paveLift;
+      var yStairStartE = computeTerrainElevation(stairEastRail[0][0], 35.62) + paveLift;
+      var yStairEndW = rpStairW.rampY + paveLift;
+      var yStairEndE = rpStairE.rampY + paveLift;
+
+      for (var ist = 0; ist < stairCount; ist++) {
+        var uSt0 = ist / stairCount, uSt1 = (ist + 1) / stairCount;
+        var wF = stairWestRail[ist], wB = stairWestRail[ist + 1];
+        var eF = stairEastRail[ist], eB = stairEastRail[ist + 1];
+        var yPrevW = (ist === 0) ? (yStairStartW - 0.04) : lerp(yStairStartW, yStairEndW, uSt0);
+        var yPrevE = (ist === 0) ? (yStairStartE - 0.04) : lerp(yStairStartE, yStairEndE, uSt0);
+        var yTopW = lerp(yStairStartW, yStairEndW, uSt1);
+        var yTopE = lerp(yStairStartE, yStairEndE, uSt1);
+
+        // Grounded sandstone step riser
+        mb.addQuad(
+          [wF[0], yPrevW - 0.04, wF[1]],
+          [eF[0], yPrevE - 0.04, eF[1]],
+          [eF[0], yTopE, eF[1]],
+          [wF[0], yTopW, wF[1]],
+          stairRiserStone, 0
+        );
+        mb.addLine([wF[0], yTopW + 0.004, wF[1]], [eF[0], yTopE + 0.004, eF[1]], cheekMortarLine);
+
+        // Two split-sandstone tread slabs across each curved step
+        var mFx = (wF[0] + eF[0]) * 0.5, mFz = (wF[1] + eF[1]) * 0.5, mFy = (yTopW + yTopE) * 0.5;
+        var mBx = (wB[0] + eB[0]) * 0.5, mBz = (wB[1] + eB[1]) * 0.5, mBy = (yTopW + yTopE) * 0.5;
+        var treadColL = stairTreadPalette[ist % stairTreadPalette.length];
+        var treadColR = stairTreadPalette[(ist + 2) % stairTreadPalette.length];
+        mb.addQuad([wF[0], yTopW, wF[1]], [mFx, mFy, mFz], [mBx, mBy, mBz], [wB[0], yTopW, wB[1]], treadColL, 0, [0, 1, 0]);
+        mb.addQuad([mFx, mFy, mFz], [eF[0], yTopE, eF[1]], [eB[0], yTopE, eB[1]], [mBx, mBy, mBz], treadColR, 0, [0, 1, 0]);
+        mb.addLine([mFx, mFy + 0.004, mFz], [mBx, mBy + 0.004, mBz], stoneJointInk);
+
+        // Dry-stacked red-ochre sandstone cheek blocks flanking both Right (West) and Left (East / Ilha) edges of the stairs (IMG_0561.HEIC!)
+        var chkCol = (ist % 2 === 0) ? stairCheekA : stairCheekB;
+        var wOutF = [wF[0] - 0.24, wF[1] - 0.03], wOutB = [wB[0] - 0.24, wB[1] - 0.03];
+        var yGroundW = Math.min(yPrevW - 0.16, computeTerrainElevation(wOutF[0], wOutF[1]) - 0.14);
+        var yCheekTopW = yTopW + 0.08 + (ist % 2) * 0.025;
+        mb.addQuad([wF[0], yCheekTopW, wF[1]], [wB[0], yCheekTopW, wB[1]], [wOutB[0], yCheekTopW, wOutB[1]], [wOutF[0], yCheekTopW, wOutF[1]], chkCol, 0, [0, 1, 0]);
+        mb.addQuad([wF[0], yGroundW, wF[1]], [wB[0], yGroundW, wB[1]], [wB[0], yCheekTopW, wB[1]], [wF[0], yCheekTopW, wF[1]], stairRiserStone, 0);
+        mb.addQuad([wOutB[0], yGroundW, wOutB[1]], [wOutF[0], yGroundW, wOutF[1]], [wOutF[0], yCheekTopW, wOutF[1]], [wOutB[0], yCheekTopW, wOutB[1]], chkCol, 0);
+        mb.addQuad([wOutF[0], yGroundW, wOutF[1]], [wF[0], yGroundW, wF[1]], [wF[0], yCheekTopW, wF[1]], [wOutF[0], yCheekTopW, wOutF[1]], stairRiserStone, 0);
+
+        var eOutF = [eF[0] + 0.24, eF[1] + 0.02], eOutB = [eB[0] + 0.24, eB[1] + 0.02];
+        var yGroundE = Math.min(yPrevE - 0.16, computeTerrainElevation(eOutF[0], eOutF[1]) - 0.12);
+        var yCheekTopE = yTopE + 0.10 + ((ist + 1) % 2) * 0.03;
+        mb.addQuad([eOutF[0], yCheekTopE, eOutF[1]], [eOutB[0], yCheekTopE, eOutB[1]], [eB[0], yCheekTopE, eB[1]], [eF[0], yCheekTopE, eF[1]], chkCol, 0, [0, 1, 0]);
+        mb.addQuad([eB[0], yGroundE, eB[1]], [eF[0], yGroundE, eF[1]], [eF[0], yCheekTopE, eF[1]], [eB[0], yCheekTopE, eB[1]], stairRiserStone, 0);
+        mb.addQuad([eOutF[0], yGroundE, eOutF[1]], [eOutB[0], yGroundE, eOutB[1]], [eOutB[0], yCheekTopE, eOutB[1]], [eOutF[0], yCheekTopE, eOutF[1]], chkCol, 0);
+        mb.addQuad([eF[0], yGroundE, eF[1]], [eOutF[0], yGroundE, eOutF[1]], [eOutF[0], yCheekTopE, eOutF[1]], [eF[0], yCheekTopE, eF[1]], stairRiserStone, 0);
       }
 
       // Cedar Doghouse w/ Blue-Zinc Roof by West Ramp (86.4, 26.8)!
@@ -6668,6 +6932,7 @@
     var onSelectStructure = options.onSelectStructure || function () {};
     var onInspectTarget = options.onInspectTarget || null;
     var onHoverTarget = options.onHoverTarget || function () {};
+    var onSceneMotion = options.onSceneMotion || function () {};
     var onStatusAnnounce = options.onStatusAnnounce || function () {};
     var onFloorChange = options.onFloorChange || function () {};
     var optLm = options.loteManager || null;
@@ -6836,7 +7101,15 @@
       if (turn !== 0) {
         walkState.yawRad += turn * 1.65 * dtSec;
       }
-      if (fwd === 0 && str === 0) return;
+      if (fwd === 0 && str === 0) {
+        if (turn !== 0) {
+          hoveredTarget = null;
+          onSceneMotion();
+        }
+        return;
+      }
+      hoveredTarget = null;
+      onSceneMotion();
       var magnitude = Math.max(1, Math.hypot(fwd, str));
       fwd /= magnitude;
       str /= magnitude;
@@ -7199,7 +7472,9 @@
         if (Object.keys(activeTouches).length >= 2) {
           dragInfo = null;
           lastPinchDist = getActiveTouchPairDistance();
+          hoveredTarget = null;
           onHoverTarget(null, null);
+          onSceneMotion();
           try { hudCanvas.setPointerCapture(e.pointerId); } catch (_err) {}
           return;
         }
@@ -7252,6 +7527,7 @@
         onHoverTarget(hoveredTarget, hit);
         return;
       }
+      hoveredTarget = null;
       onHoverTarget(null, null);
       var dx = e.clientX - dragInfo.lastX;
       var dy = e.clientY - dragInfo.lastY;
@@ -7259,6 +7535,7 @@
       dragInfo.lastY = e.clientY;
       if (Math.hypot(e.clientX - dragInfo.startX, e.clientY - dragInfo.startY) > 4) {
         dragInfo.moved = true;
+        onSceneMotion();
       }
 
       if (cameraMode === 'walk') {
@@ -7327,6 +7604,9 @@
       var rawDy = e.deltaMode === 1 ? e.deltaY * 16 : (e.deltaMode === 2 ? e.deltaY * 100 : e.deltaY);
       var clampedDy = clamp(rawDy, -50, 50);
       if (Math.abs(clampedDy) < 0.05) return;
+      hoveredTarget = null;
+      onHoverTarget(null, null);
+      onSceneMotion();
       if (cameraMode === 'isometric') {
         var zoomRate = e.ctrlKey ? 0.0032 : 0.0014;
         isoState.orthoHalfH = clamp(isoState.orthoHalfH * Math.exp(clampedDy * zoomRate), 6.0, 48.0);
@@ -7541,6 +7821,7 @@
     GARAGE_SUSPENDED_ARBOR: GARAGE_SUSPENDED_ARBOR,
     SCANNED_EXTERIOR_ZONES: SCANNED_EXTERIOR_ZONES,
     FRONT_COURTYARD_CURVES: FRONT_COURTYARD_CURVES,
+    BAMBOO_ORGAN_CARVED_BANK: BAMBOO_ORGAN_CARVED_BANK,
     PARAISO_GEO_PIN: PARAISO_GEO_PIN,
     BOTANICAL_ARCHETYPES: BOTANICAL_ARCHETYPES,
     toHouseLocal: toHouseLocal,

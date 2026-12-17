@@ -1380,6 +1380,149 @@
   }
 
   /**
+   * Unified search across Plants, Biodiversity/Photos, and Lot Structures/Ateliê for the single map search widget.
+   * Returns an ordered array of normalized result descriptors:
+   *   { kind: 'plant' | 'bio' | 'structure', id, title, subtitle, coordsLabel, x, y, thumbUrl, icon, color, raw }
+   */
+  function searchUnifiedLoteItems(plants, bioItems, structures, options) {
+    var opts = options || {};
+    var q = String(opts.query || '').toLowerCase().trim();
+    var scope = String(opts.scope || 'all').trim(); // 'all' | 'plants' | 'structures' | 'correlated' | 'cat:<id>' | 'bio:<id>'
+    var categoryId = opts.categoria_id || 'all';
+    var bioGroup = opts.grupo_id || 'all';
+    var correlatedOnly = Boolean(opts.correlatedOnly);
+    var layerState = opts.layerState || null;
+    var categoryMap = opts.categoryMap || {};
+
+    if (scope.indexOf('cat:') === 0) {
+      categoryId = scope.slice(4);
+    } else if (scope.indexOf('bio:') === 0) {
+      bioGroup = scope.slice(4);
+    } else if (scope === 'correlated') {
+      correlatedOnly = true;
+    }
+
+    var includePlants = (
+      scope === 'all' ||
+      scope === 'plants' ||
+      scope.indexOf('cat:') === 0
+    ) && bioGroup === 'all' && !correlatedOnly;
+
+    var includeBio = (
+      scope === 'all' ||
+      scope === 'bio' ||
+      scope === 'correlated' ||
+      scope.indexOf('bio:') === 0
+    ) && categoryId === 'all';
+
+    var includeStructures = (
+      scope === 'all' ||
+      scope === 'structures'
+    ) && categoryId === 'all' && bioGroup === 'all' && !correlatedOnly;
+
+    var results = [];
+
+    if (includeStructures) {
+      var structList = Array.isArray(structures) ? structures : (LOTE_GEOMETRY.structures || []);
+      for (var s = 0; s < structList.length; s++) {
+        var st = structList[s];
+        if (!st || !st.id) continue;
+        if (q) {
+          var sHay = [
+            st.name,
+            st.shortName,
+            st.description,
+            st.dimensionsMeters,
+            st.id
+          ].join(' ').toLowerCase();
+          if (sHay.indexOf(q) === -1) continue;
+        }
+        var sx = pxToMeters(st.labelX !== undefined ? st.labelX : (st.cx || 0));
+        var sy = pxToMeters(st.labelY !== undefined ? st.labelY : (st.cy || 0));
+        results.push({
+          kind: 'structure',
+          id: st.id,
+          title: st.name || st.shortName || st.id,
+          subtitle: 'Construção • ' + (st.dimensionsMeters || ('~' + (st.areaSqMeters || '') + ' m²')),
+          coordsLabel: sx + ',' + sy + 'm',
+          x: sx,
+          y: sy,
+          hasCoords: true,
+          thumbUrl: '',
+          icon: st.id === 'atelie' ? 'bi-hammer' : 'bi-house-gear-fill',
+          color: st.color || '#38bdf8',
+          raw: st
+        });
+      }
+    }
+
+    if (includePlants) {
+      var matchedPlants = filterPlants(plants, {
+        query: q,
+        categoria_id: categoryId,
+        plantio: opts.plantio || 'all',
+        pinned: opts.pinned || 'all'
+      });
+      for (var i = 0; i < matchedPlants.length; i++) {
+        var p = matchedPlants[i];
+        var pins = parsePlantPins(p);
+        var catObj = categoryMap[p.categoria_id] || {};
+        results.push({
+          kind: 'plant',
+          id: p.id,
+          title: p.nome_popular + (p.nota_variedade ? ' (' + p.nota_variedade + ')' : ''),
+          subtitle: (p.nome_cientifico || '') + (p.plantio ? ' • ' + p.plantio : ''),
+          coordsLabel: pins.length > 0
+            ? (pins[0].x + ',' + pins[0].y + 'm' + (pins.length > 1 ? '×' + pins.length : ''))
+            : 's/ pino',
+          x: pins.length > 0 ? pins[0].x : null,
+          y: pins.length > 0 ? pins[0].y : null,
+          pinCount: pins.length,
+          hasCoords: pins.length > 0,
+          thumbUrl: '',
+          icon: catObj.icone || 'bi-tree-fill',
+          color: catObj.cor_hex || '#10b981',
+          raw: p
+        });
+      }
+    }
+
+    if (includeBio) {
+      // When the user explicitly types a search query or picks a specific bio group, search all matching bio records
+      // even if an opt-in photo layer (like construcoes/marcenaria) is currently toggled off on the canvas!
+      var effectiveLayerState = (q || bioGroup !== 'all' || correlatedOnly) ? null : layerState;
+      var matchedBio = filterBiodiversity(bioItems, {
+        query: q,
+        grupo_id: bioGroup,
+        correlatedOnly: correlatedOnly,
+        layerState: effectiveLayerState
+      });
+      for (var b = 0; b < matchedBio.length; b++) {
+        var bio = matchedBio[b];
+        var gMeta = getBiodiversityGroupMeta(bio.grupo_id);
+        var hasBioPin = hasValidCoords(bio);
+        results.push({
+          kind: 'bio',
+          id: bio.id,
+          title: bio.nome_popular || bio.id,
+          subtitle: gMeta.shortLabel + ' • ' + (bio.estagio_qualificacao || bio.nome_cientifico || ''),
+          coordsLabel: hasBioPin ? (bio.mapa_x + ',' + bio.mapa_y + 'm') : (bio.local_lote || ''),
+          x: hasBioPin ? Number(bio.mapa_x) : null,
+          y: hasBioPin ? Number(bio.mapa_y) : null,
+          hasCoords: hasBioPin,
+          thumbUrl: bio.thumb_url || '',
+          icon: gMeta.icon || 'bi-camera-fill',
+          color: gMeta.color || '#f59e0b',
+          grupo_id: bio.grupo_id,
+          raw: bio
+        });
+      }
+    }
+
+    return results;
+  }
+
+  /**
    * Serialize both plants and biodiversity/constructions/Ateliê records into a single _data/lote.csv string
    */
   function toUnifiedLoteCSV(plants, biodiversity) {
@@ -1661,6 +1804,7 @@
     serializeShareStateToSearch: serializeShareStateToSearch,
     splitUnifiedLoteRecords: splitUnifiedLoteRecords,
     combineUnifiedLoteRecords: combineUnifiedLoteRecords,
+    searchUnifiedLoteItems: searchUnifiedLoteItems,
     toUnifiedLoteCSV: toUnifiedLoteCSV,
     LOTE_GEOMETRY: LOTE_GEOMETRY,
     BIODIVERSITY_GROUPS: BIODIVERSITY_GROUPS,
