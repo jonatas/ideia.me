@@ -25,7 +25,7 @@
 
   // Plan once per mesh. Store plain data so a worker can transfer the plan
   // alongside the geometry. Sampled ground tracks hug paths and slopes.
-  function plan(kind, id, x, y, z, seed, sites, ground, favourites) {
+  function plan(kind, id, x, y, z, seed, sites, ground, favourites, scale = 1) {
     const mode = movement(kind, id);
     if (!mode) return null;
     const bird = mode === 'bird', flying = bird || mode === 'pollinator' || mode === 'fly';
@@ -52,7 +52,7 @@
       for (const { site } of candidates) {
         if (stops.some(p => distance(p, site) < 0.32)) continue;
         if (favourites && stops.length === 1) favourites.set(site, (favourites.get(site) || 0) + 1);
-        stops.push({ ...site, y: site.y + (bird ? 0.21 : kind === 'butterfly' || kind === 'moth' ? 0.055 : 0.08) });
+        stops.push({ ...site, y: site.y + scale * (bird ? 0.21 : 0.08) });
         if (stops.length === 3) break;
       }
     }
@@ -94,7 +94,7 @@
         Math.atan2(to.z - from.z, to.x - from.x) + (kind === 'bird' ? 0 : kind === 'toad' ? -Math.PI / 2 : Math.PI / 2);
       return { from, to, start, travel, pause, heading, heights, bend: (rand() - 0.5) * Math.min(d, 1.25) };
     });
-    return { mode, kind, seed, home, legs, duration, flying, cycle: 0, elapsed: 0, leg: 0, pollen: null, deposited: false, visits: 0 };
+    return { mode, kind, scale, seed, home, legs, duration, flying, cycle: 0, elapsed: 0, leg: 0, pollen: null, deposited: false, visits: 0 };
   }
 
   // One small mutable pose per animal. No geometry allocation, path search

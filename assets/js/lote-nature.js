@@ -320,33 +320,50 @@
     return y + 0.84;
   }
 
+  // Illustrative game sizes, with a small allowance for visibility. The source
+  // meshes have different nominal spans (e.g. 54 cm butterfly, 62 cm moth).
+  const bodyScale = {
+    mushroom: 0.32, shelf: 0.65, toad: 0.36, caterpillar: 0.13,
+    stick: 0.34, mantis: 0.21, hopper: 0.16, bug: 0.07, beetle: 0.11,
+    bee: 0.11, fly: 0.06, damselfly: 0.15
+  };
+  function organismScale(kind, id) {
+    if (kind === 'butterfly') return (/pixixica/.test(id) ? 4 : /azul-relampago/.test(id) ? 12 : 8) / 54;
+    if (kind === 'moth') return (/imperial|citheronia|rothschildia/.test(id) ? 14 : 6) / 62;
+    if (kind === 'bird') return /garca|colhereiro/.test(id) ? 1 : /tucano|pavo/.test(id) ? 0.68 : /sabia/.test(id) ? 0.36 : 0.25;
+    if (kind === 'spider') return id.includes('caranguejeira') ? 0.35 : 0.11;
+    if (kind === 'beetle' && /rinoceronte|chifre/.test(id)) return 0.18;
+    return bodyScale[kind] || 1;
+  }
+
   function addOrganism(mb, bio, kind, x, ground, z, phase, beginBody = () => {}) {
     const id = String(bio.id || '');
+    const scale = organismScale(kind, id);
     let y = ground;
-    const point = (u, v, w) => [x + u, y + v, z + w];
+    const point = (u, v, w) => [x + u * scale, y + v * scale, z + w * scale];
     const oval = (u, v, w, rx, ry, rz, col) =>
-      mb.addOrganicOval(x + u, y + v, z + w, rx, ry, rz, col);
-    const rod = (a, b, r, col = dark) => mb.addBranch(a, b, r, r * 0.48, 3, col);
+      mb.addOrganicOval(...point(u, v, w), rx * scale, ry * scale, rz * scale, col);
+    const rod = (a, b, r, col = dark) => mb.addBranch(a, b, r * scale, r * 0.48 * scale, 3, col);
     if (kind === 'shelf' || kind === 'mushroom') {
       const cap = id.includes('vermelha') ? [0.91, 0.24, 0.06, 1] :
         /shimeji|pleurotus|veu|campanulada/.test(id) ? cream : [0.68, 0.39, 0.18, 1];
       if (kind === 'shelf') {
-        mb.addBranch(point(-0.24, 0.08, 0), point(0.23, 0.23, 0), 0.105, 0.09, 7, [0.31, 0.19, 0.11, 1]);
+        mb.addBranch(point(-0.24, 0.08, 0), point(0.23, 0.23, 0), 0.105 * scale, 0.09 * scale, 7, [0.31, 0.19, 0.11, 1]);
       }
       for (let i = 0; i < (id.includes('colonia') ? 7 : 3); i++) {
         const u = Math.cos(i * 2.4) * 0.15, w = Math.sin(i * 2.4) * 0.13;
         const h = 0.13 + 0.058 * (i % 4);
-        if (kind === 'mushroom') mb.addCylinder(x + u, y, z + w, 0.023, 0.017, h, 5, cream, 0);
+        if (kind === 'mushroom') mb.addCylinder(...point(u, 0, w), 0.023 * scale, 0.017 * scale, h * scale, 5, cream, 0);
         oval(u, h, w, 0.11, 0.024, 0.105, cream);
         oval(u, h + 0.024, w, 0.11, kind === 'shelf' ? 0.028 : 0.084, 0.11, cap);
       }
-      return y + 0.48;
+      return y + 0.48 * scale;
     }
     const web = kind === 'spider' && !id.includes('caranguejeira');
     const flying = ['bee', 'fly', 'damselfly', 'butterfly', 'moth'].includes(kind);
     if (web) {
       const silk = [0.81, 0.87, 0.91, 0.46];
-      const strand = (a, r) => point(Math.cos(a) * r, 1.12 + Math.sin(a) * r, 0.065);
+      const strand = (a, r) => [x + Math.cos(a) * r, y + 1.12 + Math.sin(a) * r, z + 0.065 * scale];
       for (let i = 0; i < 10; i++) {
         const a = i * Math.PI / 5;
         mb.addLine(strand(a, 0), strand(a, 0.61), silk);
@@ -354,7 +371,7 @@
       }
     }
     if (kind === 'toad') {
-      beginBody(y);
+      beginBody(y, scale);
       const brown = [0.41, 0.32, 0.18, 1];
       oval(0, 0.12, 0, 0.15, 0.11, 0.18, brown);
       for (const s of [-1, 1]) {
@@ -363,14 +380,14 @@
         oval(s * 0.08, 0.206, 0.122, 0.021, 0.011, 0.015, dark);
         rod(point(s * 0.10, 0.12, 0.08), point(s * 0.14, 0, 0.17), 0.035, brown);
       }
-      return y + 0.32;
+      return y + 0.32 * scale;
     }
     if (kind === 'bird') {
       const toucan = id.includes('tucano'), wader = /garca|colhereiro/.test(id);
       const feathers = id.includes('garca') ? cream : id.includes('colhereiro') ? [0.98, 0.54, 0.55, 1] :
         id.includes('azulao') ? [0.17, 0.32, 0.55, 1] : id.includes('sabia') ? [0.39, 0.32, 0.25, 1] : dark;
       y += wader ? 0.45 : 1.54;
-      beginBody(y);
+      beginBody(y, scale);
       oval(0, 0, 0, 0.21, 0.14, 0.12, feathers);
       const neck = wader ? 0.39 : 0.125;
       rod(point(0.11, 0, 0), point(0.15, neck, 0), 0.06, feathers);
@@ -387,7 +404,7 @@
         rod(point(0, -0.09, s * 0.045), point(0.02, wader ? -0.45 : -0.2, s * 0.06), 0.014);
         mb.addTri(point(-0.07, 0.06, s * 0.07), point(-0.39, -0.04, s * 0.06), point(-0.16, -0.08, 0), feathers, 0);
       }
-      return y + neck + 0.19;
+      return y + (neck + 0.19) * scale;
     }
 
     if (kind === 'caterpillar') {
@@ -396,8 +413,9 @@
       const skin = horn || id.includes('limoeiro') ? dark : id.includes('amarela') ? [0.96, 0.82, 0.14, 1] : [0.62, 0.81, 0.12, 1];
       const spine = i => point((i - 5) * 0.043, 0.054 + 0.045 * Math.sin(i * 0.35), Math.sin(i * 0.52) * 0.033);
       // A folded supporting leaf, with midrib and a curved, segmented larva.
-      const bladePoint = (i, side) => point((i - 5) * 0.074, 0.01 - 0.003 * i + side * 0.036,
-        side * Math.sin(Math.PI * i / 10) * 0.155);
+      // The leaf must support the full 19 cm crawl, independently of body size.
+      const bladePoint = (i, side) => [x + (i - 5) * 0.032, y + (0.01 - 0.003 * i + side * 0.036) * scale,
+        z + side * Math.sin(Math.PI * i / 10) * 0.065];
       for (let i = 0; i < 10; i++) {
         for (const s of [-1, 1]) {
           const rib = bladePoint(i, 0);
@@ -407,28 +425,28 @@
         }
       }
       rod(bladePoint(0, 0), bladePoint(10, 0), 0.009, green);
-      beginBody(y);
+      beginBody(y, scale);
       for (let i = 0; i <= 10; i++) {
         const p = spine(i);
-        const r = 0.035 + 0.018 * Math.sin(i * 0.31);
+        const r = (0.035 + 0.018 * Math.sin(i * 0.31)) * scale;
         const col = id.includes('limoeiro') && [2, 3, 7, 8].includes(i) ? cream : skin;
-        mb.addOrganicOval(...p, 0.039, r, r, col);
+        mb.addOrganicOval(...p, 0.039 * scale, r, r, col);
         for (const s of [-1, 1]) {
-          if (i % 2 === 0) mb.addJewel(p[0], p[1] + r * 0.27, p[2] + s * r, 0.008, 1, fuzzy ? amber : cream, 0);
-          if (i < 3 || (i >= 5 && i < 9)) rod(p, [p[0] + 0.01, y + 0.02, p[2] + s * 0.041], 0.011, col);
+          if (i % 2 === 0) mb.addJewel(p[0], p[1] + r * 0.27, p[2] + s * r, 0.008 * scale, 1, fuzzy ? amber : cream, 0);
+          if (i < 3 || (i >= 5 && i < 9)) rod(p, [p[0] + 0.01 * scale, y + 0.02 * scale, p[2] + s * 0.041 * scale], 0.011, col);
         }
         if (fuzzy) for (let j = 0; j < 8; j++) {
           const angle = j * 0.43 + i * 0.13;
-          mb.addLine(p, [p[0] + 0.016, p[1] + Math.sin(angle) * r * 1.65, p[2] + Math.cos(angle) * r * 1.65], cream);
+          mb.addLine(p, [p[0] + 0.016 * scale, p[1] + Math.sin(angle) * r * 1.65, p[2] + Math.cos(angle) * r * 1.65], cream);
         }
       }
       if (horn) rod(spine(10), point(0.27, 0.16, -0.04), 0.021, [0.97, 0.27, 0.10, 1]);
       oval(-0.24, 0.05, 0, 0.036, 0.036, 0.037, dark);
-      return y + 0.23;
+      return y + Math.max(0.06, 0.23 * scale);
     }
 
-    y += flying || web ? 1.12 : 0.078;
-    beginBody(y);
+    y += flying || web ? 1.12 : 0.078 * scale;
+    beginBody(y, scale);
     if (kind === 'butterfly' || kind === 'moth') {
       const index = Math.max(0, wingNames.indexOf(id));
       const span = kind === 'moth' ? 0.31 : 0.27;
@@ -438,13 +456,13 @@
       for (const s of [-1, 1]) {
         const tip = point(0.067 * s, 0.065, -0.192);
         rod(point(0, 0.012, -0.104), tip, 0.005);
-        mb.addJewel(...tip, 0.006, 1, dark, 0);
+        mb.addJewel(...tip, 0.006 * scale, 1, dark, 0);
         // The shader pivots only the outer vertices, keeping the hinge on the thorax.
         const corner = (outer, side) => point(s * outer * span, -side * 0.068, side * span * 0.76);
         mb.addNatureQuad(corner(0, 1), corner(1, 1), corner(1, -1), corner(0, -1),
-          index % 8, 4 + Math.floor(index / 8), 8, phase, s * span, true);
+          index % 8, 4 + Math.floor(index / 8), 8, phase, s * span * scale, true);
       }
-      return y + 0.37;
+      return y + Math.max(0.06, 0.37 * scale);
     }
 
     const spider = kind === 'spider', stick = kind === 'stick' || kind === 'mantis';
@@ -474,7 +492,7 @@
           point(s * 0.17, 0.08, i * 0.12 + 0.05), [0.68, 0.85, 0.88, 0.78], 19, [0, 1, 0]);
       }
     }
-    return y + 0.24;
+    return y + Math.max(0.06, 0.24 * scale);
   }
 
   return { leaves, leafType, createAtlas, addSprays, addBlossom, kindOf, addOrganism, addFlower };

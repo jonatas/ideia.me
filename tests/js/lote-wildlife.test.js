@@ -107,3 +107,18 @@ test('The offline cache and page include every worker module at the same version
   }
   assert.ok(cache.includes("'/lote/mesh-worker.js'"));
 });
+
+test('Wildlife sizes use centimetres on the actual animated mesh, independent of the pick radius', () => {
+  const limits = { butterfly: 0.121, moth: 0.141, bee: 0.06, fly: 0.035, spider: 0.17,
+    hopper: 0.07, beetle: 0.07, bug: 0.03, stick: 0.16, mantis: 0.10, damselfly: 0.08,
+    caterpillar: 0.08, toad: 0.16 };
+  for (const a of world.animals) {
+    const limit = a.kind === 'bird' ? (/azulao|coleirinho|sabia/.test(id(a)) ? 0.36 : 1) : limits[a.kind];
+    const extent = [0, 1, 2].map(axis => {
+      const values = [];
+      for (let i = a.tri; i < a.triEnd; i++) values.push(world.triangles[i * 11 + axis]);
+      return Math.max(...values) - Math.min(...values);
+    });
+    assert.ok(a.scale > 0 && Math.max(...extent) > 0.01 && Math.max(...extent) <= limit, id(a) + ' ' + extent);
+  }
+});

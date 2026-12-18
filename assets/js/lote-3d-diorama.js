@@ -7208,13 +7208,13 @@
           if (mode === 'walk' || mode === 'hop') by = wildlifeFloor(bx, bz);
           if (mode === 'swim' && layerState.structures !== false) by = yWater - 0.036;
           var body = null;
-          markerY = nature.addOrganism(mb, bio, organismKind, bx, by, bz, hashString01(bio.id), function (pivotY) {
+          markerY = nature.addOrganism(mb, bio, organismKind, bx, by, bz, hashString01(bio.id), function (pivotY, scale) {
             // Keep supporting leaves, webs and observation rings stationary.
-            body = { y: pivotY, tri: (groundMesh.triangles.length + mb.triData.length) / 11,
+            body = { y: pivotY, scale: scale, tri: (groundMesh.triangles.length + mb.triData.length) / 11,
               line: (groundMesh.lines.length + mb.lineData.length) / 7 };
           });
           if (mode && body) {
-            var animal = wildlife.plan(organismKind, bio.id, bx, body.y, bz, hashString01(bio.id), mb.sites, wildlifeFloor, favourites);
+            var animal = wildlife.plan(organismKind, bio.id, bx, body.y, bz, hashString01(bio.id), mb.sites, wildlifeFloor, favourites, body.scale);
             animal.target = pickTargets.length;
             animal.labelOffset = markerY - body.y;
             animal.tri = body.tri;
@@ -7327,7 +7327,7 @@
   var POSE_SHADER = [
     'uniform vec4 uOrigin;', // xyz pivot, w body type or zero for static geometry
     'uniform vec4 uPose;',   // xyz destination, w yaw
-    'uniform vec3 uAction;', // exertion, gait phase, pollen
+    'uniform vec4 uAction;', // exertion, gait phase, pollen, model scale
     'vec3 orient(vec3 p) {',
     '  if (uOrigin.w == 3.0) p.yz = vec2(-p.z, -p.y);',
     '  float c = cos(uPose.w), s = sin(uPose.w);',
@@ -7335,7 +7335,7 @@
     '  return p;',
     '}',
     'vec3 moveBody(vec3 pos) {',
-    '  vec3 p = pos - uOrigin.xyz;',
+    '  vec3 p = (pos - uOrigin.xyz) / uAction.w;',
     '  if (uOrigin.w == 2.0) {',
     '    float wave = uAction.x*sin(p.x*19.0 + uAction.y);',
     '    p.xy += vec2(0.009,0.012)*wave;',
@@ -7343,7 +7343,7 @@
     '    float stride = uAction.x*sin(uAction.y + 23.0*p.z)*sign(p.x)*smoothstep(0.06,0.17,abs(p.x));',
     '    p.zy += vec2(0.025*stride,0.021*max(0.0,stride));',
     '  }',
-    '  return uPose.xyz + orient(p);',
+    '  return uPose.xyz + orient(p) * uAction.w;',
     '}'
   ].join('\n');
   var VERT_SRC = [
@@ -7892,7 +7892,7 @@
       var rate = a.mode === 'bird' ? 16 : a.mode === 'crawl' ? 5 : a.kind === 'bee' ? 31 : 11;
       gl.uniform4f(loc.uOrigin, a.home.x, a.home.y, a.home.z, type);
       gl.uniform4f(loc.uPose, a.x, a.y, a.z, a.yaw);
-      gl.uniform3f(loc.uAction, a.effort, animationTime * rate + a.seed * 6.28, a.pollen ? 1 : 0);
+      gl.uniform4f(loc.uAction, a.effort, animationTime * rate + a.seed * 6.28, a.pollen ? 1 : 0, a.scale);
     }
 
     var planes = new Float32Array(24);
@@ -8706,7 +8706,7 @@
         });
         if (live) { nx = live.x; nz = live.z; }
         if (cameraMode === 'walk') {
-          // Look down at the enlarged specimen when opening a field observation.
+          // Look down at the specimen when opening a field observation.
           var kind = observation && nature.kindOf(observation);
           var offset = kind ? 0.98 : 2.5;
           walkState.x = clamp(nx - offset, 4, 116.8);
