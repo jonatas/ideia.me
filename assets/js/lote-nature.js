@@ -208,10 +208,11 @@
     return i < 8 ? i : i + 4;
   }
 
-  function createAtlas() {
+  function createAtlas(mobile) {
     const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 2048;
+    canvas.width = canvas.height = mobile ? 1024 : 2048;
     const ctx = canvas.getContext('2d');
+    if (mobile) ctx.scale(0.5, 0.5);
     types.forEach(name => {
       const i = foliageTile(name);
       ctx.save();
@@ -257,7 +258,7 @@
     const tile = foliageTile(type);
     const rand = randomStream(1 + Math.floor(seed * 65536));
     const [rx, ry, rz] = radii;
-    const count = Math.max(...radii) < 0.22 ? 6 : 10;
+    const count = Math.max(...radii) < 0.22 ? (mb.mobile ? 4 : 6) : (mb.mobile ? 7 : 10);
     for (let i = 0; i < count; i++) {
       // Diverge from a common branch tip in three dimensions, including downward shoots.
       const a = yaw + i * 2.399963 + rand() * 0.35;
@@ -304,7 +305,22 @@
     return /^besouro/.test(id) ? 'beetle' : null;
   }
 
-  function addOrganism(mb, bio, kind, x, ground, z, phase) {
+  function addFlower(mb, x, y, z, id) {
+    const color = /girassol|amarelo|dourado/.test(id) ? amber :
+      /magenta|romazeira|acucena|cravina/.test(id) ? [0.91, 0.18, 0.34, 1] : cream;
+    mb.addBranch([x, y, z], [x, y + 0.67, z], 0.014, 0.009, 4, green);
+    for (let i = 0; i < 7; i++) {
+      const p = (r, a, h) => [x + r * Math.cos(a), y + h, z + r * Math.sin(a)];
+      const a = i * Math.PI * 2 / 7;
+      mb.addQuad(p(0.01, a, 0.66), p(0.108, a + 0.49, 0.68), p(0.157, a, 0.71),
+        p(0.108, a - 0.49, 0.68), color, 0, [0, 1, 0]);
+      if (i % 3 === 0) mb.addTri(p(0, a, 0.21), p(0.15, a + 0.39, 0.33), p(0.245, a, 0.42), green, 0, [0, 1, 0]);
+    }
+    mb.addJewel(x, y + 0.68, z, 0.054, 0.72, amber, 0);
+    return y + 0.84;
+  }
+
+  function addOrganism(mb, bio, kind, x, ground, z, phase, beginBody = () => {}) {
     const id = String(bio.id || '');
     let y = ground;
     const point = (u, v, w) => [x + u, y + v, z + w];
@@ -326,7 +342,19 @@
       }
       return y + 0.48;
     }
+    const web = kind === 'spider' && !id.includes('caranguejeira');
+    const flying = ['bee', 'fly', 'damselfly', 'butterfly', 'moth'].includes(kind);
+    if (web) {
+      const silk = [0.81, 0.87, 0.91, 0.46];
+      const strand = (a, r) => point(Math.cos(a) * r, 1.12 + Math.sin(a) * r, 0.065);
+      for (let i = 0; i < 10; i++) {
+        const a = i * Math.PI / 5;
+        mb.addLine(strand(a, 0), strand(a, 0.61), silk);
+        for (let j = 1; j <= 4; j++) mb.addLine(strand(a, j * 0.12), strand(a + Math.PI / 5, j * 0.12), silk);
+      }
+    }
     if (kind === 'toad') {
+      beginBody(y);
       const brown = [0.41, 0.32, 0.18, 1];
       oval(0, 0.12, 0, 0.15, 0.11, 0.18, brown);
       for (const s of [-1, 1]) {
@@ -342,6 +370,7 @@
       const feathers = id.includes('garca') ? cream : id.includes('colhereiro') ? [0.98, 0.54, 0.55, 1] :
         id.includes('azulao') ? [0.17, 0.32, 0.55, 1] : id.includes('sabia') ? [0.39, 0.32, 0.25, 1] : dark;
       y += wader ? 0.45 : 1.54;
+      beginBody(y);
       oval(0, 0, 0, 0.21, 0.14, 0.12, feathers);
       const neck = wader ? 0.39 : 0.125;
       rod(point(0.11, 0, 0), point(0.15, neck, 0), 0.06, feathers);
@@ -349,6 +378,11 @@
       if (/sabia|pavo|tucano|coleirinho/.test(id)) oval(0.091, -0.036, 0, 0.125, 0.112, 0.114, /sabia|pavo/.test(id) ? [0.85, 0.29, 0.12, 1] : cream);
       rod(point(0.21, neck, 0), point(toucan || wader ? 0.47 : 0.33, neck - 0.025, 0), toucan ? 0.075 : 0.032, toucan ? green : amber);
       for (const s of [-1, 1]) {
+        if (!wader) {
+          // The flight feathers fold against the body when perched.
+          mb.addQuad(point(0.09, 0.04, s * 0.075), point(-0.04, 0.08, s * 0.42),
+            point(-0.23, 0.045, s * 0.49), point(-0.16, 0.02, s * 0.07), feathers, 20, [0, 1, 0]);
+        }
         oval(0.18, neck + 0.016, 0.083 * s, 0.017, 0.017, 0.017, dark);
         rod(point(0, -0.09, s * 0.045), point(0.02, wader ? -0.45 : -0.2, s * 0.06), 0.014);
         mb.addTri(point(-0.07, 0.06, s * 0.07), point(-0.39, -0.04, s * 0.06), point(-0.16, -0.08, 0), feathers, 0);
@@ -373,6 +407,7 @@
         }
       }
       rod(bladePoint(0, 0), bladePoint(10, 0), 0.009, green);
+      beginBody(y);
       for (let i = 0; i <= 10; i++) {
         const p = spine(i);
         const r = 0.035 + 0.018 * Math.sin(i * 0.31);
@@ -392,7 +427,8 @@
       return y + 0.23;
     }
 
-    y += 1.12;
+    y += flying || web ? 1.12 : 0.078;
+    beginBody(y);
     if (kind === 'butterfly' || kind === 'moth') {
       const index = Math.max(0, wingNames.indexOf(id));
       const span = kind === 'moth' ? 0.31 : 0.27;
@@ -412,7 +448,7 @@
     }
 
     const spider = kind === 'spider', stick = kind === 'stick' || kind === 'mantis';
-    const flying = ['bee', 'fly', 'damselfly'].includes(kind);
+
     const color = /dourad|mamangava/.test(id) ? amber : /prata/.test(id) ? [0.76, 0.79, 0.75, 1] :
       /verde|louva|abracris/.test(id) ? green : /argia/.test(id) ? [0.23, 0.62, 0.89, 1] :
       /manchado|spartocera/.test(id) ? [0.92, 0.32, 0.13, 1] : dark;
@@ -435,11 +471,11 @@
       }
       if (flying) for (let i = 0; i < (kind === 'fly' ? 1 : 2); i++) {
         mb.addTri(point(0, 0.028, 0), point(s * 0.23, 0.09, i * 0.12 - 0.04),
-          point(s * 0.17, 0.08, i * 0.12 + 0.05), [0.68, 0.85, 0.88, 0.78], 0, [0, 1, 0]);
+          point(s * 0.17, 0.08, i * 0.12 + 0.05), [0.68, 0.85, 0.88, 0.78], 19, [0, 1, 0]);
       }
     }
     return y + 0.24;
   }
 
-  return { leaves, leafType, createAtlas, addSprays, addBlossom, kindOf, addOrganism };
+  return { leaves, leafType, createAtlas, addSprays, addBlossom, kindOf, addOrganism, addFlower };
 });

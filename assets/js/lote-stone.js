@@ -149,6 +149,67 @@
     }
   }
 
+  // aranha-caranguejeira-vitalius.jpg: shaded stone samples range from
+  // RGB 94/84/77 to 120/104/91. The wider bamboo-organ photo shows the
+  // staggered courses, generous pale joints and occasional narrow fillers.
+  // Work down from the coping so the courses disappear into the ramp.
+  function garageBlocks(profile, halfThickness) {
+    const rand = randomStream(814);
+    const blocks = [];
+    const width = 112.1 - 88, rise = 47.25 - 41.30;
+    const length = Math.hypot(width, rise);
+    const tx = width / length, tz = rise / length;
+    const start = profile(88), end = profile(112.1);
+    function point([s, down], proud) {
+      const offset = halfThickness + proud;
+      return [88 + s * tx + tz * offset,
+        start.wallTopY + (end.wallTopY - start.wallTopY) * s / length - down,
+        start.wallZ + s * tz - tx * offset];
+    }
+    const course = end.wallHeightM / 9;
+    for (let row = 0; row < 9; row++) {
+      for (let s = 0, next; s < length; s = next) {
+        const w = !s && row % 2 ? 0.19 : 0.29 + rand() * 0.14;
+        next = length - s - w < 0.17 ? length : s + w;
+        const top = row * course;
+        // The east end is always the lower end of the pavement.
+        if (top >= profile(88 + tx * next).wallHeightM) continue;
+        const inset = () => 0.016 + 0.010 * rand();
+        const bottom = top + course;
+        const corners = [
+          [s + inset(), top + inset()], [next - inset(), top + inset()],
+          [next - inset(), bottom - inset()], [s + inset(), bottom - inset()]
+        ];
+        const center = [(s + next) / 2, top + course / 2];
+        const depth = 0.006 + rand() * 0.012;
+        const outline = corners.flatMap((p, i) => {
+          const cut = 0.015 + 0.09 * rand() ** 3;
+          return [mix(p, corners[(i + 3) % 4], cut), mix(p, corners[(i + 1) % 4], cut)];
+        });
+        const rim = outline.map(p => point(p, -0.002));
+        const face = outline.map(p => point(mix(p, center, 0.045 + rand() * 0.044), depth));
+        const value = 0.39 + rand() * 0.16, warmth = rand() * 0.065;
+        const color = [value + warmth, value * 0.89, value * 0.82 - warmth, 1];
+        blocks.push({ rim, face, color });
+      }
+    }
+    return blocks;
+  }
+
+  let garage;
+  function addGarageWall(mb, profile, halfThickness) {
+    if (!garage) garage = garageBlocks(profile, halfThickness);
+    for (const { rim, face, color } of garage) {
+      for (let i = 1; i < face.length - 1; i++) {
+        mb.addTri(face[0], face[i], face[i + 1], color, 16);
+      }
+      for (let i = 0; i < rim.length; i++) {
+        const j = (i + 1) % rim.length;
+        mb.addQuad(rim[i], rim[j], face[j], face[i], color, 16);
+      }
+    }
+  }
+
   // A seamless 4 m square of the basalt/ochre mosaic seen in
   // construcao-conjunto-caminhos-domo.jpg. R blends basalt into rust, G
   // stores relative brightness including the rim, B stores the brick path
@@ -213,5 +274,5 @@
     }
   }
 
-  return { addWalls, pavingTexture, partition, paintMapPattern };
+  return { addWalls, addGarageWall, pavingTexture, partition, paintMapPattern };
 });

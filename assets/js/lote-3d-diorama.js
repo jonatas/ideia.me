@@ -17,11 +17,11 @@
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
-    module.exports = factory(require('./lote-nature.js'), require('./lote-stone.js'));
+    module.exports = factory(require('./lote-nature.js'), require('./lote-stone.js'), require('./lote-wildlife.js'));
   } else {
-    root.LoteDiorama3D = factory(root.LoteNature, root.LoteStone);
+    root.LoteDiorama3D = factory(root.LoteNature, root.LoteStone, root.LoteWildlife);
   }
-})(typeof self !== 'undefined' ? self : this, function (nature, stone) {
+})(typeof self !== 'undefined' ? self : this, function (nature, stone, wildlife) {
   'use strict';
 
   // Lot survey polygon in meters (converted from LOTE_GEOMETRY.surveyPolygonPx at 10px = 1m)
@@ -78,6 +78,7 @@
     { id: 'atelie-stone', label: 'Muro de pedra do Ateliê', x: 59.35, z: 14.55, yawDeg: 166, pitchDeg: -21, floorLevel: 0 },
     { id: 'stone-fork', label: 'Caminhos de pedra do Domo', x: 102.25, z: 27.0, yawDeg: -74, pitchDeg: -27, floorLevel: 0 },
     { id: 'tile-dome', label: 'Domo de Telhas 5m', x: 57.1, z: 14.7, yawDeg: 151, pitchDeg: -2, floorLevel: 0 },
+    { id: 'garage-wall', label: 'Muro de basalto da garagem', x: 106.85, z: 43.75, yawDeg: -149, pitchDeg: -9, floorLevel: 0 },
     { id: 'stone-car-ramp', label: 'Garagem, Flores & Rampa (+3m)', x: 109.8, z: 43.4, yawDeg: -78, pitchDeg: 3, floorLevel: 0 },
     { id: 'orchard-west', label: 'Pomar & Estrada', x: 75.0, z: 25.5, yawDeg: 62, pitchDeg: 2, floorLevel: 0 }
   ];
@@ -2161,6 +2162,9 @@
         lerp(limbStart[1], joint[1], 0.56), lerp(limbStart[2], joint[2], 0.41) + Math.cos(lAng) * trkR * 0.57];
       mb.addBranch(limbStart, elbow, trkR * 0.45, trkR * 0.34, 4, arch.barkColor, barkMaterial);
       mb.addBranch(elbow, joint, trkR * 0.34, trkR * 0.26, 4, arch.barkColor, barkMaterial);
+      if (H > 1.25 && lb < 4) {
+        mb.sites.push({ type: 'branch', x: joint[0], y: joint[1] + trkR * 0.26, z: joint[2] });
+      }
       mb.addBranch(joint, limbEnd, trkR * 0.26, trkR * 0.13, 3, arch.barkColor, barkMaterial);
       if (onto.archetype === 'fig-gnarled-palmate') {
         if (season.leafFraction > 0) {
@@ -2183,6 +2187,7 @@
           addSeasonalFoliage(lateral[0], lateral[1], lateral[2], clRx * 0.68, clRy * 0.70, clRz * 0.72,
             sideAngle, clPitch + side * 0.18, arch.foliageColor, arch.flushColor);
           if (flowering && !arch.cauliflorous && side === (lb % 2 ? 1 : -1)) {
+            mb.sites.push({ type: 'flower', x: lateral[0], y: lateral[1], z: lateral[2] });
             nature.addBlossom(mb, lateral, sideAngle, Math.min(arch.leafType === 'pitanga' ? 0.048 : 0.105, R * 0.08), arch);
           }
         }
@@ -2740,16 +2745,33 @@
 
   // --- Geometry Builder Buffer (Triangles + Architectural Ink Lines) ---
   function createMeshBuilder() {
-    var triData = []; // stride 11: x,y,z, nx,ny,nz, r,g,b,a, matFlag
+    // Fixed-size Float32 pages avoid repeated growth of a multi-million
+    // element JS array while the old GPU world is still on screen.
+    var pages = [], page, offset = 0;
+    var triData = {
+      length: 0,
+      copyInto: function (buffer, start) {
+        for (var i = 0; i < pages.length; i++) {
+          var slice = i === pages.length - 1 ? pages[i].subarray(0, offset) : pages[i];
+          buffer.set(slice, start);
+          start += slice.length;
+        }
+      }
+    };
     var lineData = []; // stride 7: x,y,z, r,g,b,a
 
     function pushVert(p, n, col, matFlag) {
-      triData.push(
-        p[0], p[1], p[2],
-        n[0], n[1], n[2],
-        col[0], col[1], col[2], col[3] !== undefined ? col[3] : 1.0,
-        matFlag || 0.0
-      );
+      if (!page || offset === page.length) {
+        page = new Float32Array(11 * 16384);
+        pages.push(page);
+        offset = 0;
+      }
+      page[offset++] = p[0]; page[offset++] = p[1]; page[offset++] = p[2];
+      page[offset++] = n[0]; page[offset++] = n[1]; page[offset++] = n[2];
+      page[offset++] = col[0]; page[offset++] = col[1]; page[offset++] = col[2];
+      page[offset++] = col[3] !== undefined ? col[3] : 1;
+      page[offset++] = matFlag || 0;
+      triData.length += 11;
     }
 
     function computeNormal(a, b, c) {
@@ -2780,7 +2802,7 @@
     function addNatureQuad(a, b, c, d, tileX, tileY, grid, light, detail, wing) {
       var material = wing ? 7 : 4;
       var normal = computeNormal(a, b, c);
-      var inset = 1 / 2048;
+      var inset = 1 / 1024;
       var u = tileX / grid + inset, v = tileY / grid + inset;
       var right = (tileX + 1) / grid - inset, bottom = (tileY + 1) / grid - inset;
       var root = wing ? 0 : detail;
@@ -3137,7 +3159,11 @@
       var pathNearby = mx > 72 && mx < 109 && mz > 4 && mz < 33 && minDistanceToWalkways(mx, mz) < 1.5;
       var carvedStairBankNearby = mx > 87.2 && mx < 99.6 && mz > 35.0 && mz < 40.4;
       var tileBankNearby = mx > 55 && mx < 66 && mz > 14 && mz < 20;
-      if ((depth < 4 && (wellNearby || pathNearby || tileBankNearby)) || (depth < 3 && carvedStairBankNearby)) {
+      // Keep triangles spanning the 3 m terrace rise behind the garage wall.
+      // The coarse grid otherwise exposes grassy peaks through the paving.
+      var wallNearby = mx > 87 && mx < 113 && mz > 40 &&
+        Math.abs(mz - computeRetainingWallRampProfile(mx).wallZ - 0.22) < (x1 - x0) * 0.7;
+      if ((depth < 4 && (wellNearby || pathNearby || tileBankNearby)) || (depth < 3 && (carvedStairBankNearby || wallNearby))) {
         var error = Math.max(
           Math.abs(computeTerrainElevation(mx, mz) - (y00 + y11) * 0.5),
           Math.abs(computeTerrainElevation(mx, z0) - (y00 + y10) * 0.5),
@@ -3145,7 +3171,7 @@
           Math.abs(computeTerrainElevation(x0, mz) - (y00 + y01) * 0.5),
           Math.abs(computeTerrainElevation(x1, mz) - (y10 + y11) * 0.5)
         );
-        if (error > 0.018 || (tileBankNearby && depth < 2)) {
+        if (wallNearby || error > 0.018 || (tileBankNearby && depth < 2)) {
           edgeSplits.add(groundKey(mx, z0));
           edgeSplits.add(groundKey(mx, z1));
           edgeSplits.add(groundKey(x0, mz));
@@ -3384,13 +3410,14 @@
         });
       });
     });
-    return { triangles: new Float32Array(mb.triData), lines: new Float32Array(mb.lineData) };
+    return { triangles: combineBuffers([], mb.triData), lines: new Float32Array(mb.lineData) };
   }
 
   function combineBuffers(ground, objects) {
     var buffer = new Float32Array(ground.length + objects.length);
     buffer.set(ground);
-    buffer.set(objects, ground.length);
+    if (objects.copyInto) objects.copyInto(buffer, ground.length);
+    else buffer.set(objects, ground.length);
     return buffer;
   }
 
@@ -3398,6 +3425,9 @@
   function buildParaisoWorldMeshes(state) {
     if (!groundMesh) groundMesh = buildGroundMesh();
     var mb = createMeshBuilder();
+    mb.mobile = !!state.mobile;
+    mb.sites = [];
+    var animals = [], favourites = new Map();
     var sun = computeSunState(state.sunHour, state.solarDate);
     var growthYear = Number(state.growthYear) || 2026;
     var layerState = state.layerState || {};
@@ -4866,43 +4896,27 @@
       function evalGarageNorthZ(gxVal) {
         return lerp(37.20, 39.73, clamp((gxVal - 101.60) / 10.25, 0, 1));
       }
-      var garCols = 18, garShelfRows = 6;
+      // A single metre-scaled texture continues across the ramp/bay seam.
+      var garageStone = [0.43, 0.39, 0.36, 1];
+      var garCols = 18;
       for (var gc = 0; gc < garCols; gc++) {
-        var gt0 = gc / garCols, gt1 = (gc + 1) / garCols;
-        var sX0 = lerp(100.50, 111.85, gt0), sX1 = lerp(100.50, 111.85, gt1);
-        var topZ0 = evalGarageNorthZ(sX0), topZ1 = evalGarageNorthZ(sX1);
-        var botZ0 = computeRetainingWallRampProfile(sX0).rampNorthZ;
-        var botZ1 = computeRetainingWallRampProfile(sX1).rampNorthZ;
-        for (var gr = 0; gr < garShelfRows; gr++) {
-          var gv0 = gr / garShelfRows, gv1 = (gr + 1) / garShelfRows;
-          var gx00 = sX0, gz00 = lerp(topZ0, botZ0, gv0);
-          var gx01 = sX0, gz01 = lerp(topZ0, botZ0, gv1);
-          var gx11 = sX1, gz11 = lerp(topZ1, botZ1, gv1);
-          var gx10 = sX1, gz10 = lerp(topZ1, botZ1, gv0);
-          var gBlockCol = ((Math.floor(gc * 0.5) + gr) % 2 === 0) ? garagePaveBase : garageBlockA;
-          mb.addQuad(
-            [gx00, 5.90 + paveLift, gz00],
-            [gx01, 5.90 + paveLift, gz01],
-            [gx11, 5.90 + paveLift, gz11],
-            [gx10, 5.90 + paveLift, gz10],
-            gBlockCol, 0, [0, 1, 0]
-          );
-        }
+        var sX0 = lerp(100.50, 111.85, gc / garCols), sX1 = lerp(100.50, 111.85, (gc + 1) / garCols);
+        var g0 = computeRetainingWallRampProfile(sX0), g1 = computeRetainingWallRampProfile(sX1);
+        mb.addQuad(
+          [sX0, 5.90 + paveLift, evalGarageNorthZ(sX0)],
+          [sX0, g0.rampY + paveLift, g0.rampNorthZ],
+          [sX1, g1.rampY + paveLift, g1.rampNorthZ],
+          [sX1, 5.90 + paveLift, evalGarageNorthZ(sX1)],
+          garageStone, 18, [0, 1, 0]
+        );
       }
 
       // b2) NATURAL STONE CAR DRIVEWAY RAMP (Calibrated 1:1 to 16_true_locked_canonical_with_svg.jpg & 13_basalt_wall_and_ramp_from_house.jpg):
       //     Starts flat at the 5.90 m Divisa Jair garage bay (X=112.10, Wall_Z=47.25, wall=2.95 m),
       //     begins climbing smoothly at X=100.50 alongside the basalt wall up to X=88.00 (8.60 m, wall=0.30 m),
       //     and flares smoothly across X=88.00 -> 84.00 (8.60 -> 8.95 m) flush into Estrada Leste!
-      var stonePalette = [
-        [0.31, 0.34, 0.38, 1.0],
-        [0.37, 0.39, 0.43, 1.0],
-        [0.46, 0.37, 0.30, 1.0],
-        [0.26, 0.29, 0.33, 1.0],
-        [0.42, 0.39, 0.36, 1.0]
-      ];
       var stoneJointInk = [0.16, 0.18, 0.21, 0.62];
-      var rampCols = 58, rampLaneRows = 9;
+      var rampCols = 58;
       var rampNorthCurbEastPts = [];
       var rampNorthCurbWestPts = [];
       var rampSouthToePts = [];
@@ -4940,20 +4954,8 @@
         var rSlopeLen = Math.hypot(rSlopeVec[0], rSlopeVec[1]) || 1;
         var rNorm = [rSlopeVec[0] / rSlopeLen, rSlopeVec[1] / rSlopeLen, 0];
 
-        for (var rr = 0; rr < rampLaneRows; rr++) {
-          var rv0 = rr / rampLaneRows, rv1 = (rr + 1) / rampLaneRows;
-          var rz00 = lerp(rp0.rampNorthZ, rp0.wallFrontZ, rv0);
-          var rz01 = lerp(rp0.rampNorthZ, rp0.wallFrontZ, rv1);
-          var rz11 = lerp(rp1.rampNorthZ, rp1.wallFrontZ, rv1);
-          var rz10 = lerp(rp1.rampNorthZ, rp1.wallFrontZ, rv0);
-          var stIdx = Math.floor(hashString01('st_' + rcQ + '_' + rr) * stonePalette.length) % stonePalette.length;
-          var rStoneTone = stonePalette[stIdx];
-          mb.addQuad([rx0, ry0, rz00], [rx0, ry0, rz01], [rx1, ry1, rz11], [rx1, ry1, rz10], rStoneTone, 0, rNorm);
-          if ((rcQ + rr) % 2 === 0) {
-            mb.addLine([rx0, ry0 + 0.004, rz00], [rx1, ry1 + 0.004, rz10], stoneJointInk);
-          }
-        }
-        mb.addLine([rx0, ry0 + 0.005, rp0.rampNorthZ + 0.06], [rx0, ry0 + 0.005, rp0.wallFrontZ - 0.06], stoneJointInk);
+        mb.addQuad([rx0, ry0, rp0.rampNorthZ], [rx0, ry0, rp0.wallFrontZ],
+          [rx1, ry1, rp1.wallFrontZ], [rx1, ry1, rp1.rampNorthZ], garageStone, 18, rNorm);
 
         // Grounded mortared stone north cheek wall supporting the rising stone ramp above the courtyard, Island toe & carved Cedro shoulder
         // (tucked cleanly under the top tread across the flush stair landing mouth X = 94.14..95.82!)
@@ -6620,18 +6622,17 @@
       mb.addLowPolySphere(cartX + 0.74, cartY + 0.34, cartZ - 0.30, 0.34, 0.34, 0.08, 4, 8, [0.34, 0.24, 0.16, 1.0], 0);
       mb.addBranch([cartX + 0.52, cartY + 0.36, cartZ - 0.22], [cartX - 0.85, cartY + 1.35, cartZ + 0.35], 0.04, 0.03, 4, [0.58, 0.50, 0.42, 1.0]); // angled ox-cart tongue!
 
-      // --- I. Tapered Mortared Cut-Basalt Retaining Wall (2.95 m on the Left X=93.4 -> 0.30 m on the Right X=111.9!) ---
-      //     Holds up the +3.0 m Palmeira-Azul upper triangle & street while the stone car ramp climbs alongside its north face!
-      //     Calibrated 1:1 to 13_basalt_wall_and_ramp_from_house.jpg: (88.0, 41.30) -> (112.1, 47.25), plus Stone Water-Meter Cubby at X=104.6 & Tap at X=108.8!
+      // I. Cut basalt above the rising drive. The backing supplies the recessed
+      // mortar between stones, including partial courses along the ramp.
       var wallSegs = 32;
-      var basaltWallCol = [0.36, 0.28, 0.24, 1.0];
       var basaltBackCol = [0.30, 0.24, 0.20, 1.0];
       var basaltCapCol = [0.64, 0.62, 0.59, 1.0];
-      var mortarJointCol = [0.80, 0.77, 0.72, 0.68];
+      var mortarJointCol = [0.72, 0.67, 0.59, 1.0];
       var wallHalfThick = 0.24;
       // Normal perpendicular to (88.0, 41.30 -> 112.1, 47.25): dx=24.1, dz=5.95, len=24.824
       var wNx = -5.95 / 24.824, wNz = 24.1 / 24.824; // points South (+Z) into the upper terrace!
 
+      stone.addGarageWall(mb, computeRetainingWallRampProfile, wallHalfThick);
       for (var rw = 0; rw < wallSegs; rw++) {
         var wt0 = rw / wallSegs, wt1 = (rw + 1) / wallSegs;
         var wx0 = lerp(88.0, 112.1, wt0), wz0 = lerp(41.30, 47.25, wt0);
@@ -6650,30 +6651,11 @@
         var bkt0 = [wx0 + wNx * wallHalfThick, yTop0, wz0 + wNz * wallHalfThick];
         var bkt1 = [wx1 + wNx * wallHalfThick, yTop1, wz1 + wNz * wallHalfThick];
 
-        // North exposed basalt masonry face (2.95 m high on left -> 0.30 m high on right!), South face, and Stone Coping Cap
-        mb.addQuad(fn1, fn0, fnt0, fnt1, basaltWallCol, 0);
-        mb.addQuad(bk0, bk1, bkt1, bkt0, basaltBackCol, 0);
-        mb.addQuad(fnt0, bkt0, bkt1, fnt1, basaltCapCol, 0, [0, 1, 0]);
-        if (rw === 0) {
-          mb.addQuad(fn0, bk0, bkt0, fnt0, basaltBackCol, 0);
-        }
-
-        // Horizontal mortared basalt block course joints (~0.32 m courses that run out naturally against the climbing stone ramp!)
-        for (var crsY = 6.20; crsY < 8.82; crsY += 0.32) {
-          if (crsY > wp0.rampY + 0.09 && crsY > wp1.rampY + 0.09 && crsY < yTop0 - 0.04) {
-            mb.addLine(
-              [wx0 - wNx * (wallHalfThick + 0.01), crsY, wz0 - wNz * (wallHalfThick + 0.01)],
-              [wx1 - wNx * (wallHalfThick + 0.01), crsY, wz1 - wNz * (wallHalfThick + 0.01)],
-              mortarJointCol
-            );
-          }
-        }
-        // Vertical mortared block joints
-        mb.addLine(
-          [wx0 - wNx * (wallHalfThick + 0.01), wp0.rampY + 0.07, wz0 - wNz * (wallHalfThick + 0.01)],
-          [wx0 - wNx * (wallHalfThick + 0.01), yTop0 - 0.02, wz0 - wNz * (wallHalfThick + 0.01)],
-          mortarJointCol
-        );
+        mb.addQuad(fn1, fn0, fnt0, fnt1, mortarJointCol, 17);
+        mb.addQuad(bk0, bk1, bkt1, bkt0, basaltBackCol, 16);
+        mb.addQuad(fnt0, bkt0, bkt1, fnt1, basaltCapCol, 17, [0, 1, 0]);
+        if (rw === 0) mb.addQuad(fn0, bk0, bkt0, fnt0, basaltBackCol, 16);
+        if (rw === wallSegs - 1) mb.addQuad(bk1, fn1, fnt1, bkt1, basaltBackCol, 16);
 
         // Flush grassy upper-terrace shoulder directly behind the wall coping so the 8.85..8.90 m lawn meets the wall top seamlessly
         var shA0 = [wx0 + wNx * wallHalfThick, yTop0 - 0.03, wz0 + wNz * wallHalfThick];
@@ -6687,8 +6669,8 @@
       var cubProf = computeRetainingWallRampProfile(104.6);
       var cubYaw = Math.atan2(5.95, 24.1);
       var cubCx = 104.6 - wNx * 0.52, cubCz = cubProf.wallZ - wNz * 0.52;
-      mb.addBox(cubCx, cubProf.rampY, cubCz, 0.96, 1.14, 0.62, cubYaw, [0.48, 0.39, 0.32, 1.0], 0, mortarJointCol);
-      mb.addBox(cubCx, cubProf.rampY + 1.14, cubCz, 1.04, 0.07, 0.68, cubYaw, basaltCapCol, 0);
+      mb.addBox(cubCx, cubProf.rampY, cubCz, 0.96, 1.14, 0.62, cubYaw, [0.48, 0.39, 0.32, 1.0], 16);
+      mb.addBox(cubCx, cubProf.rampY + 1.14, cubCz, 1.04, 0.07, 0.68, cubYaw, basaltCapCol, 17);
       mb.addBox(cubCx - wNx * 0.14, cubProf.rampY + 0.18, cubCz - wNz * 0.14, 0.42, 0.72, 0.38, cubYaw, [0.16, 0.14, 0.13, 1.0], 0);
       // Blue Garden Water Tap Standpipe on East Garage Wall (X=108.8 in 13_basalt_wall_and_ramp_from_house.jpg!)
       var tapWProf = computeRetainingWallRampProfile(108.8);
@@ -6960,6 +6942,18 @@
     }
 
     // 4. Living 3D Biodiversity, Fauna, Fungi & Woodwork Markers
+    function wildlifeFloor(x, z) {
+      var ramp = evaluateStoneCarRampSurfaceY(x, z);
+      return ramp === null ? computeTerrainElevation(x, z) : ramp + 0.068;
+    }
+    // Resolve all destinations before assigning routes, regardless of CSV order.
+    for (var flower of visibleBio) {
+      if (flower.grupo_id !== 'flores' || !flower.mapa_x || !flower.mapa_y) continue;
+      var fx = Number(flower.mapa_x), fz = Number(flower.mapa_y);
+      if (Number.isFinite(fx) && Number.isFinite(fz)) {
+        mb.sites.push({ type: 'flower', x: fx, y: computeTerrainElevation(fx, fz) + 0.72, z: fz });
+      }
+    }
     if (visibleBio.length > 0) {
       for (var bi = 0; bi < visibleBio.length; bi++) {
         var bio = visibleBio[bi];
@@ -6972,8 +6966,28 @@
         var markerY;
 
         var organismKind = nature.kindOf(bio);
-        if (organismKind) {
-          markerY = nature.addOrganism(mb, bio, organismKind, bx, by, bz, hashString01(bio.id));
+        var mode = wildlife.movement(organismKind, bio.id);
+        if (bio.grupo_id === 'flores') {
+          markerY = nature.addFlower(mb, bx, by, bz, bio.id);
+        } else if (organismKind) {
+          if (mode === 'walk' || mode === 'hop') by = wildlifeFloor(bx, bz);
+          if (mode === 'swim' && layerState.structures !== false) by = yWater - 0.036;
+          var body = null;
+          markerY = nature.addOrganism(mb, bio, organismKind, bx, by, bz, hashString01(bio.id), function (pivotY) {
+            // Keep supporting leaves, webs and observation rings stationary.
+            body = { y: pivotY, tri: (groundMesh.triangles.length + mb.triData.length) / 11,
+              line: (groundMesh.lines.length + mb.lineData.length) / 7 };
+          });
+          if (mode && body) {
+            var animal = wildlife.plan(organismKind, bio.id, bx, body.y, bz, hashString01(bio.id), mb.sites, wildlifeFloor, favourites);
+            animal.target = pickTargets.length;
+            animal.labelOffset = markerY - body.y;
+            animal.tri = body.tri;
+            animal.triEnd = (groundMesh.triangles.length + mb.triData.length) / 11;
+            animal.line = body.line;
+            animal.lineEnd = (groundMesh.lines.length + mb.lineData.length) / 7;
+            animals.push(animal);
+          }
         } else {
           // Compact glowing floating diamond/gemstone photo beacon (kept sleek so close-up Dome/Ateliê walk interiors stay unobstructed)
           mb.addLowPolySphere(bx, by + 0.68, bz, 0.12, 0.16, 0.12, 2, 4, gRgb, 2.0);
@@ -6985,7 +6999,20 @@
         var isBioBumping = isBioSelected || isBioHoveredExt || Boolean(state.fewBioBump);
         if (isBioBumping) {
           var bRingR = isBioHoveredExt ? 0.95 : 0.75;
-          mb.addCylinder(bx, by + 0.04, bz, bRingR, bRingR, 0.08, 10, [gRgb[0], gRgb[1], gRgb[2], 0.88], isBioSelected || isBioHoveredExt ? 9 : 10);
+          // A filled selection disc would cover the feet of walkers and
+          // spiders. Keep the saved location as a thin ground outline.
+          if (mode && (isBioSelected || isBioHoveredExt)) {
+            var previousPoint = null;
+            for (var step = 0; step <= 24; step++) {
+              var angle = step * Math.PI / 12;
+              var gx = bx + Math.cos(angle) * bRingR, gz = bz + Math.sin(angle) * bRingR;
+              var point = [gx, wildlifeFloor(gx, gz) + 0.025, gz];
+              if (previousPoint) mb.addLine(previousPoint, point, [gRgb[0], gRgb[1], gRgb[2], 0.74]);
+              previousPoint = point;
+            }
+          } else if (!mode) {
+            mb.addCylinder(bx, by + 0.04, bz, bRingR, bRingR, 0.08, 10, [gRgb[0], gRgb[1], gRgb[2], 0.88], isBioSelected || isBioHoveredExt ? 9 : 10);
+          }
         }
 
         pickTargets.push({
@@ -7018,8 +7045,11 @@
       mb.addTri(dt[0], dt[1], dt[2], dt[3], dt[4]);
     }
 
+    var triangles = combineBuffers(groundMesh.triangles, mb.triData);
     return {
-      triangles: combineBuffers(groundMesh.triangles, mb.triData),
+      animals: animals,
+      batches: state.cull ? buildBatches(triangles, animals) : null,
+      triangles: triangles,
       triVertexCount: (groundMesh.triangles.length + mb.triData.length) / 11,
       lines: combineBuffers(groundMesh.lines, mb.lineData),
       lineVertexCount: (groundMesh.lines.length + mb.lineData.length) / 7,
@@ -7028,13 +7058,66 @@
     };
   }
 
+  // Preserve draw order for glass, shadows and leaf cutouts. Bound contiguous
+  // chunks once on the worker, then merge adjacent visible chunks per frame.
+  function buildBatches(data, animals) {
+    var result = [], start = 0;
+    function staticUntil(end) {
+      while (start < end) {
+        var stop = Math.min(end, start + 384);
+        var x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+        var pad = 0.08;
+        for (var i = start * 11; i < stop * 11; i += 11) {
+          x0 = Math.min(x0, data[i]); x1 = Math.max(x1, data[i]);
+          y0 = Math.min(y0, data[i + 1]); y1 = Math.max(y1, data[i + 1]);
+          z0 = Math.min(z0, data[i + 2]); z1 = Math.max(z1, data[i + 2]);
+          if (data[i + 10] === 9 || data[i + 10] === 10) pad = 1;
+        }
+        result.push({ start: start, end: stop, x: (x0+x1)/2, y: (y0+y1)/2, z: (z0+z1)/2,
+          r: Math.hypot(x1-x0,y1-y0,z1-z0)/2 + pad });
+        start = stop;
+      }
+    }
+    for (var a of animals) {
+      staticUntil(a.tri);
+      result.push({ start: a.tri, end: a.triEnd, animal: a, r: 0.8 });
+      start = a.triEnd;
+    }
+    staticUntil(data.length / 11);
+    return result;
+  }
+
   // --- WebGL Shaders ---
+  // The same rigid transform moves triangle and line details (e.g. hairs).
+  var POSE_SHADER = [
+    'uniform vec4 uOrigin;', // xyz pivot, w body type or zero for static geometry
+    'uniform vec4 uPose;',   // xyz destination, w yaw
+    'uniform vec3 uAction;', // exertion, gait phase, pollen
+    'vec3 orient(vec3 p) {',
+    '  if (uOrigin.w == 3.0) p.yz = vec2(-p.z, -p.y);',
+    '  float c = cos(uPose.w), s = sin(uPose.w);',
+    '  p.xz = mat2(c,s,-s,c)*p.xz;',
+    '  return p;',
+    '}',
+    'vec3 moveBody(vec3 pos) {',
+    '  vec3 p = pos - uOrigin.xyz;',
+    '  if (uOrigin.w == 2.0) {',
+    '    float wave = uAction.x*sin(p.x*19.0 + uAction.y);',
+    '    p.xy += vec2(0.009,0.012)*wave;',
+    '  } else if (uOrigin.w == 3.0 || uOrigin.w == 4.0) {',
+    '    float stride = uAction.x*sin(uAction.y + 23.0*p.z)*sign(p.x)*smoothstep(0.06,0.17,abs(p.x));',
+    '    p.zy += vec2(0.025*stride,0.021*max(0.0,stride));',
+    '  }',
+    '  return uPose.xyz + orient(p);',
+    '}'
+  ].join('\n');
   var VERT_SRC = [
     'precision highp float;',
     'attribute vec3 aPos;',
     'attribute vec3 aNormal;',
     'attribute vec4 aColor;',
     'attribute float aMatFlag;',
+    POSE_SHADER,
     'uniform float uHeartbeat;',
     'uniform mat4 uViewProj;',
     'uniform float uTime;',
@@ -7049,7 +7132,7 @@
     '  }',
     '  vNormal = aNormal;',
     '  if (aMatFlag == 7.0) {',
-    '    float angle = 0.55 + 0.65 * sin(uTime * (6.0 + aColor.b * 3.0) + 6.28 * aColor.b);',
+    '    float angle = mix(1.05,0.50,uAction.x) + (0.08 + 0.58*uAction.x)*sin(uAction.y);',
     '    pos.x += aColor.a * (cos(angle) - 1.0);',
     '    pos.y += abs(aColor.a) * sin(angle);',
     '    vNormal = normalize(vec3(-abs(aNormal.y)*sin(angle), aNormal.y*cos(angle), aNormal.z*cos(angle)));',
@@ -7057,6 +7140,21 @@
     '  if (aMatFlag == 8.0) pos.y += 0.055 * sin(6.5 * uTime + 4.0 * aPos.x);',
     '  vColor = aColor;',
     '  vMatFlag = aMatFlag;',
+    '  if (uOrigin.w > 0.0) {',
+    '    if (aMatFlag == 20.0) {',
+    '      float span = pos.z-uOrigin.z;',
+    '      pos.y += abs(span)*(-0.33 + uAction.x*(0.43 + 0.67*sin(uAction.y)));',
+    '      pos.z -= span*0.72*(1.0-uAction.x);',
+    '      vMatFlag = 0.0;',
+    '    } else if (aMatFlag == 19.0) {',
+    '      pos.y += abs(pos.x-uOrigin.x)*uAction.x*0.48*sin(uAction.y);',
+    '      vMatFlag = 0.0;',
+    '    } else if (aMatFlag == 0.0 && uAction.z > 0.5 && pos.y < uOrigin.y && abs(pos.z-uOrigin.z)<0.05) {',
+    '      vColor.rgb = mix(vColor.rgb,vec3(1.0,0.69,0.09),0.78);',
+    '    }',
+    '    pos = moveBody(pos);',
+    '    vNormal = orient(vNormal);',
+    '  }',
     '  if (aMatFlag == 9.0 || aMatFlag == 10.0) {',
     '    float scale = aMatFlag == 10.0 && uHeartbeat <= 1.001 ? 0.0 : uHeartbeat;',
     '    pos.xz = aNormal.xz + (pos.xz - aNormal.xz) * scale;',
@@ -7078,11 +7176,18 @@
     'uniform sampler2D uNature;',
     'uniform sampler2D uStone;',
     'uniform vec3 uEye;',
+    'uniform vec4 uInspect;',
     'uniform vec3 uSkyBg;',
     'uniform float uNightBlend;',
     'uniform float uTime;',
     'void main() {',
     '  if (abs(vMatFlag - 4.0) < 0.5 || abs(vMatFlag - 7.0) < 0.5) {',
+    // Briefly part foliage on the sight line when inspecting an animal.
+    '    if (uInspect.w > 0.0 && vMatFlag < 4.5) {',
+    '      vec3 ray = uInspect.xyz - uEye;',
+    '      float t = clamp(dot(vWorldPos-uEye,ray)/max(dot(ray,ray),0.01),0.0,1.0);',
+    '      if (distance(vWorldPos, uEye + ray*t) < uInspect.w) discard;',
+    '    }',
     '    vec4 texel = texture2D(uNature, vColor.rg);',
     '    float facing = abs(dot(vNormal, normalize(uEye - vWorldPos)));',
     '    float cutoff = vMatFlag < 4.5 ? 0.34 + 0.70 * (1.0 - smoothstep(0.13, 0.41, facing)) : 0.45;',
@@ -7113,6 +7218,12 @@
     '    vec3 n = normalize(vNormal);',
     '    vec2 uv = vWorldPos.xz + vWorldPos.y * vec2(0.28, -0.92);',
     '    vec2 crossUV = vWorldPos.xy + vWorldPos.z * vec2(-0.35, 0.76);',
+    // The meter housing has returns almost parallel to the default
+    // projection. Project those faces side-on to keep the aggregate round.
+    '    if (vMatFlag > 15.5 && vMatFlag < 17.5 && abs(n.x) > 0.94) {',
+    '      uv = vWorldPos.zy;',
+    '      crossUV = vWorldPos.yz;',
+    '    }',
     '    float mottling = texture2D(uStone, uv / 71.0).a - 0.5;',
     '    float grit = texture2D(uStone, crossUV / 8.0).a - 0.5;',
     '    float detail = texture2D(uStone, uv / 2.3).a - 0.5;',
@@ -7124,6 +7235,33 @@
     '      vec3 pattern = texture2D(uStone, tile*0.25).rgb;',
     '      rock = vMatFlag < 12.5 ? mix(vec3(0.39,0.36,0.34), rock, pattern.r) * pattern.g * 1.51',
     '                             : rock * pattern.b * 1.27;',
+    '    } else if (vMatFlag > 17.5) {',
+    // Square drive setts follow the wall tangent in both the bay and the ramp.
+    '      vec2 p = mat2(0.9709,-0.2397,0.2397,0.9709)*(vWorldPos.xz-vec2(88.0,41.30));',
+    '      vec2 grid = (p + vec2(mottling,grit)*0.012) / 0.29;',
+    '      grid.x += 0.5 * mod(floor(grid.y),2.0);',
+    '      vec2 dist = abs(fract(grid)-0.5);',
+    '      float edge = 0.5 - max(max(dist.x,dist.y),0.53*(dist.x+dist.y));',
+    '      float tint = fract(sin(dot(floor(grid),vec2(12.13,37.19)))*4371.0);',
+    '      vec3 sett = mix(vec3(0.31,0.30,0.30),rock,tint) + vec3(0.09,0.04,0.0)*tint*tint;',
+    '      float joint = 1.0 - smoothstep(0.008,0.047,edge);',
+    '      rock = mix(sett,vec3(0.21,0.18,0.16),mix(0.10,joint,smoothstep(0.065,0.23,gl_FragCoord.w)));',
+    '    } else if (vMatFlag > 15.5) {',
+    // Broad iron staining, fine pits and broken pale mineral deposits. Use
+    // world coordinates so all layers remain stationary as the sun moves.
+    '      float stain = texture2D(uStone, uv / 160.0).a - 0.5;',
+    '      float chips = texture2D(uStone, crossUV / 22.0).a - 0.5;',
+    '      float wear = 0.52*mottling + 0.38*chips + 0.26*grit + 0.24*detail;',
+    '      if (vMatFlag < 16.5) {',
+    '        rock += vec3(0.19,0.09,0.04)*stain;',
+    // The rough cut edges catch patches of pale mortar.
+    '        float alignment = abs(dot(n,vec3(0.2397,0.0,-0.9709)));',
+    '        float bevel = alignment * (1.0 - alignment);',
+    '        rock = mix(rock, vec3(0.83,0.79,0.72), 0.74*smoothstep(0.24,0.42,wear + 0.40*bevel));',
+    '      } else {',
+    '        rock -= vec3(0.22,0.23,0.24)*smoothstep(0.04,0.39,stain-wear);',
+    '      }',
+    '      grain = 0.78*grain + 0.15*chips + 0.17*detail;',
     '    } else if (vMatFlag > 14.5) {',
     '      grain += 0.19*(texture2D(uStone, uv / 17.0).a - 0.5);',
     '    } else if (vMatFlag > 13.5) {',
@@ -7163,14 +7301,15 @@
   ].join('\n');
 
   var LINE_VERT_SRC = [
-    'precision mediump float;',
+    'precision highp float;',
+    POSE_SHADER,
     'attribute vec3 aPos;',
     'attribute vec4 aColor;',
     'uniform mat4 uViewProj;',
     'varying vec4 vColor;',
     'void main() {',
     '  vColor = aColor;',
-    '  gl_Position = uViewProj * vec4(aPos, 1.0);',
+    '  gl_Position = uViewProj * vec4(uOrigin.w > 0.0 ? moveBody(aPos) : aPos, 1.0);',
     '}'
   ].join('\n');
 
@@ -7245,14 +7384,24 @@
       return { line1: p.nome_popular, line2: p.nome_cientifico, line3: p.placa_linha_3 || '', line4: 'Plantio: ' + p.plantio };
     };
 
-    var gl = glCanvas.getContext('webgl', { antialias: true, alpha: false }) ||
-             glCanvas.getContext('experimental-webgl', { antialias: true, alpha: false });
-    var ctx2d = hudCanvas.getContext('2d');
     var touchControls = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    var mobile = touchControls || window.innerWidth < 768;
+    var glOptions = { antialias: !mobile, alpha: false };
+    var gl = glCanvas.getContext('webgl', glOptions) || glCanvas.getContext('experimental-webgl', glOptions);
+    var ctx2d = hudCanvas.getContext('2d');
 
+    function locations(program, names) {
+      var result = {};
+      names.split(' ').forEach(function (name) {
+        result[name] = name[0] === 'a' ? gl.getAttribLocation(program, name) : gl.getUniformLocation(program, name);
+      });
+      return result;
+    }
+    var triLoc, lineLoc;
     var triProg = null, lineProg = null, triBuf = null, lineBuf = null;
     var skyProg = null, skyBuf = null, skyUniforms = {}, skyPosition;
-    if (gl) {
+    var contextLost = false;
+    function createResources() {
       skyProg = createProgram(gl, SKY_VERT_SRC, SKY_FRAG_SRC);
       skyBuf = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
@@ -7266,11 +7415,11 @@
       // where a blade or wing exists. Premultiplication prevents dark fringes.
       gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, nature.createAtlas());
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, nature.createAtlas(mobile));
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
       gl.generateMipmap(gl.TEXTURE_2D);
       var anisotropy = gl.getExtension('EXT_texture_filter_anisotropic');
-      if (anisotropy) gl.texParameterf(gl.TEXTURE_2D, anisotropy.TEXTURE_MAX_ANISOTROPY_EXT,
+      if (anisotropy && !mobile) gl.texParameterf(gl.TEXTURE_2D, anisotropy.TEXTURE_MAX_ANISOTROPY_EXT,
         Math.min(4, gl.getParameter(anisotropy.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
@@ -7282,12 +7431,31 @@
       gl.uniform1i(gl.getUniformLocation(triProg, 'uStone'), 1);
       gl.activeTexture(gl.TEXTURE0);
       lineProg = createProgram(gl, LINE_VERT_SRC, LINE_FRAG_SRC);
+      triLoc = locations(triProg, 'aPos aNormal aColor aMatFlag uViewProj uEye uInspect uSunDir uSunColor uSkyBg uNightBlend uTime uHeartbeat uOrigin uPose uAction');
+      lineLoc = locations(lineProg, 'aPos aColor uViewProj uOrigin uPose uAction');
       triBuf = gl.createBuffer();
       lineBuf = gl.createBuffer();
       gl.enable(gl.DEPTH_TEST);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     }
+
+    if (gl) createResources();
+    glCanvas.addEventListener('webglcontextlost', function (e) {
+      e.preventDefault();
+      contextLost = true;
+      resetInput();
+      onStatusAnnounce('Renderização 3D interrompida. Aguardando o dispositivo.');
+    });
+    glCanvas.addEventListener('webglcontextrestored', function () {
+      createResources();
+      contextLost = false;
+      if (meshCache) meshCache.batches = null;
+      meshDirty = true;
+      sceneChanged = true;
+      lastFrameMs = lastDrawMs = 0;
+      onStatusAnnounce('Renderização 3D retomada.');
+    });
 
     var cameraMode = 'isometric'; // 'isometric' | 'walk'
     var isoState = {
@@ -7312,6 +7480,7 @@
       solarDate: '2026-12-21',
       growthYear: 2026,
       layerState: {},
+      mobile: mobile, cull: true,
       loteManager: optLm,
       visiblePlants: null,
       visibleBiodiversity: null,
@@ -7340,28 +7509,205 @@
     var pressedKeys = {};
     var virtualMove = { forward: 0, strafe: 0, turn: 0 };
 
+    var resolution = mobile ? 1.2 : 2;
+    var slowFrames = 0, fastFrames = 0, lastResizeMs = 0;
+    var animationTime = 0, lastDrawMs = 0, sceneChanged = true;
+    var lastCamera = null, lastPointer = null, lastBeat = 1, lastHover = null;
     function resizeCanvases() {
       var rect = glCanvas.parentElement ? glCanvas.parentElement.getBoundingClientRect() : { width: 960, height: 560 };
       var w = Math.max(320, Math.round(rect.width || 960));
       var h = Math.max(320, Math.round(rect.height || 560));
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (glCanvas.width !== Math.round(w * dpr) || glCanvas.height !== Math.round(h * dpr)) {
-        glCanvas.width = Math.round(w * dpr);
-        glCanvas.height = Math.round(h * dpr);
+      // Keep text and hit testing crisp even when the 3D pass is scaled down.
+      var overview = mobile && cameraMode === 'isometric';
+      var scale = Math.min(dpr, overview ? Math.min(1, resolution) : resolution, Math.sqrt((mobile ? 520000 : 3000000) / (w * h)));
+      if (glCanvas.width !== Math.round(w * scale) || glCanvas.height !== Math.round(h * scale)) {
+        glCanvas.width = Math.round(w * scale);
+        glCanvas.height = Math.round(h * scale);
+        sceneChanged = true;
+      }
+      if (hudCanvas.width !== Math.round(w * dpr) || hudCanvas.height !== Math.round(h * dpr)) {
         hudCanvas.width = Math.round(w * dpr);
         hudCanvas.height = Math.round(h * dpr);
+        sceneChanged = true;
       }
       return { cssW: w, cssH: h, dpr: dpr };
     }
 
-    function uploadWorldBuffers() {
-      meshCache = buildParaisoWorldMeshes(worldConfig);
+    function adaptResolution(ms, now) {
+      if (!mobile || now - lastResizeMs < 1500 || ms > 250) return;
+      slowFrames = ms > 44 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+      fastFrames = ms < 37 ? fastFrames + 1 : 0;
+      if (slowFrames >= 5 || fastFrames >= 105) {
+        resolution = clamp(resolution + (slowFrames >= 5 ? -0.2 : 0.1), 0.8, 1.2);
+        lastResizeMs = now;
+        slowFrames = fastFrames = 0;
+      }
+    }
+
+    var worker = null, workerFailed = false, building = false;
+    var inspectedId = '', inspectUntil = 0, inspection = null;
+    var sessionSeed = Math.random();
+    function acceptWorld(mesh) {
+      // Preserve a route through selection, lighting and filter refreshes
+      // when all its destinations still exist at the same positions.
+      var previous = new Map();
+      if (meshCache) {
+        for (var old of meshCache.animals) previous.set(meshCache.pickTargets[old.target].id, old);
+      }
+      for (var a of mesh.animals) {
+        var id = mesh.pickTargets[a.target].id;
+        var prior = previous.get(id);
+        if (prior && prior.duration === a.duration && prior.legs.length === a.legs.length) {
+          a.leg = prior.leg;
+          a.cycle = prior.cycle;
+          a.visits = prior.visits;
+          a.deposited = prior.deposited;
+          a.elapsed = prior.elapsed;
+          var source = prior.legs.findIndex(function (l) { return l.from === prior.pollen; });
+          if (source >= 0) a.pollen = a.legs[source].from;
+        } else if (!worldConfig.reducedMotion && id !== inspectedId) {
+          wildlife.advance(a, (sessionSeed + a.seed) % 1 * a.duration);
+        }
+        // A shared observation link may open before the first mesh arrives.
+        // Aim using the actual body height, including the ramp or pond level.
+        if (id === inspectedId && animationTime < inspectUntil && cameraMode === 'walk') {
+          wildlife.advance(a, 0);
+          walkState.yawRad = Math.atan2(a.x - walkState.x, walkState.z - a.z);
+          walkState.pitchRad = Math.atan2(a.y - resolveWalkerFloorY(walkState.x, walkState.z) - walkState.eyeOffset,
+            Math.hypot(a.x - walkState.x, a.z - walkState.z));
+        }
+      }
+      meshCache = mesh;
+      hoveredTarget = null;
+      sceneChanged = true;
+      if (gl) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, triBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, mesh.triangles, gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, mesh.lines, gl.STATIC_DRAW);
+      }
+      mesh.triangles = mesh.lines = null;
+    }
+
+    function failWorker() {
+      if (worker) worker.terminate();
+      worker = null;
+      workerFailed = meshDirty = true;
+      building = false;
+    }
+
+    function requestWorld() {
+      if (!meshDirty || building) return;
       meshDirty = false;
-      if (!gl) return;
-      gl.bindBuffer(gl.ARRAY_BUFFER, triBuf);
-      gl.bufferData(gl.ARRAY_BUFFER, meshCache.triangles, gl.DYNAMIC_DRAW);
-      gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf);
-      gl.bufferData(gl.ARRAY_BUFFER, meshCache.lines, gl.DYNAMIC_DRAW);
+      // Keep at most one job outstanding. If sliders move during a build,
+      // discard that reply and request only the most recent state.
+      if (!workerFailed && window.Worker && optLm === window.LoteManager) {
+        try {
+          if (!worker) {
+            worker = new Worker('/lote/mesh-worker.js');
+            worker.onmessage = function (e) {
+              building = false;
+              if (!meshDirty && !contextLost) acceptWorld(e.data);
+            };
+            worker.onerror = worker.onmessageerror = failWorker;
+          }
+          var config = Object.assign({}, worldConfig);
+          delete config.loteManager;
+          delete config.parsePlantPins;
+          delete config.formatPlaqueLines;
+          delete config.getGroupMeta;
+          worker.postMessage(config);
+          building = true;
+          return;
+        } catch (_) { failWorker(); }
+      }
+      meshDirty = false;
+      acceptWorld(buildParaisoWorldMeshes(worldConfig));
+    }
+
+    function updateAnimals(dt) {
+      inspection = null;
+      for (var a of meshCache.animals) {
+        var target = meshCache.pickTargets[a.target];
+        var examining = target.id === inspectedId && animationTime < inspectUntil;
+        if (examining) inspection = target;
+        wildlife.advance(a, examining ? 0 : dt);
+        target.bodyY = a.y;
+        target.x = a.x;
+        target.y = a.y + a.labelOffset;
+        target.z = a.z;
+        target.activity = a.activity;
+        target.pollinations = a.visits;
+      }
+    }
+
+    function pose(loc, a) {
+      if (!a) {
+        gl.uniform4f(loc.uOrigin, 0, 0, 0, 0);
+        return;
+      }
+      var type = a.mode === 'crawl' ? 2 : a.mode === 'web' ? 3 : a.mode === 'walk' ? 4 : 1;
+      var rate = a.mode === 'bird' ? 16 : a.mode === 'crawl' ? 5 : a.kind === 'bee' ? 31 : 11;
+      gl.uniform4f(loc.uOrigin, a.home.x, a.home.y, a.home.z, type);
+      gl.uniform4f(loc.uPose, a.x, a.y, a.z, a.yaw);
+      gl.uniform3f(loc.uAction, a.effort, animationTime * rate + a.seed * 6.28, a.pollen ? 1 : 0);
+    }
+
+    var planes = new Float32Array(24);
+    function setPlanes(m) {
+      for (var i = 0; i < 6; i++) {
+        var axis = i >> 1, sign = i % 2 ? -1 : 1;
+        var j = i * 4;
+        for (var k = 0; k < 4; k++) planes[j+k] = m[4*k+3] + sign * m[4*k+axis];
+        var scale = 1 / Math.hypot(planes[j], planes[j+1], planes[j+2]);
+        for (var p = 0; p < 4; p++) planes[j+p] *= scale;
+      }
+    }
+
+    function inView(point, radius) {
+      for (var j = 0; j < 24; j += 4) {
+        if (planes[j]*point.x + planes[j+1]*point.y + planes[j+2]*point.z + planes[j+3] < -radius) return false;
+      }
+      return true;
+    }
+
+    function drawTriangles(matrix) {
+      setPlanes(matrix);
+      pose(triLoc, null);
+      var start = 0, end = 0;
+      for (var batch of meshCache.batches) {
+        var actor = batch.animal;
+        if (!inView(actor || batch, batch.r)) continue;
+        if (!actor && end === batch.start) {
+          end = batch.end;
+          continue;
+        }
+        if (end > start) gl.drawArrays(gl.TRIANGLES, start, end - start);
+        start = batch.start;
+        end = batch.end;
+        if (actor) {
+          pose(triLoc, actor);
+          gl.drawArrays(gl.TRIANGLES, start, end - start);
+          pose(triLoc, null);
+          start = end;
+        }
+      }
+      if (end > start) gl.drawArrays(gl.TRIANGLES, start, end - start);
+    }
+
+    function drawLines() {
+      pose(lineLoc, null);
+      var start = 0;
+      for (var a of meshCache.animals) {
+        if (a.line === a.lineEnd) continue;
+        if (a.line > start) gl.drawArrays(gl.LINES, start, a.line - start);
+        pose(lineLoc, a);
+        gl.drawArrays(gl.LINES, a.line, a.lineEnd - a.line);
+        pose(lineLoc, null);
+        start = a.lineEnd;
+      }
+      if (start < meshCache.lineVertexCount) gl.drawArrays(gl.LINES, start, meshCache.lineVertexCount - start);
     }
 
     function resolveWalkerFloorY(wx, wz) {
@@ -7417,23 +7763,21 @@
       return { viewProj: mat4Multiply(projO, viewO), eye: eyeIso };
     }
 
+    var walking = false;
     function updateWalkMovement(dtSec) {
       if (cameraMode !== 'walk') return;
       var fwd = (pressedKeys.KeyW || pressedKeys.ArrowUp ? 1 : 0) - (pressedKeys.KeyS || pressedKeys.ArrowDown ? 1 : 0) + virtualMove.forward;
       var str = (pressedKeys.KeyD ? 1 : 0) - (pressedKeys.KeyA ? 1 : 0) + virtualMove.strafe;
       var turn = (pressedKeys.ArrowRight ? 1 : 0) - (pressedKeys.ArrowLeft ? 1 : 0) + virtualMove.turn;
-      if (turn !== 0) {
-        walkState.yawRad += turn * 1.65 * dtSec;
+      var moving = !!(turn || fwd || str);
+      if (moving && (!walking || hoveredTarget)) {
+        hoveredTarget = null;
+        onSceneMotion();
       }
-      if (fwd === 0 && str === 0) {
-        if (turn !== 0) {
-          hoveredTarget = null;
-          onSceneMotion();
-        }
-        return;
-      }
-      hoveredTarget = null;
-      onSceneMotion();
+      if (moving) inspectedId = '';
+      walking = moving;
+      walkState.yawRad += turn * 1.65 * dtSec;
+      if (!fwd && !str) return;
       var magnitude = Math.max(1, Math.hypot(fwd, str));
       fwd /= magnitude;
       str /= magnitude;
@@ -7461,6 +7805,7 @@
           target: t,
           sx: pr.x,
           sy: pr.y,
+          body: t.bodyY === undefined ? null : projectWorldToScreen(viewProj, t.x, t.bodyY, t.z, cssW, cssH),
           ndcZ: pr.ndcZ,
           dist3d: dist3d
         });
@@ -7469,7 +7814,8 @@
       // Sort nearest first for clean label collision avoidance
       projectedItems.sort(function (a, b) { return a.dist3d - b.dist3d; });
 
-      closestTarget = findClosestDioramaTarget(projectedItems, targets, {
+      var inspecting = inspection && projectedItems.some(function (p) { return p.target === inspection; });
+      closestTarget = inspecting ? inspection : findClosestDioramaTarget(projectedItems, targets, {
         hoveredTarget: hoveredTarget,
         cameraMode: cameraMode,
         pointerLocal: pointerLocal,
@@ -7505,6 +7851,10 @@
         var isCanvasHov = isSamePickTarget(hoveredTarget, tg);
         var isClosest = isSamePickTarget(closestTarget, tg);
         if (isClosest) closestDistM = item.dist3d;
+        if (inspecting && !isClosest) continue;
+        if (touchControls && !isClosest && !isCanvasHov && !tg.isSelected && !tg.isHoveredExt &&
+            (item.sy < 138 || item.sx < 4 || item.sx > cssW - 4 ||
+             (cameraMode === 'walk' && item.dist3d > 11))) continue;
         // Reserve the thumb-control areas so labels do not compete with movement and inspection.
         if (touchControls && cameraMode === 'walk' &&
             ((item.sx < 190 && item.sy > cssH - 190) ||
@@ -7542,7 +7892,7 @@
 
         // In First-Person Walk mode: render realistic 4-line botanical plaque card when within 8.5m of a tree!
         if (cameraMode === 'walk' && tg.type === 'plant' && item.dist3d <= 8.5) {
-          var plq = formatPlaqueLines(tg.plant);
+          var plq = tg.lines || formatPlaqueLines(tg.plant);
           var pw = 236, ph = 68;
           var px0 = clamp(item.sx - pw * 0.5, 8, cssW - pw - 8);
           // Keep the nearest tree readable below the floating search and view controls.
@@ -7590,11 +7940,13 @@
         if (!showPill) continue;
 
         ctx2d.font = (tg.type === 'structure' || isClosest) ? '700 11px system-ui, -apple-system, sans-serif' : '600 10px system-ui, -apple-system, sans-serif';
-        var txt = (isClosest ? '[E] ' : '') + tg.label;
-        var tw = ctx2d.measureText(txt).width + 14;
+        var txt = (isClosest && !touchControls ? '[E] ' : '') + tg.label;
+        if (isClosest && tg.activity && !worldConfig.reducedMotion) txt += ' · ' + tg.activity;
+        if (touchControls && !isClosest && !isHov && !tg.isSelected && occupiedBoxes.length >= 6) continue;
+        var tw = Math.min(cssW - 12, ctx2d.measureText(txt).width + 14);
         var th = 20;
-        var lx = item.sx - tw * 0.5;
-        var ly = item.sy - th - 7;
+        var lx = clamp(item.sx - tw * 0.5, 6, cssW - tw - 6);
+        var ly = Math.max(touchControls ? 126 : 6, item.sy - th - 7);
         if (!isHov && !isClosest && !canPlaceBox(lx - 2, ly - 2, tw + 4, th + 4)) continue;
 
         ctx2d.fillStyle = (isHov || isClosest) ? 'rgba(15, 23, 42, 0.96)' : 'rgba(9, 13, 22, 0.82)';
@@ -7606,7 +7958,7 @@
         ctx2d.stroke();
 
         ctx2d.fillStyle = isClosest ? '#fef08a' : '#f8fafc';
-        ctx2d.fillText(txt, lx + 7, ly + th * 0.5 + 0.5);
+        ctx2d.fillText(txt, lx + 7, ly + th * 0.5 + 0.5, tw - 14);
       }
 
       // Bottom-center subtle [E] closest-object action bar on 3D HUD
@@ -7669,18 +8021,32 @@
 
     function drawFrame(nowMs) {
       if (!isRunning) return;
-      var dtSec = lastFrameMs ? Math.min(0.08, (nowMs - lastFrameMs) / 1000) : 0.016;
+      rafId = window.requestAnimationFrame(drawFrame);
+      if (document.hidden || contextLost || (mobile && nowMs - lastFrameMs < 31)) return;
+      var elapsed = lastFrameMs ? nowMs - lastFrameMs : 16;
       lastFrameMs = nowMs;
       worldConfig.timeSec = nowMs / 1000;
-
+      var dtSec = Math.min(0.1, elapsed / 1000);
       updateWalkMovement(dtSec);
-
-      // Animation changes uniforms only. Keep the orchard resident on the GPU.
-      if (meshDirty) uploadWorldBuffers();
-
+      requestWorld();
+      if (!meshCache || !meshCache.batches) return;
       var dims = resizeCanvases();
       var cam = computeViewProj(dims.cssW / dims.cssH);
       var sun = meshCache.sun;
+      var beat = computeHeartbeatScale(worldConfig.timeSec - worldConfig.heartbeatStartSec, worldConfig.reducedMotion);
+      var changed = sceneChanged || lastPointer !== pointerLocal || lastHover !== hoveredTarget || lastBeat !== beat ||
+        !lastCamera || cam.viewProj.some(function (v, i) { return v !== lastCamera[i]; });
+      if (!changed && (worldConfig.reducedMotion || (mobile && nowMs - lastDrawMs < 62))) return;
+      if (!sceneChanged) adaptResolution(elapsed, nowMs);
+      var motionDt = worldConfig.reducedMotion || !lastDrawMs ? 0 : Math.min(0.15, (nowMs - lastDrawMs) / 1000);
+      lastDrawMs = nowMs;
+      animationTime += motionDt;
+      updateAnimals(motionDt);
+      sceneChanged = false;
+      lastPointer = pointerLocal;
+      lastHover = hoveredTarget;
+      lastBeat = beat;
+      lastCamera = cam.viewProj;
 
       if (gl && triProg && lineProg) {
         gl.viewport(0, 0, glCanvas.width, glCanvas.height);
@@ -7692,10 +8058,10 @@
         gl.useProgram(triProg);
         gl.bindBuffer(gl.ARRAY_BUFFER, triBuf);
         var stride = 11 * 4;
-        var locPos = gl.getAttribLocation(triProg, 'aPos');
-        var locNorm = gl.getAttribLocation(triProg, 'aNormal');
-        var locCol = gl.getAttribLocation(triProg, 'aColor');
-        var locFlag = gl.getAttribLocation(triProg, 'aMatFlag');
+        var locPos = triLoc.aPos;
+        var locNorm = triLoc.aNormal;
+        var locCol = triLoc.aColor;
+        var locFlag = triLoc.aMatFlag;
 
         gl.enableVertexAttribArray(locPos);
         gl.vertexAttribPointer(locPos, 3, gl.FLOAT, false, stride, 0);
@@ -7706,36 +8072,36 @@
         gl.enableVertexAttribArray(locFlag);
         gl.vertexAttribPointer(locFlag, 1, gl.FLOAT, false, stride, 40);
 
-        gl.uniformMatrix4fv(gl.getUniformLocation(triProg, 'uViewProj'), false, cam.viewProj);
-        gl.uniform3fv(gl.getUniformLocation(triProg, 'uEye'), cam.eye);
-        gl.uniform3fv(gl.getUniformLocation(triProg, 'uSunDir'), sun.dir);
-        gl.uniform3fv(gl.getUniformLocation(triProg, 'uSunColor'), sun.sunColor);
-        gl.uniform3fv(gl.getUniformLocation(triProg, 'uSkyBg'), sun.skyBg);
-        gl.uniform1f(gl.getUniformLocation(triProg, 'uNightBlend'), sun.nightBlend);
-        gl.uniform1f(gl.getUniformLocation(triProg, 'uTime'), worldConfig.reducedMotion ? 0 : worldConfig.timeSec);
-        gl.uniform1f(gl.getUniformLocation(triProg, 'uHeartbeat'),
-          computeHeartbeatScale(worldConfig.timeSec - worldConfig.heartbeatStartSec, worldConfig.reducedMotion));
-
-        gl.drawArrays(gl.TRIANGLES, 0, meshCache.triVertexCount);
+        gl.uniformMatrix4fv(triLoc.uViewProj, false, cam.viewProj);
+        gl.uniform3fv(triLoc.uEye, cam.eye);
+        if (inspection && cameraMode === 'walk') {
+          gl.uniform4f(triLoc.uInspect, inspection.x, inspection.bodyY, inspection.z, 0.38);
+        } else gl.uniform4f(triLoc.uInspect, 0, 0, 0, 0);
+        gl.uniform3fv(triLoc.uSunDir, sun.dir);
+        gl.uniform3fv(triLoc.uSunColor, sun.sunColor);
+        gl.uniform3fv(triLoc.uSkyBg, sun.skyBg);
+        gl.uniform1f(triLoc.uNightBlend, sun.nightBlend);
+        gl.uniform1f(triLoc.uTime, animationTime);
+        gl.uniform1f(triLoc.uHeartbeat, beat);
+        drawTriangles(cam.viewProj);
 
         // 2. Draw crisp architectural ink outlines
         if (meshCache.lineVertexCount > 0) {
           gl.useProgram(lineProg);
           gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf);
           var lStride = 7 * 4;
-          var lPos = gl.getAttribLocation(lineProg, 'aPos');
-          var lCol = gl.getAttribLocation(lineProg, 'aColor');
+          var lPos = lineLoc.aPos;
+          var lCol = lineLoc.aColor;
           gl.enableVertexAttribArray(lPos);
           gl.vertexAttribPointer(lPos, 3, gl.FLOAT, false, lStride, 0);
           gl.enableVertexAttribArray(lCol);
           gl.vertexAttribPointer(lCol, 4, gl.FLOAT, false, lStride, 12);
-          gl.uniformMatrix4fv(gl.getUniformLocation(lineProg, 'uViewProj'), false, cam.viewProj);
-          gl.drawArrays(gl.LINES, 0, meshCache.lineVertexCount);
+          gl.uniformMatrix4fv(lineLoc.uViewProj, false, cam.viewProj);
+          drawLines();
         }
       }
 
       renderHudOverlay(cam.viewProj, cam.eye, dims.cssW, dims.cssH, dims.dpr);
-      rafId = window.requestAnimationFrame(drawFrame);
     }
 
     // --- Pointer Pan / Orbit / Look & Picking on hudCanvas ---
@@ -7747,6 +8113,8 @@
       var best = null, bestDist = 22;
       for (var i = 0; i < projectedItems.length; i++) {
         var d = Math.hypot(projectedItems[i].sx - sx, projectedItems[i].sy - sy);
+        var body = projectedItems[i].body;
+        if (body && body.visible) d = Math.min(d, Math.hypot(body.x - sx, body.y - sy));
         if (d < bestDist) {
           bestDist = d;
           best = projectedItems[i];
@@ -7807,6 +8175,7 @@
       }
       dragInfo = {
         pointerId: e.pointerId,
+        pressedTarget: pickAtClientPoint(e.clientX, e.clientY),
         startX: e.clientX,
         startY: e.clientY,
         lastX: e.clientX,
@@ -7853,15 +8222,17 @@
         onHoverTarget(hoveredTarget, hit);
         return;
       }
-      hoveredTarget = null;
-      onHoverTarget(null, null);
+      if (hoveredTarget) {
+        hoveredTarget = null;
+        onHoverTarget(null, null);
+      }
       var dx = e.clientX - dragInfo.lastX;
       var dy = e.clientY - dragInfo.lastY;
       dragInfo.lastX = e.clientX;
       dragInfo.lastY = e.clientY;
       if (Math.hypot(e.clientX - dragInfo.startX, e.clientY - dragInfo.startY) > 4) {
+        if (!dragInfo.moved) { inspectedId = ''; onSceneMotion(); }
         dragInfo.moved = true;
-        onSceneMotion();
       }
 
       if (cameraMode === 'walk') {
@@ -7896,9 +8267,10 @@
       clearTouchPointer(e.pointerId);
       if (!dragInfo || dragInfo.pointerId !== e.pointerId) return;
       var wasMoved = dragInfo.moved;
+      var pressedTarget = dragInfo.pressedTarget;
       dragInfo = null;
       if (!wasMoved) {
-        var picked = pickAtClientPoint(e.clientX, e.clientY);
+        var picked = pressedTarget || pickAtClientPoint(e.clientX, e.clientY);
         if (picked) {
           if (picked.type === 'plant') onSelectPlant(picked.id, picked.pinIndex);
           else if (picked.type === 'bio') onSelectBio(picked.id);
@@ -8001,8 +8373,8 @@
       start: function () {
         if (isRunning) return;
         isRunning = true;
-        meshDirty = true;
-        lastFrameMs = 0;
+        sceneChanged = true;
+        lastFrameMs = lastDrawMs = 0;
         rafId = window.requestAnimationFrame(drawFrame);
       },
       stop: function () {
@@ -8020,6 +8392,7 @@
         return isRunning;
       },
       setMode: function (mode) {
+        inspectedId = '';
         cameraMode = mode === 'walk' ? 'walk' : 'isometric';
         resetInput();
         onStatusAnnounce(
@@ -8081,6 +8454,13 @@
       focusWorldPoint: function (xm, zm, zoomHalfH, observation) {
         var nx = clamp(Number(xm) || 88, 6, 116.5);
         var nz = clamp(Number(zm) || 22, 3, 57.5);
+        inspectedId = observation && observation.id || '';
+        inspectUntil = animationTime + 2;
+        sceneChanged = true;
+        var live = inspectedId && meshCache && meshCache.pickTargets.find(function (t) {
+          return t.type === 'bio' && t.id === inspectedId && t.bodyY !== undefined;
+        });
+        if (live) { nx = live.x; nz = live.z; }
         if (cameraMode === 'walk') {
           // Look down at the enlarged specimen when opening a field observation.
           var kind = observation && nature.kindOf(observation);
@@ -8091,7 +8471,8 @@
           if (kind) {
             var ground = resolveWalkerFloorY(walkState.x, walkState.z);
             var height = kind === 'bird' ? 1.52 : kind === 'toad' || kind === 'shelf' || kind === 'mushroom' ? 0.2 : 1.10;
-            walkState.pitchRad = Math.atan2(computeTerrainElevation(nx, nz) + height - ground - walkState.eyeOffset,
+            var aimY = live ? live.bodyY : computeTerrainElevation(nx, nz) + height;
+            walkState.pitchRad = Math.atan2(aimY - ground - walkState.eyeOffset,
               Math.hypot(nx - walkState.x, nz - walkState.z));
           } else {
             walkState.pitchRad = 0;
@@ -8103,6 +8484,7 @@
         }
       },
       teleportWalkPreset: function (presetId) {
+        inspectedId = '';
         var pr = WALK_PRESETS.find(function (p) { return p.id === presetId; }) || WALK_PRESETS[0];
         cameraMode = 'walk';
         walkState.x = pr.x;
@@ -8129,7 +8511,10 @@
         if (!next.heartbeatToken && next.heartbeatToken === 0) {
           worldConfig.heartbeatStartSec = -99;
         }
-        meshDirty = true;
+        sceneChanged = true;
+        if (Object.keys(next).some(function (k) {
+          return !['reducedMotion', 'heartbeatToken', 'triggerHeartbeat'].includes(k);
+        })) meshDirty = true;
       },
       getClosestTarget: function () {
         return closestTarget;
@@ -8141,10 +8526,12 @@
         return projectedItems.slice();
       },
       renderOnce: function () {
-        uploadWorldBuffers();
-        var dims = resizeCanvases();
-        var cam = computeViewProj(dims.cssW / dims.cssH);
-        renderHudOverlay(cam.viewProj, cam.eye, dims.cssW, dims.cssH, dims.dpr);
+        sceneChanged = true;
+        if (!isRunning && meshCache) {
+          var dims = resizeCanvases();
+          var cam = computeViewProj(dims.cssW / dims.cssH);
+          renderHudOverlay(cam.viewProj, cam.eye, dims.cssW, dims.cssH, dims.dpr);
+        }
       }
     };
   }
@@ -8152,6 +8539,7 @@
   return {
     LOT_POLYGON_METERS: LOT_POLYGON_METERS,
     WALK_PRESETS: WALK_PRESETS,
+    buildBatches: buildBatches,
     HOUSE_FLOOR_LABELS: HOUSE_FLOOR_LABELS,
     HOUSE_ROOF_PROFILES: HOUSE_ROOF_PROFILES,
     SCANNED_HOUSE_INTERIOR: SCANNED_HOUSE_INTERIOR,

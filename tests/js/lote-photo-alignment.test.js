@@ -52,6 +52,58 @@ test('Ateliê stonework reaches the tile dome and the brick post clears the fork
   assert.equal(postCorners.size, 4);
 });
 
+test('Garage basalt stands proud of the mortar in nine staggered courses that run into the ramp', () => {
+  const v = Diorama.buildParaisoWorldMeshes({ layerState: { structures: true } }).triangles;
+  const courses = Array.from({ length: 9 }, () => new Set());
+  const end = Diorama.computeRetainingWallRampProfile(112.1);
+  const length = Math.hypot(24.1, 5.95);
+  let mortar = 0, driveway = 0;
+  for (let i = 0; i < v.length; i += 11) {
+    const material = v[i + 10];
+    if (material === 18) {
+      assert.ok(v[i + 4] > 0.95, 'Driveway faces the sky');
+      driveway++;
+    }
+    // Project the normal onto the slanting wall's outward axis to exclude bevels.
+    const facing = (v[i + 3] * 5.95 - v[i + 5] * 24.1) / length;
+    if ((material !== 16 && material !== 17) || facing < 0.9999) continue;
+    const x = v[i] - 88, z = v[i + 2] - 41.30;
+    const depth = (x * 5.95 - z * 24.1) / length;
+    if (Math.abs(v[i] - 104.6) < 0.85 && v[i + 1] < 7.3) continue; // water-meter housing
+    if (material === 17) {
+      assert.ok(near(depth, 0.24));
+      mortar++;
+      continue;
+    }
+    assert.ok(depth > 0.245 && depth < 0.259);
+    const along = (x * 24.1 + z * 5.95) / length;
+    const down = 8.90 - 0.05 * along / length - v[i + 1];
+    const row = Math.floor(down / (end.wallHeightM / 9));
+    courses[row].add(v[i + 6]);
+  }
+  assert.ok(mortar && driveway);
+  assert.ok(courses.every(row => row.size > 20), 'Every course contains varied stone faces');
+  assert.ok(courses[0].size > courses[8].size * 1.5, 'Lower courses stop at the rising drive');
+});
+
+test('The upper lawn mesh stays under the paving at the garage wall toe', () => {
+  const v = ground.triangles;
+  let samples = 0;
+  for (let i = 0; i < v.length; i += 33) {
+    if (v[i] < 86 || v[i] > 114 || v[i + 2] < 38) continue;
+    for (let j = 0; j < 3; j++) {
+      const a = i + j * 11, b = i + ((j + 1) % 3) * 11;
+      const x = (v[a] + v[b]) / 2, z = (v[a + 2] + v[b + 2]) / 2;
+      if (x < 88.2 || x > 112.09) continue;
+      const profile = Diorama.computeRetainingWallRampProfile(x);
+      if (z > profile.wallFrontZ || z < profile.wallFrontZ - 1) continue;
+      assert.ok((v[a + 1] + v[b + 1]) / 2 < profile.rampY + 0.068, 'Exposed turf at ' + [x, z]);
+      samples++;
+    }
+  }
+  assert.ok(samples > 100);
+});
+
 test('Season changes reuse the same terrain without sharing writable vertex buffers', () => {
   const options = { plants: [], biodiversity: [], layerState: { structures: false }, sunHour: 15.5 };
   const copy = Diorama.buildParaisoWorldMeshes(options);

@@ -30,11 +30,21 @@ Open a [2034 pitanga walk](/lote/index.html?plants=pitanga-preta&view=walk&q=pit
 
 The citrus palette comes from the lot’s [Limão Galego thumbnail](../images/lote/biodiversidade/thumbs/fruto-limao-galego.jpg). Select pixels with G > 1.06 R, G > 1.18 B, G > 35 and all channels below 235. Sort by G, split into four equal groups and round the mean RGB of each group. This gave `#33401c`, `#526234`, `#71844a` and `#9bb067`. Lighting, fruit and background vegetation can influence these samples. A color chart in future field pictures would improve comparison across dates.
 
-The browser draws ten foliage patterns, flower clusters and fifteen butterfly and moth patterns into a single 2048 × 2048 texture. Each shoot is an angled surface with cutouts between leaves. Blade lengths determine relative size and spacing within a shoot. Shoot span varies with tree size and competition, so a blade on screen cannot be used as a ruler. The shader combines sky fill with sunlight on both sides. Mipmaps reduce distant shimmer. Bark grain and mottling use world coordinates. The shader animates wing hinges, water, fire and selection pulses without rebuilding trees. Reduced motion holds the scene still.
+The browser draws ten foliage patterns, flower clusters and fifteen butterfly and moth patterns into one texture, 1024 × 1024 on phones and 2048 × 2048 on larger screens. Each shoot is an angled surface with cutouts between leaves. Blade lengths determine relative size and spacing within a shoot. Shoot span varies with tree size and competition, so a blade on screen cannot be used as a ruler. The shader combines sky fill with sunlight on both sides. Mipmaps reduce distant shimmer. Bark grain and mottling use world coordinates. The shader animates wing hinges, water, fire and selection pulses without rebuilding trees. Reduced motion holds the scene still.
 
 ## Wildlife
 
-The [butterfly](/lote/index.html?bio=borboleta-prateada-maracuja&view=walk&q=prateada) and [caterpillar](/lote/index.html?bio=lagarta-do-limoeiro&view=walk&q=lagarta-do-limoeiro) are enlarged inspection models at the recorded observation coordinates. The walking camera aims down for a closer view. Wing colors, markings, larval bands, hair and horns are simplified from the local photo collection. Other arthropods, fungi, birds and the toad share models by body form. These markers illustrate past observations. They do not simulate population, current presence or exact anatomy.
+The [butterfly](/lote/index.html?bio=borboleta-prateada-maracuja&view=walk&q=prateada) and [caterpillar](/lote/index.html?bio=lagarta-do-limoeiro&view=walk&q=lagarta-do-limoeiro) are enlarged inspection models. The map keeps the observation coordinates. Inspection aims at the animal’s current position, briefly holding it in view. Wing colors, markings, larval bands, hair and horns are simplified from the local photo collection. Other arthropods, fungi, birds and the toad share models by body form. Routes illustrate possible behaviour. They provide no evidence of current presence, plant compatibility or successful fertilisation.
+
+Each animal gets a route around its observation, with a variable start time, speed and pauses. Birds return to actual branch joints. Insects can visit rendered blossoms and visible flower observations. They carry a pollen tint after a visit, and “polinizando” marks arrival at a different flower. Filtering away all blossoms leaves local flights available. Larvae move on their own leaves, web spiders stay on silk, and ground animals follow sampled terrain. Fungi remain stationary. Enlarged animals can overlap vegetation or pass through structures.
+
+In **Opções & Navegação**, **Pausar animações** freezes the simulation while leaving camera controls available. The initial setting follows the device’s reduced-motion preference.
+
+## Mobile rendering
+
+The mesh worker builds the latest requested inventory and transfers typed buffers. The viewer merges neighbouring visible groups and skips groups outside the camera. Moving animals use individual transforms on the existing geometry. The mobile renderer aims for 30 frames per second during navigation and 15 when stationary. Only the 3D resolution adapts to slower frames. Labels and touch coordinates retain their own scale. A browser without worker support can still build the scene on the main thread.
+
+To check navigation, compare the same camera position and date before and after a change. Count triangle vertices and large buffer uploads separately. One scene upload includes both a triangle and a line buffer. Turning, switching 3D cameras, pausing and resuming should require no new scene upload. Check startup and a mature orchard separately, since their costs differ from a close-up walk.
 
 ## Growth and observations
 
@@ -59,4 +69,4 @@ The numerical rates, orchard-scale targets, retention fractions and competition 
 
 ## Offline verification
 
-The service worker is scoped to `/lote/`. It caches the embedded inventory, simulation, local styles and map, then attempts to cache the existing layout styles and photo collection. A failed photo download does not block the model. Keep the versioned script URLs in the worker and the page in sync when updating the engine. No runtime botanical service is required. Run `node --test tests/js/lote*.test.js` for the inventory, solar, mesh and interaction checks.
+The service worker is scoped to `/lote/`. It caches the embedded inventory, simulation, local styles and map, then attempts to cache the existing layout styles and photo collection. A failed photo download does not block the model. Keep the versioned script URLs in the mesh worker, service worker and page in sync when updating the engine. No runtime botanical service is required. Run `node --test tests/js/lote*.test.js` for the inventory, solar, mesh and interaction checks.

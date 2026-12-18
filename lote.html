@@ -208,6 +208,7 @@ permalink: /lote/
   .lote-diorama-stage[hidden],
   .lote-svg-stage[hidden],
   .map-floating-controls[hidden],
+  #btn-lote-motion[hidden],
   #diorama-iso-controls[hidden],
   #diorama-walk-controls[hidden],
   #diorama-walk-dpad[hidden] {
@@ -1005,6 +1006,8 @@ permalink: /lote/
     cursor: pointer;
     transition: background-color 0.15s ease, border-color 0.15s ease;
   }
+
+  #btn-lote-motion { min-block-size: 44px; }
 
   .diorama-ctrl-btn:hover {
     background: rgba(56, 189, 248, 0.2);
@@ -3291,7 +3294,7 @@ permalink: /lote/
 {% assign lote_biodiversidade = site.data.lote | where: "tipo_registro", "biodiversidade" %}
 
 <!-- Single status element for screen reader announcements -->
-<p id="lote-status" role="status" class="visually-hidden no-print"></p>
+<p id="lote-status" role="status" aria-live="polite" class="visually-hidden no-print"></p>
 
 <!-- Heading semântico para leitores de tela (sem barra superior ocupando a tela do jogo) -->
 <h1 id="heading-mapa-lote" class="visually-hidden">O Lote — Paraíso, SC: Mapa Proporcional, Diorama 3D &amp; Inventário Botânico</h1>
@@ -3532,6 +3535,7 @@ permalink: /lote/
                   <span id="map-cursor-readout" class="badge bg-dark border border-secondary text-info font-monospace px-2 py-1">X 0.0m, Y 0.0m</span>
                 </div>
 
+                <button type="button" id="btn-lote-motion" class="diorama-ctrl-btn lote-pressable mb-2" aria-pressed="false" aria-label="Pausar animações do lote" hidden>Pausar animações</button>
                 <!-- Controles de Câmera Isométrica 3D -->
                 <div id="diorama-iso-controls" class="diorama-pill-bar w-100 mb-2" role="group" aria-label="Controles da câmera do Diorama 3D" hidden>
                   <button type="button" id="btn-diorama-rot-ccw" class="diorama-ctrl-btn lote-pressable" aria-label="Girar diorama 45 graus à esquerda (tecla Q)" title="Girar 45° à esquerda (Q)">
@@ -5517,9 +5521,10 @@ permalink: /lote/
   {{ site.data.lote_snapshots | jsonify }}
 </script>
 
-<script src="/assets/js/lote-nature.js?v=1"></script>
-<script src="/assets/js/lote-stone.js?v=1"></script>
-<script src="/assets/js/lote-3d-diorama.js?v=47"></script>
+<script src="/assets/js/lote-wildlife.js?v=1"></script>
+<script src="/assets/js/lote-nature.js?v=2"></script>
+<script src="/assets/js/lote-stone.js?v=2"></script>
+<script src="/assets/js/lote-3d-diorama.js?v=49"></script>
 <script src="/assets/js/lote-manager.js?v=40"></script>
 <script>
   (function () {
@@ -10106,6 +10111,23 @@ permalink: /lote/
         }
       }
 
+      var motionButton = document.getElementById('btn-lote-motion');
+      var animationsPaused = prefersReducedMotion();
+      function updateAnimationPreference(paused) {
+        animationsPaused = paused;
+        motionButton.setAttribute('aria-pressed', String(paused));
+        motionButton.textContent = paused ? 'Retomar animações' : 'Pausar animações';
+        if (dioramaViewer) dioramaViewer.updateWorldState({ reducedMotion: paused });
+      }
+      updateAnimationPreference(animationsPaused);
+      motionButton.addEventListener('click', function () {
+        updateAnimationPreference(!animationsPaused);
+        announceStatus(animationsPaused ? 'Animações do lote pausadas.' : 'Animações do lote retomadas.');
+      });
+      if (reducedMotionQuery && reducedMotionQuery.addEventListener) {
+        reducedMotionQuery.addEventListener('change', function (event) { updateAnimationPreference(event.matches); });
+      }
+
       function syncDioramaWorldState() {
         if (!dioramaViewer) return;
         var filteredPlants3D = Lote.filterPlants ? Lote.filterPlants(plants, activeFilters) : plants;
@@ -10142,7 +10164,7 @@ permalink: /lote/
           fewPlantBump: fewPlants3D,
           fewBioBump: fewBio3D,
           heartbeatToken: (Date.now() < heartbeatActiveUntilMs) ? heartbeatNonce : 0,
-          reducedMotion: prefersReducedMotion()
+          reducedMotion: animationsPaused
         });
       }
 
@@ -10609,6 +10631,7 @@ permalink: /lote/
 
       function setBaseViewMode(nextMode) {
         var mode = (nextMode === 'diorama' || nextMode === 'walk') ? nextMode : 'satellite';
+        var returningFromMap = activeBaseView === 'satellite';
         activeBaseView = mode;
         closeAllHudPopovers(false);
         if (walkInputs) stopVirtualWalk();
@@ -10644,6 +10667,7 @@ permalink: /lote/
 
         function dioramaInlineControlsSwitch() {
           if (dioramaIsoControls) dioramaIsoControls.hidden = true;
+          motionButton.hidden = true;
           if (dioramaWalkControls) dioramaWalkControls.hidden = true;
           if (dioramaWalkDpad) dioramaWalkDpad.hidden = true;
           if (dioramaViewer) dioramaViewer.stop();
@@ -10661,13 +10685,13 @@ permalink: /lote/
         var isWalk = mode === 'walk';
         if (dioramaIsoControls) dioramaIsoControls.hidden = isWalk;
         if (dioramaWalkControls) dioramaWalkControls.hidden = !isWalk;
+        motionButton.hidden = false;
         if (dioramaWalkDpad) dioramaWalkDpad.hidden = !isWalk;
 
         if (dioramaViewer) {
           window.__loteDioramaViewer = dioramaViewer;
           dioramaViewer.setMode(isWalk ? 'walk' : 'isometric');
-          syncDioramaWorldState();
-          dioramaViewer.renderOnce();
+          if (returningFromMap) syncDioramaWorldState();
           if (!isDioramaSkippedByBrowser) {
             dioramaViewer.start();
           }

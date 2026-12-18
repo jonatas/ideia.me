@@ -21,3 +21,7 @@
 ## 2026-12-17 - [Mobile growth calendar and measured dimensions]
 **Learning:** A backdrop filter on a horizontally scrolling toolbar can confine its fixed calendar to the toolbar’s height. Keyboard focus can reach the year slider while the associated growth readout remains invisible.
 **Action:** Remove the mobile toolbar filter, keep the calendar’s own opaque background and verify the open panel at phone width. Mark each recorded dimension separately so a projected crown beside a measured height stays identifiable.
+
+## 2026-12-17 - [Touch targets for moving wildlife]
+**Learning:** A moving animal can leave its label or the original observation point between touch-down and release. A camera aimed at the saved pin can show empty ground.
+**Action:** Project the body and label independently, capture the target on touch-down and cancel on drag. Aim at the current position for inspection, keep the original inventory pin, and let people pause movement without losing camera controls.
