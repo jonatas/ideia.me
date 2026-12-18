@@ -965,7 +965,7 @@
     }
 
     // 5. Musa × paradisiaca — Herbaceous Banana Clump w/ Suckers & Hanging Bunch
-    if (fam.indexOf('musaceae') !== -1 || pid.indexOf('banana') === 0) {
+    if (fam.indexOf('musaceae') !== -1 || (pid.indexOf('banana') === 0 && fam !== 'araceae')) {
       var isPrata = pid.indexOf('prata') !== -1;
       return {
         archetype: 'musa-banana-clump', subType: isPrata ? 'prata' : 'maca',
@@ -981,13 +981,14 @@
 
     // 6. Zingiberales & Araceae Rhizomatous Clumps (Heliconia, Sorvetão, Galanga, Cardamomo, Caladium)
     if (fam.indexOf('heliconiaceae') !== -1 || fam.indexOf('zingiberaceae') !== -1 || fam.indexOf('araceae') !== -1) {
-      var isCaladium = fam.indexOf('araceae') !== -1 || pid.indexOf('caladium') !== -1;
+      var isGuaimbe = pid === 'banana-de-mico';
+      var isCaladium = !isGuaimbe && (fam.indexOf('araceae') !== -1 || pid.indexOf('caladium') !== -1);
       var isSorvetao = pid.indexOf('sorvetao') !== -1;
       return {
         archetype: 'zingiber-heliconia-clump',
-        subType: isCaladium ? 'caladium' : (fam.indexOf('heliconiaceae') !== -1 ? 'heliconia' : 'ginger'),
-        habitLabel: isCaladium ? 'Touceira Foliar Cordiforme de Sub-Bosque' : 'Touceira Rizomatosa Dística Tropical',
-        leafMorphology: isCaladium ? 'Folhas sagitadas/cordiformes rosa-carmim com borda verde' : 'Hastes eretas dísticas com brácteas tropicais vistosas',
+        subType: isGuaimbe ? 'guaimbe' : isCaladium ? 'caladium' : (fam.indexOf('heliconiaceae') !== -1 ? 'heliconia' : 'ginger'),
+        habitLabel: isGuaimbe ? 'Roseta de sub-bosque' : isCaladium ? 'Touceira Foliar Cordiforme de Sub-Bosque' : 'Touceira Rizomatosa Dística Tropical',
+        leafMorphology: isGuaimbe ? 'Folhas grandes com recortes profundos' : isCaladium ? 'Folhas sagitadas/cordiformes rosa-carmim com borda verde' : 'Hastes eretas dísticas com brácteas tropicais vistosas',
         mudaHeightM: isCaladium ? 0.18 : 0.24,
         adultHeightM: isCaladium ? 0.62 : (fam.indexOf('heliconiaceae') !== -1 ? 2.25 : 1.85),
         adultCrownRadiusM: isCaladium ? 0.56 : 1.25,
@@ -1719,6 +1720,24 @@
         var endZ = tz + Math.sin(zAng) * sSpread;
         var wB = (onto.subType === 'caladium' ? 0.18 : 0.22) * (0.55 + onto.growthFrac * 0.45);
         var prpX = -Math.sin(zAng) * wB, prpZ = Math.cos(zAng) * wB;
+        if (onto.subType === 'guaimbe') {
+          // Arched, deeply divided blades on long petioles.
+          var blade = function (t, side) {
+            return [midX + (endX - midX) * t + prpX * side,
+              ty + H * (0.72 + 0.21 * Math.sin(Math.PI * t) - 0.12 * t - Math.abs(side) * 0.07),
+              midZ + (endZ - midZ) * t + prpZ * side];
+          };
+          mb.addBranch([baseX, ty, baseZ], blade(0, 0), 0.018, 0.009, 4, arch.barkColor);
+          for (var lobe = 0; lobe < 6; lobe++) {
+            var t0 = lobe / 6, t1 = (lobe + 1) / 6;
+            var span = Math.sin((t0 + 0.2) * 2.8) * R;
+            for (var side = -1; side <= 1; side += 2) {
+              mb.addQuad(blade(t0, 0), blade(t0 + 0.07, side * span), blade(t1, side * span * 0.77),
+                blade(t1, 0), side > 0 ? arch.foliageColor : arch.barkColor, 0, [0, 1, 0]);
+            }
+          }
+          continue;
+        }
         if (onto.subType !== 'caladium') {
           mb.addBranch([baseX, ty, baseZ], [midX, ty + H * 0.58, midZ], 0.03, 0.018, 4, arch.barkColor);
         }
@@ -1730,7 +1749,7 @@
           (onto.subType === 'caladium' && zs % 2 === 1) ? arch.flushColor : arch.foliageColor, 0
         );
       }
-      if (onto.fruitingIntensity > 0 && onto.subType !== 'caladium') {
+      if (onto.fruitingIntensity > 0 && onto.subType !== 'caladium' && onto.subType !== 'guaimbe') {
         mb.addJewel(tx + 0.12, ty + H * 0.66, tz + 0.10, 0.11, 1.8, arch.fruitColor, 0);
       }
       return ty + H + 0.25;

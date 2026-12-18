@@ -3417,7 +3417,7 @@ permalink: /lote/
                   <label for="diorama-growth-slider" class="diorama-slider-label">
                     <i class="bi bi-tree-fill text-success me-1" aria-hidden="true"></i>Porte
                   </label>
-                  <input type="range" id="diorama-growth-slider" class="lote-brand-slider" min="2022" max="2045" step="1" value="2026">
+                  <input type="range" id="diorama-growth-slider" class="lote-brand-slider" min="2020" max="2045" step="1" value="2026">
                   <span id="diorama-growth-readout" class="diorama-slider-readout" style="color: #6ee7b7;">2026</span>
                 </div>
                 <p id="diorama-growth-summary" class="diorama-solar-summary" aria-live="polite"></p>
@@ -4671,7 +4671,7 @@ permalink: /lote/
   <div class="col">
     <div class="lote-kpi-card">
       <div class="text-muted small mb-1"><i class="bi bi-calendar-plus text-success me-1" aria-hidden="true"></i>Expansão (2026)</div>
-      <div class="lote-kpi-value text-success" id="kpi-year-2026">82</div>
+      <div class="lote-kpi-value text-success" id="kpi-year-2026">{{ lote_plantas | where: "ano_base", "2026" | size }}</div>
       <div class="small text-muted mt-1">Jan, Set, Nov e Dez/2026</div>
     </div>
   </div>
@@ -4926,7 +4926,7 @@ permalink: /lote/
   <div tabindex="0" role="region" aria-labelledby="lote-table-caption" class="table-wrapper">
     <table id="lote-table">
       <caption id="lote-table-caption">
-        Inventário botânico do lote em Santa Catarina — {{ lote_plantas | size }} variedades entre o Pomar Base (Set/2022) e a Expansão (2026)
+        Inventário botânico do lote em Santa Catarina — {{ lote_plantas | size }} variedades com plantios desde Jun/2020
       </caption>
       <thead>
         <tr>
@@ -5524,8 +5524,8 @@ permalink: /lote/
 <script src="/assets/js/lote-wildlife.js?v=2"></script>
 <script src="/assets/js/lote-nature.js?v=3"></script>
 <script src="/assets/js/lote-stone.js?v=2"></script>
-<script src="/assets/js/lote-3d-diorama.js?v=51"></script>
-<script src="/assets/js/lote-manager.js?v=40"></script>
+<script src="/assets/js/lote-3d-diorama.js?v=52"></script>
+<script src="/assets/js/lote-manager.js?v=41"></script>
 <script>
   (function () {
     'use strict';
@@ -5631,6 +5631,11 @@ permalink: /lote/
             var migrateHeights = !localStorage.getItem('ideiame_lote_alturas_2026');
             plants = defaultPlants.map(function (defPlant) {
               var merged = Object.assign({}, defPlant, savedById[defPlant.id] || {});
+              // Replace the former inventory default without overwriting custom dates or field measurements.
+              if (merged.id === 'guajuvira' && merged.plantio === 'Nov/2026' && String(merged.ano_base) === '2026') {
+                merged.plantio = defPlant.plantio;
+                merged.ano_base = defPlant.ano_base;
+              }
               // Older saves predate the field heights. Only fill blanks on unchanged pin lists.
               if (migrateHeights && ['canela', 'jequitiba-branco', 'pinheiro-do-parana'].includes(defPlant.id) &&
                   !merged.altura_m && defPlant.altura_m && merged.mapa_x === defPlant.mapa_x && merged.mapa_y === defPlant.mapa_y) {
@@ -9901,7 +9906,7 @@ permalink: /lote/
           var toYear = batchYearIs2025 ? '2025' : '2026';
 
           for (var i = 0; i < plants.length; i++) {
-            if (plants[i].secao_lote.indexOf('2022') === -1) {
+            if (String(plants[i].ano_base) === fromYear && plants[i].secao_lote.indexOf('2022') === -1) {
               plants[i].plantio = (plants[i].plantio || '').replace(new RegExp(fromYear, 'g'), toYear);
               plants[i].ano_base = toYear;
             }

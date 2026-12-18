@@ -1730,7 +1730,7 @@
 
   function growthYearOrDefault(value) {
     var year = Number(value);
-    return Number.isInteger(year) && year >= 2022 && year <= 2045 ? year : 2026;
+    return Number.isInteger(year) && year >= 2020 && year <= 2045 ? year : 2026;
   }
 
   /**

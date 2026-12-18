@@ -18,13 +18,13 @@ function loadUnifiedSplit() {
   };
 }
 
-test('Unified _data/lote.csv exists and parses all 120 plant varieties, 167 photo records, and 10 categories', () => {
+test('Unified _data/lote.csv exists and parses all 123 plant varieties, 167 photo records, and 10 categories', () => {
   const { unifiedRows, plants, biodiversity } = loadUnifiedSplit();
   const categoriesRaw = fs.readFileSync(CATEGORIES_CSV_PATH, 'utf8');
   const categories = LoteManager.parseCSV(categoriesRaw);
 
-  assert.equal(unifiedRows.length, 289, 'Unified lote.csv should contain 289 total records (122 plants + 167 photos)');
-  assert.equal(plants.length, 122, 'Should contain all 122 plant entries');
+  assert.equal(unifiedRows.length, 290, 'Unified lote.csv should contain 290 total records (123 plants + 167 photos)');
+  assert.equal(plants.length, 123, 'Should contain all 123 plant entries');
   assert.equal(biodiversity.length, 167, 'Should contain all 167 biodiversity, fauna, construction & Ateliê entries');
   assert.equal(categories.length, 10, 'Should contain 10 structured botanical/agronomic categories');
 
@@ -58,11 +58,11 @@ test('computeLoteStats and filterPlants aggregate and filter accurately', () => 
   const categories = LoteManager.parseCSV(fs.readFileSync(CATEGORIES_CSV_PATH, 'utf8'));
 
   const stats = LoteManager.computeLoteStats(plants, categories);
-  assert.equal(stats.totalVarieties, 122);
+  assert.equal(stats.totalVarieties, 123);
   assert.equal(stats.byYear['2022'], 38);
-  assert.equal(stats.byYear['2026'], 77);
-  assert.equal(stats.pendingConfirmCount, 11);
-  assert.equal(stats.pinnedCount, 113);
+  assert.equal(stats.byYear['2026'], 76);
+  assert.equal(stats.pendingConfirmCount, 12);
+  assert.equal(stats.pinnedCount, 114);
 
   const dec2026 = LoteManager.filterPlants(plants, { plantio: 'Dez/2026' });
   assert.equal(dec2026.length, 18);
@@ -91,7 +91,7 @@ test('computeLoteStats and filterPlants aggregate and filter accurately', () => 
   );
 
   const pinnedOnly = LoteManager.filterPlants(plants, { pinned: 'pinned' });
-  assert.equal(pinnedOnly.length, 113);
+  assert.equal(pinnedOnly.length, 114);
   const unpinnedOnly = LoteManager.filterPlants(plants, { pinned: 'unpinned' });
   assert.equal(unpinnedOnly.length, 9);
 
@@ -139,7 +139,7 @@ test('Unified lote.csv has no separate plant/biodiversity duplicate CSVs and aut
   const { plants, biodiversity } = loadUnifiedSplit();
   const roundTrippedUnifiedCsv = LoteManager.toUnifiedLoteCSV(plants, biodiversity);
   const reparsedSplit = LoteManager.splitUnifiedLoteRecords(LoteManager.parseCSV(roundTrippedUnifiedCsv));
-  assert.equal(reparsedSplit.plants.length, 122);
+  assert.equal(reparsedSplit.plants.length, 123);
   assert.equal(reparsedSplit.biodiversity.length, 167);
 });
 
@@ -583,7 +583,7 @@ test('Embedded Cmd-K search, Biodiversity map menu, heartbeat pin bump logic, an
   );
 });
 
-test('Species-accurate 3D botanical architecture, young-to-adult ontogeny (2022..2038), and WIP Ø 5m Old-Roof-Tile Dome invariants hold across all 120 varieties', () => {
+test('Species-accurate 3D botanical architecture, young-to-adult ontogeny (2022..2038), and WIP Ø 5m Old-Roof-Tile Dome invariants hold across all 123 varieties', () => {
   const Diorama3D = require('../../assets/js/lote-3d-diorama.js');
   const { plants, biodiversity } = loadUnifiedSplit();
 
@@ -603,7 +603,7 @@ test('Species-accurate 3D botanical architecture, young-to-adult ontogeny (2022.
     `Diagonal red-earth ramp (${rampMidElev.toFixed(2)}m) must smoothly bridge the 2.40m courtyard and 3.35m Tile Dome terrace`
   );
 
-  // 2. Audit every single one of the 122 planted varieties across all 20 botanical archetypes & ontogenetic growth curves!
+  // 2. Audit every single one of the 123 planted varieties across all 20 botanical archetypes & ontogenetic growth curves!
   const validArchetypes = new Set(Diorama3D.BOTANICAL_ARCHETYPES);
   assert.equal(validArchetypes.size, 20, 'Engine must define 20 distinct botanical 3D architectural archetypes');
   const seenArchetypes = new Set();
@@ -629,7 +629,7 @@ test('Species-accurate 3D botanical architecture, young-to-adult ontogeny (2022.
     );
   }
 
-  assert.equal(seenArchetypes.size, 20, `All 20 botanical archetypes must be actively utilized across the 122 varieties (got ${seenArchetypes.size}: ${[...seenArchetypes].join(', ')})`);
+  assert.equal(seenArchetypes.size, 20, `All 20 botanical archetypes must be actively utilized across the 123 varieties (got ${seenArchetypes.size}: ${[...seenArchetypes].join(', ')})`);
 
   // 3. Key species morphological & ontogenetic lifecycle checks
   const bergamota = plants.find((p) => p.id === 'bergamota-mimosa');

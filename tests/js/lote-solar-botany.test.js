@@ -206,3 +206,19 @@ test('Dormant crowns cast lighter shadows and the native tree meshes stay within
   }
   assert.ok(shadowAlpha(build('figo-roxo', '2026-06-21')) < shadowAlpha(build('figo-roxo')));
 });
+
+test('Guajuvira grows from June 2020 and Banana de Mico occupies the gap in the helicônia bed', () => {
+  assert.equal(byId('guajuvira').plantio, 'Jun/2020');
+  assert.equal(byId('guajuvira').ano_base, '2020');
+  assert.equal(treeAt('guajuvira', 2026).ageYears, 6.52);
+  assert.ok(treeAt('guajuvira', 2026).heightM > treeAt('guajuvira', 2022).heightM);
+  const plant = byId('banana-de-mico');
+  assert.equal(plant.plantio, 'Fev/2023');
+  assert.equal(treeAt(plant.id, 2026).subType, 'guaimbe');
+  const heliconias = plants.filter(p => p.id.startsWith('heliconia-'));
+  for (const coord of ['mapa_x', 'mapa_y']) {
+    const center = heliconias.reduce((total, p) => total + Number(p[coord]), 0) / heliconias.length;
+    const midpoint = (Number(byId('cardamomo')[coord]) + center) / 2;
+    assert.ok(Math.abs(Number(plant[coord]) - midpoint) < 0.05);
+  }
+});

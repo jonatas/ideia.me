@@ -106,8 +106,8 @@ test('Shared walks preserve growth year and fall back to inventory year for inva
   assert.deepEqual(ids('limao'), ids('Limão'));
   assert.ok(ids('limao').includes('limao-galego'));
   const share = growthYear => Lote.serializeShareStateToSearch({ growthYear, view: 'walk' });
-  for (const year of [2022, 2034, 2045]) assert.equal(Lote.parseShareStateFromSearch(share(year)).growthYear, year);
-  for (const year of ['abc', 2046, 2025.5, 2021, 2026]) {
+  for (const year of [2020, 2022, 2034, 2045]) assert.equal(Lote.parseShareStateFromSearch(share(year)).growthYear, year);
+  for (const year of ['abc', 2046, 2025.5, 2019, 2026]) {
     assert.equal(share(year), '?view=walk');
     assert.equal(Lote.parseShareStateFromSearch('?year=' + year).growthYear, 2026);
   }
