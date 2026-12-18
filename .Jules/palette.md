@@ -17,3 +17,7 @@
 ## 2026-12-16 - [Geometry and photo markers express different visibility choices]
 **Learning:** Hiding construction photo categories must not remove the buildings that orient a first-person walk. Likewise, substituting a nearby structure's photo for an unassociated object creates a misleading spatial correlation.
 **Action:** Keep default 3D building geometry visible independently of construction/workshop photo markers, and announce missing reference associations instead of opening an unrelated photograph.
+
+## 2026-12-17 - [Mobile growth calendar and measured dimensions]
+**Learning:** A backdrop filter on a horizontally scrolling toolbar can confine its fixed calendar to the toolbar’s height. Keyboard focus can reach the year slider while the associated growth readout remains invisible.
+**Action:** Remove the mobile toolbar filter, keep the calendar’s own opaque background and verify the open panel at phone width. Mark each recorded dimension separately so a projected crown beside a measured height stays identifiable.

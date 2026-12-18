@@ -907,6 +907,11 @@
     };
   }
 
+  // Shared search and 3D layer filters must agree for queries like "limao".
+  function searchText(value) {
+    return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  }
+
   /**
    * Filter plants with SQL-like predicate logic
    */
@@ -914,7 +919,7 @@
     if (!Array.isArray(plants)) return [];
     if (!filters) return plants.slice();
 
-    var q = (filters.query || '').toLowerCase().trim();
+    var q = searchText(filters.query);
     var cat = filters.categoria_id || 'all';
     var plantio = filters.plantio || 'all';
     var familia = filters.familia || 'all';
@@ -956,8 +961,8 @@
           p.placa_linha_3,
           p.plantio,
           p.secao_lote
-        ].join(' ').toLowerCase();
-        if (haystack.indexOf(q) === -1) return false;
+        ].join(' ');
+        if (!searchText(haystack).includes(q)) return false;
       }
 
       return true;
@@ -1186,7 +1191,7 @@
     if (!Array.isArray(bioItems)) return [];
     if (!filters) return bioItems.slice();
 
-    var q = (filters.query || '').toLowerCase().trim();
+    var q = searchText(filters.query);
     var grupo = filters.grupo_id || 'all';
     var plantaId = filters.planta_id || 'all';
     var correlatedOnly = Boolean(filters.correlatedOnly);
@@ -1215,8 +1220,8 @@
           item.data_registro,
           item.planta_id,
           gid
-        ].join(' ').toLowerCase();
-        if (haystack.indexOf(q) === -1) return false;
+        ].join(' ');
+        if (!searchText(haystack).includes(q)) return false;
       }
 
       return true;
@@ -1386,7 +1391,7 @@
    */
   function searchUnifiedLoteItems(plants, bioItems, structures, options) {
     var opts = options || {};
-    var q = String(opts.query || '').toLowerCase().trim();
+    var q = searchText(opts.query);
     var scope = String(opts.scope || 'all').trim(); // 'all' | 'plants' | 'structures' | 'correlated' | 'cat:<id>' | 'bio:<id>'
     var categoryId = opts.categoria_id || 'all';
     var bioGroup = opts.grupo_id || 'all';
@@ -1434,8 +1439,8 @@
             st.description,
             st.dimensionsMeters,
             st.id
-          ].join(' ').toLowerCase();
-          if (sHay.indexOf(q) === -1) continue;
+          ].join(' ');
+          if (!searchText(sHay).includes(q)) continue;
         }
         var sx = pxToMeters(st.labelX !== undefined ? st.labelX : (st.cx || 0));
         var sy = pxToMeters(st.labelY !== undefined ? st.labelY : (st.cy || 0));
@@ -1723,6 +1728,11 @@
     };
   }
 
+  function growthYearOrDefault(value) {
+    var year = Number(value);
+    return Number.isInteger(year) && year >= 2022 && year <= 2045 ? year : 2026;
+  }
+
   /**
    * Parse shareable map selection, filters, snapshot & base-view state from URL query string
    */
@@ -1740,6 +1750,7 @@
     return {
       plantIds: sanitizeSlugList(params.get('plants') || params.get('sel') || ''),
       bioIds: sanitizeSlugList(params.get('bio') || ''),
+      growthYear: growthYearOrDefault(params.get('year')),
       view: view,
       query: (params.get('q') || '').trim(),
       categoria_id: (params.get('cat') || 'all').trim() || 'all',
@@ -1764,6 +1775,8 @@
     if (pIds.length > 0) params.set('plants', pIds.join(','));
     if (bIds.length > 0) params.set('bio', bIds.join(','));
     if (st.view === 'diorama' || st.view === 'walk') params.set('view', st.view);
+    var year = growthYearOrDefault(st.growthYear);
+    if (year !== 2026) params.set('year', String(year));
     if (st.query && String(st.query).trim()) params.set('q', String(st.query).trim());
     if (st.categoria_id && st.categoria_id !== 'all') params.set('cat', String(st.categoria_id));
     if (st.bioQuery && String(st.bioQuery).trim()) params.set('bq', String(st.bioQuery).trim());

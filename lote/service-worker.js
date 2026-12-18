@@ -1,0 +1,70 @@
+---
+layout: null
+---
+// Limited to /lote/. The page embeds the inventory, categories and snapshots.
+const cacheName = 'ideia-lote-v3';
+const page = '/lote/index.html';
+const core = [
+  page, '/assets/js/lote-nature.js?v=1', '/assets/js/lote-stone.js?v=1',
+  '/assets/js/lote-3d-diorama.js?v=47', '/assets/js/lote-manager.js?v=40',
+  '/css/main.css', '/css/callouts.css', '/css/nimbus-pygments.css', '/css/interactive-learning.css',
+  '/js/modern-effects.js', '/js/profile.js', '/js/interactive-learning.js', '/js/github-code-blocks.js',
+  '/images/lote-aereo.jpg?v=3'
+];
+// Reuse the shared layout's styles for offline reloads. No third-party scripts.
+const styles = [
+  'https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css',
+  'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css',
+  'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/fonts/bootstrap-icons.woff2'
+];
+const photos = [
+  {% for row in site.data.lote %}{% if row.tipo_registro == "biodiversidade" %}
+  {{ row.thumb_url | jsonify }}, {{ row.foto_url | jsonify }},{% endif %}{% endfor %}
+].filter(path => path && path.startsWith('/images/lote/'));
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(core)));
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) {
+      if (key.startsWith('ideia-lote-') && key !== cacheName) await caches.delete(key);
+    }
+    await self.clients.claim();
+    const cache = await caches.open(cacheName);
+    await Promise.allSettled(styles.map(url => cache.add(url)));
+    // A missing photo must never prevent offline use of the simulation.
+    for (let i = 0; i < photos.length; i += 6) {
+      await Promise.allSettled(photos.slice(i, i + 6).map(path => cache.add(path)));
+    }
+  })());
+});
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== 'GET') return;
+  const local = url.origin === self.location.origin;
+  const navigation = local && (url.pathname === '/lote/' || url.pathname === page);
+  const asset = local && (core.includes(url.pathname + url.search) || photos.includes(url.pathname));
+  const style = styles.includes(url.origin + url.pathname);
+  if (!navigation && !asset && !style) return;
+
+  event.respondWith((async () => {
+    const cache = await caches.open(cacheName);
+    const key = navigation ? page : (style ? url.origin + url.pathname : request);
+    const saved = await cache.match(key);
+    if (saved && !navigation) return saved;
+    try {
+      const response = await fetch(request);
+      if (response.ok || (style && response.type === 'opaque')) {
+        await cache.put(key, response.clone()).catch(() => {});
+      }
+      return response;
+    } catch (error) {
+      if (saved) return saved;
+      throw error;
+    }
+  })());
+});

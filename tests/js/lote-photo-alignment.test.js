@@ -4,11 +4,62 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const Diorama = require('../../assets/js/lote-3d-diorama.js');
+const Stone = require('../../assets/js/lote-stone.js');
 const Lote = require('../../assets/js/lote-manager.js');
 const root = path.resolve(__dirname, '../..');
 const page = fs.readFileSync(path.join(root, 'lote.html'), 'utf8');
 const ground = Diorama.buildParaisoWorldMeshes({ plants: [], biodiversity: [], layerState: { structures: false }, sunHour: 15.5 });
 const near = (a, b) => Math.abs(a - b) < 1e-5;
+
+test('Stone cells cover each wall or repeating path tile before joints are cut', () => {
+  for (const args of [[19, 5, 282, false], [8, 3, 452, false], [28, 4, 324, false], [22, 22, 37, true]]) {
+    const cells = Stone.partition(...args);
+    assert.deepEqual(cells, Stone.partition(...args));
+    let area = 0;
+    for (const cell of cells) {
+      let twiceArea = 0;
+      cell.forEach(([x, y], i) => {
+        if (!args[3]) assert.ok(x >= 0 && x <= 1 && y >= 0 && y <= 1);
+        const [u, v] = cell[(i + 1) % cell.length];
+        twiceArea += x * v - y * u;
+      });
+      assert.ok(twiceArea > 0, 'Stone must have a consistently wound face');
+      area += twiceArea / 2;
+    }
+    assert.ok(Math.abs(area - 1) < 1e-7);
+  }
+});
+
+test('Ateliê stonework reaches the tile dome and the brick post clears the fork', () => {
+  const v = Diorama.buildParaisoWorldMeshes({ layerState: { structures: true }, sunHour: 15.5 }).triangles;
+  let foot = Infinity, crest = -Infinity;
+  const shades = new Set();
+  const postCorners = new Set();
+  for (let i = 0; i < v.length; i += 11) {
+    const x = v[i], z = v[i + 2];
+    if (x > 98 && x < 102 && z > 24 && z < 27 &&
+        near(v[i + 6], 0.62) && near(v[i + 7], 0.34) && near(v[i + 8], 0.22)) {
+      postCorners.add([x, z].join(','));
+      assert.ok(Diorama.minDistanceToWalkways(x, z) > 0.48 + 0.095, 'Brick should clear tread and curb');
+    }
+    if (v[i + 10] !== 11 || v[i] < 57.55 || v[i] > 62.22 || v[i + 2] < 16.65 || v[i + 2] > 17.2) continue;
+    foot = Math.min(foot, v[i + 1]);
+    crest = Math.max(crest, v[i + 1]);
+    shades.add(v[i + 6]);
+  }
+  assert.ok(foot < 2.41 && crest > 3.34 && crest < 3.45);
+  assert.ok(shades.size > 20);
+  assert.equal(postCorners.size, 4);
+});
+
+test('Season changes reuse the same terrain without sharing writable vertex buffers', () => {
+  const options = { plants: [], biodiversity: [], layerState: { structures: false }, sunHour: 15.5 };
+  const copy = Diorama.buildParaisoWorldMeshes(options);
+  copy.triangles[0] = NaN;
+  const next = Diorama.buildParaisoWorldMeshes({ ...options, growthYear: 2036 });
+  assert.deepEqual(next.triangles, ground.triangles);
+  assert.ok(Number.isFinite(next.triangles[0]));
+});
 
 test('Building geometry stays visible with construction photo markers disabled', () => {
   assert.equal(Lote.DEFAULT_LAYER_STATE.structures, true);

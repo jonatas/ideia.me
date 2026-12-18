@@ -87,3 +87,122 @@ test('Species details stay lightweight and winter fig meshes expose their branch
     }
   }
 });
+
+const byId = id => plants.find(p => p.id === id);
+const treeAt = (id, year, index = 0) => Diorama.computeTreeOntogeny(byId(id), year, index);
+
+test('The full inventory grows monotonically through every year and honors each individual height and spread', () => {
+  for (const plant of plants) {
+    const pins = Lote.parsePlantPins(plant);
+    for (let i = 0; i < Math.max(1, pins.length); i++) {
+      let previous = null;
+      for (let year = 2022; year <= 2045; year++) {
+        const tree = Diorama.computeTreeOntogeny(plant, year, i);
+        const label = [plant.id, i, year].join('/');
+        for (const field of ['heightM', 'crownRadiusM', 'trunkRadiusM']) {
+          assert.ok(Number.isFinite(tree[field]) && tree[field] >= 0, label);
+          if (previous) assert.ok(previous[field] <= tree[field], label + ' ' + field);
+        }
+        assert.ok(tree.heightM <= tree.adultHeightM, label);
+        if (year < Number(plant.ano_base)) {
+          assert.equal(tree.heightM + tree.crownRadiusM + tree.fruitingIntensity, 0, label);
+        }
+        if (year === 2026 && pins[i]) {
+          if (pins[i].alturaM) assert.equal(tree.heightM, pins[i].alturaM, label);
+          if (pins[i].copaD) assert.equal(tree.crownDiameterM, pins[i].copaD, label);
+        }
+        previous = tree;
+      }
+    }
+  }
+  assert.equal(treeAt('pinheiro-do-parana', 2026).measuredHeightM, 1.1);
+  assert.equal(treeAt('jequitiba-branco', 2026).measuredHeightM, 1.4);
+  assert.equal(treeAt('canela', 2026, 7).measuredHeightM, 3.8);
+  assert.equal(treeAt('canela', 2026, 8).measuredHeightM, null);
+});
+
+test('A planting-year measurement cannot make a nursery tree reach its mature size the next year', () => {
+  const plant = { ...byId('jatoba'), altura_m: '1.1', copa_d_m: '0.6' };
+  const next = Diorama.computeTreeOntogeny(plant, 2027);
+  assert.ok(next.heightM > 1.1 && next.heightM < 2);
+  assert.ok(next.crownDiameterM > 0.6 && next.crownDiameterM < 1.2);
+  const wide = { ...plant, altura_m: '', copa_d_m: '11.8', ano_medicao: 2032 };
+  assert.equal(Diorama.computeTreeOntogeny(wide, 2032).crownDiameterM, 11.8);
+  assert.equal(Diorama.computeTreeOntogeny(wide, 2045).crownDiameterM, 11.8);
+});
+
+test('Growth habit and season distinguish Brazilian fruit trees, emergents, palms and vines', () => {
+  assert.ok(treeAt('inga-banana', 2032).crownDiameterM > 2 * treeAt('jatoba', 2032).crownDiameterM);
+  assert.ok(treeAt('pitanga-preta', 2045).heightM < treeAt('cereja-do-rio-grande', 2045).heightM);
+  assert.ok(treeAt('pitangatuba', 2045).heightM < treeAt('pitanga-preta', 2045).heightM);
+  assert.equal(treeAt('jatoba', 2035).stage, 'juvenile');
+  assert.equal(treeAt('inga-banana', 2035).stage, 'adult');
+  assert.notEqual(treeAt('inga-banana', 2032, 0).heightM, treeAt('inga-banana', 2032, 1).heightM);
+  assert.equal(treeAt('pimenta-do-reino', 2035).archetype, 'liana-climber');
+  assert.equal(treeAt('palmeira-jucara', 2035).profile.clumping, false);
+  assert.equal(treeAt('palmito-pupunha', 2035).profile.clumping, true);
+  for (const id of ['guajuvira', 'jequitiba-branco', 'jenipapo']) {
+    const winter = Diorama.computePlantSeasonState(byId(id), '2026-06-21');
+    assert.ok(winter.leafFraction > 0 && winter.leafFraction < 1);
+  }
+  for (const id of ['jabuticaba-preta', 'pitanga-vermelha', 'cereja-do-rio-grande']) {
+    assert.equal(Diorama.computePlantSeasonState(byId(id), '2026-09-22').flowers, true);
+    assert.equal(Diorama.computePlantSeasonState(byId(id), '2026-11-15').fruitAllowed, true);
+    assert.equal(Diorama.computePlantSeasonState(byId(id), '2026-06-21').fruitAllowed, false);
+  }
+});
+
+test('Branch competition is directional, respects canopy strata and survives filtering', () => {
+  const a = { ...byId('inga-banana'), mapa_x: '80', mapa_y: '20' };
+  const b = { ...a, id: 'neighbor', mapa_x: '82' };
+  const index = neighbors => Diorama.indexPlantCrowns([a, ...neighbors], Lote.parsePlantPins, 2045).get(a.id)[0];
+  const crowded = index([b]);
+  assert.ok(Diorama.branchReach(crowded.neighbours, 0) < 1);
+  assert.equal(Diorama.branchReach(crowded.neighbours, Math.PI), 1);
+  assert.equal(index([{ ...b, mapa_x: '100' }]).neighbours.length, 0);
+  assert.equal(index([{ ...b, nome_cientifico: 'Aloe vera' }]).neighbours.length, 0);
+  const settings = { visiblePlants: [a], loteManager: Lote, layerState: { structures: false }, growthYear: 2045, reducedMotion: true };
+  const world = plants => Diorama.buildParaisoWorldMeshes({ ...settings, plants });
+  const filtered = world([a, b]);
+  assert.equal(filtered.pickTargets.filter(t => t.type === 'plant').length, 1);
+  assert.deepEqual(filtered.triangles, world([b, a]).triangles);
+  assert.notDeepEqual(filtered.triangles, world([a]).triangles);
+  const earlier = Diorama.buildParaisoWorldMeshes({ ...settings, plants: [a], growthYear: 2025 });
+  assert.equal(earlier.pickTargets.filter(t => t.type === 'plant').length, 0);
+});
+
+test('Local seasons follow dated orchard records, including winter citrus and early blooms', () => {
+  const state = (id, date) => Diorama.computePlantSeasonState(byId(id), date);
+  assert.ok(state('pessego-branco', '2024-06-03').flowers);
+  assert.ok(state('ameixa-santa-rosa', '2022-07-08').flowers);
+  assert.ok(state('laranja-lima', '2026-06-09').fruitAllowed);
+  assert.equal(state('laranja-lima', '2026-12-21').fruitAllowed, false);
+  assert.equal(state('uva-3-niagara-rosada', '2024-12-15').fruitAllowed, true);
+  assert.equal(state('inga-banana', '2024-02-17').fruitAllowed, true);
+  const leaves = day => state('figo-roxo', '2026-09-' + day).leafFraction;
+  assert.ok(leaves('01') < leaves('10') && leaves('10') < leaves('21'));
+});
+
+test('Dormant crowns cast lighter shadows and the native tree meshes stay within budget', () => {
+  const settings = { plants: [], layerState: { structures: false }, loteManager: Lote, growthYear: 2045,
+    sunHour: 12, solarDate: '2026-12-21', reducedMotion: true };
+  const base = Diorama.buildParaisoWorldMeshes(settings);
+  const build = (id, solarDate = settings.solarDate) => Diorama.buildParaisoWorldMeshes({
+    ...settings, solarDate, plants: [{ ...byId(id), mapa_x: '82', mapa_y: '26' }]
+  });
+  for (const id of ['inga-banana', 'jatoba', 'jequitiba-branco', 'pinheiro-do-parana', 'pitanga-preta', 'palmito-pupunha']) {
+    const mesh = build(id);
+    const triangles = (mesh.triVertexCount - base.triVertexCount) / 3;
+    assert.ok(triangles > 0 && triangles < 1000, id + ' adds ' + triangles);
+    assert.ok(mesh.triangles.every(Number.isFinite));
+  }
+  function shadowAlpha(mesh) {
+    // Interleaved vertex layout ends with alpha and material. Shadows use material 3.
+    const data = mesh.triangles;
+    for (let i = data.length - 1; i >= 10; i -= 11) {
+      if (data[i] === 3) return data[i - 1];
+    }
+    assert.fail('Missing ground shadow');
+  }
+  assert.ok(shadowAlpha(build('figo-roxo', '2026-06-21')) < shadowAlpha(build('figo-roxo')));
+});

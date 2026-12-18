@@ -501,6 +501,9 @@ permalink: /lote/
     .hud-top-actions-toolbar {
       max-inline-size: 100%;
       overflow-x: auto;
+      /* A backdrop filter would make the scrolling toolbar clip its fixed calendar. */
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
       scrollbar-width: none;
       gap: 0.2rem;
     }
@@ -3414,6 +3417,7 @@ permalink: /lote/
                   <input type="range" id="diorama-growth-slider" class="lote-brand-slider" min="2022" max="2045" step="1" value="2026">
                   <span id="diorama-growth-readout" class="diorama-slider-readout" style="color: #6ee7b7;">2026</span>
                 </div>
+                <p id="diorama-growth-summary" class="diorama-solar-summary" aria-live="polite"></p>
                 <p id="diorama-solar-summary" class="diorama-solar-summary mb-0" aria-live="polite"></p>
               </div>
             </div>
@@ -3689,12 +3693,8 @@ permalink: /lote/
             <line x1="2.0" y1="0" x2="2.0" y2="4.8" stroke="rgba(147, 197, 253, 0.35)" stroke-width="0.28" />
             <line x1="0" y1="2.4" x2="4.0" y2="2.4" stroke="rgba(147, 197, 253, 0.35)" stroke-width="0.28" />
           </pattern>
-          <pattern id="stone-path-pattern" width="10" height="10" patternUnits="userSpaceOnUse">
-            <rect width="10" height="10" fill="#1f242d" />
-            <polygon points="0.8,0.8 4.4,1.0 4.7,4.2 1.2,4.4" fill="#47505e" opacity="0.88" />
-            <polygon points="5.4,0.8 9.2,1.3 8.8,4.3 5.1,3.9" fill="#343b46" opacity="0.92" />
-            <polygon points="0.9,5.3 4.6,4.9 4.9,8.8 1.3,9.1" fill="#3b4351" opacity="0.90" />
-            <polygon points="5.7,5.2 9.1,4.9 9.4,8.9 5.8,9.2" fill="#566070" opacity="0.85" />
+          <pattern id="stone-path-pattern" width="16" height="16" patternUnits="userSpaceOnUse" stroke="#423932" stroke-width="0.12">
+            <rect width="16" height="16" fill="#514841" stroke="none" />
           </pattern>
           <pattern id="bamboo-web-pattern" width="12" height="12" patternUnits="userSpaceOnUse">
             <rect width="12" height="12" fill="rgba(101, 163, 13, 0.28)" />
@@ -3943,10 +3943,10 @@ permalink: /lote/
             <line x1="945.8" y1="384.6" x2="961.0" y2="387.7" stroke="rgba(226, 232, 240, 0.74)" stroke-width="1.1" pointer-events="none" />
             <line x1="943.0" y1="388.4" x2="958.8" y2="392.0" stroke="rgba(226, 232, 240, 0.74)" stroke-width="1.1" pointer-events="none" />
             <line x1="941.4" y1="392.3" x2="958.2" y2="396.4" stroke="rgba(253, 230, 138, 0.85)" stroke-width="1.25" pointer-events="none" />
-            <!-- Canteiro Lateral Leste de Pedra c/ Espada-de-São-Jorge + Tonel Azul SE (946.8, 304.8) + Pilares de Tijolo nas Curvas Leste (994.5, 254.5) e Oeste (801.5, 235.5) -->
+            <!-- Canteiro Lateral Leste de Pedra c/ Espada-de-São-Jorge + Tonel Azul SE (946.8, 304.8) + Pilares de Tijolo nas Curvas Leste (1004.2, 252.5) e Oeste (801.5, 235.5) -->
             <polygon points="953.4,241.0 957.6,241.5 952.6,300.5 948.6,300.0" fill="rgba(22, 101, 52, 0.72)" stroke="#cbd5e1" stroke-width="0.85" pointer-events="none" />
             <circle cx="946.8" cy="304.8" r="2.5" fill="#1d4ed8" stroke="#93c5fd" stroke-width="0.7" pointer-events="none" />
-            <rect x="992.1" y="252.1" width="4.8" height="4.8" rx="0.7" fill="#c2410c" stroke="#fed7aa" stroke-width="0.8" pointer-events="none" />
+            <rect x="1001.8" y="250.1" width="4.8" height="4.8" rx="0.7" fill="#c2410c" stroke="#fed7aa" stroke-width="0.8" pointer-events="none" />
             <rect x="798.9" y="233.1" width="5.2" height="4.8" rx="0.7" fill="#c2410c" stroke="#fed7aa" stroke-width="0.85" pointer-events="none" />
           </g>
         </g>
@@ -4549,6 +4549,7 @@ permalink: /lote/
           </div>
         </div>
 
+        <div id="spotlight-growth" class="small text-light mb-1"></div>
         <div id="spotlight-line-3" class="small text-light opacity-75 mb-2"></div>
 
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
@@ -5480,6 +5481,11 @@ permalink: /lote/
     </div>
   </div>
 
+  <p id="plant-detail-growth" class="small text-light"></p>
+  <p id="plant-detail-source" class="small" hidden>
+    <a class="link-info d-inline-block py-2" target="_blank" rel="noopener noreferrer"></a>
+    <span class="text-light"> (abre em nova aba, requer internet)</span>
+  </p>
   <div id="plant-detail-photos-wrap" class="mb-3" hidden>
     <div class="small text-warning fw-semibold mb-1">
       <i class="bi bi-camera-fill me-1" aria-hidden="true"></i>Registros Fotográficos desta Espécie em Paraíso
@@ -5511,13 +5517,20 @@ permalink: /lote/
   {{ site.data.lote_snapshots | jsonify }}
 </script>
 
-<script src="/assets/js/lote-3d-diorama.js?v=44"></script>
-<script src="/assets/js/lote-manager.js?v=39"></script>
+<script src="/assets/js/lote-nature.js?v=1"></script>
+<script src="/assets/js/lote-stone.js?v=1"></script>
+<script src="/assets/js/lote-3d-diorama.js?v=47"></script>
+<script src="/assets/js/lote-manager.js?v=40"></script>
 <script>
   (function () {
     'use strict';
 
     document.addEventListener('DOMContentLoaded', function () {
+      if ('serviceWorker' in navigator && window.isSecureContext) {
+        navigator.serviceWorker.register('/lote/service-worker.js').catch(function () {
+          // In private browsing the in-memory simulation still works without storage.
+        });
+      }
       var Lote = window.LoteManager;
       if (!Lote) return;
 
@@ -5610,8 +5623,14 @@ permalink: /lote/
               }
             }
 
+            var migrateHeights = !localStorage.getItem('ideiame_lote_alturas_2026');
             plants = defaultPlants.map(function (defPlant) {
               var merged = Object.assign({}, defPlant, savedById[defPlant.id] || {});
+              // Older saves predate the field heights. Only fill blanks on unchanged pin lists.
+              if (migrateHeights && ['canela', 'jequitiba-branco', 'pinheiro-do-parana'].includes(defPlant.id) &&
+                  !merged.altura_m && defPlant.altura_m && merged.mapa_x === defPlant.mapa_x && merged.mapa_y === defPlant.mapa_y) {
+                merged.altura_m = defPlant.altura_m;
+              }
               // Ensure all peaches belong to the first batch (Set/2022)
               if ((merged.id || '').indexOf('pessego') !== -1 || (merged.nome_popular || '').toLowerCase().indexOf('pêssego') !== -1) {
                 merged.plantio = 'Set/2022';
@@ -5659,6 +5678,7 @@ permalink: /lote/
             localStorage.setItem(Lote.STORAGE_KEY_PLANTS, JSON.stringify(plants));
           }
         }
+        localStorage.setItem('ideiame_lote_alturas_2026', '1');
       } catch (e) {
         // Ignore storage errors in private mode
       }
@@ -6311,6 +6331,8 @@ permalink: /lote/
       var spotlightPlantName = document.getElementById('spotlight-plant-name');
       var spotlightPlantNote = document.getElementById('spotlight-plant-note');
       var spotlightSciFamily = document.getElementById('spotlight-sci-family');
+      var spotlightGrowth = document.getElementById('spotlight-growth');
+      var growthSummary = document.getElementById('diorama-growth-summary');
       var spotlightLine3 = document.getElementById('spotlight-line-3');
       var spotlightPlantioBadge = document.getElementById('spotlight-plantio-badge');
       var spotlightCoordsInfo = document.getElementById('spotlight-coords-info');
@@ -7039,6 +7061,7 @@ permalink: /lote/
       }
 
       // Render Plant Pins on the Proportional SVG Map with Smart Angular Label Rotation & Multi-Pin support
+      var refreshCanopyRings;
       function renderMapPins() {
         var zScale = getEffectiveVisualPinScale();
         normalizeMapElementLabels(isMobileReadOnlyMode() ? Math.max(0.55, zScale * 1.15) : Math.max(1, currentZoomScale || 1));
@@ -7227,21 +7250,27 @@ permalink: /lote/
         if (svgPinsLayer) {
           svgPinsLayer.style.display = activeLayerState.plants ? '' : 'none';
         }
-        renderCanopyRingsOverlay(pinnedItems, matchedIds, hasAnyFocusContext, isFewPlantResults);
+        // Reuse the current layout when only the growth year changes.
+        refreshCanopyRings = function () {
+          renderCanopyRingsOverlay(pinnedItems, matchedIds, hasAnyFocusContext, isFewPlantResults);
+        };
+        refreshCanopyRings();
         renderBiodiversityMapPins(zScale);
         renderCalibratorHandlesOverlay();
       }
 
       // Render 1:1 scale botanical canopy circles (measured via DJI Mini 5 Pro CHM or estimated by ontogeny)
       function resolvePinCanopyDiameterMeters(plantObj, pinIndex, pinObj) {
-        if (pinObj && typeof pinObj.copaD === 'number' && pinObj.copaD > 0) {
+        // Calibration always edits the survey, even when previewing a later year.
+        var year = calibratorActive ? 2026 : (dioramaGrowthYear || 2026);
+        if (year === (Number(plantObj.ano_medicao) || 2026) && pinObj && typeof pinObj.copaD === 'number' && pinObj.copaD > 0) {
           return { diameterM: pinObj.copaD, isMeasured: true };
         }
         if (window.LoteDiorama3D && window.LoteDiorama3D.computeTreeOntogeny) {
-          var onto = window.LoteDiorama3D.computeTreeOntogeny(plantObj, 2026, pinIndex || 0);
+          var onto = window.LoteDiorama3D.computeTreeOntogeny(plantObj, year, pinIndex || 0);
           return {
-            diameterM: Math.max(0.24, Number(onto.crownDiameterM || (onto.crownRadiusM * 2)) || 0.5),
-            isMeasured: Boolean(onto.measuredCrownDiameterM)
+            diameterM: onto.crownDiameterM,
+            isMeasured: year === onto.referenceYear && Boolean(onto.measuredCrownDiameterM)
           };
         }
         return { diameterM: 1.2, isMeasured: false };
@@ -7265,7 +7294,8 @@ permalink: /lote/
           var catObj = categoryMap[p.categoria_id] || { cor_hex: '#10b981' };
           var color = catObj.cor_hex || '#10b981';
           var canopyInfo = resolvePinCanopyDiameterMeters(p, it.pinIndex, pinObj);
-          var radiusPx = Math.max(2.2, Lote.metersToPx(canopyInfo.diameterM * 0.5));
+          if (!canopyInfo.diameterM) continue;
+          var radiusPx = Lote.metersToPx(canopyInfo.diameterM * 0.5);
           var isVis = Boolean(matchedIds[p.id]);
           var isSelected = selectedSpotlightPlantId === p.id || selectedPlantIds.indexOf(p.id) !== -1;
           var isHov = hoveredCorrelatedPlantId === p.id || hoveredSearchPlantId === p.id;
@@ -7909,12 +7939,40 @@ permalink: /lote/
         });
       }
 
+      function describeGrowth(plant, index) {
+        var year = dioramaGrowthYear || 2026;
+        var tree = window.LoteDiorama3D.computeTreeOntogeny(plant, year, index);
+        if (tree.stage === 'seedling') return year + ' · Antes do plantio';
+        function size(meters, measurement) {
+          var recorded = year === tree.referenceYear && measurement !== null;
+          return (recorded ? '' : '≈ ') + meters.toFixed(2).replace('.', ',') + ' m' + (recorded ? ' (registro)' : '');
+        }
+        var season = window.LoteDiorama3D.computePlantSeasonState(plant, dioramaSolarDate);
+        var cue = '';
+        if (tree.fruitingIntensity && season.flowers) cue = ' · Florada simulada';
+        else if (tree.fruitingIntensity && tree.profile.fruitMonths && season.fruitAllowed) cue = ' · Frutos simulados';
+        else if (season.leafFraction === 0) cue = ' · Sem folhas';
+        else if (season.leafFraction < 0.7) cue = ' · Folhagem rala';
+        return year + ' · ' + tree.stageLabel + ' · Altura ' + size(tree.heightM, tree.measuredHeightM)
+          + ' · Copa Ø ' + size(tree.crownDiameterM, tree.measuredCrownDiameterM) + cue;
+      }
+
+      function updateGrowthReadout(plant) {
+        if (!window.LoteDiorama3D) return;
+        var summary = plant ? describeGrowth(plant, selectedSpotlightPinIndex) : '';
+        if (spotlightGrowth) spotlightGrowth.textContent = summary;
+        if (growthSummary) growthSummary.textContent = plant
+          ? plant.nome_popular + ' · ' + summary
+          : 'Selecione uma planta para acompanhar a altura e a copa ao longo dos anos.';
+      }
+
       function renderSpotlightDock() {
         if (!spotlightDock || !spotlightIdleBar || !spotlightActiveCard) return;
         var pObj = selectedSpotlightPlantId
           ? plants.find(function (item) { return item.id === selectedSpotlightPlantId; })
           : null;
 
+        updateGrowthReadout(pObj);
         if (!pObj) {
           spotlightIdleBar.hidden = false;
           spotlightActiveCard.hidden = true;
@@ -10003,6 +10061,8 @@ permalink: /lote/
       // Alternating 3D Isometric Diorama (isomap.app) & First-Person Walkthrough
       // =========================================================================
       var Diorama3D = window.LoteDiorama3D || null;
+      var pavingPattern = document.getElementById('stone-path-pattern');
+      if (pavingPattern && window.LoteStone) window.LoteStone.paintMapPattern(pavingPattern);
       var activeBaseView = 'satellite'; // 'satellite' | 'diorama' | 'walk'
       var dioramaViewer = null;
       var isDioramaSkippedByBrowser = false;
@@ -10066,7 +10126,8 @@ permalink: /lote/
           : false;
 
         dioramaViewer.updateWorldState({
-          plants: filteredPlants3D,
+          plants: plants,
+          visiblePlants: filteredPlants3D,
           biodiversity: filteredBio3D,
           categoryMap: categoryMap,
           layerState: Object.assign({}, activeLayerState),
@@ -10093,6 +10154,14 @@ permalink: /lote/
       var pointThumbHint = document.getElementById('point-thumb-tooltip-hint');
 
       var plantDetailDialog = document.getElementById('plant-detail-dialog');
+      var plantSource = document.getElementById('plant-detail-source');
+      var plantSourceLink = plantSource.querySelector('a');
+      var leafReferences = {
+        pitanga: ['Pitangueira · Embrapa (PDF)', 'https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1140887/1/Especies-Arboreas-Brasileiras-vol-2-Pitangueira.pdf#page=5'],
+        citrus: ['Citros · UF/IFAS', 'https://ask.ifas.ufl.edu/publication/ST169'],
+        guava: ['Goiabeira · University of South Florida', 'https://plantatlas.usf.edu/flip/plant.aspx?id=44'],
+        araucaria: ['Araucária · Embrapa (PDF)', 'https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1017892/1/ArvoresdaSerradosTapes1.pdf#page=76']
+      };
       var btnClosePlantDetail = document.getElementById('btn-close-plant-detail-dialog');
       var btnPlantDetailDone = document.getElementById('btn-plant-detail-done');
       var btnPlantDetailEdit = document.getElementById('btn-plant-detail-edit');
@@ -10229,11 +10298,17 @@ permalink: /lote/
         if (batchEl) {
           var batchTxt = (pObj.plantio || '') + ' • Qtd: ' + (pObj.quantidade || '1');
           if (window.LoteDiorama3D && window.LoteDiorama3D.computeTreeOntogeny) {
-            var onto = window.LoteDiorama3D.computeTreeOntogeny(pObj, dioramaGrowthYear, pinIdx || 0);
-            var hTxt = onto.heightLabel || (onto.heightM < 1.0 ? Math.round(onto.heightM * 100) + 'cm' : onto.heightM.toFixed(1) + 'm');
-            var cDiamTxt = onto.crownDiameterM ? (' • Ø copa ' + onto.crownDiameterM.toFixed(1) + 'm') : '';
-            var srcTag = onto.measuredFromDrone ? ' [Drone]' : '';
-            batchTxt += ' • Em ' + dioramaGrowthYear + ': ' + onto.stageLabel + ' (~' + hTxt + cDiamTxt + ')' + srcTag;
+            var profile = window.LoteDiorama3D.classifyPlantArchitecture(pObj);
+            var reference = profile.subType === 'mango'
+              ? ['Mangueira · UF/IFAS', 'https://ask.ifas.ufl.edu/publication/ST404']
+              : leafReferences[profile.leafType];
+            plantSource.hidden = !reference;
+            if (reference) {
+              plantSourceLink.textContent = 'Referência botânica · ' + reference[0];
+              plantSourceLink.href = reference[1];
+            }
+            document.getElementById('plant-detail-growth').textContent = describeGrowth(pObj, pinIdx || 0)
+              + ' · ' + profile.habitLabel + '. ' + profile.leafMorphology + '.';
           }
           batchEl.textContent = batchTxt;
         }
@@ -10446,11 +10521,12 @@ permalink: /lote/
             btn.appendChild(ic);
             btn.appendChild(sp);
             btn.addEventListener('click', function () {
-              var chips = dioramaWalkPresetsGroup.querySelectorAll('.walk-preset-chip');
+              var chips = dioramaWalkPresetsGroup.children;
               for (var k = 0; k < chips.length; k++) {
                 chips[k].setAttribute('aria-pressed', chips[k] === btn ? 'true' : 'false');
               }
               dioramaViewer.teleportWalkPreset(preset.id);
+              announceStatus('Ponto de partida · ' + preset.label);
               if (dioramaCanvasFocus) dioramaCanvasFocus.focus({ preventScroll: true });
             });
             dioramaWalkPresetsGroup.appendChild(btn);
@@ -10729,7 +10805,11 @@ permalink: /lote/
       function updateSolarControls() {
         if (!dioramaSunSlider || !solarDateInput || !Diorama3D) return;
         dioramaSunHour = Number(dioramaSunSlider.value);
+        var previousDate = dioramaSolarDate;
         dioramaSolarDate = solarDateInput.value || '2026-12-21';
+        if (previousDate !== dioramaSolarDate) {
+          updateGrowthReadout(plants.find(function (item) { return item.id === selectedSpotlightPlantId; }));
+        }
         var sun = Diorama3D.computeSunState(dioramaSunHour, dioramaSolarDate);
         var time = formatSunHourLabel(dioramaSunHour);
         if (dioramaSunReadout) dioramaSunReadout.textContent = time;
@@ -10795,19 +10875,15 @@ permalink: /lote/
         var onGrowthSliderInput = function () {
           dioramaGrowthYear = parseInt(dioramaGrowthSlider.value, 10) || 2026;
           if (dioramaGrowthReadout) dioramaGrowthReadout.textContent = String(dioramaGrowthYear);
-          var desc = dioramaGrowthYear <= 2023
-            ? 'mudas jovens do pomar base'
-            : (dioramaGrowthYear <= 2026
-              ? 'pomar 2022 frutificando + mudas 2026 (<50cm e Jequitibá 1,40m)'
-              : (dioramaGrowthYear <= 2032
-                ? 'pomar sub-adulto em expansão'
-                : (dioramaGrowthYear <= 2038 ? 'agrofloresta adulta estratificada' : 'dossel maduro com emergentes Jequitibá, Araucária e Palmeiras')));
-          syncBrandSlider(dioramaGrowthSlider, 'Ano ' + dioramaGrowthYear + ' (' + desc + ')');
+          syncBrandSlider(dioramaGrowthSlider, 'Porte estimado no fim de ' + dioramaGrowthYear);
+          updateGrowthReadout(plants.find(function (item) { return item.id === selectedSpotlightPlantId; }));
+          if (activeLayerState.canopies && !calibratorActive && refreshCanopyRings) refreshCanopyRings();
           updateHudEnvironmentIcons(Diorama3D ? Diorama3D.computeSunState(dioramaSunHour, dioramaSolarDate) : null);
           syncDioramaWorldState();
         };
         onGrowthSliderInput();
         dioramaGrowthSlider.addEventListener('input', onGrowthSliderInput);
+        dioramaGrowthSlider.addEventListener('change', function () { syncUrlWithShareState(); });
       }
 
       if (btnHudTime) {
@@ -10977,6 +11053,7 @@ permalink: /lote/
       syncUrlWithShareState = function () {
         if (isRestoringUrlState || !Lote.serializeShareStateToSearch) return;
         var nextSearch = Lote.serializeShareStateToSearch({
+          growthYear: dioramaGrowthYear,
           plantIds: selectedPlantIds,
           bioIds: selectedBioIds,
           view: activeBaseView,
@@ -11633,10 +11710,10 @@ permalink: /lote/
         });
       }
 
-      function panMapToMetersAdaptive(mx, my) {
+      function panMapToMetersAdaptive(mx, my, observation) {
         if (!Number.isFinite(Number(mx)) || !Number.isFinite(Number(my))) return;
         if (activeBaseView !== 'satellite' && dioramaViewer) {
-          dioramaViewer.focusWorldPoint(Number(mx), Number(my), activeBaseView === 'diorama' ? 16.0 : undefined);
+          dioramaViewer.focusWorldPoint(Number(mx), Number(my), activeBaseView === 'diorama' ? 16.0 : undefined, observation);
         } else {
           panAndZoomMapToMeters(Number(mx), Number(my), Math.max(currentZoomScale || 1, 1.8), true);
         }
@@ -11770,7 +11847,7 @@ permalink: /lote/
         if (nowSelected) {
           triggerHeartbeatPulseWindow();
           if (options.panToPin && Lote.hasValidCoords(bObj)) {
-            panMapToMetersAdaptive(bObj.mapa_x, bObj.mapa_y);
+            panMapToMetersAdaptive(bObj.mapa_x, bObj.mapa_y, bObj);
           }
         } else if (selectedPlantIds.length === 0 && selectedBioIds.length === 0) {
           clearHeartbeatPulseWindow();
@@ -12259,6 +12336,10 @@ permalink: /lote/
         }
         var parsed = Lote.parseShareStateFromSearch(window.location.search);
         isRestoringUrlState = true;
+        if (dioramaGrowthSlider && parsed.growthYear !== dioramaGrowthYear) {
+          dioramaGrowthSlider.value = String(parsed.growthYear);
+          onGrowthSliderInput();
+        }
 
         var validPlantIds = {};
         for (var i = 0; i < plants.length; i++) validPlantIds[plants[i].id] = plants[i];
@@ -12322,6 +12403,18 @@ permalink: /lote/
         refreshEmbeddedMapMenus();
         isRestoringUrlState = false;
 
+        // Direct walking links may start at a named viewpoint. A selected
+        // plant or observation still takes priority over the starting point.
+        if (activeBaseView === 'walk' && !selectedPlantIds.length && !selectedBioIds.length && dioramaWalkPresetsGroup) {
+          var start = new URLSearchParams(window.location.search).get('start');
+          if (start) {
+            var button = Array.from(dioramaWalkPresetsGroup.children).find(function (btn) {
+              return btn.dataset.walkPreset === start;
+            });
+            if (button) button.click();
+          }
+        }
+
         // Pan smoothly to first selected item if present in shared URL
         if (selectedPlantIds.length > 0) {
           var firstPl = validPlantIds[selectedPlantIds[0]];
@@ -12335,7 +12428,7 @@ permalink: /lote/
           var firstBio = validBioIds[selectedBioIds[0]];
           if (firstBio && Lote.hasValidCoords(firstBio)) {
             requestAnimationFrame(function () {
-              panMapToMetersAdaptive(firstBio.mapa_x, firstBio.mapa_y);
+              panMapToMetersAdaptive(firstBio.mapa_x, firstBio.mapa_y, firstBio);
             });
           }
         }

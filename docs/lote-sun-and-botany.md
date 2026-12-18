@@ -10,7 +10,7 @@ At solar noon on the reference dates in 2026, the model gives about 86.8° altit
 
 ## Plant details
 
-Existing inventory identities, positions, growth profiles and drone measurements are preserved. New geometry adds recognizable leaf silhouettes rather than textures or high-resolution meshes:
+The renderer uses procedural foliage, preserving inventory identities, coordinates and recorded dimensions.
 
 - Bismarck palm: connected, pleated silver-blue fans, based on the fan/feather distinctions in [UF/IFAS's palm reference](https://ask.ifas.ufl.edu/publication/ep009).
 - Feather palms: paired leaflets along arching fronds, keeping their silhouette distinct from fan palms.
@@ -18,6 +18,45 @@ Existing inventory identities, positions, growth profiles and drone measurements
 - Mango: predominantly green broad crowns with restrained bronze flush and narrow, hanging lanceolate leaf accents, based on [UF/IFAS's mango description](https://ask.ifas.ufl.edu/publication/ST404).
 - Deciduous figs, Prunus, pome fruits and grapevines: illustrative autumn thinning, winter branches and spring foliage. Citrus and palms retain foliage. Sakura foliage is green outside its illustrated blossom period.
 
-Seasonal plant timing is deliberately schematic. [Epagri's work on peach flowering in Santa Catarina](https://publicacoes.epagri.sc.gov.br/rac/article/view/1538) describes its temperature dependence; cultivar, pruning and local weather prevent a fixed calendar from being a field prediction. The visual leaf/bloom cycle is not a harvest forecast. Existing age-based fruit accents are suppressed on dormant deciduous trees, but other species' fruit accents remain identifiers rather than real-time fruiting claims.
+Seasonal plant timing is deliberately schematic. [Epagri's work on peach flowering in Santa Catarina](https://publicacoes.epagri.sc.gov.br/rac/article/view/1538) describes its temperature dependence; cultivar, pruning and local weather prevent a fixed calendar from being a field prediction. The visual leaf/bloom cycle is not a harvest forecast. The month windows combine the seasons in `_data/lote_categorias.csv` with flowering and fruit records in `_data/lote.csv`. For example, the white peach was photographed in flower on June 3, 2024 and the ingá pod on February 17, 2024. Some photos predate the current planting. They inform the variety’s calendar only. Species without a calendar may still have illustrative fruit accents.
 
-All calculations, geometry and controls run locally after assets load. No runtime API, new package, image texture or external script is needed. Automated checks cover seasonal altitude/daylight, bearings, the survey rotation, leap days, midnight, deciduous/evergreen distinctions, finite meshes and a budget of fewer than 1,000 added triangles for each tested individual plant.
+## Leaf scale, color and light
+
+Open a [2034 pitanga walk](/lote/index.html?plants=pitanga-preta&view=walk&q=pitang&year=2034) and use **Ver detalhes** or **E** for the botanical reference. The shared year controls tree size. The season control determines whether fruit, flowers or bare branches appear.
+
+- [Embrapa’s pitangueira description](https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1140887/1/Especies-Arboreas-Brasileiras-vol-2-Pitangueira.pdf#page=5) gives blade lengths of 2.5–7 cm. [Unipampa](https://cursos.unipampa.edu.br/cursos/turismo/pitangueira/) describes opposite leaves and shedding bark. Both pitanga varieties use a 4.5 cm design length, dense pairs, copper tips and irregular bark patches. Their leaf color is an estimate pending a close-up at the lot.
+- The citrus texture uses alternate leaves and an 8 cm design length. [UF/IFAS describes citrus leaf arrangement](https://ask.ifas.ufl.edu/publication/ST169) and [gives a 6.25–11.25 cm range for lemon](https://ask.ifas.ufl.edu/publication/HS402). This is a shared visual approximation across the citrus group. Actual blades differ by species and cultivar.
+- Guava gets larger opposite blades with pronounced lateral veins following the [University of South Florida description](https://plantatlas.usf.edu/flip/plant.aspx?id=44).
+
+The citrus palette comes from the lot’s [Limão Galego thumbnail](../images/lote/biodiversidade/thumbs/fruto-limao-galego.jpg). Select pixels with G > 1.06 R, G > 1.18 B, G > 35 and all channels below 235. Sort by G, split into four equal groups and round the mean RGB of each group. This gave `#33401c`, `#526234`, `#71844a` and `#9bb067`. Lighting, fruit and background vegetation can influence these samples. A color chart in future field pictures would improve comparison across dates.
+
+The browser draws ten foliage patterns, flower clusters and fifteen butterfly and moth patterns into a single 2048 × 2048 texture. Each shoot is an angled surface with cutouts between leaves. Blade lengths determine relative size and spacing within a shoot. Shoot span varies with tree size and competition, so a blade on screen cannot be used as a ruler. The shader combines sky fill with sunlight on both sides. Mipmaps reduce distant shimmer. Bark grain and mottling use world coordinates. The shader animates wing hinges, water, fire and selection pulses without rebuilding trees. Reduced motion holds the scene still.
+
+## Wildlife
+
+The [butterfly](/lote/index.html?bio=borboleta-prateada-maracuja&view=walk&q=prateada) and [caterpillar](/lote/index.html?bio=lagarta-do-limoeiro&view=walk&q=lagarta-do-limoeiro) are enlarged inspection models at the recorded observation coordinates. The walking camera aims down for a closer view. Wing colors, markings, larval bands, hair and horns are simplified from the local photo collection. Other arthropods, fungi, birds and the toad share models by body form. These markers illustrate past observations. They do not simulate population, current presence or exact anatomy.
+
+## Growth and observations
+
+The year slider shows approximate size at year end. The solar date independently controls light, foliage and seasonal accents. Before planting, the 2D inventory pin remains available for editing. Its crown, 3D tree, plaque and inspection target appear from its planting year onward.
+
+The 2026 heights for eight canelas, the araucária and the jequitibá came from the previous model’s documented site references. They now live in `altura_m` in pin order. The label “registro” identifies an inventory value in its reference year. “≈” identifies a calculated dimension, including any projection beyond that year. Empty fields stay empty in exports. A missing coordinate never creates a synthetic planting.
+
+The model uses a saturating height curve `(1 − exp(−k × t))^p`. Establishment slows early growth for most woody plants. A stable seed from the inventory ID and pin index varies the rate by up to 6%. Measured dimensions divide the trajectory into two parts. Earlier sizes interpolate up to the observation, and subsequent growth uses the remaining fraction of the species curve. A large transplanted seedling therefore need not reach its full adult size the next year. The crown has its own measurement and exponent. Palms spread fronds early, while tall forest leaders invest more in height. Stage labels describe relative size. Reproductive age is evaluated separately.
+
+For competition, a sweep across the map finds intersecting crown footprints and compares their vertical spans above local terrain. The most obstructed direction can lose up to 52% of its branch reach. This uses the complete planted inventory even while searching. The 2D circle gives nominal spread, while the 3D outline can be asymmetric. Shadows project from the crown base and top with limited low-sun stretch. Leaf loss reduces opacity.
+
+The numerical rates, orchard-scale targets, retention fractions and competition limits are visual heuristics. They assume survival and do not simulate frost, pruning, soil, irrigation or annual yield. A banana represents the size of a continuing mat across generations of shoots.
+
+## Botanical references and identification
+
+- [Embrapa’s pitangueira profile](https://www.embrapa.br/en/web/agencia-de-informacao-tecnologica/territorios/territorio-mata-sul-pernambucana/atividades-economicas/cultivos/fruticultura/pitanga/aspectos-botanicos-clima-e-solo) describes the dense, rounded crown. [Ciência Hoje das Crianças on pitangatuba](https://cienciahoje.periodicos.capes.gov.br/storage/acervo/chc/chc_243.pdf#page=18) describes a smaller, more open shrub.
+- [Embrapa on native Myrtaceae in southern Brazil](https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/744946/1/documento129.pdf) informs the spring flowering and fruit windows. Jabuticaba flowers and fruit grow on wood.
+- [Embrapa’s seedling guide](https://ainfo.cnptia.embrapa.br/digital/bitstream/doc/1157385/1/Guia-de-mudas-Livro-Cpact.pdf) and [guajuvira profile](https://www.infoteca.cnptia.embrapa.br/bitstream/doc/287313/1/circtec97.pdf) inform the species distinctions, including simple guajuvira leaves and partial winter thinning.
+- [Ingá in agroforestry](https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/908261/1/george2.pdf) informs early canopy expansion. [Embrapa’s jatobá description](https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/408645/1/Jatoba-Hymenaea.pdf) informs the paired leaflets.
+- [Árvores da Serra dos Tapes](https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1017892/1/ArvoresdaSerradosTapes1.pdf#page=76) describes the transition from conical to umbrella-shaped araucária. [Embrapa’s pupunha guide](https://www.embrapa.br/en/busca-de-publicacoes/-/publicacao/1125588/propagacao-clonal-por-perfilhos-em-pupunheira) describes basal shoots.
+- The inventory pairs “Jequitibá-Branco” with *Cariniana legalis*. [Embrapa uses jequitibá-rosa for this species](https://ainfo.cnptia.embrapa.br/digital/bitstream/item/16902/1/JequitibaRosa_2004.pdf). The model follows the scientific name and preserves the local label pending field identification.
+
+## Offline verification
+
+The service worker is scoped to `/lote/`. It caches the embedded inventory, simulation, local styles and map, then attempts to cache the existing layout styles and photo collection. A failed photo download does not block the model. Keep the versioned script URLs in the worker and the page in sync when updating the engine. No runtime botanical service is required. Run `node --test tests/js/lote*.test.js` for the inventory, solar, mesh and interaction checks.
