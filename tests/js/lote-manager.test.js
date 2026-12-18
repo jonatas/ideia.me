@@ -1040,7 +1040,7 @@ test('3D LiDAR house scan calibration: true see-through West/East/North/South wi
   assert.ok(wins.length >= 15, `Expected >= 15 LiDAR-calibrated windows across North, West, West-return, East, and South walls, got ${wins.length}`);
   assert.ok(wins.some((w) => w.id === 'west-panoramic-sofa' && w.wall === 'west'), 'Must include Tall Panoramic West Sofa Window');
   assert.equal(wins.filter((w) => w.id.startsWith('west-clerestory-')).length, 4, 'West wall must place all 4 horizontal clerestory ribbon windows beneath the instrument gallery');
-  assert.ok(wins.some((w) => w.id === 'west-setback-eave' && w.wall === 'west-return'), 'West setback return wall must include eave clerestory window above medals rack');
+  assert.ok(wins.some((w) => w.id === 'west-setback-eave' && w.wall === 'west-return'), 'West setback return wall must include eave clerestory window above conference passes');
   assert.ok(wins.some((w) => w.id === 'east-panoramic-lake' && w.wall === 'east'), 'East wall must include Tall Panoramic Lake Window');
   assert.equal(wins.filter((w) => w.id.startsWith('east-kitchen-')).length, 3, 'East wall must place the 3 horizontal kitchen windows above stove, counter & sink');
   assert.ok(wins.some((w) => w.id === 'south-west-multipane' && w.wall === 'south'), 'South gable wall must include see-through West multi-pane window');
@@ -1380,4 +1380,15 @@ test('Front-door curved stairs climb flush onto stone car ramp and bamboo organ 
   const wallOrganBio = biodiversity.find((b) => b.id === 'construcao-muro-pedra-orgao-bambu');
   assert.ok(Number(organBio.mapa_x) >= 91.8 && Number(organBio.mapa_x) <= 94.1, 'atelie-orgao-bambu-cairns-rio pin must sit in the carved right-hand bank');
   assert.ok(Number(wallOrganBio.mapa_x) >= 91.8 && Number(wallOrganBio.mapa_x) <= 94.2, 'construcao-muro-pedra-orgao-bambu pin must sit in the carved right-hand bank');
+});
+
+test('Conference passes face a reachable first-floor walk preset beside the piano', () => {
+  const scene = require('../../assets/js/lote-3d-diorama.js');
+  const preset = scene.WALK_PRESETS.find(p => p.id === 'conference-wall');
+  const eye = scene.resolveWalkerSurface(preset);
+  assert.equal(eye.y, 5.42);
+  const rack = scene.fromHouseLocal(-3.42, 0.32);
+  const dx = rack.x - preset.x, dz = rack.z - preset.z;
+  assert.ok(Math.abs(Math.atan2(dx, -dz) * 180 / Math.PI - preset.yawDeg) < 10);
+  assert.ok(Math.abs(Math.atan2(6.49 - eye.y - eye.eyeOffset, Math.hypot(dx, dz)) * 180 / Math.PI - preset.pitchDeg) < 5);
 });

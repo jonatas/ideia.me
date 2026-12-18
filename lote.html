@@ -243,6 +243,30 @@ permalink: /lote/
     cursor: grab;
   }
 
+  #diorama-talks {
+    position: absolute;
+    inset: 0 auto auto 0;
+    z-index: 3;
+    border-radius: 6px;
+  }
+  #diorama-talks span {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    transform: translateX(-50%);
+    padding: 5px 10px;
+    white-space: nowrap;
+    font: 700 12px system-ui, sans-serif;
+    background: #091324;
+    color: #fff3ad;
+    border: 1px solid #ffc85e;
+    border-radius: 16px;
+  }
+  #diorama-talks:is(:hover, :focus-visible) {
+    outline: 2px solid #ffc85e;
+    background: #ffdf7020;
+  }
+
   #lote-diorama-hud-canvas:active {
     cursor: grabbing;
   }
@@ -4482,6 +4506,7 @@ permalink: /lote/
         <div id="lote-diorama-canvas-focus" class="lote-diorama-canvas-wrap" tabindex="0" role="application" aria-label="Diorama 3D interativo e caminhada em primeira pessoa pelo terreno de Paraíso. Em Caminhar 3D use W A S D ou as setas para andar e arraste para olhar ao redor.">
           <canvas id="lote-diorama-gl-canvas"></canvas>
           <canvas id="lote-diorama-hud-canvas"></canvas>
+          <a id="diorama-talks" href="/talks" aria-label="Crachás de conferências — ver palestras" aria-keyshortcuts="E" hidden><span>Palestras ↗</span></a>
         </div>
 
         <button type="button" id="btn-diorama-touch-inspect" class="diorama-ctrl-btn diorama-inspect-action" aria-label="Ver detalhes do objeto mais próximo">Ver detalhes</button>
@@ -5524,7 +5549,7 @@ permalink: /lote/
 <script src="/assets/js/lote-wildlife.js?v=2"></script>
 <script src="/assets/js/lote-nature.js?v=3"></script>
 <script src="/assets/js/lote-stone.js?v=2"></script>
-<script src="/assets/js/lote-3d-diorama.js?v=52"></script>
+<script src="/assets/js/lote-3d-diorama.js?v=53"></script>
 <script src="/assets/js/lote-manager.js?v=41"></script>
 <script>
   (function () {
@@ -10084,6 +10109,13 @@ permalink: /lote/
       var dioramaStageEl = document.getElementById('lote-diorama-3d-stage');
       var dioramaGlCanvas = document.getElementById('lote-diorama-gl-canvas');
       var dioramaHudCanvas = document.getElementById('lote-diorama-hud-canvas');
+      var talksLink = document.getElementById('diorama-talks');
+      talksLink.addEventListener('click', function (event) {
+        if (!navigator.onLine && navigator.serviceWorker && navigator.serviceWorker.controller) {
+          event.preventDefault();
+          window.location.assign('/lote/talks.html');
+        }
+      });
       var dioramaCanvasFocus = document.getElementById('lote-diorama-canvas-focus');
       var mapFloatingControls2D = document.querySelector('.map-floating-controls');
       var map2dZoomGroup = document.getElementById('map-2d-zoom-group');
@@ -10449,6 +10481,7 @@ permalink: /lote/
         dioramaViewer = Diorama3D.createDioramaViewer({
           glCanvas: dioramaGlCanvas,
           hudCanvas: dioramaHudCanvas,
+          talksLink: talksLink,
           loteManager: Lote,
           onSelectPlant: function (plantId, pinIdx) {
             selectPlantInSpotlight(plantId, pinIdx || 0, {

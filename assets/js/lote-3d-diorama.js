@@ -67,7 +67,8 @@
     { id: 'lake-facade', label: 'Fachada 3 Pisos & Lago', x: 96.2, z: 4.9, yawDeg: 198, pitchDeg: 3, floorLevel: 0 },
     { id: 'inside-subsolo', label: 'Subsolo / Porão', x: 91.2, z: 17.6, yawDeg: 8, pitchDeg: -2, floorLevel: 1 },
     { id: 'inside-office', label: '1º Andar • Home Office', x: 92.2, z: 20.2, yawDeg: -16, pitchDeg: -3, floorLevel: 2 },
-    { id: 'music-wall', label: 'Parede de Instrumentos', icon: 'bi-music-note-beamed', x: 91.35, z: 20.92, yawDeg: -82, pitchDeg: -3, floorLevel: 2 },
+    { id: 'music-wall', label: 'Parede de Instrumentos', icon: 'bi-music-note-beamed', x: 91.35, z: 20.92, yawDeg: -89, pitchDeg: -3, floorLevel: 2 },
+    { id: 'conference-wall', label: 'Crachás de palestras', icon: 'bi-person-badge', x: 89.15, z: 21.88, yawDeg: -137, pitchDeg: -29, floorLevel: 2 },
     { id: 'upstairs-loft', label: '2º Andar • Mezanino & Varanda', x: 91.5, z: 16.3, yawDeg: 12, pitchDeg: -10, floorLevel: 3 },
     { id: 'terrace', label: 'Terraço Casa A-Frame', x: 92.4, z: 34.8, yawDeg: -5, pitchDeg: 4, floorLevel: 0 },
     { id: 'inside-dome', label: 'Dentro do Domo 6m', x: 98.58, z: 19.38, yawDeg: 76, pitchDeg: -16, floorLevel: 0 },
@@ -348,7 +349,10 @@
 
   // Keep explicit selections and the workshop available without projecting
   // distant outdoor inventory labels over the workstations.
-  function visibleRoomTargets(eye, targets) {
+  function visibleRoomTargets(eye, targets, floor) {
+    if (floor === 2) {
+      return targets.filter(function (t) { return t.isSelected || t.isHoveredExt; });
+    }
     var shop = buildingLocal(SCANNED_ATELIE, eye[0], eye[2]);
     if (Math.abs(shop.x) >= 3.72 || Math.abs(shop.z) >= 3.74) return targets;
     return targets.filter(function (t) {
@@ -4174,20 +4178,35 @@
         hPt(-3.28, 1.72, zN1 + 0.01), hPt(-3.56, 1.72, zN1 + 0.01),
         seeThroughGlassCol, glassFlag
       ]);
-      // Colorful finisher medals on lanyards hanging below the Setback Eave Clerestory Window (inst_07_true_perp_stairs_setback.jpg!)
-      mb.addLine(hPt(-3.58, 1.34, zN1 - 0.025), hPt(-3.25, 1.34, zN1 - 0.025), woodDark);
-      var ribbonCols = [[0.86, 0.22, 0.20, 1.0], [0.18, 0.52, 0.86, 1.0], [0.20, 0.68, 0.34, 1.0], [0.92, 0.72, 0.16, 1.0], [0.64, 0.28, 0.78, 1.0]];
-      for (var mdIdx = 0; mdIdx < 5; mdIdx++) {
-        var mdX = -3.55 + mdIdx * 0.072;
-        var mdBotY = 0.88 + (mdIdx % 2) * 0.07;
-        mb.addLine(hPt(mdX - 0.012, 1.34, zN1 - 0.028), hPt(mdX, mdBotY, zN1 - 0.032), ribbonCols[mdIdx]);
-        mb.addLine(hPt(mdX + 0.012, 1.34, zN1 - 0.028), hPt(mdX, mdBotY, zN1 - 0.032), ribbonCols[mdIdx]);
-        mb.addQuad(
-          hPt(mdX - 0.022, mdBotY - 0.044, zN1 - 0.034), hPt(mdX + 0.022, mdBotY - 0.044, zN1 - 0.034),
-          hPt(mdX + 0.022, mdBotY, zN1 - 0.034), hPt(mdX - 0.022, mdBotY, zN1 - 0.034),
-          [0.92, 0.76, 0.26, 1.0], 0
-        );
-      }
+      // Five conference passes below the small return window beside the piano.
+      // Slightly tilted cards, doubled woven straps, metal clips and printed stripes.
+      var rail = hPt(-3.42, 1.34, zN1 - 0.018);
+      mb.addBox(rail[0], rail[1], rail[2], 0.38, 0.027, 0.034, houseYaw, woodWarm, 23);
+      var ribbons = [[1, 0.24, 0.24, 1], [0.18, 0.72, 1, 1], [0.16, 0.93, 0.64, 1],
+        [1, 0.73, 0.12, 1], [0.81, 0.45, 1, 1]];
+      ribbons.forEach(function (color, i) {
+        var x = -3.565 + i * 0.073, y = [0.95, 1.03, 0.91, 1.01, 0.94][i];
+        var tilt = [-0.08, 0.06, -0.12, 0.09, -0.05][i];
+        function card(u, v, depth) {
+          return hPt(x + u + tilt * v, y + v - tilt * u, zN1 - 0.059 - depth);
+        }
+        function print(u, v, w, h, depth, ink) {
+          mb.addQuad(card(u, v, depth), card(u, v + h, depth), card(u + w, v + h, depth),
+            card(u + w, v, depth), ink, 0);
+        }
+        [-1, 1].forEach(function (side) {
+          var hook = x + side * 0.021;
+          mb.addQuad(hPt(hook - 0.007, 1.355, zN1 - 0.036), hPt(hook + 0.007, 1.355, zN1 - 0.036),
+            card(0.006, 0.014, 0), card(-0.006, 0.014, 0), color, 0);
+        });
+        print(-0.008, -0.008, 0.016, 0.027, 0.001, silverTrim);
+        print(-0.033, -0.095, 0.066, 0.095, 0, whiteFrame);
+        print(-0.033, -0.026, 0.066, 0.026, 0.002, color);
+        print(-0.033, -0.095, 0.066, 0.012, 0.002, color);
+        print(-0.025, -0.047, 0.047, 0.008, 0.002, woodDark);
+        print(-0.025, -0.061, 0.03, 0.005, 0.002, woodDark);
+        print(0.011, -0.076, 0.015, 0.015, 0.002, woodDark);
+      });
       mb.addQuad(hPt(hwStepIn, yF2Bot, zN1), hPt(hw2, yF2Bot, zN1), hPt(hw2, yF2Top, zN1), hPt(hwStepIn, yF2Top, zN1), pineInterior, 0);
       mb.addQuad(hPt(hw2, yF2Bot, zN1 + 0.02), hPt(hwStepIn, yF2Bot, zN1 + 0.02), hPt(hwStepIn, yF2Top, zN1 + 0.02), hPt(hw2, yF2Top, zN1 + 0.02), woodDark, 0);
       addReturnSlopeTri(hwStepIn, yF2Top, hw2, yF2Top, hwStepIn, yStepInTop);
@@ -8048,6 +8067,41 @@
       applyWalkerMove(walkState.x + dx, walkState.z + dz);
     }
 
+    // Project a native link over the lanyards. Keep it out of the tab order
+    // when viewed through the return wall, from other floors or in map mode.
+    var talksLink = options.talksLink;
+    var passes = { type: 'link', id: 'conference-wall', label: 'Palestras' };
+    function positionPasses(viewProj, eye, width, height) {
+      if (!talksLink) return false;
+      var local = toHouseLocal(eye[0], eye[2]);
+      var visible = cameraMode === 'walk' && walkState.floorLevel === 2 && !inspection &&
+        worldConfig.layerState.structures !== false && local.lz < 0.30 &&
+        Math.hypot(local.lx + 3.42, local.lz - 0.32) < 3.9;
+      if (visible) {
+        var base = computeTerrainElevation(91.4, 29.8);
+        var left = width, right = 0, top = height, bottom = 0;
+        // The return is oblique from the piano. Use all four projected corners.
+        for (var i = 0; i < 4; i++) {
+          var pos = fromHouseLocal(i < 2 ? -3.61 : -3.23, 0.32);
+          var corner = projectWorldToScreen(viewProj, pos.x, base + (i % 2 ? 1.37 : 0.80), pos.z, width, height);
+          if (!corner.w) { talksLink.hidden = true; return false; }
+          left = Math.min(left, corner.x);
+          right = Math.max(right, corner.x);
+          top = Math.min(top, corner.y);
+          bottom = Math.max(bottom, corner.y);
+        }
+        var cx = (left + right) / 2;
+        visible = cx > 0 && cx < width && top > 35 && top < height - 16;
+        if (visible) {
+          talksLink.style.transform = 'translate(' + Math.round(cx) + 'px,' + Math.round(top) + 'px) translateX(-50%)';
+          talksLink.style.width = clamp(right - left, 44, width * 0.7) + 'px';
+          talksLink.style.height = clamp(bottom - top, 44, height * 0.65) + 'px';
+        }
+      }
+      if (talksLink.hidden === visible) talksLink.hidden = !visible;
+      return visible;
+    }
+
     function renderHudOverlay(viewProj, eye, cssW, cssH, dpr) {
       if (!ctx2d || !meshCache) return;
       ctx2d.save();
@@ -8057,7 +8111,7 @@
       projectedItems = [];
       var targets = meshCache.pickTargets;
       if (cameraMode === 'walk' && !inspection && worldConfig.layerState.structures !== false) {
-        targets = visibleRoomTargets(eye, targets);
+        targets = visibleRoomTargets(eye, targets, walkState.floorLevel);
       }
       for (var i = 0; i < targets.length; i++) {
         var t = targets[i];
@@ -8090,6 +8144,7 @@
         cssH: cssH
       });
 
+      if (positionPasses(viewProj, eye, cssW, cssH)) closestTarget = passes;
       var occupiedBoxes = [];
 
       function canPlaceBox(x0, y0, w, h) {
@@ -8225,7 +8280,7 @@
       }
 
       // Bottom-center subtle [E] closest-object action bar on 3D HUD
-      if (closestTarget && !touchControls) {
+      if (closestTarget && closestTarget !== passes && !touchControls) {
         var promptText = '[E] Ver detalhes: ' + closestTarget.label +
           (cameraMode === 'walk' && closestDistM !== null ? ' (' + closestDistM.toFixed(1) + 'm)' : '');
         ctx2d.font = '700 11.5px system-ui, -apple-system, sans-serif';
@@ -8400,7 +8455,9 @@
     function triggerInspectTarget(target) {
       var tg = target || closestTarget;
       if (!tg) return null;
-      if (onInspectTarget) {
+      if (tg === passes) {
+        talksLink.click();
+      } else if (onInspectTarget) {
         onInspectTarget(tg);
       } else if (tg.type === 'plant') {
         onSelectPlant(tg.id, tg.pinIndex);
