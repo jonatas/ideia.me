@@ -981,6 +981,54 @@ test('DJI Mini 5 Pro drone pipeline: canopy/height per-pin metrics, 3D CHM ancho
   assert.ok(droneSkillMd.includes('--network none'), 'OpenDroneMap Docker workflow must enforce --network none air-gapped execution');
 });
 
+// Check the rendered mesh separately from walking logic, which can cross solid scenery.
+function mobileMeshBounds(scene, { center, yaw }) {
+  const { triangles } = scene.buildParaisoWorldMeshes({
+    plants: [], biodiversity: [], layerState: { structures: true }, loteManager: LoteManager, mobile: true, sunHour: 12
+  });
+  const cos = Math.cos(yaw), sin = Math.sin(yaw);
+  const faces = [];
+  for (let i = 0; i < triangles.length; i += 33) {
+    if (Math.abs(triangles[i] - center.x) > 6 || Math.abs(triangles[i + 2] - center.z) > 6) continue;
+    const points = [i, i + 11, i + 22].map(j => {
+      const x = triangles[j] - center.x, z = triangles[j + 2] - center.z;
+      return [x * cos + z * sin, triangles[j + 1] - 2.44, z * cos - x * sin];
+    });
+    faces.push([0, 1, 2].map(k => points.map(p => p[k])));
+  }
+  return (x, y, z, halfWidth, halfHeight, halfDepth) => faces.some(face =>
+    face.every((values, k) => {
+      const midpoint = [x, y, z][k], radius = [halfWidth, halfHeight, halfDepth][k];
+      return Math.min(...values) < midpoint + radius && Math.max(...values) > midpoint - radius;
+    }));
+}
+
+test('Ateliê workstations stand on the workshop floor and leave the gate open', () => {
+  const scene = require('../../assets/js/lote-3d-diorama.js');
+  const shop = scene.SCANNED_ATELIE;
+  assert.equal(shop.rollingBench.width, 3.40);
+  assert.equal(shop.sawBench.height, 0.86);
+  assert.equal(shop.miterSaw.radius, 0.15);
+  for (const id of ['atelie-bench', 'atelie-saw', 'atelie-sander']) {
+    const preset = scene.WALK_PRESETS.find(p => p.id === id);
+    assert.ok(preset, id);
+    assert.equal(scene.resolveWalkerSurface(preset).y, 2.44);
+  }
+  const { center, yaw } = shop;
+  let state = { ...center, floorLevel: 0 };
+  for (let x = 4.5; x > 2.9; x -= 0.15) {
+    state = scene.stepWalkerState(state, center.x + x * Math.cos(yaw) + 1.6 * Math.sin(yaw),
+      center.z + x * Math.sin(yaw) - 1.6 * Math.cos(yaw));
+    assert.equal(state.floorLevel, 0);
+    assert.equal(state.elevation, 2.44);
+  }
+  const overlaps = mobileMeshBounds(scene, shop);
+  assert.ok(!overlaps(3.82, 1, -1.6, 0.2, 0.90, 0.45), 'clear gate');
+  assert.ok(overlaps(1.16, 1.04, -2.80, 0.03, 0.01, 0.03), 'rolling bench top');
+  assert.ok(overlaps(0.78, 1.26, 3.04, 0.02, 0.02, 0.02), 'miter saw blade');
+  assert.ok(overlaps(0.58, 1.27, 0.48, 0.01, 0.01, 0.01), 'sander disc');
+});
+
 test('3D LiDAR house scan calibration: true see-through West/East/North/South window cutouts, wall-mounted musical instruments gallery, and music-wall Walk preset', () => {
   const Diorama3D = require('../../assets/js/lote-3d-diorama.js');
   const { plants, biodiversity } = loadUnifiedSplit();

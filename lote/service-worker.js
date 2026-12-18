@@ -2,12 +2,12 @@
 layout: null
 ---
 // Limited to /lote/. The page embeds the inventory, categories and snapshots.
-const cacheName = 'ideia-lote-v5';
+const cacheName = 'ideia-lote-v6';
 const page = '/lote/index.html';
 const core = [
   page, '/lote/mesh-worker.js', '/assets/js/lote-wildlife.js?v=1',
   '/assets/js/lote-nature.js?v=2', '/assets/js/lote-stone.js?v=2',
-  '/assets/js/lote-3d-diorama.js?v=49', '/assets/js/lote-manager.js?v=40',
+  '/assets/js/lote-3d-diorama.js?v=50', '/assets/js/lote-manager.js?v=40',
   '/css/main.css', '/css/callouts.css', '/css/nimbus-pygments.css', '/css/interactive-learning.css',
   '/js/modern-effects.js', '/js/profile.js', '/js/interactive-learning.js', '/js/github-code-blocks.js',
   '/images/lote-aereo.jpg?v=3'

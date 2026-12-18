@@ -75,6 +75,9 @@
     { id: 'pond-bamboo', label: 'Lago & Bambu', x: 96.4, z: 13.8, yawDeg: 45, pitchDeg: -4, floorLevel: 0 },
     { id: 'fire-circle', label: 'Fogueira → Casinha', x: 68.2, z: 14.9, yawDeg: 82, pitchDeg: 1, floorLevel: 0 },
     { id: 'atelie-yard', label: 'Entrada do Ateliê', x: 70.65, z: 15.05, yawDeg: -57, pitchDeg: 8, floorLevel: 0 },
+    { id: 'atelie-bench', label: 'Bancada do Ateliê', icon: 'bi-tools', x: 64.54, z: 11.06, yawDeg: 28, pitchDeg: -10, floorLevel: 0 },
+    { id: 'atelie-saw', label: 'Serra e ferramentas', icon: 'bi-wrench', x: 65.20, z: 12.84, yawDeg: -120, pitchDeg: -6, floorLevel: 0 },
+    { id: 'atelie-sander', label: 'Lixadeira do Ateliê', icon: 'bi-disc', x: 65.47, z: 11.65, yawDeg: -83, pitchDeg: -17, floorLevel: 0 },
     { id: 'atelie-stone', label: 'Muro de pedra do Ateliê', x: 59.35, z: 14.55, yawDeg: 166, pitchDeg: -21, floorLevel: 0 },
     { id: 'stone-fork', label: 'Caminhos de pedra do Domo', x: 102.25, z: 27.0, yawDeg: -74, pitchDeg: -27, floorLevel: 0 },
     { id: 'tile-dome', label: 'Domo de Telhas 5m', x: 57.1, z: 14.7, yawDeg: 151, pitchDeg: -2, floorLevel: 0 },
@@ -337,6 +340,22 @@
     }
   };
 
+  function buildingLocal(building, x, z) {
+    var dx = x - building.center.x, dz = z - building.center.z;
+    var cos = Math.cos(building.yaw), sin = Math.sin(building.yaw);
+    return { x: dx * cos + dz * sin, z: dz * cos - dx * sin };
+  }
+
+  // Keep explicit selections and the workshop available without projecting
+  // distant outdoor inventory labels over the workstations.
+  function visibleRoomTargets(eye, targets) {
+    var shop = buildingLocal(SCANNED_ATELIE, eye[0], eye[2]);
+    if (Math.abs(shop.x) >= 3.72 || Math.abs(shop.z) >= 3.74) return targets;
+    return targets.filter(function (t) {
+      return t.id === 'atelie' || t.isSelected || t.isHoveredExt || Math.hypot(t.x - eye[0], t.z - eye[2]) < 3;
+    });
+  }
+
   // LiDAR-verified Front Courtyard Cubic Bezier Borders (>= 1.155 m clear inner-border width between West S-Curve & Ilha/Escada!)
   var westCurveSegs = [
     [[93.39, 31.20], [93.52, 31.95], [94.55, 32.48], [96.05, 32.78]],
@@ -472,12 +491,8 @@
       baseY = lerp(2.42, 2.68, nwStairMix);
     }
     // 6) 5,0 m-Tall Ateliê Concrete Workshop Floor & Covered Front Apron (63.75, 10.9, yaw 0.475 -> flat 2.44 m!)
-    var adx = wx - 63.75, adz = wz - 10.90;
-    var aLx = adx * Math.cos(0.475) + adz * Math.sin(0.475);
-    var aLz = -adx * Math.sin(0.475) + adz * Math.cos(0.475);
-    if (aLx >= -3.72 && aLx <= 4.88 && Math.abs(aLz) <= 3.88) {
-      baseY = 2.44;
-    }
+    var shop = buildingLocal(SCANNED_ATELIE, wx, wz);
+    if (shop.x >= -3.72 && shop.x <= 4.88 && Math.abs(shop.z) <= 3.88) baseY = 2.44;
     // 7) Stone-Paved Car Driveway Ramp ('rampa de pedras rente ao muro', 5.90 m -> 8.60 m -> 8.90 m upper street!)
     var rampWalkY = evaluateStoneCarRampSurfaceY(wx, wz);
     if (rampWalkY !== null) {
@@ -3421,6 +3436,228 @@
     return buffer;
   }
 
+  // atelie_tools_and_benches, 10 cm elevations. Both walls taper in the scan.
+  // Register each independently at the gate, keeping the measured sizes in metres.
+  var SCANNED_ATELIE = {
+    center: { x: 63.75, z: 10.90 },
+    yaw: 0.475,
+    rollingBench: { u: 3.70, width: 3.40, depth: 0.88, height: 1.04 },
+    sawBench: { u: 1.94, width: 2.80, depth: 0.78, height: 0.86 },
+    toolBoard: { u: 2.96, bottom: 1.24, width: 0.89, height: 1.32 },
+    clampRail: { u: 4.88, height: 2.16, width: 0.98 },
+    miterSaw: { u: 2.92, radius: 0.15 },
+    discSander: { top: 1.15, radius: 0.10 }
+  };
+
+  function drawAtelieWorkshop(mb, aPt, yaw) {
+    var scan = SCANNED_ATELIE;
+    var oak = [0.51, 0.31, 0.18, 1], pine = [0.89, 0.68, 0.43, 1], walnut = [0.33, 0.19, 0.13, 1];
+    var black = [0.09, 0.11, 0.14, 1], iron = [0.24, 0.29, 0.34, 1], steel = [0.78, 0.81, 0.80, 1];
+    var yellow = [1, 0.69, 0.04, 1], red = [0.92, 0.12, 0.09, 1], blue = [0.08, 0.40, 0.73, 1];
+    var edge = [0.13, 0.08, 0.05, 0.72];
+
+    // u runs left to right as seen from the aisle. d projects into the room.
+    function station(x, z, angle) {
+      var cos = Math.cos(angle), sin = Math.sin(angle);
+      function pt(u, h, d) {
+        return aPt(x + u * cos - d * sin, 0.04 + h, z + u * sin + d * cos);
+      }
+      function box(u, h, d, w, height, depth, color, outline) {
+        var p = pt(u, h, d);
+        mb.addBox(p[0], p[1], p[2], w, height, depth, yaw + angle, color, color === oak || color === walnut || color === pine ? 23 : 0, outline);
+      }
+      // Thin tools against a board only need a front face.
+      function strip(u, h, endU, endH, d, width, color) {
+        var du = endU - u, dh = endH - h, scale = width / (2 * Math.hypot(du, dh));
+        var dx = dh * scale, dy = -du * scale;
+        mb.addQuad(pt(u + dx, h + dy, d), pt(endU + dx, endH + dy, d),
+          pt(endU - dx, endH - dy, d), pt(u - dx, h - dy, d), color, 0);
+      }
+      function disc(u, h, d, radius, color) {
+        var center = pt(u, h, d);
+        for (var i = 0; i < 12; i++) {
+          var a = i * Math.PI / 6, b = (i + 1) * Math.PI / 6;
+          mb.addTri(center, pt(u + radius * Math.cos(a), h + radius * Math.sin(a), d),
+            pt(u + radius * Math.cos(b), h + radius * Math.sin(b), d), color, 0);
+        }
+      }
+      return { pt: pt, box: box, strip: strip, disc: disc };
+    }
+    var right = station(-2.54, -3.71, 0), left = station(3.70, 3.71, Math.PI);
+    var center = station(0.26, 0.40, -Math.PI / 2);
+    var bench = scan.rollingBench, sawBench = scan.sawBench;
+    function top(wall, bench) {
+      wall.box(bench.u, bench.height - 0.06, 0.06 + bench.depth / 2, bench.width, 0.06, bench.depth, oak, edge);
+    }
+    top(right, bench);
+    top(left, sawBench);
+
+    // Two wheeled cupboards flank open shelves under the slab.
+    [-1, 1].forEach(function (side) {
+      var u = bench.u + side * 1.29;
+      right.box(u, 0.13, 0.50, 0.78, bench.height - 0.19, 0.79, walnut, edge);
+      [-1, 1].forEach(function (door) {
+        right.box(u + door * 0.19, 0.16, 0.91, 0.37, 0.79, 0.03, oak, edge);
+        right.box(u + door * 0.05, 0.69, 0.94, 0.022, 0.12, 0.03, steel);
+        [0.19, 0.81].forEach(function (d) {
+          var p = right.pt(u + door * 0.30, 0, d);
+          mb.addCylinder(p[0], p[1], p[2], 0.056, 0.056, 0.13, 5, iron, 0);
+        });
+      });
+      right.box(bench.u, side < 0 ? 0.48 : 0.77, 0.49, 1.80, 0.045, 0.76, oak, edge);
+      // The lower frame of the saw table is occluded in the scan.
+      [0.14, 0.75].forEach(function (d) {
+        left.box(sawBench.u + side * 1.28, 0, d, 0.09, sawBench.height - 0.06, 0.09, walnut, edge);
+      });
+    });
+    left.box(sawBench.u, 0.19, 0.45, 2.56, 0.055, 0.67, oak, edge);
+    right.box(4.06, 0.815, 0.58, 0.53, 0.14, 0.37, black, edge);
+    right.box(4.06, 0.88, 0.77, 0.13, 0.05, 0.02, yellow);
+    for (var i = 0; i < 4; i++) {
+      right.box(3.89, bench.height + i * 0.05, 0.67, 1.57 - i * 0.055, 0.05, 0.46 - i * 0.04, pine, edge);
+      left.box(1.70, sawBench.height + i * 0.025, 0.54, 1.38 - i * 0.10, 0.025, 0.30, pine, edge);
+    }
+
+    // Fan cages, radial spokes and swept blades, one above the other on the bench.
+    function fan(u, h, d, r, rim) {
+      function polar(a, radius, depth) {
+        return right.pt(u + radius * Math.cos(a), h + radius * Math.sin(a), depth);
+      }
+      for (var k = 0; k < 16; k++) {
+        var a = k * Math.PI / 8, b = a + Math.PI / 8;
+        mb.addQuad(polar(a, r, d - 0.08), polar(b, r, d - 0.08), polar(b, r, d), polar(a, r, d), rim, 0);
+        mb.addLine(polar(a, r, d), polar(b, r, d), rim);
+        mb.addLine(polar(a, r, d), right.pt(u, h, d + 0.025), rim);
+        if (k % 4 === 0) {
+          mb.addQuad(right.pt(u, h, d - 0.04), polar(a, r * 0.90, d - 0.04),
+            polar(a + 0.64, r * 0.87, d - 0.04), polar(a + 0.8, r * 0.45, d - 0.04), iron, 0);
+        }
+      }
+      right.disc(u, h, d + 0.026, 0.045, rim);
+    }
+    right.box(3.18, 1.84, 0.065, 0.08, 0.37, 0.09, iron);
+    right.box(3.18, 2.12, 0.13, 0.08, 0.11, 0.26, iron);
+    fan(3.18, 2.17, 0.34, 0.21, black);
+    right.box(2.82, bench.height, 0.58, 0.27, 0.035, 0.24, iron);
+    right.box(2.82, bench.height + 0.035, 0.58, 0.065, 0.26, 0.075, iron);
+    fan(2.82, 1.38, 0.69, 0.194, steel);
+
+    // Closed four-leaf shutters behind the work surfaces.
+    function shutters(wall, start, width, bottom, height) {
+      wall.box(start + width / 2, bottom, 0.02, width, height, 0.04, [0.48, 0.34, 0.29, 1], edge);
+      for (var j = 0; j < 4; j++) {
+        var u = start + width * j / 4;
+        for (var y = bottom + 0.04; y < bottom + height; y += 0.056) {
+          wall.strip(u, y, u + width / 4, y, 0.045, 0.012, walnut);
+        }
+        wall.box(u, bottom, 0.055, 0.038, height, 0.045, oak, edge);
+      }
+      wall.box(start + width, bottom, 0.055, 0.038, height, 0.045, oak, edge);
+    }
+    shutters(right, 3.82, 1.55, 0.84, 1.28);
+    shutters(left, 0.52, 1.94, 0.91, 1.26);
+
+    // Tape measure, square and screwdrivers to the left of the shutters.
+    right.box(3.22, 1.28, 0.035, 1.0, 0.57, 0.07, walnut, edge);
+    right.disc(3.59, 1.66, 0.11, 0.09, yellow);
+    right.disc(3.59, 1.66, 0.115, 0.055, black);
+    right.strip(3.24, 1.40, 3.24, 1.65, 0.09, 0.027, black);
+    right.strip(3.24, 1.40, 3.46, 1.40, 0.09, 0.027, black);
+    right.strip(3.24, 1.65, 3.46, 1.40, 0.09, 0.022, black);
+    for (i = 0; i < 5; i++) {
+      var x = 2.84 + i * 0.068;
+      right.strip(x, 1.37, x, 1.70, 0.09, 0.012, steel);
+      right.strip(x, 1.57, x, 1.72, 0.10, 0.041, i % 2 ? yellow : black);
+    }
+    var rail = scan.clampRail;
+    right.box(rail.u, rail.height - 0.02, 0.11, rail.width, 0.04, 0.08, walnut);
+    for (i = 0; i < 15; i++) {
+      var u = rail.u - 0.44 + i * 0.063, h = rail.height;
+      var grip = i < 3 ? blue : i < 9 ? black : i < 12 ? red : iron;
+      right.strip(u, h + 0.036, u - 0.022, h - (i < 3 ? 0.2 : 0.12), 0.17, 0.031, grip);
+      right.strip(u - 0.022, h + 0.018, u + 0.024, h + 0.018, 0.175, 0.029, i < 3 ? yellow : steel);
+      right.strip(u - 0.024, h - 0.04, u + 0.024, h - 0.04, 0.175, 0.017, grip);
+    }
+    // Paints, glues and spray cans in the tall narrow rack beside the gate.
+    [5.47, 6.17].forEach(function (u) { right.box(u, 0.58, 0.14, 0.035, 1.66, 0.28, oak); });
+    var paints = [blue, red, pine, steel, yellow, iron];
+    [0.58, 0.88, 1.17, 1.42, 1.76, 1.96].forEach(function (y, row) {
+      right.box(5.82, y, 0.14, 0.68, 0.034, 0.28, pine, edge);
+      for (var j = 0; j < 5; j++) {
+        var p = right.pt(5.56 + j * 0.13, y + 0.034, 0.18);
+        var height = (row === 3 ? 0.19 : 0.095) + (j + row) % 3 * 0.023;
+        mb.addCylinder(p[0], p[1], p[2], 0.052, 0.049, height, 5, paints[(row + j) % paints.length], 0);
+        right.strip(5.515 + j * 0.13, y + 0.10, 5.605 + j * 0.13, y + 0.10, 0.234, 0.041, steel);
+      }
+    });
+
+    // Black tool board. Open jaws and ring ends distinguish the spanners.
+    var board = scan.toolBoard;
+    left.box(board.u, board.bottom, 0.045, board.width, board.height, 0.09, black, edge);
+    function wrench(u, h, length, horizontal) {
+      function stroke(x, y, a, b, w) {
+        if (horizontal) left.strip(u + y, h - x, u + b, h - a, 0.112, w, steel);
+        else left.strip(u + x, h + y, u + a, h + b, 0.112, w, steel);
+      }
+      stroke(0, 0, 0, length, 0.013);
+      [-1, 1].forEach(function (s) {
+        stroke(0, 0, s * 0.016, -0.023, 0.011);
+        stroke(0, length, s * 0.013, length + 0.013, 0.009);
+        stroke(s * 0.013, length + 0.013, 0, length + 0.026, 0.009);
+      });
+    }
+    for (i = 0; i < 6; i++) wrench(2.56 + i * 0.049, 1.90, 0.16 - i * 0.009, false);
+    for (i = 0; i < 4; i++) wrench(2.76, 1.57 + i * 0.065, 0.12 + i * 0.012, true);
+    wrench(2.68, 1.53, 0.16, false);
+    // Hacksaw with an open frame, hand saw and blue-handled clamp.
+    left.strip(2.83, 2.31, 2.94, 1.94, 0.12, 0.019, pine);
+    left.strip(2.94, 1.94, 3.02, 1.94, 0.12, 0.019, pine);
+    left.strip(3.02, 1.94, 2.93, 2.31, 0.12, 0.008, steel);
+    left.strip(2.82, 2.30, 2.93, 2.32, 0.12, 0.024, pine);
+    left.strip(2.82, 2.31, 2.90, 2.40, 0.12, 0.035, red);
+    left.strip(2.90, 2.40, 2.93, 2.32, 0.12, 0.019, pine);
+    mb.addQuad(left.pt(3.045, 2.12, 0.11), left.pt(3.08, 2.12, 0.11),
+      left.pt(3.11, 2.42, 0.11), left.pt(3.02, 2.42, 0.11), steel, 0);
+    left.strip(3.063, 1.94, 3.063, 2.14, 0.12, 0.032, oak);
+    left.strip(3.25, 1.83, 3.25, 2.07, 0.12, 0.014, steel);
+    [1.92, 2.07].forEach(function (y) { left.strip(3.25, y, 3.35, y, 0.12, 0.018, steel); });
+    left.strip(3.35, 1.79, 3.35, 1.93, 0.12, 0.032, blue);
+
+    // Miter saw with a rotating base, fence, pivot arm and vertical blade.
+    var saw = scan.miterSaw, base = left.pt(saw.u, sawBench.height, 0.57);
+    mb.addCylinder(base[0], base[1], base[2], 0.24, 0.22, 0.13, 10, iron, 0);
+    left.box(saw.u, 0.96, 0.48, 0.58, 0.035, 0.33, steel, edge);
+    left.box(saw.u, 0.995, 0.42, 0.58, 0.06, 0.03, iron);
+    left.box(saw.u, 0.94, 0.81, 0.067, 0.045, 0.37, yellow, edge);
+    mb.addBranch(left.pt(saw.u, 0.94, 0.35), left.pt(saw.u, 1.30, 0.56), 0.06, 0.045, 5, iron);
+    left.box(saw.u + 0.07, 1.23, 0.55, 0.16, 0.14, 0.20, yellow, edge);
+    left.box(saw.u, 1.37, 0.67, 0.048, 0.055, 0.31, yellow, edge);
+    left.box(saw.u, 1.42, 0.79, 0.05, 0.09, 0.045, black);
+    left.box(saw.u, 1.49, 0.69, 0.06, 0.042, 0.25, yellow, edge);
+    var blade = station(3.70 - saw.u, 3.71 - 0.67, -Math.PI / 2);
+    blade.disc(0, 1.26, 0.01, saw.radius, steel);
+    blade.disc(0, 1.26, 0.016, 0.036, black);
+    function guard(angle, d) {
+      return blade.pt(0.166 * Math.cos(angle), 1.26 + 0.166 * Math.sin(angle), d);
+    }
+    for (i = 0; i < 8; i++) {
+      var a = i * Math.PI / 8, b = a + Math.PI / 8;
+      mb.addQuad(guard(a, 0.04), guard(b, 0.04), guard(b, -0.04), guard(a, -0.04), yellow, 0);
+      mb.addLine(guard(a, 0.04), guard(b, 0.04), edge);
+    }
+
+    // Disc sander fixed to the central timber upright, facing the gates.
+    var sander = scan.discSander;
+    center.box(0, 0, -0.13, 0.26, 4.76, 0.26, walnut, edge);
+    center.box(0, sander.top - 0.075, 0.18, 0.56, 0.075, 0.38, oak, edge);
+    center.box(0, sander.top, 0.16, 0.40, 0.22, 0.28, iron, edge);
+    center.box(-0.08, 1.37, 0.14, 0.22, 0.045, 0.31, yellow);
+    center.disc(-0.08, 1.27, 0.31, sander.radius + 0.018, black);
+    center.disc(-0.08, 1.27, 0.32, sander.radius, pine);
+    center.box(-0.08, 1.22, 0.39, 0.25, 0.022, 0.13, steel, edge);
+    center.box(0.12, 1.24, 0.31, 0.034, 0.05, 0.026, red);
+  }
+
   // --- Build Complete 3D Paraíso Diorama World ---
   function buildParaisoWorldMeshes(state) {
     if (!groundMesh) groundMesh = buildGroundMesh();
@@ -6045,7 +6282,7 @@
       //       + TWO MIRRORED WHITE VERTICAL-BAR BASCULATING GATES (Left bay closed w/ wicket door; Right bay swung open horizontally overhead!)
       //     - Walk-in visible workshop interior: concrete floor, live-edge rolling workbench, suspended wooden geodesic dome chandelier,
       //       white projection screen, bamboo bar w/ stools & glowing green glass-bottle clerestory + honeycomb bottle wall!
-      var aCx = 63.75, aCz = 10.9, aYaw = 0.475;
+      var aCx = SCANNED_ATELIE.center.x, aCz = SCANNED_ATELIE.center.z, aYaw = SCANNED_ATELIE.yaw;
       var aY = computeTerrainElevation(aCx, aCz);
       var aCos = Math.cos(aYaw), aSin = Math.sin(aYaw);
       function aPt(lx, ly, lz) {
@@ -6118,9 +6355,7 @@
       // Huge White Projection Screen hung high on the back truss (atelie-oficina-domo-suspenso.jpg!)
       var projScreen = aPt(-3.52, 2.35, -1.55);
       mb.addBox(projScreen[0], aY + 2.32, projScreen[2], 0.08, 1.42, 2.85, aYaw, [0.92, 0.92, 0.89, 1.0], 0, ink);
-      // Live-Edge Rolling Hardwood Workbench just inside the Open Right Gate (atelie-fachada-espinha-peixe.jpg bottom-right!)
-      var wbPos = aPt(1.85, 0.08, -2.92);
-      mb.addBox(wbPos[0], aY + 0.10, wbPos[2], 2.65, 0.82, 0.76, aYaw, [0.54, 0.35, 0.19, 1.0], 0, woodWarm);
+      drawAtelieWorkshop(mb, aPt, aYaw);
       // Suspended Wooden Geodesic Polyhedron Chandelier ("Domo Geodésico Suspenso") hanging from the 5.0m ceiling rafters!
       var chandelierC = aPt(0.35, 3.28, -0.95);
       mb.addLine(aPt(0.35, 4.75, -0.95), chandelierC, [0.76, 0.58, 0.34, 0.9]);
@@ -7229,7 +7464,13 @@
     '    float detail = texture2D(uStone, uv / 2.3).a - 0.5;',
     '    float grain = 0.22*mottling + 0.32*grit + 0.34*detail;',
     '    vec3 rock = vColor.rgb;',
-    '    if (vMatFlag > 11.5 && vMatFlag < 13.5) {',
+    // Workshop hardwood follows the panel face, sampling the existing noise.
+    '    if (vMatFlag > 22.5) {',
+    '      vec2 p = vec2(vWorldPos.y, dot(vWorldPos.xz, vec2(-n.z,n.x)));',
+    '      if (abs(n.y) > 0.8) p = vWorldPos.zx;',
+    '      float rings = texture2D(uStone, vec2(p.x/4.0 + mottling*0.006, p.y/89.0)).a;',
+    '      grain = grain*0.25 + 0.28*(rings-0.5);',
+    '    } else if (vMatFlag > 11.5 && vMatFlag < 13.5) {',
     '      vec2 ground = vWorldPos.xz + vec2(mottling,grit)*0.009;',
     '      vec2 tile = vMatFlag < 12.5 ? ground : mat2(0.71,0.71,-0.71,0.71)*ground;',
     '      vec3 pattern = texture2D(uStone, tile*0.25).rgb;',
@@ -7796,6 +8037,9 @@
 
       projectedItems = [];
       var targets = meshCache.pickTargets;
+      if (cameraMode === 'walk' && !inspection && worldConfig.layerState.structures !== false) {
+        targets = visibleRoomTargets(eye, targets);
+      }
       for (var i = 0; i < targets.length; i++) {
         var t = targets[i];
         var pr = projectWorldToScreen(viewProj, t.x, t.y, t.z, cssW, cssH);
@@ -8543,6 +8787,7 @@
     HOUSE_FLOOR_LABELS: HOUSE_FLOOR_LABELS,
     HOUSE_ROOF_PROFILES: HOUSE_ROOF_PROFILES,
     SCANNED_HOUSE_INTERIOR: SCANNED_HOUSE_INTERIOR,
+    SCANNED_ATELIE: SCANNED_ATELIE,
     GARAGE_SUSPENDED_ARBOR: GARAGE_SUSPENDED_ARBOR,
     SCANNED_EXTERIOR_ZONES: SCANNED_EXTERIOR_ZONES,
     FRONT_COURTYARD_CURVES: FRONT_COURTYARD_CURVES,

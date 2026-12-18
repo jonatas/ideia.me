@@ -25,3 +25,7 @@
 ## 2026-12-17 - [Touch targets for moving wildlife]
 **Learning:** A moving animal can leave its label or the original observation point between touch-down and release. A camera aimed at the saved pin can show empty ground.
 **Action:** Project the body and label independently, capture the target on touch-down and cancel on drag. Aim at the current position for inspection, keep the original inventory pin, and let people pause movement without losing camera controls.
+
+## 2026-12-18 - [First-person labels through walls]
+**Learning:** A projected inventory pin can sit behind a solid wall and still win the nearest-target calculation. In the Ateliê this covered the bench with garden labels and directed the keyboard shortcut to an outdoor item.
+**Action:** Filter obscured candidates before drawing labels and choosing the inspection target. Preserve explicit selections and check each viewpoint in portrait orientation with the touch controls visible.
