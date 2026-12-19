@@ -2,13 +2,14 @@
 layout: null
 ---
 // Limited to /lote/. The page embeds the inventory, categories and snapshots.
-const cacheName = 'ideia-lote-v17';
+const cacheName = 'ideia-lote-v21';
 const page = '/lote/index.html';
 const core = [
   '/talks.html', '/assets/css/talks.css', '/assets/js/talks.js',
   page, '/lote/mesh-worker.js', '/assets/js/lote-wildlife.js?v=3',
-  '/assets/js/lote-nature.js?v=4', '/assets/js/lote-stone.js?v=7',
-  '/assets/js/lote-3d-diorama.js?v=61', '/assets/js/lote-manager.js?v=48',
+  '/assets/js/lote-nature.js?v=5', '/assets/js/lote-stone.js?v=8',
+  '/assets/js/lote-3d-diorama.js?v=63', '/assets/js/lote-manager.js?v=49',
+  '/assets/js/lote-soundscape.js?v=1',
   '/css/main.css', '/css/callouts.css', '/css/nimbus-pygments.css', '/css/interactive-learning.css',
   '/js/modern-effects.js', '/js/profile.js', '/js/interactive-learning.js', '/js/github-code-blocks.js',
   '/images/lote-aereo.jpg?v=3'
@@ -22,7 +23,8 @@ const styles = [
 const photos = [
   {% for row in site.data.lote %}{% if row.tipo_registro == "biodiversidade" %}
   {{ row.thumb_url | jsonify }}, {{ row.foto_url | jsonify }},{% endif %}{% endfor %}
-].filter(path => path && path.startsWith('/images/lote/'));
+  {% if site.data.lote_soundscape and site.data.lote_soundscape.stems %}{% for stem in site.data.lote_soundscape.stems %}{{ stem.audioUrl | jsonify }},{% endfor %}{% endif %}
+].filter(path => path && (path.startsWith('/images/lote/') || path.startsWith('/assets/audio/lote/')));
 
 self.addEventListener('install', event => {
   self.skipWaiting();

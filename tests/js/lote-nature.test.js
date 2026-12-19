@@ -112,3 +112,57 @@ test('Shared walks preserve growth year and fall back to inventory year for inva
     assert.equal(Lote.parseShareStateFromSearch('?year=' + year).growthYear, 2026);
   }
 });
+
+test('Lima tree is 2022 at 3.5m, 3D plaquinhas are removed, and flowers/fruits attach proportionally to host plants', () => {
+  const lima = plants.find(p => p.id === 'lima-da-persia');
+  assert.ok(lima, 'lima-da-persia must exist');
+  assert.equal(Number(lima.ano_base), 2022);
+  assert.equal(Number(lima.altura_m), 3.5);
+  const limaOnto = Diorama.computeTreeOntogeny(lima, 2026, 0);
+  assert.ok(Math.abs(limaOnto.heightM - 3.5) < 0.01, `Lima 2026 height should be 3.5m, got ${limaOnto.heightM}`);
+
+  // Verify no 3D plaquinha signboard box is placed beside plants
+  const baseWorld = build({ plants: [], biodiversity: [] });
+  const pearPlant = plants.find(p => p.id === 'pera-dagua-asiatica');
+  const pearOnly = build({ plants: [atTestSite(pearPlant)], biodiversity: [] });
+  const plaqueVerts = [];
+  for (let i = baseWorld.triVertexCount * 11; i < pearOnly.triangles.length; i += 11) {
+    const r = pearOnly.triangles[i + 6], g = pearOnly.triangles[i + 7], b = pearOnly.triangles[i + 8];
+    if (Math.abs(r - 0.12) < 0.01 && Math.abs(g - 0.16) < 0.01 && Math.abs(b - 0.22) < 0.01) {
+      plaqueVerts.push(i);
+    }
+  }
+  assert.equal(plaqueVerts.length, 0, '3D plant plaquinhas must be removed from plant meshes');
+
+  // Verify all mapped flores & frutos attach proportionally to their correspondent host plants (and no floating diamonds for frutos)
+  const fullWorld = build({
+    plants,
+    biodiversity: biodiversity.filter(b => b.grupo_id === 'flores' || b.grupo_id === 'frutos')
+  });
+  assert.equal(vertices(fullWorld, 2).length, 0, 'No glowing floating diamond beacons should be emitted for flores or frutos');
+
+  const pearTarget = fullWorld.pickTargets.find(t => t.type === 'plant' && t.id === 'pera-dagua-asiatica');
+  const pearFlower = fullWorld.pickTargets.find(t => t.type === 'bio' && t.id === 'flor-pereira');
+  const pearFruit = fullWorld.pickTargets.find(t => t.type === 'bio' && t.id === 'fruto-pera-dagua');
+  assert.ok(pearTarget && pearFlower && pearFruit);
+  assert.equal(pearFlower.attachedPlantId, 'pera-dagua-asiatica');
+  assert.equal(pearFruit.attachedPlantId, 'pera-dagua-asiatica');
+  assert.ok(pearFlower.bodyY > pearTarget.baseY + 0.4, 'Pear blossom must sit on an upper canopy branch, not on the ground');
+  assert.ok(pearFruit.bodyY > pearTarget.baseY + 0.4, 'Pear fruit must hang from a canopy branch, not float on the ground');
+  assert.ok(Math.hypot(pearFlower.x - pearFruit.x, pearFlower.z - pearFruit.z) > 0.15, 'Flower and fruit on same tree must use distinct branch slots');
+
+  // Every linked flower/fruit with a mapped host plant must attach to its host
+  const plantIds = new Set(plants.filter(p => Lote.parsePlantPins(p).length > 0).map(p => p.id));
+  for (const b of biodiversity.filter(r => (r.grupo_id === 'flores' || r.grupo_id === 'frutos') && Lote.hasValidCoords(r))) {
+    const t = fullWorld.pickTargets.find(pt => pt.type === 'bio' && pt.id === b.id);
+    assert.ok(t, `Target missing for ${b.id}`);
+    if (b.planta_id && plantIds.has(b.planta_id)) {
+      assert.equal(t.attachedPlantId, b.planta_id, `${b.id} must attach to ${b.planta_id}`);
+    }
+  }
+  // Standalone flower heights are species-proportional
+  const portulaca = fullWorld.pickTargets.find(t => t.type === 'bio' && t.id === 'onze-horas-magenta');
+  const sunflower = fullWorld.pickTargets.find(t => t.type === 'bio' && t.id === 'girassol-aframe');
+  assert.ok(portulaca.y - portulaca.baseY < 0.25, 'Onze-horas must stay compact (~15cm), not 84cm');
+  assert.ok(sunflower.y - sunflower.baseY > 1.20 && sunflower.y - sunflower.baseY < 1.55, 'Girassol should stand ~1.35m tall');
+});

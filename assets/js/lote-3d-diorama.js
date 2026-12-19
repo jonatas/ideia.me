@@ -345,14 +345,15 @@
         arcCenterZ: 12.50,
         toeRadiusMeters: 4.50,
         courses: 4,
-        start: [67.27, 15.68],
+        start: [68.10, 16.34],
         apex: [70.45, 17.00],
         end: [74.31, 14.80],
         westRampEntrance: {
           openBenchEnd: true,
-          widthMeters: 1.85,
-          rampStartZ: 15.80,
-          rampEndZ: 18.75,
+          widthMeters: 2.50,
+          clearanceToAtelieM: 2.50,
+          rampStartZ: 16.25,
+          rampEndZ: 19.15,
           flankedByDualTaipas: true
         }
       },
@@ -1819,6 +1820,8 @@
     var baseRot = seed * Math.PI * 2;
     var leanX = (seed - 0.5) * 0.12;
     var leanZ = (((seed * 7.3) % 1) - 0.5) * 0.12;
+    crown.flowerSlots = [];
+    crown.fruitSlots = [];
 
     var isTinyMuda = H < 0.75;
     mb.addGroundShadowDisc(tx, tz, Math.max(isTinyMuda ? 0.16 : 0.26, R * 0.92), sunDir, crown, density);
@@ -1943,10 +1946,12 @@
         mb.addQuad(crownTop, [mX + pxB, archY, mZ + pzB], [mX, archY + 0.04, mZ], [mX - pxB, archY, mZ - pzB], lCol, 0);
         mb.addQuad([mX - pxB, archY, mZ - pzB], [mX + pxB, archY, mZ + pzB], [eX + pxB * 0.65, tipY, eZ + pzB * 0.65], [eX - pxB * 0.65, tipY, eZ - pzB * 0.65], lCol, 0);
       }
+      var bchX = crownTop[0] + Math.cos(baseRot + 1.1) * 0.34, bchZ = crownTop[2] + Math.sin(baseRot + 1.1) * 0.34;
+      crown.fruitSlots.push({ x: bchX, y: ty + stemH * 0.86, z: bchZ, angle: baseRot + 1.1, branchPt: crownTop, arch: arch });
+      crown.flowerSlots.push({ x: bchX, y: ty + stemH * 0.56, z: bchZ, angle: baseRot + 1.1, branchPt: crownTop, arch: arch });
       if (onto.fruitingIntensity > 0) {
-        var bchX = crownTop[0] + Math.cos(baseRot + 1.1) * 0.34, bchZ = crownTop[2] + Math.sin(baseRot + 1.1) * 0.34;
-        mb.addJewel(bchX, ty + stemH * 0.80, bchZ, 0.16, 1.5, arch.fruitColor, 0);
-        mb.addJewel(bchX, ty + stemH * 0.56, bchZ, 0.08, 1.6, [0.48, 0.12, 0.22, 1.0], 0);
+        mb.addJewel(bchX, ty + stemH * 0.80, bchZ, 0.14, 1.45, arch.fruitColor, 0);
+        mb.addJewel(bchX, ty + stemH * 0.56, bchZ, 0.07, 1.5, [0.48, 0.12, 0.22, 1.0], 0);
       }
       return ty + H + 0.25;
     }
@@ -2148,6 +2153,8 @@
           mb.addBranch([tx, ty, tz], [tx + 0.02, ty + H * 0.85, tz], Math.max(0.008, trkR * 0.9), 0.006, 4, arch.barkColor);
           addSeasonalFoliage(tx, ty + H * 0.65, tz, R * 0.65, H * 0.22, R * 0.55, baseRot, 0.1, arch.foliageColor, arch.flushColor);
           addSeasonalFoliage(tx + 0.02, ty + H * 0.90, tz, R * 0.50, H * 0.18, R * 0.45, baseRot + 0.8, 0, arch.flushColor, arch.flushColor);
+          crown.flowerSlots.push({ x: tx + 0.04, y: ty + H * 0.78, z: tz + 0.04, angle: baseRot, branchPt: [tx, ty + H * 0.75, tz], arch: arch });
+          crown.fruitSlots.push({ x: tx - 0.03, y: ty + H * 0.68, z: tz + 0.05, angle: baseRot + 1.6, branchPt: [tx, ty + H * 0.70, tz], arch: arch });
           return ty + H + 0.22;
         }
         var wireY = Math.min(trH * 0.66, H * 0.68);
@@ -2159,8 +2166,10 @@
         for (var vc = 0; vc < nVineClusters; vc++) {
           var vxOff = (nVineClusters === 1) ? 0 : lerp(-cordonSpan * 0.48, cordonSpan * 0.48, vc / (nVineClusters - 1));
           addSeasonalFoliage(tx + vxOff, ty + H * 0.86, tz, 0.22 + onto.growthFrac * 0.14, 0.19, 0.20, vc * 0.7, 0, arch.foliageColor, arch.flushColor);
+          crown.fruitSlots.push({ x: tx + vxOff, y: ty + wireY - 0.04, z: tz + 0.09, angle: vc * 0.7, branchPt: [tx + vxOff, ty + wireY + 0.02, tz], arch: arch });
+          crown.flowerSlots.push({ x: tx + vxOff, y: ty + wireY + 0.12, z: tz + 0.08, angle: vc * 0.7, branchPt: [tx + vxOff, ty + wireY + 0.02, tz], arch: arch });
           if (onto.fruitingIntensity > 0 && vc % 2 === 0) {
-            mb.addJewel(tx + vxOff, ty + wireY - 0.10, tz + 0.11, 0.10, 1.5, arch.fruitColor, 0);
+            mb.addJewel(tx + vxOff, ty + wireY - 0.10, tz + 0.11, 0.06, 1.45, arch.fruitColor, 0);
           }
         }
         return ty + Math.max(H, trH) + 0.24;
@@ -2174,9 +2183,14 @@
           var lAng = baseRot + lw * 1.45;
           var lyC = ty + climbH * lf;
           var cRad = H < 0.75 ? R * 0.65 : (0.20 + onto.growthFrac * 0.18);
-          addSeasonalFoliage(tx + Math.cos(lAng) * (H < 0.75 ? 0.05 : 0.15), lyC, tz + Math.sin(lAng) * (H < 0.75 ? 0.05 : 0.15), cRad, Math.max(0.06, H * 0.12), cRad, lAng, 0.15, arch.foliageColor, arch.flushColor);
+          var lxW = tx + Math.cos(lAng) * (H < 0.75 ? 0.05 : 0.15);
+          var lzW = tz + Math.sin(lAng) * (H < 0.75 ? 0.05 : 0.15);
+          addSeasonalFoliage(lxW, lyC, lzW, cRad, Math.max(0.06, H * 0.12), cRad, lAng, 0.15, arch.foliageColor, arch.flushColor);
+          var lSlotR = H < 0.75 ? Math.max(0.06, cRad * 0.9) : Math.max(0.18, cRad * 0.95);
+          crown.flowerSlots.push({ x: tx + Math.cos(lAng) * lSlotR, y: lyC + 0.03, z: tz + Math.sin(lAng) * lSlotR, angle: lAng, branchPt: [tx, lyC, tz], arch: arch });
+          crown.fruitSlots.push({ x: tx + Math.cos(lAng + 0.8) * lSlotR, y: lyC - 0.03, z: tz + Math.sin(lAng + 0.8) * lSlotR, angle: lAng + 0.8, branchPt: [tx, lyC, tz], arch: arch });
           if (onto.fruitingIntensity > 0 && lw >= 2 && lw % 2 === 0) {
-            mb.addJewel(tx + Math.cos(lAng + 0.8) * 0.28, lyC - 0.08, tz + Math.sin(lAng + 0.8) * 0.28, 0.095, 1.2, arch.fruitColor, 0);
+            mb.addJewel(tx + Math.cos(lAng + 0.8) * 0.24, lyC - 0.06, tz + Math.sin(lAng + 0.8) * 0.24, 0.045, 1.15, arch.fruitColor, 0);
           }
         }
         return ty + Math.max(H, tutorH) + 0.22;
@@ -2207,8 +2221,10 @@
         var tipSY = ty + H * (0.58 + (ss % 2) * 0.22);
         mb.addBranch([tx, ty, tz], [tipSX, tipSY, tipSZ], trkR * 0.55, 0.015, 4, arch.barkColor);
         addSeasonalFoliage(tipSX, tipSY + 0.10, tipSZ, R * 0.46, H * 0.24, R * 0.42, sA, -0.15, arch.foliageColor, arch.flushColor);
+        crown.flowerSlots.push({ x: tipSX, y: tipSY + 0.12, z: tipSZ, angle: sA, branchPt: [tipSX, tipSY, tipSZ], arch: arch });
+        crown.fruitSlots.push({ x: tipSX * 1.06 - tx * 0.06, y: tipSY + 0.08, z: tipSZ * 1.06 - tz * 0.06, angle: sA, branchPt: [tipSX, tipSY, tipSZ], arch: arch });
         if (onto.fruitingIntensity > 0 && (ss % 2 === 0 || onto.subType === 'camellia')) {
-          mb.addJewel(tipSX * 1.06 - tx * 0.06, tipSY + 0.16, tipSZ * 1.06 - tz * 0.06, 0.09, 0.95, arch.fruitColor, 0);
+          mb.addJewel(tipSX * 1.06 - tx * 0.06, tipSY + 0.14, tipSZ * 1.06 - tz * 0.06, 0.045, 0.95, arch.fruitColor, 0);
         }
       }
       addSeasonalFoliage(tx, ty + H * 0.76, tz, R * 0.48, H * 0.26, R * 0.48, baseRot, 0, arch.foliageColor, arch.flushColor);
@@ -2270,6 +2286,8 @@
         var spTip = [tx + Math.cos(spAng) * R * 0.76, spY + H * 0.09, tz + Math.sin(spAng) * R * 0.76];
         mb.addBranch([tx, spY - H * 0.04, tz], spTip, Math.max(0.006, trkR * 0.45), Math.max(0.004, trkR * 0.24), 4, arch.barkColor, barkMaterial);
         addSeasonalFoliage(spTip[0], spTip[1] + H * 0.03, spTip[2], R * 0.56, H * 0.14, R * 0.52, spAng, 0.15, arch.foliageColor, arch.flushColor);
+        crown.flowerSlots.push({ x: spTip[0], y: spTip[1] + 0.03, z: spTip[2], angle: spAng, branchPt: spTip, arch: arch });
+        crown.fruitSlots.push({ x: spTip[0], y: spTip[1] - 0.02, z: spTip[2], angle: spAng, branchPt: spTip, arch: arch });
       }
       addSeasonalFoliage(apexSap[0], ty + H * 0.90, apexSap[2], R * 0.52, H * 0.14, R * 0.52, baseRot, 0, arch.flushColor, arch.flushColor);
       return ty + H + 0.20;
@@ -2383,32 +2401,47 @@
           mb.addBranch(joint, lateral, trkR * 0.21, trkR * 0.065, 3, arch.barkColor, barkMaterial);
           addSeasonalFoliage(lateral[0], lateral[1], lateral[2], clRx * 0.68, clRy * 0.70, clRz * 0.72,
             sideAngle, clPitch + side * 0.18, arch.foliageColor, arch.flushColor);
+          if (side === (lb % 2 ? 1 : -1)) {
+            var flOut = Math.min(0.16, R * 0.18);
+            crown.flowerSlots.push({
+              x: lateral[0] + Math.cos(sideAngle) * flOut,
+              y: lateral[1] + 0.02,
+              z: lateral[2] + Math.sin(sideAngle) * flOut,
+              angle: sideAngle,
+              branchPt: lateral,
+              arch: arch
+            });
+          }
           if (flowering && !arch.cauliflorous && side === (lb % 2 ? 1 : -1)) {
             mb.sites.push({ type: 'flower', x: lateral[0], y: lateral[1], z: lateral[2] });
-            nature.addBlossom(mb, lateral, sideAngle, Math.min(arch.leafType === 'pitanga' ? 0.048 : 0.105, R * 0.08), arch);
+            nature.addBlossom(mb, lateral, sideAngle, Math.min(arch.leafType === 'pitanga' ? 0.048 : 0.085, R * 0.075), arch);
           }
         }
         if (arch.leafletPairs) {
           addCompoundLeaf(mb, limbEnd, lAng, clRx, arch.leafletPairs, arch.flushColor);
         }
       }
+      var fDistSlot = spreadFactor + 0.34 * clRx / R;
+      var fxSlot = limbStart[0] + Math.cos(lAng + 0.24) * R * fDistSlot;
+      var fzSlot = limbStart[2] + Math.sin(lAng + 0.24) * R * fDistSlot;
+      var fySlot = limbEnd[1] - clRy * 0.15;
+      crown.fruitSlots.push({ x: fxSlot, y: fySlot, z: fzSlot, angle: lAng + 0.24, branchPt: limbEnd, arch: arch });
       if (!arch.cauliflorous && (lb + 0.5) / nLimbs <= onto.fruitingIntensity) {
-        var fDist = spreadFactor + 0.34 * clRx / R;
-        var fxJ = limbStart[0] + Math.cos(lAng + 0.24) * R * fDist;
-        var fzJ = limbStart[2] + Math.sin(lAng + 0.24) * R * fDist;
-        var fyJ = limbEnd[1] - clRy * 0.15;
-        var fSize = arch.leafType === 'pitanga' ? 0.015 :
-          (onto.subType === 'kinkan' || onto.archetype === 'myrtaceae-mottled') ? 0.043 :
-          (onto.archetype === 'citrus-upright' ? 0.058 : 0.09);
-        fSize = Math.min(fSize, R * 0.10);
-        mb.addBranch(limbEnd, [fxJ, fyJ + fSize, fzJ], 0.006, 0.003, 3, arch.barkColor);
+        var fxJ = fxSlot, fzJ = fzSlot, fyJ = fySlot;
+        var fSize = arch.leafType === 'pitanga' ? 0.014 :
+          (onto.subType === 'kinkan' ? 0.016 :
+            (onto.archetype === 'myrtaceae-mottled' ? 0.024 :
+              (onto.archetype === 'citrus-upright' ? 0.038 :
+                (onto.subType === 'mango' ? 0.052 : 0.036))));
+        fSize = Math.min(fSize, R * 0.085);
+        mb.addBranch(limbEnd, [fxJ, fyJ + fSize, fzJ], 0.005, 0.0025, 3, arch.barkColor);
         if (arch.leafType === 'pitanga' || arch.archetype === 'citrus-upright') {
-          mb.addOrganicOval(fxJ, fyJ, fzJ, fSize, fSize * (arch.leafType === 'pitanga' ? 0.84 : 1.08),
+          mb.addOrganicOval(fxJ, fyJ, fzJ, fSize, fSize * (arch.leafType === 'pitanga' ? 0.84 : 1.04),
             fSize, arch.fruitColor);
         } else if (arch.leafletPairs) {
-          var podLength = Math.min(arch.leafletPairs > 1 ? 0.68 : 0.28, H * 0.12);
-          mb.addBranch([fxJ, fyJ, fzJ], [fxJ + podLength * 0.18, fyJ - podLength, fzJ], fSize * 0.39, fSize * 0.28, 4, arch.fruitColor);
-        } else mb.addJewel(fxJ, fyJ, fzJ, fSize, (onto.subType === 'mango' || onto.subType === 'pear') ? 1.35 : 1.0, arch.fruitColor, 0);
+          var podLength = Math.min(arch.leafletPairs > 1 ? 0.48 : 0.24, H * 0.11);
+          mb.addBranch([fxJ, fyJ, fzJ], [fxJ + podLength * 0.18, fyJ - podLength, fzJ], fSize * 0.38, fSize * 0.26, 4, arch.fruitColor);
+        } else mb.addOrganicOval(fxJ, fyJ, fzJ, fSize, fSize * ((onto.subType === 'mango' || onto.subType === 'pear') ? 1.32 : 1.0), fSize, arch.fruitColor);
       }
     }
 
@@ -2827,10 +2860,10 @@
       var rB = Math.hypot(dxB, dzB);
       var aB = Math.atan2(dzB, -dxB);
       if (rB >= 3.0 && rB <= 19.2 && aB >= 0.05 * Math.PI && aB <= 0.96 * Math.PI) {
-        var uB = clamp((aB - 0.25 * Math.PI) / (0.58 * Math.PI), 0, 1);
-        // Keep the Ateliê white-gate apron & West small-ramp corridor (x < 66.55, z < 18.6) clear of the high bench taipa!
-        var westRampEdgeX = lerp(66.55, 66.15, smoothstep(16.0, 18.8, z));
-        var westMaskB = smoothstep(0.21 * Math.PI, 0.265 * Math.PI, aB) * smoothstep(westRampEdgeX - 0.55, westRampEdgeX + 0.45, x);
+        var uB = clamp((aB - 0.325 * Math.PI) / (0.505 * Math.PI), 0, 1);
+        // Keep the full 2.50 m open space between the Ateliê white gate (65.37, 16.05) and the bench West end (67.69, 17.00) clear of the high bench taipa!
+        var westRampEdgeX = lerp(67.65, 67.10, smoothstep(16.8, 19.4, z));
+        var westMaskB = smoothstep(0.285 * Math.PI, 0.340 * Math.PI, aB) * smoothstep(westRampEdgeX - 0.45, westRampEdgeX + 0.45, x);
         // Extend full +1.30m taipa plateau eastward right across Maracujá-Doce (75.1,16.1), Pitanga Vermelha (76.3,17.2), Açaí #1 (76.8,15.8) & Goiaba Maçã #1 (77.2,18.4),
         // tracking parallel to the Casinha stone walkway (Path 4 center X = 77.85 + 0.126*(z-13.85)) and tapering in 0.36m just west of its curb!
         var eastLimX = 77.00 + 0.132 * clamp(z - 14.0, 0, 11.5);
@@ -2842,13 +2875,13 @@
           var footYB = 2.40 + 0.03 * smoothstep(3.15, 4.45, rB);
           var seatYB = 2.96 + 0.04 * Math.sin(Math.PI * uB);
           // Full +1.30 m (3.76..3.72 m) taipa crest across the center arc, descending smoothly at BOTH open ends:
-          // West end (uB: 0.00 -> 0.24) toward the open bench entrance & small ramp,
+          // West end (uB: 0.00 -> 0.22, 2.50m from Ateliê) toward the open bench entrance & small ramp,
           // and East end (uB: 0.65 -> 1.00) + low East stone wing (x: 74.99 -> 77.35) toward the Casinha walkway.
           var uWing = clamp((x - 74.99) / 2.36, 0, 1);
           var zWingLine = lerp(15.19, 15.05, uWing);
           var eastWingBlend = smoothstep(74.45, 75.15, x);
           var fullCrestYB = lerp(3.76, 3.72, smoothstep(0.15, 0.72, uB)) + 0.04 * Math.sin(Math.PI * uB);
-          var westBenchDrop = 1.0 - smoothstep(0.00, 0.24, uB);
+          var westBenchDrop = 1.0 - smoothstep(0.00, 0.22, uB);
           var eastBenchDrop = smoothstep(0.65, 1.00, uB);
           var benchCrestYB = lerp(fullCrestYB, 2.98, Math.max(westBenchDrop, eastBenchDrop));
           var wingCrestYB = lerp(2.96, 2.86, smoothstep(0.0, 0.68, uWing)) - 0.40 * smoothstep(0.68, 1.00, uWing);
@@ -2888,18 +2921,18 @@
       }
     }
 
-    // D3b. Open West Bench Entrance & Small Rampa between Ateliê SW Corner (65.37, 16.05) and Bench West End (66.72, 16.23):
-    //      Keeps the Ateliê white-gate apron 100% flat at 2.44 m (zero green cliff through the gate!) and grades a smooth
+    // D3b. 2.50 m Open West Bench Entrance & Small Rampa between Ateliê SW Corner (65.37, 16.05) and Bench West End (67.69, 17.00):
+    //      Keeps the full 2.50 m apron beside the Ateliê white gate 100% flat at 2.44 m and grades a smooth
     //      walkable small ramp (2.44 m -> 3.35 m) flanked on both sides by dry-stone taipa retaining walls.
-    if (x >= 64.10 && x <= 67.40 && z >= 13.80 && z <= 19.60) {
-      var tWR = clamp((z - 15.95) / 2.85, 0, 1);
-      var wrCenterX = lerp(65.80, 65.50, tWR);
-      var wrHalfW = lerp(1.25, 0.92, tWR);
-      var wrLatMask = 1.0 - smoothstep(wrHalfW * 0.72, wrHalfW + 0.38, Math.abs(x - wrCenterX));
-      var wrZMask = smoothstep(13.95, 14.85, z) * (1.0 - smoothstep(18.70, 19.55, z));
+    if (x >= 64.15 && x <= 68.50 && z >= 13.80 && z <= 20.70) {
+      var tWR = clamp((z - 16.25) / 2.95, 0, 1);
+      var wrCenterX = lerp(66.40, 65.98, tWR);
+      var wrHalfW = lerp(1.52, 1.32, tWR);
+      var wrLatMask = 1.0 - smoothstep(wrHalfW * 0.88, wrHalfW + 0.34, Math.abs(x - wrCenterX));
+      var wrZMask = smoothstep(13.95, 14.85, z) * (1.0 - smoothstep(19.65, 20.55, z));
       var wrWeight = wrLatMask * wrZMask;
       if (wrWeight > 1e-4) {
-        var wrRampY = lerp(2.44, 3.35, smoothstep(16.05, 18.75, z));
+        var wrRampY = lerp(2.44, 3.35, smoothstep(16.35, 19.15, z));
         h = lerp(h, wrRampY, wrWeight);
       }
     }
@@ -7717,24 +7750,29 @@
       stone.addWalls(mb, computeTerrainElevation, SCANNED_EXTERIOR_ZONES.fogueira.meiaLuaRetainingWall, SCANNED_EXTERIOR_ZONES.casinha.taipaDePedras);
       for (var pWing = 1; pWing < 7; pWing += 2) {
         var pwFrac = pWing / 6;
-        var pwX = lerp(64.85, 64.62, pwFrac) - 0.18, pwZ = lerp(16.18, 18.65, pwFrac);
+        var pwX = lerp(65.10, 64.80, pwFrac) - 0.18, pwZ = lerp(16.35, 19.15, pwFrac);
         nature.addSprays(mb, 'myrtle', [pwX, computeTerrainElevation(pwX, pwZ) + 0.14, pwZ],
           [0.22, 0.16, 0.22], pWing, pwFrac, 0, 0.1);
       }
-      // Walkable Small West Rampa compacted earth/gravel tread between the Ateliê-side taipa and the open West bench taipa!
+      // Walkable 2.50 m Small West Rampa compacted earth/gravel tread between the Ateliê-side taipa and the open West bench taipa!
       for (var wrS = 0; wrS < 10; wrS++) {
         var wrT0 = wrS / 10, wrT1 = (wrS + 1) / 10;
-        var wrZ0 = lerp(15.70, 18.85, wrT0), wrZ1 = lerp(15.70, 18.85, wrT1);
-        var wrL0 = lerp(66.66, 66.34, wrT0), wrL1 = lerp(66.66, 66.34, wrT1);
-        var wrR0 = lerp(64.90, 64.68, wrT0), wrR1 = lerp(64.90, 64.68, wrT1);
+        var wrZ0 = lerp(16.15, 19.25, wrT0), wrZ1 = lerp(16.15, 19.25, wrT1);
+        var wrL0 = lerp(67.56, 67.08, wrT0), wrL1 = lerp(67.56, 67.08, wrT1);
+        var wrR0 = lerp(65.16, 64.86, wrT0), wrR1 = lerp(65.16, 64.86, wrT1);
         var wrCol = (wrS % 2 === 0) ? [0.51, 0.36, 0.24, 1.0] : [0.47, 0.33, 0.22, 1.0];
-        mb.addQuad(
-          [wrR0, computeTerrainElevation(wrR0, wrZ0) + 0.028, wrZ0],
-          [wrL0, computeTerrainElevation(wrL0, wrZ0) + 0.028, wrZ0],
-          [wrL1, computeTerrainElevation(wrL1, wrZ1) + 0.028, wrZ1],
-          [wrR1, computeTerrainElevation(wrR1, wrZ1) + 0.028, wrZ1],
-          wrCol, 15, [0, 1, 0]
-        );
+        for (var wrC = 0; wrC < 4; wrC++) {
+          var wrU0 = wrC / 4, wrU1 = (wrC + 1) / 4;
+          var x00 = lerp(wrR0, wrL0, wrU0), x01 = lerp(wrR0, wrL0, wrU1);
+          var x10 = lerp(wrR1, wrL1, wrU0), x11 = lerp(wrR1, wrL1, wrU1);
+          mb.addQuad(
+            [x00, computeTerrainElevation(x00, wrZ0) + 0.032, wrZ0],
+            [x01, computeTerrainElevation(x01, wrZ0) + 0.032, wrZ0],
+            [x11, computeTerrainElevation(x11, wrZ1) + 0.032, wrZ1],
+            [x10, computeTerrainElevation(x10, wrZ1) + 0.032, wrZ1],
+            wrCol, 15, [0, 1, 0]
+          );
+        }
       }
       // Loose chips along the red-earth toe leave the ramp and rill clear.
       for (var chip = 0; chip < 50; chip++) {
@@ -7819,8 +7857,8 @@
       var bArcCx = 70.45, bArcCz = 12.50;
       var amphSegs = 20;
       for (var amS = 0; amS < amphSegs; amS++) {
-        var amA0 = (0.24 + (amS / amphSegs) * 0.62) * Math.PI;
-        var amA1 = (0.24 + ((amS + 1) / amphSegs) * 0.62) * Math.PI;
+        var amA0 = (0.315 + (amS / amphSegs) * 0.545) * Math.PI;
+        var amA1 = (0.315 + ((amS + 1) / amphSegs) * 0.545) * Math.PI;
         // Crushed-basalt & lawn amphitheater floor extending flush to the r = 4.50m circular stone bench toe!
         var pAm0 = [bArcCx - Math.cos(amA0) * 4.46, 2.435, bArcCz + Math.sin(amA0) * 4.46];
         var pAm1 = [bArcCx - Math.cos(amA1) * 4.46, 2.435, bArcCz + Math.sin(amA1) * 4.46];
@@ -7837,8 +7875,8 @@
       var turfFillCol = [0.17, 0.45, 0.22, 1.0];
       var taipaShoulderSegs = 28;
       for (var ts = 0; ts < taipaShoulderSegs; ts++) {
-        var ta0 = (0.25 + (ts / taipaShoulderSegs) * 0.58) * Math.PI;
-        var ta1 = (0.25 + ((ts + 1) / taipaShoulderSegs) * 0.58) * Math.PI;
+        var ta0 = (0.325 + (ts / taipaShoulderSegs) * 0.505) * Math.PI;
+        var ta1 = (0.325 + ((ts + 1) / taipaShoulderSegs) * 0.505) * Math.PI;
         var ix0 = bArcCx - Math.cos(ta0) * 5.32, iz0 = bArcCz + Math.sin(ta0) * 5.32;
         var ix1 = bArcCx - Math.cos(ta1) * 5.32, iz1 = bArcCz + Math.sin(ta1) * 5.32;
         var ox0 = bArcCx - Math.cos(ta0) * 6.85, oz0 = bArcCz + Math.sin(ta0) * 6.85;
@@ -7879,7 +7917,7 @@
       // Low herbaceous tufts tucked along the +1.30m taipa stone crest
       for (var mlI = 1; mlI < 14; mlI += 3) {
         var uCr = mlI / 14;
-        var mlAng = (0.29 + uCr * 0.49) * Math.PI;
+        var mlAng = (0.36 + uCr * 0.42) * Math.PI;
         var mlR = 5.48;
         var mlX = bArcCx - Math.cos(mlAng) * mlR;
         var mlZ = bArcCz + Math.sin(mlAng) * mlR;
@@ -8200,9 +8238,10 @@
       }
     }
 
+    var crownIndex = null;
     if (layerState.plants !== false && visiblePlants.length > 0 && parsePinsFn) {
       var inventory = Array.isArray(state.plants) && state.plants.length ? state.plants : visiblePlants;
-      var crownIndex = indexPlantCrowns(inventory, parsePinsFn, growthYear);
+      crownIndex = indexPlantCrowns(inventory, parsePinsFn, growthYear);
       for (var pi = 0; pi < visiblePlants.length; pi++) {
         var plant = visiblePlants[pi];
         var pins = crownIndex.get(plant.id) || [];
@@ -8218,13 +8257,6 @@
           var isHoveredExt = state.hoveredPlantId === pid;
           var isBumping = isSelected || isHoveredExt || Boolean(state.fewPlantBump);
           var topY = renderBotanicalPlant3D(mb, crown, sun.dir, pid + '#' + pk, sun.date);
-
-          // Physical 3D 4-Line Botanical Plaque Stake at the base of every planted tree (compact tag next to <50cm mudas!)
-          var isSmallPlaque = plantOntogeny.heightM < 0.75;
-          var plqX = tx + (isSmallPlaque ? 0.21 : 0.38);
-          var plqZ = tz + (isSmallPlaque ? 0.17 : 0.32);
-          mb.addBox(plqX, ty, plqZ, isSmallPlaque ? 0.026 : 0.05, isSmallPlaque ? 0.16 : 0.42, isSmallPlaque ? 0.026 : 0.05, 0, [0.55, 0.40, 0.24, 1.0], 0);
-          mb.addBox(plqX, ty + (isSmallPlaque ? 0.14 : 0.38), plqZ, isSmallPlaque ? 0.18 : 0.34, isSmallPlaque ? 0.10 : 0.22, 0.03, 0.25, isSelected ? [0.98, 0.78, 0.18, 1.0] : [0.12, 0.16, 0.22, 1.0], isSelected ? 2.0 : 0.0);
 
           if (isBumping) {
             var ringR = isHoveredExt ? 1.15 : 0.95;
@@ -8265,12 +8297,85 @@
       var ramp = evaluateStoneCarRampSurfaceY(x, z);
       return ramp === null ? computeTerrainElevation(x, z) : ramp + 0.068;
     }
+    // Pre-resolve flower & fruit attachments onto correspondent host plant branches BEFORE assigning animal routes
+    var bioAttachments = new Map();
+    var usedSlotMap = {};
+    function resolveBioAttachment(bio, bx, bz) {
+      if ((bio.grupo_id !== 'flores' && bio.grupo_id !== 'frutos') || !bio.planta_id || !crownIndex) {
+        return { attached: false, x: bx, y: computeTerrainElevation(bx, bz), z: bz };
+      }
+      var hostPins = crownIndex.get(bio.planta_id);
+      if (!hostPins || !hostPins.length) {
+        return { attached: false, x: bx, y: computeTerrainElevation(bx, bz), z: bz };
+      }
+      // Choose the nearest rendered host pin to the photo observation
+      var bestCrown = null, bestPinIdx = 0, bestD = Infinity;
+      for (var hp = 0; hp < hostPins.length; hp++) {
+        var hc = hostPins[hp];
+        if (!hc) continue;
+        var hd = Math.hypot(hc.x - bx, hc.z - bz);
+        if (hd < bestD) { bestD = hd; bestCrown = hc; bestPinIdx = hp; }
+      }
+      if (!bestCrown) {
+        return { attached: false, x: bx, y: computeTerrainElevation(bx, bz), z: bz };
+      }
+      var isFlower = bio.grupo_id === 'flores';
+      var slots = isFlower
+        ? (bestCrown.flowerSlots && bestCrown.flowerSlots.length ? bestCrown.flowerSlots : bestCrown.fruitSlots)
+        : (bestCrown.fruitSlots && bestCrown.fruitSlots.length ? bestCrown.fruitSlots : bestCrown.flowerSlots);
+      var slotKey = bio.planta_id + '#' + bestPinIdx + ':' + bio.grupo_id;
+      var used = usedSlotMap[slotKey] || [];
+      var chosen = null;
+      if (slots && slots.length) {
+        var prefAngle = bestD > 0.08 ? Math.atan2(bz - bestCrown.z, bx - bestCrown.x) : (hashString01(bio.id) * Math.PI * 2);
+        var bestSlotIdx = -1, bestAngDiff = Infinity;
+        for (var si = 0; si < slots.length; si++) {
+          if (used.indexOf(si) !== -1) continue;
+          var diff = Math.abs(Math.atan2(Math.sin(slots[si].angle - prefAngle), Math.cos(slots[si].angle - prefAngle)));
+          if (diff < bestAngDiff) { bestAngDiff = diff; bestSlotIdx = si; }
+        }
+        if (bestSlotIdx === -1) bestSlotIdx = used.length % slots.length;
+        used.push(bestSlotIdx);
+        usedSlotMap[slotKey] = used;
+        chosen = slots[bestSlotIdx];
+      } else {
+        var fAng = hashString01(bio.id + '/slot') * Math.PI * 2;
+        var fR = Math.max(0.14, bestCrown.tree.crownRadiusM * 0.65);
+        chosen = {
+          x: bestCrown.x + Math.cos(fAng) * fR,
+          y: bestCrown.y + Math.max(0.16, bestCrown.tree.heightM * 0.68),
+          z: bestCrown.z + Math.sin(fAng) * fR,
+          angle: fAng,
+          branchPt: [bestCrown.x, bestCrown.y + bestCrown.tree.heightM * 0.65, bestCrown.z],
+          arch: bestCrown.tree.profile
+        };
+      }
+      return {
+        attached: true,
+        crown: bestCrown,
+        plantId: bio.planta_id,
+        x: chosen.x,
+        y: chosen.y,
+        z: chosen.z,
+        angle: chosen.angle,
+        branchPt: chosen.branchPt,
+        arch: chosen.arch
+      };
+    }
+
     // Resolve all destinations before assigning routes, regardless of CSV order.
-    for (var flower of visibleBio) {
-      if (flower.grupo_id !== 'flores' || !flower.mapa_x || !flower.mapa_y) continue;
-      var fx = Number(flower.mapa_x), fz = Number(flower.mapa_y);
-      if (Number.isFinite(fx) && Number.isFinite(fz)) {
-        mb.sites.push({ type: 'flower', x: fx, y: computeTerrainElevation(fx, fz) + 0.72, z: fz });
+    for (var biPre = 0; biPre < visibleBio.length; biPre++) {
+      var preBio = visibleBio[biPre];
+      if (!preBio.mapa_x || !preBio.mapa_y) continue;
+      var pxPre = Number(preBio.mapa_x), pzPre = Number(preBio.mapa_y);
+      if (!Number.isFinite(pxPre) || !Number.isFinite(pzPre)) continue;
+      if (preBio.grupo_id === 'flores' || preBio.grupo_id === 'frutos') {
+        var attPre = resolveBioAttachment(preBio, pxPre, pzPre);
+        bioAttachments.set(preBio.id, attPre);
+        if (preBio.grupo_id === 'flores') {
+          var flSiteY = attPre.attached ? attPre.y : (attPre.y + (/girassol/.test(preBio.id) ? 1.28 : /mamoeiro/.test(preBio.id) ? 1.68 : /romazeira/.test(preBio.id) ? 1.12 : /gladiolo/.test(preBio.id) ? 0.72 : /mirra/.test(preBio.id) ? 0.68 : /acucena|amarilis|lirio|moreia/.test(preBio.id) ? 0.46 : 0.22));
+          mb.sites.push({ type: 'flower', x: attPre.x, y: flSiteY, z: attPre.z });
+        }
       }
     }
     if (visibleBio.length > 0) {
@@ -8283,11 +8388,18 @@
         var gRgb = hexToRgb01(gMeta.color, [0.96, 0.62, 0.04]);
 
         var markerY;
+        var rx = bx, ry = by, rz = bz;
+        var att = bioAttachments.get(bio.id) || null;
+        if (att && att.attached) {
+          rx = att.x; ry = att.y; rz = att.z;
+        }
 
         var organismKind = nature.kindOf(bio);
         var mode = wildlife.movement(organismKind, bio.id);
         if (bio.grupo_id === 'flores') {
-          markerY = nature.addFlower(mb, bx, by, bz, bio.id);
+          markerY = nature.addFlower(mb, rx, ry, rz, bio.id, att);
+        } else if (bio.grupo_id === 'frutos') {
+          markerY = nature.addFruit(mb, rx, ry, rz, bio.id, att);
         } else if (organismKind) {
           if (mode === 'walk' || mode === 'hop' || mode === 'dog') by = wildlifeFloor(bx, bz);
           if (mode === 'swim' && layerState.structures !== false) by = yWater - 0.036;
@@ -8318,25 +8430,27 @@
         var isBioBumping = isBioSelected || isBioHoveredExt || Boolean(state.fewBioBump);
         if (isBioBumping) {
           var bRingR = isBioHoveredExt ? 0.95 : 0.75;
+          var ringBaseY = (att && att.attached && att.crown) ? att.crown.y : by;
           // A filled selection disc would cover the feet of walkers and
           // spiders. Keep the saved location as a thin ground outline.
           if (mode && (isBioSelected || isBioHoveredExt)) {
             var previousPoint = null;
             for (var step = 0; step <= 24; step++) {
               var angle = step * Math.PI / 12;
-              var gx = bx + Math.cos(angle) * bRingR, gz = bz + Math.sin(angle) * bRingR;
+              var gx = rx + Math.cos(angle) * bRingR, gz = rz + Math.sin(angle) * bRingR;
               var point = [gx, wildlifeFloor(gx, gz) + 0.025, gz];
               if (previousPoint) mb.addLine(previousPoint, point, [gRgb[0], gRgb[1], gRgb[2], 0.74]);
               previousPoint = point;
             }
           } else if (!mode) {
-            mb.addCylinder(bx, by + 0.04, bz, bRingR, bRingR, 0.08, 10, [gRgb[0], gRgb[1], gRgb[2], 0.88], isBioSelected || isBioHoveredExt ? 9 : 10);
+            mb.addCylinder(rx, ringBaseY + 0.04, rz, bRingR, bRingR, 0.08, 10, [gRgb[0], gRgb[1], gRgb[2], 0.88], isBioSelected || isBioHoveredExt ? 9 : 10);
           }
         }
 
         pickTargets.push({
           type: 'bio',
           organismKind: organismKind,
+          attachedPlantId: (att && att.attached) ? att.plantId : null,
           id: bio.id,
           bio: bio,
           grupo_id: bio.grupo_id,
@@ -8344,10 +8458,11 @@
           isSelected: isBioSelected,
           isHoveredExt: isBioHoveredExt,
           isBumping: isBioBumping,
-          x: bx,
+          x: rx,
           y: markerY,
-          baseY: by,
-          z: bz,
+          bodyY: (att && att.attached) ? ry : undefined,
+          baseY: (att && att.attached && att.crown) ? att.crown.y : by,
+          z: rz,
           color: gMeta.color || '#f59e0b'
         });
       }

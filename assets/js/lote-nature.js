@@ -306,19 +306,377 @@
     return /^besouro/.test(id) ? 'beetle' : null;
   }
 
-  function addFlower(mb, x, y, z, id) {
-    const color = /girassol|amarelo|dourado/.test(id) ? amber :
-      /magenta|romazeira|acucena|cravina/.test(id) ? [0.91, 0.18, 0.34, 1] : cream;
-    mb.addBranch([x, y, z], [x, y + 0.67, z], 0.014, 0.009, 4, green);
-    for (let i = 0; i < 7; i++) {
-      const p = (r, a, h) => [x + r * Math.cos(a), y + h, z + r * Math.sin(a)];
-      const a = i * Math.PI * 2 / 7;
-      mb.addQuad(p(0.01, a, 0.66), p(0.108, a + 0.49, 0.68), p(0.157, a, 0.71),
-        p(0.108, a - 0.49, 0.68), color, 0, [0, 1, 0]);
-      if (i % 3 === 0) mb.addTri(p(0, a, 0.21), p(0.15, a + 0.39, 0.33), p(0.245, a, 0.42), green, 0, [0, 1, 0]);
+  function drawPetalRing(mb, cx, cy, cz, r, petals, color, centerColor, tiltAngle, yaw) {
+    const cYaw = Math.cos(yaw || 0), sYaw = Math.sin(yaw || 0);
+    const cTilt = Math.cos(tiltAngle || 0), sTilt = Math.sin(tiltAngle || 0);
+    const pt = (u, v, w) => {
+      // Tilt around local X, then rotate around Y by yaw
+      const ry = v * cTilt - w * sTilt;
+      const rz = v * sTilt + w * cTilt;
+      return [cx + u * cYaw - rz * sYaw, cy + ry, cz + u * sYaw + rz * cYaw];
+    };
+    const halfSpread = Math.PI / Math.max(4, petals) * 0.62;
+    for (let i = 0; i < petals; i++) {
+      const a = (i / petals) * Math.PI * 2;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const c1 = Math.cos(a + halfSpread), s1 = Math.sin(a + halfSpread);
+      const c2 = Math.cos(a - halfSpread), s2 = Math.sin(a - halfSpread);
+      const midR = r * 0.62, cup = r * 0.18;
+      mb.addQuad(
+        pt(ca * r * 0.10, 0, sa * r * 0.10),
+        pt(c1 * midR, cup * 0.6, s1 * midR),
+        pt(ca * r, cup, sa * r),
+        pt(c2 * midR, cup * 0.6, s2 * midR),
+        color, 0, [0, 1, 0]
+      );
     }
-    mb.addJewel(x, y + 0.68, z, 0.054, 0.72, amber, 0);
-    return y + 0.84;
+    if (centerColor) {
+      const ctr = pt(0, r * 0.12, 0);
+      mb.addOrganicOval(ctr[0], ctr[1], ctr[2], r * 0.28, r * 0.18, r * 0.28, centerColor);
+    }
+  }
+
+  function addFlower(mb, x, y, z, id, attach) {
+    const fid = String(id || '');
+    const stemGreen = [0.24, 0.50, 0.16, 1];
+    const leafGreen = [0.20, 0.48, 0.15, 1];
+    const white = [0.97, 0.96, 0.90, 1];
+    const pink = [0.97, 0.68, 0.78, 1];
+    const lilac = [0.68, 0.52, 0.88, 1];
+    const scarlet = [0.89, 0.20, 0.16, 1];
+    const magenta = [0.88, 0.16, 0.48, 1];
+    const golden = [0.97, 0.74, 0.10, 1];
+    const brownDisc = [0.26, 0.15, 0.08, 1];
+    const yaw = (attach && Number.isFinite(attach.angle)) ? attach.angle : 0;
+
+    // 1. Attached directly to a real branch / canopy / vine / shrub of a host plant
+    if (attach && attach.attached) {
+      if (attach.branchPt && Math.hypot(attach.branchPt[0] - x, attach.branchPt[1] - y, attach.branchPt[2] - z) < 0.45) {
+        mb.addBranch(attach.branchPt, [x, y, z], 0.005, 0.003, 3, stemGreen);
+      }
+      if (/maracuja/.test(fid)) {
+        // Passiflora edulis (~8 cm Ø): 5 cream sepals/petals + violet corona + central pistil
+        drawPetalRing(mb, x, y, z, 0.042, 5, white, null, 0.45, yaw);
+        drawPetalRing(mb, x, y + 0.006, z, 0.028, 8, [0.46, 0.20, 0.72, 1], [0.76, 0.84, 0.22, 1], 0.45, yaw + 0.3);
+        return y + 0.055;
+      }
+      if (/pessegueiro/.test(fid)) {
+        // Prunus persica (~3.5 cm Ø): delicate 3-blossom rosy-pink spray along the twig
+        for (let k = 0; k < 3; k++) {
+          const ox = Math.cos(yaw + k * 2.1) * 0.028, oz = Math.sin(yaw + k * 2.1) * 0.028, oy = (k - 1) * 0.016;
+          drawPetalRing(mb, x + ox, y + oy, z + oz, 0.019, 5, pink, amber, 0.55, yaw + k);
+        }
+        return y + 0.048;
+      }
+      if (/jurubeba/.test(fid)) {
+        // Solanum paniculatum (~2.6 cm Ø): lilac 5-point star cluster with yellow anther cones
+        for (let k = 0; k < 3; k++) {
+          const ox = Math.cos(yaw + k * 2.1) * 0.022, oz = Math.sin(yaw + k * 2.1) * 0.022, oy = k * 0.014;
+          drawPetalRing(mb, x + ox, y + oy, z + oz, 0.014, 5, lilac, golden, 0.45, yaw + k);
+        }
+        return y + 0.046;
+      }
+      if (/jasmim/.test(fid)) {
+        // Jasminum polyanthum (~2.4 cm Ø): starry white cluster with rosy buds
+        for (let k = 0; k < 4; k++) {
+          const ox = Math.cos(yaw + k * 1.57) * 0.022, oz = Math.sin(yaw + k * 1.57) * 0.022, oy = (k % 2) * 0.016;
+          drawPetalRing(mb, x + ox, y + oy, z + oz, 0.013, 5, k === 3 ? pink : white, golden, 0.50, yaw + k * 0.7);
+        }
+        return y + 0.045;
+      }
+      // Pyrus / Prunus white orchard blossom corymb (flor-pereira, florada-ameixeira, cacho-floral-ameixeira: ~3 cm Ø each)
+      for (let k = 0; k < 4; k++) {
+        const a = yaw + k * 1.57;
+        const ox = Math.cos(a) * 0.026, oz = Math.sin(a) * 0.026, oy = (k % 2) * 0.018 - 0.008;
+        mb.addBranch([x, y - 0.015, z], [x + ox, y + oy, z + oz], 0.0025, 0.0018, 3, stemGreen);
+        drawPetalRing(mb, x + ox, y + oy, z + oz, 0.017, 5, white, amber, 0.48, a);
+      }
+      return y + 0.052;
+    }
+
+    // 2. Standalone botanical flower species (true-to-life plant height & proportional bloom diameter)
+    if (/girassol/.test(fid)) {
+      mb.addBranch([x, y, z], [x, y + 1.28, z], 0.016, 0.010, 5, stemGreen);
+      for (let l = 0; l < 4; l++) {
+        const a = l * 1.7 + 0.3, ly = y + 0.38 + l * 0.20;
+        mb.addTri([x, ly, z], [x + Math.cos(a + 0.35) * 0.13, ly + 0.05, z + Math.sin(a + 0.35) * 0.13],
+          [x + Math.cos(a) * 0.20, ly - 0.02, z + Math.sin(a) * 0.20], leafGreen, 0, [0, 1, 0]);
+      }
+      drawPetalRing(mb, x, y + 1.29, z + 0.02, 0.095, 10, golden, brownDisc, 0.75, 0.4);
+      return y + 1.38;
+    }
+    if (/mamoeiro/.test(fid)) {
+      const h = 1.82;
+      mb.addBranch([x, y, z], [x, y + h, z], 0.055, 0.036, 6, [0.48, 0.50, 0.34, 1]);
+      for (let f = 0; f < 6; f++) {
+        const a = (f / 6) * Math.PI * 2;
+        const tip = [x + Math.cos(a) * 0.52, y + h + 0.12, z + Math.sin(a) * 0.52];
+        mb.addBranch([x, y + h - 0.06, z], tip, 0.012, 0.006, 3, stemGreen);
+        mb.addOrganicOval(tip[0], tip[1], tip[2], 0.16, 0.04, 0.14, leafGreen);
+      }
+      for (let k = 0; k < 3; k++) {
+        const a = k * 2.1;
+        drawPetalRing(mb, x + Math.cos(a) * 0.06, y + h - 0.18 + k * 0.04, z + Math.sin(a) * 0.06, 0.020, 5, cream, golden, 0.85, a);
+      }
+      return y + h - 0.08;
+    }
+    if (/romazeira/.test(fid)) {
+      for (let s = 0; s < 4; s++) {
+        const a = s * 1.57 + 0.4;
+        const tip = [x + Math.cos(a) * 0.36, y + 1.05 + (s % 2) * 0.18, z + Math.sin(a) * 0.36];
+        mb.addBranch([x, y, z], tip, 0.018, 0.007, 4, [0.38, 0.28, 0.18, 1]);
+        mb.addOrganicOval(tip[0], tip[1] - 0.06, tip[2], 0.18, 0.14, 0.18, leafGreen);
+        if (s < 3) drawPetalRing(mb, tip[0] + Math.cos(a) * 0.06, tip[1] + 0.03, tip[2] + Math.sin(a) * 0.06, 0.022, 6, scarlet, golden, 0.55, a);
+      }
+      return y + 1.24;
+    }
+    if (/bromelia/.test(fid)) {
+      for (let b = 0; b < 7; b++) {
+        const a = (b / 7) * Math.PI * 2;
+        mb.addTri([x, y + 0.03, z], [x + Math.cos(a + 0.25) * 0.12, y + 0.15, z + Math.sin(a + 0.25) * 0.12],
+          [x + Math.cos(a) * 0.24, y + 0.10, z + Math.sin(a) * 0.24], [0.24, 0.46, 0.18, 1], 0, [0, 1, 0]);
+      }
+      mb.addBranch([x, y + 0.05, z], [x, y + 0.28, z], 0.012, 0.008, 4, scarlet);
+      mb.addOrganicOval(x, y + 0.28, z, 0.042, 0.065, 0.042, [0.92, 0.24, 0.34, 1]);
+      return y + 0.36;
+    }
+    if (/gladiolo/.test(fid)) {
+      for (let l = 0; l < 4; l++) {
+        const a = l * 1.55;
+        mb.addTri([x, y, z], [x + Math.cos(a + 0.2) * 0.05, y + 0.25, z + Math.sin(a + 0.2) * 0.05],
+          [x + Math.cos(a) * 0.09, y + 0.48, z + Math.sin(a) * 0.09], leafGreen, 0, [0, 1, 0]);
+      }
+      mb.addBranch([x, y, z], [x, y + 0.80, z], 0.009, 0.005, 4, stemGreen);
+      for (let f = 0; f < 5; f++) {
+        const fy = y + 0.48 + f * 0.075, side = (f % 2 === 0 ? 1 : -1) * 0.025;
+        drawPetalRing(mb, x + side, fy, z, 0.028, 5, golden, amber, 0.9, f * 0.5);
+      }
+      return y + 0.86;
+    }
+    if (/acucena|amarilis/.test(fid)) {
+      for (let l = 0; l < 4; l++) {
+        const a = l * 1.57;
+        mb.addTri([x, y, z], [x + Math.cos(a + 0.22) * 0.08, y + 0.14, z + Math.sin(a + 0.22) * 0.08],
+          [x + Math.cos(a) * 0.20, y + 0.18, z + Math.sin(a) * 0.20], leafGreen, 0, [0, 1, 0]);
+      }
+      mb.addBranch([x, y, z], [x, y + 0.44, z], 0.010, 0.008, 4, stemGreen);
+      drawPetalRing(mb, x + 0.03, y + 0.45, z, 0.058, 6, scarlet, golden, 0.85, 0.3);
+      drawPetalRing(mb, x - 0.03, y + 0.44, z, 0.054, 6, scarlet, golden, 0.85, 3.4);
+      return y + 0.52;
+    }
+    if (/lirio|hemerocalis/.test(fid)) {
+      for (let l = 0; l < 6; l++) {
+        const a = l * 1.05;
+        mb.addTri([x, y, z], [x + Math.cos(a + 0.18) * 0.09, y + 0.18, z + Math.sin(a + 0.18) * 0.09],
+          [x + Math.cos(a) * 0.22, y + 0.12, z + Math.sin(a) * 0.22], leafGreen, 0, [0, 1, 0]);
+      }
+      for (let k = 0; k < 2; k++) {
+        const ox = (k === 0 ? 0.05 : -0.05), oz = (k === 0 ? 0.03 : -0.04);
+        mb.addBranch([x, y, z], [x + ox, y + 0.48 + k * 0.05, z + oz], 0.007, 0.005, 4, stemGreen);
+        drawPetalRing(mb, x + ox, y + 0.49 + k * 0.05, z + oz, 0.048, 6, golden, amber, 0.45, k * 2.2);
+      }
+      return y + 0.58;
+    }
+    if (/moreia/.test(fid)) {
+      for (let l = 0; l < 5; l++) {
+        const a = l * 1.25;
+        mb.addTri([x, y, z], [x + Math.cos(a + 0.15) * 0.07, y + 0.22, z + Math.sin(a + 0.15) * 0.07],
+          [x + Math.cos(a) * 0.18, y + 0.26, z + Math.sin(a) * 0.18], leafGreen, 0, [0, 1, 0]);
+      }
+      for (let k = 0; k < 2; k++) {
+        const ox = (k ? -0.05 : 0.05);
+        mb.addBranch([x, y, z], [x + ox, y + 0.45, z], 0.005, 0.004, 3, stemGreen);
+        drawPetalRing(mb, x + ox, y + 0.46, z, 0.028, 6, cream, [0.46, 0.12, 0.16, 1], 0.25, k * 2.1);
+      }
+      return y + 0.52;
+    }
+    if (/mirra|coleus/.test(fid)) {
+      const isMirra = /mirra/.test(fid);
+      const bh = isMirra ? 0.62 : 0.34;
+      const bushCol = isMirra ? [0.34, 0.56, 0.30, 1] : [0.44, 0.14, 0.24, 1];
+      const spikeCol = isMirra ? [0.84, 0.78, 0.94, 1] : [0.68, 0.62, 0.90, 1];
+      mb.addOrganicOval(x, y + bh * 0.45, z, bh * 0.46, bh * 0.42, bh * 0.46, bushCol);
+      for (let k = 0; k < 3; k++) {
+        const a = k * 2.1, r = bh * 0.22;
+        const bx = x + Math.cos(a) * r, bz = z + Math.sin(a) * r;
+        mb.addBranch([bx, y + bh * 0.65, bz], [bx, y + bh + 0.11, bz], 0.011, 0.004, 4, spikeCol);
+      }
+      return y + bh + 0.14;
+    }
+    // Compact bedding & succulent blooms (cravina, amor-perfeito, onze-horas, flor-estrela-orbea)
+    const isOrbea = /orbea|estrela/.test(fid);
+    const isPansy = /amor-perfeito/.test(fid);
+    const isPortulaca = /onze-horas/.test(fid);
+    const bushH = isOrbea || isPortulaca ? 0.09 : isPansy ? 0.14 : 0.20;
+    const bloomR = isOrbea ? 0.028 : isPansy ? 0.019 : isPortulaca ? 0.017 : 0.020;
+    const petalCol = isOrbea ? [0.92, 0.80, 0.46, 1] : isPansy ? [0.46, 0.22, 0.72, 1] : magenta;
+    const centerCol = isOrbea ? [0.46, 0.12, 0.14, 1] : golden;
+    mb.addOrganicOval(x, y + bushH * 0.45, z, 0.13, bushH * 0.48, 0.13, leafGreen);
+    for (let k = 0; k < 3; k++) {
+      const a = k * 2.09, r = 0.055;
+      const bx = x + Math.cos(a) * r, bz = z + Math.sin(a) * r;
+      mb.addBranch([x, y + bushH * 0.4, z], [bx, y + bushH + 0.02, bz], 0.004, 0.003, 3, stemGreen);
+      drawPetalRing(mb, bx, y + bushH + 0.025, bz, bloomR, 5, petalCol, centerCol, 0.28, a);
+    }
+    return y + bushH + 0.06;
+  }
+
+  function addFruit(mb, x, y, z, id, attach) {
+    const fid = String(id || '');
+    const stemCol = [0.32, 0.24, 0.14, 1];
+    const leafGreen = [0.20, 0.48, 0.15, 1];
+
+    // 1. Standalone fruit species without an orchard inventory host (romã, mamão, morango)
+    if (!attach || !attach.attached) {
+      if (/mamao/.test(fid)) {
+        const h = 1.90;
+        mb.addBranch([x, y, z], [x, y + h, z], 0.060, 0.040, 6, [0.48, 0.50, 0.34, 1]);
+        for (let f = 0; f < 6; f++) {
+          const a = (f / 6) * Math.PI * 2;
+          const tip = [x + Math.cos(a) * 0.55, y + h + 0.12, z + Math.sin(a) * 0.55];
+          mb.addBranch([x, y + h - 0.06, z], tip, 0.013, 0.006, 3, leafGreen);
+          mb.addOrganicOval(tip[0], tip[1], tip[2], 0.17, 0.04, 0.15, leafGreen);
+        }
+        for (let p = 0; p < 5; p++) {
+          const a = (p / 5) * Math.PI * 2;
+          const col = p % 2 === 0 ? [0.48, 0.66, 0.16, 1] : [0.84, 0.64, 0.14, 1];
+          mb.addOrganicOval(x + Math.cos(a) * 0.09, y + h - 0.26 - (p % 2) * 0.08, z + Math.sin(a) * 0.09, 0.052, 0.082, 0.052, col);
+        }
+        return y + h - 0.18;
+      }
+      if (/morango/.test(fid)) {
+        mb.addOrganicOval(x, y + 0.065, z, 0.15, 0.065, 0.15, leafGreen);
+        for (let m = 0; m < 4; m++) {
+          const a = m * 1.57 + 0.4;
+          const mx = x + Math.cos(a) * 0.085, mz = z + Math.sin(a) * 0.085;
+          mb.addOrganicOval(mx, y + 0.05, mz, 0.015, 0.019, 0.015, [0.88, 0.12, 0.16, 1]);
+          mb.addOrganicOval(mx, y + 0.066, mz, 0.013, 0.005, 0.013, leafGreen);
+        }
+        return y + 0.14;
+      }
+      if (/roma/.test(fid)) {
+        for (let s = 0; s < 3; s++) {
+          const a = s * 2.1 + 0.2;
+          const tip = [x + Math.cos(a) * 0.30, y + 0.96 + (s % 2) * 0.14, z + Math.sin(a) * 0.30];
+          mb.addBranch([x, y, z], tip, 0.017, 0.007, 4, stemCol);
+          mb.addOrganicOval(tip[0], tip[1], tip[2], 0.17, 0.13, 0.17, leafGreen);
+          if (s < 2) {
+            mb.addOrganicOval(tip[0] + Math.cos(a) * 0.08, tip[1] - 0.04, tip[2] + Math.sin(a) * 0.08, 0.042, 0.042, 0.042, [0.78, 0.14, 0.16, 1]);
+          }
+        }
+        return y + 1.12;
+      }
+    }
+
+    // 2. Attached fruit directly on host plant's branch / cordon / pseudostem
+    const pedicelTop = (attach && attach.branchPt && Math.hypot(attach.branchPt[0] - x, attach.branchPt[1] - y, attach.branchPt[2] - z) < 0.42)
+      ? attach.branchPt
+      : [x, y + 0.045, z];
+    mb.addBranch(pedicelTop, [x, y + 0.022, z], 0.004, 0.0025, 3, stemCol);
+
+    if (/pera/.test(fid)) {
+      // Pyriform pear (~9 cm tall x 6.5 cm wide): tapering neck + plump belly
+      const pearCol = [0.74, 0.78, 0.26, 1];
+      mb.addOrganicOval(x, y + 0.016, z, 0.020, 0.024, 0.020, pearCol);
+      mb.addOrganicOval(x, y - 0.018, z, 0.033, 0.034, 0.033, pearCol);
+      return y + 0.05;
+    }
+    if (/abacate/.test(fid)) {
+      const avCol = [0.18, 0.42, 0.14, 1];
+      mb.addOrganicOval(x, y + 0.018, z, 0.024, 0.028, 0.024, avCol);
+      mb.addOrganicOval(x, y - 0.024, z, 0.040, 0.042, 0.040, avCol);
+      return y + 0.06;
+    }
+    if (/carambola/.test(fid)) {
+      // 5-ribbed golden starfruit (~10 cm tall x 7 cm wide)
+      const starCol = [0.94, 0.78, 0.14, 1];
+      for (let r = 0; r < 5; r++) {
+        const a = (r / 5) * Math.PI * 2;
+        mb.addOrganicOval(x + Math.cos(a) * 0.016, y - 0.012, z + Math.sin(a) * 0.016, 0.018, 0.048, 0.018, starCol);
+      }
+      return y + 0.055;
+    }
+    if (/banana/.test(fid)) {
+      // Hanging banana bunch (~32 cm long) + purple bell heart
+      const banCol = [0.78, 0.80, 0.18, 1];
+      mb.addBranch(pedicelTop, [x, y - 0.28, z], 0.018, 0.012, 4, [0.30, 0.42, 0.14, 1]);
+      for (let tier = 0; tier < 3; tier++) {
+        const ty = y - 0.04 - tier * 0.085;
+        for (let b = 0; b < 5; b++) {
+          const a = (b / 5) * Math.PI * 2 + tier * 0.4;
+          mb.addOrganicOval(x + Math.cos(a) * 0.065, ty, z + Math.sin(a) * 0.065, 0.022, 0.042, 0.022, banCol);
+        }
+      }
+      mb.addOrganicOval(x, y - 0.34, z, 0.036, 0.068, 0.036, [0.46, 0.10, 0.20, 1]);
+      return y + 0.06;
+    }
+    if (/uva/.test(fid)) {
+      // Pendant conical grape cluster (~13 cm long)
+      const grapeCol = [0.68, 0.28, 0.44, 1];
+      for (let row = 0; row < 4; row++) {
+        const cnt = Math.max(1, 4 - row), rad = 0.028 * (1 - row * 0.24), gy = y - row * 0.026;
+        for (let g = 0; g < cnt; g++) {
+          const a = (g / cnt) * Math.PI * 2 + row * 0.8;
+          mb.addOrganicOval(x + Math.cos(a) * rad, gy, z + Math.sin(a) * rad, 0.011, 0.012, 0.011, grapeCol);
+        }
+      }
+      return y + 0.045;
+    }
+    if (/inga/.test(fid)) {
+      // Long hanging twisted Ingá-Cipó pod (~38 cm)
+      mb.addBranch([x, y, z], [x + 0.04, y - 0.19, z + 0.02], 0.016, 0.014, 5, [0.42, 0.56, 0.18, 1]);
+      mb.addBranch([x + 0.04, y - 0.19, z + 0.02], [x + 0.01, y - 0.38, z - 0.02], 0.014, 0.010, 5, [0.46, 0.58, 0.20, 1]);
+      return y + 0.05;
+    }
+    if (/amora/.test(fid)) {
+      for (let b = 0; b < 3; b++) {
+        const a = b * 2.1;
+        mb.addOrganicOval(x + Math.cos(a) * 0.018, y - b * 0.010, z + Math.sin(a) * 0.018, 0.010, 0.020, 0.010,
+          b === 2 ? [0.62, 0.10, 0.18, 1] : [0.15, 0.06, 0.18, 1]);
+      }
+      return y + 0.04;
+    }
+    if (/kinkan/.test(fid)) {
+      for (let k = 0; k < 3; k++) {
+        const a = k * 2.1;
+        mb.addOrganicOval(x + Math.cos(a) * 0.020, y - k * 0.008, z + Math.sin(a) * 0.020, 0.013, 0.019, 0.013, [0.96, 0.52, 0.06, 1]);
+      }
+      return y + 0.04;
+    }
+    if (/limao/.test(fid)) {
+      for (let k = 0; k < 2; k++) {
+        mb.addOrganicOval(x + (k ? 0.024 : -0.010), y - k * 0.016, z + (k ? 0.012 : 0), 0.023, 0.027, 0.023, [0.44, 0.72, 0.16, 1]);
+      }
+      return y + 0.045;
+    }
+    if (/ameixa/.test(fid)) {
+      for (let k = 0; k < 2; k++) {
+        mb.addOrganicOval(x + (k ? 0.026 : -0.012), y - k * 0.014, z + (k ? 0.014 : 0), 0.024, 0.027, 0.024, [0.66, 0.12, 0.24, 1]);
+      }
+      return y + 0.045;
+    }
+    if (/pessego/.test(fid)) {
+      for (let k = 0; k < 2; k++) {
+        mb.addOrganicOval(x + (k ? 0.034 : -0.016), y - k * 0.016, z + (k ? 0.016 : 0), 0.034, 0.035, 0.034, [0.95, 0.62, 0.42, 1]);
+      }
+      return y + 0.05;
+    }
+    if (/bergamota|tangerina/.test(fid)) {
+      // Oblate tangerine (~7.4 cm wide x 6.0 cm tall)
+      mb.addOrganicOval(x, y - 0.008, z, 0.037, 0.030, 0.037, [0.96, 0.44, 0.06, 1]);
+      mb.addOrganicOval(x, y + 0.020, z, 0.008, 0.004, 0.008, leafGreen);
+      return y + 0.048;
+    }
+    // Citrus sinensis oranges (bahia, valencia, laranja-lima, laranja-sanguinea) & generic orchard fruit (~7.8 cm Ø)
+    const orangeCol = /sanguinea/.test(fid) ? [0.84, 0.24, 0.10, 1]
+      : /laranja-lima/.test(fid) ? [0.92, 0.77, 0.18, 1]
+      : [0.95, 0.53, 0.08, 1];
+    mb.addOrganicOval(x, y - 0.010, z, 0.039, 0.040, 0.039, orangeCol);
+    mb.addOrganicOval(x, y + 0.028, z, 0.009, 0.004, 0.009, leafGreen);
+    if (/colheita/.test(fid)) {
+      mb.addOrganicOval(x + 0.052, y - 0.026, z + 0.026, 0.036, 0.037, 0.036, orangeCol);
+    }
+    return y + 0.052;
   }
 
   // Illustrative game sizes, with a small allowance for visibility. The source
@@ -549,5 +907,5 @@
     return y + Math.max(0.06, 0.24 * scale);
   }
 
-  return { leaves, leafType, createAtlas, addSprays, addBlossom, kindOf, addOrganism, addFlower };
+  return { leaves, leafType, createAtlas, addSprays, addBlossom, kindOf, addOrganism, addFlower, addFruit };
 });
