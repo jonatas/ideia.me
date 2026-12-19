@@ -181,7 +181,7 @@
         dimensionsMeters: '13,0 m × 6,0–7,0 m (6×6m c/ 10 Painéis + 7×6m c/ 3 Painéis)',
         areaSqMeters: 84.0,
         url: '/home-office',
-        description: '2 A-Frames alinhados pela cumeeira central: 6×6m frontal c/ matriz 2×5 de 10 painéis solares + extensão 7×6m c/ 2 mansardas e 3 painéis solares • Clique p/ abrir fotos e detalhes em /home-office',
+        description: '2 A-Frames alinhados pela cumeeira central: 6×6m frontal c/ matriz 2×5 de 10 painéis solares + extensão 7×6m c/ 2 mansardas e 3 painéis solares, cercados pela Casinha do AC c/ Teto Verde (2,5×2,8m, porta ripada e garrafas) + Taipa de Pedras (5,34m) a sudoeste e Casinha da Maya a leste • Clique p/ abrir fotos e detalhes em /home-office',
         color: '#10b981'
       },
       {
@@ -250,15 +250,15 @@
       },
       {
         id: 'casinha',
-        name: 'Casinha (Bioconstrução em L + Varanda c/ Balaustrada Nordeste)',
+        name: 'Casinha (Varanda Oeste do Fogão a Lenha + Deck NE c/ Balaustrada)',
         shortName: 'Casinha',
         type: 'polygon',
         points: '834.5,65.5 831.0,131.5 752.5,126.5 756.5,61.0',
         labelX: 793.5,
         labelY: 98.0,
-        dimensionsMeters: '6,8 m × 8,2 m (Corpo em L + Varanda NE c/ Balaustrada)',
-        areaSqMeters: 55.4,
-        description: 'Casinha bioconstruída calibrada via LiDAR 3D: corpo fechado em L de tijolo/taipa ocre, varanda coberta nordeste com balaustrada de colunetas (0,90 m), telhado assimétrico c/ água hip dourada, bancada/fogão, anel de ervas e caminho oeste até o abrigo de tijolos e garrafas',
+        dimensionsMeters: '7,8 m × 8,0 m (Varanda Azul do Fogão + Deck NE c/ Balaustrada)',
+        areaSqMeters: 62.0,
+        description: 'Casinha bioconstruída calibrada via LiDAR 3D: fachada sul em 3 materiais (taipa ocre c/ garrafas e janela em arco, madeira escura vertical c/ venezianas brancas e reboco pêssego c/ medalhão turquesa), varanda oeste de piso azul c/ fogão e forno de barro (pouso da Border Collie Maya), deck nordeste aberto c/ bacia azul, geladeira, cadeiras e balaustrada de colunetas (0,88 m), calçada leste c/ canteiro de tijolos, janela colonial de 24 vidros e beirais azuis',
         color: '#f59e0b'
       },
       {
@@ -271,9 +271,9 @@
         r: 28,
         labelX: 711.5,
         labelY: 135.5,
-        dimensionsMeters: 'Meia-lua ~9,6 m × 4,8 m • Muro 1,12 m (Fogueira Ø 1,16 m)',
+        dimensionsMeters: 'Meia-lua ~9,6 m • Banco Redondo r=4,50 m + 3 Patamares em Escada Aterrada (Fogueira Ø 1,16 m)',
         areaSqMeters: 34.8,
-        description: 'Anfiteatro da Fogueira calibrado via LiDAR 3D entre o Ateliê e a Casinha: anel de pedras naturais (Ø 1,16 m) c/ leito de cinzas sobre brita de basalto e gramado, abraçado por muro semicircular de contenção em pedra seca ocre/basalto de 9,6 m de vão por 1,12 m de altura',
+        description: 'Anfiteatro da Fogueira calibrado via LiDAR 3D entre o Ateliê e a Casinha: anel de pedras naturais (Ø 1,16 m) c/ leito de cinzas sobre brita de basalto, dois anéis de pedras p/ mudas a nordeste, Banco Redondo de Pedras integrado próximo à fogueira (r=4,50 m, assento de lajes de 78 cm a 0,56 m) e 3 patamares curvos aterrados em escadaria de pedra seca integrando sem degrau traseiro o pátio de 2,40 m ao terreno superior de 5,40 m',
         color: '#f97316'
       },
       {
@@ -284,15 +284,15 @@
         points: '622.0,55.0 692.0,91.0 653.0,163.0 585.0,127.0 598.0,104.0 563.0,73.0 568.0,61.0',
         labelX: 636.0,
         labelY: 112.0,
-        dimensionsMeters: '8,6 m × 8,2 m • Pé-direito 5,0 m (2 Portões Espelhados + Ala Noroeste)',
+        dimensionsMeters: '8,6 m × 8,2 m • Pé-direito 5,0 m (2 Portões 2,80 m + Alcova NW)',
         areaSqMeters: 70.5,
         url: '/dome-builder/',
-        description: 'Oficina bioconstruída de 5,0 m de altura c/ fachada em espinha-de-peixe e 2 portões brancos basculantes espelhados, base de telhas empilhadas, janelão panorâmico, parede de garrafas e Laboratório Dome-Builder • Clique p/ abrir vitrine',
+        description: 'Oficina bioconstruída de 5,0 m de altura c/ fachada em espinha-de-peixe, emblema entalhado de estrela pentagrama em losango no pilar central e 2 portões brancos basculantes espelhados (2,80 m), bancada mestra sudoeste (3,5 m) c/ serra meia-esquadria, grampos F, formões, aspirador, compressor e furadeiras, ilha central de serra de mesa, bancada nordeste c/ morsa e discos, alcova noroeste integrada c/ vitral verde/âmbar, parede de garrafas e Laboratório Dome-Builder • Clique p/ abrir vitrine',
         color: '#a855f7'
       },
       {
         id: 'tile-dome-wip',
-        name: 'Domo Circular de Telhas Antigas (Ø 5,0 m • WIP s/ Cobertura)',
+        name: 'Domo Circular de Telhas Antigas (Ø 5,02 m • 5 Óculos & Portal p/ Casa)',
         shortName: 'Domo de Telhas (5m)',
         type: 'circle',
         cx: 599.0,
@@ -300,9 +300,9 @@
         r: 25.0,
         labelX: 599.0,
         labelY: 199.0,
-        dimensionsMeters: 'Ø 5,0 m (Patamar +0,95 m • Muros de Pedra Seca & Rampa)',
-        areaSqMeters: 19.6,
-        description: 'Domo circular em construção (WIP sem cobertura, Ø 5,0 m) erguido com telhas antigas empilhadas, óculos circulares vazados c/ arco radial em leque, rampa de acesso em terra vermelha e dois muros de contenção em pedra seca ocre',
+        dimensionsMeters: 'Ø 5,02 m (5 Óculos em Leque + Portal em U voltado p/ Porta da Casa)',
+        areaSqMeters: 19.8,
+        description: 'Domo circular em construção (Circolozão WIP sem cobertura, Ø 5,02 m) calibrado em 360° via LiDAR: base caiada clara e topo em telhas terracota empilhadas, 5 óculos circulares vazados c/ arcos radiais em leque e chave em V, e portal leste (3,5° • 3h) voltado diretamente p/ a Casa A-Frame c/ duas ombreiras simétricas dobradas em U (180°) sobre patamar +0,95 m',
         color: '#eab308'
       },
       {
@@ -526,6 +526,123 @@
       cy: cy,
       ratioX: (cx - vb.minX) / vb.width,
       ratioY: (cy - vb.minY) / vb.height
+    };
+  }
+
+  /**
+   * Inverse of pinMetersToViewBoxFraction: convert normalized 2D SVG scroll-center fractions (0..1)
+   * back into lot coordinates in meters (x, y) so 2D Satellite pan/zoom areas carry over to 3D Diorama & Walk.
+   */
+  function viewBoxFractionToPinMeters(ratioX, ratioY) {
+    var vb = LOTE_GEOMETRY.viewBox;
+    var rx = Math.max(0, Math.min(1, Number(ratioX) || 0));
+    var ry = Math.max(0, Math.min(1, Number(ratioY) || 0));
+    var cx = vb.minX + rx * vb.width;
+    var cy = vb.minY + ry * vb.height;
+    return {
+      x: pxToMeters(cx),
+      y: pxToMeters(cy),
+      cx: Math.round(cx * 10) / 10,
+      cy: Math.round(cy * 10) / 10
+    };
+  }
+
+  /**
+   * Extract a normalized explored-location focus target from any unified search item (plant, bio, or structure).
+   */
+  function resolveSearchItemFocusTarget(item, plantsList) {
+    if (!item) {
+      return { active: false, hasCoords: false };
+    }
+    var nx = Number(item.x);
+    var ny = Number(item.y);
+    if (!item.hasCoords || !Number.isFinite(nx) || !Number.isFinite(ny)) {
+      if (item.kind === 'bio' && item.raw && item.raw.planta_id && Array.isArray(plantsList)) {
+        for (var i = 0; i < plantsList.length; i++) {
+          if (plantsList[i] && plantsList[i].id === item.raw.planta_id) {
+            var cPins = parsePlantPins(plantsList[i]);
+            if (cPins.length > 0) {
+              return {
+                active: true,
+                hasCoords: true,
+                x: Math.round(Number(cPins[0].x) * 10) / 10,
+                y: Math.round(Number(cPins[0].y) * 10) / 10,
+                kind: 'bio',
+                id: item.id || '',
+                label: item.title || item.id || '',
+                pinIndex: 0
+              };
+            }
+          }
+        }
+      }
+      return { active: false, hasCoords: false };
+    }
+    return {
+      active: true,
+      hasCoords: true,
+      x: Math.round(nx * 10) / 10,
+      y: Math.round(ny * 10) / 10,
+      kind: item.kind || 'area',
+      id: item.id || '',
+      label: item.title || item.id || '',
+      pinIndex: 0
+    };
+  }
+
+  /**
+   * Compute closer-zoom & hover-halo camera parameters when alternating between Satellite 2D, Diorama 3D, and Walk 3D
+   * so switching modes always remembers and frames the location currently being explored.
+   */
+  function computeModeSwitchFocusPlan(arg1, arg2, currentState) {
+    var firstIsMode = typeof arg1 === 'string';
+    var targetMode = firstIsMode ? arg1 : arg2;
+    var exploredFocus = firstIsMode ? arg2 : arg1;
+    var mode = (targetMode === 'diorama' || targetMode === 'walk') ? targetMode : 'satellite';
+    if (!exploredFocus || !exploredFocus.active || !Number.isFinite(Number(exploredFocus.x)) || !Number.isFinite(Number(exploredFocus.y))) {
+      return { shouldFocus: false, mode: mode };
+    }
+    var st = currentState || {};
+    var fx = Math.round(Number(exploredFocus.x) * 10) / 10;
+    var fy = Math.round(Number(exploredFocus.y) * 10) / 10;
+    if (mode === 'satellite') {
+      var minCloseZoom = st.isMobile ? 2.6 : 2.55;
+      var curZ = Number(st.currentSatelliteZoom || st.currentZoomScale) || 1;
+      var satZ = Math.round(Math.max(curZ, minCloseZoom) * 100) / 100;
+      return {
+        shouldFocus: true,
+        mode: 'satellite',
+        x: fx,
+        y: fy,
+        satelliteZoom: satZ,
+        zoomScale: satZ,
+        showHoverHalo: true,
+        label: exploredFocus.label || ''
+      };
+    }
+    if (mode === 'diorama') {
+      var curHalfH = Number(st.currentIsoHalfH);
+      var targetHalfH = (Number.isFinite(curHalfH) && curHalfH > 0) ? Math.min(curHalfH, 10.2) : 9.8;
+      var halfH = Math.round(Math.max(6.5, targetHalfH) * 100) / 100;
+      return {
+        shouldFocus: true,
+        mode: 'diorama',
+        x: fx,
+        y: fy,
+        dioramaHalfH: halfH,
+        orthoHalfH: halfH,
+        showHoverHalo: true,
+        label: exploredFocus.label || ''
+      };
+    }
+    return {
+      shouldFocus: true,
+      mode: 'walk',
+      x: fx,
+      y: fy,
+      standDistanceM: 2.8,
+      showHoverHalo: true,
+      label: exploredFocus.label || ''
     };
   }
 
@@ -1840,6 +1957,9 @@
     removePlantOrPinInTrash: removePlantOrPinInTrash,
     hasValidCoords: hasValidCoords,
     pinMetersToViewBoxFraction: pinMetersToViewBoxFraction,
+    viewBoxFractionToPinMeters: viewBoxFractionToPinMeters,
+    resolveSearchItemFocusTarget: resolveSearchItemFocusTarget,
+    computeModeSwitchFocusPlan: computeModeSwitchFocusPlan,
     computeElementLabelTransform: computeElementLabelTransform,
     computePinLabelPlacements: computePinLabelPlacements,
     parseCSV: parseCSV,

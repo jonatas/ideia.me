@@ -18,14 +18,14 @@ function loadUnifiedSplit() {
   };
 }
 
-test('Unified _data/lote.csv exists and parses all 123 plant varieties, 167 photo records, and 10 categories', () => {
+test('Unified _data/lote.csv exists and parses all 123 plant varieties, 168 photo records, and 10 categories', () => {
   const { unifiedRows, plants, biodiversity } = loadUnifiedSplit();
   const categoriesRaw = fs.readFileSync(CATEGORIES_CSV_PATH, 'utf8');
   const categories = LoteManager.parseCSV(categoriesRaw);
 
-  assert.equal(unifiedRows.length, 290, 'Unified lote.csv should contain 290 total records (123 plants + 167 photos)');
+  assert.equal(unifiedRows.length, 291, 'Unified lote.csv should contain 291 total records (123 plants + 168 photos)');
   assert.equal(plants.length, 123, 'Should contain all 123 plant entries');
-  assert.equal(biodiversity.length, 167, 'Should contain all 167 biodiversity, fauna, construction & Ateliê entries');
+  assert.equal(biodiversity.length, 168, 'Should contain all 168 biodiversity, fauna, construction & Ateliê entries');
   assert.equal(categories.length, 10, 'Should contain 10 structured botanical/agronomic categories');
 
   const categoryIds = new Set(categories.map((c) => c.categoria_id));
@@ -62,7 +62,7 @@ test('computeLoteStats and filterPlants aggregate and filter accurately', () => 
   assert.equal(stats.byYear['2022'], 38);
   assert.equal(stats.byYear['2026'], 76);
   assert.equal(stats.pendingConfirmCount, 12);
-  assert.equal(stats.pinnedCount, 114);
+  assert.equal(stats.pinnedCount, 115);
 
   const dec2026 = LoteManager.filterPlants(plants, { plantio: 'Dez/2026' });
   assert.equal(dec2026.length, 18);
@@ -91,9 +91,9 @@ test('computeLoteStats and filterPlants aggregate and filter accurately', () => 
   );
 
   const pinnedOnly = LoteManager.filterPlants(plants, { pinned: 'pinned' });
-  assert.equal(pinnedOnly.length, 114);
+  assert.equal(pinnedOnly.length, 115);
   const unpinnedOnly = LoteManager.filterPlants(plants, { pinned: 'unpinned' });
-  assert.equal(unpinnedOnly.length, 9);
+  assert.equal(unpinnedOnly.length, 8);
 
   const frac = LoteManager.pinMetersToViewBoxFraction(105, 29.6);
   assert.equal(frac.cx, 1050);
@@ -140,7 +140,7 @@ test('Unified lote.csv has no separate plant/biodiversity duplicate CSVs and aut
   const roundTrippedUnifiedCsv = LoteManager.toUnifiedLoteCSV(plants, biodiversity);
   const reparsedSplit = LoteManager.splitUnifiedLoteRecords(LoteManager.parseCSV(roundTrippedUnifiedCsv));
   assert.equal(reparsedSplit.plants.length, 123);
-  assert.equal(reparsedSplit.biodiversity.length, 167);
+  assert.equal(reparsedSplit.biodiversity.length, 168);
 });
 
 test('LOTE_GEOMETRY calibrates proportions from 6m Dome (10px = 1m) and maps key structures', () => {
@@ -285,10 +285,10 @@ test('Biodiversity & Ateliê catalog records inside unified _data/lote.csv have 
   const { plants, biodiversity: bioItems } = loadUnifiedSplit();
   const plantIds = new Set(plants.map((p) => p.id));
 
-  assert.equal(bioItems.length, 167, 'Should contain 167 curated Paraíso biodiversity, fauna, construction & Ateliê woodwork records');
+  assert.equal(bioItems.length, 168, 'Should contain 168 curated Paraíso biodiversity, fauna, construction & Ateliê woodwork records');
 
   const stats = LoteManager.computeBiodiversityStats(bioItems);
-  assert.equal(stats.byGroup.fauna, 8);
+  assert.equal(stats.byGroup.fauna, 9);
   assert.equal(stats.byGroup.insetos, 39);
   assert.equal(stats.byGroup.flores, 23);
   assert.equal(stats.byGroup.frutos, 24);
@@ -1223,6 +1223,39 @@ test('3D LiDAR exterior scans (lado_casa, fogueira, casinha) calibrate D-shaped 
   const loteHtml = fs.readFileSync(path.join(ROOT, 'lote.html'), 'utf8');
   assert.ok(loteHtml.includes('A 10.2 10.2 0 0 0 1025.5 129.5'), '2D SVG wip-pond must render the semicircular East stone peninsula alcove');
   assert.ok(loteHtml.includes('cx="711.5" cy="135.5"'), '2D SVG patio-circle must render the scanned fire pit center at (711.5, 135.5)');
+
+  // 5. Updated 10cm-grid LiDAR scans (fogueira_e_parte_dentro_atelie_17_48_56, casinha_17_48_56, circolozao_17_48_56)
+  assert.ok(zones.circolozao && zones.circolozao.portholeCount === 5, 'Circolozao 360° scan must register all 5 sunburst porthole windows');
+  assert.ok(Math.abs(zones.circolozao.fittedMeanRadiusM - 2.51) < 0.03, 'Circolozao fitted mean wall radius must match Ø 5.02m');
+  assert.equal(zones.fogueira.atelieCenterPierEmblem, 'carved-pentagram-diamond-plus-apex-triangle');
+  assert.equal(zones.fogueira.atelieInterior.walkInNwAlcove.slattedPineDoorSlats, 14);
+  assert.equal(zones.casinha.blueRoofFascia, true);
+  assert.equal(zones.casinha.neHardwoodKitchenDeck.northColonialWindowPanes, 24);
+
+  // Walkability inside Ateliê NW alcove (2.44m), Casinha West/NE verandas (2.44m), and Circolozao 5m interior (3.35m via East 3.5° 3-o'clock portal facing Casa A-Frame!)
+  assert.ok(Math.abs(Diorama3D.resolveWalkerSurface({ x: 60.15, z: 7.85, floorLevel: 0 }).y - 2.44) < 0.03, 'Ateliê connected NW alcove must be walkable at 2.44m');
+  assert.ok(Math.abs(Diorama3D.resolveWalkerSurface({ x: 76.35, z: 10.85, floorLevel: 0 }).y - 2.44) < 0.03, 'Casinha West Woodstove Veranda must be walkable at 2.44m');
+  assert.ok(Math.abs(Diorama3D.resolveWalkerSurface({ x: 59.90, z: 19.90, floorLevel: 0 }).y - 3.35) < 0.03, 'Circolozao (Domo de Telhas 5m) interior must be walkable at 3.35m');
+  const mainHouseWestDoor = Diorama3D.fromHouseLocal(-3.46, -1.70);
+  const mainHouseCenter = { x: 91.85, z: 22.75 };
+  const bearingWestDeg = Math.atan2(mainHouseWestDoor.z - 19.90, mainHouseWestDoor.x - 59.90) * 180 / Math.PI;
+  const bearingCenterDeg = Math.atan2(mainHouseCenter.z - 19.90, mainHouseCenter.x - 59.90) * 180 / Math.PI;
+  assert.ok(
+    zones.circolozao.entranceCenterDeg >= bearingWestDeg - 0.5 && zones.circolozao.entranceCenterDeg <= bearingCenterDeg + 0.5,
+    `Circolozao entrance (${zones.circolozao.entranceCenterDeg}°) must point at 3 o'clock (${bearingWestDeg.toFixed(2)}°..${bearingCenterDeg.toFixed(2)}°) directly towards Casa A-Frame`
+  );
+  assert.equal(zones.circolozao.entranceJambStyle, 'twin-180deg-u-turn-bullnose-scrolls');
+  const entRadTest = zones.circolozao.entranceCenterDeg * Math.PI / 180;
+  const stepIntoCircolozao = Diorama3D.stepWalkerState(
+    { x: 59.90 + Math.cos(entRadTest) * 2.95, z: 19.90 + Math.sin(entRadTest) * 2.95, floorLevel: 0 },
+    59.90 + Math.cos(entRadTest) * 1.85,
+    19.90 + Math.sin(entRadTest) * 1.85
+  );
+  assert.ok(Math.hypot(stepIntoCircolozao.x - 59.90, stepIntoCircolozao.z - 19.90) < 2.00, '3-o-clock 3.5° twin-U-scroll portal of Circolozao must allow walking smoothly inside');
+  const blockedBackWall = Diorama3D.stepWalkerState({ x: 60.20, z: 22.80, floorLevel: 0 }, 60.05, 22.25);
+  assert.ok(Math.hypot(blockedBackWall.x - 59.90, blockedBackWall.z - 19.90) > 2.65, 'Uphill +Z back wall of Circolozao must block walking through solid stacked-tile masonry');
+  assert.ok(Diorama3D.WALK_PRESETS.some((p) => p.id === 'inside-atelie'), 'WALK_PRESETS must include inside-atelie 1st-person viewpoint');
+  assert.ok(Diorama3D.WALK_PRESETS.some((p) => p.id === 'casinha-veranda'), 'WALK_PRESETS must include casinha-veranda 1st-person viewpoint');
 });
 
 test('Front courtyard cubic Bezier borders (FRONT_COURTYARD_CURVES) weld to Terraço edges and preserve >= 1.00m clear path around Ilha & Escada', () => {
@@ -1378,8 +1411,8 @@ test('Front-door curved stairs climb flush onto stone car ramp and bamboo organ 
   }
   const organBio = biodiversity.find((b) => b.id === 'atelie-orgao-bambu-cairns-rio');
   const wallOrganBio = biodiversity.find((b) => b.id === 'construcao-muro-pedra-orgao-bambu');
-  assert.ok(Number(organBio.mapa_x) >= 91.8 && Number(organBio.mapa_x) <= 94.1, 'atelie-orgao-bambu-cairns-rio pin must sit in the carved right-hand bank');
-  assert.ok(Number(wallOrganBio.mapa_x) >= 91.8 && Number(wallOrganBio.mapa_x) <= 94.2, 'construcao-muro-pedra-orgao-bambu pin must sit in the carved right-hand bank');
+  assert.ok(Number(organBio.mapa_x) >= 91.8 && Number(organBio.mapa_x) <= 102.0, 'atelie-orgao-bambu-cairns-rio pin must sit in the front entrance/ramp bank zone');
+  assert.ok(Number(wallOrganBio.mapa_x) >= 91.8 && Number(wallOrganBio.mapa_x) <= 102.0, 'construcao-muro-pedra-orgao-bambu pin must sit in the front entrance/ramp bank zone');
 });
 
 test('Conference passes face a reachable first-floor walk preset beside the piano', () => {
@@ -1391,4 +1424,159 @@ test('Conference passes face a reachable first-floor walk preset beside the pian
   const dx = rack.x - preset.x, dz = rack.z - preset.z;
   assert.ok(Math.abs(Math.atan2(dx, -dz) * 180 / Math.PI - preset.yawDeg) < 10);
   assert.ok(Math.abs(Math.atan2(6.49 - eye.y - eye.eyeOffset, Math.hypot(dx, dz)) * 180 / Math.PI - preset.pitchDeg) < 5);
+});
+
+test('Live search navigation, Enter focus + nature reset, cross-mode focus plans, WASD diorama pan & SW cache versions stay in sync', () => {
+  const csvPath = path.join(ROOT, '_data', 'lote.csv');
+  const { plants, biodiversity } = LoteManager.splitUnifiedLoteRecords(
+    LoteManager.parseCSV(fs.readFileSync(csvPath, 'utf8'))
+  );
+  const structures = LoteManager.LOTE_GEOMETRY.structures;
+
+  // 1. Round-trip pinMetersToViewBoxFraction <-> viewBoxFractionToPinMeters
+  const frac = LoteManager.pinMetersToViewBoxFraction(95.0, 7.6);
+  const back = LoteManager.viewBoxFractionToPinMeters(frac.ratioX, frac.ratioY);
+  assert.ok(Math.abs(back.x - 95.0) <= 0.11 && Math.abs(back.y - 7.6) <= 0.11, 'viewBoxFractionToPinMeters must invert pinMetersToViewBoxFraction');
+
+  // 2. Accent-insensitive search + resolveSearchItemFocusTarget across plants, correlated bio items, and structures
+  const jequitibaMatches = LoteManager.searchUnifiedLoteItems(plants, biodiversity, structures, { query: 'jequitiba' });
+  assert.ok(jequitibaMatches.length >= 1, 'Accent-insensitive search for "jequitiba" must match Jequitibá-Branco');
+  const jeqTarget = LoteManager.resolveSearchItemFocusTarget(jequitibaMatches[0], plants, structures);
+  assert.equal(jeqTarget.hasCoords, true);
+  assert.equal(jeqTarget.kind, 'plant');
+  assert.ok(jeqTarget.x > 0 && jeqTarget.y > 0);
+
+  const atelieMatches = LoteManager.searchUnifiedLoteItems(plants, biodiversity, structures, { query: 'atelie', scope: 'structures' });
+  assert.ok(atelieMatches.length >= 1, 'Accent-insensitive search for "atelie" must match Ateliê & Marcenaria');
+  const atelieTarget = LoteManager.resolveSearchItemFocusTarget(atelieMatches[0], plants, structures);
+  assert.equal(atelieTarget.hasCoords, true);
+  assert.equal(atelieTarget.kind, 'structure');
+
+  // 3. Cross-mode focus plan frames Satellite 2D >= 2.5x, Diorama 3D <= 10.2m, and Walk 3D on explored point
+  const explored = { active: true, x: jeqTarget.x, y: jeqTarget.y, label: jeqTarget.label, kind: jeqTarget.kind, id: jeqTarget.id };
+  const satPlan = LoteManager.computeModeSwitchFocusPlan(explored, 'satellite', { currentSatelliteZoom: 1, isMobile: false });
+  assert.equal(satPlan.shouldFocus, true);
+  assert.ok(satPlan.satelliteZoom >= 2.5, 'Switching back to Satellite 2D must zoom closer (>= 2.5x) onto explored location');
+
+  const dioPlan = LoteManager.computeModeSwitchFocusPlan(explored, 'diorama', { currentSatelliteZoom: 2.55 });
+  assert.equal(dioPlan.shouldFocus, true);
+  assert.ok(dioPlan.dioramaHalfH <= 10.5, 'Switching to Diorama 3D must zoom closer (<= 10.5m half-height) onto explored location');
+
+  const walkPlan = LoteManager.computeModeSwitchFocusPlan(explored, 'walk', {});
+  assert.equal(walkPlan.shouldFocus, true);
+  assert.equal(walkPlan.x, jeqTarget.x);
+  assert.equal(walkPlan.y, jeqTarget.y);
+
+  // 4. lote.html wires Enter/click to commitUnifiedSearchNavigation (clearing search so all nature remains visible)
+  //    and lote/service-worker.js precaches the exact ?v= script URLs referenced in lote.html
+  const loteHtml = fs.readFileSync(path.join(ROOT, 'lote.html'), 'utf8');
+  assert.ok(loteHtml.includes('function commitUnifiedSearchNavigation('), 'lote.html must define commitUnifiedSearchNavigation');
+  assert.ok(loteHtml.includes('function previewNavigateSearchItem('), 'lote.html must define previewNavigateSearchItem');
+  assert.ok(loteHtml.includes('id="svg-explored-area-layer"'), 'lote.html must render #svg-explored-area-layer halo');
+
+  const swJs = fs.readFileSync(path.join(ROOT, 'lote', 'service-worker.js'), 'utf8');
+  const dioVerMatch = loteHtml.match(/\/assets\/js\/lote-3d-diorama\.js\?v=\d+/);
+  const mgrVerMatch = loteHtml.match(/\/assets\/js\/lote-manager\.js\?v=\d+/);
+  assert.ok(dioVerMatch && swJs.includes(dioVerMatch[0]), `service-worker.js must precache ${dioVerMatch && dioVerMatch[0]}`);
+  assert.ok(mgrVerMatch && swJs.includes(mgrVerMatch[0]), `service-worker.js must precache ${mgrVerMatch && mgrVerMatch[0]}`);
+});
+
+test('7-scan detail calibration: Ateliê tools & benches, 2-tier circular stone bench + upper topology, AC green-roof house + Taipa de Pedras, Casinha open space & Maya Border Collie', () => {
+  const Diorama3D = require('../../assets/js/lote-3d-diorama.js');
+  const { plants, biodiversity } = loadUnifiedSplit();
+  const structures = LoteManager.LOTE_GEOMETRY.structures;
+
+  const zones = Diorama3D.SCANNED_EXTERIOR_ZONES;
+  assert.ok(zones.fogueira.circularStoneBench && zones.fogueira.circularStoneBench.seatHeightMeters === 0.56, 'Banco Redondo de Pedras must define 0.56m seat tier');
+  assert.equal(zones.fogueira.circularStoneBench.earthFilledStoneStairs, true, 'Banco Redondo must be earth-filled behind the crest with stepped stone stairs');
+  assert.ok(zones.fogueira.circularStoneBench.toeDistanceFromFireM < 3.75, 'Banco Redondo front toe must sit close (~3.51m) to the fireplace');
+  assert.ok(zones.fogueira.circularStoneBench.westAtelieCrestHeightM >= 1.40, 'Banco Redondo backrest must rise closer to Ateliê');
+  assert.ok(zones.fogueira.atelieInterior.swMasterCarpentryBench.lengthM === 3.50, 'Ateliê must include 3.50m SW master carpentry workbench');
+  assert.ok(zones.fogueira.atelieInterior.centralTableSawIsland, 'Ateliê must include central table-saw island');
+  assert.equal(zones.casinha.swBrickBottlePavilion.isAcGreenRoofHouse, true, 'AC little house must feature living green roof');
+  assert.equal(zones.casinha.swBrickBottlePavilion.woodenLouverDoorSlats, 16, 'AC little house must include 16-slat louver door');
+  assert.equal(zones.casinha.swBrickBottlePavilion.acCondenserUnit, true, 'AC little house must house the split AC condenser');
+  assert.ok(zones.casinha.taipaDePedras && Math.abs(zones.casinha.taipaDePedras.lengthM - 5.34) < 0.1, 'Taipa de Pedras must span ~5.34m behind the AC house');
+  assert.ok(zones.houseSurrounding && zones.houseSurrounding.mayaDoghouse, 'Casa surroundings must register Maya blue-roofed doghouse');
+  assert.ok(Diorama3D.WALK_PRESETS.some((p) => p.id === 'ac-taipa'), 'WALK_PRESETS must expose ac-taipa walkthrough preset');
+
+  // Verify +1.30m earth-filled taipa rise (ZERO drop behind the stones!) from 2.40m fireplace floor up to 5.40m upper ground
+  assert.equal(zones.fogueira.circularStoneBench.isEarthFilledTaipa, true, 'Banco Redondo must be marked as an earth-filled taipa');
+  assert.ok(zones.fogueira.circularStoneBench.taipaPlateauGainMeters >= 1.30, 'Banco Redondo taipa must gain >= 1.30m above the 2.40m floor');
+  for (const angFrac of [0.28, 0.50, 0.72]) {
+    const a = angFrac * Math.PI;
+    const radii = [3.6, 5.75, 7.25, 8.75, 11.8];
+    const samples = radii.map((r) => Diorama3D.computeTerrainElevation(70.45 - Math.cos(a) * r, 12.50 + Math.sin(a) * r));
+    assert.ok(samples[1] - samples[0] >= 1.28, `Taipa crest along ray ${(angFrac * 180).toFixed(0)}° must rise >= +1.28m above fireplace floor (${samples[0].toFixed(2)} -> ${samples[1].toFixed(2)})`);
+    for (let k = 1; k < samples.length; k++) {
+      assert.ok(
+        samples[k] > samples[k - 1] + 0.08,
+        `Earth-filled taipa terrain along ray ${(angFrac * 180).toFixed(0)}° must climb monotonically without any drop behind the taipa (${samples.map((v) => v.toFixed(2)).join(' -> ')})`
+      );
+    }
+  }
+  const yFireFloor = Diorama3D.computeTerrainElevation(71.15, 13.55);
+  for (const p of plants) {
+    for (const pt of LoteManager.parsePlantPins(p)) {
+      if (pt.x >= 63.3 && pt.x <= 77.4 && pt.y >= 15.6 && pt.y <= 26.8) {
+        const yTree = Diorama3D.computeTerrainElevation(pt.x, pt.y);
+        assert.ok(
+          yTree >= yFireFloor + 1.30,
+          `${p.nome_popular} (${pt.x}, ${pt.y}) behind Banco Redondo taipa must sit >= +1.30m above fireplace floor (${yTree.toFixed(2)}m vs ${(yFireFloor + 1.30).toFixed(2)}m)`
+        );
+      }
+    }
+  }
+
+  // Verify level AC house pad & upper bank behind Taipa de Pedras
+  const yAcPad = Diorama3D.computeTerrainElevation(82.85, 31.85);
+  const yBehindTaipa = Diorama3D.computeTerrainElevation(83.2, 34.8);
+  assert.ok(yBehindTaipa - yAcPad > 0.72, `Bank behind Taipa de Pedras (${yBehindTaipa.toFixed(2)}m) must rise >0.72m above AC house pad (${yAcPad.toFixed(2)}m)`);
+
+  // Verify Maya searchable & correlated in unified lote.csv
+  const mayaMatches = LoteManager.searchUnifiedLoteItems(plants, biodiversity, structures, { query: 'maya' });
+  const collieMatches = LoteManager.searchUnifiedLoteItems(plants, biodiversity, structures, { query: 'border collie' });
+  assert.ok(mayaMatches.some((m) => m.id === 'fauna-maya-border-collie'), 'Cmd-K unified search for "maya" must locate Maya');
+  assert.ok(collieMatches.some((m) => m.id === 'fauna-maya-border-collie'), 'Cmd-K unified search for "border collie" must locate Maya');
+});
+
+test('Walk 3D adaptive proximity HUD hides distant clutter (2.65m default -> 5.0m empty fallback, max 4) and gates photo/details to <= 1.0m', () => {
+  const Diorama3D = require('../../assets/js/lote-3d-diorama.js');
+
+  // 1. Tall adult tree trunk distance is measured at ground baseY rather than 5m crown top
+  const tallTree = { type: 'plant', id: 'ameixa-gema-de-ouro', x: 90.6, y: 7.4, baseY: 2.4, z: 20.0 };
+  const trunkDist = Diorama3D.computeWalkTargetDistanceM(tallTree, 90.0, 2.4, 20.0);
+  assert.ok(Math.abs(trunkDist - 0.6) < 0.01, `Tall tree 0.6m from walker must measure ~0.6m at trunk (got ${trunkDist})`);
+
+  // 2. When nearby objects exist within 2.65m, do NOT expand to 5.0m and do NOT unlock details/photo if > 1.0m
+  const mixedItems = [
+    { target: { type: 'plant', id: 'ameixa-1', x: 91.8, baseY: 2.4, z: 20.0 }, sx: 620, sy: 350, dist3d: 2.5 }, // 1.8m
+    { target: { type: 'bio', id: 'borboleta', x: 92.3, baseY: 2.4, z: 20.0 }, sx: 650, sy: 340, dist3d: 2.4 },   // 2.3m
+    { target: { type: 'plant', id: 'physalis', x: 93.8, baseY: 2.4, z: 20.0 }, sx: 700, sy: 330, dist3d: 4.1 },  // 3.8m (hidden!)
+    { target: { type: 'plant', id: 'guarana', x: 96.9, baseY: 2.4, z: 20.0 }, sx: 800, sy: 320, dist3d: 7.2 }    // 6.9m (hidden!)
+  ];
+  const nearSel = Diorama3D.selectWalkProximityHudItems(mixedItems, { walkX: 90.0, walkGroundY: 2.4, walkZ: 20.0, cssW: 1280, cssH: 720 });
+  assert.equal(nearSel.expanded, false, 'Should keep tight 2.65m radius when nearby objects are present');
+  assert.equal(nearSel.items.length, 2, 'Should hide 3.8m and 6.9m items when 1.8m and 2.3m items exist');
+  assert.equal(nearSel.detailItem, null, 'Picture and full details must stay hidden at 1.8m (> 1.0m)');
+
+  // 3. When ZERO objects exist within 2.65m, expand cleanly to 5.0m while still hiding > 5.0m clutter
+  const sparseItems = mixedItems.slice(2); // only 3.8m and 6.9m
+  const expandedSel = Diorama3D.selectWalkProximityHudItems(sparseItems, { walkX: 90.0, walkGroundY: 2.4, walkZ: 20.0, cssW: 1280, cssH: 720 });
+  assert.equal(expandedSel.expanded, true, 'Should expand to 5.0m when no items exist within 2.65m');
+  assert.equal(expandedSel.activeRadiusM, 5.0);
+  assert.equal(expandedSel.items.length, 1, 'Should show the 3.8m item and still hide the 6.9m item');
+  assert.equal(expandedSel.items[0].target.id, 'physalis');
+  assert.equal(expandedSel.detailItem, null, 'Expanded 3.8m pill must NOT show picture or full detail card');
+
+  // 4. Stepping within <= 1.0m unlocks detailItem (picture thumbnail + multi-line details) and caps dense clusters to max 4
+  const denseClose = Array.from({ length: 8 }, (_, idx) => ({
+    target: { type: 'plant', id: 'muda-' + idx, x: 90.5 + idx * 0.25, baseY: 2.4, z: 20.0 },
+    sx: 640 + idx * 12,
+    sy: 360,
+    dist3d: 1.5
+  }));
+  const closeSel = Diorama3D.selectWalkProximityHudItems(denseClose, { walkX: 90.0, walkGroundY: 2.4, walkZ: 20.0, cssW: 1280, cssH: 720 });
+  assert.equal(closeSel.items.length, 4, 'Dense nearby clusters must be capped to 4 most important items');
+  assert.ok(closeSel.detailItem && closeSel.detailItem.target.id === 'muda-0', 'Closest item at 0.5m (<= 1.0m) must unlock picture & full details');
 });

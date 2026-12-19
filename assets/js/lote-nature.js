@@ -286,6 +286,7 @@
   function kindOf(bio) {
     const id = bio.id || '';
     if (bio.grupo_id === 'fauna') {
+      if (/maya|cachorr|collie|canis/.test(id)) return 'dog';
       if (id.includes('sapo')) return 'toad';
       return /sabia|coleirinho|tucano|colhereiro|garca|pavo|azulao/.test(id) ? 'bird' : null;
     }
@@ -369,6 +370,59 @@
         mb.addLine(strand(a, 0), strand(a, 0.61), silk);
         for (let j = 1; j <= 4; j++) mb.addLine(strand(a, j * 0.12), strand(a + Math.PI / 5, j * 0.12), silk);
       }
+    }
+    if (kind === 'dog') {
+      beginBody(y, scale);
+      // Maya: 3-year-old Red / Cinnamon-Caramel & Snow-White Border Collie (calibrated 1:1 from maya_dog_14_23_40 scan).
+      // Local forward is -Z (head/muzzle), +Z is rump/tail, +Y is height above ground (paws at y + 0).
+      const saddle = [0.55, 0.33, 0.16, 1];
+      const caramel = [0.73, 0.49, 0.27, 1];
+      const white = [0.96, 0.95, 0.91, 1];
+      const collar = [0.16, 0.15, 0.15, 1];
+
+      // Deep athletic ribcage, chestnut-caramel saddle & tucked Border Collie loin/hips
+      oval(0, 0.355, -0.09, 0.114, 0.124, 0.195, caramel);
+      oval(0, 0.405, 0.04, 0.106, 0.096, 0.245, saddle);
+      oval(0, 0.375, 0.235, 0.096, 0.100, 0.135, saddle);
+
+      // Signature plush snow-white Border Collie neck ruff, chest bib & dark collar with silver ID tag
+      oval(0, 0.365, -0.235, 0.126, 0.130, 0.125, white);
+      oval(0, 0.450, -0.285, 0.104, 0.094, 0.100, white);
+      oval(0, 0.468, -0.308, 0.096, 0.030, 0.088, collar);
+      mb.addJewel(x, y + 0.385, z - 0.375, 0.016, 0.85, [0.83, 0.86, 0.90, 1], 0);
+
+      // Caramel cranium, white forehead blaze, tapered white muzzle & dark wet nose
+      oval(0, 0.542, -0.350, 0.085, 0.076, 0.094, caramel);
+      oval(0, 0.572, -0.380, 0.030, 0.055, 0.074, white);
+      oval(0, 0.512, -0.450, 0.045, 0.040, 0.076, white);
+      oval(0, 0.524, -0.520, 0.021, 0.018, 0.020, dark);
+
+      for (const s of [-1, 1]) {
+        // Expressive dark eyes & alert semi-pricked caramel Border Collie ears
+        oval(s * 0.047, 0.558, -0.410, 0.014, 0.014, 0.014, dark);
+        mb.addTri(point(s * 0.038, 0.585, -0.335), point(s * 0.088, 0.570, -0.325), point(s * 0.072, 0.652, -0.358), saddle, 0);
+        mb.addTri(point(s * 0.072, 0.652, -0.358), point(s * 0.088, 0.570, -0.325), point(s * 0.082, 0.630, -0.392), caramel, 0);
+
+        // Front legs: snow-white feathered upper foreleg + golden-tan washed pastern + white paw
+        rod(point(s * 0.076, 0.305, -0.210), point(s * 0.078, 0.145, -0.220), 0.036, white);
+        rod(point(s * 0.078, 0.145, -0.220), point(s * 0.078, 0.024, -0.232), 0.025, caramel);
+        oval(s * 0.078, 0.022, -0.242, 0.028, 0.021, 0.040, white);
+
+        // Hind legs: muscular chestnut thigh + angled caramel hock + white sock & paw
+        oval(s * 0.082, 0.295, 0.235, 0.044, 0.086, 0.068, saddle);
+        rod(point(s * 0.082, 0.235, 0.245), point(s * 0.082, 0.125, 0.285), 0.030, caramel);
+        rod(point(s * 0.082, 0.125, 0.285), point(s * 0.082, 0.024, 0.255), 0.023, white);
+        oval(s * 0.082, 0.022, 0.242, 0.028, 0.021, 0.040, white);
+      }
+
+      // Feathered Border Collie brush tail with snow-white lantern tip (aMatFlag = 21 for GPU tail-wagging)
+      mb.addQuad(point(-0.030, 0.385, 0.320), point(0.030, 0.385, 0.320),
+        point(0.042, 0.295, 0.530), point(-0.042, 0.295, 0.530), saddle, 21, [0, 1, 0]);
+      mb.addQuad(point(0, 0.405, 0.320), point(0, 0.345, 0.325),
+        point(0, 0.250, 0.530), point(0, 0.325, 0.530), caramel, 21, [1, 0, 0]);
+      mb.addTri(point(-0.040, 0.295, 0.525), point(0.040, 0.295, 0.525), point(0, 0.330, 0.665), white, 21, [0, 1, 0]);
+      mb.addTri(point(0, 0.322, 0.525), point(0, 0.252, 0.525), point(0, 0.330, 0.665), white, 21, [1, 0, 0]);
+      return y + 0.76;
     }
     if (kind === 'toad') {
       beginBody(y, scale);

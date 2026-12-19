@@ -2,13 +2,13 @@
 layout: null
 ---
 // Limited to /lote/. The page embeds the inventory, categories and snapshots.
-const cacheName = 'ideia-lote-v9';
+const cacheName = 'ideia-lote-v13';
 const page = '/lote/index.html';
 const core = [
   '/talks.html', '/assets/css/talks.css', '/assets/js/talks.js',
-  page, '/lote/mesh-worker.js', '/assets/js/lote-wildlife.js?v=2',
-  '/assets/js/lote-nature.js?v=3', '/assets/js/lote-stone.js?v=2',
-  '/assets/js/lote-3d-diorama.js?v=53', '/assets/js/lote-manager.js?v=41',
+  page, '/lote/mesh-worker.js', '/assets/js/lote-wildlife.js?v=3',
+  '/assets/js/lote-nature.js?v=4', '/assets/js/lote-stone.js?v=5',
+  '/assets/js/lote-3d-diorama.js?v=57', '/assets/js/lote-manager.js?v=47',
   '/css/main.css', '/css/callouts.css', '/css/nimbus-pygments.css', '/css/interactive-learning.css',
   '/js/modern-effects.js', '/js/profile.js', '/js/interactive-learning.js', '/js/github-code-blocks.js',
   '/images/lote-aereo.jpg?v=3'
@@ -25,6 +25,7 @@ const photos = [
 ].filter(path => path && path.startsWith('/images/lote/'));
 
 self.addEventListener('install', event => {
+  self.skipWaiting();
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(core)));
 });
 
@@ -54,15 +55,16 @@ self.addEventListener('fetch', event => {
     return;
   }
   const navigation = local && (url.pathname === '/lote/' || url.pathname === page);
-  const asset = local && (core.includes(url.pathname + url.search) || photos.includes(url.pathname));
+  const meshWorker = local && url.pathname === '/lote/mesh-worker.js';
+  const asset = local && (meshWorker || core.includes(url.pathname + url.search) || photos.includes(url.pathname));
   const style = styles.includes(url.origin + url.pathname);
   if (!navigation && !asset && !style) return;
 
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
-    const key = navigation ? page : (style ? url.origin + url.pathname : request);
+    const key = navigation ? page : (meshWorker ? '/lote/mesh-worker.js' : (style ? url.origin + url.pathname : request));
     const saved = await cache.match(key);
-    if (saved && !navigation) return saved;
+    if (saved && !navigation && !meshWorker) return saved;
     try {
       const response = await fetch(request);
       if (response.ok || (style && response.type === 'opaque')) {

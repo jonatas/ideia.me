@@ -11,7 +11,23 @@
   const ease = t => t * t * (3 - 2 * t);
   const distance = (a, b) => Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
 
+  // Obstacle-free Paraíso patrol & companion circuit for Maya (3-year-old Border Collie),
+  // connecting her Casinha West Veranda scan home with the Campfire, Ateliê, Orchard,
+  // Casa A-Frame courtyard, her blue-roofed Doghouse water bowl, Dome path and Stone Pond walk.
+  const DOG_PATROL_STOPS = [
+    { x: 72.10, z: 14.55, role: 'sniff', activity: 'farejando a fogueira', pause: 2.1, fast: false },
+    { x: 68.35, z: 13.45, role: 'companion', activity: 'acompanhando no ateliê', pause: 3.6, fast: false },
+    { x: 75.80, z: 18.40, role: 'herding', activity: 'observando o pomar', pause: 1.8, fast: true },
+    { x: 85.30, z: 27.50, role: 'patrol', activity: 'vigiando a trilha', pause: 1.5, fast: false },
+    { x: 95.10, z: 32.15, role: 'companion', activity: 'aguardando na casa', pause: 3.1, fast: false },
+    { x: 97.60, z: 30.85, role: 'water', activity: 'bebendo água na casinha', pause: 2.9, fast: false },
+    { x: 96.35, z: 19.15, role: 'herding', activity: 'rondando o domo', pause: 1.7, fast: true },
+    { x: 93.80, z: 13.45, role: 'sniff', activity: 'observando o lago', pause: 2.4, fast: false },
+    { x: 83.40, z: 13.85, role: 'patrol', activity: 'farejando o pomar norte', pause: 1.5, fast: false }
+  ];
+
   function movement(kind, id) {
+    if (kind === 'dog') return 'dog';
     if (kind === 'bird') return /garca|colhereiro/.test(id) ? 'walk' : 'bird';
     if (['bee', 'butterfly', 'moth', 'fly'].includes(kind)) return 'pollinator';
     if (kind === 'damselfly') return 'fly';
@@ -29,14 +45,50 @@
     const mode = movement(kind, id);
     if (!mode) return null;
     const bird = mode === 'bird', flying = bird || mode === 'pollinator' || mode === 'fly';
-    const home = { x, y, z };
+    const home = mode === 'dog'
+      ? { x, y, z, role: 'veranda', activity: 'descansando atenta na varanda', pause: 4.0 }
+      : { x, y, z };
     let state = Math.floor(seed * 4294967296) >>> 0;
     function rand() {
       state = (Math.imul(1664525, state) + 1013904223) >>> 0;
       return state / 4294967296;
     }
     const stops = [home];
-    if (flying) {
+    if (mode === 'dog') {
+      const onParaisoLot = x >= 40 && x <= 118 && z >= 4 && z <= 56;
+      if (onParaisoLot) {
+        for (const wp of DOG_PATROL_STOPS) {
+          if (Math.hypot(wp.x - x, wp.z - z) < 0.8) continue;
+          const wy = ground(wp.x, wp.z) + y - ground(x, z);
+          // Living-ecosystem coupling: linger slightly longer when nearby orchard blooms or bird perches are active
+          const nearLife = Array.isArray(sites) && sites.some(s => Math.hypot(s.x - wp.x, s.z - wp.z) < 4.5);
+          stops.push({
+            x: wp.x,
+            y: wy,
+            z: wp.z,
+            role: wp.role,
+            activity: wp.activity,
+            pause: wp.pause + (nearLife ? 0.55 : 0) + rand() * 0.65,
+            fast: wp.fast
+          });
+        }
+      } else {
+        while (stops.length < 4) {
+          const a = seed * tau + stops.length * 1.85 + rand() * 0.45;
+          const r = 3.2 * (0.7 + 0.3 * rand());
+          const u = x + r * Math.cos(a), w = z + r * Math.sin(a);
+          stops.push({
+            x: u,
+            y: ground(u, w) + y - ground(x, z),
+            z: w,
+            role: 'patrol',
+            activity: 'vigiando atenta',
+            pause: 1.8 + rand(),
+            fast: stops.length === 2
+          });
+        }
+      }
+    } else if (flying) {
       const candidates = [];
       for (const site of sites) {
         const d = distance(home, site);
@@ -60,7 +112,7 @@
     // report pollination of an invisible flower or invent a new inventory pin.
     if (mode === 'crawl') {
       stops.push({ x: x - 0.095, y: y + 0.004, z }, { x: x + 0.09, y: y - 0.004, z });
-    } else {
+    } else if (mode !== 'dog') {
       const radius = flying ? (bird ? 1.85 : 0.83) : mode === 'web' ? 0.27 : mode === 'hop' ? 0.56 : 0.42;
       while (stops.length < 4) {
         const a = seed * tau + stops.length * 1.9 + rand() * 0.57;
@@ -74,25 +126,29 @@
       }
     }
     if (flying && stops[1].type) stops.push(stops[1]); // return to a favourite perch
-    const speed = (bird ? 2.4 : flying ? 1.25 : mode === 'hop' ? 1.1 :
-      mode === 'crawl' ? 0.045 : kind === 'stick' ? 0.055 : 0.23) * (0.8 + rand() * 0.38);
+    const speed = (mode === 'dog' ? 1.56 : bird ? 2.4 : flying ? 1.25 : mode === 'hop' ? 1.1 :
+      mode === 'crawl' ? 0.045 : kind === 'stick' ? 0.055 : 0.23) * (mode === 'dog' ? 0.94 + rand() * 0.14 : 0.8 + rand() * 0.38);
     let duration = 0;
     const legs = stops.map((from, i) => {
       const to = stops[(i + 1) % stops.length];
       const d = distance(from, to);
-      const travel = Math.max(0.4, d / speed);
-      const pause = from.type ? (bird ? 3 : 1.5) + 2 * rand() : flying ? 0.25 + rand() * 0.36 : 0.7 + 2 * rand();
+      const fast = Boolean(mode === 'dog' && to.fast);
+      const legSpeed = fast ? speed * 1.48 : speed;
+      const travel = Math.max(0.4, d / legSpeed);
+      const pause = mode === 'dog' ? (from.pause || 2.2) :
+        from.type ? (bird ? 3 : 1.5) + 2 * rand() : flying ? 0.25 + rand() * 0.36 : 0.7 + 2 * rand();
       const start = duration;
       duration += travel + pause;
       const heights = [];
-      if (mode === 'walk' || mode === 'hop') {
-        for (let j = 0; j <= 8; j++) {
-          heights.push(ground(lerp(from.x, to.x, j / 8), lerp(from.z, to.z, j / 8)) + y - ground(x, z));
+      if (mode === 'walk' || mode === 'hop' || mode === 'dog') {
+        const samples = mode === 'dog' ? 24 : 8;
+        for (let j = 0; j <= samples; j++) {
+          heights.push(ground(lerp(from.x, to.x, j / samples), lerp(from.z, to.z, j / samples)) + y - ground(x, z));
         }
       }
       const heading = mode === 'web' || mode === 'crawl' ? 0 :
         Math.atan2(to.z - from.z, to.x - from.x) + (kind === 'bird' ? 0 : kind === 'toad' ? -Math.PI / 2 : Math.PI / 2);
-      return { from, to, start, travel, pause, heading, heights, bend: (rand() - 0.5) * Math.min(d, 1.25) };
+      return { from, to, start, travel, pause, heading, heights, fast, bend: (rand() - 0.5) * Math.min(d, 1.25) };
     });
     return { mode, kind, scale, seed, home, legs, duration, flying, cycle: 0, elapsed: 0, leg: 0, pollen: null, deposited: false, visits: 0 };
   }
@@ -126,12 +182,14 @@
     a.z = lerp(from.z, to.z, u);
     a.y = lerp(from.y, to.y, u);
     if (heights.length) {
-      const k = Math.min(7, Math.floor(u * 8));
-      a.y = lerp(heights[k], heights[k + 1], u * 8 - k);
+      const nSeg = heights.length - 1;
+      const k = Math.min(nSeg - 1, Math.floor(u * nSeg));
+      a.y = lerp(heights[k], heights[k + 1], u * nSeg - k);
     }
     // A turn in open air is a hover, not a folded-wing landing.
     const airborne = a.flying && !from.type;
-    a.effort = Math.max(airborne ? 0.78 * (1 - u) : 0, Math.min(1, arc * 4));
+    const peakEffort = a.mode === 'dog' ? (leg.fast ? 1.0 : 0.72) : 1.0;
+    a.effort = Math.max(airborne ? 0.78 * (1 - u) : 0, Math.min(peakEffort, arc * 4 * peakEffort));
     const phase = a.seed * tau + a.cycle * 2.4 + time * (a.mode === 'bird' ? 15 : 9);
     if (a.flying) {
       const side = arc * (leg.bend * Math.cos(a.cycle * 2.4) + 0.06 * Math.sin(phase * 0.63));
@@ -140,7 +198,9 @@
       a.y += arc * ((a.mode === 'bird' ? 0.84 : 0.36) + 0.086 * Math.sin(phase));
     } else if (a.mode === 'hop') a.y += arc * 0.23;
     else if (a.mode === 'swim') a.y += arc * 0.035 * Math.sin(phase);
-    if (airborne || (t > 0 && a.flying)) a.activity = 'em voo';
+    if (a.mode === 'dog') {
+      a.activity = t > 0 ? (leg.fast ? 'pastoreando alegre' : 'troteando pelo lote') : (from.activity || 'vigiando atenta');
+    } else if (airborne || (t > 0 && a.flying)) a.activity = 'em voo';
     else if (t > 0) a.activity = a.mode === 'hop' ? 'saltando' : a.mode === 'swim' ? 'nadando' : 'andando';
     else if (from.type === 'flower') a.activity = a.deposited ? 'polinizando' : 'na flor';
     else a.activity = from.type === 'branch' ? 'no galho' : 'em repouso';
