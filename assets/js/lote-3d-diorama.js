@@ -2319,9 +2319,10 @@
    */
   function findClosestDioramaTarget(projectedItems, allTargets, opts) {
     var o = opts || {};
-    if (o.hoveredTarget) return o.hoveredTarget;
-
     var proj = Array.isArray(projectedItems) ? projectedItems : [];
+    if (o.hoveredTarget && (o.cameraMode !== 'walk' || proj.some(function (p) {
+      return p.target === o.hoveredTarget;
+    }))) return o.hoveredTarget;
     var all = Array.isArray(allTargets) ? allTargets : [];
     var cssW = Math.max(1, Number(o.cssW) || 960);
     var cssH = Math.max(1, Number(o.cssH) || 560);
@@ -2341,20 +2342,7 @@
           bestWalk = it.target;
         }
       }
-      if (bestWalk) return bestWalk;
-
-      // Fallback to closest 2D ground distance if looking at sky/ground with nothing projected
-      var wx = Number(o.walkX) || 96.2;
-      var wz = Number(o.walkZ) || 26.8;
-      var bestGround = null, bestGDist = Infinity;
-      for (var g = 0; g < all.length; g++) {
-        var gd = Math.hypot(all[g].x - wx, all[g].z - wz);
-        if (gd < bestGDist) {
-          bestGDist = gd;
-          bestGround = all[g];
-        }
-      }
-      return bestGround;
+      return bestWalk;
     }
 
     // Isometric Diorama mode: closest projected point to pointer (if inside canvas), else closest to screen center / focal target
@@ -7346,6 +7334,7 @@
     }
 
     // 3. Planted Orchard & Agroforestry Trees (when Pomar layer is active)
+    var staticEnd = groundMesh.triangles.length + mb.triData.length;
     var pickTargets = [];
 
     if (layerState.structures !== false) {
@@ -7448,8 +7437,8 @@
 
     // 4. Living 3D Biodiversity, Fauna, Fungi & Woodwork Markers
     function wildlifeFloor(x, z) {
-      var ramp = evaluateStoneCarRampSurfaceY(x, z);
-      return ramp === null ? computeTerrainElevation(x, z) : ramp + 0.068;
+      if (layerState.structures === false) return computeTerrainElevation(x, z);
+      return resolveWalkerSurface({ x: x, z: z, floorLevel: wildlifeLevel(x, z) }).y;
     }
     // Resolve all destinations before assigning routes, regardless of CSV order.
     for (var flower of visibleBio) {
@@ -7555,7 +7544,21 @@
     }
 
     var triangles = combineBuffers(groundMesh.triangles, mb.triData);
+    // Measure each moving mesh without its web, leaf or selection ring.
+    for (var actor of animals) {
+      var span = 0;
+      for (var axis = 0; axis < 3; axis++) {
+        var low = Infinity, high = -Infinity;
+        for (var v = actor.tri * 11 + axis; v < actor.triEnd * 11; v += 11) {
+          low = Math.min(low, triangles[v]);
+          high = Math.max(high, triangles[v]);
+        }
+        span = Math.max(span, high - low);
+      }
+      pickTargets[actor.target].span = span;
+    }
     return {
+      blockers: buildSightBlockers(triangles, staticEnd),
       animals: animals,
       batches: state.cull ? buildBatches(triangles, animals, reserveStart, reserveEnd) : null,
       triangles: triangles,
@@ -7566,6 +7569,56 @@
       sun: sun
     };
   }
+
+  function wildlifeLevel(x, z) {
+    var local = toHouseLocal(x, z);
+    return Math.abs(local.lx) <= 3.38 && local.lz >= -6.78 && local.lz <= 0.34 ? 1 : 0;
+  }
+
+  // Keep only substantial opaque surfaces from the terrain and buildings.
+  // The viewer releases the full vertex buffers after uploading to WebGL.
+  function buildSightBlockers(data, end) {
+    var faces = [];
+    for (var i = 0; i < end; i += 33) {
+      var material = data[i + 10];
+      if (data[i + 9] < 0.9 || (material > 0 && material < 11)) continue;
+      var x = data[i], y = data[i+1], z = data[i+2];
+      var ax = data[i+11]-x, ay = data[i+12]-y, az = data[i+13]-z;
+      var bx = data[i+22]-x, by = data[i+23]-y, bz = data[i+24]-z;
+      // Squared cross product, excluding faces smaller than 100 cm².
+      if ((ay*bz-az*by)**2 + (az*bx-ax*bz)**2 + (ax*by-ay*bx)**2 < 0.0004) continue;
+      faces.push(x, y, z, ax, ay, az, bx, by, bz);
+    }
+    return new Float32Array(faces);
+  }
+
+  // Double-sided Möller–Trumbore segment test. Only run for nearby
+  // specimens large enough to see, never for the entire inventory.
+  function visibleInsect(faces, eye, t, body, width, height) {
+    if (!body || !body.visible || body.ndcZ < -1 || body.ndcZ > 1 ||
+        body.x < 0 || body.x > width || body.y < 0 || body.y > height ||
+        t.span * height / (2 * WALK_TAN * body.w) < 8) return false;
+    var dx = t.x-eye[0], dy = t.bodyY-eye[1], dz = t.z-eye[2];
+    if (dx*dx + dy*dy + dz*dz > 36) return false;
+    for (var i = 0; i < faces.length; i += 9) {
+      var ax = faces[i+3], ay = faces[i+4], az = faces[i+5];
+      var bx = faces[i+6], by = faces[i+7], bz = faces[i+8];
+      var px = dy*bz-dz*by, py = dz*bx-dx*bz, pz = dx*by-dy*bx;
+      var det = ax*px + ay*py + az*pz;
+      if (Math.abs(det) < 1e-8) continue;
+      var sx = eye[0]-faces[i], sy = eye[1]-faces[i+1], sz = eye[2]-faces[i+2];
+      var u = (sx*px + sy*py + sz*pz) / det;
+      if (u < 0 || u > 1) continue;
+      var qx = sy*az-sz*ay, qy = sz*ax-sx*az, qz = sx*ay-sy*ax;
+      var v = (dx*qx + dy*qy + dz*qz) / det;
+      if (v < 0 || u+v > 1) continue;
+      var fraction = (bx*qx + by*qy + bz*qz) / det;
+      if (fraction * body.w > 0.25 && fraction < 0.9999) return false;
+    }
+    return true;
+  }
+
+  var WALK_TAN = Math.tan(29 * Math.PI / 180);
 
   // Preserve draw order for glass, shadows and leaf cutouts. Bound contiguous
   // chunks once on the worker, then merge adjacent visible chunks per frame.
@@ -8369,12 +8422,18 @@
         var t = targets[i];
         var pr = projectWorldToScreen(viewProj, t.x, t.y, t.z, cssW, cssH);
         if (!pr.visible) continue;
-        var dist3d = Math.hypot(t.x - eye[0], t.y - eye[1], t.z - eye[2]);
+        var body = t.bodyY === undefined ? null : projectWorldToScreen(viewProj, t.x, t.bodyY, t.z, cssW, cssH);
+        var dist3d = Math.hypot(t.x - eye[0], (body ? t.bodyY : t.y) - eye[1], t.z - eye[2]);
+        if (cameraMode === 'walk') {
+          if (t.type !== 'structure' && dist3d > 18) continue;
+          if (pr.x < 0 || pr.x > cssW || pr.y < 0 || pr.y > cssH) continue;
+          if (t.grupo_id === 'insetos' && !visibleInsect(meshCache.blockers, eye, t, body, cssW, cssH)) continue;
+        }
         projectedItems.push({
           target: t,
           sx: pr.x,
           sy: pr.y,
-          body: t.bodyY === undefined ? null : projectWorldToScreen(viewProj, t.x, t.bodyY, t.z, cssW, cssH),
+          body: body,
           ndcZ: pr.ndcZ,
           dist3d: dist3d
         });
@@ -8383,6 +8442,10 @@
       // Sort nearest first for clean label collision avoidance
       projectedItems.sort(function (a, b) { return a.dist3d - b.dist3d; });
 
+      if (hoveredTarget && !projectedItems.some(function (p) { return p.target === hoveredTarget; })) {
+        hoveredTarget = null;
+        onHoverTarget(null, null);
+      }
       var inspecting = inspection && projectedItems.some(function (p) { return p.target === inspection; });
       closestTarget = inspecting ? inspection : findClosestDioramaTarget(projectedItems, targets, {
         hoveredTarget: hoveredTarget,
@@ -8444,10 +8507,6 @@
           ctx2d.stroke();
         }
 
-        // In Walk mode, skip distant (>18m) background plant/bio HUD dots behind buildings unless selected/hovered/closest
-        if (cameraMode === 'walk' && tg.type !== 'structure' && item.dist3d > 18 && !isHov && !isClosest && !tg.isSelected && !tg.isBumping) {
-          continue;
-        }
 
         // Interactive hotspot dot
         var baseDotR = tg.type === 'structure' ? 4.5 : (isHov ? 5.6 : ((tg.isSelected || isClosest) ? 5.0 : 3.3));
@@ -9041,6 +9100,11 @@
           walkState.z = clamp(nz + offset, 2.5, 57.6);
           walkState.yawRad = Math.atan2(nx - walkState.x, -(nz - walkState.z));
           if (kind) {
+            var level = worldConfig.layerState.structures !== false ? wildlifeLevel(nx, nz) : 0;
+            if (level !== walkState.floorLevel) {
+              walkState.floorLevel = level;
+              onFloorChange(level, HOUSE_FLOOR_LABELS[level]);
+            }
             var ground = resolveWalkerFloorY(walkState.x, walkState.z);
             var height = kind === 'bird' ? 1.52 : kind === 'toad' || kind === 'shelf' || kind === 'mushroom' ? 0.2 : 1.10;
             var aimY = live ? live.bodyY : computeTerrainElevation(nx, nz) + height;
@@ -9139,6 +9203,7 @@
     evaluateStoneCarRampSurfaceY: evaluateStoneCarRampSurfaceY,
     computeTerrainElevation: computeTerrainElevation,
     computeHeartbeatScale: computeHeartbeatScale,
+    visibleInsect: visibleInsect,
     findClosestDioramaTarget: findClosestDioramaTarget,
     computeSunState: computeSunState,
     mat4Identity: mat4Identity,

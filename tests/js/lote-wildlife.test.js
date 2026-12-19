@@ -122,3 +122,20 @@ test('Wildlife sizes use centimetres on the actual animated mesh, independent of
     assert.ok(a.scale > 0 && Math.max(...extent) > 0.01 && Math.max(...extent) <= limit, id(a) + ' ' + extent);
   }
 });
+
+test('Walk mode hides tiny, offscreen and occluded bodies even when their pins were hovered', () => {
+  const a = animal('louva-a-deus');
+  const t = { ...world.pickTargets[a.target], bodyY: a.home.y };
+  const body = { visible: true, x: 320, y: 240, w: 2.2, ndcZ: 0.8 };
+  const visible = (eye, changes = {}) =>
+    Diorama.visibleInsect(world.blockers, eye, t, { ...body, ...changes }, 640, 480);
+  const basement = [93.02, 4.1, 18.98];
+  assert.ok(a.home.y > 2.44 && a.home.y < 2.46);
+  for (const leg of a.legs) assert.ok(leg.heights.every(y => y > 2.44));
+  assert.ok(visible(basement));
+  assert.ok(!visible(basement, { x: -1 }));
+  assert.ok(!visible(basement, { w: 5.5 }));
+  assert.ok(!visible([94, 7, 18], { w: 4.54 }), 'upstairs floor blocks the mantis');
+  assert.ok(!visible([94, 4, 11]));
+  assert.equal(Diorama.findClosestDioramaTarget([], [t], { cameraMode: 'walk', hoveredTarget: t }), null);
+});
