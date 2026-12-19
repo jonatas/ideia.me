@@ -1500,14 +1500,15 @@ test('7-scan detail calibration: Ateliê tools & benches, 2-tier circular stone 
   assert.ok(zones.houseSurrounding && zones.houseSurrounding.mayaDoghouse, 'Casa surroundings must register Maya blue-roofed doghouse');
   assert.ok(Diorama3D.WALK_PRESETS.some((p) => p.id === 'ac-taipa'), 'WALK_PRESETS must expose ac-taipa walkthrough preset');
 
-  // Verify +1.30m earth-filled taipa rise (ZERO drop behind the stones!) from 2.40m fireplace floor up to 5.40m upper ground
+  // Verify +1.30m earth-filled taipa rise (ZERO drop behind the stones!) from 2.40m fireplace floor up to 5.40m upper orchard ground
   assert.equal(zones.fogueira.circularStoneBench.isEarthFilledTaipa, true, 'Banco Redondo must be marked as an earth-filled taipa');
   assert.ok(zones.fogueira.circularStoneBench.taipaPlateauGainMeters >= 1.30, 'Banco Redondo taipa must gain >= 1.30m above the 2.40m floor');
-  for (const angFrac of [0.28, 0.50, 0.72]) {
+  for (const angFrac of [0.42, 0.56, 0.72]) {
     const a = angFrac * Math.PI;
     const radii = [3.6, 5.75, 7.25, 8.75, 11.8];
     const samples = radii.map((r) => Diorama3D.computeTerrainElevation(70.45 - Math.cos(a) * r, 12.50 + Math.sin(a) * r));
-    assert.ok(samples[1] - samples[0] >= 1.28, `Taipa crest along ray ${(angFrac * 180).toFixed(0)}° must rise >= +1.28m above fireplace floor (${samples[0].toFixed(2)} -> ${samples[1].toFixed(2)})`);
+    const minCrestGain = angFrac <= 0.58 ? 1.28 : 0.75;
+    assert.ok(samples[1] - samples[0] >= minCrestGain, `Taipa crest along ray ${(angFrac * 180).toFixed(0)}° must rise >= +${minCrestGain}m above fireplace floor (${samples[0].toFixed(2)} -> ${samples[1].toFixed(2)})`);
     for (let k = 1; k < samples.length; k++) {
       assert.ok(
         samples[k] > samples[k - 1] + 0.08,
@@ -1515,10 +1516,30 @@ test('7-scan detail calibration: Ateliê tools & benches, 2-tier circular stone 
       );
     }
   }
+  // Verify Circolozão's 16.25° house-facing entrance forecourt stays low (~3.35..3.52m, ZERO artificial mound blocking the doorway!)
+  const yCircoloFloor = Diorama3D.computeTerrainElevation(59.9, 19.9);
+  for (const dFront of [2.6, 3.4, 4.2, 5.0]) {
+    const fx = 59.9 + Math.cos((16.25 * Math.PI) / 180) * dFront;
+    const fz = 19.9 + Math.sin((16.25 * Math.PI) / 180) * dFront;
+    const fy = Diorama3D.computeTerrainElevation(fx, fz);
+    assert.ok(
+      fy >= yCircoloFloor - 0.08 && fy <= yCircoloFloor + 0.22,
+      `Circolozão entrance forecourt at d=${dFront}m (${fx.toFixed(2)}, ${fz.toFixed(2)}) must stay low near ${yCircoloFloor.toFixed(2)}m (got ${fy.toFixed(2)}m)`
+    );
+  }
+  // Verify the East stone wing descends smoothly behind the herb ring down to the cobblestone walkway,
+  // and keeps the ground in front of the wall flat (zero green cliff protruding onto the herb ring!).
+  const yHerbFront = Diorama3D.computeTerrainElevation(76.36, 14.67);
+  const yWalkwayEntry = Diorama3D.computeTerrainElevation(77.14, 14.73);
+  const yEastCrestStart = Diorama3D.computeTerrainElevation(75.05, 15.40);
+  const yEastCrestMid = Diorama3D.computeTerrainElevation(76.10, 15.35);
+  const yEastCrestEnd = Diorama3D.computeTerrainElevation(77.25, 15.25);
+  assert.ok(yHerbFront < 2.55 && yWalkwayEntry < 2.55, `Ground in front of East stone wing must stay flat near 2.42m (${yHerbFront.toFixed(2)}m, ${yWalkwayEntry.toFixed(2)}m)`);
+  assert.ok(yEastCrestStart > yEastCrestMid && yEastCrestMid > yEastCrestEnd, `East stone wing crest must descend smoothly toward the walkway (${yEastCrestStart.toFixed(2)} -> ${yEastCrestMid.toFixed(2)} -> ${yEastCrestEnd.toFixed(2)})`);
   const yFireFloor = Diorama3D.computeTerrainElevation(71.15, 13.55);
   for (const p of plants) {
     for (const pt of LoteManager.parsePlantPins(p)) {
-      if (pt.x >= 63.3 && pt.x <= 77.4 && pt.y >= 15.6 && pt.y <= 26.8) {
+      if (pt.x >= 63.3 && pt.x <= 74.2 && pt.y >= 16.0 && pt.y <= 26.8) {
         const yTree = Diorama3D.computeTerrainElevation(pt.x, pt.y);
         assert.ok(
           yTree >= yFireFloor + 1.30,

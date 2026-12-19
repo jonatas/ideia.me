@@ -359,7 +359,7 @@
         seatDepthMeters: 0.78,
         toeDistanceFromFireM: 3.51,
         westAtelieCrestHeightM: 1.42,
-        eastCasinhaCrestHeightM: 1.30,
+        eastCasinhaCrestHeightM: 0.56,
         upperHillsidePeakElevationM: 4.88
       },
       atelieCenterPierDiamonds: 2,
@@ -2779,20 +2779,25 @@
       h = lerp(h, 2.40, smoothstep(0, 1, (1.15 - dDepPad) / 0.55));
     }
 
-    // D2. Excavated SW Bioconstruction Cut Bank, Dry-Stone Retaining Step (+0.95 m -> 3.35 m), Diagonal Red-Earth Ramp & Rainwater Swale (IMG_8864.MOV!)
+    // D2. Excavated SW Bioconstruction Cut Bank, Dry-Stone Retaining Step (+0.95 m -> 3.35 m), Circolozão Entrance Forecourt, Diagonal Red-Earth Ramp & Rainwater Swale:
     //     - Behind Depósito & across the Ø 5.0m Old-Roof-Tile Dome front wall (X = 41..62.3m), the ground steps sharply from 2.40m up to 3.35m (+0.95m cut/wall)
     //     - Between X = 62.3..64.0m (left of the main dry-stone wall), a diagonal red-earth ramp grades smoothly from 2.40m up to 3.35m!
-    if (x >= 40.0 && x <= 66.2 && z >= 15.6 && z <= 25.5) {
-      var swEastFade = 1.0 - smoothstep(64.2, 66.2, x);
+    //     - Directly in front of Circolozão's 16.25° house-facing entrance (X = 62.0..66.0, Z = 18.4..23.2) and South toward Estrada Leste (Z <= 28.5),
+    //       keep the scanned 3.35..3.52 m level forecourt (circolozao_17_48_56) so no artificial hill blocks the doorway!
+    if (x >= 40.0 && x <= 68.4 && z >= 15.6 && z <= 29.5) {
+      var eastFadeStart = lerp(63.85, 64.55, smoothstep(18.0, 20.4, z));
+      var eastFadeEnd = lerp(65.15, 67.75, smoothstep(18.0, 20.8, z));
+      var swEastFade = 1.0 - smoothstep(eastFadeStart, eastFadeEnd, x);
       var swWestFade = smoothstep(40.0, 42.5, x);
-      var swWeight = swWestFade * swEastFade;
+      var swSouthFade = 1.0 - smoothstep(26.6, 29.4, z);
+      var swWeight = swWestFade * swEastFade * swSouthFade;
       // Ramp corridor between X = 62.3 and 64.0 widens the Z transition into a walkable slope;
       // keep cutToeZ at Z = 17.85 (behind the Z = 16.88 dry-stone wall face!) so the 1.8m terrain grid stays 100% flat at 2.40m in front of all 5 stone courses!
       var inRampBand = smoothstep(61.9, 62.6, x) * (1.0 - smoothstep(63.7, 64.4, x));
       var cutToeZ = (x < 57.2) ? lerp(17.45, 17.75, clamp((x - 42.0) / 15.2, 0, 1)) : 17.85;
       var zLowStep = lerp(cutToeZ - 0.15, 16.25, inRampBand);
       var zHighStep = lerp(cutToeZ + 0.55, 18.95, inRampBand);
-      var upperShelfTarget = 3.35 + Math.max(0, z - 20.6) * 0.14;
+      var upperShelfTarget = 3.35 + Math.max(0, z - 22.0) * 0.13;
       var cutProfile = lerp(2.40, upperShelfTarget, smoothstep(zLowStep, zHighStep, z));
       h = lerp(h, cutProfile, swWeight);
 
@@ -2808,15 +2813,17 @@
     //     - Brings the circular stone bench close to the Fireplace (toe at r = 4.50m around (70.45, 12.50) -> Z = 17.00m at apex, 3.51m from Fire Pit!)
     //     - True earth-filled TAIPA: behind the upright stone backrest (r = 5.28m) and East dry-stone taipa wing (X = 74.5..77.2m, Z = 15.1m),
     //       the entire upper orchard sector sits on the +1.30 m (3.70 m+) earth-filled plateau (ZERO drop behind the stones!)
-    //       and climbs smoothly uphill from 3.70 m into the 5.40 m upper house ground so ALL fruit trees behind the bench sit on the upper level!
-    if (x >= 58.0 && x <= 79.2 && z >= 13.8 && z <= 31.0) {
+    //       and climbs smoothly uphill from 3.70 m into the 5.40 m upper house ground so ALL fruit trees behind the bench sit on the upper level,
+    //       while grading gently down on the West into Circolozão's 3.35 m entrance forecourt!
+    if (x >= 63.2 && x <= 79.2 && z >= 13.8 && z <= 31.0) {
       var dxB = x - 70.45, dzB = z - 12.50;
       var rB = Math.hypot(dxB, dzB);
       var aB = Math.atan2(dzB, -dxB);
       if (rB >= 3.0 && rB <= 19.2 && aB >= 0.05 * Math.PI && aB <= 0.96 * Math.PI) {
         var uB = clamp((aB - 0.18 * Math.PI) / (0.65 * Math.PI), 0, 1);
-        var westLimX = lerp(63.3, 58.0, smoothstep(16.8, 20.6, z));
-        var westMaskB = smoothstep(0.08 * Math.PI, 0.165 * Math.PI, aB) * smoothstep(westLimX, westLimX + 1.15, x);
+        var westLimX = lerp(63.85, 64.55, smoothstep(18.1, 20.6, z));
+        var westTaperW = lerp(1.35, 3.15, smoothstep(18.1, 20.6, z));
+        var westMaskB = smoothstep(0.08 * Math.PI, 0.165 * Math.PI, aB) * smoothstep(westLimX, westLimX + westTaperW, x);
         // Extend full +1.30m taipa plateau eastward right across Maracujá-Doce (75.1,16.1), Pitanga Vermelha (76.3,17.2), Açaí #1 (76.8,15.8) & Goiaba Maçã #1 (77.2,18.4),
         // tracking parallel to the Casinha stone walkway (Path 4 center X = 77.85 + 0.126*(z-13.85)) and tapering in 0.36m just west of its curb!
         var eastLimX = 77.00 + 0.132 * clamp(z - 14.0, 0, 11.5);
@@ -2827,14 +2834,21 @@
         if (envB > 1e-4) {
           var footYB = 2.40 + 0.03 * smoothstep(3.15, 4.45, rB);
           var seatYB = 2.96 + 0.04 * Math.sin(Math.PI * uB);
-          // Full +1.30 m (3.70..3.78 m) earth-filled taipa crest across the ENTIRE sector (never sagging on the East side!)
-          var taipaCrestYB = lerp(3.76, 3.70, smoothstep(0.15, 0.92, uB)) + 0.04 * Math.sin(Math.PI * uB);
+          // Full +1.30 m (3.76..3.72 m) taipa crest on West/Ateliê & South center, descending smoothly
+          // across the East bench backrest (uB: 0.62 -> 1.00) and low East stone wing (x: 74.99 -> 77.35)
+          // down to ~2.96m behind the herb ring and ~2.46m at the West cobblestone walkway.
+          var uWing = clamp((x - 74.99) / 2.36, 0, 1);
+          var zWingLine = lerp(15.19, 15.05, uWing);
+          var eastWingBlend = smoothstep(74.45, 75.15, x);
+          var fullCrestYB = lerp(3.76, 3.72, smoothstep(0.15, 0.72, uB)) + 0.04 * Math.sin(Math.PI * uB);
+          var benchCrestYB = lerp(fullCrestYB, 2.96, smoothstep(0.65, 1.00, uB));
+          var wingCrestYB = lerp(2.96, 2.86, smoothstep(0.0, 0.68, uWing)) - 0.40 * smoothstep(0.68, 1.00, uWing);
+          var taipaCrestYB = lerp(benchCrestYB, wingCrestYB, eastWingBlend);
 
-          // On the East wing (x > 74.6, where the circular bench transitions into the straight Z = 15.10 m dry-stone taipa line),
-          // measure effective retention distance from the Z = 15.10 m stone face so Açaí #1 (76.8, 15.8) & Maracujá-Doce (75.1, 16.1) sit on top!
-          var eastWingBlend = smoothstep(74.4, 75.3, x);
-          var rWingEquiv = 5.30 + (z - 15.10);
-          var rEff = lerp(rB, Math.max(rB * 0.85, rWingEquiv), eastWingBlend);
+          // On the East wing (x > 74.5), measure retention strictly perpendicular to the Z = 15.19..15.05m stone line
+          // so the ground in front of the wall (herb ring & walkway entry, z < zWingLine) stays flat at 2.40..2.43m!
+          var rWingEquiv = 5.28 + (z - zWingLine);
+          var rEff = lerp(rB, rWingEquiv, eastWingBlend);
 
           var stairProfY;
           if (rEff <= 4.52 && eastWingBlend < 0.5) {
@@ -2842,16 +2856,23 @@
             stairProfY = footYB;
             h = lerp(h, stairProfY, envB);
           } else if (rEff <= 5.26) {
-            // Tucked cleanly 5 cm beneath the 0.78m stone seat slabs (or rising along the East taipa face)
+            // Tucked cleanly 5 cm beneath the 0.78m stone seat slabs, and flat 2.40..2.43m in front of the East wing
             var subSeatY = lerp(footYB, seatYB - 0.05, smoothstep(4.53, 4.70, rEff));
-            stairProfY = lerp(subSeatY, footYB, eastWingBlend * (1.0 - smoothstep(5.05, 5.26, rEff)));
+            stairProfY = lerp(subSeatY, footYB, eastWingBlend);
             h = lerp(h, stairProfY, envB);
           } else {
-            // 100% earth-filled +1.30 m (3.70 m+) TAIPA upper orchard plateau climbing smoothly & monotonically into the 5.40 m house ground!
+            // Earth-filled TAIPA behind the stones: starts flush with the descending stone crest (taipaCrestYB)
+            // and climbs smoothly uphill into the upper orchard & 5.40 m house ground with zero drop or cliff
+            // (dampen Westward -dx climb once behind the stone ring so the orchard never swells upward toward Circolozão!):
             var taipaRise = smoothstep(5.24, 5.44, rEff);
             var climbRate = lerp(0.145, 0.128, smoothstep(0.35, 1.0, uB));
-            var upperOrchardClimb = Math.min(1.65, Math.max(0, rEff - 5.44) * climbRate);
-            stairProfY = lerp(seatYB - 0.04, taipaCrestYB, taipaRise) + upperOrchardClimb;
+            var dxClimb = (dxB < 0) ? (dxB * 0.38) : dxB;
+            var rClimb = lerp(Math.hypot(dxClimb, dzB), rEff, eastWingBlend);
+            var uphillDist = Math.max(0, rClimb - 5.44);
+            var eastRecovery = (fullCrestYB - taipaCrestYB) * smoothstep(0.20, 2.80, uphillDist);
+            var upperOrchardClimb = Math.min(1.65, uphillDist * climbRate) + eastRecovery;
+            var baseLipY = lerp(Math.min(seatYB - 0.04, taipaCrestYB), footYB, eastWingBlend);
+            stairProfY = lerp(baseLipY, taipaCrestYB, taipaRise) + upperOrchardClimb;
             h = lerp(h, Math.max(h, stairProfY), envB);
           }
         }
@@ -2859,12 +2880,15 @@
     }
 
     // Level 3.350 m pad directly under the WIP Ø 5,0 m Old-Roof-Tile Dome (59.9, 19.9 -> +0.95 m above 2.40 m courtyard!)
-    // plus tight 3.35 m threshold pocket right at the 3.5° (3 o'clock) U-scroll entrance mouth (never overlapping X >= 63.5 m fireplace stone stairs!)
+    // plus open 3.35 m entrance forecourt along the 16.25° house-facing U-scroll portal (X = 61.5..65.4, Z = 18.7..22.3)
     var dTileDomePad = Math.hypot((x - 59.9) / 3.2, (z - 19.9) / 2.85);
-    var dTileForecourt = Math.hypot((x - 62.25) / 0.95, (z - 20.05) / 0.85);
+    var fcDx = x - 63.55, fcDz = z - 20.65;
+    var fcAlong = fcDx * 0.960 + fcDz * 0.280;
+    var fcPerp = -fcDx * 0.280 + fcDz * 0.960;
+    var dTileForecourt = Math.hypot(fcAlong / 2.05, fcPerp / 1.70);
     var tilePadMetric = Math.min(dTileDomePad, dTileForecourt);
     if (tilePadMetric < 1.15) {
-      h = lerp(h, 3.35, smoothstep(0, 1, (1.15 - tilePadMetric) / 0.48));
+      h = lerp(h, 3.35, smoothstep(0, 1, (1.15 - tilePadMetric) / 0.50));
     }
 
     // D4. Scanned Upper Grassy Embankment Retained by the 5.34 m 'Taipa de Pedras' Behind the AC Green-Roof Little House (AC_green_roof_14_23_40!)
@@ -7738,12 +7762,11 @@
       mb.addBranch(casPt(rX0, yRR - 0.04, rZR), casPt(rX0, yRN - 0.06, rZN), 0.075, 0.075, 4, royalBlueFascia);
       mb.addBox(casPt((rX0 + rXM) * 0.5, yRN - 0.12, rZN)[0], cY + yRN - 0.12, casPt((rX0 + rXM) * 0.5, yRN - 0.12, rZN)[2], rXM - rX0, 0.14, 0.08, cYaw, royalBlueFascia, 0);
 
-      // SW Circular Stone Herb Planter Ring (Ø 1.30m at 75.75, 14.75) + Low Ochre Fieldstone Rockery Border along Casinha's South Sidewalk!
+      // SW Circular Stone Herb Planter Ring (Ø 1.30m at 75.75, 14.75) + Low Ochre Fieldstone Rockery Border East of Casinha's Walkway!
       var herbRingY = computeTerrainElevation(75.75, 14.75);
       mb.addCylinder(75.75, herbRingY - 0.05, 14.75, 0.64, 0.66, 0.24, 10, [0.46, 0.44, 0.42, 1.0], 0);
       mb.addLeafCluster(75.75, herbRingY + 0.24, 14.75, 0.46, 0.18, 0.46, 0.2, 0, [0.18, 0.54, 0.26, 1.0], [0.34, 0.70, 0.30, 1.0]);
-      for (var rk = 0; rk < 12; rk++) {
-        if (rk === 4) continue;
+      for (var rk = 5; rk < 12; rk++) {
         var rkX = 74.8 + rk * 0.78;
         var rkZ = 14.55 + rk * 0.06;
         var rkY = computeTerrainElevation(rkX, rkZ);
@@ -7786,15 +7809,16 @@
         var oy1 = computeTerrainElevation(ox1, oz1) + 0.004;
         mb.addQuad([ix0, iy0, iz0], [ox0, oy0, oz0], [ox1, oy1, oz1], [ix1, iy1, iz1], turfFillCol, 0, [0, 1, 0]);
       }
-      for (var ewS = 0; ewS < 8; ewS++) {
-        var wx0 = lerp(74.65, 77.05, ewS / 8), wx1 = lerp(74.65, 77.05, (ewS + 1) / 8);
-        var wzF0 = lerp(15.22, 15.10, ewS / 8), wzF1 = lerp(15.22, 15.10, (ewS + 1) / 8);
-        var wzB = 16.65;
+      for (var ewS = 0; ewS < 10; ewS++) {
+        var uW0 = ewS / 10, uW1 = (ewS + 1) / 10;
+        var wx0 = lerp(74.99, 77.30, uW0), wx1 = lerp(74.99, 77.30, uW1);
+        var wzF0 = lerp(15.19, 15.05, uW0), wzF1 = lerp(15.19, 15.05, uW1);
+        var wzB = 16.85;
         mb.addQuad(
-          [wx0, computeTerrainElevation(wx0, wzF0 + 0.22) + 0.008, wzF0 + 0.04],
+          [wx0, computeTerrainElevation(wx0, wzF0 + 0.18) - 0.01, wzF0 + 0.04],
           [wx0, computeTerrainElevation(wx0, wzB) + 0.004, wzB],
           [wx1, computeTerrainElevation(wx1, wzB) + 0.004, wzB],
-          [wx1, computeTerrainElevation(wx1, wzF1 + 0.22) + 0.008, wzF1 + 0.04],
+          [wx1, computeTerrainElevation(wx1, wzF1 + 0.18) - 0.01, wzF1 + 0.04],
           turfFillCol, 0, [0, 1, 0]
         );
       }
@@ -8900,7 +8924,7 @@
       if (!workerFailed && window.Worker && optLm === window.LoteManager) {
         try {
           if (!worker) {
-            worker = new Worker('/lote/mesh-worker.js?v=57');
+            worker = new Worker('/lote/mesh-worker.js?v=60');
             worker.onmessage = function (e) {
               building = false;
               if (!meshDirty && !contextLost) acceptWorld(e.data);
