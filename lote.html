@@ -1299,8 +1299,25 @@ permalink: /lote/
   /* Keep the scene edge-to-edge; secondary controls remain available on demand via top HUD icons. */
   .lote-diorama-stage .diorama-top-bar { top: 3.85rem; right: max(0.55rem, env(safe-area-inset-right, 0px)); z-index: 22; }
   .lote-diorama-stage:not(.controls-open) .diorama-top-bar { display: none !important; }
-  .diorama-inspect-action { position: absolute; right: max(.65rem, env(safe-area-inset-right)); bottom: max(.65rem, env(safe-area-inset-bottom)); z-index: 7; min-height: 48px; background: #111d2e; }
-  .diorama-touch-hint { position: absolute; bottom: 4rem; right: 1rem; max-width: 42%; z-index: 5; color: #fff; background: #090d16d9; padding: .5rem .7rem; border-radius: 10px; pointer-events: none; font-size: .8rem; }
+  .diorama-observation { display: grid; gap: 6px; justify-items: end; position: absolute; right: max(.65rem, env(safe-area-inset-right)); bottom: max(.65rem, env(safe-area-inset-bottom)); z-index: 7; }
+  .diorama-observation button { min-height: 46px; min-width: 46px; background: #111d2e; }
+  .diorama-observation button:hover { background: #233e54; }
+  .diorama-observation button[aria-pressed="true"] { background: #084638; color: #99f6df; }
+  .diorama-observation button:disabled { color: #94a3b8; cursor: default; }
+  #diorama-loupe-zoom { display: flex; gap: 4px; }
+  #diorama-loupe-zoom[hidden], .lote-diorama-stage:not(.is-walk) #btn-diorama-loupe,
+  .lote-diorama-stage.has-loupe .diorama-touch-hint { display: none; }
+  #diorama-loupe-status:not(:empty) {
+    position: absolute; top: calc(100% + .6rem); left: 50%; transform: translateX(-50%);
+    width: max-content; max-width: 90%; padding: .45rem .85rem; text-align: center;
+    color: #ccfbf1; background: #0b1d29f5; border: 1px solid #5eead4; border-radius: 1rem;
+    pointer-events: none; font: 700 .84rem/1.3 system-ui, sans-serif;
+  }
+  #diorama-loupe-status:empty { position: absolute; }
+  @media (max-height: 500px) {
+    #diorama-loupe-status:not(:empty) { position: fixed; top: auto; bottom: 1rem; max-width: 40%; }
+  }
+  .diorama-touch-hint { position: absolute; bottom: 7rem; right: 1rem; max-width: 42%; z-index: 5; color: #fff; background: #090d16d9; padding: .5rem .7rem; border-radius: 10px; pointer-events: none; font-size: .8rem; }
   .lote-diorama-stage:not(.is-walk) .diorama-touch-hint { display: none; }
   .lote-map-panel.is-3d.map-fullscreen-active > :not(.map-studio-body),
   .lote-map-panel.is-3d:fullscreen > :not(.map-studio-body),
@@ -3330,6 +3347,7 @@ permalink: /lote/
     <div class="lote-svg-viewport-wrapper mb-2">
       <!-- HUD Flutuante Unificado no Topo: Busca Única Cmd-K + Ícones Independentes (Vista/Caminhar, Hora, Estação, Camadas, Opções, Tela Cheia) -->
       <div id="map-overlay-hud-top" class="map-overlay-hud-top">
+        <span id="diorama-loupe-status" role="status" aria-live="polite" aria-atomic="true"></span>
         <div class="hud-top-left-cluster">
           <!-- 1. Busca Única Unificada Cmd-K (Plantas, Biodiversidade/Fauna/Fotos & Construções/Ateliê) -->
           <div id="map-cmdk-widget" class="map-cmdk-widget">
@@ -4506,13 +4524,26 @@ permalink: /lote/
 
       <!-- Stage Alternativo 3D: Diorama Isométrico (isomap.app) + Caminhar em 1ª Pessoa no Terreno -->
       <div id="lote-diorama-3d-stage" class="lote-diorama-stage" hidden>
-        <div id="lote-diorama-canvas-focus" class="lote-diorama-canvas-wrap" tabindex="0" role="application" aria-label="Diorama 3D interativo e caminhada em primeira pessoa pelo terreno de Paraíso. Em Caminhar 3D use W A S D ou as setas para andar e arraste para olhar ao redor.">
+        <div id="lote-diorama-canvas-focus" class="lote-diorama-canvas-wrap" tabindex="0" role="application" aria-label="Diorama 3D interativo e caminhada em primeira pessoa pelo terreno de Paraíso. Em Caminhar 3D use W A S D ou as setas para andar e arraste para olhar ao redor. Use L para observar insetos e Esc para fechar a lupa.">
           <canvas id="lote-diorama-gl-canvas"></canvas>
           <canvas id="lote-diorama-hud-canvas"></canvas>
           <a id="diorama-talks" href="/talks" aria-label="Crachás de conferências — ver palestras" aria-keyshortcuts="E" hidden><span>Palestras ↗</span></a>
         </div>
 
-        <button type="button" id="btn-diorama-touch-inspect" class="diorama-ctrl-btn diorama-inspect-action" aria-label="Ver detalhes do objeto mais próximo">Ver detalhes</button>
+        <div class="diorama-observation">
+          <div id="diorama-loupe-zoom" role="group" aria-label="Ampliação da lupa" hidden>
+            <button type="button" class="diorama-ctrl-btn" id="btn-loupe-out" aria-label="Diminuir ampliação" aria-keyshortcuts="-">−</button>
+            <button type="button" class="diorama-ctrl-btn" id="btn-loupe-in" aria-label="Aumentar ampliação" aria-keyshortcuts="+">+</button>
+          </div>
+          <button type="button" id="btn-diorama-loupe" class="diorama-ctrl-btn" aria-pressed="false" aria-keyshortcuts="L"
+                  aria-label="Lupa para observar insetos" title="Lupa (L) · Aponte para um inseto para pausar seus movimentos">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6m-3-3v6"/>
+            </svg>
+            <span id="diorama-loupe-label">Lupa</span>
+          </button>
+          <button type="button" id="btn-diorama-touch-inspect" class="diorama-ctrl-btn" aria-label="Ver detalhes do objeto mais próximo">Ver detalhes</button>
+        </div>
         <p class="diorama-touch-hint">Use as setas para andar · Arraste a cena para olhar</p>
 
         <!-- D-Pad Virtual Touch/Click para Caminhar em 1ª Pessoa no Mobile ou Mouse -->
@@ -5550,9 +5581,9 @@ permalink: /lote/
 </script>
 
 <script src="/assets/js/lote-wildlife.js?v=2"></script>
-<script src="/assets/js/lote-nature.js?v=3"></script>
+<script src="/assets/js/lote-nature.js?v=4"></script>
 <script src="/assets/js/lote-stone.js?v=2"></script>
-<script src="/assets/js/lote-3d-diorama.js?v=55"></script>
+<script src="/assets/js/lote-3d-diorama.js?v=56"></script>
 <script src="/assets/js/lote-manager.js?v=42"></script>
 <script>
   (function () {
@@ -9255,6 +9286,11 @@ permalink: /lote/
             return;
           }
         }
+        if (e.key === 'Escape' && loupeButton && loupeButton.getAttribute('aria-pressed') === 'true') {
+          e.preventDefault();
+          dioramaViewer.toggleLoupe();
+          return;
+        }
         if (e.key === 'Escape' && mapStudioPanel && mapStudioPanel.classList.contains('map-fullscreen-active') && !document.fullscreenElement) {
           mapStudioPanel.classList.remove('map-fullscreen-active');
           updateFullscreenButtonUI();
@@ -10112,6 +10148,29 @@ permalink: /lote/
       var dioramaStageEl = document.getElementById('lote-diorama-3d-stage');
       var dioramaGlCanvas = document.getElementById('lote-diorama-gl-canvas');
       var dioramaHudCanvas = document.getElementById('lote-diorama-hud-canvas');
+      var loupeButton = document.getElementById('btn-diorama-loupe');
+      var loupeLabel = document.getElementById('diorama-loupe-label');
+      var loupeStatus = document.getElementById('diorama-loupe-status');
+      var loupeZoom = document.getElementById('diorama-loupe-zoom');
+      var loupeIn = document.getElementById('btn-loupe-in');
+      var loupeOut = document.getElementById('btn-loupe-out');
+      loupeButton.addEventListener('click', function () { dioramaViewer.toggleLoupe(); });
+      loupeIn.addEventListener('click', function () { dioramaViewer.zoomLoupe(1); });
+      loupeOut.addEventListener('click', function () { dioramaViewer.zoomLoupe(-1); });
+
+      function updateLoupe(active, label, zoom) {
+        dioramaStageEl.classList.toggle('has-loupe', active);
+        loupeButton.setAttribute('aria-pressed', String(active));
+        loupeLabel.textContent = active ? 'Fechar lupa' : 'Lupa';
+        loupeButton.setAttribute('aria-label', active ? 'Fechar lupa' : 'Lupa para observar insetos');
+        loupeZoom.hidden = !label;
+        loupeIn.disabled = zoom >= 48;
+        loupeOut.disabled = zoom <= 2;
+        loupeStatus.textContent = label ? label + ' · ' + zoom + '× · Em pausa' :
+          active ? 'Aproxime-se e aponte o círculo para um inseto' : '';
+        if (!active) announceStatus('Lupa fechada');
+      }
+
       var talksLink = document.getElementById('diorama-talks');
       talksLink.addEventListener('click', function (event) {
         if (!navigator.onLine && navigator.serviceWorker && navigator.serviceWorker.controller) {
@@ -10485,6 +10544,7 @@ permalink: /lote/
           glCanvas: dioramaGlCanvas,
           hudCanvas: dioramaHudCanvas,
           talksLink: talksLink,
+          onLoupeChange: updateLoupe,
           loteManager: Lote,
           onSelectPlant: function (plantId, pinIdx) {
             selectPlantInSpotlight(plantId, pinIdx || 0, {

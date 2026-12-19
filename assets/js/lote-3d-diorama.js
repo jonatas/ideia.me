@@ -7594,10 +7594,10 @@
 
   // Double-sided Möller–Trumbore segment test. Only run for nearby
   // specimens large enough to see, never for the entire inventory.
-  function visibleInsect(faces, eye, t, body, width, height) {
+  function visibleInsect(faces, eye, t, body, width, height, seeking) {
     if (!body || !body.visible || body.ndcZ < -1 || body.ndcZ > 1 ||
         body.x < 0 || body.x > width || body.y < 0 || body.y > height ||
-        t.span * height / (2 * WALK_TAN * body.w) < 8) return false;
+        insectPixels(t, body, height) < (seeking ? 2 : 8)) return false;
     var dx = t.x-eye[0], dy = t.bodyY-eye[1], dz = t.z-eye[2];
     if (dx*dx + dy*dy + dz*dz > 36) return false;
     for (var i = 0; i < faces.length; i += 9) {
@@ -7619,6 +7619,14 @@
   }
 
   var WALK_TAN = Math.tan(29 * Math.PI / 180);
+  function insectPixels(t, body, height) {
+    return t.span * height / (2 * WALK_TAN * body.w);
+  }
+
+  function insectZoom(span, distance, aspect) {
+    // Fill a little over a third of the short side, leaving room for legs and wings.
+    return clamp(Math.round(0.36 * Math.min(1, aspect) * distance * 2 * WALK_TAN / span), 2, 48);
+  }
 
   // Preserve draw order for glass, shadows and leaf cutouts. Bound contiguous
   // chunks once on the worker, then merge adjacent visible chunks per frame.
@@ -8131,6 +8139,52 @@
     var worker = null, workerFailed = false, building = false;
     var inspectedId = '', inspectUntil = 0, inspection = null;
     var sessionSeed = Math.random();
+    // The lens changes the projection only. Walking resumes at the same
+    // position and heading, and all other wildlife keeps its own clock.
+    var seeking = false, lens = null;
+    function notifyLens() {
+      sceneChanged = true;
+      hoveredTarget = null;
+      onHoverTarget(null, null);
+      if (options.onLoupeChange) options.onLoupeChange(seeking || !!lens,
+        lens ? lens.target.label : '', lens ? lens.zoom : 1);
+    }
+
+    function closeLens() {
+      if (!seeking && !lens) return;
+      seeking = false;
+      lens = null;
+      inspectedId = '';
+      inspection = closestTarget = null;
+      notifyLens();
+    }
+
+    function lockLens(item) {
+      seeking = false;
+      inspectedId = '';
+      lens = { target: item.target, time: animationTime,
+        zoom: insectZoom(item.target.span, item.dist3d, hudCanvas.clientWidth / hudCanvas.clientHeight) };
+      closestTarget = item.target;
+      notifyLens();
+    }
+
+    function toggleLoupe() {
+      if (cameraMode !== 'walk') return;
+      if (lens || seeking) return closeLens();
+      var item = projectedItems.find(function (p) {
+        return p.target === closestTarget && p.target.grupo_id === 'insetos';
+      });
+      if (item) return lockLens(item);
+      seeking = true;
+      notifyLens();
+    }
+
+    function zoomLoupe(direction) {
+      if (!lens) return;
+      lens.zoom = clamp(Math.round(lens.zoom * (direction > 0 ? 1.25 : 0.8)), 2, 48);
+      notifyLens();
+    }
+
     function acceptWorld(mesh) {
       // Preserve a route through selection, lighting and filter refreshes
       // when all its destinations still exist at the same positions.
@@ -8159,6 +8213,19 @@
           walkState.yawRad = Math.atan2(a.x - walkState.x, walkState.z - a.z);
           walkState.pitchRad = Math.atan2(a.y - resolveWalkerFloorY(walkState.x, walkState.z) - walkState.eyeOffset,
             Math.hypot(a.x - walkState.x, a.z - walkState.z));
+        }
+      }
+      if (lens) {
+        // A filter or new route can remove the subject from this sightline.
+        var next = mesh.animals.find(function (a) { return mesh.pickTargets[a.target].id === lens.target.id; });
+        if (next) wildlife.advance(next, 0);
+        if (!next || Math.hypot(next.x - lens.target.x, next.y - lens.target.bodyY, next.z - lens.target.z) > 0.001) {
+          closeLens();
+        } else {
+          lens.target = mesh.pickTargets[next.target];
+          lens.target.x = next.x;
+          lens.target.bodyY = next.y;
+          lens.target.z = next.z;
         }
       }
       meshCache = mesh;
@@ -8213,7 +8280,7 @@
       inspection = null;
       for (var a of meshCache.animals) {
         var target = meshCache.pickTargets[a.target];
-        var examining = target.id === inspectedId && animationTime < inspectUntil;
+        var examining = lens ? target === lens.target : target.id === inspectedId && animationTime < inspectUntil;
         if (examining) inspection = target;
         wildlife.advance(a, examining ? 0 : dt);
         target.bodyY = a.y;
@@ -8234,7 +8301,8 @@
       var rate = a.mode === 'bird' ? 16 : a.mode === 'crawl' ? 5 : a.kind === 'bee' ? 31 : 11;
       gl.uniform4f(loc.uOrigin, a.home.x, a.home.y, a.home.z, type);
       gl.uniform4f(loc.uPose, a.x, a.y, a.z, a.yaw);
-      gl.uniform4f(loc.uAction, a.effort, animationTime * rate + a.seed * 6.28, a.pollen ? 1 : 0, a.scale);
+      var clock = lens && meshCache.pickTargets[a.target] === lens.target ? lens.time : animationTime;
+      gl.uniform4f(loc.uAction, a.effort, clock * rate + a.seed * 6.28, a.pollen ? 1 : 0, a.scale);
     }
 
     var planes = new Float32Array(24);
@@ -8301,6 +8369,7 @@
     }
 
     function applyWalkerMove(rawNextX, rawNextZ) {
+      if (lens) closeLens();
       var prevFl = walkState.floorLevel || 0;
       var stepped = stepWalkerState(walkState, rawNextX, rawNextZ);
       walkState.x = stepped.x;
@@ -8326,7 +8395,12 @@
           -Math.cos(walkState.yawRad) * cosP
         ];
         var target = [eye[0] + dir[0], eye[1] + dir[1], eye[2] + dir[2]];
-        var projP = mat4Perspective((58 * Math.PI) / 180, aspect, 0.25, 220.0);
+        if (lens) {
+          target = [lens.target.x, lens.target.bodyY, lens.target.z];
+          // Looking vertically down needs a nonzero horizontal camera axis.
+          if (target[0] === eye[0] && target[2] === eye[2]) target[2] -= 0.00001;
+        }
+        var projP = mat4Perspective(2 * Math.atan(WALK_TAN / (lens ? lens.zoom : 1)), aspect, 0.25, 220.0);
         var viewP = mat4LookAt(eye, target, [0, 1, 0]);
         return { viewProj: mat4Multiply(projP, viewP), eye: eye };
       }
@@ -8354,11 +8428,15 @@
       var str = (pressedKeys.KeyD ? 1 : 0) - (pressedKeys.KeyA ? 1 : 0) + virtualMove.strafe;
       var turn = (pressedKeys.ArrowRight ? 1 : 0) - (pressedKeys.ArrowLeft ? 1 : 0) + virtualMove.turn;
       var moving = !!(turn || fwd || str);
+      if (seeking && walking && !moving) sceneChanged = true;
       if (moving && (!walking || hoveredTarget)) {
         hoveredTarget = null;
         onSceneMotion();
       }
-      if (moving) inspectedId = '';
+      if (moving) {
+        if (lens) closeLens();
+        inspectedId = '';
+      }
       walking = moving;
       walkState.yawRad += turn * 1.65 * dtSec;
       if (!fwd && !str) return;
@@ -8379,7 +8457,7 @@
     function positionPasses(viewProj, eye, width, height) {
       if (!talksLink) return false;
       var local = toHouseLocal(eye[0], eye[2]);
-      var visible = cameraMode === 'walk' && walkState.floorLevel === 2 && !inspection &&
+      var visible = cameraMode === 'walk' && walkState.floorLevel === 2 && !inspection && !seeking &&
         worldConfig.layerState.structures !== false && local.lz < 0.30 &&
         Math.hypot(local.lx + 3.42, local.lz - 0.32) < 3.9;
       if (visible) {
@@ -8414,12 +8492,31 @@
       ctx2d.clearRect(0, 0, cssW, cssH);
 
       projectedItems = [];
+      if (lens) {
+        closestTarget = lens.target;
+        if (talksLink) talksLink.hidden = true;
+        var radius = Math.min(cssW, cssH) * 0.36;
+        ctx2d.beginPath();
+        ctx2d.rect(0, 0, cssW, cssH);
+        ctx2d.arc(cssW/2, cssH/2, radius, 0, 2*Math.PI);
+        ctx2d.fillStyle = 'rgba(4, 15, 28, 0.62)';
+        ctx2d.fill('evenodd');
+        ctx2d.beginPath();
+        ctx2d.arc(cssW/2, cssH/2, radius, 0, 2*Math.PI);
+        ctx2d.strokeStyle = '#99f6df';
+        ctx2d.lineWidth = 2;
+        ctx2d.stroke();
+        ctx2d.restore();
+        return;
+      }
       var targets = meshCache.pickTargets;
+      var candidate = null, aimRadius = Math.min(cssW, cssH) * 0.12;
       if (cameraMode === 'walk' && !inspection && worldConfig.layerState.structures !== false) {
         targets = visibleRoomTargets(eye, targets, walkState.floorLevel);
       }
       for (var i = 0; i < targets.length; i++) {
         var t = targets[i];
+        if (seeking && t.grupo_id !== 'insetos') continue;
         var pr = projectWorldToScreen(viewProj, t.x, t.y, t.z, cssW, cssH);
         if (!pr.visible) continue;
         var body = t.bodyY === undefined ? null : projectWorldToScreen(viewProj, t.x, t.bodyY, t.z, cssW, cssH);
@@ -8427,7 +8524,20 @@
         if (cameraMode === 'walk') {
           if (t.type !== 'structure' && dist3d > 18) continue;
           if (pr.x < 0 || pr.x > cssW || pr.y < 0 || pr.y > cssH) continue;
-          if (t.grupo_id === 'insetos' && !visibleInsect(meshCache.blockers, eye, t, body, cssW, cssH)) continue;
+          if (t.grupo_id === 'insetos') {
+            if (!visibleInsect(meshCache.blockers, eye, t, body, cssW, cssH, seeking)) continue;
+            var pixels = insectPixels(t, body, cssH);
+            // Keep the dot off the specimen even when looking straight down.
+            pr.y = Math.min(pr.y, body.y - pixels * 0.5 - 12);
+            if (seeking) {
+              var offset = Math.hypot(body.x - cssW / 2, body.y - cssH / 2);
+              if (offset <= aimRadius) {
+                candidate = { target: t, dist3d: dist3d };
+                aimRadius = offset;
+              }
+              if (pixels < 8) continue;
+            }
+          }
         }
         projectedItems.push({
           target: t,
@@ -8437,6 +8547,12 @@
           ndcZ: pr.ndcZ,
           dist3d: dist3d
         });
+      }
+
+      if (candidate && !walking && !dragInfo && !lastPinchDist) {
+        lockLens(candidate);
+        ctx2d.restore();
+        return;
       }
 
       // Sort nearest first for clean label collision avoidance
@@ -8506,7 +8622,6 @@
           ctx2d.strokeStyle = isHov ? '#fde047' : (isClosest ? '#38bdf8' : (tg.color || '#34d399'));
           ctx2d.stroke();
         }
-
 
         // Interactive hotspot dot
         var baseDotR = tg.type === 'structure' ? 4.5 : (isHov ? 5.6 : ((tg.isSelected || isClosest) ? 5.0 : 3.3));
@@ -8618,17 +8733,26 @@
         ctx2d.strokeStyle = 'rgba(248, 250, 252, 0.45)';
         ctx2d.lineWidth = 1.2;
         ctx2d.beginPath();
-        ctx2d.arc(cx, cy, 5, 0, Math.PI * 2);
+        if (seeking) {
+          ctx2d.strokeStyle = '#99f6df';
+          ctx2d.lineWidth = 2;
+        }
+        ctx2d.arc(cx, cy, seeking ? Math.min(cssW, cssH) * 0.12 : 5, 0, Math.PI * 2);
         ctx2d.stroke();
       }
 
       ctx2d.restore();
     }
 
-    function drawSky(sun, aspect) {
+    function drawSky(sun, aspect, eye) {
       if (!skyProg) return;
       var yaw = cameraMode === 'walk' ? walkState.yawRad : isoState.yawRad;
       var pitch = cameraMode === 'walk' ? walkState.pitchRad : -isoState.pitchRad;
+      if (lens) {
+        var dx = lens.target.x - eye[0], dz = lens.target.z - eye[2];
+        yaw = Math.atan2(dx, -dz);
+        pitch = Math.atan2(lens.target.bodyY - eye[1], Math.hypot(dx, dz));
+      }
       var sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch);
       gl.disable(gl.DEPTH_TEST);
       gl.depthMask(false);
@@ -8636,7 +8760,8 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
       gl.enableVertexAttribArray(skyPosition);
       gl.vertexAttribPointer(skyPosition, 2, gl.FLOAT, false, 0, 0);
-      gl.uniform3fv(skyUniforms.uForward, [sy * cp, sp, -cy * cp]);
+      var zoom = lens ? lens.zoom : 1;
+      gl.uniform3fv(skyUniforms.uForward, [sy * cp * zoom, sp * zoom, -cy * cp * zoom]);
       gl.uniform3fv(skyUniforms.uRight, [cy, 0, sy]);
       gl.uniform3fv(skyUniforms.uUp, [-sy * sp, cp, cy * sp]);
       gl.uniform3fv(skyUniforms.uSunDir, sun.dir);
@@ -8681,7 +8806,7 @@
         gl.viewport(0, 0, glCanvas.width, glCanvas.height);
         gl.clearColor(sun.skyBg[0], sun.skyBg[1], sun.skyBg[2], 1.0);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-        drawSky(sun, dims.cssW / dims.cssH);
+        drawSky(sun, dims.cssW / dims.cssH, cam.eye);
 
         // 1. Draw solid & translucent triangles
         gl.useProgram(triProg);
@@ -8862,7 +8987,11 @@
       dragInfo.lastX = e.clientX;
       dragInfo.lastY = e.clientY;
       if (Math.hypot(e.clientX - dragInfo.startX, e.clientY - dragInfo.startY) > 4) {
-        if (!dragInfo.moved) { inspectedId = ''; onSceneMotion(); }
+        if (!dragInfo.moved) {
+          if (lens) closeLens();
+          inspectedId = '';
+          onSceneMotion();
+        }
         dragInfo.moved = true;
       }
 
@@ -8900,9 +9029,13 @@
       var wasMoved = dragInfo.moved;
       var pressedTarget = dragInfo.pressedTarget;
       dragInfo = null;
+      if (seeking) sceneChanged = true;
       if (!wasMoved) {
         var picked = pressedTarget || pickAtClientPoint(e.clientX, e.clientY);
-        if (picked) {
+        if (picked && seeking) {
+          var hit = projectedItems.find(function (p) { return p.target === picked; });
+          if (hit && picked.grupo_id === 'insetos') lockLens(hit);
+        } else if (picked) {
           if (picked.type === 'plant') onSelectPlant(picked.id, picked.pinIndex);
           else if (picked.type === 'bio') onSelectBio(picked.id);
           else if (picked.type === 'structure') onSelectStructure(picked.id);
@@ -8933,6 +9066,7 @@
       var rawDy = e.deltaMode === 1 ? e.deltaY * 16 : (e.deltaMode === 2 ? e.deltaY * 100 : e.deltaY);
       var clampedDy = clamp(rawDy, -50, 50);
       if (Math.abs(clampedDy) < 0.05) return;
+      if (lens) return zoomLoupe(-clampedDy);
       hoveredTarget = null;
       onHoverTarget(null, null);
       onSceneMotion();
@@ -8953,6 +9087,16 @@
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
       if (typeof document !== 'undefined' && document.querySelector && document.querySelector('dialog[open]')) return;
 
+      if (cameraMode === 'walk' && e.code === 'KeyL') {
+        e.preventDefault();
+        if (!e.repeat) toggleLoupe();
+        return;
+      }
+      if (lens && ['+', '=', '-'].includes(e.key)) {
+        e.preventDefault();
+        zoomLoupe(e.key === '-' ? -1 : 1);
+        return;
+      }
       if (e.code === 'KeyE') {
         e.preventDefault();
         triggerInspectTarget(closestTarget);
@@ -8965,6 +9109,7 @@
           if (e.code.indexOf('Arrow') === 0) e.preventDefault();
         } else if (e.code === 'PageUp' || e.code === 'BracketRight') {
           e.preventDefault();
+          closeLens();
           var nextUp = walkState.floorLevel === 0 ? 2 : Math.min(3, walkState.floorLevel + 1);
           var jumpedUp = changeHouseFloor(walkState, nextUp);
           walkState.x = jumpedUp.x; walkState.z = jumpedUp.z; walkState.floorLevel = jumpedUp.floorLevel;
@@ -8973,6 +9118,7 @@
           onStatusAnnounce('Subiu para: ' + jumpedUp.floorLabel);
         } else if (e.code === 'PageDown' || e.code === 'BracketLeft') {
           e.preventDefault();
+          closeLens();
           var nextDn = walkState.floorLevel <= 1 ? 0 : (walkState.floorLevel - 1);
           var jumpedDn = changeHouseFloor(walkState, nextDn);
           walkState.x = jumpedDn.x; walkState.z = jumpedDn.z; walkState.floorLevel = jumpedDn.floorLevel;
@@ -9009,6 +9155,7 @@
         rafId = window.requestAnimationFrame(drawFrame);
       },
       stop: function () {
+        closeLens();
         isRunning = false;
         pressedKeys = {};
         virtualMove.forward = 0;
@@ -9023,6 +9170,7 @@
         return isRunning;
       },
       setMode: function (mode) {
+        closeLens();
         inspectedId = '';
         cameraMode = mode === 'walk' ? 'walk' : 'isometric';
         resetInput();
@@ -9054,6 +9202,7 @@
       lookAtSun: function () {
         if (cameraMode !== 'walk') return false;
         resetInput();
+        closeLens();
         var sun = computeSunState(worldConfig.sunHour, worldConfig.solarDate);
         walkState.yawRad = Math.atan2(sun.dir[0], -sun.dir[2]);
         walkState.pitchRad = clamp(Math.asin(sun.dir[1]), -1.48, 1.48);
@@ -9070,6 +9219,7 @@
         };
       },
       setHouseFloor: function (targetFloor) {
+        closeLens();
         cameraMode = 'walk';
         var jumped = changeHouseFloor(walkState, targetFloor);
         walkState.x = jumped.x;
@@ -9083,6 +9233,7 @@
         return jumped;
       },
       focusWorldPoint: function (xm, zm, zoomHalfH, observation) {
+        if (lens) closeLens();
         var nx = clamp(Number(xm) || 88, 6, 116.5);
         var nz = clamp(Number(zm) || 22, 3, 57.5);
         inspectedId = observation && observation.id || '';
@@ -9120,6 +9271,7 @@
         }
       },
       teleportWalkPreset: function (presetId) {
+        closeLens();
         inspectedId = '';
         var pr = WALK_PRESETS.find(function (p) { return p.id === presetId; }) || WALK_PRESETS[0];
         cameraMode = 'walk';
@@ -9152,6 +9304,8 @@
           return !['reducedMotion', 'heartbeatToken', 'triggerHeartbeat'].includes(k);
         })) meshDirty = true;
       },
+      toggleLoupe: toggleLoupe,
+      zoomLoupe: zoomLoupe,
       getClosestTarget: function () {
         return closestTarget;
       },
@@ -9203,6 +9357,7 @@
     evaluateStoneCarRampSurfaceY: evaluateStoneCarRampSurfaceY,
     computeTerrainElevation: computeTerrainElevation,
     computeHeartbeatScale: computeHeartbeatScale,
+    insectZoom: insectZoom,
     visibleInsect: visibleInsect,
     findClosestDioramaTarget: findClosestDioramaTarget,
     computeSunState: computeSunState,

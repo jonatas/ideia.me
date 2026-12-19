@@ -465,7 +465,33 @@
       return y + Math.max(0.06, 0.37 * scale);
     }
 
-    const spider = kind === 'spider', stick = kind === 'stick' || kind === 'mantis';
+    if (kind === 'mantis') {
+      // Raised prothorax, paired eyes and folded grasping legs. The four
+      // walking feet use the same floor clearance as other ground insects.
+      const leaf = [0.19, 0.43, 0.09, 1], lime = [0.65, 0.78, 0.25, 1];
+      oval(0, 0, 0.095, 0.033, 0.025, 0.145, leaf);
+      rod(point(0, 0, -0.01), point(0, 0.095, -0.127), 0.023, green);
+      oval(0, 0.095, -0.13, 0.042, 0.027, 0.029, green);
+      for (const s of [-1, 1]) {
+        oval(s*0.033, 0.105, -0.138, 0.018, 0.018, 0.017, lime);
+        oval(s*0.038, 0.115, -0.149, 0.007, 0.007, 0.007, dark);
+        rod(point(s*0.012, 0.11, -0.14), point(s*0.065, 0.17, -0.24), 0.004);
+        oval(s*0.014, 0.017, 0.097, 0.021, 0.013, 0.14, green);
+        const elbow = point(s*0.051, 0.014, -0.117);
+        const wrist = point(s*0.072, 0.102, -0.204);
+        rod(point(0, 0.066, -0.099), elbow, 0.013, green);
+        rod(elbow, wrist, 0.021, green);
+        rod(wrist, point(s*0.08, 0.02, -0.156), 0.011, lime);
+        for (const leg of [-1, 1]) {
+          const knee = point(s*0.105, 0.057, 0.055 + leg*0.096);
+          rod(point(0, 0, 0.018 + leg*0.025), knee, 0.012, green);
+          rod(knee, point(s*0.17, -0.076, 0.055 + leg*0.14), 0.008, leaf);
+        }
+      }
+      return y + 0.06;
+    }
+
+    const spider = kind === 'spider', stick = kind === 'stick';
 
     const color = /dourad|mamangava/.test(id) ? amber : /prata/.test(id) ? [0.76, 0.79, 0.75, 1] :
       /verde|louva|abracris/.test(id) ? green : /argia/.test(id) ? [0.23, 0.62, 0.89, 1] :
@@ -482,7 +508,7 @@
       }
       for (let leg = 0; leg < (spider ? 4 : 3); leg++) {
         const t = leg - (spider ? 1.5 : 1);
-        const high = (kind === 'hopper' && leg === 2) || (kind === 'mantis' && leg === 0);
+        const high = kind === 'hopper' && leg === 2;
         const knee = point(s * 0.1, high ? 0.14 : 0.047, t * 0.098);
         rod(point(0, 0, t * 0.04), knee, high ? 0.027 : 0.012, color);
         rod(knee, point(s * (spider ? 0.22 : 0.15), -0.072, t * 0.15), 0.01);

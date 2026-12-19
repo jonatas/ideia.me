@@ -139,3 +139,13 @@ test('Walk mode hides tiny, offscreen and occluded bodies even when their pins w
   assert.ok(!visible([94, 4, 11]));
   assert.equal(Diorama.findClosestDioramaTarget([], [t], { cameraMode: 'walk', hoveredTarget: t }), null);
 });
+
+test('The lens frames centimetre-scale bodies on either screen orientation without changing the mesh', () => {
+  for (const aspect of [390/844, 1250/800]) {
+    const zoom = Diorama.insectZoom(0.09, 2.2, aspect);
+    const fraction = zoom * 0.09 / (2 * 2.2 * Math.tan(29 * Math.PI/180) * Math.min(1, aspect));
+    assert.ok(fraction > 0.30 && fraction < 0.42);
+  }
+  assert.equal(Diorama.insectZoom(0.02, 6, 1), 48);
+  assert.equal(Diorama.insectZoom(0.14, 0.35, 1), 2);
+});

@@ -29,3 +29,7 @@
 ## 2026-12-18 - [First-person labels through walls]
 **Learning:** A projected inventory pin can sit behind a solid wall and still win the nearest-target calculation. In the Ateliê this covered the bench with garden labels and directed the keyboard shortcut to an outdoor item.
 **Action:** Filter obscured candidates before drawing labels and choosing the inspection target. Preserve explicit selections and check each viewpoint in portrait orientation with the touch controls visible.
+
+## 2026-12-19 - [Observing small moving subjects]
+**Learning:** A touch target large enough to select a real-size insect can also cover it. In portrait mode a shared selection can add two rows above the observation.
+**Action:** Keep the hit area separate from the body and remove markers when magnifying. Anchor the live name, zoom and pause status beneath the wrapping toolbar. Preserve the walking viewpoint when releasing the subject.
