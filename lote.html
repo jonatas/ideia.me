@@ -4302,7 +4302,7 @@ permalink: /lote/
           </text>
         </g>
 
-        <!-- ESTRUTURA 3: Casinha (Planta em L + Varanda Coberta c/ Balaustrada Nordeste & Telhado Hip Ocre — Calibrada 1:1 via LiDAR casinha!) -->
+        <!-- ESTRUTURA 3: Casinha com cozinha e hall abertos -->
         <g class="map-structure-group" data-structure-id="casinha">
           <polygon
             points="834.5,65.5 831.0,131.5 752.5,126.5 756.5,61.0"
@@ -4310,12 +4310,15 @@ permalink: /lote/
             fill="rgba(245, 158, 11, 0.26)"
             stroke="#f59e0b"
             stroke-width="2.4" />
-          <!-- Corpo Fechado em L (Ala Sul + Ala Oeste em Tijolo/Taipa) + Varanda Aberta Nordeste c/ Balaustrada e Água Hip Dourada -->
-          <polygon points="756.5,61.0 780.5,62.5 778.5,99.5 832.5,103.0 831.0,131.5 752.5,126.5" fill="rgba(194, 100, 48, 0.42)" stroke="rgba(254, 215, 170, 0.55)" stroke-width="0.9" pointer-events="none" />
-          <polygon points="809.5,64.0 834.5,65.5 832.5,103.0 813.0,101.8" fill="rgba(234, 179, 8, 0.34)" stroke="rgba(254, 240, 138, 0.65)" stroke-width="0.9" pointer-events="none" />
-          <polyline points="780.5,63.2 833.5,66.4 831.8,102.2" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="2.2,1.6" pointer-events="none" />
-          <line x1="754.2" y1="98.0" x2="832.5" y2="103.0" stroke="rgba(254, 243, 199, 0.72)" stroke-width="1.4" pointer-events="none" />
-          <circle cx="819.5" cy="94.0" r="2.6" fill="#2563eb" stroke="#bfdbfe" stroke-width="0.6" pointer-events="none" />
+          <!-- Fachada com pássaros, quarto recuado e vão da porta no hall lateral. -->
+          <g transform="translate(793.5 97.5) rotate(3.78)" pointer-events="none">
+            <path d="M -29.5 10.5 V 3.5 H -10.7 V 32.5 H -29.5 V 20.1" fill="rgba(194, 100, 48, 0.52)" stroke="#fed7aa" stroke-width="1" />
+            <path d="M -39.5 32.5 H -24.5" stroke="#fb923c" stroke-width="3" />
+            <path d="M -12 -27.6 H 13 M -9.6 -27.6 V -18" stroke="#fde68a" stroke-width="5" />
+            <path d="M 15.7 -31.6 H 38.6 V -17.6 M 38.6 -5.9 V 2.5" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="2.2,1.6" />
+            <rect x="17.4" y="-3" width="12.6" height="6" fill="#bfdbfe" />
+            <circle cx="26.8" cy="0" r="2.4" fill="#2563eb" />
+          </g>
           <text class="map-element-label" data-label-px="793.5" data-label-py="98" x="793.5" y="91" fill="#ffffff" font-size="11.5" font-weight="700" text-anchor="middle" pointer-events="none">
             Casinha
           </text>
@@ -5549,8 +5552,8 @@ permalink: /lote/
 <script src="/assets/js/lote-wildlife.js?v=2"></script>
 <script src="/assets/js/lote-nature.js?v=3"></script>
 <script src="/assets/js/lote-stone.js?v=2"></script>
-<script src="/assets/js/lote-3d-diorama.js?v=53"></script>
-<script src="/assets/js/lote-manager.js?v=41"></script>
+<script src="/assets/js/lote-3d-diorama.js?v=54"></script>
+<script src="/assets/js/lote-manager.js?v=42"></script>
 <script>
   (function () {
     'use strict';

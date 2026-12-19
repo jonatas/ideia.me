@@ -75,6 +75,10 @@
     { id: 'pergolado-bambu', label: 'Pergolado → Bambu & Redes', x: 105.25, z: 21.15, yawDeg: -3, pitchDeg: -2, floorLevel: 0 },
     { id: 'pond-bamboo', label: 'Lago & Bambu', x: 96.4, z: 13.8, yawDeg: 45, pitchDeg: -4, floorLevel: 0 },
     { id: 'fire-circle', label: 'Fogueira → Casinha', x: 68.2, z: 14.9, yawDeg: 82, pitchDeg: 1, floorLevel: 0 },
+    { id: 'casinha-hall', label: 'Entrada da Casinha', x: 72.9, z: 9.94, yawDeg: 100, pitchDeg: -9, floorLevel: 0 },
+    { id: 'casinha-mural', label: 'Painel de pássaros', x: 75.78, z: 15.80, yawDeg: 8, pitchDeg: -11, floorLevel: 0 },
+    { id: 'casinha-kitchen', label: 'Cozinha e reserva', x: 79.63, z: 9.84, yawDeg: -11, pitchDeg: -10, floorLevel: 0 },
+    { id: 'casinha-laundry', label: 'Lavanderia da Casinha', x: 81.84, z: 7.69, yawDeg: -176, pitchDeg: -19, floorLevel: 0 },
     { id: 'atelie-yard', label: 'Entrada do Ateliê', x: 70.65, z: 15.05, yawDeg: -57, pitchDeg: 8, floorLevel: 0 },
     { id: 'atelie-bench', label: 'Bancada do Ateliê', icon: 'bi-tools', x: 64.54, z: 11.06, yawDeg: 28, pitchDeg: -10, floorLevel: 0 },
     { id: 'atelie-saw', label: 'Serra e ferramentas', icon: 'bi-wrench', x: 65.20, z: 12.84, yawDeg: -120, pitchDeg: -6, floorLevel: 0 },
@@ -332,10 +336,21 @@
       atelieCenterPierDiamonds: 2
     },
     casinha: {
-      footprintLayout: 'L-room-plus-NE-balustrade-veranda',
+      footprintLayout: 'open-kitchen-west-hall',
       center: { x: 79.35, z: 9.75 },
-      outerSizeMeters: [8.15, 6.75],
+      yaw: 0.066,
+      outerSizeMeters: [8.20, 6.80],
+      hallWidth: 1.00,
       verandaBalusters: 11,
+      verandaEntry: [-1.76, -0.59],
+      burners: 4,
+      washer: { x: 2.68, width: 0.64, depth: 0.60, height: 0.94 },
+      tanque: { x: 2.02, width: 0.56 },
+      // Along each elevation: start, end, sill, head, optional pane columns and rows.
+      roomDoor: [0.70, 1.66, 0.04, 2.03],
+      highWindow: [0.88, 1.36, 1.48, 1.96, 1, 1],
+      kitchenWindow: [0.25, 1.38, 0.90, 1.99, 6, 5],
+      deckWindow: [0.46, 1.93, 0.88, 1.98, 8, 5],
       westWalkwayShrinePillar: { x: 80.15, z: 23.55, heightM: 0.88 },
       swBrickBottlePavilion: { x: 82.85, z: 31.85, widthM: 2.50, depthM: 2.80, slabHeightM: 1.86, bottleWallHeightM: 1.08 }
     }
@@ -347,11 +362,21 @@
     return { x: dx * cos + dz * sin, z: dz * cos - dx * sin };
   }
 
+  function insideCasinha(p) {
+    return Math.abs(p.x) <= 4.10 && Math.abs(p.z) <= 3.40;
+  }
+
   // Keep explicit selections and the workshop available without projecting
   // distant outdoor inventory labels over the workstations.
   function visibleRoomTargets(eye, targets, floor) {
     if (floor === 2) {
       return targets.filter(function (t) { return t.isSelected || t.isHoveredExt; });
+    }
+    var local = buildingLocal(SCANNED_EXTERIOR_ZONES.casinha, eye[0], eye[2]);
+    if (insideCasinha(local) || (local.x >= -7 && local.x <= 4 && local.z >= -3.25 && local.z <= 6.75)) {
+      return targets.filter(function (t) {
+        return t.id === 'little-house' || t.isSelected || t.isHoveredExt;
+      });
     }
     var shop = buildingLocal(SCANNED_ATELIE, eye[0], eye[2]);
     if (Math.abs(shop.x) >= 3.72 || Math.abs(shop.z) >= 3.74) return targets;
@@ -497,6 +522,8 @@
     // 6) 5,0 m-Tall Ateliê Concrete Workshop Floor & Covered Front Apron (63.75, 10.9, yaw 0.475 -> flat 2.44 m!)
     var shop = buildingLocal(SCANNED_ATELIE, wx, wz);
     if (shop.x >= -3.72 && shop.x <= 4.88 && Math.abs(shop.z) <= 3.88) baseY = 2.44;
+    var cottage = buildingLocal(SCANNED_EXTERIOR_ZONES.casinha, wx, wz);
+    if (insideCasinha(cottage)) baseY = cottage.z > 0.35 && cottage.x < 1.65 ? 2.44 : 2.448;
     // 7) Stone-Paved Car Driveway Ramp ('rampa de pedras rente ao muro', 5.90 m -> 8.60 m -> 8.90 m upper street!)
     var rampWalkY = evaluateStoneCarRampSurfaceY(wx, wz);
     if (rampWalkY !== null) {
@@ -3681,6 +3708,272 @@
     center.box(0.12, 1.24, 0.31, 0.034, 0.05, 0.026, red);
   }
 
+  // The two scans are in independent frames. Fit the masonry and deck to
+  // the existing roof, with the open hall and closed room from the owner.
+  function drawCasinha(mb, pt, yaw, windows, glass, glassFlag) {
+    var scan = SCANNED_EXTERIOR_ZONES.casinha;
+    var earth = [0.73, 0.46, 0.31, 1], clay = [0.82, 0.39, 0.16, 1], sand = [0.82, 0.68, 0.51, 1];
+    var wood = [0.48, 0.29, 0.17, 1], dark = [0.28, 0.17, 0.115, 1], oak = [0.63, 0.40, 0.23, 1];
+    var cream = [0.94, 0.91, 0.79, 1], iron = [0.10, 0.13, 0.14, 1], green = [0.09, 0.32, 0.18, 1];
+    var line = [0.17, 0.11, 0.08, 0.55], blue = [0.09, 0.41, 0.78, 1];
+
+    function box(x, y, z, w, h, d, color, ink) {
+      var p = pt(x, y, z);
+      var material = color === clay || color === earth ? 21 : color === wood || color === oak ? 22 : 0;
+      mb.addBox(p[0], p[1], p[2], w, h, d, yaw, color, material, ink);
+    }
+    // Each wall runs left to right when seen from outside. Leave real voids
+    // between the jambs, with recessed glazing only for the window openings.
+    function wall(x, z, dx, dz, width, height, color, openings, texture) {
+      function at(u, y, out) { return pt(x + dx * u - dz * out, y, z + dz * u + dx * out); }
+      function panel(start, end, y0, y1, face, depth, shade) {
+        if (end <= start || y1 <= y0) return;
+        var back = face - depth;
+        var a = at(start, y0, face), b = at(end, y0, face), c = at(end, y1, face), d = at(start, y1, face);
+        var e = at(start, y0, back), f = at(end, y0, back), g = at(end, y1, back), h = at(start, y1, back);
+        var mat = shade === cream ? 0 : texture === 'earth' ? 21 : 22;
+        mb.addQuad(a, b, c, d, shade, mat);
+        mb.addQuad(f, e, h, g, shade, mat);
+        mb.addQuad(e, a, d, h, shade, mat);
+        mb.addQuad(b, f, g, c, shade, mat);
+        mb.addQuad(d, c, g, h, shade, mat);
+        mb.addQuad(e, f, b, a, shade, mat);
+      }
+      function solid(a, b, bottom, top) {
+        panel(a, b, bottom, top, 0, 0.12, color);
+        if (texture === 'timber') {
+          for (var u = a + 0.115; u < b; u += 0.115) mb.addLine(at(u, bottom, 0.005), at(u, top, 0.005), line);
+        }
+      }
+      var start = 0;
+      openings.forEach(function (opening) {
+        var a = opening[0], b = opening[1], low = opening[2], high = opening[3], cols = opening[4];
+        solid(start, a, 0.04, height);
+        solid(a, b, 0.04, low);
+        solid(a, b, high, height);
+        panel(a - 0.04, a, low, high, 0.03, 0.18, cream);
+        panel(b, b + 0.04, low, high, 0.03, 0.18, cream);
+        panel(a - 0.04, b + 0.04, high, high + 0.04, 0.03, 0.18, cream);
+        if (cols) {
+          panel(a - 0.04, b + 0.04, low - 0.04, low, 0.06, 0.20, cream);
+          for (var j = 1; j < cols; j++) {
+            var u = lerp(a, b, j / cols);
+            panel(u - 0.012, u + 0.012, low, high, 0, 0.10, cream);
+          }
+          for (var k = 1; k < opening[5]; k++) {
+            var y = lerp(low, high, k / opening[5]);
+            panel(a, b, y - 0.01, y + 0.01, 0, 0.10, cream);
+          }
+          windows.push([at(a, low, -0.05), at(b, low, -0.05), at(b, high, -0.05), at(a, high, -0.05), glass, glassFlag]);
+        }
+        start = b;
+      });
+      solid(start, width, 0.04, height);
+    }
+
+    // Side entry under the west eave, with a one-metre setback to the door.
+    var west = -3.95 + scan.hallWidth;
+    wall(-3.95, 3.25, 1, 0, 3.50, 2.16, earth, [], 'earth');
+    wall(west, 0.35, 0, 1, 2.78, 2.16, earth, [scan.roomDoor], 'earth');
+    // The mapped fig at local (-0.65, 1.60) remains outside the room.
+    wall(-1.07, 3.13, 0, -1, 2.78, 2.16, earth, [scan.highWindow], 'earth');
+    wall(-1.19, 0.35, -1, 0, 1.64, 2.49, wood, [scan.kitchenWindow], 'timber');
+    [west, -1.07].forEach(function (x) {
+      mb.addTri(pt(x, 2.16, 0.35), pt(x, 2.16, 3.25), pt(x, 2.50, 0.35), earth, 21);
+    });
+    // Open door leaf, handle and a small toilet against the far wall.
+    box(west + 0.60, 0.06, 1.04, 0.92, 1.95, 0.04, oak, line);
+    box(west + 0.95, 0.98, 1.09, 0.10, 0.03, 0.07, iron);
+    var porcelain = [0.94, 0.96, 0.95, 1], steel = [0.58, 0.66, 0.69, 1];
+    box(-1.65, 0.44, 3.01, 0.40, 0.38, 0.18, porcelain, line);
+    box(-1.65, 0.82, 3.01, 0.42, 0.035, 0.20, cream);
+    var bowl = pt(-1.65, 0.04, 2.71);
+    mb.addCylinder(bowl[0], bowl[1], bowl[2], 0.135, 0.18, 0.33, 9, porcelain, 0);
+    mb.addOrganicOval(bowl[0], bowl[1] + 0.34, bowl[2], 0.21, 0.09, 0.29, porcelain, 0);
+    mb.addOrganicOval(bowl[0], bowl[1] + 0.413, bowl[2], 0.14, 0.025, 0.20, steel, 0);
+
+    // Slender timber frame across the open gables, without opaque infill.
+    [-3.89, -1.62, 3.89].forEach(function (x) {
+      box(x, 0.04, -3.16, 0.12, 2.12, 0.12, wood, line);
+      if (x > 0) box(x, 0.04, 3.18, 0.12, 2.12, 0.12, wood, line);
+      mb.addBranch(pt(x, 2.12, -3.19), pt(x, 2.45, 0.38), 0.07, 0.07, 6, wood);
+      mb.addBranch(pt(x, 2.45, 0.38), pt(x, 2.12, 3.20), 0.07, 0.07, 6, wood);
+    });
+    box(0, 2.36, 0.38, 7.90, 0.135, 0.16, wood, line);
+    box(0, 2.04, -3.16, 7.90, 0.12, 0.14, wood, line);
+    box(1.69, 2.04, 3.18, 4.40, 0.12, 0.14, wood, line);
+
+    // Ochre relief beside the tap. Three rows of recessed green bottle ends
+    // and small painted birds, sampled from the side-walk elevation.
+    box(-3.20, 0.04, 3.29, 1.50, 2.04, 0.08, clay, line);
+    [9, 4, 3].forEach(function (count, row) {
+      for (var i = 0; i < count; i++) {
+        var x = -3.20 + (i - (count - 1) / 2) * [0.15, 0.32, 0.40][row], y = 0.82 + row * 0.36;
+        var p = pt(x, y, 3.335);
+        mb.addLowPolySphere(p[0], p[1], p[2], 0.032, 0.078, 0.018, 3, 5, green, 0);
+      }
+    });
+    function bird(x, y, side, plumage, wing) {
+      function p(u, v, depth) { return pt(x + u * side, y + v, 3.34 + depth); }
+      var body = p(0, 0, 0), head = p(0.066, 0.054, 0);
+      mb.addLowPolySphere(body[0], body[1], body[2], 0.084, 0.047, 0.012, 3, 6, plumage, 0);
+      mb.addLowPolySphere(head[0], head[1], head[2], 0.038, 0.038, 0.013, 3, 5, plumage, 0);
+      mb.addTri(p(-0.06, 0, 0), p(-0.18, -0.10, 0), p(-0.03, -0.03, 0), wing, 0);
+      mb.addTri(p(0.03, 0.02, 0.016), p(-0.10, 0, 0.016), p(-0.03, -0.04, 0.016), wing, 0);
+      mb.addTri(p(0.09, 0.06, 0), p(0.09, 0.04, 0), p(0.15, 0.04, 0), iron, 0);
+    }
+    bird(-3.75, 1.33, 1, blue, iron);
+    bird(-3.47, 1.08, 1, [0.74, 0.12, 0.07, 1], iron);
+    bird(-3.29, 1.63, 1, green, cream);
+    bird(-2.94, 1.62, -1, [0.99, 0.78, 0.08, 1], green);
+    bird(-3.05, 1.34, -1, blue, cream);
+    bird(-2.71, 1.31, 1, iron, cream);
+    box(-3.20, 2.08, 3.32, 1.60, 0.09, 0.16, dark, line);
+    // Hanging pots below the top beam and the timber planter by the tap.
+    [-3.62, -3.20, -2.78].forEach(function (x) {
+      var pot = pt(x, 1.88, 3.43);
+      mb.addCylinder(pot[0], pot[1], pot[2], 0.066, 0.106, 0.15, 7, dark, 0);
+      mb.addLine(pt(x, 2.03, 3.43), pt(x, 2.10, 3.38), line);
+      for (var j = -2; j <= 2; j++) {
+        var tip = pt(x + j * 0.069, 2.06 - 0.08 * Math.abs(j), 3.52);
+        mb.addTri(pt(x - 0.04, 2.02, 3.5), pt(x + 0.04, 2.04, 3.5), tip, green, 0);
+      }
+    });
+    box(-1.96, 0.04, 3.47, 0.87, 0.61, 0.41, wood, line);
+    for (var j = 0; j < 9; j++) {
+      var stem = pt(-2.32 + j * 0.09, 0.66, 3.47);
+      mb.addLowPolySphere(stem[0], stem[1] + 0.04, stem[2], 0.11, 0.13 + j % 3 * 0.05, 0.14, 3, 5,
+        j % 2 ? green : [0.29, 0.48, 0.17, 1], 0);
+    }
+    box(-1.35, 0.22, 3.30, 0.027, 1.94, 0.03, cream);
+    mb.addBranch(pt(-1.35, 1.02, 3.30), pt(-1.20, 1.02, 3.42), 0.019, 0.019, 5, iron);
+
+    // The front screen continues past the room to shelter the fig.
+    box(-0.75, 0.04, 1.60, 0.61, 0.012, 1.10, dark);
+    box(-0.45, 0.04, 1.60, 0.05, 0.12, 1.13, oak);
+    // Pale irregular mosaic under the kitchen and narrow boards on the deck.
+    var tiles = [[0.72, 0.69, 0.63, 1], [0.64, 0.61, 0.55, 1], [0.75, 0.72, 0.67, 1]];
+    stone.partition(19, 12, 142340, false).forEach(function (poly, index) {
+      var points = poly.map(function (pair) { return pt(-3.95 + pair[0] * 5.60, 0.048, 0.35 - pair[1] * 3.60); });
+      for (var i = 2; i < points.length; i++) mb.addTri(points[0], points[i - 1], points[i], tiles[index % 3], 11);
+      for (var j = 0; j < points.length; j++) mb.addLine(points[j], points[(j + 1) % points.length], line);
+    });
+
+    for (var k = 0; k < 20; k++) {
+      var x = 1.65 + k * 0.115;
+      mb.addQuad(pt(x, 0.048, 3.25), pt(x + 0.112, 0.048, 3.25), pt(x + 0.112, 0.048, -3.25),
+        pt(x, 0.048, -3.25), k % 3 ? oak : wood, 22);
+    }
+
+    // Keep an uninterrupted entry from the east pavement to the laundry deck.
+    var gap = scan.verandaEntry;
+    function railing(x0, z0, x1, z1, count) {
+      var w = x1 - x0 + 0.11, d = z1 - z0 + 0.11;
+      box((x0 + x1) / 2, 0.04, (z0 + z1) / 2, w, 0.12, d, sand);
+      box((x0 + x1) / 2, 0.88, (z0 + z1) / 2, w, 0.075, d, oak, line);
+      for (var i = 0; i < count; i++) {
+        var t = i / (count - 1);
+        box(lerp(x0, x1, t), 0.16, lerp(z0, z1, t), 0.115, 0.72, 0.115, sand, line);
+      }
+    }
+    railing(1.57, -3.16, 3.86, -3.16, scan.verandaBalusters - 5);
+    railing(3.86, -3.04, 3.86, gap[0] - 0.06, 3);
+    railing(3.86, gap[1] + 0.06, 3.86, 0.25, 2);
+    // Stone worktops, four burners and a short return into the room.
+    box(0.06, 0.05, -2.76, 2.47, 0.77, 0.57, clay, line);
+    box(0.06, 0.82, -2.76, 2.55, 0.065, 0.63, cream, line);
+    box(-0.96, 0.05, -2.17, 0.43, 0.77, 0.61, earth, line);
+    box(-0.96, 0.82, -2.13, 0.51, 0.065, 0.63, cream, line);
+    // Two courses of angled bottles embedded in the low counter wall.
+    for (k = 0; k < 8; k++) {
+      var bx = 0.22 + k % 4 * 0.27, by = k < 4 ? 0.24 : 0.52;
+      mb.addBranch(pt(bx, by, -2.46), pt(bx + 0.07, by + 0.15, -2.46), 0.032, 0.024, 5, green);
+    }
+    box(-0.39, 0.885, -2.76, 0.56, 0.02, 0.52, iron);
+    for (k = 0; k < scan.burners; k++) {
+      var p = pt(-0.52 + k % 2 * 0.26, 0.905, k < 2 ? -2.88 : -2.64);
+      mb.addCylinder(p[0], p[1], p[2], 0.092, 0.089, 0.018, 8, sand, 0);
+      mb.addCylinder(p[0], p[1] + 0.018, p[2], 0.068, 0.068, 0.01, 8, iron, 0);
+    }
+    box(-2.64, 0.05, -2.66, 1.13, 0.77, 0.84, earth, line);
+    box(-2.64, 0.82, -2.66, 1.20, 0.065, 0.90, cream, line);
+    box(-2.64, 0.885, -2.66, 0.71, 0.013, 0.51, steel);
+    box(-2.64, 0.898, -2.66, 0.65, 0.005, 0.45, [0.25, 0.32, 0.34, 1]);
+    mb.addBranch(pt(-2.64, 0.885, -2.99), pt(-2.64, 1.23, -2.99), 0.023, 0.021, 6, steel);
+    mb.addBranch(pt(-2.64, 1.23, -2.99), pt(-2.64, 1.21, -2.74), 0.021, 0.021, 6, steel);
+
+    // Laundry on the timber deck. Viewed from the kitchen the top-loader
+    // is on the left, with the tanque and detergent rack on its right.
+    wall(3.21, 0.35, -1, 0, 1.56, 2.46, wood, [], 'timber');
+    wall(3.95, 3.18, 0, -1, 2.56, 2.16, wood, [scan.deckWindow], 'timber');
+    var washer = scan.washer, lid = 0.048 + washer.height;
+    box(washer.x, 0.048, 0, washer.width, washer.height - 0.055, washer.depth, porcelain, line);
+    box(washer.x, lid - 0.055, 0, 0.65, 0.055, 0.61, cream, line);
+    box(washer.x, lid, -0.046, 0.56, 0.018, 0.42, iron);
+    box(washer.x, lid + 0.018, -0.046, 0.49, 0.006, 0.36, [0.21, 0.36, 0.42, 1]);
+    box(washer.x, lid, 0.215, 0.62, 0.065, 0.11, steel);
+    box(washer.x - 0.11, lid + 0.016, 0.156, 0.13, 0.033, 0.01, iron);
+    for (k = 0; k < 3; k++) {
+      var knob = pt(washer.x + 0.02 + k * 0.09, lid + 0.065, 0.21);
+      mb.addCylinder(knob[0], knob[1], knob[2], 0.03, 0.027, 0.019, 8, k ? porcelain : blue, 0);
+    }
+    var tub = scan.tanque;
+    box(tub.x, 0.05, 0.12, 0.24, 0.57, 0.22, sand);
+    box(tub.x, 0.61, 0.01, tub.width, 0.05, 0.58, porcelain);
+    box(tub.x, 0.66, 0.09, 0.07, 0.007, 0.07, iron);
+    [-1, 1].forEach(function (side) {
+      box(tub.x + side * 0.26, 0.66, 0.01, 0.04, 0.23, 0.58, porcelain);
+      box(tub.x, 0.66, 0.01 + side * 0.27, 0.49, 0.23, 0.04, porcelain);
+    });
+    for (k = 0; k < 6; k++) box(tub.x, 0.68 + k * 0.035, -0.08 - k * 0.028, 0.48, 0.037, 0.036, cream);
+    mb.addBranch(pt(tub.x, 1.09, 0.35), pt(tub.x, 1.09, 0.08), 0.017, 0.017, 6, steel);
+    mb.addBranch(pt(tub.x, 1.09, 0.08), pt(tub.x, 1.00, 0.08), 0.017, 0.017, 6, steel);
+    box(tub.x, 1.29, 0.19, 0.64, 0.045, 0.30, oak, line);
+    [porcelain, blue, green].forEach(function (col, index) {
+      var bottle = pt(1.94 + index * 0.15, 1.335, 0.19);
+      mb.addCylinder(bottle[0], bottle[1], bottle[2], 0.067, 0.058, 0.26 - index * 0.03, 7, col, 0);
+      mb.addCylinder(bottle[0], bottle[1] + 0.26 - index * 0.03, bottle[2], 0.031, 0.027, 0.044, 6, cream, 0);
+    });
+    // Wall hook and the blue basin beside the detergent shelf.
+    mb.addBranch(pt(1.73, 1.65, 0.35), pt(1.73, 1.65, -0.08), 0.014, 0.014, 5, iron);
+    function rim(i, r, z) {
+      var angle = Math.PI * i / 6;
+      return pt(1.73 + r * Math.cos(angle), 1.45 + r * Math.sin(angle), z);
+    }
+    for (k = 0; k < 12; k++) {
+      mb.addQuad(rim(k, 0.21, -0.08), rim(k + 1, 0.21, -0.08),
+        rim(k + 1, 0.15, 0.04), rim(k, 0.15, 0.04), blue, 0);
+      mb.addTri(pt(1.73, 1.45, 0.04), rim(k, 0.15, 0.04), rim(k + 1, 0.15, 0.04), blue, 0);
+      mb.addLine(rim(k, 0.21, -0.08), rim(k + 1, 0.21, -0.08), steel);
+    }
+  }
+
+  // Illustrative tree line beyond the survey boundary. Walk scenery only,
+  // without inventory records, shadows on the plot, or foraging destinations.
+  function drawReserve(mb) {
+    var bark = [0.29, 0.21, 0.15, 1];
+    mb.addQuad([47, 2.26, 2], [115, 2.26, 2], [115, 1.7, -22], [47, 1.7, -22], [0.15, 0.33, 0.17, 1], 0);
+    for (var i = 0; i < 55; i++) {
+      var seed = hashString01('reserve-' + i);
+      var far = i < 20;
+      var x = far ? 49 + i * 3.35 : 57 + (i - 20) * 1.35;
+      var z = far ? -15 + seed * 6 : -6 + seed * 6;
+      var height = (far ? 10 : 5.6) + 3.2 * Math.sin(i * 7.2) + 2.8 * seed;
+      var r = far ? 4.9 : 1.6 + seed;
+      var shade = far ? [0.15, 0.34 + seed * 0.13, 0.29, 1] : [0.16 + seed * 0.1, 0.34 + seed * 0.21, 0.18, 1];
+      var tip = [x + seed - 0.5, 2 + height, z];
+      mb.addBranch([x, 1.8, z], tip, 0.14, 0.065, 5, bark);
+      if (far) mb.addLeafCluster(tip[0], tip[1], z, r, r * 0.84, r, i, seed * 0.31, shade, [0.52, 0.69, 0.27, 1]);
+      if (!far) {
+        nature.addSprays(mb, i % 2 ? 'myrtle' : 'pinnate', tip, [r * 1.22, r, r * 1.22], i, seed, 0, 0);
+        nature.addSprays(mb, 'broad', [x, 2.55, 1 + seed], [1.32, 1.35, 1.18], i, seed, 0, 0.13);
+        var fork = [x + 1.15, 2 + height * 0.57, z - 0.45];
+        mb.addBranch([x, 2 + height * 0.27, z], fork, 0.07, 0.035, 4, bark);
+        nature.addSprays(mb, 'pitanga', fork, [1.55, 1.72, 1.51], i + seed, seed, 0, 0.08);
+      }
+    }
+  }
+
   // --- Build Complete 3D Paraíso Diorama World ---
   function buildParaisoWorldMeshes(state) {
     if (!groundMesh) groundMesh = buildGroundMesh();
@@ -6720,93 +7013,32 @@
       mb.addCylinder(frostX, frostY + 0.42, frostZ, 0.28, 0.32, 0.54, 5, [0.93, 0.90, 0.78, 0.95], 0);
       mb.addCylinder(frostX + 0.08, frostY + 0.02, frostZ - 0.06, 0.16, 0.11, 0.38, 5, [0.91, 0.88, 0.76, 0.95], 0);
 
-      // --- F. Casinha (79.35, 9.75 • Calibrated 1:1 from 334MB LiDAR scan casinha_18_23_27.zip!) ---
-      //     True L-shaped bioconstruction cottage (South + West terracotta-brick/cob rooms) + North-East Open Covered Veranda
-      //     with 0.90m Masonry Colonnette Balustrade, Asymmetric Gable + Golden-Tan Corner Hip Roof, Woodstove Counter & Herb Ring!
-      var cCx = 79.35, cCz = 9.75, cYaw = 0.066;
+      // --- F. Casinha (79.35, 9.75 • side walk and open kitchen scans) ---
+      var cottage = SCANNED_EXTERIOR_ZONES.casinha;
+      var cCx = cottage.center.x, cCz = cottage.center.z, cYaw = cottage.yaw;
       var cY = computeTerrainElevation(cCx, cCz);
       var cCos = Math.cos(cYaw), cSin = Math.sin(cYaw);
       function casPt(lx, ly, lz) {
         return [cCx + lx * cCos - lz * cSin, cY + ly, cCz + lx * cSin + lz * cCos];
       }
       mb.addGroundShadowDisc(cCx, cCz, 4.5, sun.dir);
-      var cobTerracotta = [0.71, 0.44, 0.24, 1.0];
-      var cobPlaster = [0.66, 0.56, 0.45, 1.0];
-      var brickPierWarm = [0.78, 0.46, 0.22, 1.0];
-      var casBalustradeCol = [0.60, 0.57, 0.52, 1.0];
+      mb.addBox(cCx, cY - 0.20, cCz, cottage.outerSizeMeters[0], 0.24, cottage.outerSizeMeters[1], cYaw, [0.54, 0.53, 0.50, 1.0], 0, curbSide);
+      drawCasinha(mb, casPt, cYaw, deferredWindowQuads, seeThroughGlassCol, glassFlag);
 
-      // 1) Grounded Concrete/Stone Foundation Slab & Perimeter Apron (8.15m x 6.75m, lx = -4.05..+4.05, lz = -3.35..+3.35)
-      mb.addBox(cCx, cY - 0.20, cCz, 8.20, 0.24, 6.80, cYaw, [0.54, 0.53, 0.50, 1.0], 0, curbSide);
-
-      // 2) Enclosed L-Shaped Terracotta-Brick & Earth-Plastered Rooms:
-      //    - South Wing (full width lx = -3.95..+3.95, lz = +0.35..+3.25 -> 7.90m x 2.90m, wall height 2.12m)
-      var sWingPos = casPt(0.0, 0.04, 1.80);
-      mb.addBox(sWingPos[0], cY + 0.04, sWingPos[2], 7.90, 2.12, 2.90, cYaw, cobPlaster, 0, ink);
-      //    - West Wing (lx = -3.95..-1.45, lz = -3.25..+0.40 -> 2.50m x 3.65m, rising to ridge!)
-      var wWingPos = casPt(-2.70, 0.04, -1.42);
-      mb.addBox(wWingPos[0], cY + 0.04, wWingPos[2], 2.50, 2.08, 3.65, cYaw, cobTerracotta, 0, ink);
-      //    - Warm Ochre-Brick SW Corner Pier + Vertical Slit Lattice Window + White Vertical Trim Post (verified_elev_casinha_south.jpg X=75.6..77.3m!)
-      var swPierPos = casPt(-2.98, 0.04, 1.82);
-      mb.addBox(swPierPos[0], cY + 0.04, swPierPos[2], 1.96, 2.13, 2.94, cYaw, brickPierWarm, 0, ink);
-      var slitWinPos = casPt(-2.62, 1.08, 3.30);
-      mb.addBox(slitWinPos[0], cY + 1.08, slitWinPos[2], 0.34, 0.68, 0.08, cYaw, [0.20, 0.18, 0.17, 1.0], 0, whiteFrame);
-      var whiteTrimPost = casPt(-1.96, 0.04, 3.30);
-      mb.addBox(whiteTrimPost[0], cY + 0.04, whiteTrimPost[2], 0.14, 2.12, 0.09, cYaw, whiteFrame, 0);
-      //    - Central South Doorway/Window Panel (lx = -0.35), Turquoise Circular Wall Medallion (lx = +2.45) & East High Square Window (lz = +2.15)!
-      var sDoorPos = casPt(-0.35, 0.05, 3.28);
-      mb.addBox(sDoorPos[0], cY + 0.05, sDoorPos[2], 0.96, 1.94, 0.08, cYaw, [0.76, 0.74, 0.70, 1.0], 0, whiteFrame);
-      var medPos = casPt(2.45, 0.88, 3.30);
-      mb.addLowPolySphere(medPos[0], cY + 0.88, medPos[2], 0.24, 0.24, 0.06, 4, 8, [0.16, 0.68, 0.56, 1.0], 0);
-      var eBrickFace = casPt(3.92, 0.04, 1.80);
-      mb.addBox(eBrickFace[0], cY + 0.04, eBrickFace[2], 0.14, 2.12, 2.86, cYaw, cobTerracotta, 0, ink);
-      var eHighWin = casPt(3.98, 1.36, 2.15);
-      mb.addBox(eHighWin[0], cY + 1.36, eHighWin[2], 0.09, 0.52, 0.58, cYaw, glassCol, glassFlag, whiteFrame);
-
-      // 3) North-East Open Covered Veranda (lx = -1.45..+3.95, lz = -3.25..+0.35 -> 5.40m x 3.60m) w/ 0.90m Colonnette Balustrade!
-      //    (Matches verified_elev_casinha_east.jpg Z=6.4..10.2m open baluster railing, corner pillar, blue chair/hammock & woodstove counter!)
-      var balBaseE = casPt(3.86, 0.04, -1.45), balTopE = casPt(3.86, 0.82, -1.45);
-      mb.addBox(balBaseE[0], cY + 0.04, balBaseE[2], 0.20, 0.18, 3.56, cYaw, casBalustradeCol, 0, ink);
-      mb.addBox(balTopE[0], cY + 0.82, balTopE[2], 0.24, 0.10, 3.60, cYaw, casBalustradeCol, 0, curbWhite);
-      for (var ebIdx = 0; ebIdx < 7; ebIdx++) {
-        var bzBal = lerp(-3.05, 0.05, ebIdx / 6);
-        var bColPos = casPt(3.86, 0.22, bzBal);
-        mb.addBox(bColPos[0], cY + 0.22, bColPos[2], 0.15, 0.60, 0.18, cYaw, casBalustradeCol, 0, ink);
-      }
-      var balBaseN = casPt(1.22, 0.04, -3.16), balTopN = casPt(1.22, 0.82, -3.16);
-      mb.addBox(balBaseN[0], cY + 0.04, balBaseN[2], 5.18, 0.18, 0.20, cYaw, casBalustradeCol, 0, ink);
-      mb.addBox(balTopN[0], cY + 0.82, balTopN[2], 5.22, 0.10, 0.24, cYaw, casBalustradeCol, 0, curbWhite);
-      for (var nbIdx = 0; nbIdx < 6; nbIdx++) {
-        var bxBal = lerp(-1.15, 3.55, nbIdx / 5);
-        var nbColPos = casPt(bxBal, 0.22, -3.16);
-        mb.addBox(nbColPos[0], cY + 0.22, nbColPos[2], 0.18, 0.60, 0.15, cYaw, casBalustradeCol, 0, ink);
-      }
-      // NE & Center Veranda Masonry Support Pillars + Clay/Brick Woodstove Counter & Cobalt-Blue Veranda Chair!
-      var nePost = casPt(3.82, 0.90, -3.14), midVPost = casPt(1.25, 0.90, -3.14);
-      mb.addBox(nePost[0], cY + 0.90, nePost[2], 0.24, 0.82, 0.24, cYaw, casBalustradeCol, 0, ink);
-      mb.addBox(midVPost[0], cY + 0.90, midVPost[2], 0.22, 0.82, 0.22, cYaw, woodDark, 0);
-      var stoveCounter = casPt(-0.55, 0.04, -0.35);
-      mb.addBox(stoveCounter[0], cY + 0.04, stoveCounter[2], 1.45, 0.86, 0.68, cYaw, brickPierWarm, 0, ink);
-      var vBlueChair = casPt(2.55, 0.35, -0.45);
-      mb.addLowPolySphere(vBlueChair[0], cY + 0.72, vBlueChair[2], 0.36, 0.42, 0.34, 3, 6, [0.10, 0.48, 0.88, 1.0], 0);
-
-      // 4) Asymmetric Gable Roof + Golden-Tan NE Corner Veranda Hip Roof (verified_zoom_c_casinha.jpg & verified_elev_casinha_east.jpg!):
-      //    Ridge runs East-West at lz = +0.38 (y = +2.50m -> 4.92m), dropping gently South to +2.06m (lz=+3.68) and sweeping North over Veranda to +1.68m (lz=-3.62)!
+      // The scanned veranda eave clears the doorway and counter.
       var casRoofMain = [0.46, 0.42, 0.38, 1.0];
       var casRoofGold = [0.68, 0.50, 0.24, 1.0];
       var rX0 = -4.38, rXM = 1.65, rX1 = 4.38;
       var rZN = -3.62, rZR = 0.38, rZS = 3.68;
-      var yRN = 1.68, yRR = 2.50, yRS = 2.06;
-      // Gable infill triangles along the ridge plane (lz = +0.38)
-      mb.addTri(casPt(-3.95, 2.12, rZS - 0.42), casPt(-3.95, 2.12, rZN + 0.38), casPt(-3.95, yRR - 0.04, rZR), cobTerracotta, 0);
-      mb.addTri(casPt(3.95, 2.12, rZR), casPt(3.95, 2.12, rZS - 0.42), casPt(3.95, yRR - 0.04, rZR), cobTerracotta, 0);
+      var yRN = 2.12, yRR = 2.50, yRS = 2.11;
       // South Roof Slope (full width rX0..rX1, ridge rZR -> South eave rZS)
       mb.addQuad(casPt(rX1, yRS, rZS), casPt(rX0, yRS, rZS), casPt(rX0, yRR, rZR), casPt(rX1, yRR, rZR), casRoofMain, 0);
       // North-West Main Roof Slope (rX0..rXM, North eave rZN -> ridge rZR)
       mb.addQuad(casPt(rX0, yRN, rZN), casPt(rXM, yRN, rZN), casPt(rXM, yRR, rZR), casPt(rX0, yRR, rZR), casRoofMain, 0);
       // Golden-Tan North-East Corner Hip Veranda Roof (rXM..rX1,lz=rZN..rZR — iconic bright golden hip in verified_zoom_c_casinha.jpg!)
-      var hipPeak = casPt(rXM + 0.55, yRR - 0.02, rZR);
+      var hipPeak = casPt(rXM + 0.55, yRR, rZR);
       mb.addTri(casPt(rXM, yRN, rZN), casPt(rX1, yRN, rZN), hipPeak, casRoofGold, 0);
-      mb.addTri(casPt(rX1, yRN, rZN), casPt(rX1, yRR - 0.22, rZR), hipPeak, casRoofGold, 0);
+      mb.addTri(casPt(rX1, yRN, rZN), casPt(rX1, yRR, rZR), hipPeak, casRoofGold, 0);
       mb.addTri(casPt(rXM, yRN, rZN), hipPeak, casPt(rXM, yRR, rZR), casRoofGold, 0);
       mb.addLine(casPt(rX0, yRR + 0.01, rZR), casPt(rX1, yRR + 0.01, rZR), ink);
       mb.addLine(casPt(rX1, yRN, rZN), hipPeak, ink);
@@ -7307,6 +7539,10 @@
       }
     }
 
+    var reserveStart = (groundMesh.triangles.length + mb.triData.length) / 11;
+    if (layerState.structures !== false) drawReserve(mb);
+    var reserveEnd = (groundMesh.triangles.length + mb.triData.length) / 11;
+
     // 5. Flush deferred terrain-hugging ground shadows (AFTER all opaque patios, pavements & curbs!), then see-through window glass & Dome film!
     mb.flushGroundShadows();
     for (var dwq = 0; dwq < deferredWindowQuads.length; dwq++) {
@@ -7321,7 +7557,7 @@
     var triangles = combineBuffers(groundMesh.triangles, mb.triData);
     return {
       animals: animals,
-      batches: state.cull ? buildBatches(triangles, animals) : null,
+      batches: state.cull ? buildBatches(triangles, animals, reserveStart, reserveEnd) : null,
       triangles: triangles,
       triVertexCount: (groundMesh.triangles.length + mb.triData.length) / 11,
       lines: combineBuffers(groundMesh.lines, mb.lineData),
@@ -7333,7 +7569,7 @@
 
   // Preserve draw order for glass, shadows and leaf cutouts. Bound contiguous
   // chunks once on the worker, then merge adjacent visible chunks per frame.
-  function buildBatches(data, animals) {
+  function buildBatches(data, animals, reserveStart, reserveEnd) {
     var result = [], start = 0;
     function staticUntil(end) {
       while (start < end) {
@@ -7355,6 +7591,12 @@
       staticUntil(a.tri);
       result.push({ start: a.tri, end: a.triEnd, animal: a, r: 0.8 });
       start = a.triEnd;
+    }
+    if (reserveEnd > reserveStart) {
+      staticUntil(reserveStart);
+      var first = result.length;
+      staticUntil(reserveEnd);
+      for (var j = first; j < result.length; j++) result[j].walkOnly = true;
     }
     staticUntil(data.length / 11);
     return result;
@@ -7502,12 +7744,21 @@
     '    float detail = texture2D(uStone, uv / 2.3).a - 0.5;',
     '    float grain = 0.22*mottling + 0.32*grit + 0.34*detail;',
     '    vec3 rock = vColor.rgb;',
-    // Workshop hardwood follows the panel face, sampling the existing noise.
-    '    if (vMatFlag > 22.5) {',
-    '      vec2 p = vec2(vWorldPos.y, dot(vWorldPos.xz, vec2(-n.z,n.x)));',
-    '      if (abs(n.y) > 0.8) p = vWorldPos.zx;',
-    '      float rings = texture2D(uStone, vec2(p.x/4.0 + mottling*0.006, p.y/89.0)).a;',
-    '      grain = grain*0.25 + 0.28*(rings-0.5);',
+    // Reuse the mipmapped stone noise for the measured earth courses (21),
+    // vertical boards (22) and workshop hardwood (23). No scan textures.
+    '    if (vMatFlag > 20.5) {',
+    '      vec2 p = vec2(dot(vWorldPos.xz, vec2(-n.z,n.x)), vWorldPos.y);',
+    '      if (abs(n.y) > 0.8) p = vWorldPos.xz;',
+    '      if (vMatFlag < 21.5) {',
+    '        float lift = 9.8 * p.y + mottling * 0.13 + grit * 0.045;',
+    '        float tone = texture2D(uStone, vec2(p.x/196.0,floor(lift)/1024.0)).a - 0.5;',
+    '        rock += vec3(0.22,0.19,0.16)*tone - 0.065*(1.0-smoothstep(0.0,0.09,fract(lift)));',
+    '        grain *= 0.66;',
+    '      } else {',
+    '        if (vMatFlag > 22.5) p = p.yx;',
+    '        float rings = texture2D(uStone, vec2(p.x/4.0 + mottling*0.006, p.y/89.0)).a;',
+    '        grain = grain*0.25 + 0.28*(rings-0.5);',
+    '      }',
     '    } else if (vMatFlag > 11.5 && vMatFlag < 13.5) {',
     '      vec2 ground = vWorldPos.xz + vec2(mottling,grit)*0.009;',
     '      vec2 tile = vMatFlag < 12.5 ? ground : mat2(0.71,0.71,-0.71,0.71)*ground;',
@@ -7956,6 +8207,7 @@
       pose(triLoc, null);
       var start = 0, end = 0;
       for (var batch of meshCache.batches) {
+        if (batch.walkOnly && cameraMode !== 'walk') continue;
         var actor = batch.animal;
         if (!inView(actor || batch, batch.r)) continue;
         if (!actor && end === batch.start) {

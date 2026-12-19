@@ -250,15 +250,15 @@
       },
       {
         id: 'casinha',
-        name: 'Casinha (Bioconstrução em L + Varanda c/ Balaustrada Nordeste)',
+        name: 'Casinha (Cozinha aberta e varanda)',
         shortName: 'Casinha',
         type: 'polygon',
         points: '834.5,65.5 831.0,131.5 752.5,126.5 756.5,61.0',
         labelX: 793.5,
         labelY: 98.0,
-        dimensionsMeters: '6,8 m × 8,2 m (Corpo em L + Varanda NE c/ Balaustrada)',
+        dimensionsMeters: '6,8 m × 8,2 m (Quarto, cozinha e varanda)',
         areaSqMeters: 55.4,
-        description: 'Casinha bioconstruída calibrada via LiDAR 3D: corpo fechado em L de tijolo/taipa ocre, varanda coberta nordeste com balaustrada de colunetas (0,90 m), telhado assimétrico c/ água hip dourada, bancada/fogão, anel de ervas e caminho oeste até o abrigo de tijolos e garrafas',
+        description: 'Casinha de taipa com painel de pássaros à esquerda. O hall aberto de 1 m leva ao quarto com banheiro. A cozinha se abre para a reserva e a varanda com balaustrada. A lavanderia tem tanque e máquina de lavar.',
         color: '#f59e0b'
       },
       {
