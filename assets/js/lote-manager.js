@@ -250,15 +250,15 @@
       },
       {
         id: 'casinha',
-        name: 'Casinha (Varanda Oeste do Fogão a Lenha + Deck NE c/ Balaustrada)',
+        name: 'Casinha (Cozinha aberta e varanda)',
         shortName: 'Casinha',
         type: 'polygon',
         points: '834.5,65.5 831.0,131.5 752.5,126.5 756.5,61.0',
         labelX: 793.5,
         labelY: 98.0,
-        dimensionsMeters: '7,8 m × 8,0 m (Varanda Azul do Fogão + Deck NE c/ Balaustrada)',
-        areaSqMeters: 62.0,
-        description: 'Casinha bioconstruída calibrada via LiDAR 3D: fachada sul em 3 materiais (taipa ocre c/ garrafas e janela em arco, madeira escura vertical c/ venezianas brancas e reboco pêssego c/ medalhão turquesa), varanda oeste de piso azul c/ fogão e forno de barro (pouso da Border Collie Maya), deck nordeste aberto c/ bacia azul, geladeira, cadeiras e balaustrada de colunetas (0,88 m), calçada leste c/ canteiro de tijolos, janela colonial de 24 vidros e beirais azuis',
+        dimensionsMeters: '6,8 m × 8,2 m (Quarto, cozinha e varanda)',
+        areaSqMeters: 55.4,
+        description: 'Casinha de taipa com painel de pássaros à esquerda. O hall aberto de 1 m leva ao quarto com banheiro. A cozinha se abre para a reserva e a varanda com balaustrada. A lavanderia tem tanque e máquina de lavar.',
         color: '#f59e0b'
       },
       {

@@ -4351,7 +4351,7 @@ permalink: /lote/
           </g>
         </g>
 
-        <!-- ESTRUTURA 3: Casinha (Varanda Oeste de Piso Azul c/ Fogão & Forno de Barro + Quarto Madeira/Taipa + Deck NE c/ Balaustrada & Beirais Azuis — LiDAR casinha_17_48_56!) -->
+        <!-- ESTRUTURA 3: Casinha com cozinha e hall abertos -->
         <g class="map-structure-group" data-structure-id="casinha">
           <!-- Pátio Oeste de Pedra de 2,0m c/ Meio-Fio Branco Reto voltado à Fogueira -->
           <polygon points="735.0,61.0 756.5,61.0 752.5,126.5 732.0,125.5" fill="rgba(148, 163, 184, 0.24)" stroke="#f8fafc" stroke-width="1.1" pointer-events="none" />
@@ -4361,19 +4361,15 @@ permalink: /lote/
             fill="rgba(245, 158, 11, 0.26)"
             stroke="#3b82f6"
             stroke-width="2.4" />
-          <!-- Varanda Oeste de Piso Azul-Celeste (754..774, 96..127) + Forno/Fogão de Barro Sudoeste -->
-          <polygon points="754.2,96.5 773.8,97.8 772.0,127.6 752.5,126.5" fill="rgba(56, 189, 248, 0.42)" stroke="rgba(186, 230, 253, 0.6)" stroke-width="0.8" pointer-events="none" />
-          <circle cx="763.5" cy="123.5" r="3.4" fill="#c2410c" stroke="#fed7aa" stroke-width="0.7" pointer-events="none" />
-          <!-- Quarto Central/Sudeste Fechado (Madeira Escura Vertical + Venezianas Brancas + Reboco Pêssego c/ Medalhão Turquesa) -->
-          <polygon points="773.8,94.5 831.8,98.2 831.0,131.5 772.0,127.6" fill="rgba(120, 72, 42, 0.52)" stroke="rgba(254, 215, 170, 0.55)" stroke-width="0.9" pointer-events="none" />
-          <circle cx="823.5" cy="129.8" r="2.1" fill="#14b8a6" stroke="#ccfbf1" stroke-width="0.6" pointer-events="none" />
-          <!-- Deck Nordeste de Tábua Corrida & Cobertura Dourada + Balaustrada de Colunetas (0,88m) + Bacia Azul & Calçada Leste c/ Canteiro de Tijolos -->
-          <polygon points="808.0,64.0 834.5,65.5 831.8,98.2 806.5,96.6" fill="rgba(234, 179, 8, 0.36)" stroke="rgba(254, 240, 138, 0.7)" stroke-width="0.9" pointer-events="none" />
-          <polygon points="834.5,65.5 842.0,66.0 838.5,131.8 831.0,131.5" fill="rgba(180, 83, 9, 0.28)" stroke="rgba(253, 186, 116, 0.65)" stroke-width="0.8" pointer-events="none" />
-          <circle cx="815.5" cy="84.5" r="1.8" fill="#2563eb" stroke="#bfdbfe" stroke-width="0.5" pointer-events="none" />
-          <rect x="782.0" y="88.5" width="5.8" height="5.6" rx="0.8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.5" pointer-events="none" />
-          <polyline points="756.8,62.0 833.5,66.4 832.0,91.0" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="2.2,1.5" pointer-events="none" />
-          <line x1="754.0" y1="96.5" x2="832.2" y2="101.2" stroke="rgba(254, 243, 199, 0.75)" stroke-width="1.4" pointer-events="none" />
+          <!-- Fachada com pássaros, quarto recuado e vão da porta no hall lateral. -->
+          <g transform="translate(793.5 97.5) rotate(3.78)" pointer-events="none">
+            <path d="M -29.5 10.5 V 3.5 H -10.7 V 32.5 H -29.5 V 20.1" fill="rgba(194, 100, 48, 0.52)" stroke="#fed7aa" stroke-width="1" />
+            <path d="M -39.5 32.5 H -24.5" stroke="#fb923c" stroke-width="3" />
+            <path d="M -12 -27.6 H 13 M -9.6 -27.6 V -18" stroke="#fde68a" stroke-width="5" />
+            <path d="M 15.7 -31.6 H 38.6 V -17.6 M 38.6 -5.9 V 2.5" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="2.2,1.6" />
+            <rect x="17.4" y="-3" width="12.6" height="6" fill="#bfdbfe" />
+            <circle cx="26.8" cy="0" r="2.4" fill="#2563eb" />
+          </g>
           <text class="map-element-label" data-label-px="793.5" data-label-py="98" x="793.5" y="91" fill="#ffffff" font-size="11.5" font-weight="700" text-anchor="middle" pointer-events="none">
             Casinha
           </text>
@@ -5624,8 +5620,8 @@ permalink: /lote/
 <script src="/assets/js/lote-wildlife.js?v=3"></script>
 <script src="/assets/js/lote-nature.js?v=4"></script>
 <script src="/assets/js/lote-stone.js?v=5"></script>
-<script src="/assets/js/lote-3d-diorama.js?v=57"></script>
-<script src="/assets/js/lote-manager.js?v=47"></script>
+<script src="/assets/js/lote-3d-diorama.js?v=58"></script>
+<script src="/assets/js/lote-manager.js?v=48"></script>
 <script>
   (function () {
     'use strict';

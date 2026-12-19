@@ -1192,7 +1192,7 @@ test('Cedro-Português (Cupressus lusitanica) models 9 5m 2021 front-house scree
   }
 });
 
-test('3D LiDAR exterior scans (lado_casa, fogueira, casinha) calibrate D-shaped Lago de Pedra, Meia-Lua amphitheater, L-shaped Casinha veranda & SW Bottle Pavilion across 3D and 2D', () => {
+test('3D LiDAR exterior scans (lado_casa, fogueira, casinha) calibrate D-shaped Lago de Pedra, Meia-Lua amphitheater, open Casinha veranda & SW Bottle Pavilion across 3D and 2D', () => {
   const Diorama3D = require('../../assets/js/lote-3d-diorama.js');
   const zones = Diorama3D.SCANNED_EXTERIOR_ZONES;
   assert.ok(zones && zones.ladoCasa && zones.fogueira && zones.casinha, 'Diorama3D must export SCANNED_EXTERIOR_ZONES for all 3 exterior LiDAR scans');
@@ -1207,8 +1207,8 @@ test('3D LiDAR exterior scans (lado_casa, fogueira, casinha) calibrate D-shaped 
   assert.equal(zones.fogueira.meiaLuaRetainingWall.courses, 4);
   assert.equal(zones.fogueira.atelieCenterPierDiamonds, 2);
 
-  // 3. casinha: L-shaped enclosed room + NE 11-baluster covered veranda + West walkway shrine pillar + SW Brick & Bottle Pavilion
-  assert.equal(zones.casinha.footprintLayout, 'L-room-plus-NE-balustrade-veranda');
+  // 3. casinha: recessed room + NE 11-baluster covered veranda + West walkway shrine pillar + SW Brick & Bottle Pavilion
+  assert.equal(zones.casinha.footprintLayout, 'open-kitchen-west-hall');
   assert.ok(zones.casinha.verandaBalusters >= 10);
   assert.ok(zones.casinha.swBrickBottlePavilion.slabHeightM >= 1.80 && zones.casinha.swBrickBottlePavilion.bottleWallHeightM >= 1.00);
 
@@ -1579,4 +1579,30 @@ test('Walk 3D adaptive proximity HUD hides distant clutter (2.65m default -> 5.0
   const closeSel = Diorama3D.selectWalkProximityHudItems(denseClose, { walkX: 90.0, walkGroundY: 2.4, walkZ: 20.0, cssW: 1280, cssH: 720 });
   assert.equal(closeSel.items.length, 4, 'Dense nearby clusters must be capped to 4 most important items');
   assert.ok(closeSel.detailItem && closeSel.detailItem.target.id === 'muda-0', 'Closest item at 0.5m (<= 1.0m) must unlock picture & full details');
+});
+
+test('Casinha has a clear hall, recessed door, open kitchen, laundry and reserve sightline', () => {
+  const scene = require('../../assets/js/lote-3d-diorama.js');
+  const house = scene.SCANNED_EXTERIOR_ZONES.casinha;
+  const intersects = mobileMeshBounds(scene, house);
+  assert.equal(house.hallWidth, 1);
+  assert.ok(!intersects(-3.45, 1, 1.46, 0.39, 0.91, 1.4), 'west hall');
+  assert.ok(!intersects(-2.92, 1, 1.54, 0.35, 0.90, 0.37), 'room door');
+  assert.ok(intersects(-1.65, 0.4, 2.71, 0.12, 0.08, 0.14), 'toilet');
+  assert.ok(intersects(-3.20, 1.5, 3.31, 0.10, 0.5, 0.05), 'far-left bird relief');
+  assert.ok(!intersects(0.35, 1, 1.5, 0.55, 0.88, 1.9), 'front to kitchen');
+  assert.ok(!intersects(0, 1, -1.15, 3.94, 0.85, 0.41), 'kitchen to deck');
+  assert.ok(!intersects(0, 1.48, -3.18, 1.4, 0.45, 0.12), 'view above stove');
+  assert.ok(intersects(-0.39, 0.87, -2.76, 0.25, 0.03, 0.20), 'cooktop');
+  assert.ok(intersects(house.washer.x, 0.96, 0, 0.23, 0.04, 0.18), 'washer lid');
+  assert.ok(!intersects(house.tanque.x, 0.74, 0.07, 0.13, 0.06, 0.06), 'open tanque');
+  assert.ok(intersects(house.tanque.x, 1.05, 0.10, 0.05, 0.05, 0.05), 'tap');
+  const { center, yaw } = house;
+  let walker = { ...center, floorLevel: 0 };
+  for (let x = -4; x <= 4; x += 0.15) {
+    walker = scene.stepWalkerState(walker, center.x + x * Math.cos(yaw) + 1.15 * Math.sin(yaw),
+      center.z + x * Math.sin(yaw) - 1.15 * Math.cos(yaw));
+    assert.equal(walker.floorLevel, 0);
+    assert.equal(walker.elevation, 2.448);
+  }
 });
