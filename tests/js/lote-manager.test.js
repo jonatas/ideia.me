@@ -1527,6 +1527,15 @@ test('7-scan detail calibration: Ateliê tools & benches, 2-tier circular stone 
       `Circolozão entrance forecourt at d=${dFront}m (${fx.toFixed(2)}, ${fz.toFixed(2)}) must stay low near ${yCircoloFloor.toFixed(2)}m (got ${fy.toFixed(2)}m)`
     );
   }
+  // Verify the open West bench entrance & small ramp between the Ateliê white gate and bench West end:
+  // Ateliê gate apron stays flat (~2.44m, zero green cliff through the gate!) and the small ramp grades smoothly up to 3.35m!
+  assert.equal(zones.fogueira.meiaLuaRetainingWall.westRampEntrance.openBenchEnd, true);
+  assert.equal(zones.fogueira.meiaLuaRetainingWall.westRampEntrance.flankedByDualTaipas, true);
+  const yAtelieGateFront = Diorama3D.computeTerrainElevation(65.70, 15.80);
+  const yWestRampMid = Diorama3D.computeTerrainElevation(65.65, 17.40);
+  const yWestRampTop = Diorama3D.computeTerrainElevation(65.50, 18.80);
+  assert.ok(yAtelieGateFront < 2.52, `Ateliê gate apron at West ramp mouth must stay flat near 2.44m (got ${yAtelieGateFront.toFixed(2)}m)`);
+  assert.ok(yWestRampMid > yAtelieGateFront + 0.25 && yWestRampTop > yWestRampMid + 0.20, `Small West ramp must climb smoothly between both taipas (${yAtelieGateFront.toFixed(2)} -> ${yWestRampMid.toFixed(2)} -> ${yWestRampTop.toFixed(2)})`);
   // Verify the East stone wing descends smoothly behind the herb ring down to the cobblestone walkway,
   // and keeps the ground in front of the wall flat (zero green cliff protruding onto the herb ring!).
   const yHerbFront = Diorama3D.computeTerrainElevation(76.36, 14.67);
@@ -1539,7 +1548,7 @@ test('7-scan detail calibration: Ateliê tools & benches, 2-tier circular stone 
   const yFireFloor = Diorama3D.computeTerrainElevation(71.15, 13.55);
   for (const p of plants) {
     for (const pt of LoteManager.parsePlantPins(p)) {
-      if (pt.x >= 63.3 && pt.x <= 74.2 && pt.y >= 16.0 && pt.y <= 26.8) {
+      if (pt.x >= 66.8 && pt.x <= 74.2 && pt.y >= 16.5 && pt.y <= 26.8) {
         const yTree = Diorama3D.computeTerrainElevation(pt.x, pt.y);
         assert.ok(
           yTree >= yFireFloor + 1.30,

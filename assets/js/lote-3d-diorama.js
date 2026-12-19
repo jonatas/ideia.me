@@ -345,9 +345,16 @@
         arcCenterZ: 12.50,
         toeRadiusMeters: 4.50,
         courses: 4,
-        start: [66.65, 14.91],
+        start: [67.27, 15.68],
         apex: [70.45, 17.00],
-        end: [74.31, 14.80]
+        end: [74.31, 14.80],
+        westRampEntrance: {
+          openBenchEnd: true,
+          widthMeters: 1.85,
+          rampStartZ: 15.80,
+          rampEndZ: 18.75,
+          flankedByDualTaipas: true
+        }
       },
       circularStoneBench: {
         twoTierSteppedSeat: true,
@@ -2820,10 +2827,10 @@
       var rB = Math.hypot(dxB, dzB);
       var aB = Math.atan2(dzB, -dxB);
       if (rB >= 3.0 && rB <= 19.2 && aB >= 0.05 * Math.PI && aB <= 0.96 * Math.PI) {
-        var uB = clamp((aB - 0.18 * Math.PI) / (0.65 * Math.PI), 0, 1);
-        var westLimX = lerp(63.85, 64.55, smoothstep(18.1, 20.6, z));
-        var westTaperW = lerp(1.35, 3.15, smoothstep(18.1, 20.6, z));
-        var westMaskB = smoothstep(0.08 * Math.PI, 0.165 * Math.PI, aB) * smoothstep(westLimX, westLimX + westTaperW, x);
+        var uB = clamp((aB - 0.25 * Math.PI) / (0.58 * Math.PI), 0, 1);
+        // Keep the Ateliê white-gate apron & West small-ramp corridor (x < 66.55, z < 18.6) clear of the high bench taipa!
+        var westRampEdgeX = lerp(66.55, 66.15, smoothstep(16.0, 18.8, z));
+        var westMaskB = smoothstep(0.21 * Math.PI, 0.265 * Math.PI, aB) * smoothstep(westRampEdgeX - 0.55, westRampEdgeX + 0.45, x);
         // Extend full +1.30m taipa plateau eastward right across Maracujá-Doce (75.1,16.1), Pitanga Vermelha (76.3,17.2), Açaí #1 (76.8,15.8) & Goiaba Maçã #1 (77.2,18.4),
         // tracking parallel to the Casinha stone walkway (Path 4 center X = 77.85 + 0.126*(z-13.85)) and tapering in 0.36m just west of its curb!
         var eastLimX = 77.00 + 0.132 * clamp(z - 14.0, 0, 11.5);
@@ -2834,14 +2841,16 @@
         if (envB > 1e-4) {
           var footYB = 2.40 + 0.03 * smoothstep(3.15, 4.45, rB);
           var seatYB = 2.96 + 0.04 * Math.sin(Math.PI * uB);
-          // Full +1.30 m (3.76..3.72 m) taipa crest on West/Ateliê & South center, descending smoothly
-          // across the East bench backrest (uB: 0.62 -> 1.00) and low East stone wing (x: 74.99 -> 77.35)
-          // down to ~2.96m behind the herb ring and ~2.46m at the West cobblestone walkway.
+          // Full +1.30 m (3.76..3.72 m) taipa crest across the center arc, descending smoothly at BOTH open ends:
+          // West end (uB: 0.00 -> 0.24) toward the open bench entrance & small ramp,
+          // and East end (uB: 0.65 -> 1.00) + low East stone wing (x: 74.99 -> 77.35) toward the Casinha walkway.
           var uWing = clamp((x - 74.99) / 2.36, 0, 1);
           var zWingLine = lerp(15.19, 15.05, uWing);
           var eastWingBlend = smoothstep(74.45, 75.15, x);
           var fullCrestYB = lerp(3.76, 3.72, smoothstep(0.15, 0.72, uB)) + 0.04 * Math.sin(Math.PI * uB);
-          var benchCrestYB = lerp(fullCrestYB, 2.96, smoothstep(0.65, 1.00, uB));
+          var westBenchDrop = 1.0 - smoothstep(0.00, 0.24, uB);
+          var eastBenchDrop = smoothstep(0.65, 1.00, uB);
+          var benchCrestYB = lerp(fullCrestYB, 2.98, Math.max(westBenchDrop, eastBenchDrop));
           var wingCrestYB = lerp(2.96, 2.86, smoothstep(0.0, 0.68, uWing)) - 0.40 * smoothstep(0.68, 1.00, uWing);
           var taipaCrestYB = lerp(benchCrestYB, wingCrestYB, eastWingBlend);
 
@@ -2876,6 +2885,22 @@
             h = lerp(h, Math.max(h, stairProfY), envB);
           }
         }
+      }
+    }
+
+    // D3b. Open West Bench Entrance & Small Rampa between Ateliê SW Corner (65.37, 16.05) and Bench West End (66.72, 16.23):
+    //      Keeps the Ateliê white-gate apron 100% flat at 2.44 m (zero green cliff through the gate!) and grades a smooth
+    //      walkable small ramp (2.44 m -> 3.35 m) flanked on both sides by dry-stone taipa retaining walls.
+    if (x >= 64.10 && x <= 67.40 && z >= 13.80 && z <= 19.60) {
+      var tWR = clamp((z - 15.95) / 2.85, 0, 1);
+      var wrCenterX = lerp(65.80, 65.50, tWR);
+      var wrHalfW = lerp(1.25, 0.92, tWR);
+      var wrLatMask = 1.0 - smoothstep(wrHalfW * 0.72, wrHalfW + 0.38, Math.abs(x - wrCenterX));
+      var wrZMask = smoothstep(13.95, 14.85, z) * (1.0 - smoothstep(18.70, 19.55, z));
+      var wrWeight = wrLatMask * wrZMask;
+      if (wrWeight > 1e-4) {
+        var wrRampY = lerp(2.44, 3.35, smoothstep(16.05, 18.75, z));
+        h = lerp(h, wrRampY, wrWeight);
       }
     }
 
@@ -7277,8 +7302,8 @@
       mb.addBranch(aPt(3.92, 2.74, 0.0),   aPt(3.92, 2.30, 0.24), 0.022, 0.020, 3, embColBright);
       mb.addBranch(aPt(3.92, 2.34, -0.22), aPt(3.92, 2.34, 0.22), 0.018, 0.018, 3, embColWarm);
 
-      // SW Workshop Rainwater Blue Barrel
-      var atBarrelPos = aPt(4.15, 0.0, 4.18);
+      // SW Workshop Rainwater Blue Barrel tucked neatly beside the Ateliê SW gutter corner (clear of the small ramp!)
+      var atBarrelPos = aPt(3.35, 0.0, 4.16);
       mb.addCylinder(atBarrelPos[0], aY, atBarrelPos[2], 0.23, 0.24, 0.66, 8, [0.10, 0.44, 0.84, 1.0], 0);
       // Continuous Horizontal Hardwood Lintel Beam above the Twin 2.80 m Gates (y = 2.78..2.94 m)
       var lintelMid = aPt(3.78, 2.78, 0);
@@ -7688,13 +7713,28 @@
       // Exposed red-earth cut cheek on the left end of the dry-stone wall where the red-earth ramp cuts up (uploaded_media middle-left!)
       mb.addBox(62.34, 2.36, 17.38, 0.34, 0.84, 0.88, 0.12, [0.48, 0.24, 0.16, 1.0], 0);
 
-      // Ochre wall below the tile dome, curved ramp wing, two-tier Banco Redondo de Pedras & Taipa de Pedras behind AC Green-Roof House.
+      // Ochre wall below the tile dome, dual-taipa West ramp entrance, two-tier Banco Redondo de Pedras & Taipa de Pedras behind AC Green-Roof House.
       stone.addWalls(mb, computeTerrainElevation, SCANNED_EXTERIOR_ZONES.fogueira.meiaLuaRetainingWall, SCANNED_EXTERIOR_ZONES.casinha.taipaDePedras);
       for (var pWing = 1; pWing < 7; pWing += 2) {
         var pwFrac = pWing / 6;
-        var pwX = 63.85 + Math.sin(pwFrac * Math.PI * 0.75), pwZ = 15.75 + 1.8 * pwFrac;
-        nature.addSprays(mb, 'myrtle', [pwX + 0.08, computeTerrainElevation(pwX, pwZ) + 0.48, pwZ],
+        var pwX = lerp(64.85, 64.62, pwFrac) - 0.18, pwZ = lerp(16.18, 18.65, pwFrac);
+        nature.addSprays(mb, 'myrtle', [pwX, computeTerrainElevation(pwX, pwZ) + 0.14, pwZ],
           [0.22, 0.16, 0.22], pWing, pwFrac, 0, 0.1);
+      }
+      // Walkable Small West Rampa compacted earth/gravel tread between the Ateliê-side taipa and the open West bench taipa!
+      for (var wrS = 0; wrS < 10; wrS++) {
+        var wrT0 = wrS / 10, wrT1 = (wrS + 1) / 10;
+        var wrZ0 = lerp(15.70, 18.85, wrT0), wrZ1 = lerp(15.70, 18.85, wrT1);
+        var wrL0 = lerp(66.66, 66.34, wrT0), wrL1 = lerp(66.66, 66.34, wrT1);
+        var wrR0 = lerp(64.90, 64.68, wrT0), wrR1 = lerp(64.90, 64.68, wrT1);
+        var wrCol = (wrS % 2 === 0) ? [0.51, 0.36, 0.24, 1.0] : [0.47, 0.33, 0.22, 1.0];
+        mb.addQuad(
+          [wrR0, computeTerrainElevation(wrR0, wrZ0) + 0.028, wrZ0],
+          [wrL0, computeTerrainElevation(wrL0, wrZ0) + 0.028, wrZ0],
+          [wrL1, computeTerrainElevation(wrL1, wrZ1) + 0.028, wrZ1],
+          [wrR1, computeTerrainElevation(wrR1, wrZ1) + 0.028, wrZ1],
+          wrCol, 15, [0, 1, 0]
+        );
       }
       // Loose chips along the red-earth toe leave the ramp and rill clear.
       for (var chip = 0; chip < 50; chip++) {
@@ -7779,8 +7819,8 @@
       var bArcCx = 70.45, bArcCz = 12.50;
       var amphSegs = 20;
       for (var amS = 0; amS < amphSegs; amS++) {
-        var amA0 = (0.16 + (amS / amphSegs) * 0.70) * Math.PI;
-        var amA1 = (0.16 + ((amS + 1) / amphSegs) * 0.70) * Math.PI;
+        var amA0 = (0.24 + (amS / amphSegs) * 0.62) * Math.PI;
+        var amA1 = (0.24 + ((amS + 1) / amphSegs) * 0.62) * Math.PI;
         // Crushed-basalt & lawn amphitheater floor extending flush to the r = 4.50m circular stone bench toe!
         var pAm0 = [bArcCx - Math.cos(amA0) * 4.46, 2.435, bArcCz + Math.sin(amA0) * 4.46];
         var pAm1 = [bArcCx - Math.cos(amA1) * 4.46, 2.435, bArcCz + Math.sin(amA1) * 4.46];
@@ -7797,8 +7837,8 @@
       var turfFillCol = [0.17, 0.45, 0.22, 1.0];
       var taipaShoulderSegs = 28;
       for (var ts = 0; ts < taipaShoulderSegs; ts++) {
-        var ta0 = (0.17 + (ts / taipaShoulderSegs) * 0.68) * Math.PI;
-        var ta1 = (0.17 + ((ts + 1) / taipaShoulderSegs) * 0.68) * Math.PI;
+        var ta0 = (0.25 + (ts / taipaShoulderSegs) * 0.58) * Math.PI;
+        var ta1 = (0.25 + ((ts + 1) / taipaShoulderSegs) * 0.58) * Math.PI;
         var ix0 = bArcCx - Math.cos(ta0) * 5.32, iz0 = bArcCz + Math.sin(ta0) * 5.32;
         var ix1 = bArcCx - Math.cos(ta1) * 5.32, iz1 = bArcCz + Math.sin(ta1) * 5.32;
         var ox0 = bArcCx - Math.cos(ta0) * 6.85, oz0 = bArcCz + Math.sin(ta0) * 6.85;
@@ -7839,7 +7879,7 @@
       // Low herbaceous tufts tucked along the +1.30m taipa stone crest
       for (var mlI = 1; mlI < 14; mlI += 3) {
         var uCr = mlI / 14;
-        var mlAng = (0.22 + uCr * 0.58) * Math.PI;
+        var mlAng = (0.29 + uCr * 0.49) * Math.PI;
         var mlR = 5.48;
         var mlX = bArcCx - Math.cos(mlAng) * mlR;
         var mlZ = bArcCz + Math.sin(mlAng) * mlR;
