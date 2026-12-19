@@ -86,23 +86,34 @@
   // a chipped bevel and a slightly proud centre into every cell.
   // When retaining=true (earth-filled terrace steps), omit the rear vertical
   // drop curtain so no back wall can ever protrude above filled upper ground.
-  function buildWall(cols, rows, seed, point, retaining) {
+  function buildWall(cols, rows, seed, point, retaining, maxV) {
     const rand = randomStream(seed + 87);
     const faces = [];
     const earth = [0.23, 0.14, 0.085, 1];
     const backDepth = retaining ? -0.07 : -0.19;
+    const capV = maxV ? u => Math.max(0, Math.min(1, maxV(u))) : () => 1;
     for (let i = 0; i < cols; i++) {
       const u = i / cols, t = (i + 1) / cols;
-      faces.push([point(u, 0, 0), point(u, 0.94, 0), point(t, 0.94, 0), point(t, 0, 0), earth]);
-      faces.push([point(u, 0.94, 0), point(u, 0.94, backDepth), point(t, 0.94, backDepth), point(t, 0.94, 0), earth]);
+      const v0 = capV(u) * 0.94, v1 = capV(t) * 0.94;
+      if (v0 <= 0.02 && v1 <= 0.02) continue;
+      faces.push([point(u, 0, 0), point(u, v0, 0), point(t, v1, 0), point(t, 0, 0), earth]);
+      faces.push([point(u, v0, 0), point(u, v0, backDepth), point(t, v1, backDepth), point(t, v1, 0), earth]);
       if (!retaining) {
-        faces.push([point(u, 0.94, -0.19), point(u, 0, -0.19), point(t, 0, -0.19), point(t, 0.94, -0.19), earth]);
+        faces.push([point(u, v0, -0.19), point(u, 0, -0.19), point(t, 0, -0.19), point(t, v1, -0.19), earth]);
       }
     }
     for (const cell of partition(cols, rows, seed, false)) {
-      const poly = dress(cell, rand);
-      const cx = cell.reduce((sum, p) => sum + p[0], 0) / cell.length;
-      const cy = cell.reduce((sum, p) => sum + p[1], 0) / cell.length;
+      let poly = dress(cell, rand);
+      const cxRaw = cell.reduce((sum, p) => sum + p[0], 0) / cell.length;
+      const minY = Math.min(...poly.map(p => p[1]));
+      if (maxV && minY >= capV(cxRaw) - 0.035) continue;
+      if (maxV) {
+        poly = poly.map(p => [p[0], Math.min(p[1], capV(p[0]))]);
+        const spanY = Math.max(...poly.map(p => p[1])) - Math.min(...poly.map(p => p[1]));
+        if (spanY < 0.03) continue;
+      }
+      const cx = poly.reduce((sum, p) => sum + p[0], 0) / poly.length;
+      const cy = poly.reduce((sum, p) => sum + p[1], 0) / poly.length;
       const center = [cx, cy];
       const depth = 0.092 + rand() * 0.056;
       const faceColor = fieldstone(rand, 0.77 + rand() * 0.21);
@@ -162,7 +173,11 @@
         const footY = elevation(tx, tz);
         const seatY = 2.96 + 0.04 * Math.sin(Math.PI * u);
         const [bx, bz] = radialPoint(a, rBack + 0.24);
-        const crestY = Math.max(3.70, seatY + 0.72, elevation(bx, bz) + 0.015);
+        const fullCrestY = Math.max(3.72, seatY + 0.74, elevation(bx, bz) + 0.015);
+        // Smoothly descend along the East (Casinha) portion of the backrest so the upper wall
+        // tapers down to bench-seat height (~2.98 m) at the East end before the low East stone wing.
+        const eastDrop = smooth(0.65, 1.00, u);
+        const crestY = fullCrestY + (seatY + 0.02 - fullCrestY) * eastDrop;
         return { a, nx, nz, footY, seatY, crestY };
       }
 
@@ -195,29 +210,54 @@
         ]);
       }
 
-      // Tier 2: Upright megalithic stone taipa backrest at r = 5.28m, filled 100% flush behind with +130cm (3.70m+) orchard earth!
+      // Tier 2: Upright megalithic stone taipa backrest at r = 5.28m, full +130cm on West/South and descending smoothly on the East toward the Casinha walkway!
+      const backFullH = 0.86;
       const backrest = buildWall(28, meiaLua.courses || 4, 324, (u, v, depth) => {
         const g = benchProfile(u);
         const r = rBack - depth + 0.14 * v;
         const [px, pz] = radialPoint(g.a, r);
         const y0 = g.seatY - 0.03;
-        return [px, y0 + (g.crestY - y0) * v, pz];
+        return [px, y0 + backFullH * v, pz];
+      }, true, u => {
+        const g = benchProfile(u);
+        return Math.max(0.05, Math.min(1, (g.crestY - (g.seatY - 0.03)) / backFullH));
+      });
+
+      // Stone East end-cap closing the 0.78m radial cheek of the bench seat between benchRiser (rToe) and eastTaipaWing (rBack)
+      const [erToeX, erToeZ] = radialPoint(a1, rToe);
+      const [erBackX, erBackZ] = radialPoint(a1, rBack);
+      const eastBenchEnd = buildWall(3, 3, 417, (u, v, depth) => {
+        const g = benchProfile(1);
+        const r = rToe + (rBack - rToe) * u;
+        const [px, pz] = radialPoint(a1, r);
+        // Outward East tangent perpendicular to the radial cheek face
+        const tx = Math.sin(a1), tz = Math.cos(a1);
+        return [px + tx * depth, g.footY - 0.07 + (g.seatY - (g.footY - 0.07)) * v, pz + tz * depth];
       }, true);
 
-      // East Taipa Retaining Wing: continues the +130cm dry-stone taipa from the bench East end toward Casinha Path 4 so Açaí #1 & Maracujá-Doce sit up on the 3.70m plateau
-      const [ewStartX, ewStartZ] = radialPoint(a1, rBack);
-      const ewEndX = 77.15, ewEndZ = 15.05;
+      // Low Descending East Stone Wing: continues smoothly from the bench East end (~2.98m) behind the circular herb planter ring,
+      // staying low (~2.92..2.86m) and curving smoothly down to ground level (~2.44m) beside the West cobblestone walkway.
+      const [ewStartX, ewStartZ] = [erBackX, erBackZ];
+      const ewEndX = 77.50, ewEndZ = 15.02;
       const ewDx = ewEndX - ewStartX, ewDz = ewEndZ - ewStartZ;
       const ewLen = Math.hypot(ewDx, ewDz) || 1;
       const ewNx = ewDz / ewLen, ewNz = -ewDx / ewLen; // points North (-Z) toward the lower 2.40m floor
-      const eastTaipaWing = buildWall(10, 4, 419, (u, v, depth) => {
+      const wingFullH = 0.66;
+      function eastWingBounds(u) {
         const wx = ewStartX + ewDx * u;
         const wz = ewStartZ + ewDz * u;
         const yFoot = elevation(wx + ewNx * 0.42, wz + ewNz * 0.42) - 0.07;
-        const yCrest = Math.max(3.68, elevation(wx - ewNx * 0.45, wz - ewNz * 0.45) + 0.015);
-        const off = depth - 0.12 * v;
-        return [wx + ewNx * off, yFoot + (yCrest - yFoot) * v, wz + ewNz * off];
-      }, true);
+        const yCrest = 2.98 - 0.10 * smooth(0.0, 0.70, u) - 0.44 * smooth(0.70, 1.0, u);
+        return { wx, wz, yFoot, yCrest };
+      }
+      const eastTaipaWing = buildWall(12, 3, 419, (u, v, depth) => {
+        const w = eastWingBounds(u);
+        const off = depth - 0.08 * v;
+        return [w.wx + ewNx * off, w.yFoot + wingFullH * v, w.wz + ewNz * off];
+      }, true, u => {
+        const w = eastWingBounds(u);
+        return Math.max(0.06, Math.min(1, (w.yCrest - w.yFoot) / wingFullH));
+      });
 
       // Scanned Dry-Stone 'Taipa de Pedras' Retaining Wall behind the AC Green-Roof Little House (AC_green_roof_14_23_40 — also earth-filled!)
       const tp = taipa || { start: [80.30, 33.05], end: [85.58, 33.88], heightMeters: 1.08, courses: 4 };
@@ -234,7 +274,7 @@
         return [wx + tNx * off, base + hWall * v, wz + tNz * off];
       }, true);
 
-      walls = front.concat(wing, benchRiser, seatSlabs, backrest, eastTaipaWing, taipaWall);
+      walls = front.concat(wing, benchRiser, seatSlabs, backrest, eastBenchEnd, eastTaipaWing, taipaWall);
     }
     for (const face of walls) {
       if (face.length === 4) mb.addTri(...face, 11);
