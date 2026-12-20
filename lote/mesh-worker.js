@@ -1,7 +1,7 @@
 // Same-origin, precached modules. Keep camera input responsive while rebuilding
 // an inventory or growing the orchard. Transfer the buffers without copying.
 importScripts('/assets/js/lote-manager.js?v=52', '/assets/js/lote-nature.js?v=7',
-  '/assets/js/lote-stone.js?v=9', '/assets/js/lote-wildlife.js?v=3', '/assets/js/lote-3d-diorama.js?v=69');
+  '/assets/js/lote-stone.js?v=9', '/assets/js/lote-wildlife.js?v=3', '/assets/js/lote-3d-diorama.js?v=70');
 
 self.onmessage = event => {
   const mesh = self.LoteDiorama3D.buildParaisoWorldMeshes({ ...event.data, loteManager: self.LoteManager });

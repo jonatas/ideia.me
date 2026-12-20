@@ -1279,6 +1279,20 @@ test('Front courtyard cubic Bezier borders (FRONT_COURTYARD_CURVES) weld to Terr
     Array.isArray(eastStart) && Math.abs(eastStart[0] - 96.65) <= 0.20 && Math.abs(eastStart[1] - 29.85) <= 0.20,
     `eastThroatBorder[0][0] must weld directly onto SE Terraço / Y-fork entrance (~96.65, ~29.85); got (${eastStart && eastStart[0]}, ${eastStart && eastStart[1]})`
   );
+  const eastEnd = eastThroatBorder[eastThroatBorder.length - 1][eastThroatBorder[eastThroatBorder.length - 1].length - 1];
+  assert.ok(
+    Array.isArray(eastEnd) && Math.abs(eastEnd[0] - 111.85) <= 0.20 && Math.abs(eastEnd[1] - 39.73) <= 0.20,
+    `eastThroatBorder must expand across the jasmine-covered triangle all the way to the NE garage corner (~111.85, ~39.73); got (${eastEnd && eastEnd[0]}, ${eastEnd && eastEnd[1]})`
+  );
+  const loteHtml = fs.readFileSync(path.join(__dirname, '../../lote.html'), 'utf8');
+  assert.ok(
+    !loteHtml.includes('M 965.5 294.0 L 964.0 308.0'),
+    'lote.html must not contain the old narrow diagonal stone path fragment (replaced by unified expanded courtyard polygon)'
+  );
+  assert.ok(
+    loteHtml.includes('C 1113.0 389.8, 1101.5 381.8, 1087.5 373.0'),
+    'lote.html unified stone-paths polygon must sweep along the expanded outer east curve across the jasmine-covered triangle'
+  );
 
   function sampleCubicBezierChain(segs, stepsPerSeg = 24) {
     const pts = [];

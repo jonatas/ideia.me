@@ -60,9 +60,7 @@
     // 7: Diagonal herringbone brick & stone walkway flowing out of the right/West side of North Subsolo Stone Patio to Casinha!
     [[88.15, 16.10], [86.00, 15.30], [83.80, 14.55], [82.50, 13.60]],
     // 8: Curved 1.3m-wide Cobblestone Lakeside Promenade wrapping West, rounded NW corner & North rim of D-shaped Lago de Pedra!
-    [[94.45, 14.35], [94.05, 11.20], [94.15, 7.20], [95.15, 5.55], [98.60, 5.45], [102.80, 5.85]],
-    // 9: East Diagonal Orchard/Garage Stone Path (SE Terraço -> curb south of blue cover -> diagonal ESE to NE Garage corner at Divisa Jair!)
-    [[96.55, 29.40], [96.40, 30.80], [97.45, 32.00], [100.20, 33.10], [104.40, 35.45], [108.40, 37.80], [111.35, 39.55], [111.80, 40.45]]
+    [[94.45, 14.35], [94.05, 11.20], [94.15, 7.20], [95.15, 5.55], [98.60, 5.45], [102.80, 5.85]]
   ];
 
   var WALK_PRESETS = [
@@ -492,9 +490,9 @@
     [[96.82, 37.50], [96.90, 36.92], [96.70, 36.45], [96.40, 36.12]]
   ];
   var eastCurveSegs = [
-    [[96.65, 29.85], [96.62, 30.65], [96.95, 31.30], [97.75, 31.85]],
-    [[97.75, 31.85], [98.85, 32.45], [99.85, 33.25], [100.45, 34.30]],
-    [[100.45, 34.30], [101.02, 35.28], [101.38, 36.25], [101.60, 37.20]]
+    [[96.65, 29.85], [96.95, 30.75], [98.40, 31.50], [100.50, 32.60]],
+    [[100.50, 32.60], [103.30, 34.05], [106.10, 35.65], [108.75, 37.30]],
+    [[108.75, 37.30], [110.15, 38.18], [111.30, 38.98], [111.85, 39.73]]
   ];
   var FRONT_COURTYARD_CURVES = {
     westSBorder: westCurveSegs,
@@ -6185,11 +6183,17 @@
       ];
       var westThroatPts = seTerraceOpenPts.concat(westFullBezierPts);
 
-      // Exact East Throat Bezier border welded seamlessly onto Lower Y-fork path's East curb at (96.65, 29.85) -> (97.75, 31.85) -> (100.45, 34.30) -> (101.60, 37.20) -> (101.60, 40.45)
+      // Exact East Throat & Expanded Jasmine-Covered NE Triangle Bezier border welded seamlessly from SE Terraço/Y-fork (96.65, 29.85) directly to NE Garage corner at Divisa Jair (111.85, 39.73)
       var eastUpperThroat = sampleCubicBezierChain(FRONT_COURTYARD_CURVES.eastThroatBorder, 10);
-      var eastBoundaryPts = eastUpperThroat.slice();
-      for (var eb = 1; eb <= 8; eb++) {
-        eastBoundaryPts.push([101.60, lerp(37.20, 40.45, eb / 8)]);
+      var eastBoundaryPts = [];
+      for (var eu = 0; eu < eastUpperThroat.length; eu++) {
+        if (eastUpperThroat[eu][0] <= 100.50 + 1e-4) {
+          eastBoundaryPts.push(eastUpperThroat[eu]);
+        }
+      }
+      var lastEastWestPt = eastBoundaryPts[eastBoundaryPts.length - 1] || [100.50, 32.60];
+      for (var eb = 1; eb <= 10; eb++) {
+        eastBoundaryPts.push([100.50, lerp(lastEastWestPt[1], 40.45, eb / 10)]);
       }
 
       function evalXAtMonotonicZ(poly, targetZ) {
@@ -6204,6 +6208,20 @@
           }
         }
         return last[0];
+      }
+
+      function evalZAtMonotonicX(poly, targetX) {
+        if (targetX <= poly[0][0]) return poly[0][1];
+        var last = poly[poly.length - 1];
+        if (targetX >= last[0]) return last[1];
+        for (var m = 0; m < poly.length - 1; m++) {
+          var xA = poly[m][0], xB = poly[m + 1][0];
+          if (targetX >= xA && targetX <= xB) {
+            var span = (xB - xA) || 1e-6;
+            return lerp(poly[m][1], poly[m + 1][1], (targetX - xA) / span);
+          }
+        }
+        return last[1];
       }
 
       // a) Same-Z Horizontal-Aligned Bezier Courtyard & SE Terraço Plaza Stone Pavement:
@@ -6230,21 +6248,42 @@
         }
       }
 
-      // b1) Deep ~9.5 m Cobblestone Garage Courtyard bounded by the true straight North division curb ((101.60, 37.20) -> (111.85, 39.73), parallel to South basalt wall)
+      // b1) Deep ~9.5 m Cobblestone Garage Courtyard + Seamless Expanded Jasmine-Covered NE Triangle Apron
+      //     (from outer east diagonal curb (100.50, 32.60) -> (111.85, 39.73) down across the jasmine trellis line to the South ramp)
       function evalGarageNorthZ(gxVal) {
         return lerp(37.20, 39.73, clamp((gxVal - 101.60) / 10.25, 0, 1));
       }
-      // A single metre-scaled texture continues across the ramp/bay seam.
+      // A single metre-scaled texture continues across the NE triangle, garage bay, and ramp seams.
       var garageStone = [0.43, 0.39, 0.36, 1];
       var garCols = 18;
+      var triRows = 6;
       for (var gc = 0; gc < garCols; gc++) {
         var sX0 = lerp(100.50, 111.85, gc / garCols), sX1 = lerp(100.50, 111.85, (gc + 1) / garCols);
+        var zGarN0 = evalGarageNorthZ(sX0), zGarN1 = evalGarageNorthZ(sX1);
+        var zTriN0 = Math.min(zGarN0, evalZAtMonotonicX(eastUpperThroat, sX0));
+        var zTriN1 = Math.min(zGarN1, evalZAtMonotonicX(eastUpperThroat, sX1));
+        for (var tr = 0; tr < triRows; tr++) {
+          var v0 = tr / triRows, v1 = (tr + 1) / triRows;
+          var za0 = lerp(zTriN0, zGarN0, v0), zb0 = lerp(zTriN0, zGarN0, v1);
+          var za1 = lerp(zTriN1, zGarN1, v0), zb1 = lerp(zTriN1, zGarN1, v1);
+          var ya0 = computeTerrainElevation(sX0, za0) + paveLift;
+          var yb0 = (tr === triRows - 1) ? (5.90 + paveLift) : (computeTerrainElevation(sX0, zb0) + paveLift);
+          var yb1 = (tr === triRows - 1) ? (5.90 + paveLift) : (computeTerrainElevation(sX1, zb1) + paveLift);
+          var ya1 = computeTerrainElevation(sX1, za1) + paveLift;
+          mb.addQuad(
+            [sX0, ya0, za0],
+            [sX0, yb0, zb0],
+            [sX1, yb1, zb1],
+            [sX1, ya1, za1],
+            garageStone, 18, [0, 1, 0]
+          );
+        }
         var g0 = computeRetainingWallRampProfile(sX0), g1 = computeRetainingWallRampProfile(sX1);
         mb.addQuad(
-          [sX0, 5.90 + paveLift, evalGarageNorthZ(sX0)],
+          [sX0, 5.90 + paveLift, zGarN0],
           [sX0, g0.rampY + paveLift, g0.rampNorthZ],
           [sX1, g1.rampY + paveLift, g1.rampNorthZ],
-          [sX1, 5.90 + paveLift, evalGarageNorthZ(sX1)],
+          [sX1, 5.90 + paveLift, zGarN1],
           garageStone, 18, [0, 1, 0]
         );
       }
@@ -6360,12 +6399,8 @@
         }
       }
 
-      // c) Continuous Welded White Concrete Curb Ribbons along West S-Curve, East Throat -> Straight Garage North Division -> Divisa Jair, AND Rising Stone Ramp!
+      // c) Continuous Welded White Concrete Curb Ribbons along West S-Curve, Expanded East Diagonal Border -> Divisa Jair, AND Rising Stone Ramp!
       var eastFullCurbPts = eastUpperThroat.slice();
-      for (var egc = 1; egc <= 18; egc++) {
-        var gxCurb = lerp(101.60, 111.85, egc / 18);
-        eastFullCurbPts.push([gxCurb, evalGarageNorthZ(gxCurb)]);
-      }
       for (var egClose = 1; egClose <= 6; egClose++) {
         eastFullCurbPts.push([lerp(111.85, 112.10, egClose / 6), lerp(39.73, 47.00, egClose / 6)]);
       }
