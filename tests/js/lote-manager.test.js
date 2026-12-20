@@ -1503,11 +1503,11 @@ test('7-scan detail calibration: Ateliê tools & benches, 2-tier circular stone 
   // Verify +1.30m earth-filled taipa rise (ZERO drop behind the stones!) from 2.40m fireplace floor up to 5.40m upper orchard ground
   assert.equal(zones.fogueira.circularStoneBench.isEarthFilledTaipa, true, 'Banco Redondo must be marked as an earth-filled taipa');
   assert.ok(zones.fogueira.circularStoneBench.taipaPlateauGainMeters >= 1.30, 'Banco Redondo taipa must gain >= 1.30m above the 2.40m floor');
-  for (const angFrac of [0.46, 0.56, 0.72]) {
+  for (const angFrac of [0.46, 0.56, 0.64]) {
     const a = angFrac * Math.PI;
     const radii = [3.6, 5.75, 7.25, 8.75, 11.8];
     const samples = radii.map((r) => Diorama3D.computeTerrainElevation(70.45 - Math.cos(a) * r, 12.50 + Math.sin(a) * r));
-    const minCrestGain = angFrac <= 0.58 ? 1.28 : 0.75;
+    const minCrestGain = angFrac <= 0.58 ? 1.28 : 1.05;
     assert.ok(samples[1] - samples[0] >= minCrestGain, `Taipa crest along ray ${(angFrac * 180).toFixed(0)}° must rise >= +${minCrestGain}m above fireplace floor (${samples[0].toFixed(2)} -> ${samples[1].toFixed(2)})`);
     for (let k = 1; k < samples.length; k++) {
       assert.ok(
@@ -1515,6 +1515,20 @@ test('7-scan detail calibration: Ateliê tools & benches, 2-tier circular stone 
         `Earth-filled taipa terrain along ray ${(angFrac * 180).toFixed(0)}° must climb monotonically without any drop behind the taipa (${samples.map((v) => v.toFixed(2)).join(' -> ')})`
       );
     }
+  }
+  // Verify the terrain on the right (West) side of the Casinha cobblestone stone path (Path 4)
+  // slopes smoothly down from the bench taipa to the stone path curb (ZERO steep vertical cliff!)
+  // and climbs smoothly along the diagonal blue-line ramp from the lower East stone wing up to the bench back crest.
+  for (const zCheck of [17, 19, 21, 23]) {
+    const yCurb = Diorama3D.computeTerrainElevation(77.8, zCheck);
+    const yOneM = Diorama3D.computeTerrainElevation(76.8, zCheck);
+    const yTwoM = Diorama3D.computeTerrainElevation(75.8, zCheck);
+    assert.ok(yOneM - yCurb < 0.42 && yTwoM - yOneM < 0.45, `Slope beside stone path at z=${zCheck} must be gentle with no cliff (${yTwoM.toFixed(2)} -> ${yOneM.toFixed(2)} -> ${yCurb.toFixed(2)})`);
+  }
+  const blueLinePts = [[77.2, 15.2], [76.2, 16.2], [75.2, 17.2], [74.2, 18.2]];
+  const blueLineYs = blueLinePts.map(([bx, bz]) => Diorama3D.computeTerrainElevation(bx, bz));
+  for (let bi = 1; bi < blueLineYs.length; bi++) {
+    assert.ok(blueLineYs[bi] > blueLineYs[bi - 1] + 0.15, `Blue-line ramp from East wing to bench back must climb smoothly (${blueLineYs.map((v) => v.toFixed(2)).join(' -> ')})`);
   }
   // Verify Circolozão's 16.25° house-facing entrance forecourt stays low (~3.35..3.52m, ZERO artificial mound blocking the doorway!)
   const yCircoloFloor = Diorama3D.computeTerrainElevation(59.9, 19.9);

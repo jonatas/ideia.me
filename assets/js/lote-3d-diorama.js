@@ -2864,10 +2864,12 @@
         // Keep the full 2.50 m open space between the Ateliê white gate (65.37, 16.05) and the bench West end (67.69, 17.00) clear of the high bench taipa!
         var westRampEdgeX = lerp(67.65, 67.10, smoothstep(16.8, 19.4, z));
         var westMaskB = smoothstep(0.285 * Math.PI, 0.340 * Math.PI, aB) * smoothstep(westRampEdgeX - 0.45, westRampEdgeX + 0.45, x);
-        // Extend full +1.30m taipa plateau eastward right across Maracujá-Doce (75.1,16.1), Pitanga Vermelha (76.3,17.2), Açaí #1 (76.8,15.8) & Goiaba Maçã #1 (77.2,18.4),
-        // tracking parallel to the Casinha stone walkway (Path 4 center X = 77.85 + 0.126*(z-13.85)) and tapering in 0.36m just west of its curb!
-        var eastLimX = 77.00 + 0.132 * clamp(z - 14.0, 0, 11.5);
-        var eastMaskB = (1.0 - smoothstep(0.89 * Math.PI, 0.955 * Math.PI, aB)) * (1.0 - smoothstep(eastLimX, eastLimX + 0.36, x));
+        // Grade the +1.30m taipa plateau smoothly down Eastward from the circular stone bench back crest (X ~ 74.2m)
+        // along a gentle diagonal ramp all the way to the West curb of the Casinha stone walkway (Path 4: X = 77.85 + 0.128*(z-13.85)),
+        // eliminating any steep vertical cliff along the right side of the stone path!
+        var path4CurbX = 77.35 + 0.128 * clamp(z - 13.85, 0, 12.0);
+        var eastWingLimX = 77.45 + 0.128 * clamp(z - 14.0, 0, 11.5);
+        var eastMaskB = (1.0 - smoothstep(0.89 * Math.PI, 0.955 * Math.PI, aB)) * (1.0 - smoothstep(eastWingLimX - 0.35, eastWingLimX + 0.35, x));
         var southEntryMaskB = smoothstep(13.95, 14.85, z) * (1.0 - smoothstep(16.2, 19.2, rB));
         var envB = westMaskB * eastMaskB * southEntryMaskB;
 
@@ -2904,17 +2906,28 @@
             h = lerp(h, stairProfY, envB);
           } else {
             // Earth-filled TAIPA behind the stones: starts flush with the descending stone crest (taipaCrestYB)
-            // and climbs smoothly uphill into the upper orchard & 5.40 m house ground with zero drop or cliff
-            // (dampen Westward -dx climb once behind the stone ring so the orchard never swells upward toward Circolozão!):
+            // and climbs smoothly uphill into the upper orchard & 5.40 m house ground, while sloping gently Eastward
+            // across a wide smooth ramp from the bench-back ridge (X ~ 73.6m) to the cobblestone path curb (path4CurbX)
+            // so there is ZERO steep vertical cliff along the right side of the stone path and ZERO hump at X=75!
             var taipaRise = smoothstep(5.24, 5.44, rEff);
             var climbRate = lerp(0.145, 0.128, smoothstep(0.35, 1.0, uB));
             var dxClimb = (dxB < 0) ? (dxB * 0.38) : dxB;
-            var rClimb = lerp(Math.hypot(dxClimb, dzB), rEff, eastWingBlend);
+            var rClimb = Math.hypot(dxClimb, dzB);
             var uphillDist = Math.max(0, rClimb - 5.44);
-            var eastRecovery = (fullCrestYB - taipaCrestYB) * smoothstep(0.20, 2.80, uphillDist);
+            // Smooth Eastward ramp from the bench-back orchard rim (x = 73.6) straight to Path 4's West curb (path4CurbX)
+            var eastRidgeX = 73.60 + 0.08 * clamp(z - 16.5, 0, 9.0);
+            var tEastRamp = clamp((x - eastRidgeX) / Math.max(1.5, path4CurbX - eastRidgeX), 0, 1);
+            var eastRampFade = 1.0 - lerp(tEastRamp, tEastRamp * tEastRamp * (3.0 - 2.0 * tEastRamp), 0.30);
+            var eastRecovery = (fullCrestYB - taipaCrestYB) * smoothstep(0.20, 2.80, uphillDist) * eastRampFade;
             var upperOrchardClimb = Math.min(1.65, uphillDist * climbRate) + eastRecovery;
             var baseLipY = lerp(Math.min(seatYB - 0.04, taipaCrestYB), footYB, eastWingBlend);
-            stairProfY = lerp(baseLipY, taipaCrestYB, taipaRise) + upperOrchardClimb;
+            var fullPlateauY = lerp(baseLipY, taipaCrestYB, taipaRise) + upperOrchardClimb;
+            // Right behind the low descending East stone wing (z = 15.1..15.8), keep the low stone-wing fill flush
+            // with `taipaCrestYB` (2.96 -> 2.46m), then glide smoothly into the gentle hillside ramp toward Path 4!
+            var gentleHillY = lerp(h, Math.max(h, fullPlateauY), eastRampFade);
+            var wingLowFillY = lerp(footYB, taipaCrestYB, taipaRise);
+            var wingZone = eastWingBlend * (1.0 - smoothstep(15.35, 16.85, z));
+            stairProfY = lerp(gentleHillY, Math.max(gentleHillY, wingLowFillY), wingZone);
             h = lerp(h, Math.max(h, stairProfY), envB);
           }
         }
