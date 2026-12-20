@@ -59,7 +59,7 @@ test('Flower visits land, pause, carry pollen and count only transfers between d
 });
 
 test('Birds return to perches, web spiders stay on silk and larvae stay on their leaf', () => {
-  const bird = animal('fauna-sabia-laranjeira');
+  const bird = animal('fauna-tucano-bico-verde');
   const perch = bird.legs[1];
   assert.equal(perch.from.type, 'branch');
   assert.equal(perch.from, bird.legs.at(-1).from);
@@ -111,7 +111,7 @@ test('The offline cache and page include every worker module at the same version
 test('Wildlife sizes use centimetres on the actual animated mesh, independent of the pick radius', () => {
   const limits = { butterfly: 0.121, moth: 0.141, bee: 0.06, fly: 0.035, spider: 0.17,
     hopper: 0.07, beetle: 0.07, bug: 0.03, stick: 0.16, mantis: 0.10, damselfly: 0.08,
-    caterpillar: 0.08, toad: 0.16 };
+    caterpillar: 0.08, toad: 0.16, dog: 1.30 };
   for (const a of world.animals) {
     const limit = a.kind === 'bird' ? (/azulao|coleirinho|sabia/.test(id(a)) ? 0.36 : 1) : limits[a.kind];
     const extent = [0, 1, 2].map(axis => {
@@ -148,4 +148,42 @@ test('The lens frames centimetre-scale bodies on either screen orientation witho
   }
   assert.equal(Diorama.insectZoom(0.02, 6, 1), 48);
   assert.equal(Diorama.insectZoom(0.14, 0.35, 1), 2);
+});
+
+test('Maya (3-year-old Border Collie) patrols Paraíso companion stops, hugs sloped ground and pauses cleanly', () => {
+  const maya = animal('fauna-maya-border-collie');
+  assert.ok(maya, 'fauna-maya-border-collie must be planned as an animated 3D organism');
+  assert.equal(maya.mode, 'dog');
+  assert.equal(maya.kind, 'dog');
+  assert.equal(maya.legs.length, 10, 'Maya patrol circuit should connect 10 Paraíso companion & patrol stops');
+  assert.ok(maya.legs.every(l => l.heights.length === 25), 'Every dog leg must sample 24 slope intervals (25 heights)');
+  assert.ok(Math.abs(maya.home.y - 2.44) < 0.03, `Maya veranda home floor (${maya.home.y}) must rest flush on Casinha 2.44m veranda`);
+
+  // Verify resting state at Casinha veranda home
+  Wildlife.advance(maya, maya.legs[0].pause * 0.5);
+  assert.equal(maya.effort, 0);
+  assert.equal(maya.activity, 'descansando atenta na varanda');
+  const frozen = structuredClone(maya);
+  Wildlife.advance(maya, 0);
+  assert.deepEqual(maya, frozen, 'Reduced-motion zero-dt step must keep Maya deterministic');
+
+  // Verify trotting & brisk herding sprint legs across the lot
+  const seenActivities = new Set([maya.activity]);
+  let maxDistFromVeranda = 0;
+  for (let step = 0; step < 240; step++) {
+    Wildlife.advance(maya, maya.duration / 200);
+    seenActivities.add(maya.activity);
+    maxDistFromVeranda = Math.max(maxDistFromVeranda, Math.hypot(maya.x - maya.home.x, maya.z - maya.home.z));
+    assert.ok(maya.y >= 1.8 && maya.y <= 9.2, `Maya elevation (${maya.y}) must stay grounded on Paraíso terrain`);
+  }
+  assert.ok(maxDistFromVeranda > 20, `Maya patrol must reach Casa A-Frame & Doghouse (>20m from Casinha, got ${maxDistFromVeranda.toFixed(1)}m)`);
+  assert.ok(seenActivities.has('troteando pelo lote'), 'Maya must exhibit patrol trotting state');
+  assert.ok(seenActivities.has('pastoreando alegre'), 'Maya must exhibit brisk Border Collie herding sprint state');
+  assert.ok(seenActivities.has('acompanhando no ateliê') || seenActivities.has('bebendo água na casinha'), 'Maya must visit companion/water waypoints');
+
+  // Off-lot synthetic fallback check
+  const syntheticDog = Wildlife.plan('dog', 'fauna-maya-border-collie', 0, 1, 0, 0.37, [], flat);
+  assert.equal(syntheticDog.legs.length, 4);
+  Wildlife.advance(syntheticDog, syntheticDog.duration * 0.4);
+  assert.ok(Number.isFinite(syntheticDog.x) && Number.isFinite(syntheticDog.yaw));
 });

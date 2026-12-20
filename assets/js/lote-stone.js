@@ -84,22 +84,36 @@
   // In wall coordinates u runs along the wall, v from foot to crest.
   // Depth is positive towards the exposed face. Fit a narrow recessed joint,
   // a chipped bevel and a slightly proud centre into every cell.
-  function buildWall(cols, rows, seed, point) {
+  // When retaining=true (earth-filled terrace steps), omit the rear vertical
+  // drop curtain so no back wall can ever protrude above filled upper ground.
+  function buildWall(cols, rows, seed, point, retaining, maxV) {
     const rand = randomStream(seed + 87);
     const faces = [];
-    // Recessed earth behind the joints. Carry it around the bend so the
-    // hillside cannot shine through the gaps, even from the back.
     const earth = [0.23, 0.14, 0.085, 1];
+    const backDepth = retaining ? -0.07 : -0.19;
+    const capV = maxV ? u => Math.max(0, Math.min(1, maxV(u))) : () => 1;
     for (let i = 0; i < cols; i++) {
       const u = i / cols, t = (i + 1) / cols;
-      faces.push([point(u, 0, 0), point(u, 0.95, 0), point(t, 0.95, 0), point(t, 0, 0), earth]);
-      faces.push([point(u, 0.95, 0), point(u, 0.95, -0.19), point(t, 0.95, -0.19), point(t, 0.95, 0), earth]);
-      faces.push([point(u, 0.95, -0.19), point(u, 0, -0.19), point(t, 0, -0.19), point(t, 0.95, -0.19), earth]);
+      const v0 = capV(u) * 0.94, v1 = capV(t) * 0.94;
+      if (v0 <= 0.02 && v1 <= 0.02) continue;
+      faces.push([point(u, 0, 0), point(u, v0, 0), point(t, v1, 0), point(t, 0, 0), earth]);
+      faces.push([point(u, v0, 0), point(u, v0, backDepth), point(t, v1, backDepth), point(t, v1, 0), earth]);
+      if (!retaining) {
+        faces.push([point(u, v0, -0.19), point(u, 0, -0.19), point(t, 0, -0.19), point(t, v1, -0.19), earth]);
+      }
     }
     for (const cell of partition(cols, rows, seed, false)) {
-      const poly = dress(cell, rand);
-      const cx = cell.reduce((sum, p) => sum + p[0], 0) / cell.length;
-      const cy = cell.reduce((sum, p) => sum + p[1], 0) / cell.length;
+      let poly = dress(cell, rand);
+      const cxRaw = cell.reduce((sum, p) => sum + p[0], 0) / cell.length;
+      const minY = Math.min(...poly.map(p => p[1]));
+      if (maxV && minY >= capV(cxRaw) - 0.035) continue;
+      if (maxV) {
+        poly = poly.map(p => [p[0], Math.min(p[1], capV(p[0]))]);
+        const spanY = Math.max(...poly.map(p => p[1])) - Math.min(...poly.map(p => p[1]));
+        if (spanY < 0.03) continue;
+      }
+      const cx = poly.reduce((sum, p) => sum + p[0], 0) / poly.length;
+      const cy = poly.reduce((sum, p) => sum + p[1], 0) / poly.length;
       const center = [cx, cy];
       const depth = 0.092 + rand() * 0.056;
       const faceColor = fieldstone(rand, 0.77 + rand() * 0.21);
@@ -107,7 +121,7 @@
       const crown = point(cx, cy, depth + 0.006 + rand() * 0.019);
       const bevel = poly.map(p => point(...mix(p, center, 0.17 + rand() * 0.17), depth + rand() * 0.013));
       const edge = poly.map(p => point(...mix(p, center, 0.048), 0.043 + rand() * 0.018));
-      const back = poly.map(p => point(...mix(p, center, 0.008), -0.14));
+      const back = poly.map(p => point(...mix(p, center, 0.008), retaining ? -0.06 : -0.14));
       for (let i = 0; i < poly.length; i++) {
         const j = (i + 1) % poly.length;
         // point() is parameterised so that vertical cross tangent faces out.
@@ -121,7 +135,7 @@
 
   // Fixed survey geometry. Build only when the structures layer first opens.
   let walls;
-  function addWalls(mb, elevation, meiaLua) {
+  function addWalls(mb, elevation, meiaLua, taipa) {
     if (!walls) {
       const front = buildWall(19, 5, 282, (u, v, depth) => [
         57.55 + 4.67 * u, 2.365 + v * (1.01 + 0.026 * Math.sin(43 * u)), 16.84 + 0.115 * v - depth
@@ -131,17 +145,136 @@
         const x = 63.85 + Math.sin(u * Math.PI * 0.75), z = 15.75 + 1.8 * u;
         return [x - depth, elevation(x, z) - 0.055 + 0.54 * v, z];
       });
-      const arc = buildWall(28, meiaLua.courses, 324, (u, v, depth) => {
-        const a = Math.PI * u;
-        const [cx, cz] = meiaLua.apex;
-        const [endX, endZ] = u < 0.5 ? meiaLua.start : meiaLua.end;
-        const x = cx - Math.abs(cx - endX) * Math.cos(a);
-        const z = endZ + (cz - endZ) * Math.sin(a);
-        const inset = depth - 0.075 * v;
-        const height = meiaLua.heightMeters * (0.72 + 0.28 * Math.sin(a));
-        return [x + inset * Math.cos(a), elevation(x, z) - 0.08 + height * v, z - inset * Math.sin(a)];
+
+      // Scanned Concentric Circular Stone Bench & Multi-Tier Earth-Filled Stone Stairs
+      // ('Banco Redondo de Pedras com Topologia da Parte de Cima' — banco_redondo_de_pedras_com_topologia_da_parte_de_cima_14_23_40):
+      // Centered around (70.45, 12.50) closer to the Fireplace (71.15, 13.55), with ZERO rear drop:
+      // every stone tier is 100% earth-filled flush to `elevation(...)` behind its crest and steps
+      // continuously uphill like giant amphitheater stone stairs integrating the 2.40m & 5.40m grounds!
+      const cX = (meiaLua && meiaLua.arcCenterX) || 70.45;
+      const cZ = (meiaLua && meiaLua.arcCenterZ) || 12.50;
+      const rToe = (meiaLua && meiaLua.toeRadiusMeters) || 4.50;
+      const seatDepth = (meiaLua && meiaLua.seatDepthMeters) || 0.78;
+      const rBack = rToe + seatDepth; // 5.28m
+      const a0 = 0.18 * Math.PI, a1 = 0.83 * Math.PI;
+      const smooth = (e0, e1, x) => {
+        const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+        return t * t * (3 - 2 * t);
+      };
+
+      function radialPoint(a, r) {
+        return [cX - r * Math.cos(a), cZ + r * Math.sin(a)];
+      }
+
+      function benchProfile(u) {
+        const a = a0 + (a1 - a0) * u;
+        const nx = Math.cos(a), nz = -Math.sin(a); // unit inward normal toward fireplace center
+        const [tx, tz] = radialPoint(a, rToe - 0.18);
+        const footY = elevation(tx, tz);
+        const seatY = 2.96 + 0.04 * Math.sin(Math.PI * u);
+        const [bx, bz] = radialPoint(a, rBack + 0.24);
+        const fullCrestY = Math.max(3.72, seatY + 0.74, elevation(bx, bz) + 0.015);
+        // Smoothly descend along the East (Casinha) portion of the backrest so the upper wall
+        // tapers down to bench-seat height (~2.98 m) at the East end before the low East stone wing.
+        const eastDrop = smooth(0.65, 1.00, u);
+        const crestY = fullCrestY + (seatY + 0.02 - fullCrestY) * eastDrop;
+        return { a, nx, nz, footY, seatY, crestY };
+      }
+
+      // Tier 1A: Lower dry-stone bench riser at r = 4.50m (closest to fireplace!)
+      const benchRiser = buildWall(26, 3, 317, (u, v, depth) => {
+        const g = benchProfile(u);
+        const r = rToe - depth + 0.03 * v;
+        const [px, pz] = radialPoint(g.a, r);
+        return [px, g.footY - 0.07 + (g.seatY - (g.footY - 0.07)) * v, pz];
+      }, true);
+
+      // Tier 1B: 0.78m-deep curved fieldstone bench seat slabs (r = 4.43..5.32m)
+      const seatRand = randomStream(512);
+      const seatSlabs = [];
+      const seatCols = 26;
+      for (let i = 0; i < seatCols; i++) {
+        const u0 = i / seatCols, u1 = (i + 1) / seatCols;
+        const g0 = benchProfile(u0), g1 = benchProfile(u1);
+        const col = fieldstone(seatRand, 0.80 + seatRand() * 0.18);
+        const [fx0, fz0] = radialPoint(g0.a, rToe - 0.06);
+        const [fx1, fz1] = radialPoint(g1.a, rToe - 0.06);
+        const [bx1, bz1] = radialPoint(g1.a, rBack + 0.05);
+        const [bx0, bz0] = radialPoint(g0.a, rBack + 0.05);
+        seatSlabs.push([
+          [fx0, g0.seatY, fz0],
+          [bx0, g0.seatY + 0.03, bz0],
+          [bx1, g1.seatY + 0.03, bz1],
+          [fx1, g1.seatY, fz1],
+          col
+        ]);
+      }
+
+      // Tier 2: Upright megalithic stone taipa backrest at r = 5.28m, full +130cm on West/South and descending smoothly on the East toward the Casinha walkway!
+      const backFullH = 0.86;
+      const backrest = buildWall(28, meiaLua.courses || 4, 324, (u, v, depth) => {
+        const g = benchProfile(u);
+        const r = rBack - depth + 0.14 * v;
+        const [px, pz] = radialPoint(g.a, r);
+        const y0 = g.seatY - 0.03;
+        return [px, y0 + backFullH * v, pz];
+      }, true, u => {
+        const g = benchProfile(u);
+        return Math.max(0.05, Math.min(1, (g.crestY - (g.seatY - 0.03)) / backFullH));
       });
-      walls = front.concat(wing, arc);
+
+      // Stone East end-cap closing the 0.78m radial cheek of the bench seat between benchRiser (rToe) and eastTaipaWing (rBack)
+      const [erToeX, erToeZ] = radialPoint(a1, rToe);
+      const [erBackX, erBackZ] = radialPoint(a1, rBack);
+      const eastBenchEnd = buildWall(3, 3, 417, (u, v, depth) => {
+        const g = benchProfile(1);
+        const r = rToe + (rBack - rToe) * u;
+        const [px, pz] = radialPoint(a1, r);
+        // Outward East tangent perpendicular to the radial cheek face
+        const tx = Math.sin(a1), tz = Math.cos(a1);
+        return [px + tx * depth, g.footY - 0.07 + (g.seatY - (g.footY - 0.07)) * v, pz + tz * depth];
+      }, true);
+
+      // Low Descending East Stone Wing: continues smoothly from the bench East end (~2.98m) behind the circular herb planter ring,
+      // staying low (~2.92..2.86m) and curving smoothly down to ground level (~2.44m) beside the West cobblestone walkway.
+      const [ewStartX, ewStartZ] = [erBackX, erBackZ];
+      const ewEndX = 77.50, ewEndZ = 15.02;
+      const ewDx = ewEndX - ewStartX, ewDz = ewEndZ - ewStartZ;
+      const ewLen = Math.hypot(ewDx, ewDz) || 1;
+      const ewNx = ewDz / ewLen, ewNz = -ewDx / ewLen; // points North (-Z) toward the lower 2.40m floor
+      const wingFullH = 0.66;
+      function eastWingBounds(u) {
+        const wx = ewStartX + ewDx * u;
+        const wz = ewStartZ + ewDz * u;
+        const yFoot = elevation(wx + ewNx * 0.42, wz + ewNz * 0.42) - 0.07;
+        const yCrest = 2.98 - 0.10 * smooth(0.0, 0.70, u) - 0.44 * smooth(0.70, 1.0, u);
+        return { wx, wz, yFoot, yCrest };
+      }
+      const eastTaipaWing = buildWall(12, 3, 419, (u, v, depth) => {
+        const w = eastWingBounds(u);
+        const off = depth - 0.08 * v;
+        return [w.wx + ewNx * off, w.yFoot + wingFullH * v, w.wz + ewNz * off];
+      }, true, u => {
+        const w = eastWingBounds(u);
+        return Math.max(0.06, Math.min(1, (w.yCrest - w.yFoot) / wingFullH));
+      });
+
+      // Scanned Dry-Stone 'Taipa de Pedras' Retaining Wall behind the AC Green-Roof Little House (AC_green_roof_14_23_40 — also earth-filled!)
+      const tp = taipa || { start: [80.30, 33.05], end: [85.58, 33.88], heightMeters: 1.08, courses: 4 };
+      const tDx = tp.end[0] - tp.start[0], tDz = tp.end[1] - tp.start[1];
+      const tLen = Math.hypot(tDx, tDz) || 1;
+      const tNx = tDz / tLen, tNz = -tDx / tLen; // points North-NW toward the AC Green-Roof House
+      const taipaWall = buildWall(18, tp.courses || 4, 619, (u, v, depth) => {
+        const wx = tp.start[0] + tDx * u;
+        const wz = tp.start[1] + tDz * u;
+        const base = elevation(wx + tNx * 0.45, wz + tNz * 0.45) - 0.08;
+        const crestFill = elevation(wx - tNx * 0.45, wz - tNz * 0.45);
+        const hWall = Math.max(0.35, crestFill - base + 0.02);
+        const off = depth - 0.12 * v;
+        return [wx + tNx * off, base + hWall * v, wz + tNz * off];
+      }, true);
+
+      walls = front.concat(wing, benchRiser, seatSlabs, backrest, eastBenchEnd, eastTaipaWing, taipaWall);
     }
     for (const face of walls) {
       if (face.length === 4) mb.addTri(...face, 11);
