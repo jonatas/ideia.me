@@ -123,6 +123,33 @@ test('Wildlife sizes use centimetres on the actual animated mesh, independent of
   }
 });
 
+test('Walk mode hides tiny, offscreen and occluded bodies even when their pins were hovered', () => {
+  const a = animal('louva-a-deus');
+  const t = { ...world.pickTargets[a.target], bodyY: a.home.y };
+  const body = { visible: true, x: 320, y: 240, w: 2.2, ndcZ: 0.8 };
+  const visible = (eye, changes = {}) =>
+    Diorama.visibleInsect(world.blockers, eye, t, { ...body, ...changes }, 640, 480);
+  const basement = [93.02, 4.1, 18.98];
+  assert.ok(a.home.y > 2.44 && a.home.y < 2.46);
+  for (const leg of a.legs) assert.ok(leg.heights.every(y => y > 2.44));
+  assert.ok(visible(basement));
+  assert.ok(!visible(basement, { x: -1 }));
+  assert.ok(!visible(basement, { w: 5.5 }));
+  assert.ok(!visible([94, 7, 18], { w: 4.54 }), 'upstairs floor blocks the mantis');
+  assert.ok(!visible([94, 4, 11]));
+  assert.equal(Diorama.findClosestDioramaTarget([], [t], { cameraMode: 'walk', hoveredTarget: t }), null);
+});
+
+test('The lens frames centimetre-scale bodies on either screen orientation without changing the mesh', () => {
+  for (const aspect of [390/844, 1250/800]) {
+    const zoom = Diorama.insectZoom(0.09, 2.2, aspect);
+    const fraction = zoom * 0.09 / (2 * 2.2 * Math.tan(29 * Math.PI/180) * Math.min(1, aspect));
+    assert.ok(fraction > 0.30 && fraction < 0.42);
+  }
+  assert.equal(Diorama.insectZoom(0.02, 6, 1), 48);
+  assert.equal(Diorama.insectZoom(0.14, 0.35, 1), 2);
+});
+
 test('Maya (3-year-old Border Collie) patrols Paraíso companion stops, hugs sloped ground and pauses cleanly', () => {
   const maya = animal('fauna-maya-border-collie');
   assert.ok(maya, 'fauna-maya-border-collie must be planned as an animated 3D organism');

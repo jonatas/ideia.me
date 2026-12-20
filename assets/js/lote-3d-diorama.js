@@ -472,27 +472,6 @@
     return Math.abs(p.x) <= 4.10 && Math.abs(p.z) <= 3.40;
   }
 
-  // Keep explicit selections and the workshop available without projecting
-  // distant outdoor inventory labels over the workstations.
-  function visibleRoomTargets(eye, targets, floor) {
-    if (floor === 2) {
-      return targets.filter(function (t) { return t.isSelected || t.isHoveredExt; });
-    }
-    var local = buildingLocal(SCANNED_EXTERIOR_ZONES.casinha, eye[0], eye[2]);
-    if (insideCasinha(local) || (local.x >= -7 && local.x <= 4 && local.z >= -3.25 && local.z <= 6.75)) {
-      return targets.filter(function (t) {
-        return t.id === 'little-house' || t.isSelected || t.isHoveredExt;
-      });
-    }
-    var shop = buildingLocal(SCANNED_ATELIE, eye[0], eye[2]);
-    var inAtelie = (Math.abs(shop.x) < 3.72 && Math.abs(shop.z) < 3.74) ||
-      (shop.x >= -6.28 && shop.x < -3.72 && shop.z >= -3.62 && shop.z <= 0.12);
-    if (!inAtelie) return targets;
-    return targets.filter(function (t) {
-      return t.id === 'atelie' || t.isSelected || t.isHoveredExt || Math.hypot(t.x - eye[0], t.z - eye[2]) < 3;
-    });
-  }
-
   // LiDAR-verified Front Courtyard Cubic Bezier Borders (>= 1.155 m clear inner-border width between West S-Curve & Ilha/Escada!)
   var westCurveSegs = [
     [[93.39, 31.20], [93.52, 31.95], [94.55, 32.48], [96.05, 32.78]],
@@ -1787,6 +1766,7 @@
   function renderBotanicalPlant3D(mb, crown, sunDir, seedKey, solarDate) {
     var tx = crown.x, ty = crown.y, tz = crown.z;
     var onto = Object.assign({}, crown.tree);
+    var variety = seedKey.split('#')[0];
     var arch = Object.assign({}, onto.profile);
     var season = seasonForProfile(arch, solarDate);
     var flowering = season.flowers && onto.fruitingIntensity > 0;
@@ -1919,7 +1899,12 @@
         );
       }
       if (onto.fruitingIntensity > 0 && onto.subType !== 'caladium' && onto.subType !== 'guaimbe') {
-        mb.addJewel(tx + 0.12, ty + H * 0.66, tz + 0.10, 0.11, 1.8, arch.fruitColor, 0);
+        // A spike of overlapping bracts on a flowering stalk.
+        mb.addBranch([tx, ty, tz], [tx + 0.12, ty + H * 0.72, tz + 0.10], 0.012, 0.006, 4, arch.foliageColor);
+        for (var bract = 0; bract < 5; bract++) {
+          mb.addOrganicOval(tx + 0.12 + (bract % 2 ? 0.019 : -0.019), ty + H * 0.72 - bract * 0.026,
+            tz + 0.10, 0.044, 0.035, 0.032, arch.fruitColor);
+        }
       }
       return ty + H + 0.25;
     }
@@ -1952,9 +1937,8 @@
       var bchX = crownTop[0] + Math.cos(baseRot + 1.1) * 0.34, bchZ = crownTop[2] + Math.sin(baseRot + 1.1) * 0.34;
       crown.fruitSlots.push({ x: bchX, y: ty + stemH * 0.86, z: bchZ, angle: baseRot + 1.1, branchPt: crownTop, arch: arch });
       crown.flowerSlots.push({ x: bchX, y: ty + stemH * 0.56, z: bchZ, angle: baseRot + 1.1, branchPt: crownTop, arch: arch });
-      if (onto.fruitingIntensity > 0) {
-        mb.addJewel(bchX, ty + stemH * 0.80, bchZ, 0.14, 1.45, arch.fruitColor, 0);
-        mb.addJewel(bchX, ty + stemH * 0.56, bchZ, 0.07, 1.5, [0.48, 0.12, 0.22, 1.0], 0);
+      if (onto.fruitingIntensity > 0 && !crown.hasBunch) {
+        nature.addOrchardFruit(mb, variety, bchX, ty + stemH * 0.86, bchZ, crownTop, arch);
       }
       return ty + H + 0.25;
     }
@@ -2011,7 +1995,8 @@
           }
         }
         if (onto.fruitingIntensity > 0 && H >= 2.8 && ct === 2) {
-          mb.addJewel(tx + Math.cos(baseRot + ct) * tierR * 0.72, tierY, tz + Math.sin(baseRot + ct) * tierR * 0.72, 0.055, 1.0, arch.fruitColor, 0);
+          mb.addOrganicOval(tx + Math.cos(baseRot + ct) * tierR * 0.72, tierY,
+            tz + Math.sin(baseRot + ct) * tierR * 0.72, 0.055, 0.069, 0.055, arch.fruitColor);
         }
       }
       // Pointed apical cypress leader spire reaching exact height H
@@ -2135,7 +2120,18 @@
           }
         }
         if (onto.fruitingIntensity > 0 && sp === 0 && sH > 2.2) {
-          mb.addJewel(shaftBot[0] + 0.14, shaftBot[1] + 0.06, shaftBot[2] + 0.10, onto.subType === 'coconut' ? 0.16 : 0.13, 1.25, arch.fruitColor, 0);
+          if (onto.subType === 'coconut') {
+            nature.addOrchardFruit(mb, variety, shaftBot[0] + 0.14, shaftBot[1] - 0.13, shaftBot[2] + 0.10, shaftBot, arch);
+          } else {
+            var palmRadius = onto.subType === 'pupunha' ? 0.019 : 0.008;
+            var palmStalk = [shaftBot[0] + 0.17, shaftBot[1] - 0.04, shaftBot[2] + 0.12];
+            mb.addBranch(shaftBot, palmStalk, 0.012, 0.005, 4, arch.barkColor);
+            mb.addBranch(palmStalk, [palmStalk[0], palmStalk[1] - palmRadius * 8, palmStalk[2]], 0.005, 0.002, 3, arch.barkColor);
+            for (var pf = 0; pf < 8; pf++) {
+              mb.addOrganicOval(palmStalk[0] + Math.cos(pf*2.4)*palmRadius, palmStalk[1] - palmRadius*pf,
+                palmStalk[2] + Math.sin(pf*2.4)*palmRadius, palmRadius, palmRadius, palmRadius, arch.fruitColor);
+            }
+          }
         }
         if (ty + sH > maxTopP) maxTopP = ty + sH;
       }
@@ -2171,8 +2167,9 @@
           addSeasonalFoliage(tx + vxOff, ty + H * 0.86, tz, 0.22 + onto.growthFrac * 0.14, 0.19, 0.20, vc * 0.7, 0, arch.foliageColor, arch.flushColor);
           crown.fruitSlots.push({ x: tx + vxOff, y: ty + wireY - 0.04, z: tz + 0.09, angle: vc * 0.7, branchPt: [tx + vxOff, ty + wireY + 0.02, tz], arch: arch });
           crown.flowerSlots.push({ x: tx + vxOff, y: ty + wireY + 0.12, z: tz + 0.08, angle: vc * 0.7, branchPt: [tx + vxOff, ty + wireY + 0.02, tz], arch: arch });
-          if (onto.fruitingIntensity > 0 && vc % 2 === 0) {
-            mb.addJewel(tx + vxOff, ty + wireY - 0.10, tz + 0.11, 0.06, 1.45, arch.fruitColor, 0);
+          if (onto.fruitingIntensity > 0 && vc % 2 === 1) {
+            nature.addOrchardFruit(mb, variety, tx + vxOff, ty + wireY - 0.075, tz - 0.05,
+              [tx + vxOff, ty + wireY + 0.02, tz], arch);
           }
         }
         return ty + Math.max(H, trH) + 0.24;
@@ -2193,7 +2190,8 @@
           crown.flowerSlots.push({ x: tx + Math.cos(lAng) * lSlotR, y: lyC + 0.03, z: tz + Math.sin(lAng) * lSlotR, angle: lAng, branchPt: [tx, lyC, tz], arch: arch });
           crown.fruitSlots.push({ x: tx + Math.cos(lAng + 0.8) * lSlotR, y: lyC - 0.03, z: tz + Math.sin(lAng + 0.8) * lSlotR, angle: lAng + 0.8, branchPt: [tx, lyC, tz], arch: arch });
           if (onto.fruitingIntensity > 0 && lw >= 2 && lw % 2 === 0) {
-            mb.addJewel(tx + Math.cos(lAng + 0.8) * 0.24, lyC - 0.06, tz + Math.sin(lAng + 0.8) * 0.24, 0.045, 1.15, arch.fruitColor, 0);
+            nature.addOrchardFruit(mb, variety, tx + Math.cos(lAng + 0.8) * lSlotR, lyC - 0.08,
+              tz + Math.sin(lAng + 0.8) * lSlotR, [tx, lyC, tz], arch);
           }
         }
         return ty + Math.max(H, tutorH) + 0.22;
@@ -2211,7 +2209,12 @@
           var crT = R * (1.0 - cf * 0.58);
           addSeasonalFoliage(tx, cyT, tz, crT, 0.13, crT, baseRot + ct * 0.5, 0, arch.foliageColor, arch.flushColor);
           if (onto.fruitingIntensity > 0 && ct < nCoffeeTiers - 1) {
-            mb.addJewel(tx + Math.cos(baseRot + ct * 1.8) * crT * 0.72, cyT - 0.02, tz + Math.sin(baseRot + ct * 1.8) * crT * 0.72, 0.075, 0.9, arch.fruitColor, 0);
+            var coffeeTwig = [tx + Math.cos(baseRot + ct * 1.8) * crT * 0.72, cyT - 0.02, tz + Math.sin(baseRot + ct * 1.8) * crT * 0.72];
+            mb.addBranch([tx, cyT, tz], coffeeTwig, 0.008, 0.003, 3, arch.barkColor);
+            for (var cherry = 0; cherry < 3; cherry++) {
+              mb.addOrganicOval(coffeeTwig[0] + Math.cos(cherry*2.1)*0.007, coffeeTwig[1] - 0.004,
+                coffeeTwig[2] + Math.sin(cherry*2.1)*0.007, 0.007, 0.009, 0.007, arch.fruitColor);
+            }
           }
         }
         return ty + H + 0.22;
@@ -2227,7 +2230,9 @@
         crown.flowerSlots.push({ x: tipSX, y: tipSY + 0.12, z: tipSZ, angle: sA, branchPt: [tipSX, tipSY, tipSZ], arch: arch });
         crown.fruitSlots.push({ x: tipSX * 1.06 - tx * 0.06, y: tipSY + 0.08, z: tipSZ * 1.06 - tz * 0.06, angle: sA, branchPt: [tipSX, tipSY, tipSZ], arch: arch });
         if (onto.fruitingIntensity > 0 && (ss % 2 === 0 || onto.subType === 'camellia')) {
-          mb.addJewel(tipSX * 1.06 - tx * 0.06, tipSY + 0.14, tipSZ * 1.06 - tz * 0.06, 0.045, 0.95, arch.fruitColor, 0);
+          if (onto.subType === 'camellia') nature.addBlossom(mb, [tipSX, tipSY + 0.14, tipSZ], sA, 0.043, arch);
+          else nature.addOrchardFruit(mb, variety, tipSX + Math.cos(sA)*0.034, tipSY - 0.025,
+            tipSZ + Math.sin(sA)*0.034, [tipSX, tipSY, tipSZ], arch);
         }
       }
       addSeasonalFoliage(tx, ty + H * 0.76, tz, R * 0.48, H * 0.26, R * 0.48, baseRot, 0, arch.foliageColor, arch.flushColor);
@@ -2263,20 +2268,19 @@
 
     var blossomColor = onto.archetype !== 'prunus-vase' ? [1, 0.97, 0.83, 1] : [0.98, 0.68, 0.79, 1];
     if (arch.cauliflorous && (flowering || onto.fruitingIntensity > 0)) {
-      var nTrunkFruits = Math.ceil((onto.subType === 'jabuticaba' ? 10 : 4) * (flowering ? 1 : onto.fruitingIntensity));
+      var nTrunkFruits = Math.ceil((onto.subType === 'jabuticaba' ? 6 : 4) * (flowering ? 1 : onto.fruitingIntensity));
       for (var cfJ = 0; cfJ < nTrunkFruits; cfJ++) {
         var cfFrac = 0.28 + (cfJ / nTrunkFruits) * 0.68;
         var cfAng = baseRot + cfJ * 2.2;
-        var fRad = onto.subType === 'jackfruit' ? 0.17 : (onto.subType === 'theobroma' ? 0.11 : 0.065);
-        fRad = Math.min(fRad, forkH * 0.08);
-        var rSurf = lerp(trkR * 1.2, trkR * 0.9, cfFrac) + fRad * 0.4;
-        var fElong = onto.subType === 'jackfruit' ? 1.55 : (onto.subType === 'theobroma' ? 1.45 : 1.0);
-        mb.addJewel(
-          tx + leanX * forkH * cfFrac + Math.cos(cfAng) * rSurf,
-          ty + forkH * cfFrac,
-          tz + leanZ * forkH * cfFrac + Math.sin(cfAng) * rSurf,
-          fRad, fElong, flowering ? blossomColor : arch.fruitColor, 0
-        );
+        var fRad = flowering ? 0.009 : onto.subType === 'jackfruit' ? 0.14 : onto.subType === 'theobroma' ? 0.055 : 0.013;
+        var fElong = flowering ? 1 : onto.subType === 'jackfruit' ? 1.55 : onto.subType === 'theobroma' ? 1.85 : 1;
+        // Follow both sections of the crooked trunk, even for small jabuticabas.
+        var lower = cfFrac < 0.44, span = lower ? cfFrac / 0.44 : (cfFrac - 0.44) / 0.56;
+        var cxTrunk = lower ? lerp(tx, trunkMid[0], span) : lerp(trunkMid[0], forkPt[0], span);
+        var czTrunk = lower ? lerp(tz, trunkMid[2], span) : lerp(trunkMid[2], forkPt[2], span);
+        var rSurf = trkR * (lower ? lerp(1.28, 1, span) : lerp(1, 0.83, span)) * 0.94 + fRad * 0.46;
+        mb.addOrganicOval(cxTrunk + Math.cos(cfAng)*rSurf, ty + forkH*cfFrac, czTrunk + Math.sin(cfAng)*rSurf,
+          fRad, fRad*fElong, fRad, flowering ? blossomColor : arch.fruitColor);
       }
     }
 
@@ -2430,21 +2434,13 @@
       var fySlot = limbEnd[1] - clRy * 0.15;
       crown.fruitSlots.push({ x: fxSlot, y: fySlot, z: fzSlot, angle: lAng + 0.24, branchPt: limbEnd, arch: arch });
       if (!arch.cauliflorous && (lb + 0.5) / nLimbs <= onto.fruitingIntensity) {
-        var fxJ = fxSlot, fzJ = fzSlot, fyJ = fySlot;
-        var fSize = arch.leafType === 'pitanga' ? 0.014 :
-          (onto.subType === 'kinkan' ? 0.016 :
-            (onto.archetype === 'myrtaceae-mottled' ? 0.024 :
-              (onto.archetype === 'citrus-upright' ? 0.038 :
-                (onto.subType === 'mango' ? 0.052 : 0.036))));
-        fSize = Math.min(fSize, R * 0.085);
-        mb.addBranch(limbEnd, [fxJ, fyJ + fSize, fzJ], 0.005, 0.0025, 3, arch.barkColor);
-        if (arch.leafType === 'pitanga' || arch.archetype === 'citrus-upright') {
-          mb.addOrganicOval(fxJ, fyJ, fzJ, fSize, fSize * (arch.leafType === 'pitanga' ? 0.84 : 1.04),
-            fSize, arch.fruitColor);
-        } else if (arch.leafletPairs) {
-          var podLength = Math.min(arch.leafletPairs > 1 ? 0.48 : 0.24, H * 0.11);
-          mb.addBranch([fxJ, fyJ, fzJ], [fxJ + podLength * 0.18, fyJ - podLength, fzJ], fSize * 0.38, fSize * 0.26, 4, arch.fruitColor);
-        } else mb.addOrganicOval(fxJ, fyJ, fzJ, fSize, fSize * ((onto.subType === 'mango' || onto.subType === 'pear') ? 1.32 : 1.0), fSize, arch.fruitColor);
+        // Leave the outer slot available for the photographed specimen.
+        var fxJ = lerp(limbEnd[0], fxSlot, 0.55), fzJ = lerp(limbEnd[2], fzSlot, 0.55);
+        if (arch.leafletPairs) {
+          var podLength = Math.min(arch.leafletPairs > 1 ? 0.40 : 0.24, H * 0.11);
+          mb.addBranch(limbEnd, [fxJ, fySlot, fzJ], 0.005, 0.0025, 3, arch.barkColor);
+          mb.addBranch([fxJ, fySlot, fzJ], [fxJ + podLength * 0.18, fySlot - podLength, fzJ], 0.014, 0.009, 4, arch.fruitColor);
+        } else nature.addOrchardFruit(mb, variety, fxJ, fySlot - 0.064, fzJ, limbEnd, arch);
       }
     }
 
@@ -2544,7 +2540,6 @@
     var cssW = Math.max(1, Number(o.cssW) || 960);
     var cssH = Math.max(1, Number(o.cssH) || 560);
     var cx = cssW * 0.5, cy = cssH * 0.5;
-    var diag = Math.max(cssW, cssH);
     var hasWalkPos = Number.isFinite(Number(o.walkX)) && Number.isFinite(Number(o.walkZ));
     var walkGroundY = Number.isFinite(Number(o.walkGroundY)) ? Number(o.walkGroundY) : 2.4;
 
@@ -2556,9 +2551,19 @@
       var wDist = Number.isFinite(Number(it.walkDistM))
         ? Number(it.walkDistM)
         : (hasWalkPos ? computeWalkTargetDistanceM(it.target, o.walkX, walkGroundY, o.walkZ) : Number(it.dist3d) || 0);
-      var centerPenalty = (Math.hypot((Number(it.sx) || cx) - cx, (Number(it.sy) || cy) - cy) / diag) * 1.25;
-      var isInspected = Boolean(o.inspectedTarget && isSamePickTarget(o.inspectedTarget, it.target));
+      // Visibility and radius are hard limits, including selected search
+      // results. Prefer a subject near the reticle, especially flowers,
+      // fruit and active wildlife. A small lead keeps close ties stable.
+      if (wDist > expandedR || it.sx < 0 || it.sy < 0 || it.sx > cssW || it.sy > cssH) continue;
+      var point = it.body || { x: it.sx, y: it.sy };
+      var aim = Math.hypot((point.x - cx) / cx, (point.y - cy) / cy);
+      var isInspected = isSamePickTarget(o.inspectedTarget, it.target);
       var isPinned = Boolean(isInspected || it.target.isSelected);
+      var interest = it.target.activity ? 0.4 :
+        it.target.grupo_id === 'flores' || it.target.grupo_id === 'frutos' ? 0.25 : 0;
+      var intent = isSamePickTarget(o.hoveredTarget, it.target) ? 8 :
+        isInspected ? 6 : isPinned ? 0.7 : 0;
+      var continuity = isSamePickTarget(o.previousTarget, it.target) ? 0.22 : 0;
       if (wDist <= nearR) nearCount++;
       enriched.push({
         item: it,
@@ -2571,7 +2576,7 @@
         walkDistM: wDist,
         isInspected: isInspected,
         isPinned: isPinned,
-        score: (isPinned ? -100 : 0) + wDist + centerPenalty
+        score: wDist + 2.3 * aim - interest - intent - continuity
       });
     }
 
@@ -2580,15 +2585,17 @@
     var candidates = [];
     for (var c = 0; c < enriched.length; c++) {
       var cand = enriched[c];
-      if (cand.walkDistM <= activeRadiusM || cand.isPinned) {
+      if (cand.walkDistM <= activeRadiusM) {
         candidates.push(cand);
       }
     }
 
     candidates.sort(function (a, b) { return a.score - b.score; });
-    var kept = candidates.slice(0, maxItems);
+    // Keep the fallback quiet. Show only one suggestion while walking
+    // through an otherwise empty view, then offer more when stationary.
+    var kept = candidates.slice(0, expanded ? 1 : o.walking ? Math.min(2, maxItems) : maxItems);
     var primaryItem = kept.length > 0 ? kept[0] : null;
-    var detailItem = (primaryItem && (primaryItem.walkDistM <= detailR || primaryItem.isInspected))
+    var detailItem = (primaryItem && !o.walking && primaryItem.walkDistM <= detailR)
       ? primaryItem
       : null;
 
@@ -2608,48 +2615,28 @@
     return a.type === b.type && a.id === b.id && (a.pinIndex || 0) === (b.pinIndex || 0);
   }
 
+  function targetPixelDistance(entry, sx, sy) {
+    var d = Math.hypot(entry.sx - sx, entry.sy - sy);
+    var body = entry.body;
+    return body && body.visible ? Math.min(d, Math.hypot(body.x - sx, body.y - sy)) : d;
+  }
+
   /**
    * Find the closest object on the 3D Diorama or First-Person Walk view for `[E]` details inspection.
    */
   function findClosestDioramaTarget(projectedItems, allTargets, opts) {
     var o = opts || {};
-    if (o.hoveredTarget) return o.hoveredTarget;
-
     var proj = Array.isArray(projectedItems) ? projectedItems : [];
+    if (o.cameraMode === 'walk') {
+      var match = selectWalkProximityHudItems(proj, o).primaryItem;
+      return match ? match.target : null;
+    }
+    if (o.hoveredTarget) return o.hoveredTarget;
     var all = Array.isArray(allTargets) ? allTargets : [];
     var cssW = Math.max(1, Number(o.cssW) || 960);
     var cssH = Math.max(1, Number(o.cssH) || 560);
     var cx = cssW * 0.5;
     var cy = cssH * 0.5;
-
-    if (o.cameraMode === 'walk') {
-      // Closest visible object in front of walker (slightly favoring center of view)
-      var bestWalk = null;
-      var bestWalkScore = Infinity;
-      for (var i = 0; i < proj.length; i++) {
-        var it = proj[i];
-        var centerPenalty = (Math.hypot(it.sx - cx, it.sy - cy) / Math.max(cssW, cssH)) * 3.5;
-        var score = it.dist3d + centerPenalty;
-        if (score < bestWalkScore) {
-          bestWalkScore = score;
-          bestWalk = it.target;
-        }
-      }
-      if (bestWalk) return bestWalk;
-
-      // Fallback to closest 2D ground distance if looking at sky/ground with nothing projected
-      var wx = Number(o.walkX) || 96.2;
-      var wz = Number(o.walkZ) || 26.8;
-      var bestGround = null, bestGDist = Infinity;
-      for (var g = 0; g < all.length; g++) {
-        var gd = Math.hypot(all[g].x - wx, all[g].z - wz);
-        if (gd < bestGDist) {
-          bestGDist = gd;
-          bestGround = all[g];
-        }
-      }
-      return bestGround;
-    }
 
     // Isometric Diorama mode: closest projected point to pointer (if inside canvas), else closest to screen center / focal target
     var refX = (o.pointerLocal && typeof o.pointerLocal.sx === 'number') ? o.pointerLocal.sx : cx;
@@ -2657,7 +2644,11 @@
     var bestIso = null;
     var bestIsoDist = Infinity;
     for (var j = 0; j < proj.length; j++) {
-      var d2 = Math.hypot(proj[j].sx - refX, proj[j].sy - refY);
+      var d2 = targetPixelDistance(proj[j], refX, refY);
+      // Remote landmarks are navigational context, not an unsolicited
+      // inspection prompt. Still support deliberate pointing on the map.
+      if (proj[j].walkDistM > WALK_HUD_PROXIMITY_DEFAULTS.expandedRadiusM &&
+          (!o.pointerLocal || d2 > 22)) continue;
       if (d2 < bestIsoDist) {
         bestIsoDist = d2;
         bestIso = proj[j].target;
@@ -3379,11 +3370,11 @@
       return [nx / len, ny / len, nz / len];
     }
 
-    function addTri(a, b, c, col, matFlag, customNormal) {
+    function addTri(a, b, c, col, matFlag, customNormal, normalB, normalC) {
       var n = customNormal || computeNormal(a, b, c);
       pushVert(a, n, col, matFlag);
-      pushVert(b, n, col, matFlag);
-      pushVert(c, n, col, matFlag);
+      pushVert(b, normalB || n, col, matFlag);
+      pushVert(c, normalC || n, col, matFlag);
     }
 
     function addQuad(a, b, c, d, col, matFlag, customNormal) {
@@ -4042,6 +4033,116 @@
       });
     });
     return { triangles: combineBuffers([], mb.triData), lines: new Float32Array(mb.lineData) };
+  }
+
+  function resolveBioAttachment(bio, bx, bz, crownIndex, usedSlotMap) {
+    if ((bio.grupo_id !== 'flores' && bio.grupo_id !== 'frutos') || !bio.planta_id || !crownIndex) {
+      return { attached: false, x: bx, y: computeTerrainElevation(bx, bz), z: bz };
+    }
+    var hostPins = crownIndex.get(bio.planta_id);
+    if (!hostPins || !hostPins.length) {
+      return { attached: false, x: bx, y: computeTerrainElevation(bx, bz), z: bz };
+    }
+    // Choose the nearest rendered host pin to the photo observation
+    var bestCrown = null, bestPinIdx = 0, bestD = Infinity;
+    for (var hp = 0; hp < hostPins.length; hp++) {
+      var hc = hostPins[hp];
+      if (!hc) continue;
+      var hd = Math.hypot(hc.x - bx, hc.z - bz);
+      if (hd < bestD) { bestD = hd; bestCrown = hc; bestPinIdx = hp; }
+    }
+    if (!bestCrown) {
+      return { attached: false, x: bx, y: computeTerrainElevation(bx, bz), z: bz };
+    }
+    var isFlower = bio.grupo_id === 'flores';
+    var slots = isFlower
+      ? (bestCrown.flowerSlots && bestCrown.flowerSlots.length ? bestCrown.flowerSlots : bestCrown.fruitSlots)
+      : (bestCrown.fruitSlots && bestCrown.fruitSlots.length ? bestCrown.fruitSlots : bestCrown.flowerSlots);
+    var slotKey = bio.planta_id + '#' + bestPinIdx + ':' + bio.grupo_id;
+    var used = usedSlotMap[slotKey] || [];
+    var chosen = null;
+    if (slots && slots.length) {
+      var prefAngle = bestD > 0.08 ? Math.atan2(bz - bestCrown.z, bx - bestCrown.x) : (hashString01(bio.id) * Math.PI * 2);
+      var bestSlotIdx = -1, bestAngDiff = Infinity;
+      for (var si = 0; si < slots.length; si++) {
+        if (used.indexOf(si) !== -1) continue;
+        var diff = Math.abs(Math.atan2(Math.sin(slots[si].angle - prefAngle), Math.cos(slots[si].angle - prefAngle)));
+        if (diff < bestAngDiff) { bestAngDiff = diff; bestSlotIdx = si; }
+      }
+      if (bestSlotIdx === -1) bestSlotIdx = used.length % slots.length;
+      used.push(bestSlotIdx);
+      usedSlotMap[slotKey] = used;
+      chosen = slots[bestSlotIdx];
+    } else {
+      var fAng = hashString01(bio.id + '/slot') * Math.PI * 2;
+      var fR = Math.max(0.14, bestCrown.tree.crownRadiusM * 0.65);
+      chosen = {
+        x: bestCrown.x + Math.cos(fAng) * fR,
+        y: bestCrown.y + Math.max(0.16, bestCrown.tree.heightM * 0.68),
+        z: bestCrown.z + Math.sin(fAng) * fR,
+        angle: fAng,
+        branchPt: [bestCrown.x, bestCrown.y + bestCrown.tree.heightM * 0.65, bestCrown.z],
+        arch: bestCrown.tree.profile
+      };
+    }
+    return {
+      attached: true,
+      crown: bestCrown,
+      plantId: bio.planta_id,
+      x: chosen.x,
+      y: chosen.y,
+      z: chosen.z,
+      angle: chosen.angle,
+      branchPt: chosen.branchPt,
+      arch: chosen.arch
+    };
+  }
+
+  // The comparison viewer shares the field geometry, pin selection and metre units.
+  function buildSpecimenMesh(bio, options) {
+    var flower = bio.grupo_id === 'flores';
+    var draw = flower ? nature.addFlower : nature.addFruit;
+    var mb = createMeshBuilder();
+    mb.sites = [];
+    var att = { attached: !options.whole && (!flower || !!bio.planta_id), x: 0, y: 0, z: 0, catalog: true };
+    if (options.whole && bio.planta_id) {
+      var crowns = indexPlantCrowns(options.plants, options.parsePins, options.year);
+      var pins = crowns.get(bio.planta_id) || [];
+      var sun = computeSunState(12, options.solarDate);
+      var bx = Number(bio.mapa_x), bz = Number(bio.mapa_y);
+      // Resolve the nearest tree before filling its branch slots.
+      var host = resolveBioAttachment(bio, bx, bz, crowns, {}).crown;
+      if (host) {
+        host.hasBunch = !flower;
+        renderBotanicalPlant3D(mb, host, sun.dir, bio.planta_id + '#' + pins.indexOf(host), sun.date);
+        att = resolveBioAttachment(bio, bx, bz, crowns, {});
+      }
+    }
+    draw(mb, att.x, att.y, att.z, bio.id, att);
+    var vertices = combineBuffers([], mb.triData);
+    var center = flower ? nature.flowerSite(bio.id, att.attached) : [0, 0, 0];
+    // Fit the full bunch and stem for fruit, keeping small berries legible
+    // even when the supporting leaves extend far beyond the photograph.
+    var span = flower ? nature.flowerDiameter(bio.id) * 1.72 : 0;
+    if (options.whole || !flower) {
+      var low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
+      for (var i = 0; i < vertices.length; i += 11) {
+        for (var j = 0; j < 3; j++) {
+          low[j] = Math.min(low[j], vertices[i+j]);
+          high[j] = Math.max(high[j], vertices[i+j]);
+        }
+      }
+      center = low.map(function (v, axis) { return (v + high[axis]) / 2; });
+      span = Math.max(high[0]-low[0], high[1]-low[1], high[2]-low[2]) * 1.18;
+    }
+    if (!options.whole && !flower) {
+      var diameter = nature.fruitDiameter(bio.id);
+      var maxSpan = /uva/.test(bio.id) ? 0.17 : /banana/.test(bio.id) ? 0.58 : diameter * 3.2;
+      span = clamp(span, diameter * 1.72, maxSpan);
+      if (!/banana/.test(bio.id)) center = [0, Math.min(center[1], diameter * 0.24), 0];
+    }
+    var yaw = att.crown ? Math.atan2(att.x - att.crown.x, att.z - att.crown.z) : 0;
+    return { triangles: vertices, center: center, span: span, yaw: yaw };
   }
 
   function combineBuffers(ground, objects) {
@@ -8393,6 +8494,7 @@
     }
 
     // 3. Planted Orchard & Agroforestry Trees (when Pomar layer is active)
+    var staticEnd = groundMesh.triangles.length + mb.triData.length;
     var pickTargets = [];
 
     if (layerState.structures !== false) {
@@ -8472,6 +8574,11 @@
           var isHoveredExt = state.hoveredPlantId === pid;
           var isBumping = isSelected || isHoveredExt || Boolean(state.fewPlantBump);
           var pTriStart = mb.triData.length, pLineStart = mb.lineData.length;
+          // A banana plant has one fruiting stem. Use the detailed observation
+          // in place of its seasonal bunch while the fruit layer is visible.
+          if (plantOntogeny.archetype === 'musa-banana-clump') {
+            crown.hasBunch = visibleBio.some(function (b) { return b.grupo_id === 'frutos' && b.planta_id === pid; });
+          }
           var topY = renderBotanicalPlant3D(mb, crown, sun.dir, pid + '#' + pk, sun.date);
           var pRotDeg = Number(crown.rotDeg) || 0;
           if (Math.abs(pRotDeg) > 1e-4) {
@@ -8533,75 +8640,12 @@
       if (x >= 75.05 && x <= 77.25 && z >= 8.35 && z <= 13.05) {
         return Math.max(2.44, computeTerrainElevation(x, z));
       }
-      var ramp = evaluateStoneCarRampSurfaceY(x, z);
-      return ramp === null ? computeTerrainElevation(x, z) : ramp + 0.068;
+      if (layerState.structures === false) return computeTerrainElevation(x, z);
+      return resolveWalkerSurface({ x: x, z: z, floorLevel: wildlifeLevel(x, z) }).y;
     }
     // Pre-resolve flower & fruit attachments onto correspondent host plant branches BEFORE assigning animal routes
     var bioAttachments = new Map();
     var usedSlotMap = {};
-    function resolveBioAttachment(bio, bx, bz) {
-      if ((bio.grupo_id !== 'flores' && bio.grupo_id !== 'frutos') || !bio.planta_id || !crownIndex) {
-        return { attached: false, x: bx, y: computeTerrainElevation(bx, bz), z: bz };
-      }
-      var hostPins = crownIndex.get(bio.planta_id);
-      if (!hostPins || !hostPins.length) {
-        return { attached: false, x: bx, y: computeTerrainElevation(bx, bz), z: bz };
-      }
-      // Choose the nearest rendered host pin to the photo observation
-      var bestCrown = null, bestPinIdx = 0, bestD = Infinity;
-      for (var hp = 0; hp < hostPins.length; hp++) {
-        var hc = hostPins[hp];
-        if (!hc) continue;
-        var hd = Math.hypot(hc.x - bx, hc.z - bz);
-        if (hd < bestD) { bestD = hd; bestCrown = hc; bestPinIdx = hp; }
-      }
-      if (!bestCrown) {
-        return { attached: false, x: bx, y: computeTerrainElevation(bx, bz), z: bz };
-      }
-      var isFlower = bio.grupo_id === 'flores';
-      var slots = isFlower
-        ? (bestCrown.flowerSlots && bestCrown.flowerSlots.length ? bestCrown.flowerSlots : bestCrown.fruitSlots)
-        : (bestCrown.fruitSlots && bestCrown.fruitSlots.length ? bestCrown.fruitSlots : bestCrown.flowerSlots);
-      var slotKey = bio.planta_id + '#' + bestPinIdx + ':' + bio.grupo_id;
-      var used = usedSlotMap[slotKey] || [];
-      var chosen = null;
-      if (slots && slots.length) {
-        var prefAngle = bestD > 0.08 ? Math.atan2(bz - bestCrown.z, bx - bestCrown.x) : (hashString01(bio.id) * Math.PI * 2);
-        var bestSlotIdx = -1, bestAngDiff = Infinity;
-        for (var si = 0; si < slots.length; si++) {
-          if (used.indexOf(si) !== -1) continue;
-          var diff = Math.abs(Math.atan2(Math.sin(slots[si].angle - prefAngle), Math.cos(slots[si].angle - prefAngle)));
-          if (diff < bestAngDiff) { bestAngDiff = diff; bestSlotIdx = si; }
-        }
-        if (bestSlotIdx === -1) bestSlotIdx = used.length % slots.length;
-        used.push(bestSlotIdx);
-        usedSlotMap[slotKey] = used;
-        chosen = slots[bestSlotIdx];
-      } else {
-        var fAng = hashString01(bio.id + '/slot') * Math.PI * 2;
-        var fR = Math.max(0.14, bestCrown.tree.crownRadiusM * 0.65);
-        chosen = {
-          x: bestCrown.x + Math.cos(fAng) * fR,
-          y: bestCrown.y + Math.max(0.16, bestCrown.tree.heightM * 0.68),
-          z: bestCrown.z + Math.sin(fAng) * fR,
-          angle: fAng,
-          branchPt: [bestCrown.x, bestCrown.y + bestCrown.tree.heightM * 0.65, bestCrown.z],
-          arch: bestCrown.tree.profile
-        };
-      }
-      return {
-        attached: true,
-        crown: bestCrown,
-        plantId: bio.planta_id,
-        x: chosen.x,
-        y: chosen.y,
-        z: chosen.z,
-        angle: chosen.angle,
-        branchPt: chosen.branchPt,
-        arch: chosen.arch
-      };
-    }
-
     // Resolve all destinations before assigning routes, regardless of CSV order.
     for (var biPre = 0; biPre < visibleBio.length; biPre++) {
       var preBio = visibleBio[biPre];
@@ -8609,11 +8653,15 @@
       var pxPre = Number(preBio.mapa_x), pzPre = Number(preBio.mapa_y);
       if (!Number.isFinite(pxPre) || !Number.isFinite(pzPre)) continue;
       if (preBio.grupo_id === 'flores' || preBio.grupo_id === 'frutos') {
-        var attPre = resolveBioAttachment(preBio, pxPre, pzPre);
+        var attPre = resolveBioAttachment(preBio, pxPre, pzPre, crownIndex, usedSlotMap);
         bioAttachments.set(preBio.id, attPre);
         if (preBio.grupo_id === 'flores') {
-          var flSiteY = attPre.attached ? attPre.y : (attPre.y + (/girassol/.test(preBio.id) ? 1.28 : /mamoeiro/.test(preBio.id) ? 1.68 : /romazeira/.test(preBio.id) ? 1.12 : /gladiolo/.test(preBio.id) ? 0.72 : /mirra/.test(preBio.id) ? 0.68 : /acucena|amarilis|lirio|moreia/.test(preBio.id) ? 0.46 : 0.22));
-          mb.sites.push({ type: 'flower', x: attPre.x, y: flSiteY, z: attPre.z });
+          var offset = nature.flowerSite(preBio.id, attPre.attached);
+          var radians = (Number(preBio.rotacao_deg) || 0) * Math.PI / 180;
+          attPre.site = { type: 'flower', y: attPre.y + offset[1],
+            x: attPre.x + offset[0]*Math.cos(radians) - offset[2]*Math.sin(radians),
+            z: attPre.z + offset[0]*Math.sin(radians) + offset[2]*Math.cos(radians) };
+          mb.sites.push(attPre.site);
         }
       }
     }
@@ -8702,11 +8750,12 @@
           isSelected: isBioSelected,
           isHoveredExt: isBioHoveredExt,
           isBumping: isBioBumping,
-          x: rx,
+          x: att && att.site ? att.site.x : rx,
           y: markerY,
-          bodyY: (att && att.attached) ? ry : undefined,
+          bodyY: att ? (att.site ? att.site.y : att.attached ? ry : by + nature.fruitHeight(bio.id)) : undefined,
           baseY: (att && att.attached && att.crown) ? att.crown.y : by,
-          z: rz,
+          z: att && att.site ? att.site.z : rz,
+          approach: att && att.attached ? Math.atan2(rz - att.crown.z, rx - att.crown.x) : undefined,
           rotDeg: bioRotDeg,
           color: gMeta.color || '#f59e0b'
         });
@@ -8729,7 +8778,23 @@
     }
 
     var triangles = combineBuffers(groundMesh.triangles, mb.triData);
+    // Measure each moving mesh without its web, leaf or selection ring.
+    for (var actor of animals) {
+      var span = 0;
+      for (var axis = 0; axis < 3; axis++) {
+        var low = Infinity, high = -Infinity;
+        for (var v = actor.tri * 11 + axis; v < actor.triEnd * 11; v += 11) {
+          low = Math.min(low, triangles[v]);
+          high = Math.max(high, triangles[v]);
+        }
+        span = Math.max(span, high - low);
+      }
+      pickTargets[actor.target].span = span;
+    }
+    var blockers = buildSightBlockers(triangles, staticEnd);
     return {
+      blockers: blockers,
+      sightGroups: buildSightGroups(blockers),
       animals: animals,
       batches: state.cull ? buildBatches(triangles, animals, reserveStart, reserveEnd) : null,
       triangles: triangles,
@@ -8739,6 +8804,139 @@
       pickTargets: pickTargets,
       sun: sun
     };
+  }
+
+  function wildlifeLevel(x, z) {
+    var local = toHouseLocal(x, z);
+    return Math.abs(local.lx) <= 3.38 && local.lz >= -6.78 && local.lz <= 0.34 ? 1 : 0;
+  }
+
+  // Keep only substantial opaque surfaces from the terrain and buildings.
+  // The viewer releases the full vertex buffers after uploading to WebGL.
+  function buildSightBlockers(data, end) {
+    var faces = [];
+    for (var i = 0; i < end; i += 33) {
+      var material = data[i + 10];
+      if (data[i + 9] < 0.9 || (material > 0 && material < 5) || (material > 6 && material < 11)) continue;
+      var x = data[i], y = data[i+1], z = data[i+2];
+      var ax = data[i+11]-x, ay = data[i+12]-y, az = data[i+13]-z;
+      var bx = data[i+22]-x, by = data[i+23]-y, bz = data[i+24]-z;
+      // Squared cross product, excluding faces smaller than 100 cm².
+      if ((ay*bz-az*by)**2 + (az*bx-ax*bz)**2 + (ax*by-ay*bx)**2 < 0.0004) continue;
+      faces.push(x, y, z, ax, ay, az, bx, by, bz);
+    }
+    return new Float32Array(faces);
+  }
+
+  // Terrain, walls and furniture are emitted in spatially coherent runs.
+  // Bound each run once on the worker so the HUD skips whole rooms per ray.
+  var SIGHT_GROUP = 24 * 9;
+  function buildSightGroups(faces) {
+    var groups = new Float32Array(Math.ceil(faces.length / SIGHT_GROUP) * 6);
+    for (var start = 0, g = 0; start < faces.length; start += SIGHT_GROUP, g += 6) {
+      var end = Math.min(faces.length, start + SIGHT_GROUP);
+      for (var axis = 0; axis < 3; axis++) {
+        var low = Infinity, high = -Infinity;
+        for (var i = start + axis; i < end; i += 9) {
+          var a = faces[i], b = a + faces[i+3], c = a + faces[i+6];
+          low = Math.min(low, a, b, c);
+          high = Math.max(high, a, b, c);
+        }
+        groups[g+axis] = low - 0.001;
+        groups[g+axis+3] = high + 0.001;
+      }
+    }
+    return groups;
+  }
+
+  function clearSight(faces, eye, x, y, z, groups) {
+    var dx = x-eye[0], dy = y-eye[1], dz = z-eye[2];
+    if (!groups) return clearSegment(faces, eye, dx, dy, dz, 0, faces.length);
+    var x0 = Math.min(x, eye[0]), y0 = Math.min(y, eye[1]), z0 = Math.min(z, eye[2]);
+    var x1 = Math.max(x, eye[0]), y1 = Math.max(y, eye[1]), z1 = Math.max(z, eye[2]);
+    for (var g = 0, start = 0; g < groups.length; g += 6, start += SIGHT_GROUP) {
+      if (x1 < groups[g] || x0 > groups[g+3] || z1 < groups[g+2] || z0 > groups[g+5] ||
+          y1 < groups[g+1] || y0 > groups[g+4]) continue;
+      if (!clearSegment(faces, eye, dx, dy, dz, start, Math.min(start + SIGHT_GROUP, faces.length))) return false;
+    }
+    return true;
+  }
+
+  // Double-sided Möller–Trumbore segment test. A wall still blocks a
+  // marker when the walker stands closer than the camera clipping plane.
+  function clearSegment(faces, eye, dx, dy, dz, start, end) {
+    for (var i = start; i < end; i += 9) {
+      var ax = faces[i+3], ay = faces[i+4], az = faces[i+5];
+      var bx = faces[i+6], by = faces[i+7], bz = faces[i+8];
+      var px = dy*bz-dz*by, py = dz*bx-dx*bz, pz = dx*by-dy*bx;
+      var det = ax*px + ay*py + az*pz;
+      if (Math.abs(det) < 1e-8) continue;
+      var sx = eye[0]-faces[i], sy = eye[1]-faces[i+1], sz = eye[2]-faces[i+2];
+      var u = (sx*px + sy*py + sz*pz) / det;
+      if (u < 0 || u > 1) continue;
+      var qx = sy*az-sz*ay, qy = sz*ax-sx*az, qz = sx*ay-sy*ax;
+      var v = (dx*qx + dy*qy + dz*qz) / det;
+      if (v < 0 || u+v > 1) continue;
+      var fraction = (bx*qx + by*qy + bz*qz) / det;
+      if (fraction > 0.0001 && fraction < 0.9999) return false;
+    }
+    return true;
+  }
+
+  function onScreen(point, width, height) {
+    return point && point.visible && point.ndcZ >= -1 && point.ndcZ <= 1 &&
+      point.x >= 0 && point.x <= width && point.y >= 0 && point.y <= height;
+  }
+
+  function visibleInsect(faces, eye, t, body, width, height, seeking, groups) {
+    if (!onScreen(body, width, height) || insectPixels(t, body, height) < (seeking ? 2 : 8)) return false;
+    return Math.hypot(t.x-eye[0], t.bodyY-eye[1], t.z-eye[2]) <= WALK_HUD_PROXIMITY_DEFAULTS.expandedRadiusM &&
+      clearSight(faces, eye, t.x, t.bodyY, t.z, groups);
+  }
+
+  // The old marker floats above the model. Project and ray-test the
+  // actual specimen so a name cannot peek over an opaque wall on its own.
+  function sightHeight(t) {
+    if (t.bodyY !== undefined) return t.bodyY + (t.organismKind === 'dog' ? 0.42 : 0);
+    if (t.type === 'plant') {
+      var height = t.ontogeny ? t.ontogeny.heightM : t.y - t.baseY;
+      return t.baseY + Math.min(1.45, height * 0.72);
+    }
+    if (t.type === 'structure') return t.y;
+    if (t.grupo_id === 'flores' || t.grupo_id === 'frutos') return t.y - 0.06;
+    if (t.organismKind) return (t.y + t.baseY) / 2;
+    return t.baseY + 0.68;
+  }
+
+  function projectWalkTarget(mesh, t, eye, groundY, viewProj, width, height, seeking) {
+    var limit = WALK_HUD_PROXIMITY_DEFAULTS.expandedRadiusM;
+    var walkDist = computeWalkTargetDistanceM(t, eye[0], groundY, eye[2]);
+    if (walkDist > limit) return null;
+    var y = sightHeight(t);
+    var distance = Math.hypot(t.x - eye[0], y - eye[1], t.z - eye[2]);
+    if (t.type !== 'structure' && distance > limit) return null;
+    var body = projectWorldToScreen(viewProj, t.x, y, t.z, width, height);
+    if (!onScreen(body, width, height)) return null;
+    var radius = 0;
+    if (t.grupo_id === 'insetos') {
+      if (!visibleInsect(mesh.blockers, eye, t, body, width, height, seeking, mesh.sightGroups)) return null;
+      radius = insectPixels(t, body, height) / 2;
+    } else if (!clearSight(mesh.blockers, eye, t.x, y, t.z, mesh.sightGroups)) return null;
+
+    return {
+      target: t, body: body, sx: body.x, sy: body.y - radius - 12,
+      ndcZ: body.ndcZ, dist3d: distance, walkDistM: walkDist
+    };
+  }
+
+  var WALK_TAN = Math.tan(29 * Math.PI / 180);
+  function insectPixels(t, body, height) {
+    return t.span * height / (2 * WALK_TAN * body.w);
+  }
+
+  function insectZoom(span, distance, aspect) {
+    // Fill a little over a third of the short side, leaving room for legs and wings.
+    return clamp(Math.round(0.36 * Math.min(1, aspect) * distance * 2 * WALK_TAN / span), 2, 48);
   }
 
   // Preserve draw order for glass, shadows and leaf cutouts. Bound contiguous
@@ -9326,6 +9524,7 @@
 
     function enterMoveMode(explicitTarget) {
       var pick = explicitTarget || hoveredTarget || closestTarget;
+      closeLens();
       if (pick && grabMoveTarget(pick)) return true;
       moveMode.active = true;
       moveMode.phase = 'pick';
@@ -9466,7 +9665,80 @@
 
     var worker = null, workerFailed = false, building = false;
     var inspectedId = '', inspectUntil = 0, inspection = null;
+    var focusedSpecimen = null;
+    function isSpecimen(t) {
+      return t && (t.grupo_id === 'flores' || t.grupo_id === 'frutos');
+    }
     var sessionSeed = Math.random();
+    // The lens changes the projection only. Walking resumes at the same
+    // position and heading, and all other wildlife keeps its own clock.
+    var seeking = false, lens = null;
+    function notifyLens() {
+      sceneChanged = true;
+      hoveredTarget = null;
+      onHoverTarget(null, null);
+      onProximityDetail(null, null);
+      if (options.onLoupeChange) options.onLoupeChange(seeking || !!lens,
+        lens ? lens.target.label : '', lens ? lens.zoom : 1);
+    }
+
+    function closeLens() {
+      if (!seeking && !lens) return;
+      seeking = false;
+      lens = null;
+      inspectedId = '';
+      inspection = closestTarget = null;
+      notifyLens();
+    }
+
+    function lockLens(item) {
+      seeking = false;
+      inspectedId = '';
+      lens = { target: item.target, time: animationTime,
+        zoom: insectZoom(item.target.span, item.dist3d, hudCanvas.clientWidth / hudCanvas.clientHeight) };
+      closestTarget = item.target;
+      notifyLens();
+    }
+
+    function toggleLoupe() {
+      if (cameraMode !== 'walk' || moveMode.active) return;
+      if (lens || seeking) return closeLens();
+      var item = projectedItems.find(function (p) {
+        return p.target === closestTarget && p.target.grupo_id === 'insetos';
+      });
+      if (item) return lockLens(item);
+      seeking = true;
+      notifyLens();
+    }
+
+    function zoomLoupe(direction) {
+      if (!lens) return;
+      lens.zoom = clamp(Math.round(lens.zoom * (direction > 0 ? 1.25 : 0.8)), 2, 48);
+      notifyLens();
+    }
+
+    // A photo pin can be several metres from its rendered branch. Stand on
+    // the outward side of that branch, trying both sides of any intervening wall.
+    function frameSpecimen(mesh, target) {
+      var direction = target.approach === undefined ? Math.PI / 2 : target.approach;
+      var y = sightHeight(target);
+      for (var i = 0; i < 12; i++) {
+        var angle = direction + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 6;
+        var x = target.x + Math.cos(angle) * 0.9, z = target.z + Math.sin(angle) * 0.9;
+        if (x < 4 || x > 116.8 || z < 2.5 || z > 57.6) continue;
+        var surface = resolveWalkerSurface({ x: x, z: z, floorLevel: 0 });
+        var eye = [x, surface.y + surface.eyeOffset, z];
+        if (!clearSight(mesh.blockers, eye, target.x, y, target.z, mesh.sightGroups)) continue;
+        walkState.x = x;
+        walkState.z = z;
+        walkState.floorLevel = 0;
+        walkState.eyeOffset = surface.eyeOffset;
+        walkState.yawRad = Math.atan2(target.x - x, z - target.z);
+        walkState.pitchRad = Math.atan2(y - eye[1], 0.9);
+        return;
+      }
+    }
+
     function acceptWorld(mesh) {
       // Preserve a route through selection, lighting and filter refreshes
       // when all its destinations still exist at the same positions.
@@ -9497,6 +9769,25 @@
             Math.hypot(a.x - walkState.x, a.z - walkState.z));
         }
       }
+      if (lens) {
+        // A filter or new route can remove the subject from this sightline.
+        var next = mesh.animals.find(function (a) { return mesh.pickTargets[a.target].id === lens.target.id; });
+        if (next) wildlife.advance(next, 0);
+        if (!next || Math.hypot(next.x - lens.target.x, next.y - lens.target.bodyY, next.z - lens.target.z) > 0.001 ||
+            !clearSight(mesh.blockers, [walkState.x, resolveWalkerFloorY(walkState.x, walkState.z) + walkState.eyeOffset, walkState.z],
+              next.x, next.y, next.z, mesh.sightGroups)) {
+          closeLens();
+        } else {
+          lens.target = mesh.pickTargets[next.target];
+          lens.target.x = next.x;
+          lens.target.bodyY = next.y;
+          lens.target.z = next.z;
+        }
+      }
+      focusedSpecimen = inspectedId && cameraMode === 'walk' && mesh.pickTargets.find(function (t) {
+        return t.id === inspectedId && isSpecimen(t);
+      });
+      if (focusedSpecimen) frameSpecimen(mesh, focusedSpecimen);
       meshCache = mesh;
       hoveredTarget = null;
       sceneChanged = true;
@@ -9524,7 +9815,7 @@
       if (!workerFailed && window.Worker && optLm === window.LoteManager) {
         try {
           if (!worker) {
-            worker = new Worker('/lote/mesh-worker.js?v=65');
+            worker = new Worker('/lote/mesh-worker.js?v=68');
             worker.onmessage = function (e) {
               building = false;
               if (!meshDirty && !contextLost) acceptWorld(e.data);
@@ -9546,10 +9837,10 @@
     }
 
     function updateAnimals(dt) {
-      inspection = null;
+      inspection = focusedSpecimen && focusedSpecimen.id === inspectedId ? focusedSpecimen : null;
       for (var a of meshCache.animals) {
         var target = meshCache.pickTargets[a.target];
-        var examining = target.id === inspectedId && animationTime < inspectUntil;
+        var examining = lens ? target === lens.target : target.id === inspectedId && animationTime < inspectUntil;
         if (examining) inspection = target;
         wildlife.advance(a, examining ? 0 : dt);
         target.bodyY = a.y;
@@ -9570,7 +9861,8 @@
       var rate = a.mode === 'bird' ? 16 : a.mode === 'dog' ? 13 : a.mode === 'crawl' ? 5 : a.kind === 'bee' ? 31 : 11;
       gl.uniform4f(loc.uOrigin, a.home.x, a.home.y, a.home.z, type);
       gl.uniform4f(loc.uPose, a.x, a.y, a.z, a.yaw);
-      gl.uniform4f(loc.uAction, a.effort, animationTime * rate + a.seed * 6.28, a.pollen ? 1 : 0, a.scale);
+      var clock = lens && meshCache.pickTargets[a.target] === lens.target ? lens.time : animationTime;
+      gl.uniform4f(loc.uAction, a.effort, clock * rate + a.seed * 6.28, a.pollen ? 1 : 0, a.scale);
     }
 
     var planes = new Float32Array(24);
@@ -9637,6 +9929,8 @@
     }
 
     function applyWalkerMove(rawNextX, rawNextZ) {
+      inspectedId = '';
+      if (lens) closeLens();
       var prevFl = walkState.floorLevel || 0;
       var stepped = stepWalkerState(walkState, rawNextX, rawNextZ);
       walkState.x = stepped.x;
@@ -9662,7 +9956,12 @@
           -Math.cos(walkState.yawRad) * cosP
         ];
         var target = [eye[0] + dir[0], eye[1] + dir[1], eye[2] + dir[2]];
-        var projP = mat4Perspective((58 * Math.PI) / 180, aspect, 0.25, 220.0);
+        if (lens) {
+          target = [lens.target.x, lens.target.bodyY, lens.target.z];
+          // Looking vertically down needs a nonzero horizontal camera axis.
+          if (target[0] === eye[0] && target[2] === eye[2]) target[2] -= 0.00001;
+        }
+        var projP = mat4Perspective(2 * Math.atan(WALK_TAN / (lens ? lens.zoom : 1)), aspect, 0.25, 220.0);
         var viewP = mat4LookAt(eye, target, [0, 1, 0]);
         return { viewProj: mat4Multiply(projP, viewP), eye: eye };
       }
@@ -9715,11 +10014,15 @@
       var str = (pressedKeys.KeyD ? 1 : 0) - (pressedKeys.KeyA ? 1 : 0) + virtualMove.strafe;
       var turn = (pressedKeys.ArrowRight ? 1 : 0) - (pressedKeys.ArrowLeft ? 1 : 0) + virtualMove.turn;
       var moving = !!(turn || fwd || str);
+      if (walking !== moving) sceneChanged = true;
       if (moving && (!walking || hoveredTarget)) {
         hoveredTarget = null;
         onSceneMotion();
       }
-      if (moving) inspectedId = '';
+      if (moving) {
+        if (lens) closeLens();
+        inspectedId = '';
+      }
       walking = moving;
       walkState.yawRad += turn * 1.65 * dtSec;
       if (!fwd && !str) return;
@@ -9740,7 +10043,7 @@
     function positionPasses(viewProj, eye, width, height) {
       if (!talksLink) return false;
       var local = toHouseLocal(eye[0], eye[2]);
-      var visible = cameraMode === 'walk' && walkState.floorLevel === 2 && !inspection &&
+      var visible = cameraMode === 'walk' && walkState.floorLevel === 2 && !inspection && !seeking &&
         worldConfig.layerState.structures !== false && local.lz < 0.30 &&
         Math.hypot(local.lx + 3.42, local.lz - 0.32) < 3.9;
       if (visible) {
@@ -9757,7 +10060,9 @@
           bottom = Math.max(bottom, corner.y);
         }
         var cx = (left + right) / 2;
-        visible = cx > 0 && cx < width && top > 35 && top < height - 16;
+        var center = fromHouseLocal(-3.42, 0.32);
+        visible = cx > 0 && cx < width && top > 35 && top < height - 16 &&
+          clearSight(meshCache.blockers, eye, center.x, base + 1.1, center.z, meshCache.sightGroups);
         if (visible) {
           talksLink.style.transform = 'translate(' + Math.round(cx) + 'px,' + Math.round(top) + 'px) translateX(-50%)';
           talksLink.style.width = clamp(right - left, 44, width * 0.7) + 'px';
@@ -9779,36 +10084,97 @@
 
       projectedItems = [];
       recognizedHudItems = [];
-      var targets = meshCache.pickTargets;
-      if (cameraMode === 'walk' && !inspection && worldConfig.layerState.structures !== false) {
-        targets = visibleRoomTargets(eye, targets, walkState.floorLevel);
+      if (lens) {
+        closestTarget = lens.target;
+        onProximityDetail(null, null);
+        if (talksLink) talksLink.hidden = true;
+        var radius = Math.min(cssW, cssH) * 0.36;
+        ctx2d.beginPath();
+        ctx2d.rect(0, 0, cssW, cssH);
+        ctx2d.arc(cssW/2, cssH/2, radius, 0, 2*Math.PI);
+        ctx2d.fillStyle = 'rgba(4, 15, 28, 0.62)';
+        ctx2d.fill('evenodd');
+        ctx2d.beginPath();
+        ctx2d.arc(cssW/2, cssH/2, radius, 0, 2*Math.PI);
+        ctx2d.strokeStyle = '#99f6df';
+        ctx2d.lineWidth = 2;
+        ctx2d.stroke();
+        ctx2d.restore();
+        return;
       }
-      var walkGroundY = cameraMode === 'walk' ? resolveWalkerFloorY(walkState.x, walkState.z) : 2.4;
+      var targets = meshCache.pickTargets;
+      var candidate = null, aimRadius = Math.min(cssW, cssH) * 0.12;
+      var inWalk = cameraMode === 'walk';
+      var walkGroundY = inWalk ? resolveWalkerFloorY(walkState.x, walkState.z) : 0;
+      // Tabletop rays are parallel. Only query nearby focus items and
+      // visible landmarks, plus explicit selections on this overview.
+      var isoDY = inWalk ? 0 : eye[1] - computeTerrainElevation(isoState.targetX, isoState.targetZ) - 1;
       for (var i = 0; i < targets.length; i++) {
         var t = targets[i];
+        if (inWalk) {
+          if (seeking && t.grupo_id !== 'insetos') continue;
+          var entry = projectWalkTarget(meshCache, t, eye, walkGroundY, viewProj, cssW, cssH, seeking);
+          if (!entry) continue;
+          if (seeking) {
+            var offset = Math.hypot(entry.body.x - cssW / 2, entry.body.y - cssH / 2);
+            if (offset <= aimRadius) {
+              candidate = entry;
+              aimRadius = offset;
+            }
+            if (insectPixels(t, entry.body, cssH) < 8) continue;
+          }
+          // Do not offer hidden targets under the mobile controls, including
+          // to the keyboard and tap handlers that share this visible set.
+          if (touchControls && (entry.sy < 120 ||
+              (entry.sx < 190 && entry.sy > cssH - 190) ||
+              (entry.sx > cssW * 0.55 && entry.sy > cssH - 150))) continue;
+          projectedItems.push(entry);
+          continue;
+        }
+
+        var walkDistM = Math.hypot(t.x - isoState.targetX, t.z - isoState.targetZ);
+        var pointerOnly = walkDistM > WALK_HUD_PROXIMITY_DEFAULTS.expandedRadiusM &&
+          t.type !== 'structure' && !t.isSelected && !t.isHoveredExt && !t.isBumping && t !== inspection && !moveMode.active;
+        if (pointerOnly && !pointerLocal) continue;
+        if (!moveMode.active && t.grupo_id === 'insetos' && t.span * cssH / (2 * isoState.orthoHalfH) < 4) continue;
+        var isoY = sightHeight(t);
+        var body = projectWorldToScreen(viewProj, t.x, isoY, t.z, cssW, cssH);
+        if (!onScreen(body, cssW, cssH)) continue;
         var pr = projectWorldToScreen(viewProj, t.x, t.y, t.z, cssW, cssH);
-        if (!pr.visible) continue;
-        var dist3d = Math.hypot(t.x - eye[0], t.y - eye[1], t.z - eye[2]);
-        var walkDistM = cameraMode === 'walk'
-          ? computeWalkTargetDistanceM(t, walkState.x, walkGroundY, walkState.z)
-          : Math.hypot(t.x - isoState.targetX, t.z - isoState.targetZ);
-        projectedItems.push({
-          target: t,
-          sx: pr.x,
-          sy: pr.y,
-          body: t.bodyY === undefined ? null : projectWorldToScreen(viewProj, t.x, t.bodyY, t.z, cssW, cssH),
-          ndcZ: pr.ndcZ,
-          dist3d: dist3d,
-          walkDistM: walkDistM
-        });
+        if (!onScreen(pr, cssW, cssH)) continue;
+        var isoEntry = {
+          target: t, sx: pr.x, sy: pr.y, body: body, ndcZ: pr.ndcZ,
+          dist3d: Math.hypot(t.x - eye[0], isoY - eye[1], t.z - eye[2]), walkDistM: walkDistM
+        };
+        if (pointerOnly && targetPixelDistance(isoEntry, pointerLocal.sx, pointerLocal.sy) > 22) continue;
+        var isoEye = [t.x + eye[0] - isoState.targetX, isoY + isoDY, t.z + eye[2] - isoState.targetZ];
+        if (!clearSight(meshCache.blockers, isoEye, t.x, isoY, t.z, meshCache.sightGroups)) continue;
+        projectedItems.push(isoEntry);
+      }
+
+      if (candidate && !walking && !dragInfo && !lastPinchDist) {
+        lockLens(candidate);
+        ctx2d.restore();
+        return;
       }
 
       // Sort nearest first for clean label collision avoidance
       projectedItems.sort(function (a, b) { return a.walkDistM - b.walkDistM; });
 
+      if (hoveredTarget && !projectedItems.some(function (p) {
+        return p.target === hoveredTarget && pointerLocal && targetPixelDistance(p, pointerLocal.sx, pointerLocal.sy) <= 26;
+      })) {
+        hoveredTarget = null;
+        onHoverTarget(null, null);
+      }
       var inspecting = inspection && projectedItems.some(function (p) { return p.target === inspection; });
       var passesVisible = positionPasses(viewProj, eye, cssW, cssH);
       var occupiedBoxes = [];
+      if (inWalk) {
+        // Keep the compact labels clear of the walk pad and action buttons.
+        occupiedBoxes.push({ x: 0, y: cssH - 175, w: 166, h: 175 },
+          { x: cssW - 130, y: cssH - 130, w: 130, h: 130 });
+      }
 
       function canPlaceBox(x0, y0, w, h) {
         for (var k = 0; k < occupiedBoxes.length; k++) {
@@ -9838,26 +10204,26 @@
           cssW: cssW,
           cssH: cssH,
           touchControls: touchControls,
+          previousTarget: closestTarget,
+          hoveredTarget: hoveredTarget,
+          walking: walking || (dragInfo && dragInfo.moved) || lastPinchDist > 0,
           inspectedTarget: inspecting ? inspection : null
         });
-        recognizedHudItems = walkSelection.items;
-        closestTarget = (hoveredTarget && recognizedHudItems.some(function (r) { return isSamePickTarget(r.target, hoveredTarget); }))
-          ? hoveredTarget
-          : (walkSelection.primaryItem ? walkSelection.primaryItem.target : null);
+        closestTarget = walkSelection.primaryItem ? walkSelection.primaryItem.target : null;
         if (passesVisible) closestTarget = passes;
         activeDetailEntry = walkSelection.detailItem;
 
-        for (var wpIdx = 0; wpIdx < recognizedHudItems.length; wpIdx++) {
-          var wEntry = recognizedHudItems[wpIdx];
+        var primary = walkSelection.primaryItem;
+        for (var wpIdx = 0; wpIdx < walkSelection.items.length; wpIdx++) {
+          var wEntry = walkSelection.items[wpIdx];
+          // Avoid stacking the host-tree marker on top of its fruit or bloom.
+          if (wpIdx && Math.hypot(wEntry.sx-primary.sx, wEntry.sy-primary.sy) < 40) continue;
           var wTg = wEntry.target;
           var wIsHov = Boolean(isSamePickTarget(hoveredTarget, wTg) || wTg.isHoveredExt);
           var wIsClosest = isSamePickTarget(closestTarget, wTg);
           if (wIsClosest) closestDistM = wEntry.walkDistM;
           var wIsDetail = Boolean(activeDetailEntry && isSamePickTarget(activeDetailEntry.target, wTg));
-          if (touchControls && !wIsClosest && !wIsHov && !wTg.isSelected &&
-              ((wEntry.sx < 190 && wEntry.sy > cssH - 190) || (wEntry.sx > cssW * 0.55 && wEntry.sy > cssH - 150) || wEntry.sy < 120)) {
-            continue;
-          }
+          recognizedHudItems.push(wEntry);
           var wIsBump = Boolean((wIsHov || wTg.isBumping) && isHudPulseActive);
 
           if (wIsDetail || wIsHov || wIsClosest) {
@@ -9883,7 +10249,13 @@
           // Full detail card ONLY when really close (<= 1.0m radius!)
           if (wIsDetail) {
             var topInsetW = cssW < 760 ? 154 : cssW < 1100 ? 108 : 74;
-            if (wTg.type === 'plant') {
+            if (wTg.bio && wTg.bio.thumb_url) {
+              // The photo card already supplies the name, stage and action.
+              var cardX = clamp(wEntry.sx, 150, cssW - 150);
+              var cardY = Math.max(topInsetW + 90, wEntry.sy - 20);
+              activeDetailScreenBox = { x: cardX, y: cardY, bottomY: cardY };
+              canPlaceBox(cardX - 142, cardY - 122, 284, 122);
+            } else if (wTg.type === 'plant') {
               var plqW = wTg.lines || formatPlaqueLines(wTg.plant);
               var pwW = 244, phW = 70;
               var px0W = clamp(wEntry.sx - pwW * 0.5, 10, cssW - pwW - 10);
@@ -9951,10 +10323,11 @@
           var pillW = Math.min(cssW - 14, ctx2d.measureText(pillTxt).width + 14);
           var pillH = 20;
           var pillY = clamp(wEntry.sy - pillH - 7, touchControls ? 126 : 56, cssH - pillH - 48);
-          var minLeftX = (pillY > cssH - 170) ? 156 : 6;
-          var maxRightX = (pillY > cssH - 96) ? Math.max(minLeftX, cssW - pillW - 140) : (cssW - pillW - 6);
+          var minLeftX = (pillY > cssH - 199) ? 170 : 6;
+          var maxRightX = cssW - pillW - (pillY > cssH - 154 ? 134 : 6);
+          if (maxRightX < minLeftX) continue;
           var pillX = clamp(wEntry.sx - pillW * 0.5, minLeftX, Math.max(minLeftX, maxRightX));
-          if (!wIsClosest && !wIsHov && !canPlaceBox(pillX - 2, pillY - 2, pillW + 4, pillH + 4)) continue;
+          if (!canPlaceBox(pillX - 2, pillY - 2, pillW + 4, pillH + 4)) continue;
 
           ctx2d.fillStyle = wIsClosest ? 'rgba(15, 23, 42, 0.92)' : 'rgba(9, 13, 22, 0.78)';
           ctx2d.strokeStyle = wIsHov ? '#fbbf24' : (wIsClosest ? '#38bdf8' : (wTg.color || '#38bdf8'));
@@ -9984,7 +10357,7 @@
         onProximityDetail(null, null);
         // Isometric Diorama 3D: keep tabletop clean by showing only nearby focus items (2.8m -> 5.0m fallback, max 5),
         // structure landmarks, and explicitly hovered/selected/bumping items instead of 260 background dots!
-        closestTarget = inspecting ? inspection : findClosestDioramaTarget(projectedItems, targets, {
+        closestTarget = inspecting ? inspection : findClosestDioramaTarget(projectedItems, [], {
           hoveredTarget: hoveredTarget,
           cameraMode: cameraMode,
           pointerLocal: pointerLocal,
@@ -10017,7 +10390,7 @@
           if (inspecting && !isClosest) continue;
           var isHov = Boolean(isCanvasHov || tg.isHoveredExt);
           var isNearIso = isoNearSet.some(function (n) { return isSamePickTarget(n.target, tg); });
-          var showIsoMarker = isHov || isClosest || tg.isSelected || tg.isBumping || tg.type === 'structure' || isNearIso;
+          var showIsoMarker = moveMode.active || isHov || isClosest || tg.isSelected || tg.isBumping || tg.type === 'structure' || isNearIso;
           if (!showIsoMarker) continue;
           recognizedHudItems.push(item);
 
@@ -10204,17 +10577,26 @@
         ctx2d.strokeStyle = 'rgba(248, 250, 252, 0.45)';
         ctx2d.lineWidth = 1.2;
         ctx2d.beginPath();
-        ctx2d.arc(cx, cy, 5, 0, Math.PI * 2);
+        if (seeking) {
+          ctx2d.strokeStyle = '#99f6df';
+          ctx2d.lineWidth = 2;
+        }
+        ctx2d.arc(cx, cy, seeking ? Math.min(cssW, cssH) * 0.12 : 5, 0, Math.PI * 2);
         ctx2d.stroke();
       }
 
       ctx2d.restore();
     }
 
-    function drawSky(sun, aspect) {
+    function drawSky(sun, aspect, eye) {
       if (!skyProg) return;
       var yaw = cameraMode === 'walk' ? walkState.yawRad : isoState.yawRad;
       var pitch = cameraMode === 'walk' ? walkState.pitchRad : -isoState.pitchRad;
+      if (lens) {
+        var dx = lens.target.x - eye[0], dz = lens.target.z - eye[2];
+        yaw = Math.atan2(dx, -dz);
+        pitch = Math.atan2(lens.target.bodyY - eye[1], Math.hypot(dx, dz));
+      }
       var sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch);
       gl.disable(gl.DEPTH_TEST);
       gl.depthMask(false);
@@ -10222,7 +10604,8 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
       gl.enableVertexAttribArray(skyPosition);
       gl.vertexAttribPointer(skyPosition, 2, gl.FLOAT, false, 0, 0);
-      gl.uniform3fv(skyUniforms.uForward, [sy * cp, sp, -cy * cp]);
+      var zoom = lens ? lens.zoom : 1;
+      gl.uniform3fv(skyUniforms.uForward, [sy * cp * zoom, sp * zoom, -cy * cp * zoom]);
       gl.uniform3fv(skyUniforms.uRight, [cy, 0, sy]);
       gl.uniform3fv(skyUniforms.uUp, [-sy * sp, cp, cy * sp]);
       gl.uniform3fv(skyUniforms.uSunDir, sun.dir);
@@ -10267,7 +10650,7 @@
         gl.viewport(0, 0, glCanvas.width, glCanvas.height);
         gl.clearColor(sun.skyBg[0], sun.skyBg[1], sun.skyBg[2], 1.0);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-        drawSky(sun, dims.cssW / dims.cssH);
+        drawSky(sun, dims.cssW / dims.cssH, cam.eye);
 
         // 1. Draw solid & translucent triangles
         gl.useProgram(triProg);
@@ -10297,7 +10680,8 @@
         gl.uniform3fv(triLoc.uSkyBg, sun.skyBg);
         gl.uniform1f(triLoc.uNightBlend, sun.nightBlend);
         gl.uniform1f(triLoc.uTime, animationTime);
-        gl.uniform1f(triLoc.uHeartbeat, beat);
+        // The overview's filled selection discs can bury a seedling at eye level.
+        gl.uniform1f(triLoc.uHeartbeat, cameraMode === 'walk' ? 0 : beat);
         drawTriangles(cam.viewProj);
 
         // 2. Draw crisp architectural ink outlines
@@ -10325,15 +10709,11 @@
       var rect = hudCanvas.getBoundingClientRect();
       var sx = clientX - rect.left;
       var sy = clientY - rect.top;
-      var pool = (recognizedHudItems && recognizedHudItems.length > 0) || cameraMode === 'walk'
-        ? recognizedHudItems
-        : projectedItems;
+      var pool = recognizedHudItems;
       var best = null, bestDist = 22;
       for (var i = 0; i < pool.length; i++) {
         var entry = pool[i];
-        var d = Math.hypot(entry.sx - sx, entry.sy - sy);
-        var body = entry.body;
-        if (body && body.visible) d = Math.min(d, Math.hypot(body.x - sx, body.y - sy));
+        var d = targetPixelDistance(entry, sx, sy);
         if (d < bestDist) {
           bestDist = d;
           best = entry;
@@ -10480,7 +10860,11 @@
       dragInfo.lastX = e.clientX;
       dragInfo.lastY = e.clientY;
       if (Math.hypot(e.clientX - dragInfo.startX, e.clientY - dragInfo.startY) > 4) {
-        if (!dragInfo.moved) { inspectedId = ''; onSceneMotion(); }
+        if (!dragInfo.moved) {
+          if (lens) closeLens();
+          inspectedId = '';
+          onSceneMotion();
+        }
         dragInfo.moved = true;
       }
 
@@ -10520,17 +10904,22 @@
       var pressedTarget = dragInfo.pressedTarget;
       var wasMoveGroundDrag = Boolean(dragInfo.moveGroundDrag);
       dragInfo = null;
+      if (seeking || wasMoved) sceneChanged = true;
       if (wasMoveGroundDrag) {
         scheduleTransformPreview(true);
         return;
       }
       if (!wasMoved) {
         var picked = pressedTarget || pickAtClientPoint(e.clientX, e.clientY);
+        if (picked && !recognizedHudItems.some(function (p) { return p.target === picked; })) return;
         if (moveMode.active && moveMode.phase === 'pick') {
           if (picked) grabMoveTarget(picked);
           return;
         }
-        if (picked) {
+        if (picked && seeking) {
+          var hit = projectedItems.find(function (p) { return p.target === picked; });
+          if (hit && picked.grupo_id === 'insetos') lockLens(hit);
+        } else if (picked) {
           if (picked.type === 'plant') onSelectPlant(picked.id, picked.pinIndex);
           else if (picked.type === 'bio') onSelectBio(picked.id);
           else if (picked.type === 'structure') onSelectStructure(picked.id);
@@ -10542,6 +10931,7 @@
       clearTouchPointer(e.pointerId);
       if (dragInfo && dragInfo.pointerId === e.pointerId) {
         dragInfo = null;
+        sceneChanged = true;
       }
     });
 
@@ -10561,6 +10951,7 @@
       var rawDy = e.deltaMode === 1 ? e.deltaY * 16 : (e.deltaMode === 2 ? e.deltaY * 100 : e.deltaY);
       var clampedDy = clamp(rawDy, -50, 50);
       if (Math.abs(clampedDy) < 0.05) return;
+      if (lens) return zoomLoupe(-clampedDy);
       if (moveMode.active && moveMode.phase === 'editing' && moveMode.target && e.altKey) {
         rotateMoveTarget(clampedDy > 0 ? 5 : -5);
         return;
@@ -10585,6 +10976,16 @@
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
       if (typeof document !== 'undefined' && document.querySelector && document.querySelector('dialog[open]')) return;
 
+      if (cameraMode === 'walk' && e.code === 'KeyL') {
+        e.preventDefault();
+        if (!e.repeat) toggleLoupe();
+        return;
+      }
+      if (lens && ['+', '=', '-'].includes(e.key)) {
+        e.preventDefault();
+        zoomLoupe(e.key === '-' ? -1 : 1);
+        return;
+      }
       // [M] shortcut: Move & Rotate any tree, flower, fruit, organism, or drawn 3D structure!
       if (e.code === 'KeyM') {
         e.preventDefault();
@@ -10646,6 +11047,7 @@
       if (cameraMode === 'walk') {
         if (e.code === 'PageUp' || e.code === 'BracketRight') {
           e.preventDefault();
+          closeLens();
           var nextUp = walkState.floorLevel === 0 ? 2 : Math.min(3, walkState.floorLevel + 1);
           var jumpedUp = changeHouseFloor(walkState, nextUp);
           walkState.x = jumpedUp.x; walkState.z = jumpedUp.z; walkState.floorLevel = jumpedUp.floorLevel;
@@ -10654,6 +11056,7 @@
           onStatusAnnounce('Subiu para: ' + jumpedUp.floorLabel);
         } else if (e.code === 'PageDown' || e.code === 'BracketLeft') {
           e.preventDefault();
+          closeLens();
           var nextDn = walkState.floorLevel <= 1 ? 0 : (walkState.floorLevel - 1);
           var jumpedDn = changeHouseFloor(walkState, nextDn);
           walkState.x = jumpedDn.x; walkState.z = jumpedDn.z; walkState.floorLevel = jumpedDn.floorLevel;
@@ -10690,6 +11093,7 @@
         rafId = window.requestAnimationFrame(drawFrame);
       },
       stop: function () {
+        closeLens();
         isRunning = false;
         pressedKeys = {};
         virtualMove.forward = 0;
@@ -10704,6 +11108,7 @@
         return isRunning;
       },
       setMode: function (mode) {
+        closeLens();
         inspectedId = '';
         cameraMode = mode === 'walk' ? 'walk' : 'isometric';
         resetInput();
@@ -10744,6 +11149,7 @@
       lookAtSun: function () {
         if (cameraMode !== 'walk') return false;
         resetInput();
+        closeLens();
         var sun = computeSunState(worldConfig.sunHour, worldConfig.solarDate);
         walkState.yawRad = Math.atan2(sun.dir[0], -sun.dir[2]);
         walkState.pitchRad = clamp(Math.asin(sun.dir[1]), -1.48, 1.48);
@@ -10762,6 +11168,7 @@
         };
       },
       setHouseFloor: function (targetFloor) {
+        closeLens();
         cameraMode = 'walk';
         var jumped = changeHouseFloor(walkState, targetFloor);
         walkState.x = jumped.x;
@@ -10775,6 +11182,7 @@
         return jumped;
       },
       focusWorldPoint: function (xm, zm, zoomHalfH, fourthArg) {
+        if (lens) closeLens();
         var isRawObs = Boolean(fourthArg && (fourthArg.grupo_id !== undefined || fourthArg.foto_url !== undefined));
         var opts = (!isRawObs && fourthArg && typeof fourthArg === 'object') ? fourthArg : {};
         var observation = isRawObs ? fourthArg : (opts.observation || null);
@@ -10797,6 +11205,7 @@
         if (cameraMode === 'walk' || opts.syncBothModes) {
           var prevFl = walkState.floorLevel || 0;
           if (opts.walkPose && Number.isFinite(Number(opts.walkPose.x)) && Number.isFinite(Number(opts.walkPose.z))) {
+            inspectedId = '';
             walkState.x = clamp(Number(opts.walkPose.x), 4, 116.8);
             walkState.z = clamp(Number(opts.walkPose.z), 2.5, 57.6);
             walkState.floorLevel = Number(opts.walkPose.floorLevel) || 0;
@@ -10805,9 +11214,9 @@
               : Math.atan2(nx - walkState.x, -(nz - walkState.z));
             walkState.pitchRad = Number.isFinite(Number(opts.walkPose.pitchRad)) ? Number(opts.walkPose.pitchRad) : -0.05;
           } else {
-            // Look down at the enlarged specimen when opening a field observation, or stand comfortably back facing trees/structures.
+            // Frame the rendered observation, or stand back facing trees and structures.
             var kind = observation && nature && nature.kindOf && nature.kindOf(observation);
-            walkState.floorLevel = 0;
+            walkState.floorLevel = kind && worldConfig.layerState.structures !== false ? wildlifeLevel(nx, nz) : 0;
             if (kind) {
               var offset = kind === 'dog' ? 1.42 : 0.98;
               walkState.x = clamp(nx - offset, 4, 116.8);
@@ -10828,6 +11237,10 @@
                 Math.hypot(nx - walkState.x, nz - walkState.z));
             } else {
               walkState.pitchRad = -0.06;
+              if (isSpecimen(live)) {
+                focusedSpecimen = live;
+                frameSpecimen(meshCache, live);
+              }
             }
           }
           var surfF = resolveWalkerSurface(walkState);
@@ -10838,6 +11251,7 @@
         }
       },
       teleportWalkPreset: function (presetId) {
+        closeLens();
         inspectedId = '';
         var pr = WALK_PRESETS.find(function (p) { return p.id === presetId; }) || WALK_PRESETS[0];
         cameraMode = 'walk';
@@ -10870,6 +11284,8 @@
           return !['reducedMotion', 'heartbeatToken', 'triggerHeartbeat', 'exploredPoint'].includes(k);
         })) meshDirty = true;
       },
+      toggleLoupe: toggleLoupe,
+      zoomLoupe: zoomLoupe,
       getClosestTarget: function () {
         return closestTarget;
       },
@@ -10933,6 +11349,10 @@
     sampleDroneDtmResidual: sampleDroneDtmResidual,
     computeTerrainElevation: computeTerrainElevation,
     computeHeartbeatScale: computeHeartbeatScale,
+    insectZoom: insectZoom,
+    visibleInsect: visibleInsect,
+    clearSight: clearSight,
+    projectWalkTarget: projectWalkTarget,
     WALK_HUD_PROXIMITY_DEFAULTS: WALK_HUD_PROXIMITY_DEFAULTS,
     computeWalkTargetDistanceM: computeWalkTargetDistanceM,
     selectWalkProximityHudItems: selectWalkProximityHudItems,
@@ -10946,6 +11366,8 @@
     mat4Invert: mat4Invert,
     unprojectScreenToGround: unprojectScreenToGround,
     projectWorldToScreen: projectWorldToScreen,
+    buildSpecimenMesh: buildSpecimenMesh,
+    createProgram: createProgram,
     buildParaisoWorldMeshes: buildParaisoWorldMeshes,
     createDioramaViewer: createDioramaViewer
   };

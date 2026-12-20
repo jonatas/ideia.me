@@ -6,6 +6,7 @@ image: images/lote-aereo.jpg
 permalink: /lote/
 ---
 
+<link rel="stylesheet" href="/assets/css/lote-catalog.css?v=1">
 <style>
   :root {
     --lote-card-bg: rgba(22, 27, 38, 0.88);
@@ -367,6 +368,25 @@ permalink: /lote/
     min-inline-size: 0;
   }
 
+  #btn-hud-flora {
+    pointer-events: auto;
+    inline-size: auto;
+    min-inline-size: 44px;
+    block-size: 44px;
+    gap: 0.45rem;
+    padding-inline: 0.8rem;
+    border: 1px solid #47736b;
+    border-radius: 13px;
+    background: linear-gradient(155deg, #142f36, #091421);
+    color: #dcfce7;
+    font: 600 0.82rem system-ui, sans-serif;
+  }
+  #btn-hud-flora:hover { border-color: #6ee7b7; }
+  @media (max-width: 1050px) {
+    #btn-hud-flora { padding-inline: 0; }
+    #btn-hud-flora span { display: none; }
+  }
+
   .hud-top-actions-toolbar {
     margin-inline-start: auto;
     padding: 3px;
@@ -559,7 +579,8 @@ permalink: /lote/
       width: auto !important;
     }
     .map-cmdk-bar {
-      width: min(260px, calc(100vw - 4.5rem));
+      /* Leave space for the catalog and the mobile navigation toggle. */
+      width: min(260px, calc(100vw - 9rem));
     }
     .map-cmdk-input {
       font-size: 1rem !important;
@@ -967,6 +988,8 @@ permalink: /lote/
     display: none !important;
   }
 
+  .map-point-thumb-tooltip > div { min-width: 0; overflow-wrap: anywhere; }
+  .map-point-thumb-tooltip .text-truncate { white-space: normal; }
   .map-point-thumb-tooltip img {
     width: 84px;
     height: 63px;
@@ -1337,8 +1360,25 @@ permalink: /lote/
   /* Keep the scene edge-to-edge; secondary controls remain available on demand via top HUD icons. */
   .lote-diorama-stage .diorama-top-bar { top: 3.85rem; right: max(0.55rem, env(safe-area-inset-right, 0px)); z-index: 22; }
   .lote-diorama-stage:not(.controls-open) .diorama-top-bar { display: none !important; }
-  .diorama-inspect-action { position: absolute; right: max(.65rem, env(safe-area-inset-right)); bottom: max(.65rem, env(safe-area-inset-bottom)); z-index: 7; min-height: 48px; background: #111d2e; }
-  .diorama-touch-hint { position: absolute; bottom: 4rem; right: 1rem; max-width: 42%; z-index: 5; color: #fff; background: #090d16d9; padding: .5rem .7rem; border-radius: 10px; pointer-events: none; font-size: .8rem; }
+  .diorama-observation { display: grid; gap: 6px; justify-items: end; position: absolute; right: max(.65rem, env(safe-area-inset-right)); bottom: max(.65rem, env(safe-area-inset-bottom)); z-index: 7; }
+  .diorama-observation button { min-height: 46px; min-width: 46px; background: #111d2e; }
+  .diorama-observation button:hover { background: #233e54; }
+  .diorama-observation button[aria-pressed="true"] { background: #084638; color: #99f6df; }
+  .diorama-observation button:disabled { color: #94a3b8; cursor: default; }
+  #diorama-loupe-zoom { display: flex; gap: 4px; }
+  #diorama-loupe-zoom[hidden], .lote-diorama-stage:not(.is-walk) #btn-diorama-loupe,
+  .lote-diorama-stage.has-loupe .diorama-touch-hint { display: none; }
+  #diorama-loupe-status:not(:empty) {
+    position: absolute; top: calc(100% + .6rem); left: 50%; transform: translateX(-50%);
+    width: max-content; max-width: 90%; padding: .45rem .85rem; text-align: center;
+    color: #ccfbf1; background: #0b1d29f5; border: 1px solid #5eead4; border-radius: 1rem;
+    pointer-events: none; font: 700 .84rem/1.3 system-ui, sans-serif;
+  }
+  #diorama-loupe-status:empty { position: absolute; }
+  @media (max-height: 500px) {
+    #diorama-loupe-status:not(:empty) { position: fixed; top: auto; bottom: 1rem; max-width: 40%; }
+  }
+  .diorama-touch-hint { position: absolute; bottom: 7rem; right: 1rem; max-width: 42%; z-index: 5; color: #fff; background: #090d16d9; padding: .5rem .7rem; border-radius: 10px; pointer-events: none; font-size: .8rem; }
   .lote-diorama-stage:not(.is-walk) .diorama-touch-hint { display: none; }
   .lote-map-panel.is-3d.map-fullscreen-active > :not(.map-studio-body),
   .lote-map-panel.is-3d:fullscreen > :not(.map-studio-body),
@@ -1509,6 +1549,7 @@ permalink: /lote/
     font-size: 0.78rem;
   }
 
+  .lote-diorama-stage.is-move-mode .diorama-observation,
   .lote-diorama-stage.is-move-mode .diorama-touch-hint {
     display: none;
   }
@@ -3547,6 +3588,7 @@ permalink: /lote/
     <div class="lote-svg-viewport-wrapper mb-2">
       <!-- HUD Flutuante Unificado no Topo: Busca Única Cmd-K + Ícones Independentes (Vista/Caminhar, Hora, Estação, Camadas, Opções, Tela Cheia) -->
       <div id="map-overlay-hud-top" class="map-overlay-hud-top">
+        <span id="diorama-loupe-status" role="status" aria-live="polite" aria-atomic="true"></span>
         <div class="hud-top-left-cluster">
           <!-- 1. Busca Única Unificada Cmd-K (Plantas, Biodiversidade/Fauna/Fotos & Construções/Ateliê) -->
           <div id="map-cmdk-widget" class="map-cmdk-widget">
@@ -3577,6 +3619,20 @@ permalink: /lote/
               <div id="map-cmdk-results-list" class="map-results-scroll" role="listbox" aria-multiselectable="true" aria-label="Resultados unificados no mapa"></div>
             </div>
           </div>
+
+          <button type="button" id="btn-hud-flora" class="hud-icon-btn lote-pressable"
+                  aria-haspopup="dialog" aria-controls="lote-catalog" aria-label="Flores e frutos em 3D" title="Flores e frutos em 3D">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path fill="#6ee7b7" d="M11 13h2v6q2-4 9-4-2 7-10 8Q4 22 2 15q7 0 9 4Z"/>
+              <g fill="#f9a8d4">
+                <ellipse cx="12" cy="8" rx="3.2" ry="7.5"/>
+                <ellipse cx="12" cy="8" rx="3.2" ry="7.5" transform="rotate(60 12 8)"/>
+                <ellipse cx="12" cy="8" rx="3.2" ry="7.5" transform="rotate(120 12 8)"/>
+              </g>
+              <circle cx="12" cy="8" r="3" fill="#fde68a" stroke="#9d4a63"/>
+            </svg>
+            <span>Flores e frutos</span>
+          </button>
 
           <!-- Barra Flutuante de Seleção Persistente & Compartilhamento via URL -->
           <div id="map-selection-share-bar" class="map-selection-share-bar" hidden>
@@ -3642,7 +3698,7 @@ permalink: /lote/
             <!-- Ícone Independente: Estação do Ano, Data Solar & Porte -->
             <div class="hud-anchor-wrap">
               <button type="button" id="btn-hud-season" class="hud-icon-btn lote-pressable" aria-expanded="false" aria-controls="hud-season-popover" aria-label="Estação do ano, data solar e porte do pomar" title="Estação do ano e porte">
-                <i id="hud-season-icon" class="bi bi-flower1" style="color: #34d399;" aria-hidden="true"></i>
+                <i id="hud-season-icon" class="bi bi-sun-fill" style="color: #34d399;" aria-hidden="true"></i>
               </button>
               <div id="hud-season-popover" class="hud-popover-panel" role="group" aria-label="Estação do ano, data solar e crescimento do pomar" hidden>
                 <div class="diorama-calendar-row mb-2">
@@ -3669,6 +3725,7 @@ permalink: /lote/
               </div>
             </div>
 
+            {% if site.data.lote_soundscape.stems %}
             <!-- Ícone Independente: Paisagem Sonora Espacial 3D & Bioacústica Real (Dia / Noite + Ateliê) -->
             <div class="hud-anchor-wrap">
               <button type="button" id="btn-hud-soundscape" class="hud-icon-btn lote-pressable" aria-expanded="false" aria-controls="hud-soundscape-popover" aria-label="Paisagem sonora espacial e bioacústica do lote" title="Paisagem sonora &amp; bioacústica">
@@ -3734,6 +3791,7 @@ permalink: /lote/
                 </details>
               </div>
             </div>
+            {% endif %}
           </div>
 
           <span class="hud-toolbar-sep" role="separator" aria-orientation="vertical"></span>
@@ -3763,6 +3821,9 @@ permalink: /lote/
                   </div>
                 </div>
 
+                <button type="button" id="btn-layers-flora" class="lote-quick-chip lote-pressable mb-2" aria-haspopup="dialog">
+                  <i class="bi bi-flower1" aria-hidden="true"></i> Flores e frutos em 3D
+                </button>
                 <div id="lote-multilayer-toolbar" class="lote-layers-toolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="Camadas visíveis do mapa e catálogo">
                   <div class="lote-toolbar-group" role="group" aria-label="Mapa base e construções">
                     <button type="button" class="layer-toggle-chip lote-pressable" style="--layer-color: #38bdf8;" data-layer-id="structures" aria-pressed="true" title="Alternar camada de construções, caminhos de pedra e limites">
@@ -4824,13 +4885,26 @@ permalink: /lote/
 
       <!-- Stage Alternativo 3D: Diorama Isométrico (isomap.app) + Caminhar em 1ª Pessoa no Terreno -->
       <div id="lote-diorama-3d-stage" class="lote-diorama-stage" hidden>
-        <div id="lote-diorama-canvas-focus" class="lote-diorama-canvas-wrap" tabindex="0" role="application" aria-label="Diorama 3D interativo e caminhada em primeira pessoa pelo terreno de Paraíso. Use W A S D ou as setas para mover o mapa no Diorama 3D ou caminhar em 1ª pessoa, e arraste para navegar ou olhar ao redor.">
+        <div id="lote-diorama-canvas-focus" class="lote-diorama-canvas-wrap" tabindex="0" role="application" aria-label="Diorama 3D interativo e caminhada em primeira pessoa pelo terreno de Paraíso. Use W A S D ou as setas para mover o mapa no Diorama 3D ou caminhar em 1ª pessoa, e arraste para navegar ou olhar ao redor. Use L para observar insetos e Esc para fechar a lupa.">
           <canvas id="lote-diorama-gl-canvas"></canvas>
           <canvas id="lote-diorama-hud-canvas"></canvas>
           <a id="diorama-talks" href="/talks" aria-label="Crachás de conferências — ver palestras" aria-keyshortcuts="E" hidden><span>Palestras ↗</span></a>
         </div>
 
-        <button type="button" id="btn-diorama-touch-inspect" class="diorama-ctrl-btn diorama-inspect-action" aria-label="Ver detalhes do objeto mais próximo">Ver detalhes</button>
+        <div class="diorama-observation">
+          <div id="diorama-loupe-zoom" role="group" aria-label="Ampliação da lupa" hidden>
+            <button type="button" class="diorama-ctrl-btn" id="btn-loupe-out" aria-label="Diminuir ampliação" aria-keyshortcuts="-">−</button>
+            <button type="button" class="diorama-ctrl-btn" id="btn-loupe-in" aria-label="Aumentar ampliação" aria-keyshortcuts="+">+</button>
+          </div>
+          <button type="button" id="btn-diorama-loupe" class="diorama-ctrl-btn" aria-pressed="false" aria-keyshortcuts="L"
+                  aria-label="Lupa para observar insetos" title="Lupa (L) · Aponte para um inseto para pausar seus movimentos">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6m-3-3v6"/>
+            </svg>
+            <span id="diorama-loupe-label">Lupa</span>
+          </button>
+          <button type="button" id="btn-diorama-touch-inspect" class="diorama-ctrl-btn" aria-label="Ver detalhes do objeto mais próximo">Ver detalhes</button>
+        </div>
         <p class="diorama-touch-hint">Use as setas para andar · Arraste a cena para olhar · [M] Mover/Girar</p>
 
         <!-- Barra Flutuante de Mover & Girar em 3D (Atalho [M]) -->
@@ -5146,6 +5220,7 @@ permalink: /lote/
       <i class="bi bi-hammer" style="color: #c084fc;" aria-hidden="true"></i>
       <span>Ateliê &amp; Marcenaria</span>
     </button>
+    <button type="button" id="btn-catalog-flora" class="lote-quick-chip lote-pressable" aria-haspopup="dialog">Flores e frutos em 3D</button>
     <button type="button" id="btn-catalog-open-atelie" class="lote-quick-chip lote-pressable" style="border-color: rgba(192, 132, 252, 0.5); color: #e9d5ff;">
       <i class="bi bi-boxes" style="color: #c084fc;" aria-hidden="true"></i>
       <span>Vitrine Ateliê &amp; Dome-Builder ↗</span>
@@ -5623,6 +5698,8 @@ permalink: /lote/
   </div>
 </aside>
 
+{% include lote-catalog.html %}
+
 <!-- Modal Native Dialog para Ampliar Foto do Catálogo de Biodiversidade -->
 <dialog id="bio-photo-dialog" class="no-print" closedby="any" aria-labelledby="bio-dialog-title">
   <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
@@ -5634,6 +5711,7 @@ permalink: /lote/
     <button type="button" id="btn-close-bio-dialog" class="btn-close btn-close-white" aria-label="Fechar foto de biodiversidade"></button>
   </div>
 
+  <button type="button" id="btn-bio-compare" class="lote-quick-chip lote-pressable mb-2" aria-haspopup="dialog" hidden>Comparar foto e modelo 3D</button>
   <img id="bio-dialog-img" class="bio-dialog-photo mb-2" src="" alt="">
 
   <!-- Galeria rápida de ângulos relacionados (ex.: Domo vista externa, interior em mosaico e mandala de tijolos) -->
@@ -5900,11 +5978,12 @@ permalink: /lote/
 </script>
 
 <script src="/assets/js/lote-wildlife.js?v=3"></script>
-<script src="/assets/js/lote-nature.js?v=5"></script>
+<script src="/assets/js/lote-nature.js?v=7"></script>
 <script src="/assets/js/lote-stone.js?v=9"></script>
-<script src="/assets/js/lote-3d-diorama.js?v=67"></script>
+<script src="/assets/js/lote-3d-diorama.js?v=69"></script>
 <script src="/assets/js/lote-manager.js?v=52"></script>
-<script src="/assets/js/lote-soundscape.js?v=2"></script>
+<script src="/assets/js/lote-catalog.js?v=1"></script>
+{% if site.data.lote_soundscape.stems %}<script src="/assets/js/lote-soundscape.js?v=1"></script>{% endif %}
 <script>
   (function () {
     'use strict';
@@ -5926,6 +6005,8 @@ permalink: /lote/
           // In private browsing the in-memory simulation still works without storage.
         });
       }
+      var initialCatalog = new URLSearchParams(location.search).get('catalogo');
+      var compareBio = document.getElementById('btn-bio-compare');
       var Lote = window.LoteManager;
       if (!Lote) return;
 
@@ -6793,7 +6874,7 @@ permalink: /lote/
       var mapFloatZoomLabel = document.getElementById('map-float-zoom-label');
 
       var mobileCardsGrid = document.getElementById('mobile-plant-cards-grid');
-      var quickFilterChips = document.querySelectorAll('.lote-quick-chip');
+      var quickFilterChips = document.querySelectorAll('[data-quick-filter]');
 
       var activeFilters = {
         query: '',
@@ -8808,6 +8889,8 @@ permalink: /lote/
         if (!bioPhotoDialog) return;
         var bioObj = biodiversityItems.find(function (b) { return b.id === bioId; });
         if (!bioObj) return;
+        compareBio.hidden = !['flores', 'frutos'].includes(bioObj.grupo_id);
+        compareBio.dataset.id = bioId;
         if (Lote.hasValidCoords(bioObj)) {
           setExploredLocation(bioObj.mapa_x, bioObj.mapa_y, {
             label: bioObj.nome_popular,
@@ -9744,6 +9827,11 @@ permalink: /lote/
             return;
           }
         }
+        if (e.key === 'Escape' && loupeButton && loupeButton.getAttribute('aria-pressed') === 'true') {
+          e.preventDefault();
+          dioramaViewer.toggleLoupe();
+          return;
+        }
         if (e.key === 'Escape' && mapStudioPanel && mapStudioPanel.classList.contains('map-fullscreen-active') && !document.fullscreenElement) {
           mapStudioPanel.classList.remove('map-fullscreen-active');
           updateFullscreenButtonUI();
@@ -10677,6 +10765,29 @@ permalink: /lote/
       var dioramaStageEl = document.getElementById('lote-diorama-3d-stage');
       var dioramaGlCanvas = document.getElementById('lote-diorama-gl-canvas');
       var dioramaHudCanvas = document.getElementById('lote-diorama-hud-canvas');
+      var loupeButton = document.getElementById('btn-diorama-loupe');
+      var loupeLabel = document.getElementById('diorama-loupe-label');
+      var loupeStatus = document.getElementById('diorama-loupe-status');
+      var loupeZoom = document.getElementById('diorama-loupe-zoom');
+      var loupeIn = document.getElementById('btn-loupe-in');
+      var loupeOut = document.getElementById('btn-loupe-out');
+      loupeButton.addEventListener('click', function () { dioramaViewer.toggleLoupe(); });
+      loupeIn.addEventListener('click', function () { dioramaViewer.zoomLoupe(1); });
+      loupeOut.addEventListener('click', function () { dioramaViewer.zoomLoupe(-1); });
+
+      function updateLoupe(active, label, zoom) {
+        dioramaStageEl.classList.toggle('has-loupe', active);
+        loupeButton.setAttribute('aria-pressed', String(active));
+        loupeLabel.textContent = active ? 'Fechar lupa' : 'Lupa';
+        loupeButton.setAttribute('aria-label', active ? 'Fechar lupa' : 'Lupa para observar insetos');
+        loupeZoom.hidden = !label;
+        loupeIn.disabled = zoom >= 48;
+        loupeOut.disabled = zoom <= 2;
+        loupeStatus.textContent = label ? label + ' · ' + zoom + '× · Em pausa' :
+          active ? 'Aproxime-se e aponte o círculo para um inseto' : '';
+        if (!active) announceStatus('Lupa fechada');
+      }
+
       var talksLink = document.getElementById('diorama-talks');
       talksLink.addEventListener('click', function (event) {
         if (!navigator.onLine && navigator.serviceWorker && navigator.serviceWorker.controller) {
@@ -11132,6 +11243,7 @@ permalink: /lote/
           glCanvas: dioramaGlCanvas,
           hudCanvas: dioramaHudCanvas,
           talksLink: talksLink,
+          onLoupeChange: updateLoupe,
           loteManager: Lote,
           onSelectPlant: function (plantId, pinIdx) {
             selectPlantInSpotlight(plantId, pinIdx || 0, {
@@ -11778,7 +11890,7 @@ permalink: /lote/
           sColor = '#38bdf8';
         } else if (md === '09-22' || (mNum >= 9 && mNum <= 11 && md !== '12-21')) {
           seasonName = 'Primavera';
-          sIconClass = 'bi bi-flower1';
+          sIconClass = 'bi bi-tree-fill';
           sColor = '#f472b6';
         }
         if (hudSeasonIcon) {
@@ -13806,6 +13918,30 @@ permalink: /lote/
       }
 
       restoreStateFromUrlOnBoot();
+
+      function openSpecimens(id) {
+        if (mapCmdkPanel && !mapCmdkPanel.hidden) setCmdkPanelOpen(false);
+        closeAllHudPopovers(false);
+        window.LoteCatalog.open({
+          records: function () { return biodiversityItems; },
+          scene: function () { return { plants: plants, year: dioramaGrowthYear, solarDate: dioramaSolarDate }; },
+          visit: function (bio) {
+            activeLayerState.plants = true;
+            if (activeBaseView !== 'walk') setBaseViewMode('walk');
+            commitUnifiedSearchNavigation({ kind: 'bio', id: bio.id, raw: bio,
+              title: bio.nome_popular, hasCoords: true, x: +bio.mapa_x, y: +bio.mapa_y });
+            if (!isMapFullscreen()) dioramaStageEl.scrollIntoView({ block: 'center' });
+          }
+        }, id);
+      }
+      ['btn-hud-flora', 'btn-layers-flora', 'btn-catalog-flora'].forEach(function (id) {
+        document.getElementById(id).addEventListener('click', function () { openSpecimens(); });
+      });
+      compareBio.addEventListener('click', function () {
+        bioPhotoDialog.close();
+        openSpecimens(compareBio.dataset.id);
+      });
+      if (initialCatalog !== null) openSpecimens(initialCatalog);
 
       // Print Plaques: ensures secondary drawer is open during print so all 4-line plaques print cleanly
       var btnPrint = document.getElementById('btn-print-plaques');
