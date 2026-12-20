@@ -367,6 +367,25 @@ permalink: /lote/
     min-inline-size: 0;
   }
 
+  #btn-hud-flora {
+    pointer-events: auto;
+    inline-size: auto;
+    min-inline-size: 44px;
+    block-size: 44px;
+    gap: 0.45rem;
+    padding-inline: 0.8rem;
+    border: 1px solid #47736b;
+    border-radius: 13px;
+    background: linear-gradient(155deg, #142f36, #091421);
+    color: #dcfce7;
+    font: 600 0.82rem system-ui, sans-serif;
+  }
+  #btn-hud-flora:hover { border-color: #6ee7b7; }
+  @media (max-width: 1050px) {
+    #btn-hud-flora { padding-inline: 0; }
+    #btn-hud-flora span { display: none; }
+  }
+
   .hud-top-actions-toolbar {
     margin-inline-start: auto;
     padding: 3px;
@@ -559,7 +578,8 @@ permalink: /lote/
       width: auto !important;
     }
     .map-cmdk-bar {
-      width: min(260px, calc(100vw - 4.5rem));
+      /* Leave space for the catalog and the mobile navigation toggle. */
+      width: min(260px, calc(100vw - 9rem));
     }
     .map-cmdk-input {
       font-size: 1rem !important;
@@ -3599,6 +3619,20 @@ permalink: /lote/
             </div>
           </div>
 
+          <button type="button" id="btn-hud-flora" class="hud-icon-btn lote-pressable"
+                  aria-haspopup="dialog" aria-controls="lote-catalog" aria-label="Flores e frutos em 3D" title="Flores e frutos em 3D">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path fill="#6ee7b7" d="M11 13h2v6q2-4 9-4-2 7-10 8Q4 22 2 15q7 0 9 4Z"/>
+              <g fill="#f9a8d4">
+                <ellipse cx="12" cy="8" rx="3.2" ry="7.5"/>
+                <ellipse cx="12" cy="8" rx="3.2" ry="7.5" transform="rotate(60 12 8)"/>
+                <ellipse cx="12" cy="8" rx="3.2" ry="7.5" transform="rotate(120 12 8)"/>
+              </g>
+              <circle cx="12" cy="8" r="3" fill="#fde68a" stroke="#9d4a63"/>
+            </svg>
+            <span>Flores e frutos</span>
+          </button>
+
           <!-- Barra Flutuante de Seleção Persistente & Compartilhamento via URL -->
           <div id="map-selection-share-bar" class="map-selection-share-bar" hidden>
             <div id="map-selection-tags" class="d-inline-flex flex-wrap align-items-center gap-1"></div>
@@ -3663,7 +3697,7 @@ permalink: /lote/
             <!-- Ícone Independente: Estação do Ano, Data Solar & Porte -->
             <div class="hud-anchor-wrap">
               <button type="button" id="btn-hud-season" class="hud-icon-btn lote-pressable" aria-expanded="false" aria-controls="hud-season-popover" aria-label="Estação do ano, data solar e porte do pomar" title="Estação do ano e porte">
-                <i id="hud-season-icon" class="bi bi-flower1" style="color: #34d399;" aria-hidden="true"></i>
+                <i id="hud-season-icon" class="bi bi-sun-fill" style="color: #34d399;" aria-hidden="true"></i>
               </button>
               <div id="hud-season-popover" class="hud-popover-panel" role="group" aria-label="Estação do ano, data solar e crescimento do pomar" hidden>
                 <div class="diorama-calendar-row mb-2">
@@ -6838,7 +6872,7 @@ permalink: /lote/
       var mapFloatZoomLabel = document.getElementById('map-float-zoom-label');
 
       var mobileCardsGrid = document.getElementById('mobile-plant-cards-grid');
-      var quickFilterChips = document.querySelectorAll('.lote-quick-chip');
+      var quickFilterChips = document.querySelectorAll('[data-quick-filter]');
 
       var activeFilters = {
         query: '',
@@ -11854,7 +11888,7 @@ permalink: /lote/
           sColor = '#38bdf8';
         } else if (md === '09-22' || (mNum >= 9 && mNum <= 11 && md !== '12-21')) {
           seasonName = 'Primavera';
-          sIconClass = 'bi bi-flower1';
+          sIconClass = 'bi bi-tree-fill';
           sColor = '#f472b6';
         }
         if (hudSeasonIcon) {
@@ -13880,8 +13914,8 @@ permalink: /lote/
       restoreStateFromUrlOnBoot();
 
       function openSpecimens(id) {
+        if (mapCmdkPanel && !mapCmdkPanel.hidden) setCmdkPanelOpen(false);
         closeAllHudPopovers(false);
-        if (walkInputs) stopVirtualWalk();
         window.LoteCatalog.open({
           records: function () { return biodiversityItems; },
           scene: function () { return { plants: plants, year: dioramaGrowthYear, solarDate: dioramaSolarDate }; },
@@ -13894,8 +13928,9 @@ permalink: /lote/
           }
         }, id);
       }
-      document.getElementById('btn-layers-flora').addEventListener('click', function () { openSpecimens(); });
-      document.getElementById('btn-catalog-flora').addEventListener('click', function () { openSpecimens(); });
+      ['btn-hud-flora', 'btn-layers-flora', 'btn-catalog-flora'].forEach(function (id) {
+        document.getElementById(id).addEventListener('click', function () { openSpecimens(); });
+      });
       compareBio.addEventListener('click', function () {
         bioPhotoDialog.close();
         openSpecimens(compareBio.dataset.id);

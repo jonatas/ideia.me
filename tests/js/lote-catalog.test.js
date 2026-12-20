@@ -38,3 +38,15 @@ test('Catalog and worker modules have matching offline cache keys', () => {
     if (!key.includes('catalog')) assert.ok(read('lote/mesh-worker.js').includes("'" + url + "'"));
   }
 });
+
+test('The map has a dedicated catalog opener independent of the seasonal icon and filters', () => {
+  const page = fs.readFileSync(path.join(root, 'lote.html'), 'utf8');
+  const searchArea = page.slice(page.indexOf('id="map-cmdk-widget"'), page.indexOf('id="map-selection-share-bar"'));
+  const opener = searchArea.match(/<button[^>]*id="btn-hud-flora"[^>]*>[\s\S]*?<\/button>/)?.[0];
+  assert.ok(opener, 'catalog must be accessible without expanding Layers');
+  assert.match(opener, /aria-controls="lote-catalog"/);
+  assert.match(opener, /aria-haspopup="dialog"/);
+  assert.match(opener, /<svg\b/, 'the flower remains available without the icon font');
+  assert.doesNotMatch(opener, /hud-season-icon|data-quick-filter/);
+  assert.doesNotMatch(page, /id="hud-season-icon"[^>]*bi-flower/);
+});
