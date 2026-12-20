@@ -1739,6 +1739,7 @@
           base = lerp(0.16, 0.76, smoothstep(0.65, 6.5, tree.heightM));
         }
         var crown = { tree: tree, x: x, y: y, z: z, radius: tree.crownRadiusM,
+          rotDeg: Number(pin.rotDeg) || 0,
           bottom: y + tree.heightM * base, top: y + tree.heightM, neighbours: [] };
         crowns.push(crown);
         return crown;
@@ -3208,6 +3209,76 @@
     ]);
   }
 
+  function mat4Invert(m) {
+    var out = new Float32Array(16);
+    var m00 = m[0], m01 = m[1], m02 = m[2], m03 = m[3];
+    var m10 = m[4], m11 = m[5], m12 = m[6], m13 = m[7];
+    var m20 = m[8], m21 = m[9], m22 = m[10], m23 = m[11];
+    var m30 = m[12], m31 = m[13], m32 = m[14], m33 = m[15];
+    var b00 = m00 * m11 - m01 * m10, b01 = m00 * m12 - m02 * m10;
+    var b02 = m00 * m13 - m03 * m10, b03 = m01 * m12 - m02 * m11;
+    var b04 = m01 * m13 - m03 * m11, b05 = m02 * m13 - m03 * m12;
+    var b06 = m20 * m31 - m21 * m30, b07 = m20 * m32 - m22 * m30;
+    var b08 = m20 * m33 - m23 * m30, b09 = m21 * m32 - m22 * m31;
+    var b10 = m21 * m33 - m23 * m31, b11 = m22 * m33 - m23 * m32;
+    var det = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
+    if (!det || Math.abs(det) < 1e-12) return null;
+    det = 1.0 / det;
+    out[0] = (m11 * b11 - m12 * b10 + m13 * b09) * det;
+    out[1] = (m02 * b10 - m01 * b11 - m03 * b09) * det;
+    out[2] = (m31 * b05 - m32 * b04 + m33 * b03) * det;
+    out[3] = (m22 * b04 - m21 * b05 - m23 * b03) * det;
+    out[4] = (m12 * b08 - m10 * b11 - m13 * b07) * det;
+    out[5] = (m00 * b11 - m02 * b08 + m03 * b07) * det;
+    out[6] = (m32 * b02 - m30 * b05 - m33 * b01) * det;
+    out[7] = (m20 * b05 - m22 * b02 + m23 * b01) * det;
+    out[8] = (m10 * b10 - m11 * b08 + m13 * b06) * det;
+    out[9] = (m01 * b08 - m00 * b10 - m03 * b06) * det;
+    out[10] = (m30 * b04 - m31 * b02 + m33 * b00) * det;
+    out[11] = (m21 * b02 - m20 * b04 - m23 * b00) * det;
+    out[12] = (m11 * b07 - m10 * b09 - m12 * b06) * det;
+    out[13] = (m00 * b09 - m01 * b07 + m02 * b06) * det;
+    out[14] = (m31 * b01 - m30 * b03 - m32 * b00) * det;
+    out[15] = (m20 * b03 - m21 * b01 + m22 * b00) * det;
+    return out;
+  }
+
+  function unprojectScreenToGround(viewProj, ndcX, ndcY, seedY) {
+    var inv = mat4Invert(viewProj);
+    if (!inv) return null;
+    function unproj(zNdc) {
+      var x = inv[0] * ndcX + inv[4] * ndcY + inv[8] * zNdc + inv[12];
+      var y = inv[1] * ndcX + inv[5] * ndcY + inv[9] * zNdc + inv[13];
+      var z = inv[2] * ndcX + inv[6] * ndcY + inv[10] * zNdc + inv[14];
+      var w = inv[3] * ndcX + inv[7] * ndcY + inv[11] * zNdc + inv[15];
+      if (!Number.isFinite(w) || Math.abs(w) < 1e-8) return null;
+      return [x / w, y / w, z / w];
+    }
+    var nearPt = unproj(-1);
+    var farPt = unproj(1);
+    if (!nearPt || !farPt) return null;
+    var dx = farPt[0] - nearPt[0], dy = farPt[1] - nearPt[1], dz = farPt[2] - nearPt[2];
+    if (Math.abs(dy) < 1e-5) return null;
+    var targetY = Number.isFinite(Number(seedY)) ? Number(seedY) : 2.6;
+    var t = (targetY - nearPt[1]) / dy;
+    if (!Number.isFinite(t) || t < 0) return null;
+    var gx = clamp(nearPt[0] + dx * t, 2, 118);
+    var gz = clamp(nearPt[2] + dz * t, 0, 58);
+    // 5 fixed-point refinements converge cleanly onto sloped Paraíso terrain
+    for (var it = 0; it < 5; it++) {
+      var terrY = computeTerrainElevation(gx, gz);
+      var nt = (terrY - nearPt[1]) / dy;
+      if (!Number.isFinite(nt) || nt < 0) break;
+      gx = clamp(nearPt[0] + dx * nt, 2, 118);
+      gz = clamp(nearPt[2] + dz * nt, 0, 58);
+    }
+    return {
+      x: Math.round(gx * 10) / 10,
+      y: computeTerrainElevation(gx, gz),
+      z: Math.round(gz * 10) / 10
+    };
+  }
+
   function projectWorldToScreen(viewProj, wx, wy, wz, viewportW, viewportH) {
     var x = viewProj[0] * wx + viewProj[4] * wy + viewProj[8]  * wz + viewProj[12];
     var y = viewProj[1] * wx + viewProj[5] * wy + viewProj[9]  * wz + viewProj[13];
@@ -3523,6 +3594,39 @@
       addTri(b, e2, e3, col, fl); addTri(b, e3, e0, col, fl);
     }
 
+    function transformRange(startTriFloat, startLineFloat, cx, cz, dx, dy, dz, rotRad) {
+      var dX = Number(dx) || 0, dY = Number(dy) || 0, dZ = Number(dz) || 0;
+      var rad = Number(rotRad) || 0;
+      if (Math.abs(dX) < 1e-5 && Math.abs(dY) < 1e-5 && Math.abs(dZ) < 1e-5 && Math.abs(rad) < 1e-5) return;
+      var cosR = Math.cos(rad), sinR = Math.sin(rad);
+      var pageSize = 11 * 16384;
+      for (var idx = startTriFloat; idx < triData.length; idx += 11) {
+        var pIdx = Math.floor(idx / pageSize);
+        var loc = idx - pIdx * pageSize;
+        var arr = pages[pIdx];
+        var rx = arr[loc] - cx, rz = arr[loc + 2] - cz;
+        arr[loc] = cx + rx * cosR - rz * sinR + dX;
+        arr[loc + 1] += dY;
+        arr[loc + 2] = cz + rx * sinR + rz * cosR + dZ;
+        var mat = arr[loc + 10];
+        if (mat === 9 || mat === 10) {
+          var crx = arr[loc + 3] - cx, crz = arr[loc + 5] - cz;
+          arr[loc + 3] = cx + crx * cosR - crz * sinR + dX;
+          arr[loc + 5] = cz + crx * sinR + crz * cosR + dZ;
+        } else {
+          var nx = arr[loc + 3], nz = arr[loc + 5];
+          arr[loc + 3] = nx * cosR - nz * sinR;
+          arr[loc + 5] = nx * sinR + nz * cosR;
+        }
+      }
+      for (var lIdx = startLineFloat; lIdx < lineData.length; lIdx += 7) {
+        var lrx = lineData[lIdx] - cx, lrz = lineData[lIdx + 2] - cz;
+        lineData[lIdx] = cx + lrx * cosR - lrz * sinR + dX;
+        lineData[lIdx + 1] += dY;
+        lineData[lIdx + 2] = cz + lrx * sinR + lrz * cosR + dZ;
+      }
+    }
+
     return {
       triData: triData,
       lineData: lineData,
@@ -3538,7 +3642,8 @@
       flushGroundShadows: flushGroundShadows,
       addBranch: addBranch,
       addLeafCluster: addLeafCluster,
-      addJewel: addJewel
+      addJewel: addJewel,
+      transformRange: transformRange
     };
   }
 
@@ -4413,9 +4518,49 @@
     var deferredWindowQuads = [];
     var deferredDomeFilmTris = [];
 
+    // User-applied 3D Move/Rotate transforms for drawn structures ({ [structId]: { dx, dz, rotDeg } })
+    var structTransforms = (state && state.structureTransforms && typeof state.structureTransforms === 'object') ? state.structureTransforms : {};
+    var activeStructSlice = null;
+    function beginStruct(id, cx, cz) {
+      endStruct();
+      activeStructSlice = {
+        id: id, cx: cx, cz: cz,
+        startTri: mb.triData.length,
+        startLine: mb.lineData.length,
+        startWin: deferredWindowQuads.length,
+        startFilm: deferredDomeFilmTris.length
+      };
+    }
+    function endStruct() {
+      if (!activeStructSlice) return;
+      var s = activeStructSlice;
+      activeStructSlice = null;
+      var tf = structTransforms[s.id];
+      if (!tf) return;
+      var dx = Number(tf.dx) || 0, dz = Number(tf.dz) || 0, rotDeg = Number(tf.rotDeg) || 0;
+      if (Math.abs(dx) < 1e-4 && Math.abs(dz) < 1e-4 && Math.abs(rotDeg) < 1e-4) return;
+      var rotRad = (rotDeg * Math.PI) / 180;
+      var dy = computeTerrainElevation(s.cx + dx, s.cz + dz) - computeTerrainElevation(s.cx, s.cz);
+      mb.transformRange(s.startTri, s.startLine, s.cx, s.cz, dx, dy, dz, rotRad);
+      var cosR = Math.cos(rotRad), sinR = Math.sin(rotRad);
+      function xfPt(pt) {
+        var rx = pt[0] - s.cx, rz = pt[2] - s.cz;
+        return [s.cx + rx * cosR - rz * sinR + dx, pt[1] + dy, s.cz + rx * sinR + rz * cosR + dz];
+      }
+      for (var wi = s.startWin; wi < deferredWindowQuads.length; wi++) {
+        var dq = deferredWindowQuads[wi];
+        dq[0] = xfPt(dq[0]); dq[1] = xfPt(dq[1]); dq[2] = xfPt(dq[2]); dq[3] = xfPt(dq[3]);
+      }
+      for (var fi = s.startFilm; fi < deferredDomeFilmTris.length; fi++) {
+        var dt = deferredDomeFilmTris[fi];
+        dt[0] = xfPt(dt[0]); dt[1] = xfPt(dt[1]); dt[2] = xfPt(dt[2]);
+      }
+    }
+
     // 2. 3D Paraíso Structures (when Construções layer is active)
     if (layerState.structures !== false) {
       // --- A. Twin Joined A-Frame House: Original 6x6m South Cabin (5.40m) + True 3-Floor 6x7m Lake-Facing North Expansion (shared-pitch roof) ---
+      beginStruct('main-house', 91.85, 22.75);
       var hY = computeTerrainElevation(91.4, 29.8); // 5.40m upper terrace level (front bottom of 6x6m cabin)
       var domeFloorY = computeTerrainElevation(100.15, 18.85); // 2.40m lower terrace level (Geodesic Dome & 6x7m Floor 1!)
       var subsoloDrop = Math.max(2.6, hY - domeFloorY); // Exact 3.00m drop from front of house down to Floor 1 / Dome
@@ -6462,6 +6607,7 @@
       }
 
       // --- B. Ø 6,0 m Geodesic Dome Greenhouse (cx=100.15, cz=18.85, r=3.0m) ---
+      beginStruct('dome', 100.15, 18.85);
       //     Calibrated from IMG_6420.MOV (4K inside Dome) & uploaded_media_1:
       //     1) 40 cm (0.40 m) outer circular base wall built of horizontally stacked roof tiles
       //     2) 40 cm (0.40 m) internal elevated circular plant bed retained by an inner curved stacked-tile wall + wide terracotta mortar coping
@@ -6741,6 +6887,7 @@
       }
 
       // --- C. LiDAR-Calibrated D-Shaped / Stadium-Curved 3-Tier Stepped Basalt Lake + Ø 2.0m East Stone Peninsula Alcove + NW Water Spout! ---
+      beginStruct('wip-pond', 98.1, 10.1);
       //     Calibrated 1:1 from lado_casa_18_24_32.zip (verified_zoom_a_lado.jpg: X=94.8..102.7, Z=5.8..14.0):
       var pondRimY = computeTerrainElevation(94.6, 10.1);
       var basaltStone = [0.22, 0.25, 0.30, 1.0];
@@ -6847,6 +6994,7 @@
       mb.addTri(waterCenter, [weS[0], yWater, weS[1]], [weN[0], yWater, weN[1]], waterTranslucent, 1.0, [0, 1, 0]);
 
       // --- D1. Pergolado de Madeira & Deck Behind the Dome (105.35, 17.85 • 4.2m x 5.1m, IMG_6704.MOV #12..#15 & IMG_6420.MOV #1, #20!) ---
+      beginStruct('pergolado-bambu', 105.35, 17.85);
       var pgCx = 105.35, pgCz = 17.85, pgYaw = 0.05;
       var pgY = computeTerrainElevation(pgCx, pgCz);
       var pgCos = Math.cos(pgYaw), pgSin = Math.sin(pgYaw);
@@ -6926,6 +7074,7 @@
       mb.addLeafCluster(fernPos[0], fernPos[1], fernPos[2], 0.24, 0.18, 0.24, 0.3, 0, [0.16, 0.48, 0.20, 1.0], [0.30, 0.64, 0.24, 1.0]);
 
       // --- D2. Estrutura de Bambu & Redes (105.0, 10.0 • 4,5m x 8,6m Woven Diagrid Vault + Deck Hammock-Net Lounge Pit, IMG_6704.MOV #13..#24!) ---
+      beginStruct('bamboo-structure', 105.0, 10.0);
       var bCx = 105.0, bCz = 10.0, bYaw = 0.05;
       var bY = computeTerrainElevation(bCx, bCz);
       var bCos = Math.cos(bYaw), bSin = Math.sin(bYaw);
@@ -7118,6 +7267,7 @@
       }
 
       // --- E. Ateliê (63.75, 10.9 • 5.00m Tall Bioconstructed Hall + Walk-In NW Stained-Glass Alcove + Chevron Facade + TWO MIRRORED WHITE GATES!) ---
+      beginStruct('atelie', 63.75, 10.9);
       //     Calibrated 1:1 from 10cm-grid LiDAR scan fogueira_e_parte_dentro_atelie_17_48_56 + workshop photos:
       //     - Total ridge height = exact 5.00 m above the 2.40 m workshop concrete slab (peak y = 7.40 m)
       //     - SE Entrance Facade (lx = +3.80): 3 horizontal-plank hardwood piers (2.80 m clear gate height!), Center Pier carved 5-pointed wooden
@@ -7428,6 +7578,7 @@
       }
 
       // --- E2. Circolozao • WIP Ø 5,00 m Old-Roof-Tile Dome + 5 TRUE SEE-THROUGH V-Keystone Sunburst Portholes + House-Facing 180° U-Turn Bullnose Portal (59.9, 19.9!) ---
+      beginStruct('tile-dome-wip', 59.9, 19.9);
       //     Calibrated 1:1 from circolozao_17_48_56 10cm-ruler orthographic elevations:
       //     - Entrance Portal centered at 16.25° (spanning 5.5°..27.0°, 0.92 m clear width) facing directly towards the Main House front door (91.86, 29.22)!
       //     - Symmetrical Twin 180° Hairpin U-Turn Bullnose Entrance Jambs: circular wall flares out to r = 2.74 m, wraps 180° around rounded bullnose heads,
@@ -7816,6 +7967,7 @@
       mb.addCylinder(frostX + 0.08, frostY + 0.02, frostZ - 0.06, 0.16, 0.11, 0.38, 5, [0.91, 0.88, 0.76, 0.95], 0);
 
       // --- F. Casinha (79.35, 9.75 • side walk and open kitchen scans) ---
+      beginStruct('little-house', 79.35, 9.75);
       var cottage = SCANNED_EXTERIOR_ZONES.casinha;
       var cCx = cottage.center.x, cCz = cottage.center.z, cYaw = cottage.yaw;
       var cY = computeTerrainElevation(cCx, cCz);
@@ -7865,6 +8017,7 @@
       }
 
       // --- G. Área do Fogo, Concentric Banco Redondo de Pedras & Earth-Filled Stone Stair Terraces (71.15, 13.55 • banco_redondo_de_pedras_com_topologia_da_parte_de_cima_14_23_40!) ---
+      beginStruct('half-moon-campfire', 71.15, 13.55);
       var fCx = 71.15, fCz = 13.55;
       var fY = computeTerrainElevation(fCx, fCz);
       var bArcCx = 70.45, bArcCz = 12.50;
@@ -7959,6 +8112,7 @@
       mb.addCylinder(73.2, cartBenchY + 0.02, 12.12, 0.32, 0.32, 0.08, 10, woodDark, 0);
 
       // --- H. Depósito (48.68, 15.0 • Video u1 t=0,1: Open-Sided Timber-Post Shed w/ Silver-White Tarpaulin Roof, Stacked Lumber & Wagon Wheels!) ---
+      beginStruct('deposito-madeira', 48.68, 15.0);
       var dpCx = 48.68, dpCz = 15.0, dpYaw = 0.34;
       var dpY = computeTerrainElevation(dpCx, dpCz);
       mb.addGroundShadowDisc(dpCx, dpCz, 5.0, sun.dir);
@@ -8205,25 +8359,43 @@
           potCounter++;
         }
       }
+      endStruct();
     }
 
     // 3. Planted Orchard & Agroforestry Trees (when Pomar layer is active)
     var pickTargets = [];
 
     if (layerState.structures !== false) {
-      pickTargets.push(
+      var baseStructureTargets = [
         { type: 'structure', id: 'dome', label: 'Domo • Estufa (Ø 6m)', x: 100.15, y: computeTerrainElevation(100.15, 18.85) + 3.2, z: 18.85, color: '#4ade80' },
         { type: 'structure', id: 'main-house', label: 'Casa A-Frame (3 Pisos • 13 Painéis)', x: 91.85, y: computeTerrainElevation(91.4, 29.8) + 6.9, z: 22.75, color: '#10b981' },
-        { type: 'structure', id: 'atelie', label: 'Ateliê & Dome-Builder (5,0m)', x: 63.6, y: computeTerrainElevation(63.6, 11.2) + 5.25, z: 11.2, color: '#c084fc' },
+        { type: 'structure', id: 'atelie', label: 'Ateliê & Dome-Builder (5,0m)', x: 63.75, y: computeTerrainElevation(63.75, 10.9) + 5.25, z: 10.9, color: '#c084fc' },
         { type: 'structure', id: 'tile-dome-wip', label: 'Domo de Telhas Antigas (Ø 5m • WIP)', x: 59.9, y: computeTerrainElevation(59.9, 19.9) + 2.6, z: 19.9, color: '#eab308' },
         { type: 'structure', id: 'pergolado-bambu', label: 'Pergolado & Deck', x: 105.35, y: computeTerrainElevation(105.35, 17.85) + 2.85, z: 17.85, color: '#f59e0b' },
-        { type: 'structure', id: 'bamboo-structure', label: 'Bambu & Redes', x: 104.9, y: computeTerrainElevation(104.9, 10.0) + 4.0, z: 10.0, color: '#84cc16' },
+        { type: 'structure', id: 'bamboo-structure', label: 'Bambu & Redes', x: 105.0, y: computeTerrainElevation(105.0, 10.0) + 4.0, z: 10.0, color: '#84cc16' },
         { type: 'structure', id: 'wip-pond', label: 'Lago de Pedra', x: 98.1, y: computeTerrainElevation(98.1, 10.1) + 0.8, z: 10.1, color: '#38bdf8' },
         { type: 'structure', id: 'house-drainage', label: 'Drenagem & Calhas → Lago', x: 95.7, y: computeTerrainElevation(95.7, 16.5) + 0.65, z: 16.5, color: '#38bdf8' },
-        { type: 'structure', id: 'little-house', label: 'Casinha', x: 79.7, y: computeTerrainElevation(79.7, 9.8) + 3.9, z: 9.8, color: '#f59e0b' },
-        { type: 'structure', id: 'half-moon-campfire', label: 'Fogueira & Meia-Lua', x: 70.0, y: computeTerrainElevation(70.0, 13.55) + 1.4, z: 13.55, color: '#fb923c' },
-        { type: 'structure', id: 'deposito-madeira', label: 'Depósito', x: 48.7, y: computeTerrainElevation(48.7, 15.0) + 3.2, z: 15.0, color: '#fb923c' }
-      );
+        { type: 'structure', id: 'little-house', label: 'Casinha', x: 79.35, y: computeTerrainElevation(79.35, 9.75) + 3.9, z: 9.75, color: '#f59e0b' },
+        { type: 'structure', id: 'half-moon-campfire', label: 'Fogueira & Meia-Lua', x: 71.15, y: computeTerrainElevation(71.15, 13.55) + 1.4, z: 13.55, color: '#fb923c' },
+        { type: 'structure', id: 'deposito-madeira', label: 'Depósito', x: 48.68, y: computeTerrainElevation(48.68, 15.0) + 3.2, z: 15.0, color: '#fb923c' }
+      ];
+      for (var bst = 0; bst < baseStructureTargets.length; bst++) {
+        var stItem = baseStructureTargets[bst];
+        stItem.origX = stItem.x;
+        stItem.origZ = stItem.z;
+        var stTf = structTransforms[stItem.id];
+        if (stTf) {
+          var sDx = Number(stTf.dx) || 0, sDz = Number(stTf.dz) || 0;
+          var sDy = computeTerrainElevation(stItem.origX + sDx, stItem.origZ + sDz) - computeTerrainElevation(stItem.origX, stItem.origZ);
+          stItem.x = stItem.origX + sDx;
+          stItem.y += sDy;
+          stItem.z = stItem.origZ + sDz;
+          stItem.rotDeg = Number(stTf.rotDeg) || 0;
+        } else {
+          stItem.rotDeg = 0;
+        }
+        pickTargets.push(stItem);
+      }
     }
 
     var lm = state.loteManager || null;
@@ -8269,7 +8441,30 @@
           var isSelected = Boolean(selectedPlantMap[pid]);
           var isHoveredExt = state.hoveredPlantId === pid;
           var isBumping = isSelected || isHoveredExt || Boolean(state.fewPlantBump);
+          var pTriStart = mb.triData.length, pLineStart = mb.lineData.length;
           var topY = renderBotanicalPlant3D(mb, crown, sun.dir, pid + '#' + pk, sun.date);
+          var pRotDeg = Number(crown.rotDeg) || 0;
+          if (Math.abs(pRotDeg) > 1e-4) {
+            var pRotRad = (pRotDeg * Math.PI) / 180;
+            mb.transformRange(pTriStart, pLineStart, tx, tz, 0, 0, 0, pRotRad);
+            var pCosR = Math.cos(pRotRad), pSinR = Math.sin(pRotRad);
+            var rotSlotList = function (list) {
+              if (!Array.isArray(list)) return;
+              for (var rsl = 0; rsl < list.length; rsl++) {
+                var sl = list[rsl];
+                var sdx = sl.x - tx, sdz = sl.z - tz;
+                sl.x = tx + sdx * pCosR - sdz * pSinR;
+                sl.z = tz + sdx * pSinR + sdz * pCosR;
+                sl.angle = (Number(sl.angle) || 0) + pRotRad;
+                if (sl.branchPt) {
+                  var bdx = sl.branchPt[0] - tx, bdz = sl.branchPt[2] - tz;
+                  sl.branchPt = [tx + bdx * pCosR - bdz * pSinR, sl.branchPt[1], tz + bdx * pSinR + bdz * pCosR];
+                }
+              }
+            };
+            rotSlotList(crown.flowerSlots);
+            rotSlotList(crown.fruitSlots);
+          }
 
           if (isBumping) {
             var ringR = isHoveredExt ? 1.15 : 0.95;
@@ -8296,6 +8491,7 @@
             y: topY,
             baseY: ty,
             z: tz,
+            rotDeg: pRotDeg,
             color: catMeta.cor_hex || '#10b981'
           });
         }
@@ -8409,6 +8605,8 @@
 
         var organismKind = nature.kindOf(bio);
         var mode = wildlife.movement(organismKind, bio.id);
+        var bioRotDeg = Number(bio.rotacao_deg) || 0;
+        var bTriStart = mb.triData.length, bLineStart = mb.lineData.length;
         if (bio.grupo_id === 'flores') {
           markerY = nature.addFlower(mb, rx, ry, rz, bio.id, att);
         } else if (bio.grupo_id === 'frutos') {
@@ -8436,6 +8634,9 @@
           // Compact glowing floating diamond/gemstone photo beacon (kept sleek so close-up Dome/Ateliê walk interiors stay unobstructed)
           mb.addLowPolySphere(bx, by + 0.68, bz, 0.12, 0.16, 0.12, 2, 4, gRgb, 2.0);
           markerY = by + 0.92;
+        }
+        if (Math.abs(bioRotDeg) > 1e-4 && !mode) {
+          mb.transformRange(bTriStart, bLineStart, rx, rz, 0, 0, 0, (bioRotDeg * Math.PI) / 180);
         }
 
         var isBioSelected = Boolean(selectedBioMap[bio.id]);
@@ -8476,6 +8677,7 @@
           bodyY: (att && att.attached) ? ry : undefined,
           baseY: (att && att.attached && att.crown) ? att.crown.y : by,
           z: rz,
+          rotDeg: bioRotDeg,
           color: gMeta.color || '#f59e0b'
         });
       }
@@ -8865,6 +9067,9 @@
     var onSceneMotion = options.onSceneMotion || function () {};
     var onStatusAnnounce = options.onStatusAnnounce || function () {};
     var onFloorChange = options.onFloorChange || function () {};
+    var onTransformPreview = options.onTransformPreview || function () {};
+    var onTransformCommit = options.onTransformCommit || function () {};
+    var onMoveModeChange = options.onMoveModeChange || function () {};
     var optLm = options.loteManager || null;
     var formatPlaqueLines = options.formatPlaqueLines || (optLm && optLm.formatPlaqueLines) || function (p) {
       return { line1: p.nome_popular, line2: p.nome_cientifico, line3: p.placa_linha_3 || '', line4: 'Plantio: ' + p.plantio };
@@ -8995,6 +9200,203 @@
     var lastFrameMs = 0;
     var pressedKeys = {};
     var virtualMove = { forward: 0, strafe: 0, turn: 0 };
+    var lastViewProj = null;
+    var lastViewportCss = { w: 960, h: 560 };
+    var moveMode = {
+      active: false,
+      phase: 'idle', // 'idle' | 'pick' | 'editing'
+      target: null,
+      previewTimer: 0
+    };
+
+    function normDeg(d) {
+      var n = Math.round(Number(d) || 0) % 360;
+      return n < 0 ? n + 360 : n;
+    }
+
+    function buildMovePayload(isFinal) {
+      var mt = moveMode.target;
+      if (!mt) return null;
+      var rx = Math.round(mt.x * 10) / 10;
+      var rz = Math.round(mt.z * 10) / 10;
+      var rot = normDeg(mt.rotDeg);
+      return {
+        type: mt.type,
+        id: mt.id,
+        pinIndex: mt.pinIndex || 0,
+        label: mt.label,
+        x: rx,
+        z: rz,
+        dx: mt.type === 'structure' ? Math.round((rx - mt.baseX) * 100) / 100 : Math.round((rx - mt.origX) * 100) / 100,
+        dz: mt.type === 'structure' ? Math.round((rz - mt.baseZ) * 100) / 100 : Math.round((rz - mt.origZ) * 100) / 100,
+        rotDeg: rot,
+        origX: mt.origX,
+        origZ: mt.origZ,
+        origRotDeg: mt.origRotDeg,
+        isFinal: Boolean(isFinal)
+      };
+    }
+
+    function emitMoveModeState() {
+      sceneChanged = true;
+      onMoveModeChange({
+        active: moveMode.active,
+        phase: moveMode.phase,
+        target: buildMovePayload(false)
+      });
+    }
+
+    function scheduleTransformPreview(immediate) {
+      var payload = buildMovePayload(false);
+      if (!payload) return;
+      sceneChanged = true;
+      if (moveMode.previewTimer) {
+        clearTimeout(moveMode.previewTimer);
+        moveMode.previewTimer = 0;
+      }
+      if (immediate) {
+        onTransformPreview(payload);
+      } else {
+        moveMode.previewTimer = setTimeout(function () {
+          moveMode.previewTimer = 0;
+          var p = buildMovePayload(false);
+          if (p) onTransformPreview(p);
+        }, 85);
+      }
+    }
+
+    function grabMoveTarget(tg) {
+      if (!tg || !tg.type || !tg.id) return false;
+      if (tg.type === 'structure' && tg.id === 'house-drainage') return false;
+      var baseX = tg.type === 'structure' && Number.isFinite(Number(tg.origX)) ? Number(tg.origX) : Number(tg.x);
+      var baseZ = tg.type === 'structure' && Number.isFinite(Number(tg.origZ)) ? Number(tg.origZ) : Number(tg.z);
+      var curX = Number(tg.x), curZ = Number(tg.z);
+      var curRot = normDeg(tg.rotDeg || 0);
+      moveMode.active = true;
+      moveMode.phase = 'editing';
+      moveMode.target = {
+        type: tg.type,
+        id: tg.id,
+        pinIndex: tg.pinIndex || 0,
+        label: tg.label || tg.id,
+        baseX: baseX,
+        baseZ: baseZ,
+        origX: curX,
+        origZ: curZ,
+        origRotDeg: curRot,
+        x: curX,
+        z: curZ,
+        rotDeg: curRot
+      };
+      hudCanvas.style.cursor = 'crosshair';
+      onStatusAnnounce('Movendo ' + moveMode.target.label + ' — clique/arraste ou use setas/WASD p/ mover, Q/E p/ girar, Enter/M p/ confirmar, Esc p/ cancelar');
+      emitMoveModeState();
+      return true;
+    }
+
+    function enterMoveMode(explicitTarget) {
+      var pick = explicitTarget || hoveredTarget || closestTarget;
+      if (pick && grabMoveTarget(pick)) return true;
+      moveMode.active = true;
+      moveMode.phase = 'pick';
+      moveMode.target = null;
+      hudCanvas.style.cursor = 'crosshair';
+      onStatusAnnounce('Modo Mover [M]: clique em qualquer árvore, flor, fruto ou construção 3D para mover ou girar (Esc p/ sair)');
+      emitMoveModeState();
+      return true;
+    }
+
+    function nudgeMoveTarget(dx, dz) {
+      if (!moveMode.active || moveMode.phase !== 'editing' || !moveMode.target) return false;
+      moveMode.target.x = clamp(Math.round((moveMode.target.x + dx) * 100) / 100, 2, 118);
+      moveMode.target.z = clamp(Math.round((moveMode.target.z + dz) * 100) / 100, 0, 58);
+      emitMoveModeState();
+      scheduleTransformPreview(true);
+      return true;
+    }
+
+    function rotateMoveTarget(deltaDeg) {
+      if (!moveMode.active || moveMode.phase !== 'editing' || !moveMode.target) return false;
+      moveMode.target.rotDeg = normDeg(moveMode.target.rotDeg + deltaDeg);
+      emitMoveModeState();
+      scheduleTransformPreview(true);
+      return true;
+    }
+
+    function setMoveTargetRotation(absDeg) {
+      if (!moveMode.active || moveMode.phase !== 'editing' || !moveMode.target) return false;
+      moveMode.target.rotDeg = normDeg(absDeg);
+      emitMoveModeState();
+      scheduleTransformPreview(false);
+      return true;
+    }
+
+    function resetMoveTarget() {
+      if (!moveMode.active || moveMode.phase !== 'editing' || !moveMode.target) return false;
+      if (moveMode.target.type === 'structure') {
+        moveMode.target.x = moveMode.target.baseX;
+        moveMode.target.z = moveMode.target.baseZ;
+      }
+      moveMode.target.rotDeg = 0;
+      emitMoveModeState();
+      scheduleTransformPreview(true);
+      onStatusAnnounce('Rotação/posição resetada para ' + moveMode.target.label);
+      return true;
+    }
+
+    function commitMoveMode() {
+      if (!moveMode.active) return false;
+      if (moveMode.previewTimer) { clearTimeout(moveMode.previewTimer); moveMode.previewTimer = 0; }
+      var payload = buildMovePayload(true);
+      moveMode.active = false;
+      moveMode.phase = 'idle';
+      moveMode.target = null;
+      hudCanvas.style.cursor = cameraMode === 'walk' ? 'grab' : 'move';
+      if (payload) {
+        onTransformCommit(payload);
+        onStatusAnnounce(payload.label + ' salvo em X ' + payload.x.toFixed(1) + 'm, Y ' + payload.z.toFixed(1) + 'm (' + payload.rotDeg + '°)');
+      }
+      emitMoveModeState();
+      return Boolean(payload);
+    }
+
+    function cancelMoveMode() {
+      if (!moveMode.active) return false;
+      if (moveMode.previewTimer) { clearTimeout(moveMode.previewTimer); moveMode.previewTimer = 0; }
+      var mt = moveMode.target;
+      moveMode.active = false;
+      moveMode.phase = 'idle';
+      moveMode.target = null;
+      hudCanvas.style.cursor = cameraMode === 'walk' ? 'grab' : 'move';
+      if (mt) {
+        onTransformPreview({
+          type: mt.type,
+          id: mt.id,
+          pinIndex: mt.pinIndex || 0,
+          label: mt.label,
+          x: mt.origX,
+          z: mt.origZ,
+          dx: mt.type === 'structure' ? Math.round((mt.origX - mt.baseX) * 100) / 100 : 0,
+          dz: mt.type === 'structure' ? Math.round((mt.origZ - mt.baseZ) * 100) / 100 : 0,
+          rotDeg: mt.origRotDeg,
+          isRevert: true
+        });
+        onStatusAnnounce('Movimento cancelado — ' + mt.label + ' restaurado');
+      } else {
+        onStatusAnnounce('Modo Mover encerrado');
+      }
+      emitMoveModeState();
+      return true;
+    }
+
+    function raycastClientToGround(clientX, clientY, seedY) {
+      if (!lastViewProj) return null;
+      var rect = hudCanvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      var ndcX = ((clientX - rect.left) / rect.width) * 2 - 1;
+      var ndcY = 1 - ((clientY - rect.top) / rect.height) * 2;
+      return unprojectScreenToGround(lastViewProj, ndcX, ndcY, seedY);
+    }
 
     var resolution = mobile ? 1.2 : 2;
     var slowFrames = 0, fastFrames = 0, lastResizeMs = 0;
@@ -9092,7 +9494,7 @@
       if (!workerFailed && window.Worker && optLm === window.LoteManager) {
         try {
           if (!worker) {
-            worker = new Worker('/lote/mesh-worker.js?v=60');
+            worker = new Worker('/lote/mesh-worker.js?v=65');
             worker.onmessage = function (e) {
               building = false;
               if (!meshDirty && !contextLost) acceptWorld(e.data);
@@ -9337,6 +9739,9 @@
     }
 
     function renderHudOverlay(viewProj, eye, cssW, cssH, dpr) {
+      lastViewProj = viewProj;
+      lastViewportCss.w = cssW;
+      lastViewportCss.h = cssH;
       if (!ctx2d || !meshCache) return;
       ctx2d.save();
       ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -9663,9 +10068,87 @@
         }
       }
 
-      // Bottom-center subtle [E] closest-object action bar on 3D HUD
-      if (closestTarget && closestTarget !== passes && !touchControls) {
-        var promptText = '[E] Ver detalhes: ' + closestTarget.label +
+      // Live 3D Move/Rotate Gizmo Reticle & Compass Orientation Arrow when [M] Move Mode is active
+      if (moveMode.active && moveMode.phase === 'editing' && moveMode.target) {
+        var mt = moveMode.target;
+        var mtGroundY = computeTerrainElevation(mt.x, mt.z) + 0.08;
+        var origGroundY = computeTerrainElevation(mt.origX, mt.origZ) + 0.08;
+        var pOrig = projectWorldToScreen(viewProj, mt.origX, origGroundY, mt.origZ, cssW, cssH);
+        var pNow = projectWorldToScreen(viewProj, mt.x, mtGroundY, mt.z, cssW, cssH);
+        if (pOrig && pOrig.visible && pNow && pNow.visible && Math.hypot(mt.x - mt.origX, mt.z - mt.origZ) > 0.05) {
+          ctx2d.save();
+          ctx2d.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+          ctx2d.lineWidth = 2.0;
+          ctx2d.setLineDash([6, 4]);
+          ctx2d.beginPath();
+          ctx2d.moveTo(pOrig.x, pOrig.y);
+          ctx2d.lineTo(pNow.x, pNow.y);
+          ctx2d.stroke();
+          ctx2d.setLineDash([]);
+          ctx2d.fillStyle = 'rgba(251, 191, 36, 0.65)';
+          ctx2d.beginPath();
+          ctx2d.arc(pOrig.x, pOrig.y, 4.5, 0, Math.PI * 2);
+          ctx2d.fill();
+          ctx2d.restore();
+        }
+        // Projected 3D ground ring + orientation arrow on terrain surface
+        var gizmoR = mt.type === 'structure' ? 2.4 : 0.95;
+        ctx2d.save();
+        ctx2d.strokeStyle = '#fbbf24';
+        ctx2d.lineWidth = 2.4;
+        ctx2d.beginPath();
+        var startedRing = false;
+        for (var gs = 0; gs <= 24; gs++) {
+          var ga = (gs / 24) * Math.PI * 2;
+          var gx = mt.x + Math.cos(ga) * gizmoR;
+          var gz = mt.z + Math.sin(ga) * gizmoR;
+          var gp = projectWorldToScreen(viewProj, gx, computeTerrainElevation(gx, gz) + 0.08, gz, cssW, cssH);
+          if (gp && gp.visible) {
+            if (!startedRing) { ctx2d.moveTo(gp.x, gp.y); startedRing = true; }
+            else ctx2d.lineTo(gp.x, gp.y);
+          }
+        }
+        if (startedRing) ctx2d.stroke();
+        // Orientation compass arrow pointing in rotDeg direction
+        var arrowRad = (mt.rotDeg * Math.PI) / 180;
+        var arrowLen = gizmoR * 1.45;
+        var ax = mt.x + Math.sin(arrowRad) * arrowLen;
+        var az = mt.z - Math.cos(arrowRad) * arrowLen;
+        var pTip = projectWorldToScreen(viewProj, ax, computeTerrainElevation(ax, az) + 0.14, az, cssW, cssH);
+        if (pNow && pNow.visible && pTip && pTip.visible) {
+          ctx2d.strokeStyle = '#34d399';
+          ctx2d.lineWidth = 3.0;
+          ctx2d.beginPath();
+          ctx2d.moveTo(pNow.x, pNow.y);
+          ctx2d.lineTo(pTip.x, pTip.y);
+          ctx2d.stroke();
+          ctx2d.fillStyle = '#34d399';
+          ctx2d.beginPath();
+          ctx2d.arc(pTip.x, pTip.y, 5.0, 0, Math.PI * 2);
+          ctx2d.fill();
+        }
+        if (pNow && pNow.visible && pNow.y < cssH - 125) {
+          var gLabel = '✥ ' + mt.label + ' • X ' + mt.x.toFixed(1) + 'm, Y ' + mt.z.toFixed(1) + 'm • ' + mt.rotDeg + '°';
+          ctx2d.font = '700 11.5px JetBrains Mono, monospace';
+          var gw = Math.min(cssW - 20, ctx2d.measureText(gLabel).width + 18);
+          var gxBox = clamp(pNow.x - gw * 0.5, 10, cssW - gw - 10);
+          var gyBox = Math.max(58, pNow.y - 44);
+          ctx2d.fillStyle = 'rgba(15, 23, 42, 0.94)';
+          ctx2d.strokeStyle = '#fbbf24';
+          ctx2d.lineWidth = 1.8;
+          ctx2d.beginPath();
+          ctx2d.roundRect(gxBox, gyBox, gw, 24, 999);
+          ctx2d.fill();
+          ctx2d.stroke();
+          ctx2d.fillStyle = '#fef08a';
+          ctx2d.fillText(gLabel, gxBox + 9, gyBox + 12.5, gw - 18);
+        }
+        ctx2d.restore();
+      }
+
+      // Bottom-center subtle [E] / [M] closest-object action bar on 3D HUD
+      if (!moveMode.active && closestTarget && closestTarget !== passes && !touchControls) {
+        var promptText = '[E] Ver detalhes • [M] Mover/Girar: ' + closestTarget.label +
           (cameraMode === 'walk' && closestDistM !== null ? ' (' + closestDistM.toFixed(1) + 'm)' : '');
         ctx2d.font = '700 11.5px system-ui, -apple-system, sans-serif';
         var pwBar = Math.min(cssW - 24, ctx2d.measureText(promptText).width + 24);
@@ -9885,6 +10368,7 @@
           return;
         }
       }
+      var moveGroundDrag = Boolean(moveMode.active && moveMode.phase === 'editing' && moveMode.target && e.button === 0 && !e.shiftKey);
       dragInfo = {
         pointerId: e.pointerId,
         pressedTarget: pickAtClientPoint(e.clientX, e.clientY),
@@ -9894,8 +10378,19 @@
         lastY: e.clientY,
         button: e.button,
         shiftKey: e.shiftKey,
+        moveGroundDrag: moveGroundDrag,
         moved: false
       };
+      if (moveGroundDrag) {
+        var seedY0 = computeTerrainElevation(moveMode.target.x, moveMode.target.z);
+        var hitPt0 = raycastClientToGround(e.clientX, e.clientY, seedY0);
+        if (hitPt0) {
+          moveMode.target.x = hitPt0.x;
+          moveMode.target.z = hitPt0.z;
+          emitMoveModeState();
+          scheduleTransformPreview(false);
+        }
+      }
       try { hudCanvas.setPointerCapture(e.pointerId); } catch (_err2) {}
     });
 
@@ -9930,8 +10425,20 @@
           worldConfig.heartbeatStartSec = worldConfig.timeSec || (typeof performance !== 'undefined' ? performance.now() / 1000 : 0);
         }
         hoveredTarget = nextHov;
-        hudCanvas.style.cursor = hoveredTarget ? 'pointer' : (cameraMode === 'walk' ? 'grab' : 'move');
+        hudCanvas.style.cursor = moveMode.active ? 'crosshair' : (hoveredTarget ? 'pointer' : (cameraMode === 'walk' ? 'grab' : 'move'));
         onHoverTarget(hoveredTarget, hit);
+        return;
+      }
+      if (dragInfo.moveGroundDrag && moveMode.active && moveMode.phase === 'editing' && moveMode.target) {
+        var seedYDrag = computeTerrainElevation(moveMode.target.x, moveMode.target.z);
+        var hitDrag = raycastClientToGround(e.clientX, e.clientY, seedYDrag);
+        if (hitDrag) {
+          moveMode.target.x = hitDrag.x;
+          moveMode.target.z = hitDrag.z;
+          dragInfo.moved = true;
+          emitMoveModeState();
+          scheduleTransformPreview(false);
+        }
         return;
       }
       if (hoveredTarget) {
@@ -9981,9 +10488,18 @@
       if (!dragInfo || dragInfo.pointerId !== e.pointerId) return;
       var wasMoved = dragInfo.moved;
       var pressedTarget = dragInfo.pressedTarget;
+      var wasMoveGroundDrag = Boolean(dragInfo.moveGroundDrag);
       dragInfo = null;
+      if (wasMoveGroundDrag) {
+        scheduleTransformPreview(true);
+        return;
+      }
       if (!wasMoved) {
         var picked = pressedTarget || pickAtClientPoint(e.clientX, e.clientY);
+        if (moveMode.active && moveMode.phase === 'pick') {
+          if (picked) grabMoveTarget(picked);
+          return;
+        }
         if (picked) {
           if (picked.type === 'plant') onSelectPlant(picked.id, picked.pinIndex);
           else if (picked.type === 'bio') onSelectBio(picked.id);
@@ -10015,6 +10531,10 @@
       var rawDy = e.deltaMode === 1 ? e.deltaY * 16 : (e.deltaMode === 2 ? e.deltaY * 100 : e.deltaY);
       var clampedDy = clamp(rawDy, -50, 50);
       if (Math.abs(clampedDy) < 0.05) return;
+      if (moveMode.active && moveMode.phase === 'editing' && moveMode.target && e.altKey) {
+        rotateMoveTarget(clampedDy > 0 ? 5 : -5);
+        return;
+      }
       hoveredTarget = null;
       onHoverTarget(null, null);
       onSceneMotion();
@@ -10034,6 +10554,52 @@
       var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
       if (typeof document !== 'undefined' && document.querySelector && document.querySelector('dialog[open]')) return;
+
+      // [M] shortcut: Move & Rotate any tree, flower, fruit, organism, or drawn 3D structure!
+      if (e.code === 'KeyM') {
+        e.preventDefault();
+        if (!moveMode.active) {
+          enterMoveMode();
+        } else if (moveMode.phase === 'editing') {
+          commitMoveMode();
+        } else {
+          cancelMoveMode();
+        }
+        return;
+      }
+
+      if (moveMode.active) {
+        if (e.code === 'Escape') {
+          e.preventDefault();
+          cancelMoveMode();
+          return;
+        }
+        if (moveMode.phase === 'editing' && moveMode.target) {
+          if (e.code === 'Enter') {
+            e.preventDefault();
+            commitMoveMode();
+            return;
+          }
+          if (e.code === 'KeyQ' || e.code === 'BracketLeft') {
+            e.preventDefault();
+            rotateMoveTarget(e.shiftKey ? -5 : -15);
+            return;
+          }
+          if (e.code === 'KeyE' || e.code === 'KeyR' || e.code === 'BracketRight') {
+            e.preventDefault();
+            rotateMoveTarget(e.shiftKey ? 5 : 15);
+            return;
+          }
+          var stepM = e.shiftKey ? 0.05 : 0.25;
+          var camYaw = cameraMode === 'walk' ? walkState.yawRad : isoState.yawRad;
+          var fwdX = Math.sin(camYaw), fwdZ = -Math.cos(camYaw);
+          var rightX = Math.cos(camYaw), rightZ = Math.sin(camYaw);
+          if (e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); nudgeMoveTarget(fwdX * stepM, fwdZ * stepM); return; }
+          if (e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); nudgeMoveTarget(-fwdX * stepM, -fwdZ * stepM); return; }
+          if (e.code === 'ArrowRight' || e.code === 'KeyD') { e.preventDefault(); nudgeMoveTarget(rightX * stepM, rightZ * stepM); return; }
+          if (e.code === 'ArrowLeft' || e.code === 'KeyA') { e.preventDefault(); nudgeMoveTarget(-rightX * stepM, -rightZ * stepM); return; }
+        }
+      }
 
       if (e.code === 'KeyE') {
         e.preventDefault();
@@ -10277,6 +10843,16 @@
       getClosestTarget: function () {
         return closestTarget;
       },
+      enterMoveMode: enterMoveMode,
+      nudgeMoveTarget: nudgeMoveTarget,
+      rotateMoveTarget: rotateMoveTarget,
+      setMoveTargetRotation: setMoveTargetRotation,
+      resetMoveTarget: resetMoveTarget,
+      commitMoveMode: commitMoveMode,
+      cancelMoveMode: cancelMoveMode,
+      getMoveModeState: function () {
+        return { active: moveMode.active, phase: moveMode.phase, target: buildMovePayload(false) };
+      },
       inspectClosestTarget: function () {
         return triggerInspectTarget(closestTarget);
       },
@@ -10335,6 +10911,8 @@
     mat4Ortho: mat4Ortho,
     mat4LookAt: mat4LookAt,
     mat4Multiply: mat4Multiply,
+    mat4Invert: mat4Invert,
+    unprojectScreenToGround: unprojectScreenToGround,
     projectWorldToScreen: projectWorldToScreen,
     buildParaisoWorldMeshes: buildParaisoWorldMeshes,
     createDioramaViewer: createDioramaViewer

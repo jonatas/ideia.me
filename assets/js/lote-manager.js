@@ -19,18 +19,32 @@
   var STORAGE_KEY_PLANTS = 'ideiame_lote_plantas_v6';
   var STORAGE_KEY_BIODIVERSITY = 'ideiame_lote_biodiversidade_v1';
   var STORAGE_KEY_STRUCTURES_CAL = 'ideiame_lote_structures_cal_v1';
+  var STORAGE_KEY_STRUCTURES_3D = 'ideiame_lote_structures_3d_v1';
+
+  /**
+   * Canonical 3D AR & LiDAR master landmarks shared with Paraíso AR (iPhone Pro)
+   * and paraiso-server on ideia.me Wi-Fi (`10 px = 1.0 m`, `+103.4132°` rotated frame).
+   */
+  var MASTER_AR_ANCHORS = [
+    { id: 'dome-west-portal', name: 'Domo Geodésico Ø 6m — Portal Oeste', zone: 'nucleo-domo-casa', mapaX: 97.17, mapaY: 18.85, elevM: 2.40 },
+    { id: 'dome-center-mandala', name: 'Domo Geodésico Ø 6m — Centro da Mandala', zone: 'nucleo-domo-casa', mapaX: 100.15, mapaY: 18.85, elevM: 2.40 },
+    { id: 'aframe-south-door', name: 'Casa A-Frame — Porta de Correr Sul (1º Andar)', zone: 'nucleo-domo-casa', mapaX: 91.40, mapaY: 29.80, elevM: 5.40 },
+    { id: 'atelie-east-gate', name: 'Ateliê — Canto Leste do Portão Basculante', zone: 'oeste-atelie', mapaX: 69.20, mapaY: 9.10, elevM: 2.44 },
+    { id: 'tile-dome-center', name: 'Domo de Telhas Antigas Ø 5m — Centro', zone: 'oeste-atelie', mapaX: 59.90, mapaY: 19.90, elevM: 3.35 },
+    { id: 'bamboo-deck-peninsula', name: 'Bambu & Redes — Península do Lago de Pedra', zone: 'lago-bambu', mapaX: 102.50, mapaY: 10.00, elevM: 2.42 }
+  ];
 
   var PLANT_CSV_COLUMNS = [
     'id', 'nome_popular', 'nota_variedade', 'nome_cientifico', 'familia',
     'origem', 'plantio', 'ano_base', 'secao_lote', 'quantidade',
     'categoria_id', 'placa_linha_3', 'status_cultivar', 'mapa_x', 'mapa_y',
-    'copa_d_m', 'altura_m'
+    'copa_d_m', 'altura_m', 'rotacao_deg'
   ];
 
   var BIODIVERSITY_CSV_COLUMNS = [
     'id', 'photo_ref', 'grupo_id', 'nome_popular', 'nome_cientifico', 'familia',
     'data_registro', 'estagio_qualificacao', 'papel_ecologico', 'planta_id',
-    'local_lote', 'foto_url', 'thumb_url', 'mapa_x', 'mapa_y'
+    'local_lote', 'foto_url', 'thumb_url', 'mapa_x', 'mapa_y', 'rotacao_deg'
   ];
 
   var UNIFIED_LOTE_CSV_COLUMNS = [
@@ -40,7 +54,7 @@
     'placa_linha_3', 'status_cultivar',
     'photo_ref', 'data_registro', 'estagio_qualificacao', 'papel_ecologico',
     'planta_id', 'local_lote', 'foto_url', 'thumb_url',
-    'mapa_x', 'mapa_y', 'copa_d_m', 'altura_m'
+    'mapa_x', 'mapa_y', 'copa_d_m', 'altura_m', 'rotacao_deg'
   ];
 
   var ROTATION_DEG = 103.4132;
@@ -387,6 +401,9 @@
     var altParts = (p.altura_m !== null && p.altura_m !== undefined && String(p.altura_m).trim() !== '')
       ? String(p.altura_m).split(';')
       : [];
+    var rotParts = (p.rotacao_deg !== null && p.rotacao_deg !== undefined && String(p.rotacao_deg).trim() !== '')
+      ? String(p.rotacao_deg).split(';')
+      : [];
     var count = Math.min(xParts.length, yParts.length);
     var pins = [];
     for (var i = 0; i < count; i++) {
@@ -395,16 +412,35 @@
       if (Number.isFinite(nx) && Number.isFinite(ny)) {
         var inlineCopa = ptHasOwnMetric(p, copaParts, i);
         var inlineAlt = ptHasOwnMetric(p, altParts, i);
+        var rawRot = (i < rotParts.length && rotParts[i].trim() !== '') ? Number(rotParts[i].trim()) : 0;
         pins.push({
           index: pins.length,
           x: Math.round(nx * 10) / 10,
           y: Math.round(ny * 10) / 10,
           copaD: inlineCopa,
-          alturaM: inlineAlt
+          alturaM: inlineAlt,
+          rotDeg: Number.isFinite(rawRot) ? normalizeRotationDeg(rawRot) : 0
         });
       }
     }
     return pins;
+  }
+
+  function normalizeRotationDeg(deg) {
+    var n = Number(deg);
+    if (!Number.isFinite(n)) return 0;
+    var r = Math.round(n) % 360;
+    return r < 0 ? r + 360 : r;
+  }
+
+  function serializeOptionalPinRotations(validPins) {
+    var hasAny = false;
+    var formatted = validPins.map(function (pt) {
+      var deg = normalizeRotationDeg(pt && pt.rotDeg);
+      if (deg !== 0) hasAny = true;
+      return String(deg);
+    });
+    return hasAny ? formatted.join(';') : '';
   }
 
   function ptHasOwnMetric(_p, partsArr, idx) {
@@ -438,12 +474,14 @@
       p.mapa_y = '';
       p.copa_d_m = '';
       p.altura_m = '';
+      p.rotacao_deg = '';
       return;
     }
     p.mapa_x = valid.map(function (pt) { return String(Math.round(Number(pt.x) * 10) / 10); }).join(';');
     p.mapa_y = valid.map(function (pt) { return String(Math.round(Number(pt.y) * 10) / 10); }).join(';');
     p.copa_d_m = serializeOptionalPinMetrics(valid, 'copaD');
     p.altura_m = serializeOptionalPinMetrics(valid, 'alturaM');
+    p.rotacao_deg = serializeOptionalPinRotations(valid);
 
     var currentQty = parseNumericQuantity(p.quantidade);
     if (valid.length > currentQty) {
@@ -470,6 +508,51 @@
     }
     setPlantPins(plant, pins, false);
     return pins[idx];
+  }
+
+  function setPlantPinTransform(plant, pinIndex, xMeters, yMeters, rotDeg) {
+    if (!plant) return null;
+    var pins = parsePlantPins(plant);
+    var idx = (typeof pinIndex === 'number' && pinIndex >= 0 && pinIndex < pins.length) ? pinIndex : 0;
+    if (!pins[idx]) {
+      if (Number.isFinite(Number(xMeters)) && Number.isFinite(Number(yMeters))) {
+        pins.push({
+          index: pins.length,
+          x: Math.round(Number(xMeters) * 10) / 10,
+          y: Math.round(Number(yMeters) * 10) / 10,
+          copaD: null,
+          alturaM: null,
+          rotDeg: normalizeRotationDeg(rotDeg)
+        });
+        idx = pins.length - 1;
+      } else {
+        return null;
+      }
+    } else {
+      if (Number.isFinite(Number(xMeters))) pins[idx].x = Math.round(Number(xMeters) * 10) / 10;
+      if (Number.isFinite(Number(yMeters))) pins[idx].y = Math.round(Number(yMeters) * 10) / 10;
+      if (rotDeg !== undefined && rotDeg !== null && Number.isFinite(Number(rotDeg))) {
+        pins[idx].rotDeg = normalizeRotationDeg(rotDeg);
+      }
+    }
+    setPlantPins(plant, pins, false);
+    return pins[idx];
+  }
+
+  function setBiodiversityPinTransform(items, bioId, xMeters, yMeters, rotDeg) {
+    var list = Array.isArray(items) ? items : [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].id === bioId) {
+        if (Number.isFinite(Number(xMeters))) list[i].mapa_x = String(Math.round(Number(xMeters) * 10) / 10);
+        if (Number.isFinite(Number(yMeters))) list[i].mapa_y = String(Math.round(Number(yMeters) * 10) / 10);
+        if (rotDeg !== undefined && rotDeg !== null && Number.isFinite(Number(rotDeg))) {
+          var norm = normalizeRotationDeg(rotDeg);
+          list[i].rotacao_deg = norm ? String(norm) : '';
+        }
+        return list[i];
+      }
+    }
+    return null;
   }
 
   /**
@@ -960,6 +1043,65 @@
   }
 
   /**
+   * Canonical AR plaque URI (`paraiso://plaque/<plantId>/<pinIndex>`) and deterministic
+   * 6×6 binary fiducial matrix (`paraiso-tag-v1`), shared bit-for-bit with ParaisoCore (Swift).
+   */
+  function formatPlaqueARUri(plantId, pinIndex) {
+    var cleanId = String(plantId || '').trim();
+    var idx = Math.max(0, parseInt(pinIndex, 10) || 0);
+    return 'paraiso://plaque/' + cleanId + '/' + idx;
+  }
+
+  function parsePlaqueARUri(uri) {
+    var s = String(uri || '');
+    var prefix = 'paraiso://plaque/';
+    if (s.indexOf(prefix) !== 0) return null;
+    var parts = s.slice(prefix.length).split('/');
+    if (!parts[0]) return null;
+    var pin = parts.length >= 2 ? (parseInt(parts[1], 10) || 0) : 0;
+    return { plantId: parts[0], pinIndex: Math.max(0, pin) };
+  }
+
+  function computePlaqueFiducialMatrix(plantId, pinIndex) {
+    var str = String(plantId || '');
+    var bytes = [];
+    for (var i = 0; i < str.length; i++) {
+      var code = str.charCodeAt(i);
+      if (code < 0x80) {
+        bytes.push(code);
+      } else if (code < 0x800) {
+        bytes.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+      } else {
+        bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+      }
+    }
+    var hash = 2166136261 >>> 0;
+    for (var b = 0; b < bytes.length; b++) {
+      hash = (hash ^ bytes[b]) >>> 0;
+      hash = Math.imul(hash, 16777619) >>> 0;
+    }
+    var id20 = (hash & 0xFFFFF) >>> 0;
+    var pin4 = Math.max(0, Math.min(15, parseInt(pinIndex, 10) || 0)) & 0xF;
+    var checksum8 = (((hash >>> 20) ^ ((pin4 * 31) >>> 0)) & 0xFF) >>> 0;
+    var code32 = (((id20 << 12) | (pin4 << 8) | checksum8) >>> 0);
+
+    var grid = [];
+    for (var r = 0; r < 6; r++) {
+      var row = [];
+      for (var c = 0; c < 6; c++) {
+        var shift = 35 - (r * 6 + c);
+        row.push(shift >= 32 ? false : (((code32 >>> shift) & 1) === 1));
+      }
+      grid.push(row);
+    }
+    grid[0][0] = true;
+    grid[0][5] = true;
+    grid[5][0] = true;
+    grid[5][5] = false;
+    return grid;
+  }
+
+  /**
    * Compute statistics across all plants and categories
    */
   function computeLoteStats(plants, categories) {
@@ -1403,7 +1545,7 @@
       var merged = Object.assign({}, defItem);
       // Preserve user-edited position and editable metadata fields
       var editableKeys = [
-        'mapa_x', 'mapa_y', 'nome_popular', 'nome_cientifico', 'familia',
+        'mapa_x', 'mapa_y', 'rotacao_deg', 'nome_popular', 'nome_cientifico', 'familia',
         'grupo_id', 'estagio_qualificacao', 'papel_ecologico', 'planta_id', 'local_lote'
       ];
       for (var k = 0; k < editableKeys.length; k++) {
@@ -1919,6 +2061,10 @@
     STORAGE_KEY_PLANTS: STORAGE_KEY_PLANTS,
     STORAGE_KEY_BIODIVERSITY: STORAGE_KEY_BIODIVERSITY,
     STORAGE_KEY_STRUCTURES_CAL: STORAGE_KEY_STRUCTURES_CAL,
+    STORAGE_KEY_STRUCTURES_3D: STORAGE_KEY_STRUCTURES_3D,
+    normalizeRotationDeg: normalizeRotationDeg,
+    setPlantPinTransform: setPlantPinTransform,
+    setBiodiversityPinTransform: setBiodiversityPinTransform,
     DEFAULT_BASE_SNAPSHOT: DEFAULT_BASE_SNAPSHOT,
     PLANT_CSV_COLUMNS: PLANT_CSV_COLUMNS,
     BIODIVERSITY_CSV_COLUMNS: BIODIVERSITY_CSV_COLUMNS,
@@ -1967,6 +2113,10 @@
     parseNumericQuantity: parseNumericQuantity,
     plantingSortValue: plantingSortValue,
     formatPlaqueLines: formatPlaqueLines,
+    MASTER_AR_ANCHORS: MASTER_AR_ANCHORS,
+    formatPlaqueARUri: formatPlaqueARUri,
+    parsePlaqueARUri: parsePlaqueARUri,
+    computePlaqueFiducialMatrix: computePlaqueFiducialMatrix,
     computeLoteStats: computeLoteStats,
     filterPlants: filterPlants
   };

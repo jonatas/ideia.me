@@ -1486,6 +1486,107 @@ permalink: /lote/
     stroke-width: 3px;
   }
 
+  /* 3D Move & Rotate [M] Floating HUD Bar (accessible native buttons + clear :focus-visible) */
+  .diorama-move-hud {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    z-index: 60;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    max-width: calc(100% - 24px);
+    padding: 7px 12px;
+    border-radius: 14px;
+    background: rgba(10, 15, 28, 0.97);
+    border: 1.5px solid rgba(251, 191, 36, 0.9);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+    color: #f8fafc;
+    font-size: 0.78rem;
+  }
+
+  .lote-diorama-stage.is-move-mode .diorama-touch-hint {
+    display: none;
+  }
+
+  .diorama-move-hud[hidden] {
+    display: none !important;
+  }
+
+  .diorama-move-hud-title {
+    font-weight: 700;
+    color: #fde68a;
+    white-space: nowrap;
+    max-width: 210px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .diorama-move-hud-coords {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: #7dd3fc;
+    white-space: nowrap;
+  }
+
+  .diorama-move-btn {
+    min-block-size: 30px;
+    min-inline-size: 30px;
+    padding: 3px 9px;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(30, 41, 59, 0.9);
+    color: #f8fafc;
+    font-size: 0.74rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: box-shadow 140ms ease-out, scale 140ms ease-out, background-color 140ms ease-out;
+  }
+
+  .diorama-move-btn:hover {
+    background: rgba(51, 65, 85, 0.95);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  }
+
+  .diorama-move-btn:active {
+    scale: 0.97;
+  }
+
+  .diorama-move-btn:focus-visible,
+  #diorama-move-rot-slider:focus-visible {
+    outline: 2px solid #fbbf24;
+    outline-offset: 2px;
+  }
+
+  .diorama-move-btn.is-confirm {
+    background: rgba(16, 185, 129, 0.25);
+    border-color: #34d399;
+    color: #a7f3d0;
+  }
+
+  .diorama-move-btn.is-cancel {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(248, 113, 113, 0.7);
+    color: #fecaca;
+  }
+
+  #btn-hud-move-3d[aria-pressed="true"] {
+    background: rgba(251, 191, 36, 0.26);
+    border-color: #fbbf24;
+    color: #fde68a;
+  }
+
+  #diorama-move-rot-slider {
+    width: 84px;
+    accent-color: #fbbf24;
+  }
+
   /* Draggable Plant Pin Handle (following modern-web-guidance: drag) */
   .map-plant-pin {
     cursor: grab;
@@ -3501,6 +3602,9 @@ permalink: /lote/
             <button type="button" id="btn-diorama-mode" class="hud-icon-btn base-view-mode-btn lote-pressable" data-base-view="walk" aria-pressed="false" aria-label="Caminhar em 1ª pessoa no lote" title="Caminhar">
               <i class="bi bi-person-walking" aria-hidden="true"></i>
             </button>
+            <button type="button" id="btn-hud-move-3d" class="hud-icon-btn lote-pressable" aria-pressed="false" aria-keyshortcuts="M" aria-label="Mover ou girar árvore, flor ou objeto 3D (atalho M)" title="Mover / Girar [M]">
+              <i class="bi bi-arrows-move" aria-hidden="true"></i>
+            </button>
           </div>
 
           <span class="hud-toolbar-sep" role="separator" aria-orientation="vertical"></span>
@@ -4725,7 +4829,33 @@ permalink: /lote/
         </div>
 
         <button type="button" id="btn-diorama-touch-inspect" class="diorama-ctrl-btn diorama-inspect-action" aria-label="Ver detalhes do objeto mais próximo">Ver detalhes</button>
-        <p class="diorama-touch-hint">Use as setas para andar · Arraste a cena para olhar</p>
+        <p class="diorama-touch-hint">Use as setas para andar · Arraste a cena para olhar · [M] Mover/Girar</p>
+
+        <!-- Barra Flutuante de Mover & Girar em 3D (Atalho [M]) -->
+        <div id="diorama-move-hud" class="diorama-move-hud" role="toolbar" aria-label="Controles para mover e girar objeto em 3D" hidden>
+          <span id="diorama-move-target-label" class="diorama-move-hud-title">Modo Mover [M]</span>
+          <span id="diorama-move-coords" class="diorama-move-hud-coords">Clique em um objeto 3D</span>
+          <div id="diorama-move-rot-controls" class="d-inline-flex align-items-center gap-1" hidden>
+            <button type="button" id="btn-move-rot-ccw" class="diorama-move-btn" aria-label="Girar 15 graus anti-horário (atalho Q)" title="Girar -15° [Q]">
+              <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span>-15°</span>
+            </button>
+            <label for="diorama-move-rot-slider" class="visually-hidden">Rotação em graus</label>
+            <input type="range" id="diorama-move-rot-slider" min="0" max="355" step="5" value="0">
+            <button type="button" id="btn-move-rot-cw" class="diorama-move-btn" aria-label="Girar 15 graus horário (atalho E ou R)" title="Girar +15° [E/R]">
+              <span>+15°</span><i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+            </button>
+            <button type="button" id="btn-move-reset" class="diorama-move-btn" aria-label="Zerar rotação e posição" title="Zerar rotação">0°</button>
+          </div>
+          <button type="button" id="btn-move-confirm" class="diorama-move-btn is-confirm" aria-label="Confirmar nova posição e rotação (atalho Enter ou M)" title="Confirmar [Enter / M]" hidden>
+            <i class="bi bi-check-lg" aria-hidden="true"></i><span>Salvar</span>
+          </button>
+          <button type="button" id="btn-move-cancel" class="diorama-move-btn is-cancel" aria-label="Cancelar movimento (atalho Esc)" title="Cancelar [Esc]">
+            <i class="bi bi-x-lg" aria-hidden="true"></i><span>Cancelar</span>
+          </button>
+          <button type="button" id="btn-move-export-csv" class="diorama-move-btn" aria-label="Baixar lote.csv atualizado com novas posições" title="Baixar lote.csv atualizado">
+            <i class="bi bi-download" aria-hidden="true"></i><span>CSV</span>
+          </button>
+        </div>
 
         <!-- D-Pad Virtual Touch/Click para Caminhar em 1ª Pessoa no Mobile ou Mouse -->
         <div id="diorama-walk-dpad" class="diorama-walk-dpad" role="group" aria-label="Controles direcionais para caminhar no terreno" hidden>
@@ -5770,8 +5900,8 @@ permalink: /lote/
 <script src="/assets/js/lote-wildlife.js?v=3"></script>
 <script src="/assets/js/lote-nature.js?v=5"></script>
 <script src="/assets/js/lote-stone.js?v=8"></script>
-<script src="/assets/js/lote-3d-diorama.js?v=64"></script>
-<script src="/assets/js/lote-manager.js?v=49"></script>
+<script src="/assets/js/lote-3d-diorama.js?v=65"></script>
+<script src="/assets/js/lote-manager.js?v=50"></script>
 <script src="/assets/js/lote-soundscape.js?v=1"></script>
 <script>
   (function () {
@@ -10505,6 +10635,11 @@ permalink: /lote/
           if (Lote.STORAGE_KEY_STRUCTURES_CAL) {
             localStorage.removeItem(Lote.STORAGE_KEY_STRUCTURES_CAL);
           }
+          if (Lote.STORAGE_KEY_STRUCTURES_3D) {
+            localStorage.removeItem(Lote.STORAGE_KEY_STRUCTURES_3D);
+          }
+          structure3DTransforms = {};
+          applyStructure3DTransformsTo2DSvg();
           localStorage.removeItem('ideiame_lote_plantas_v4');
           localStorage.removeItem('ideiame_lote_plantas_v3');
           plants = defaultPlants.map(function (p) {
@@ -10596,6 +10731,58 @@ permalink: /lote/
         reducedMotionQuery.addEventListener('change', function (event) { updateAnimationPreference(event.matches); });
       }
 
+      // 3D <-> 2D Structure Move & Rotate Transforms (persisted via localStorage)
+      var STRUCTURE_3D_TO_2D_MAP = {
+        'dome': { svgId: 'dome', cx: 100.15, cz: 18.85 },
+        'main-house': { svgId: 'main-house', cx: 91.85, cz: 22.75 },
+        'atelie': { svgId: 'atelie', cx: 63.75, cz: 10.9 },
+        'tile-dome-wip': { svgId: 'tile-dome-wip', cx: 59.9, cz: 19.9 },
+        'pergolado-bambu': { svgId: 'pergolado-bambu', cx: 105.35, cz: 17.85 },
+        'bamboo-structure': { svgId: 'bamboo-structure', cx: 105.0, cz: 10.0 },
+        'wip-pond': { svgId: 'wip-pond', cx: 98.1, cz: 10.1 },
+        'little-house': { svgId: 'casinha', cx: 79.35, cz: 9.75 },
+        'half-moon-campfire': { svgId: 'patio-circle', cx: 71.15, cz: 13.55 },
+        'deposito-madeira': { svgId: 'deposito-madeira', cx: 48.68, cz: 15.0 }
+      };
+      var structure3DTransforms = {};
+      try {
+        if (Lote.STORAGE_KEY_STRUCTURES_3D) {
+          var rawStruct3D = localStorage.getItem(Lote.STORAGE_KEY_STRUCTURES_3D);
+          if (rawStruct3D) {
+            var parsedStruct3D = JSON.parse(rawStruct3D);
+            if (parsedStruct3D && typeof parsedStruct3D === 'object') structure3DTransforms = parsedStruct3D;
+          }
+        }
+      } catch (_errS3) {}
+
+      function saveStructure3DTransformsToStorage() {
+        try {
+          if (Lote.STORAGE_KEY_STRUCTURES_3D) {
+            localStorage.setItem(Lote.STORAGE_KEY_STRUCTURES_3D, JSON.stringify(structure3DTransforms));
+          }
+        } catch (_errS3Save) {}
+      }
+
+      function applyStructure3DTransformsTo2DSvg() {
+        if (!svgStructuresLayer) return;
+        for (var s3Id in STRUCTURE_3D_TO_2D_MAP) {
+          var info = STRUCTURE_3D_TO_2D_MAP[s3Id];
+          var grp = svgStructuresLayer.querySelector('.map-structure-group[data-structure-id="' + info.svgId + '"]');
+          if (!grp) continue;
+          var tf = structure3DTransforms[s3Id];
+          if (tf && (Math.abs(Number(tf.dx) || 0) > 1e-4 || Math.abs(Number(tf.dz) || 0) > 1e-4 || Math.abs(Number(tf.rotDeg) || 0) > 1e-4)) {
+            var txPx = Math.round((Number(tf.dx) || 0) * 100) / 10;
+            var tyPx = Math.round((Number(tf.dz) || 0) * 100) / 10;
+            var rot = Number(tf.rotDeg) || 0;
+            var cxPx = info.cx * 10, cyPx = info.cz * 10;
+            grp.setAttribute('transform', 'translate(' + txPx + ', ' + tyPx + ') rotate(' + rot + ', ' + cxPx + ', ' + cyPx + ')');
+          } else {
+            grp.removeAttribute('transform');
+          }
+        }
+      }
+      applyStructure3DTransformsTo2DSvg();
+
       function syncDioramaWorldState() {
         if (!dioramaViewer) return;
         var hasTextSearchActive = Boolean(String(activeFilters.query || activeBioFilters.query || '').trim());
@@ -10651,6 +10838,7 @@ permalink: /lote/
           fewPlantBump: fewPlants3D,
           fewBioBump: fewBio3D,
           heartbeatToken: (Date.now() < heartbeatActiveUntilMs) ? heartbeatNonce : 0,
+          structureTransforms: Object.assign({}, structure3DTransforms),
           reducedMotion: animationsPaused
         });
       }
@@ -11038,8 +11226,123 @@ permalink: /lote/
           },
           onStatusAnnounce: function (msg) {
             announceStatus(msg);
+          },
+          onTransformPreview: function (payload) {
+            apply3DMoveTransform(payload, false);
+          },
+          onTransformCommit: function (payload) {
+            apply3DMoveTransform(payload, true);
+          },
+          onMoveModeChange: function (mState) {
+            updateDioramaMoveHudUI(mState);
           }
         });
+
+        var btnHudMove3D = document.getElementById('btn-hud-move-3d');
+        var moveHudBar = document.getElementById('diorama-move-hud');
+        var moveHudLabel = document.getElementById('diorama-move-target-label');
+        var moveHudCoords = document.getElementById('diorama-move-coords');
+        var moveHudRotWrap = document.getElementById('diorama-move-rot-controls');
+        var moveRotSlider = document.getElementById('diorama-move-rot-slider');
+        var btnMoveRotCcw = document.getElementById('btn-move-rot-ccw');
+        var btnMoveRotCw = document.getElementById('btn-move-rot-cw');
+        var btnMoveReset = document.getElementById('btn-move-reset');
+        var btnMoveConfirm = document.getElementById('btn-move-confirm');
+        var btnMoveCancel = document.getElementById('btn-move-cancel');
+        var btnMoveExportCsv = document.getElementById('btn-move-export-csv');
+
+        function apply3DMoveTransform(payload, persist) {
+          if (!payload || !payload.type || !payload.id) return;
+          if (payload.type === 'plant') {
+            var pObj = plants.find(function (p) { return p.id === payload.id; });
+            if (!pObj) return;
+            if (Lote.setPlantPinTransform) {
+              Lote.setPlantPinTransform(pObj, payload.pinIndex || 0, payload.x, payload.z, payload.rotDeg);
+            } else {
+              var pins = Lote.parsePlantPins(pObj);
+              var idx = payload.pinIndex || 0;
+              if (pins[idx]) { pins[idx].x = payload.x; pins[idx].y = payload.z; pins[idx].rotDeg = payload.rotDeg; }
+              Lote.setPlantPins(pObj, pins, false);
+            }
+            renderMapPins();
+            if (persist) {
+              savePlantsToStorage();
+              renderTreePalette();
+              refreshKPIsAndCounts();
+            }
+            syncDioramaWorldState();
+          } else if (payload.type === 'bio') {
+            var bObj = biodiversityItems.find(function (b) { return b.id === payload.id; });
+            if (!bObj) return;
+            if (Lote.setBiodiversityPinTransform) {
+              Lote.setBiodiversityPinTransform(biodiversityItems, payload.id, payload.x, payload.z, payload.rotDeg);
+            } else {
+              bObj.mapa_x = String(payload.x);
+              bObj.mapa_y = String(payload.z);
+              bObj.rotacao_deg = payload.rotDeg ? String(payload.rotDeg) : '';
+            }
+            // If an attached flower/fruit was deliberately moved >2.2m away from its host tree, detach so it stays where dropped
+            if (persist && bObj.planta_id) {
+              var hostP = plants.find(function (p) { return p.id === bObj.planta_id; });
+              if (hostP) {
+                var hPins = Lote.parsePlantPins(hostP);
+                var minD = Infinity;
+                for (var hi = 0; hi < hPins.length; hi++) {
+                  var dd = Math.hypot(hPins[hi].x - payload.x, hPins[hi].y - payload.z);
+                  if (dd < minD) minD = dd;
+                }
+                if (minD > 2.2) bObj.planta_id = '';
+              }
+            }
+            renderBiodiversityMapPins();
+            if (persist) {
+              saveBiodiversityToStorage();
+              renderBiodiversityPalette();
+              refreshKPIsAndCounts();
+            }
+            syncDioramaWorldState();
+          } else if (payload.type === 'structure') {
+            var dxS = Number(payload.dx) || 0, dzS = Number(payload.dz) || 0, rotS = Number(payload.rotDeg) || 0;
+            if (Math.abs(dxS) < 1e-4 && Math.abs(dzS) < 1e-4 && Math.abs(rotS) < 1e-4) {
+              delete structure3DTransforms[payload.id];
+            } else {
+              structure3DTransforms[payload.id] = { dx: dxS, dz: dzS, rotDeg: rotS };
+            }
+            applyStructure3DTransformsTo2DSvg();
+            if (persist) saveStructure3DTransformsToStorage();
+            syncDioramaWorldState();
+          }
+        }
+
+        function updateDioramaMoveHudUI(mState) {
+          var active = Boolean(mState && mState.active);
+          if (btnHudMove3D) btnHudMove3D.setAttribute('aria-pressed', active ? 'true' : 'false');
+          if (dioramaStageEl) dioramaStageEl.classList.toggle('is-move-mode', active);
+          if (!moveHudBar) return;
+          moveHudBar.hidden = !active;
+          if (!active) return;
+          var tg = mState.target;
+          if (mState.phase === 'editing' && tg) {
+            if (moveHudLabel) moveHudLabel.textContent = '✥ ' + tg.label;
+            if (moveHudCoords) moveHudCoords.textContent = 'X ' + tg.x.toFixed(1) + 'm · Y ' + tg.z.toFixed(1) + 'm · ' + tg.rotDeg + '°';
+            if (moveHudRotWrap) moveHudRotWrap.hidden = false;
+            if (moveRotSlider) moveRotSlider.value = String(tg.rotDeg);
+            if (btnMoveConfirm) btnMoveConfirm.hidden = false;
+          } else {
+            if (moveHudLabel) moveHudLabel.textContent = 'Modo Mover [M]';
+            if (moveHudCoords) moveHudCoords.textContent = 'Clique em árvore, flor ou construção 3D';
+            if (moveHudRotWrap) moveHudRotWrap.hidden = true;
+            if (btnMoveConfirm) btnMoveConfirm.hidden = true;
+          }
+        }
+
+        if (btnMoveRotCcw) btnMoveRotCcw.addEventListener('click', function () { if (dioramaViewer) dioramaViewer.rotateMoveTarget(-15); });
+        if (btnMoveRotCw) btnMoveRotCw.addEventListener('click', function () { if (dioramaViewer) dioramaViewer.rotateMoveTarget(15); });
+        if (btnMoveReset) btnMoveReset.addEventListener('click', function () { if (dioramaViewer) dioramaViewer.resetMoveTarget(); });
+        if (moveRotSlider) moveRotSlider.addEventListener('input', function () { if (dioramaViewer) dioramaViewer.setMoveTargetRotation(Number(moveRotSlider.value) || 0); });
+        if (btnMoveConfirm) btnMoveConfirm.addEventListener('click', function () { if (dioramaViewer) dioramaViewer.commitMoveMode(); });
+        if (btnMoveCancel) btnMoveCancel.addEventListener('click', function () { if (dioramaViewer) dioramaViewer.cancelMoveMode(); });
+        if (btnMoveExportCsv) btnMoveExportCsv.addEventListener('click', function () { downloadUnifiedLoteCsv(); });
 
         var houseFloorChips = document.querySelectorAll('.house-floor-chip');
         for (var hfc = 0; hfc < houseFloorChips.length; hfc++) {
@@ -11334,6 +11637,40 @@ permalink: /lote/
           if (targetMode !== 'satellite' && window.matchMedia('(max-width: 800px), (pointer: coarse)').matches && !isMapFullscreen()) btnMapFullscreen.click();
         });
       }
+
+      // [M] Move & Rotate toolbar button + 2D Satellite [M] shortcut (works immediately from any view)
+      var btnHudMoveTop = document.getElementById('btn-hud-move-3d');
+      if (btnHudMoveTop) {
+        btnHudMoveTop.addEventListener('click', function () {
+          if (activeBaseView === 'satellite') {
+            setBaseViewMode('diorama');
+          }
+          if (!dioramaViewer || !dioramaViewer.enterMoveMode) return;
+          var cur = dioramaViewer.getMoveModeState ? dioramaViewer.getMoveModeState() : null;
+          if (cur && cur.active) {
+            if (cur.phase === 'editing') dioramaViewer.commitMoveMode();
+            else dioramaViewer.cancelMoveMode();
+          } else {
+            dioramaViewer.enterMoveMode();
+          }
+        });
+      }
+      window.addEventListener('keydown', function (ev) {
+        if (ev.code !== 'KeyM' || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+        if (activeBaseView !== 'satellite') return;
+        var tTag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : '';
+        if (tTag === 'input' || tTag === 'textarea' || tTag === 'select') return;
+        if (document.querySelector('dialog[open]')) return;
+        ev.preventDefault();
+        var selPin = svgPlantsPinLayer && svgPlantsPinLayer.querySelector('.map-plant-pin.is-selected-pin');
+        if (selPin) {
+          selPin.focus();
+          announceStatus('Pino selecionado pronto p/ mover: use as setas do teclado ou arraste (ou clique no ícone Mover p/ girar em 3D)');
+        } else {
+          setBaseViewMode('diorama');
+          if (dioramaViewer && dioramaViewer.enterMoveMode) dioramaViewer.enterMoveMode();
+        }
+      });
 
       var btnDioramaRotCcw = document.getElementById('btn-diorama-rot-ccw');
       var btnDioramaRotCw = document.getElementById('btn-diorama-rot-cw');

@@ -166,3 +166,74 @@ test('Lima tree is 2022 at 3.5m, 3D plaquinhas are removed, and flowers/fruits a
   assert.ok(portulaca.y - portulaca.baseY < 0.25, 'Onze-horas must stay compact (~15cm), not 84cm');
   assert.ok(sunflower.y - sunflower.baseY > 1.20 && sunflower.y - sunflower.baseY < 1.55, 'Girassol should stand ~1.35m tall');
 });
+
+test('3D Move & Rotate [M]: plants, flowers, and drawn structures transform cleanly and round-trip to CSV', () => {
+  // 1. Plant pin move + rotation persists cleanly through parsePlantPins and CSV exports (plantas.csv & lote.csv)
+  const plantCopy = Object.assign({}, plants.find(p => p.id === 'laranja-lima'));
+  Lote.setPlantPinTransform(plantCopy, 1, 102.4, 31.8, -45);
+  const pins = Lote.parsePlantPins(plantCopy);
+  assert.equal(pins[1].x, 102.4);
+  assert.equal(pins[1].y, 31.8);
+  assert.equal(pins[1].rotDeg, 315);
+  assert.equal(plantCopy.rotacao_deg, '0;315;0');
+
+  const plantsCsv = Lote.toCSV([plantCopy]);
+  const reparsedPlant = Lote.parseCSV(plantsCsv)[0];
+  assert.equal(reparsedPlant.mapa_x, plantCopy.mapa_x);
+  assert.equal(reparsedPlant.mapa_y, plantCopy.mapa_y);
+  assert.equal(reparsedPlant.rotacao_deg, '0;315;0');
+
+  // 2. Biodiversity flower move + rotation round-trips through unified CSV and mergeBiodiversityWithSaved
+  const bioCopy = [Object.assign({}, biodiversity.find(b => b.id === 'girassol-aframe'))];
+  Lote.setBiodiversityPinTransform(bioCopy, 'girassol-aframe', 86.2, 24.5, 135);
+  assert.equal(bioCopy[0].mapa_x, '86.2');
+  assert.equal(bioCopy[0].mapa_y, '24.5');
+  assert.equal(bioCopy[0].rotacao_deg, '135');
+  const unifiedCsv = Lote.toUnifiedLoteCSV([plantCopy], bioCopy);
+  const splitBack = Lote.splitUnifiedLoteRecords(Lote.parseCSV(unifiedCsv));
+  assert.equal(splitBack.plants[0].rotacao_deg, '0;315;0');
+  assert.equal(splitBack.biodiversity[0].mapa_x, '86.2');
+  assert.equal(splitBack.biodiversity[0].rotacao_deg, '135');
+
+  // 3. 3D ground raycast unprojection round-trips accurately on sloped terrain
+  const view = Diorama.mat4LookAt([88, 22, 46], [88, 3, 22], [0, 1, 0]);
+  const proj = Diorama.mat4Perspective(Math.PI / 3, 16 / 9, 0.2, 220);
+  const vp = Diorama.mat4Multiply(proj, view);
+  const sampleX = 85.4, sampleZ = 20.6, sampleY = Diorama.computeTerrainElevation(sampleX, sampleZ);
+  const screenPt = Diorama.projectWorldToScreen(vp, sampleX, sampleY, sampleZ, 1280, 720);
+  assert.ok(screenPt.visible);
+  const ndcX = (screenPt.x / 1280) * 2 - 1;
+  const ndcY = 1 - (screenPt.y / 720) * 2;
+  const hitGround = Diorama.unprojectScreenToGround(vp, ndcX, ndcY, 2.5);
+  assert.ok(hitGround && Math.hypot(hitGround.x - sampleX, hitGround.z - sampleZ) < 0.20,
+    `Unprojected ground hit should match (${sampleX},${sampleZ}), got (${hitGround && hitGround.x},${hitGround && hitGround.z})`);
+
+  // 4. Rotating a plant & moving/rotating a drawn 3D structure transforms geometry cleanly with finite vertices
+  const p0 = atTestSite(plants.find(p => p.id === 'uva-3-niagara-rosada'));
+  const pRot = Object.assign({}, p0, { rotacao_deg: '90' });
+  const w0 = build({ plants: [p0] });
+  const wRot = build({ plants: [pRot] });
+  assert.ok(wRot.triangles.every(Number.isFinite) && wRot.lines.every(Number.isFinite));
+  const ptRot = wRot.pickTargets.find(t => t.type === 'plant' && t.id === 'uva-3-niagara-rosada');
+  assert.equal(ptRot.rotDeg, 90);
+  // At least some vertices must differ after 90-degree rotation
+  let changedCoords = 0;
+  for (let i = 0; i < Math.min(w0.triangles.length, wRot.triangles.length); i += 11) {
+    if (Math.abs(w0.triangles[i] - wRot.triangles[i]) > 0.05) changedCoords++;
+  }
+  assert.ok(changedCoords > 10, 'Rotating a 3D plant by 90° must rotate its geometry');
+
+  const structMoved = Diorama.buildParaisoWorldMeshes({
+    plants: [],
+    biodiversity: [],
+    loteManager: Lote,
+    layerState: { structures: true, plants: false },
+    structureTransforms: { 'tile-dome-wip': { dx: 2.5, dz: -1.2, rotDeg: 45 } }
+  });
+  assert.ok(structMoved.triangles.every(Number.isFinite) && structMoved.lines.every(Number.isFinite));
+  const movedDome = structMoved.pickTargets.find(t => t.type === 'structure' && t.id === 'tile-dome-wip');
+  assert.ok(movedDome);
+  assert.ok(Math.abs(movedDome.x - (59.9 + 2.5)) < 0.01);
+  assert.ok(Math.abs(movedDome.z - (19.9 - 1.2)) < 0.01);
+  assert.equal(movedDome.rotDeg, 45);
+});
