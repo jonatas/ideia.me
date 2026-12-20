@@ -1,32 +1,33 @@
 <dialog id="lote-catalog" aria-labelledby="lc-title" closedby="any" class="no-print">
   <header>
-    <h2 id="lc-title">Flores e frutos</h2>
-    <nav aria-label="Grupo do catálogo">
-      <button type="button" data-group="flores" aria-pressed="true">Flores <span></span></button>
-      <button type="button" data-group="frutos" aria-pressed="false">Frutos <span></span></button>
-    </nav>
+    <h2 id="lc-title">Catálogo 3D</h2>
+    <select id="lc-group" aria-label="Categoria"></select>
+    <input id="lc-search" type="search" placeholder="Buscar no catálogo" aria-label="Buscar no catálogo" autocomplete="off">
     <button type="button" id="lc-close" aria-label="Fechar catálogo" autofocus>×</button>
   </header>
   <section class="lc-grid">
-    <nav id="lc-list" aria-label="Registros fotográficos"></nav>
-    <section class="lc-main" aria-labelledby="lc-name">
+    <nav id="lc-list" aria-label="Itens do catálogo"></nav>
+    <p id="lc-empty" role="status" hidden>Nenhum item encontrado nesta categoria.</p>
+    <section id="lc-main" class="lc-main" aria-labelledby="lc-name">
       <h3 id="lc-name"></h3>
       <p id="lc-species"></p>
       <section class="lc-pair" aria-label="Comparação">
-        <figure>
+        <figure id="lc-original">
           <figcaption>Foto do lote</figcaption>
           <img id="lc-photo" alt="">
           <span id="lc-missing" hidden>Foto indisponível</span>
           <time id="lc-date"></time>
         </figure>
-        <figure class="lc-render">
-          <figcaption>Modelo 3D</figcaption>
+        <figure id="lc-model" class="lc-render">
+          <figcaption id="lc-caption">Modelo 3D</figcaption>
           <canvas id="lc-canvas" tabindex="0" aria-describedby="lc-help"></canvas>
           <span id="lc-scale"></span>
           <span id="lc-error" hidden>WebGL indisponível</span>
         </figure>
       </section>
-      <section class="lc-controls">
+      <p id="lc-message" hidden></p>
+      <section id="lc-controls" class="lc-controls">
+        <button type="button" id="lc-spin" aria-label="Rotação automática" aria-pressed="true">Pausar</button>
         <button type="button" id="lc-whole" aria-pressed="false">Planta inteira</button>
         <span id="lc-help">Arraste ou use as setas para girar</span>
         <button type="button" id="lc-out" aria-label="Afastar modelo">−</button>
@@ -41,7 +42,7 @@
         </section>
         <button type="button" id="lc-visit">Ver no lote ↗</button>
       </section>
-      <span class="visually-hidden" id="lc-status" aria-live="polite"></span>
     </section>
   </section>
+  <span class="visually-hidden" id="lc-status" aria-live="polite"></span>
 </dialog>

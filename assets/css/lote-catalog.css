@@ -16,10 +16,10 @@
 }
 #lote-catalog::backdrop { background: #030914d9; }
 #lote-catalog [hidden] { display: none; }
-#lote-catalog :is(header, header nav, .lc-controls, .lc-info) { display: flex; align-items: center; gap: 6px; }
-#lote-catalog header { border-bottom: 1px solid var(--lc-border); padding: 12px 20px; gap: 24px; }
+#lote-catalog :is(header, .lc-controls, .lc-info) { display: flex; align-items: center; gap: 6px; }
+#lote-catalog > header { border-bottom: 1px solid var(--lc-border); padding: 12px 20px; gap: 14px; }
 #lote-catalog :is(h2,h3,p,figure) { color: inherit; margin: 0; padding: 0; }
-#lote-catalog h2 { font-size: 1.25em; font-weight: 700; }
+#lote-catalog h2 { border: 0; white-space: nowrap; font-size: 1.25em; font-weight: 700; }
 #lote-catalog h3 { font-size: clamp(19px,2vw,26px); font-weight: 650; }
 #lote-catalog button {
   min-width: 44px;
@@ -36,7 +36,31 @@
   background: #153c39; color: var(--lc-accent); border-color: #388674;
 }
 #lote-catalog :focus-visible { outline: 3px solid #f9c85b; outline-offset: -3px; }
-#lote-catalog header span { margin-left: 4px; font-weight: 400; }
+#lote-catalog :is(select,input) {
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--lc-border);
+  background: #0b1522;
+  border-radius: 10px;
+}
+#lc-group { width: 33%; }
+#lc-search { flex: 1; }
+#lc-search::placeholder { color: #afc4d4; }
+#lote-catalog #lc-empty { padding: 36px 20px; }
+#lc-list .lc-symbol {
+  display: grid; place-items: center; flex: none;
+  width: 48px; height: 48px; border-radius: 8px;
+  background: #203643; color: var(--lc-accent);
+  font-size: 12px; letter-spacing: .04em;
+}
+#lc-list small { display: block; font-weight: 400; color: #b4c9d7; margin-top: 3px; }
+#lote-catalog #lc-list img { flex: none; margin: 0; }
+#lote-catalog #lc-spin { min-width: 80px; }
+#lote-catalog #lc-message { padding: 12px 0; color: #b4c9d7; }
+#lc-error { padding: 14px; text-align: center; }
 #lote-catalog #lc-close { margin-left: auto; font-size: 24px; }
 #lote-catalog .lc-grid { display: grid; grid-template-columns: 26% minmax(0, 1fr); }
 #lc-list {
@@ -50,14 +74,14 @@
   scrollbar-width: thin;
 }
 #lote-catalog #lc-list button {
-  display: flex; gap: 12px; align-items: center; text-align: left; padding: 7px;
+  display: flex; gap: 12px; align-items: center; justify-content: flex-start; text-align: left; padding: 7px;
   width: 100%; margin-bottom: 4px;
 }
-#lc-list button:not([aria-current=true]):not(:hover) { background: transparent; border-color: transparent; }
+#lote-catalog #lc-list button:not([aria-current=true]):not(:hover) { background: transparent; border-color: transparent; }
 #lc-list img { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; }
 #lote-catalog .lc-main { padding: 20px 24px; min-width: 0; }
 #lote-catalog #lc-species { color: #b4c9d7; font-style: italic; margin: 3px 0 16px; }
-#lote-catalog .lc-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+#lote-catalog .lc-pair { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 10px; }
 #lote-catalog figure {
   position: relative;
   overflow: hidden;
@@ -88,18 +112,29 @@
 #lote-catalog #lc-visit { color: #06271e; background: var(--lc-accent); white-space: nowrap; border: 0; }
 @media(max-width: 800px) {
   #lote-catalog { font-size: 14px; }
-  #lote-catalog header { gap: 6px; padding: 8px; }
+  #lote-catalog > header { flex-wrap: wrap; gap: 6px; padding: 8px; }
   #lote-catalog header h2 { position: absolute; clip-path: inset(50%); }
   #lote-catalog .lc-grid { display: block; }
   #lc-list { display: flex; padding: 6px; height: auto; border: none; gap: 5px; }
   #lote-catalog #lc-list button { width: 154px; flex: none; font-size: 12px; gap: 6px; margin: 0; }
-  #lc-list img { width: 38px; height: 42px; }
+  #lc-group { flex: 1; }
+  #lc-search { order: 1; flex: 0 0 100%; }
+  #lc-list button > span:last-child {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  #lc-list small { display: none; }
+  #lc-list .lc-symbol, #lc-list img { width: 38px; height: 42px; }
   #lote-catalog .lc-main { padding: 12px; }
+  #lote-catalog :is(input,select) { font-size: 16px; }
   #lote-catalog .lc-pair { gap: 5px; }
   #lote-catalog figure { height: clamp(180px,29dvh,285px); }
   #lote-catalog figcaption { top: 4px; left: 4px; }
   #lote-catalog .lc-controls { flex-wrap: wrap; }
-  #lc-whole { margin-right: auto; }
+  #lc-spin { margin-right: auto; }
+  #lc-whole { order: 1; flex: 1 0 100%; }
   #lc-help { order: 1; width: 100%; text-align: center; }
   #lote-catalog .lc-info { align-items: flex-start; flex-wrap: wrap; gap: 10px; }
 }
