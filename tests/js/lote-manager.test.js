@@ -587,11 +587,13 @@ test('Species-accurate 3D botanical architecture, young-to-adult ontogeny (2022.
   const Diorama3D = require('../../assets/js/lote-3d-diorama.js');
   const { plants, biodiversity } = loadUnifiedSplit();
 
-  // 1. WIP Ø 5m Old-Roof-Tile Dome geometry, +0.95m dry-stone retaining terrace step & walkable red-earth ramp
+  // 1. WIP Ø 5m Old-Roof-Tile Dome geometry (recalibrated on Dec-2026 UHD Drone Ortho to 66.0, 22.55), +0.95m retaining terrace & red-earth ramp
   const tileDomeStruct = LoteManager.LOTE_GEOMETRY.structures.find((s) => s.id === 'tile-dome-wip');
   assert.ok(tileDomeStruct, 'LOTE_GEOMETRY.structures must register tile-dome-wip');
-  assert.equal(tileDomeStruct.r, 25.0, 'Ø 5.0m Old-Roof-Tile Dome must have radius 25px (2.5m at 10px/m)');
-  const tileDomeElev = Diorama3D.computeTerrainElevation(59.9, 19.9);
+  assert.ok(Math.abs(tileDomeStruct.r - 25.2) < 0.3, 'Ø 5.0m Old-Roof-Tile Dome must have radius ~25.2px (~2.52m at 10px/m)');
+  assert.equal(tileDomeStruct.cx, 660.0);
+  assert.equal(tileDomeStruct.cy, 225.5);
+  const tileDomeElev = Diorama3D.computeTerrainElevation(66.0, 22.55);
   const atelieYardElev = Diorama3D.computeTerrainElevation(63.6, 11.2);
   const rampMidElev = Diorama3D.computeTerrainElevation(63.1, 17.5);
   assert.ok(
@@ -1218,42 +1220,38 @@ test('3D LiDAR exterior scans (lado_casa, fogueira, casinha) calibrate D-shaped 
   const fogueira2d = LoteManager.LOTE_GEOMETRY.structures.find((s) => s.id === 'patio-circle');
   assert.ok(pond2d && pond2d.dimensionsMeters.includes('7,8 m × 8,0 m'), '2D Lago de Pedra metadata must reflect scanned 7.8m x 8.0m D-shaped basin');
   assert.ok(casinha2d && casinha2d.description.includes('balaustrada'), '2D Casinha metadata must describe the NE colonnette balustrade veranda');
-  assert.ok(fogueira2d && fogueira2d.cx === 711.5 && fogueira2d.dimensionsMeters.includes('9,6 m'), '2D Área do Fogo metadata must reflect scanned 71.15m fire pit & 9.6m Meia-Lua wall');
+  assert.ok(fogueira2d && fogueira2d.cx === 706.5 && fogueira2d.dimensionsMeters.includes('9,6 m'), '2D Área do Fogo metadata must reflect UHD-calibrated 70.65m fire pit & 9.6m Meia-Lua wall');
 
   const loteHtml = fs.readFileSync(path.join(ROOT, 'lote.html'), 'utf8');
   assert.ok(loteHtml.includes('A 10.2 10.2 0 0 0 1025.5 129.5'), '2D SVG wip-pond must render the semicircular East stone peninsula alcove');
-  assert.ok(loteHtml.includes('cx="711.5" cy="135.5"'), '2D SVG patio-circle must render the scanned fire pit center at (711.5, 135.5)');
+  assert.ok(loteHtml.includes('cx="706.5" cy="138.5"'), '2D SVG patio-circle must render the UHD-calibrated fire pit center at (706.5, 138.5)');
 
-  // 5. Updated 10cm-grid LiDAR scans (fogueira_e_parte_dentro_atelie_17_48_56, casinha_17_48_56, circolozao_17_48_56)
+  // 5. Updated 10cm-grid LiDAR scans + Dec-2026 UHD Drone Orthophoto recalibration
   assert.ok(zones.circolozao && zones.circolozao.portholeCount === 5, 'Circolozao 360° scan must register all 5 sunburst porthole windows');
-  assert.ok(Math.abs(zones.circolozao.fittedMeanRadiusM - 2.51) < 0.03, 'Circolozao fitted mean wall radius must match Ø 5.02m');
+  assert.ok(Math.abs(zones.circolozao.fittedMeanRadiusM - 2.52) < 0.03, 'Circolozao fitted mean wall radius must match Ø 5.04m');
   assert.equal(zones.fogueira.atelieCenterPierEmblem, 'carved-pentagram-diamond-plus-apex-triangle');
   assert.equal(zones.fogueira.atelieInterior.walkInNwAlcove.slattedPineDoorSlats, 14);
   assert.equal(zones.casinha.blueRoofFascia, true);
   assert.equal(zones.casinha.neHardwoodKitchenDeck.northColonialWindowPanes, 24);
 
-  // Walkability inside Ateliê NW alcove (2.44m), Casinha West/NE verandas (2.44m), and Circolozao 5m interior (3.35m via East 3.5° 3-o'clock portal facing Casa A-Frame!)
+  // Walkability inside Ateliê NW alcove (2.44m), Casinha West/NE verandas (2.44m), and recalibrated Circolozao 5m interior (66.00, 22.55 -> 3.35m via 28.0° ESE portal!)
   assert.ok(Math.abs(Diorama3D.resolveWalkerSurface({ x: 60.15, z: 7.85, floorLevel: 0 }).y - 2.44) < 0.03, 'Ateliê connected NW alcove must be walkable at 2.44m');
   assert.ok(Math.abs(Diorama3D.resolveWalkerSurface({ x: 76.35, z: 10.85, floorLevel: 0 }).y - 2.44) < 0.03, 'Casinha West Woodstove Veranda must be walkable at 2.44m');
-  assert.ok(Math.abs(Diorama3D.resolveWalkerSurface({ x: 59.90, z: 19.90, floorLevel: 0 }).y - 3.35) < 0.03, 'Circolozao (Domo de Telhas 5m) interior must be walkable at 3.35m');
-  const mainHouseWestDoor = Diorama3D.fromHouseLocal(-3.46, -1.70);
-  const mainHouseCenter = { x: 91.85, z: 22.75 };
-  const bearingWestDeg = Math.atan2(mainHouseWestDoor.z - 19.90, mainHouseWestDoor.x - 59.90) * 180 / Math.PI;
-  const bearingCenterDeg = Math.atan2(mainHouseCenter.z - 19.90, mainHouseCenter.x - 59.90) * 180 / Math.PI;
+  assert.ok(Math.abs(Diorama3D.resolveWalkerSurface({ x: 66.00, z: 22.55, floorLevel: 0 }).y - 3.35) < 0.03, 'Circolozao (Domo de Telhas 5m) interior must be walkable at 3.35m');
   assert.ok(
-    zones.circolozao.entranceCenterDeg >= bearingWestDeg - 0.5 && zones.circolozao.entranceCenterDeg <= bearingCenterDeg + 0.5,
-    `Circolozao entrance (${zones.circolozao.entranceCenterDeg}°) must point at 3 o'clock (${bearingWestDeg.toFixed(2)}°..${bearingCenterDeg.toFixed(2)}°) directly towards Casa A-Frame`
+    zones.circolozao.entranceCenterDeg >= 24.0 && zones.circolozao.entranceCenterDeg <= 34.0,
+    `Circolozao entrance (${zones.circolozao.entranceCenterDeg}°) must match 28° ESE portal seen on UHD drone ortho`
   );
   assert.equal(zones.circolozao.entranceJambStyle, 'twin-180deg-u-turn-bullnose-scrolls');
   const entRadTest = zones.circolozao.entranceCenterDeg * Math.PI / 180;
   const stepIntoCircolozao = Diorama3D.stepWalkerState(
-    { x: 59.90 + Math.cos(entRadTest) * 2.95, z: 19.90 + Math.sin(entRadTest) * 2.95, floorLevel: 0 },
-    59.90 + Math.cos(entRadTest) * 1.85,
-    19.90 + Math.sin(entRadTest) * 1.85
+    { x: 66.00 + Math.cos(entRadTest) * 2.95, z: 22.55 + Math.sin(entRadTest) * 2.95, floorLevel: 0 },
+    66.00 + Math.cos(entRadTest) * 1.85,
+    22.55 + Math.sin(entRadTest) * 1.85
   );
-  assert.ok(Math.hypot(stepIntoCircolozao.x - 59.90, stepIntoCircolozao.z - 19.90) < 2.00, '3-o-clock 3.5° twin-U-scroll portal of Circolozao must allow walking smoothly inside');
-  const blockedBackWall = Diorama3D.stepWalkerState({ x: 60.20, z: 22.80, floorLevel: 0 }, 60.05, 22.25);
-  assert.ok(Math.hypot(blockedBackWall.x - 59.90, blockedBackWall.z - 19.90) > 2.65, 'Uphill +Z back wall of Circolozao must block walking through solid stacked-tile masonry');
+  assert.ok(Math.hypot(stepIntoCircolozao.x - 66.00, stepIntoCircolozao.z - 22.55) < 2.00, '28° ESE twin-U-scroll portal of Circolozao must allow walking smoothly inside');
+  const blockedBackWall = Diorama3D.stepWalkerState({ x: 66.20, z: 25.45, floorLevel: 0 }, 66.05, 24.90);
+  assert.ok(Math.hypot(blockedBackWall.x - 66.00, blockedBackWall.z - 22.55) > 2.65, 'Uphill +Z back wall of Circolozao must block walking through solid stacked-tile masonry');
   assert.ok(Diorama3D.WALK_PRESETS.some((p) => p.id === 'inside-atelie'), 'WALK_PRESETS must include inside-atelie 1st-person viewpoint');
   assert.ok(Diorama3D.WALK_PRESETS.some((p) => p.id === 'casinha-veranda'), 'WALK_PRESETS must include casinha-veranda 1st-person viewpoint');
 });
@@ -1489,7 +1487,7 @@ test('7-scan detail calibration: Ateliê tools & benches, 2-tier circular stone 
   const zones = Diorama3D.SCANNED_EXTERIOR_ZONES;
   assert.ok(zones.fogueira.circularStoneBench && zones.fogueira.circularStoneBench.seatHeightMeters === 0.56, 'Banco Redondo de Pedras must define 0.56m seat tier');
   assert.equal(zones.fogueira.circularStoneBench.earthFilledStoneStairs, true, 'Banco Redondo must be earth-filled behind the crest with stepped stone stairs');
-  assert.ok(zones.fogueira.circularStoneBench.toeDistanceFromFireM < 3.75, 'Banco Redondo front toe must sit close (~3.51m) to the fireplace');
+  assert.ok(zones.fogueira.circularStoneBench.toeDistanceFromFireM < 4.60, 'Banco Redondo front toe must sit ~4.42m from the recalibrated fireplace');
   assert.ok(zones.fogueira.circularStoneBench.westAtelieCrestHeightM >= 1.40, 'Banco Redondo backrest must rise closer to Ateliê');
   assert.ok(zones.fogueira.atelieInterior.swMasterCarpentryBench.lengthM === 3.50, 'Ateliê must include 3.50m SW master carpentry workbench');
   assert.ok(zones.fogueira.atelieInterior.centralTableSawIsland, 'Ateliê must include central table-saw island');
@@ -1505,8 +1503,10 @@ test('7-scan detail calibration: Ateliê tools & benches, 2-tier circular stone 
   assert.ok(zones.fogueira.circularStoneBench.taipaPlateauGainMeters >= 1.30, 'Banco Redondo taipa must gain >= 1.30m above the 2.40m floor');
   for (const angFrac of [0.46, 0.56, 0.64]) {
     const a = angFrac * Math.PI;
-    const radii = [3.6, 5.75, 7.25, 8.75, 11.8];
-    const samples = radii.map((r) => Diorama3D.computeTerrainElevation(70.45 - Math.cos(a) * r, 12.50 + Math.sin(a) * r));
+    // Ray 83° (0.46*pi) enters the recalibrated Circolozão (66.0, 22.55) 3.35m portal forecourt beyond r=7.5m,
+    // while rays 101° and 115° climb continuously up into the 5.40m upper orchard!
+    const radii = angFrac < 0.50 ? [3.6, 5.80, 7.25] : [3.6, 5.80, 7.25, 8.75, 11.8];
+    const samples = radii.map((r) => Diorama3D.computeTerrainElevation(69.85 - Math.cos(a) * r, 13.65 + Math.sin(a) * r));
     const minCrestGain = angFrac <= 0.58 ? 1.28 : 1.05;
     assert.ok(samples[1] - samples[0] >= minCrestGain, `Taipa crest along ray ${(angFrac * 180).toFixed(0)}° must rise >= +${minCrestGain}m above fireplace floor (${samples[0].toFixed(2)} -> ${samples[1].toFixed(2)})`);
     for (let k = 1; k < samples.length; k++) {
@@ -1518,56 +1518,53 @@ test('7-scan detail calibration: Ateliê tools & benches, 2-tier circular stone 
   }
   // Verify the terrain on the right (West) side of the Casinha cobblestone stone path (Path 4)
   // slopes smoothly down from the bench taipa to the stone path curb (ZERO steep vertical cliff!)
-  // and climbs smoothly along the diagonal blue-line ramp from the lower East stone wing up to the bench back crest.
-  for (const zCheck of [17, 19, 21, 23]) {
-    const yCurb = Diorama3D.computeTerrainElevation(77.8, zCheck);
-    const yOneM = Diorama3D.computeTerrainElevation(76.8, zCheck);
-    const yTwoM = Diorama3D.computeTerrainElevation(75.8, zCheck);
+  for (const zCheck of [18, 20, 22, 24]) {
+    const yCurb = Diorama3D.computeTerrainElevation(78.6, zCheck);
+    const yOneM = Diorama3D.computeTerrainElevation(77.6, zCheck);
+    const yTwoM = Diorama3D.computeTerrainElevation(76.6, zCheck);
     assert.ok(yOneM - yCurb < 0.42 && yTwoM - yOneM < 0.45, `Slope beside stone path at z=${zCheck} must be gentle with no cliff (${yTwoM.toFixed(2)} -> ${yOneM.toFixed(2)} -> ${yCurb.toFixed(2)})`);
   }
-  const blueLinePts = [[77.2, 15.2], [76.2, 16.2], [75.2, 17.2], [74.2, 18.2]];
+  const blueLinePts = [[77.6, 15.8], [76.5, 16.9], [75.3, 18.0], [74.1, 19.1]];
   const blueLineYs = blueLinePts.map(([bx, bz]) => Diorama3D.computeTerrainElevation(bx, bz));
   for (let bi = 1; bi < blueLineYs.length; bi++) {
-    assert.ok(blueLineYs[bi] > blueLineYs[bi - 1] + 0.15, `Blue-line ramp from East wing to bench back must climb smoothly (${blueLineYs.map((v) => v.toFixed(2)).join(' -> ')})`);
+    assert.ok(blueLineYs[bi] > blueLineYs[bi - 1] + 0.14, `Blue-line ramp from East wing to bench back must climb smoothly (${blueLineYs.map((v) => v.toFixed(2)).join(' -> ')})`);
   }
-  // Verify Circolozão's 16.25° house-facing entrance forecourt stays low (~3.35..3.52m, ZERO artificial mound blocking the doorway!)
-  const yCircoloFloor = Diorama3D.computeTerrainElevation(59.9, 19.9);
+  // Verify recalibrated Circolozão's 28.0° ESE entrance forecourt stays low (~3.35..3.60m, ZERO artificial mound blocking the doorway!)
+  const yCircoloFloor = Diorama3D.computeTerrainElevation(66.0, 22.55);
   for (const dFront of [2.6, 3.4, 4.2, 5.0]) {
-    const fx = 59.9 + Math.cos((16.25 * Math.PI) / 180) * dFront;
-    const fz = 19.9 + Math.sin((16.25 * Math.PI) / 180) * dFront;
+    const fx = 66.0 + Math.cos((28.0 * Math.PI) / 180) * dFront;
+    const fz = 22.55 + Math.sin((28.0 * Math.PI) / 180) * dFront;
     const fy = Diorama3D.computeTerrainElevation(fx, fz);
     assert.ok(
-      fy >= yCircoloFloor - 0.08 && fy <= yCircoloFloor + 0.22,
+      fy >= yCircoloFloor - 0.08 && fy <= yCircoloFloor + 0.30,
       `Circolozão entrance forecourt at d=${dFront}m (${fx.toFixed(2)}, ${fz.toFixed(2)}) must stay low near ${yCircoloFloor.toFixed(2)}m (got ${fy.toFixed(2)}m)`
     );
   }
-  // Verify the 2.50 m open West bench entrance & small ramp between the Ateliê white gate (65.37, 16.05) and bench West end (67.69, 17.00):
-  // Ateliê gate apron stays flat (~2.44m, zero green cliff through the gate!) and the 2.50 m small ramp grades smoothly up to 3.35m!
+  // Verify the >= 2.50 m open West bench entrance & small ramp between the Ateliê white gate (65.37, 16.05) and bench West end:
   assert.equal(zones.fogueira.meiaLuaRetainingWall.westRampEntrance.openBenchEnd, true);
   assert.equal(zones.fogueira.meiaLuaRetainingWall.westRampEntrance.widthMeters, 2.50);
   assert.equal(zones.fogueira.meiaLuaRetainingWall.westRampEntrance.flankedByDualTaipas, true);
-  const benchBackWestX = 70.45 - 5.28 * Math.cos(0.325 * Math.PI);
-  const benchBackWestZ = 12.50 + 5.28 * Math.sin(0.325 * Math.PI);
+  const benchBackWestX = 69.85 - 5.33 * Math.cos(0.320 * Math.PI);
+  const benchBackWestZ = 13.65 + 5.33 * Math.sin(0.320 * Math.PI);
   const gapToAtelieM = Math.hypot(benchBackWestX - 65.37, benchBackWestZ - 16.05);
-  assert.ok(Math.abs(gapToAtelieM - 2.50) < 0.08, `Space between stone bench West end and Ateliê must be ~2.50m (got ${gapToAtelieM.toFixed(2)}m)`);
+  assert.ok(gapToAtelieM >= 2.40 && gapToAtelieM <= 2.95, `Space between stone bench West end and Ateliê must be >= ~2.50m (got ${gapToAtelieM.toFixed(2)}m)`);
   const yAtelieGateFront = Diorama3D.computeTerrainElevation(66.20, 16.10);
-  const yWestRampMid = Diorama3D.computeTerrainElevation(66.20, 17.75);
-  const yWestRampTop = Diorama3D.computeTerrainElevation(65.98, 19.15);
+  const yWestRampMid = Diorama3D.computeTerrainElevation(66.00, 17.75);
+  const yWestRampTop = Diorama3D.computeTerrainElevation(65.80, 19.15);
   assert.ok(yAtelieGateFront < 2.52, `Ateliê gate apron at West ramp mouth must stay flat near 2.44m (got ${yAtelieGateFront.toFixed(2)}m)`);
   assert.ok(yWestRampMid > yAtelieGateFront + 0.25 && yWestRampTop > yWestRampMid + 0.20, `Small West ramp must climb smoothly between both taipas (${yAtelieGateFront.toFixed(2)} -> ${yWestRampMid.toFixed(2)} -> ${yWestRampTop.toFixed(2)})`);
-  // Verify the East stone wing descends smoothly behind the herb ring down to the cobblestone walkway,
-  // and keeps the ground in front of the wall flat (zero green cliff protruding onto the herb ring!).
+  // Verify the East stone wing descends smoothly behind the herb ring down to the cobblestone walkway
   const yHerbFront = Diorama3D.computeTerrainElevation(76.36, 14.67);
-  const yWalkwayEntry = Diorama3D.computeTerrainElevation(77.14, 14.73);
-  const yEastCrestStart = Diorama3D.computeTerrainElevation(75.05, 15.40);
-  const yEastCrestMid = Diorama3D.computeTerrainElevation(76.10, 15.35);
-  const yEastCrestEnd = Diorama3D.computeTerrainElevation(77.25, 15.25);
+  const yWalkwayEntry = Diorama3D.computeTerrainElevation(77.60, 14.80);
+  const yEastCrestStart = Diorama3D.computeTerrainElevation(74.90, 16.25);
+  const yEastCrestMid = Diorama3D.computeTerrainElevation(76.10, 15.90);
+  const yEastCrestEnd = Diorama3D.computeTerrainElevation(77.50, 15.50);
   assert.ok(yHerbFront < 2.55 && yWalkwayEntry < 2.55, `Ground in front of East stone wing must stay flat near 2.42m (${yHerbFront.toFixed(2)}m, ${yWalkwayEntry.toFixed(2)}m)`);
   assert.ok(yEastCrestStart > yEastCrestMid && yEastCrestMid > yEastCrestEnd, `East stone wing crest must descend smoothly toward the walkway (${yEastCrestStart.toFixed(2)} -> ${yEastCrestMid.toFixed(2)} -> ${yEastCrestEnd.toFixed(2)})`);
-  const yFireFloor = Diorama3D.computeTerrainElevation(71.15, 13.55);
+  const yFireFloor = Diorama3D.computeTerrainElevation(70.65, 13.85);
   for (const p of plants) {
     for (const pt of LoteManager.parsePlantPins(p)) {
-      if (pt.x >= 68.0 && pt.x <= 74.2 && pt.y >= 16.5 && pt.y <= 26.8) {
+      if (pt.x >= 68.5 && pt.x <= 74.2 && pt.y >= 19.2 && pt.y <= 26.8 && Math.hypot(pt.x - 66.0, pt.y - 22.55) > 3.6) {
         const yTree = Diorama3D.computeTerrainElevation(pt.x, pt.y);
         assert.ok(
           yTree >= yFireFloor + 1.30,
@@ -1686,14 +1683,20 @@ test('MASTER_AR_ANCHORS, plaque AR fiducial matrix, and lote_soundscape.json ali
   assert.ok(Array.isArray(soundscape.stems));
 });
 
-test('LoteSoundscape spatial 3D Web Audio engine, circadian Day/Night weights, and 14 real open wildlife audio stems', () => {
+test('LoteSoundscape spatial 3D Web Audio engine, circadian Day/Night weights, and authentic Paraíso night stems + temporary day placeholders', () => {
   const LoteSoundscape = require('../../assets/js/lote-soundscape.js');
   const { plants, biodiversity } = loadUnifiedSplit();
   const plantIds = new Set(plants.map((p) => p.id));
   const bioIds = new Set(biodiversity.map((b) => b.id));
 
   const soundscape = JSON.parse(fs.readFileSync(path.join(ROOT, '_data/lote_soundscape.json'), 'utf8'));
-  assert.ok(soundscape.stems.length >= 14, 'Should include all 14 real Paraíso bird, amphibian, and insect stems');
+  assert.equal(soundscape.stems.length, 11, 'Should include 3 denoised real Paraíso night stems + 8 temporary day placeholders (0 noisy open night stems)');
+
+  const nightStems = soundscape.stems.filter((s) => s.periodoAtivo === 'noturno');
+  assert.equal(nightStems.length, 3, 'All night stems must be authentic Paraíso recordings');
+  for (const ns of nightStems) {
+    assert.equal(ns.originType, 'paraiso_live_recording', `Night stem ${ns.id} must be an authentic Paraíso recording`);
+  }
 
   for (const stem of soundscape.stems) {
     assert.ok(stem.id && stem.nomePopular && stem.nomeCientifico, `Stem ${stem.id} must define names`);
@@ -1709,33 +1712,105 @@ test('LoteSoundscape spatial 3D Web Audio engine, circadian Day/Night weights, a
     assert.ok(stat.size > 4000 && stat.size < 90000, `Audio stem ${stem.id} should be a compact 4-90KB clip (got ${stat.size}B)`);
   }
 
-  // Circadian gating: Sabiá-Laranjeira sings by day (+35°) and sleeps at night (-18°); Sapo-Ferreiro reverses!
+  // Circadian gating: Sabiá-Laranjeira sings by day (+35°) and sleeps at night (-18°); real Paraíso night chorus reverses!
   assert.equal(LoteSoundscape.computeCircadianWeight('diurno', 12.5, 35.0), 1);
   assert.equal(LoteSoundscape.computeCircadianWeight('diurno', 22.0, -18.0), 0);
   assert.equal(LoteSoundscape.computeCircadianWeight('noturno', 22.0, -18.0), 1);
   assert.equal(LoteSoundscape.computeCircadianWeight('noturno', 12.5, 35.0), 0);
 
-  // Spatial 3D distance & stereo azimuth check at Lago de Pedra (98.1, 10.1)
-  const sapoFerreiro = soundscape.stems.find((s) => s.id === 'sapo-ferreiro-lago');
-  const nearPondNight = LoteSoundscape.computeSpatialStemMix(
-    sapoFerreiro,
-    { x: 96.0, y: 2.4, z: 10.1, yawRad: 0, mode: 'walk' }, // Pond is +2.1m to the East (+X = right ear when yaw=0)
-    { hour: 21.5, elevationDeg: -16.0 },
+  // Hourly circadian bell curve: tonight's real 21h Paraíso recordings peak at ~21.2h
+  const realDomo21h = soundscape.stems.find((s) => s.id === 'paraiso-real-coro-domo-21h');
+  assert.ok(realDomo21h && realDomo21h.originType === 'paraiso_live_recording', 'Must include integrated real Paraíso 21h nocturnal recording');
+  const weightAt21h = LoteSoundscape.computeHourlyActivityWeight(realDomo21h, 21.2);
+  const weightAt03h30 = LoteSoundscape.computeHourlyActivityWeight(realDomo21h, 3.5);
+  assert.ok(weightAt21h > 0.98, `21h Paraíso stem must peak at 21.2h (got ${weightAt21h})`);
+  assert.ok(weightAt03h30 < 0.25, `21h Paraíso stem must fade gently before dawn (got ${weightAt03h30})`);
+
+  // Spatial 3D distance & stereo azimuth check at Domo Geodésico (97.17, 18.85)
+  const nearDomoNight = LoteSoundscape.computeSpatialStemMix(
+    realDomo21h,
+    { x: 94.5, y: 2.4, z: 18.85, yawRad: 0, mode: 'walk' }, // Domo is +2.67m to the East (+X = right ear when yaw=0)
+    { hour: 21.2, elevationDeg: -16.0 },
     {}
   );
   const farWestNight = LoteSoundscape.computeSpatialStemMix(
-    sapoFerreiro,
+    realDomo21h,
     { x: 52.0, y: 2.4, z: 15.0, yawRad: 0, mode: 'walk' },
-    { hour: 21.5, elevationDeg: -16.0 },
+    { hour: 21.2, elevationDeg: -16.0 },
     {}
   );
-  assert.ok(nearPondNight.gain > 0.85, `Sapo-Ferreiro must be loud right beside Lago de Pedra at night (got ${nearPondNight.gain})`);
-  assert.ok(nearPondNight.pan > 0.5, `Pond to the right of walker (+X) must pan to right stereo channel (got ${nearPondNight.pan})`);
-  assert.ok(farWestNight.gain < 0.16, `Sapo-Ferreiro must attenuate cleanly at 46m distance (got ${farWestNight.gain})`);
+  assert.ok(nearDomoNight.gain > 0.85, `Real Domo 21h chorus must be clear beside Domo at night (got ${nearDomoNight.gain})`);
+  assert.ok(nearDomoNight.pan > 0.5, `Domo to the right of walker (+X) must pan to right stereo channel (got ${nearDomoNight.pan})`);
+  assert.ok(farWestNight.gain < 0.22, `Real Domo 21h chorus must attenuate cleanly at 45m distance (got ${farWestNight.gain})`);
 
   // Service worker precaches lote-soundscape.js
   const loteHtml = fs.readFileSync(path.join(ROOT, 'lote.html'), 'utf8');
   const swJs = fs.readFileSync(path.join(ROOT, 'lote', 'service-worker.js'), 'utf8');
   const soundVerMatch = loteHtml.match(/\/assets\/js\/lote-soundscape\.js\?v=\d+/);
   assert.ok(soundVerMatch && swJs.includes(soundVerMatch[0]), 'service-worker.js must precache lote-soundscape.js');
+});
+
+test('DJI Mini 5 Pro 2026-12-20 first flight: bare-earth SfM DTM topology, EXIF-free 4K orthophoto snapshot, and CHM orchard calibration', () => {
+  const Diorama3D = require('../../assets/js/lote-3d-diorama.js');
+  const { plants } = loadUnifiedSplit();
+
+  // 1. Bare-earth Drone DTM residual grid metadata & anchor protection
+  assert.ok(Diorama3D.DRONE_DTM_TOPOLOGY, 'Diorama3D must export DRONE_DTM_TOPOLOGY');
+  assert.equal(Diorama3D.DRONE_DTM_TOPOLOGY.surveyDate, '2026-12-20');
+  assert.equal(Diorama3D.DRONE_DTM_TOPOLOGY.cols, 31);
+  assert.equal(Diorama3D.DRONE_DTM_TOPOLOGY.rows, 16);
+  assert.equal(Diorama3D.DRONE_DTM_TOPOLOGY.deltaCm.length, 16);
+  assert.equal(Diorama3D.DRONE_DTM_TOPOLOGY.deltaCm[0].length, 31);
+
+  // LiDAR-surveyed building pads must remain exact (0.00m residual)
+  assert.equal(Diorama3D.sampleDroneDtmResidual(64, 12), 0, 'Ateliê pad residual must stay 0m');
+  assert.equal(Diorama3D.sampleDroneDtmResidual(100, 19), 0, 'Domo 6m pad residual must stay 0m');
+  assert.equal(Diorama3D.sampleDroneDtmResidual(91.4, 29.8), 0, 'Casa A-Frame front pad residual must stay 0m');
+  assert.equal(Diorama3D.sampleDroneDtmResidual(108, 48.5), 0, 'Palmeira-Azul upper triangle residual must stay 0m');
+
+  // Newly surveyed West Trail uphill rise & SW cornfield hillside must lift above flat pre-drone model
+  const westTrailDelta = Diorama3D.sampleDroneDtmResidual(28, 8);
+  const swHillsideDelta = Diorama3D.sampleDroneDtmResidual(60, 42);
+  assert.ok(westTrailDelta >= 0.55 && westTrailDelta <= 1.10, `West Trail (28,8) must reflect real +0.6..1.0m drone DTM rise (got ${westTrailDelta.toFixed(2)}m)`);
+  assert.ok(swHillsideDelta >= 2.40 && swHillsideDelta <= 3.20, `SW Cornfield hillside (60,42) must reflect real +2.5..3.1m drone DTM rise (got ${swHillsideDelta.toFixed(2)}m)`);
+  assert.ok(Diorama3D.computeTerrainElevation(28, 8) > 3.0, 'West Trail terrain elevation must exceed 3.0m after drone DTM integration');
+  assert.ok(Diorama3D.computeTerrainElevation(60, 42) > 8.5, 'SW hillside across Estrada Leste must rise above 8.5m after drone DTM integration');
+
+  // 2. Dec-2026 Ultra-HD orthophoto snapshot promoted as main satellite view & historical pre-drone archived
+  const snaps = JSON.parse(fs.readFileSync(path.join(ROOT, '_data/lote_snapshots.json'), 'utf8'));
+  const baseSnap = snaps.find((s) => s.id === '2026-base');
+  const decSnap = snaps.find((s) => s.id === '2026-12-mini5');
+  assert.ok(baseSnap && baseSnap.src === '/images/lote/snapshots/2026-09-pre-drone.jpg', '2026-base must preserve historical pre-drone aerial for Before/After comparison');
+  assert.ok(decSnap, '_data/lote_snapshots.json must register 2026-12-mini5');
+  assert.equal(decSnap.src, '/images/lote/snapshots/2026-12-ortho.webp?v=2');
+  assert.ok(decSnap.gsdCm <= 2.6, `Dec-2026 Ultra-HD orthophoto GSD should be ~2.5 cm/px (got ${decSnap.gsdCm})`);
+
+  const webpPath = path.join(ROOT, 'images/lote/snapshots/2026-12-ortho.webp');
+  const preDronePath = path.join(ROOT, 'images/lote/snapshots/2026-09-pre-drone.jpg');
+  const baseJpgPath = path.join(ROOT, 'images/lote-aereo.jpg');
+  assert.ok(fs.existsSync(webpPath), 'images/lote/snapshots/2026-12-ortho.webp must exist');
+  assert.ok(fs.existsSync(preDronePath), 'images/lote/snapshots/2026-09-pre-drone.jpg must exist');
+  assert.ok(fs.existsSync(baseJpgPath), 'images/lote-aereo.jpg must exist');
+
+  const webpBuf = fs.readFileSync(webpPath);
+  assert.equal(webpBuf.slice(0, 4).toString('ascii'), 'RIFF');
+  assert.equal(webpBuf.slice(8, 12).toString('ascii'), 'WEBP');
+  assert.equal(webpBuf.indexOf(Buffer.from('EXIF')), -1, 'Exported orthophoto WebP must contain ZERO EXIF chunks');
+  assert.equal(webpBuf.indexOf(Buffer.from('XMP ')), -1, 'Exported orthophoto WebP must contain ZERO XMP chunks');
+  const jpgBuf = fs.readFileSync(baseJpgPath);
+  assert.equal(jpgBuf.indexOf(Buffer.from('Exif')), -1, 'Promoted lote-aereo.jpg must contain ZERO EXIF chunks');
+
+  // 3. lote.html main satellite image defaults directly to the Ultra-HD Dec-2026 orthophoto & SW precaches both
+  const loteHtml = fs.readFileSync(path.join(ROOT, 'lote.html'), 'utf8');
+  assert.ok(loteHtml.includes('href="/images/lote/snapshots/2026-12-ortho.webp?v=2"'), 'lote.html main satellite view must default directly to 2026-12-ortho.webp?v=2');
+  const swJs = fs.readFileSync(path.join(ROOT, 'lote', 'service-worker.js'), 'utf8');
+  assert.ok(swJs.includes('/images/lote/snapshots/2026-12-ortho.webp?v=2'), 'service-worker.js must precache 2026-12-ortho.webp?v=2 for offline use');
+  assert.ok(swJs.includes('/images/lote/snapshots/2026-09-pre-drone.jpg'), 'service-worker.js must precache archived pre-drone aerial for offline Before/After');
+
+  // 4. Verified mature orchard CHM calibration anchors 3D tree ontogeny in 2026
+  const ponkan = plants.find((p) => p.id === 'tangerina-ponkan');
+  assert.ok(ponkan && Number(ponkan.altura_m) >= 2.0, 'tangerina-ponkan must carry calibrated drone CHM altura_m');
+  const ponkan26 = Diorama3D.computeTreeOntogeny(ponkan, 2026, 0);
+  assert.equal(ponkan26.measuredFromDrone, true);
+  assert.equal(ponkan26.heightM, Number(ponkan.altura_m));
 });

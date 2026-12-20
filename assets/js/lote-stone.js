@@ -180,12 +180,12 @@
       // Centered around (70.45, 12.50) closer to the Fireplace (71.15, 13.55), with ZERO rear drop:
       // every stone tier is 100% earth-filled flush to `elevation(...)` behind its crest and steps
       // continuously uphill like giant amphitheater stone stairs integrating the 2.40m & 5.40m grounds!
-      const cX = (meiaLua && meiaLua.arcCenterX) || 70.45;
-      const cZ = (meiaLua && meiaLua.arcCenterZ) || 12.50;
-      const rToe = (meiaLua && meiaLua.toeRadiusMeters) || 4.50;
+      const cX = (meiaLua && meiaLua.arcCenterX) || 69.85;
+      const cZ = (meiaLua && meiaLua.arcCenterZ) || 13.65;
+      const rToe = (meiaLua && meiaLua.toeRadiusMeters) || 4.55;
       const seatDepth = (meiaLua && meiaLua.seatDepthMeters) || 0.78;
-      const rBack = rToe + seatDepth; // 5.28m
-      const a0 = 0.325 * Math.PI, a1 = 0.83 * Math.PI;
+      const rBack = rToe + seatDepth; // 5.33m
+      const a0 = 0.320 * Math.PI, a1 = 0.845 * Math.PI;
 
       function radialPoint(a, r) {
         return [cX - r * Math.cos(a), cZ + r * Math.sin(a)];
@@ -298,7 +298,7 @@
       // Low Descending East Stone Wing: continues smoothly from the bench East end (~2.98m) behind the circular herb planter ring,
       // staying low (~2.92..2.86m) and curving smoothly down to ground level (~2.44m) beside the West cobblestone walkway.
       const [ewStartX, ewStartZ] = [erBackX, erBackZ];
-      const ewEndX = 77.50, ewEndZ = 15.02;
+      const ewEndX = 77.85, ewEndZ = 15.35;
       const ewDx = ewEndX - ewStartX, ewDz = ewEndZ - ewStartZ;
       const ewLen = Math.hypot(ewDx, ewDz) || 1;
       const ewNx = ewDz / ewLen, ewNz = -ewDx / ewLen; // points North (-Z) toward the lower 2.40m floor

@@ -2,6 +2,7 @@
 layout: default
 title: "Lote — Mapa Proporcional, Inventário Botânico & Plaquinhas | ideia.me"
 description: "Mapa proporcional horizontal interativo em tela cheia do lote em Santa Catarina (baseado no Domo de 6m e Divisa Jair), com inventário botânico, biodiversidade, construções e Ateliê unificados em _data/lote.csv."
+image: images/lote-aereo.jpg
 permalink: /lote/
 ---
 
@@ -3905,7 +3906,7 @@ permalink: /lote/
                     <i class="bi bi-layers-half text-info" aria-hidden="true"></i>
                     <label for="snapshot-primary-select" class="small text-light fw-semibold mb-0">Ortofoto:</label>
                     <select id="snapshot-primary-select" name="snapshot_primary" class="lote-snapshot-select"></select>
-                    <span id="snapshot-gsd-badge" class="lote-gsd-pill">5,0 cm/px</span>
+                    <span id="snapshot-gsd-badge" class="lote-gsd-pill">2,5 cm/px</span>
                   </div>
 
                   <div class="d-inline-flex flex-wrap align-items-center gap-2">
@@ -4016,17 +4017,17 @@ permalink: /lote/
         </defs>
 
         <!-- Imagem Aérea de Fundo em Alta Resolução Expandida (Sem recorte pelo triângulo para exibir todo o entorno do lote) -->
-        <g id="svg-satellite-layer" opacity="0.82">
+        <g id="svg-satellite-layer" opacity="0.92">
           <image
             id="svg-satellite-primary-img"
-            href="/images/lote-aereo.jpg?v=3"
+            href="/images/lote/snapshots/2026-12-ortho.webp?v=2"
             x="-30" y="-30"
             width="1280" height="680"
             preserveAspectRatio="none" />
           <g id="svg-satellite-compare-group" hidden>
             <image
               id="svg-satellite-compare-img"
-              href="/images/lote-aereo.jpg?v=3"
+              href="/images/lote/snapshots/2026-09-pre-drone.jpg"
               x="-30" y="-30"
               width="1280" height="680"
               clip-path="url(#satellite-compare-clip)"
@@ -4137,9 +4138,8 @@ permalink: /lote/
                  Z"
               stroke-width="2.0" />
 
-            <!-- Caminho Diagonal em Tijolo/Pedra Espinha-de-Peixe: Casinha -> Lado Direito do Pátio Frontal do Subsolo -->
-            <path d="M 835.5 135.2 C 858.0 137.0, 879.0 140.2, 895.0 145.0" fill="none" stroke-width="12.2" />
-            <path d="M 832.0 139.0 L 882.5 157.5" fill="none" stroke-width="12.2" />
+            <!-- Caminho Diagonal em Tijolo/Pedra Espinha-de-Peixe: Casinha -> Lado Direito do Pátio Frontal do Subsolo (Calibrado na Ortofoto UHD Dez/2026) -->
+            <path d="M 825.0 136.0 L 838.0 145.5 L 860.0 153.0 L 881.5 161.0" fill="none" stroke-width="12.2" />
             <!-- Caminho Lateral Oeste da Casa (rampa suave contínua acompanhando os 2 A-Frames até a Entrada Curva Sudoeste do Terraço Sul) -->
             <path d="M 881.0 156.0 L 874.5 232.0 L 875.5 288.5" fill="none" stroke-width="13.8" />
             <!-- Corredor Lateral Leste da Casa (ao lado externo do sistema de drenagem pluvial e junto ao Portal do Domo até a borda Leste do Terraço Sul) -->
@@ -4147,13 +4147,15 @@ permalink: /lote/
             <!-- Conexão p/ o Portal Oeste do Domo -->
             <path d="M 966.0 187.5 L 972.5 187.5" fill="none" stroke-width="10.5" />
 
-            <!-- Caminho Curvo Oeste: Casinha -> Pilar/Santuário de Tijolo na Curva (801.5, 235.5) -> Entrada Curva Sudoeste do Terraço da Casa & Abrigo de Garrafas -->
-            <path d="M 778.5 138.5 L 784.5 185.0 L 790.5 234.0 C 792.5 242.5, 798.5 248.5, 811.0 258.5 L 846.0 285.5" fill="none" stroke-width="12.5" />
+            <!-- Caminho Curvo Oeste: Casinha -> Pilar/Santuário na Curva (804.5, 229.5) -> Entrada Curva Sudoeste do Terraço (Calibrado 1:1 na Ortofoto UHD Dez/2026!) -->
+            <path d="M 786.0 140.0 L 791.0 170.0 L 795.5 204.0 Q 798.5 231.0, 816.5 245.5 L 856.0 278.5 Q 867.5 289.5, 878.5 294.0" fill="none" stroke-width="12.5" />
 
             <!-- Caminho Curvo ao Sul do Domo + Bifurcação em Y (1003.5, 264.5) + Extensão Leste até o Pergolado (Calibrado 1:1 no LiDAR lado_casa!) -->
             <path d="M 965.5 206.0 C 967.5 218.0, 972.0 235.0, 982.0 247.0 L 1003.5 264.5 L 1038.5 272.5 C 1049.5 273.0, 1054.5 267.5, 1055.0 256.5 L 1054.5 204.0" fill="none" stroke-width="12.5" />
-            <!-- Arco Inferior da Bifurcação em Y: (1003.5, 264.5) -> Ilha Triangular Verde -> Garganta do Pátio Frontal (960.0, 298.5) -->
-            <path d="M 1003.5 264.5 C 985.0 268.5, 968.5 279.0, 960.0 298.5" fill="none" stroke-width="13.0" />
+            <!-- Arco Inferior da Bifurcação em Y: (1003.5, 264.5) -> Ilha Triangular Verde -> Garganta do Pátio Frontal (962.5, 299.0) -->
+            <path d="M 1003.5 264.5 C 985.0 269.0, 969.5 279.5, 962.5 299.0" fill="none" stroke-width="13.0" />
+            <!-- Caminho Diagonal Leste da Garagem & Pomar (Borda SE do Terraço -> Meio-fio da Cobertura Azul -> Divisa Jair NE, traçado real calibrado na Ortofoto UHD Dez/2026!) -->
+            <path d="M 965.5 294.0 L 964.0 308.0 Q 964.8 317.5, 976.0 321.5 L 1002.0 331.0 L 1044.0 354.5 L 1084.0 378.0 Q 1112.0 393.5, 1118.0 404.5" fill="none" stroke-width="12.0" />
           </g>
 
           <!-- Camada 2: Revestimento Interno Unificado em Pedra Cinza-Escura e Pátio de Tijolo/Pedra Frontal -->
@@ -4236,14 +4238,14 @@ permalink: /lote/
             <line x1="982.0" y1="402.2" x2="979.0" y2="436.6" stroke="rgba(148, 163, 184, 0.45)" stroke-width="0.9" pointer-events="none" />
             <line x1="1012.0" y1="409.5" x2="1009.0" y2="444.0" stroke="rgba(148, 163, 184, 0.45)" stroke-width="0.9" pointer-events="none" />
 
-            <path d="M 835.5 135.2 C 858.0 137.0, 879.0 140.2, 895.0 145.0" fill="none" stroke="rgba(176, 102, 66, 0.88)" stroke-width="9.6" />
-            <path d="M 832.0 139.0 L 882.5 157.5" fill="none" stroke="url(#stone-path-pattern)" stroke-width="9.8" />
+            <path d="M 825.0 136.0 L 838.0 145.5 L 860.0 153.0 L 881.5 161.0" fill="none" stroke="url(#stone-path-pattern)" stroke-width="9.8" />
             <path d="M 881.0 156.0 L 874.5 232.0 L 875.5 288.5" fill="none" stroke="url(#stone-path-pattern)" stroke-width="11.2" />
             <path d="M 966.5 155.5 L 966.0 187.5 L 962.5 218.0 L 962.5 234.0 L 956.5 248.0 L 948.2 308.0" fill="none" stroke="url(#stone-path-pattern)" stroke-width="10.4" />
             <path d="M 966.0 187.5 L 972.5 187.5" fill="none" stroke="url(#stone-path-pattern)" stroke-width="8.2" />
-            <path d="M 778.5 138.5 L 784.5 185.0 L 790.5 234.0 C 792.5 242.5, 798.5 248.5, 811.0 258.5 L 846.0 285.5" fill="none" stroke="url(#stone-path-pattern)" stroke-width="10.0" />
+            <path d="M 786.0 140.0 L 791.0 170.0 L 795.5 204.0 Q 798.5 231.0, 816.5 245.5 L 856.0 278.5 Q 867.5 289.5, 878.5 294.0" fill="none" stroke="url(#stone-path-pattern)" stroke-width="10.0" />
             <path d="M 965.5 206.0 C 967.5 218.0, 972.0 235.0, 982.0 247.0 L 1003.5 264.5 L 1038.5 272.5 C 1049.5 273.0, 1054.5 267.5, 1055.0 256.5 L 1054.5 204.0" fill="none" stroke="url(#stone-path-pattern)" stroke-width="10.0" />
-            <path d="M 1003.5 264.5 C 985.0 268.5, 968.5 279.0, 960.0 298.5" fill="none" stroke="url(#stone-path-pattern)" stroke-width="10.5" />
+            <path d="M 1003.5 264.5 C 985.0 269.0, 969.5 279.5, 962.5 299.0" fill="none" stroke="url(#stone-path-pattern)" stroke-width="10.5" />
+            <path d="M 965.5 294.0 L 964.0 308.0 Q 964.8 317.5, 976.0 321.5 L 1002.0 331.0 L 1044.0 354.5 L 1084.0 378.0 Q 1112.0 393.5, 1118.0 404.5" fill="none" stroke="url(#stone-path-pattern)" stroke-width="9.6" />
 
             <!-- 9 Degraus em Pedra do Caminho da Escada subindo do Pátio Frontal (Z=35.76) até encontrar a Rampa de Pedras (Z=39.23..39.64) -->
             <line x1="946.9" y1="357.6" x2="962.6" y2="357.6" stroke="rgba(226, 232, 240, 0.80)" stroke-width="1.2" pointer-events="none" />
@@ -4260,7 +4262,7 @@ permalink: /lote/
             <polygon points="953.4,241.0 957.6,241.5 952.6,300.5 948.6,300.0" fill="rgba(22, 101, 52, 0.72)" stroke="#cbd5e1" stroke-width="0.85" pointer-events="none" />
             <circle cx="946.8" cy="304.8" r="2.5" fill="#1d4ed8" stroke="#93c5fd" stroke-width="0.7" pointer-events="none" />
             <rect x="1001.8" y="250.1" width="4.8" height="4.8" rx="0.7" fill="#c2410c" stroke="#fed7aa" stroke-width="0.8" pointer-events="none" />
-            <rect x="798.9" y="233.1" width="5.2" height="4.8" rx="0.7" fill="#c2410c" stroke="#fed7aa" stroke-width="0.85" pointer-events="none" />
+            <rect x="802.0" y="227.0" width="5.2" height="4.8" rx="0.7" fill="#c2410c" stroke="#fed7aa" stroke-width="0.85" pointer-events="none" />
           </g>
         </g>
 
@@ -4626,10 +4628,10 @@ permalink: /lote/
           </text>
         </g>
 
-        <!-- Área do Fogo, Banco Redondo de Pedras (r=4,50m junto à fogueira) & Escadaria de Patamares em Pedra Aterrada — LiDAR banco_redondo_de_pedras! -->
+        <!-- Área do Fogo, Banco Redondo de Pedras (r=4,55m centrado em 698.5, 136.5 -> ápice 182.0) — Calibrado 1:1 na Ortofoto UHD Dez/2026! -->
         <g class="map-structure-group" data-structure-id="patio-circle">
           <path
-            d="M 692.0 91.0 L 752.5 126.5 L 743.1 148.0 C 733.0 163.5, 719.0 170.5, 704.5 170.0 C 688.0 169.5, 675.0 161.0, 666.5 149.1 L 653.0 163.0 Z"
+            d="M 692.0 91.0 L 752.5 126.5 L 739.0 158.0 C 728.5 174.5, 714.5 182.5, 698.5 182.0 C 685.5 181.5, 676.0 176.5, 672.0 173.5 L 653.0 163.0 Z"
             class="map-structure-shape"
             fill="rgba(249, 115, 22, 0.18)"
             stroke="#fb923c"
@@ -4637,22 +4639,22 @@ permalink: /lote/
           <!-- Dois Anéis de Pedra p/ Mudas a Nordeste entre Fogueira e Pátio Oeste da Casinha -->
           <circle cx="723.5" cy="105.5" r="4.3" fill="rgba(34, 197, 94, 0.25)" stroke="#d6d3d1" stroke-width="1.1" stroke-dasharray="1.8,1.2" pointer-events="none" />
           <circle cx="735.5" cy="111.5" r="4.2" fill="rgba(34, 197, 94, 0.25)" stroke="#d6d3d1" stroke-width="1.1" stroke-dasharray="1.8,1.2" pointer-events="none" />
-          <!-- Taipa Aterrada +1,30m do Banco Redondo de Pedras (Encosto r=5,28m + Ala Leste de Taipa até 77,15m + Assento de Lajes 78cm até r=4,50m) -->
-          <path d="M 659.9 153.3 C 673.5 170.0, 689.5 178.0, 704.5 177.8 C 721.0 177.5, 738.0 167.5, 749.8 152.0 L 771.5 150.5" fill="none" stroke="#78350f" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" />
-          <path d="M 666.5 149.1 C 678.5 163.5, 692.0 170.2, 704.5 170.0 C 719.0 169.8, 733.5 161.5, 743.1 148.0" fill="none" stroke="#d6d3d1" stroke-width="3.2" stroke-linecap="round" pointer-events="none" />
-          <path d="M 666.5 149.1 C 678.5 163.5, 692.0 170.2, 704.5 170.0 C 719.0 169.8, 733.5 161.5, 743.1 148.0" fill="none" stroke="#fbbf24" stroke-width="2.0" stroke-dasharray="3.6,1.8" stroke-linecap="round" pointer-events="none" />
-          <!-- Fogueira de Pedras Naturais & Cinza Branca (711.5, 135.5 • Ø 1,16m) -->
+          <!-- Taipa Aterrada +1,30m do Banco Redondo de Pedras (Encosto r=5,33m + Ala Leste de Taipa até 77,85m + Assento de Lajes 78cm até r=4,55m) -->
+          <path d="M 668.0 179.5 C 679.5 188.0, 690.0 190.0, 699.0 189.8 C 718.0 189.2, 734.5 178.5, 745.6 161.4 L 778.5 153.5" fill="none" stroke="#78350f" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" />
+          <path d="M 672.5 173.5 C 681.5 180.5, 690.5 182.2, 698.5 182.0 C 714.5 181.6, 729.0 173.0, 738.7 157.8" fill="none" stroke="#d6d3d1" stroke-width="3.2" stroke-linecap="round" pointer-events="none" />
+          <path d="M 672.5 173.5 C 681.5 180.5, 690.5 182.2, 698.5 182.0 C 714.5 181.6, 729.0 173.0, 738.7 157.8" fill="none" stroke="#fbbf24" stroke-width="2.0" stroke-dasharray="3.6,1.8" stroke-linecap="round" pointer-events="none" />
+          <!-- Fogueira de Pedras Naturais & Cinza Branca (706.5, 138.5 • Ø 1,16m — Ortofoto UHD Dez/2026!) -->
           <circle
-            cx="711.5" cy="135.5" r="5.8"
+            cx="706.5" cy="138.5" r="5.8"
             fill="rgba(239, 68, 68, 0.45)"
             stroke="#ef4444"
             stroke-width="1.8"
             pointer-events="none" />
           <circle
-            cx="711.5" cy="135.5" r="2.4"
+            cx="706.5" cy="138.5" r="2.4"
             fill="#f8fafc"
             pointer-events="none" />
-          <text class="map-element-label" data-label-px="711.5" data-label-py="154" x="711.5" y="154" fill="#fed7aa" font-size="8.2" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle" pointer-events="none">
+          <text class="map-element-label" data-label-px="706.5" data-label-py="151" x="706.5" y="151" fill="#fed7aa" font-size="8.2" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle" pointer-events="none">
             Fogo
           </text>
         </g>
@@ -4687,56 +4689,56 @@ permalink: /lote/
           </text>
         </g>
 
-        <!-- ESTRUTURA 4B: Circolozão • Domo Circular de Telhas Antigas s/ Cobertura (Ø 5,02 m = 50 px • 5 Óculos & Portal em U voltado p/ a Porta da Casa Principal — LiDAR circolozao_17_48_56!) -->
+        <!-- ESTRUTURA 4B: Circolozão • Domo Circular de Telhas Antigas s/ Cobertura (Ø 5,04 m em 660.0, 225.5 • Portal 28° ESE — Recalibrado 1:1 na Ortofoto UHD Dez/2026!) -->
         <g class="map-structure-group" data-structure-id="tile-dome-wip">
-          <title>Domo Circular de Telhas Antigas (Circolozão Ø 5,02 m • WIP sem cobertura) c/ entrada a 3,5° (3h) voltada diretamente para a Casa A-Frame, duas ombreiras simétricas dobradas em U (180°), 5 óculos circulares vazados c/ arcos radiais em leque, rampa de terra vermelha e muros de contenção em pedra seca ocre (+0,95 m)</title>
+          <title>Domo Circular de Telhas Antigas (Circolozão Ø 5,04 m em 66,0m × 22,55m • WIP sem cobertura) calibrado na ortofoto drone Dez/2026 c/ entrada a 28° ESE, duas ombreiras simétricas dobradas em U (180°), 5 óculos circulares vazados, rampa de terra vermelha e muros de contenção em pedra seca ocre (+0,95 m)</title>
           <!-- Talude Escavado de Terra Vermelha atrás do Depósito (degrau de +0,95 m p/ o patamar superior) -->
-          <polyline points="442.0,169.0 518.0,170.0 575.5,170.2" fill="none" stroke="rgba(180, 83, 9, 0.72)" stroke-width="2.4" stroke-dasharray="5,2.5" stroke-linecap="round" pointer-events="none" />
+          <polyline points="442.0,169.0 520.0,175.0 595.0,186.0" fill="none" stroke="rgba(180, 83, 9, 0.72)" stroke-width="2.4" stroke-dasharray="5,2.5" stroke-linecap="round" pointer-events="none" />
           <!-- Valeta Natural de Drenagem Pluvial na Base do Muro de Pedra Seca -->
-          <line x1="532.0" y1="163.8" x2="616.0" y2="164.2" stroke="rgba(56, 189, 248, 0.55)" stroke-width="1.6" stroke-dasharray="3,2" stroke-linecap="round" pointer-events="none" />
+          <line x1="540.0" y1="174.0" x2="630.0" y2="181.0" stroke="rgba(56, 189, 248, 0.55)" stroke-width="1.6" stroke-dasharray="3,2" stroke-linecap="round" pointer-events="none" />
           <!-- Rampa Diagonal de Terra Vermelha (acesso entre o pátio do Ateliê 2,40m e o patamar 3,35m do Domo de Telhas) -->
-          <polygon points="622.5,163.5 637.5,162.5 639.0,187.0 623.5,186.0" fill="rgba(180, 88, 52, 0.44)" stroke="none" pointer-events="none" />
-          <!-- Muro Principal de Contenção em Pedra Seca Ocre (frente Norte/Noroeste do Domo de Telhas) -->
-          <polyline points="575.5,169.5 598.5,169.0 622.0,169.8" fill="none" stroke="#92400e" stroke-width="4.2" stroke-linecap="round" pointer-events="none" />
-          <polyline points="575.5,169.5 598.5,169.0 622.0,169.8" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="3.6,1.8" stroke-linecap="round" pointer-events="none" />
+          <polygon points="628.0,172.0 645.0,171.0 648.0,196.0 631.0,195.0" fill="rgba(180, 88, 52, 0.44)" stroke="none" pointer-events="none" />
+          <!-- Muro Principal de Contenção em Pedra Seca Ocre (frente Noroeste do Domo de Telhas) -->
+          <polyline points="595.0,186.0 615.0,185.5 634.0,187.0" fill="none" stroke="#92400e" stroke-width="4.2" stroke-linecap="round" pointer-events="none" />
+          <polyline points="595.0,186.0 615.0,185.5 634.0,187.0" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="3.6,1.8" stroke-linecap="round" pointer-events="none" />
           <!-- Segundo Muro Curvo / Canteiro Elevado em Pedra Seca Ocre flanqueando a esquerda da Rampa (junto ao Ateliê) -->
-          <path d="M 638.5 157.5 Q 647.5 165.0, 648.5 175.5" fill="none" stroke="#92400e" stroke-width="3.8" stroke-linecap="round" pointer-events="none" />
-          <path d="M 638.5 157.5 Q 647.5 165.0, 648.5 175.5" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="3.2,1.8" stroke-linecap="round" pointer-events="none" />
-          <!-- Parede Cilíndrica Aberta (s/ telhado) de Telhas Antigas Empilhadas (Ø 5,02 m -> r_ext = 25px, r_int = 23.0px) -->
+          <path d="M 648.0 165.0 Q 658.0 172.5, 661.0 184.0" fill="none" stroke="#92400e" stroke-width="3.8" stroke-linecap="round" pointer-events="none" />
+          <path d="M 648.0 165.0 Q 658.0 172.5, 661.0 184.0" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="3.2,1.8" stroke-linecap="round" pointer-events="none" />
+          <!-- Parede Cilíndrica Aberta (s/ telhado) de Telhas Antigas Empilhadas (Ø 5,04 m em 660.0, 225.5 -> r_ext = 25.2px, r_int = 22.8px) -->
           <circle
-            cx="599.0" cy="199.0" r="25.0"
+            cx="660.0" cy="225.5" r="25.2"
             class="map-structure-shape"
             fill="rgba(180, 130, 92, 0.22)"
             stroke="#cbd5e1"
             stroke-width="3.4" />
           <circle
-            cx="599.0" cy="199.0" r="25.0"
+            cx="660.0" cy="225.5" r="25.2"
             fill="none"
             stroke="#c2410c"
             stroke-width="1.9"
             stroke-dasharray="4,2.2"
             pointer-events="none" />
           <circle
-            cx="599.0" cy="199.0" r="22.8"
+            cx="660.0" cy="225.5" r="22.8"
             fill="rgba(124, 58, 28, 0.18)"
             stroke="rgba(226, 232, 240, 0.65)"
             stroke-width="1.0"
             stroke-dasharray="2.5,2"
             pointer-events="none" />
-          <!-- Soleira Aberta do Portal Leste (3,5° • 3h voltado p/ a Casa A-Frame) + Duas Ombreiras Simétricas Dobradas em U (180° — 07_entrance_scrolls_topdown_10cm.png!) -->
-          <polygon points="619.8,195.5 627.3,195.9 626.7,205.5 619.2,205.0" fill="rgba(120, 62, 34, 0.92)" stroke="none" pointer-events="none" />
-          <path d="M 623.6 193.5 C 626.8 193.6, 627.3 195.3, 625.2 195.9 L 620.8 195.6" fill="none" stroke="#fed7aa" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" />
-          <path d="M 622.9 207.5 C 626.1 207.8, 626.9 206.1, 624.9 205.3 L 620.5 205.0" fill="none" stroke="#fed7aa" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" />
-          <!-- Todos os 5 Óculos Circulares Vazados (~55° de ritmo em relação à entrada a 3,5°: 72.5°, 126.5°, 181.0°, 239.5°, 295.5°) -->
-          <circle cx="606.3" cy="222.3" r="2.2" fill="#0f172a" stroke="#f8fafc" stroke-width="1.1" pointer-events="none" />
-          <circle cx="584.5" cy="218.6" r="2.2" fill="#0f172a" stroke="#f8fafc" stroke-width="1.1" pointer-events="none" />
-          <circle cx="574.6" cy="198.6" r="2.3" fill="#0f172a" stroke="#f8fafc" stroke-width="1.2" pointer-events="none" />
-          <circle cx="586.6" cy="178.0" r="2.3" fill="#0f172a" stroke="#f8fafc" stroke-width="1.2" pointer-events="none" />
-          <circle cx="609.5" cy="177.0" r="2.2" fill="#0f172a" stroke="#f8fafc" stroke-width="1.1" pointer-events="none" />
-          <text class="map-element-label" data-label-px="599.0" data-label-py="199" x="599.0" y="196" fill="#ffffff" font-size="8.6" font-weight="700" text-anchor="middle" pointer-events="none">
+          <!-- Soleira Aberta do Portal ESE (28,0° voltado p/ o pomar & Casa A-Frame) + Duas Ombreiras Simétricas Dobradas em U (180°) -->
+          <polygon points="681.5,231.5 687.7,234.8 683.2,243.3 677.0,240.0" fill="rgba(120, 62, 34, 0.92)" stroke="none" pointer-events="none" />
+          <path d="M 684.8 229.8 C 687.8 231.4, 687.6 233.2, 685.6 233.0 L 681.2 230.8" fill="none" stroke="#fed7aa" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" />
+          <path d="M 678.2 242.2 C 681.2 243.8, 682.8 242.5, 681.2 241.0 L 676.8 238.8" fill="none" stroke="#fed7aa" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" />
+          <!-- Todos os 5 Óculos Circulares Vazados (97.0°, 151.0°, 205.5°, 264.0°, 320.0°) -->
+          <circle cx="657.0" cy="249.7" r="2.2" fill="#0f172a" stroke="#f8fafc" stroke-width="1.1" pointer-events="none" />
+          <circle cx="638.7" cy="237.3" r="2.2" fill="#0f172a" stroke="#f8fafc" stroke-width="1.1" pointer-events="none" />
+          <circle cx="638.0" cy="215.0" r="2.3" fill="#0f172a" stroke="#f8fafc" stroke-width="1.2" pointer-events="none" />
+          <circle cx="657.4" cy="201.2" r="2.3" fill="#0f172a" stroke="#f8fafc" stroke-width="1.2" pointer-events="none" />
+          <circle cx="678.7" cy="209.8" r="2.2" fill="#0f172a" stroke="#f8fafc" stroke-width="1.1" pointer-events="none" />
+          <text class="map-element-label" data-label-px="660.0" data-label-py="225.5" x="660.0" y="222.5" fill="#ffffff" font-size="8.6" font-weight="700" text-anchor="middle" pointer-events="none">
             Domo Telhas
           </text>
-          <text class="map-element-label" data-label-px="599.0" data-label-py="199" x="599.0" y="206" fill="#fde68a" font-size="7.4" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle" pointer-events="none">
+          <text class="map-element-label" data-label-px="660.0" data-label-py="225.5" x="660.0" y="232.5" fill="#fde68a" font-size="7.4" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle" pointer-events="none">
             Ø 5,0m • WIP
           </text>
         </g>
@@ -5899,10 +5901,10 @@ permalink: /lote/
 
 <script src="/assets/js/lote-wildlife.js?v=3"></script>
 <script src="/assets/js/lote-nature.js?v=5"></script>
-<script src="/assets/js/lote-stone.js?v=8"></script>
-<script src="/assets/js/lote-3d-diorama.js?v=65"></script>
-<script src="/assets/js/lote-manager.js?v=50"></script>
-<script src="/assets/js/lote-soundscape.js?v=1"></script>
+<script src="/assets/js/lote-stone.js?v=9"></script>
+<script src="/assets/js/lote-3d-diorama.js?v=67"></script>
+<script src="/assets/js/lote-manager.js?v=52"></script>
+<script src="/assets/js/lote-soundscape.js?v=2"></script>
 <script>
   (function () {
     'use strict';
@@ -10736,7 +10738,7 @@ permalink: /lote/
         'dome': { svgId: 'dome', cx: 100.15, cz: 18.85 },
         'main-house': { svgId: 'main-house', cx: 91.85, cz: 22.75 },
         'atelie': { svgId: 'atelie', cx: 63.75, cz: 10.9 },
-        'tile-dome-wip': { svgId: 'tile-dome-wip', cx: 59.9, cz: 19.9 },
+        'tile-dome-wip': { svgId: 'tile-dome-wip', cx: 66.0, cz: 22.55 },
         'pergolado-bambu': { svgId: 'pergolado-bambu', cx: 105.35, cz: 17.85 },
         'bamboo-structure': { svgId: 'bamboo-structure', cx: 105.0, cz: 10.0 },
         'wip-pond': { svgId: 'wip-pond', cx: 98.1, cz: 10.1 },
@@ -12328,7 +12330,11 @@ permalink: /lote/
           snapshotCompareControls.hidden = !isComparing;
         }
         if (svgSatelliteCompareGroup) {
-          svgSatelliteCompareGroup.hidden = !isComparing;
+          if (isComparing) {
+            svgSatelliteCompareGroup.removeAttribute('hidden');
+          } else {
+            svgSatelliteCompareGroup.setAttribute('hidden', '');
+          }
         }
 
         if (isComparing) {

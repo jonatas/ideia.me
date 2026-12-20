@@ -41,26 +41,28 @@
     [104.81, 5.51]
   ];
 
-  // Key stone walkway polylines in meters (calibrated 1:1 to lote.html SVG & 3D LiDAR scans lado_casa + casinha + fogueira!)
+  // Key stone walkway polylines in meters (calibrated 1:1 to Dec-2026 UHD Drone Orthophoto + 3D LiDAR scans!)
   var STONE_WALKWAY_POLYLINES = [
-    // 0: Casinha front sidewalk & diagonal to House NW
-    [[74.9, 13.3], [83.6, 13.7], [88.2, 15.6]],
+    // 0: Casinha front sidewalk & diagonal to House NW (recalibrated to UHD ortho)
+    [[74.9, 13.3], [82.5, 13.6], [83.8, 14.55], [86.0, 15.3], [88.15, 16.1]],
     // 1: West side of twin A-Frames terminating cleanly at the top of the flared SW Terraço entrance apron
     [[88.1, 15.6], [87.45, 23.2], [87.55, 28.85]],
     // 2: East corridor along outer side of Left/East Water Drainage System & Espada-de-São-Jorge planter into SE patio edge
     [[96.65, 15.55], [96.6, 18.75], [96.25, 21.8], [96.25, 23.4], [95.65, 24.8], [95.05, 30.15]],
     // 3: Dome West Portal entrance spur
     [[96.6, 18.75], [97.3, 18.75]],
-    // 4: LiDAR-calibrated West lawn cobblestone walkway: Casinha -> brick shrine bend (80.15, 23.55) -> outer mouth of flared SW Terraço apron!
-    [[77.85, 13.85], [78.45, 18.50], [79.05, 23.40], [79.85, 24.85], [84.60, 28.55]],
+    // 4: UHD-calibrated West lawn cobblestone walkway: Casinha -> brick shrine bend (80.45, 22.95) -> flared SW Terraço apron!
+    [[78.60, 14.00], [79.10, 17.00], [79.55, 20.40], [80.15, 22.90], [81.65, 24.55], [84.20, 26.65], [86.60, 28.80], [87.85, 29.40]],
     // 5: LiDAR-calibrated East curved path south of Dome -> Y-fork apex (100.35, 26.45) -> East orchard loop -> Pergolado South step!
     [[96.55, 20.60], [96.85, 22.60], [98.20, 24.70], [100.35, 26.45], [103.85, 27.25], [105.45, 26.05], [105.55, 22.80], [105.45, 20.40]],
     // 6: LiDAR-calibrated Lower Y-fork arch: (100.35, 26.45) -> enclosing the emerald triangular lawn island & welding into SE Terraço entrance plaza!
-    [[100.35, 26.45], [97.85, 27.25], [96.35, 28.65], [96.00, 29.85]],
+    [[100.35, 26.45], [98.00, 27.10], [96.65, 28.40], [96.25, 29.90]],
     // 7: Diagonal herringbone brick & stone walkway flowing out of the right/West side of North Subsolo Stone Patio to Casinha!
-    [[90.1, 14.55], [87.8, 13.85], [83.6, 13.68]],
+    [[88.15, 16.10], [86.00, 15.30], [83.80, 14.55], [82.50, 13.60]],
     // 8: Curved 1.3m-wide Cobblestone Lakeside Promenade wrapping West, rounded NW corner & North rim of D-shaped Lago de Pedra!
-    [[94.45, 14.35], [94.05, 11.20], [94.15, 7.20], [95.15, 5.55], [98.60, 5.45], [102.80, 5.85]]
+    [[94.45, 14.35], [94.05, 11.20], [94.15, 7.20], [95.15, 5.55], [98.60, 5.45], [102.80, 5.85]],
+    // 9: East Diagonal Orchard/Garage Stone Path (SE Terraço -> curb south of blue cover -> diagonal ESE to NE Garage corner at Divisa Jair!)
+    [[96.55, 29.40], [96.40, 30.80], [97.45, 32.00], [100.20, 33.10], [104.40, 35.45], [108.40, 37.80], [111.35, 39.55], [111.80, 40.45]]
   ];
 
   var WALK_PRESETS = [
@@ -87,7 +89,7 @@
     { id: 'atelie-sander', label: 'Lixadeira do Ateliê', icon: 'bi-disc', x: 65.47, z: 11.65, yawDeg: -83, pitchDeg: -17, floorLevel: 0 },
     { id: 'atelie-stone', label: 'Muro de pedra do Ateliê', x: 59.35, z: 14.55, yawDeg: 166, pitchDeg: -21, floorLevel: 0 },
     { id: 'stone-fork', label: 'Caminhos de pedra do Domo', x: 102.25, z: 27.0, yawDeg: -74, pitchDeg: -27, floorLevel: 0 },
-    { id: 'tile-dome', label: 'Domo de Telhas 5m', x: 64.2, z: 20.15, yawDeg: -87, pitchDeg: -10, floorLevel: 0 },
+    { id: 'tile-dome', label: 'Domo de Telhas 5m', x: 70.1, z: 24.7, yawDeg: -62, pitchDeg: -8, floorLevel: 0 },
     { id: 'ac-taipa', label: 'Casinha do AC & Taipa de Pedras', x: 84.35, z: 27.65, yawDeg: 201, pitchDeg: -5, floorLevel: 0 },
     { id: 'garage-wall', label: 'Muro de basalto da garagem', x: 106.85, z: 43.75, yawDeg: -149, pitchDeg: -9, floorLevel: 0 },
     { id: 'stone-car-ramp', label: 'Garagem, Flores & Rampa (+3m)', x: 109.8, z: 43.4, yawDeg: -78, pitchDeg: 3, floorLevel: 0 },
@@ -335,19 +337,19 @@
       pergoladoGravelTransitionZ: [15.1, 16.9]
     },
     fogueira: {
-      firePitCenter: { x: 71.15, z: 13.55, diameterM: 1.16 },
+      firePitCenter: { x: 70.65, z: 13.85, diameterM: 1.16 },
       meiaLuaRetainingWall: {
         spanMeters: 9.6,
         heightMeters: 1.30,
         seatHeightMeters: 0.56,
         seatDepthMeters: 0.78,
-        arcCenterX: 70.45,
-        arcCenterZ: 12.50,
-        toeRadiusMeters: 4.50,
+        arcCenterX: 69.85,
+        arcCenterZ: 13.65,
+        toeRadiusMeters: 4.55,
         courses: 4,
-        start: [68.10, 16.34],
-        apex: [70.45, 17.00],
-        end: [74.31, 14.80],
+        start: [67.23, 17.37],
+        apex: [69.85, 18.20],
+        end: [73.87, 15.78],
         westRampEntrance: {
           openBenchEnd: true,
           widthMeters: 2.50,
@@ -365,7 +367,7 @@
         taipaPlateauElevationM: 3.70,
         seatHeightMeters: 0.56,
         seatDepthMeters: 0.78,
-        toeDistanceFromFireM: 3.51,
+        toeDistanceFromFireM: 4.42,
         westAtelieCrestHeightM: 1.42,
         eastCasinhaCrestHeightM: 0.56,
         upperHillsidePeakElevationM: 4.88
@@ -414,7 +416,7 @@
         northColonialWindowPanes: 24,
         openSpaceProps: ['blue-wash-basin', 'washer', 'tanque', 'veranda-balustrade', 'bird-mural']
       },
-      westWalkwayShrinePillar: { x: 80.15, z: 23.55, heightM: 0.88 },
+      westWalkwayShrinePillar: { x: 80.45, z: 22.95, heightM: 0.88 },
       swBrickBottlePavilion: {
         x: 82.85,
         z: 31.85,
@@ -442,18 +444,18 @@
       northSandstonePatio: { steppedDomeTransition: true }
     },
     circolozao: {
-      center: { x: 59.90, z: 19.90 },
-      fittedMeanRadiusM: 2.50,
+      center: { x: 66.00, z: 22.55 },
+      fittedMeanRadiusM: 2.52,
       outerRadiusM: 2.54,
       innerRadiusM: 2.30,
       wallHeightAboveFloorM: 1.86,
       downhillPlinthDropM: 0.82,
       twoToneSplitHeightM: 0.82,
       portholeCount: 5,
-      portholeAnglesDeg: [72.5, 126.5, 181.0, 239.5, 295.5],
-      entranceCenterDeg: 3.5,
-      flaredSScrollPortalDeg: [-7.25, 14.25],
-      entranceFacesTarget: { id: 'main-house-aframe', x: 90.20, z: 21.75 },
+      portholeAnglesDeg: [97.0, 151.0, 205.5, 264.0, 320.0],
+      entranceCenterDeg: 28.0,
+      flaredSScrollPortalDeg: [17.25, 38.75],
+      entranceFacesTarget: { id: 'main-house-aframe', x: 90.20, z: 29.80 },
       entranceJambStyle: 'twin-180deg-u-turn-bullnose-scrolls',
       uTurnScrollOuterRadiusM: 2.74,
       uTurnScrollInnerReturnRadiusM: 2.16
@@ -638,10 +640,10 @@
     } else if (cottage.x >= -5.85 && cottage.x < -4.10 && Math.abs(cottage.z) <= 3.85) {
       baseY = 2.44;
     }
-    // 6c) Ø 5,02 m Circolozao / Domo de Telhas Interior Floor & A-Frame-Facing 3.5° (3 o'clock) 180° U-Scroll Portal Threshold (59.90, 19.90 -> 3.35 m!)
-    var dTileDome = Math.hypot(wx - 59.90, wz - 19.90);
-    var angTileSurf = (Math.atan2(wz - 19.90, wx - 59.90) * 180 / Math.PI + 360) % 360;
-    var diffTileSurf = Math.abs(((angTileSurf - 3.5 + 540) % 360) - 180);
+    // 6c) Ø 5,04 m Circolozao / Domo de Telhas Interior Floor & 28.0° ESE 180° U-Scroll Portal Threshold (66.00, 22.55 -> 3.35 m!)
+    var dTileDome = Math.hypot(wx - 66.00, wz - 22.55);
+    var angTileSurf = (Math.atan2(wz - 22.55, wx - 66.00) * 180 / Math.PI + 360) % 360;
+    var diffTileSurf = Math.abs(((angTileSurf - 28.0 + 540) % 360) - 180);
     if (dTileDome <= 2.30 || (dTileDome <= 2.92 && diffTileSurf <= 13.0)) {
       baseY = 3.35;
     }
@@ -722,16 +724,16 @@
         nz = 18.85 + Math.sin(angD) * pushR;
       }
 
-      // D) Ø 5,02 m Circolozao (Domo de Telhas) stacked-tile wall guidance (walk straight inside via East 3.5° 3-o'clock portal facing Casa A-Frame!)
-      var dTileNext = Math.hypot(nx - 59.90, nz - 19.90);
-      var dTilePrev = Math.hypot(prevX - 59.90, prevZ - 19.90);
-      var angTile = (Math.atan2(nz - 19.90, nx - 59.90) * 180 / Math.PI + 360) % 360;
-      var inTileDomePortal = Math.abs(((angTile - 3.5 + 540) % 360) - 180) <= 12.5;
+      // D) Ø 5,04 m Circolozao (Domo de Telhas) stacked-tile wall guidance (walk straight inside via 28.0° ESE portal!)
+      var dTileNext = Math.hypot(nx - 66.00, nz - 22.55);
+      var dTilePrev = Math.hypot(prevX - 66.00, prevZ - 22.55);
+      var angTile = (Math.atan2(nz - 22.55, nx - 66.00) * 180 / Math.PI + 360) % 360;
+      var inTileDomePortal = Math.abs(((angTile - 28.0 + 540) % 360) - 180) <= 12.5;
       if (!inTileDomePortal && dTileNext > 2.18 && dTileNext < 2.70) {
         var pushTileR = (dTilePrev <= 2.24) ? 2.17 : 2.72;
-        var angTRad = Math.atan2(nz - 19.90, nx - 59.90);
-        nx = 59.90 + Math.cos(angTRad) * pushTileR;
-        nz = 19.90 + Math.sin(angTRad) * pushTileR;
+        var angTRad = Math.atan2(nz - 22.55, nx - 66.00);
+        nx = 66.00 + Math.cos(angTRad) * pushTileR;
+        nz = 22.55 + Math.sin(angTRad) * pushTileR;
       }
     } else if (fl === 1) {
       // Inside Subsolo / Porão (2.44 m): check West-wall-parallel stairs UP (lx in [-3.02, -2.10], reaching lz >= -1.86) OR walk-out through ground doors!
@@ -2754,6 +2756,61 @@
    *   Held up by the 3.00 m basalt block retaining wall ((93.4, 41.0) -> (111.9, 44.8)), peaking at
    *   Palmeira-Azul (107.9, 48.5) at the highest point of the lot.
    */
+  /**
+   * DJI Mini 5 Pro 4K SfM Bare-Earth Terrain Topology Residual Grid (2026-12-20):
+   * Extracted from 58 bundle-adjusted aerial frames (35,870 3D points, 0.56px reprojection error,
+   * median ground-benchmark residual 0.18m) aligned to the canonical 10px/m Paraíso frame.
+   * Encodes bare-earth elevation residuals in centimeters on a 4.0m grid (X=0..120m, Z=0..60m),
+   * anchor-protected (0 cm) over all LiDAR-surveyed pads/walkways/retaining walls while capturing
+   * the true West Apex climb (+0.4..1.0m), orchard contours, Estrada Leste grade, and SW hillside (+3.1m).
+   */
+  var DRONE_DTM_TOPOLOGY = {
+    surveyDate: '2026-12-20',
+    source: 'DJI Mini 5 Pro 4K SfM Bare-Earth DTM (2026-12-20, 58 frames, 35,870 3D pts, median |dY|=0.18m)',
+    xMin: 0,
+    xMax: 120,
+    zMin: 0,
+    zMax: 60,
+    stepM: 4,
+    cols: 31,
+    rows: 16,
+    unitScale: 0.01,
+    deltaCm: [
+      [   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0], // Z= 0m
+      [   0,   7,  17,  27,  37,  42,  40,  36,  29,  18,   7,  -2,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0], // Z= 4m
+      [   4,  41,  60,  72,  88,  96,  89,  80,  74,  52,  29,   8,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0], // Z= 8m
+      [  34,  84, 128, 136, 118, 105, 100,  96,  99,  78,  48,  28,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0], // Z=12m
+      [ 105, 145, 194, 231, 203, 175, 149, 140, 126, 104,  77,  43,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0], // Z=16m
+      [ 170, 219, 242, 244, 228, 227, 215, 201, 148,  86,  54,   9,   0,   4,   0,   0,   0,   0,   0,   0,  37,  19,   0,   0,   0,   0,   0,   0,   0,   0,   0], // Z=20m
+      [ 228, 277, 273, 226, 201, 198, 189, 170, 126,  82,  73,  73,  48,  49,  35,  35,   0,   0,   0,   4,  13,   1,   0,   0,   0,   0,   2,  -1,   0,   0,   0], // Z=24m
+      [ 216, 246, 235, 215, 200, 190, 171, 143,  99,  65,  64, 104,  98,  87,  52,  29,  34,  14,  -3, -14, -10, -12,   0,   0,   0, -40, -46, -27,   0,   0,   0], // Z=28m
+      [ 193, 227, 249, 258, 254, 243, 219, 197, 160, 107,  81,  89, 106, 123, 125,  99,  72,  57,  14,  -7,   0,   0,   0,   0,   0,   3,  12,  -2,   0,   0,   0], // Z=32m
+      [ 179, 243, 291, 303, 302, 297, 281, 258, 230, 187, 147, 125, 139, 158, 179, 197, 190, 151,  67, -43,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0], // Z=36m
+      [ 178, 222, 266, 307, 310, 310, 310, 309, 305, 287, 249, 226, 233, 245, 256, 265, 269, 254, 170,  32, -54, -41,   0,   0,   0,   0,   0,   0,   0,   0,   0], // Z=40m
+      [ 117, 169, 245, 304, 310, 310, 310, 310, 310, 310, 308, 305, 306, 307, 309, 309, 309, 304, 248, 128,  26, -10,   0,   0,   0,   0,   0,   0,   0,   0,   0], // Z=44m
+      [ 102, 176, 264, 309, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 302, 225, 144,  81,   0,   0,   0,   0,   0,   0,   0,   0,   0], // Z=48m
+      [  95, 167, 251, 306, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 306, 297, 146,   0,   0,   0,   0,   0,   0,   0,   0,   0], // Z=52m
+      [  69, 138, 221, 297, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 309, 165,   0,   0,   0,   0,   0,   0,   0,   0,   0], // Z=56m
+      [  46, 118, 200, 276, 309, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 309, 169,   0,   0,   0,   0,   0,   0,   0,   0,   0]  // Z=60m
+    ]
+  };
+
+  function sampleDroneDtmResidual(xm, zm) {
+    var gx = clamp((xm - DRONE_DTM_TOPOLOGY.xMin) / DRONE_DTM_TOPOLOGY.stepM, 0, DRONE_DTM_TOPOLOGY.cols - 1);
+    var gz = clamp((zm - DRONE_DTM_TOPOLOGY.zMin) / DRONE_DTM_TOPOLOGY.stepM, 0, DRONE_DTM_TOPOLOGY.rows - 1);
+    var x0 = Math.floor(gx);
+    var z0 = Math.floor(gz);
+    var x1 = Math.min(DRONE_DTM_TOPOLOGY.cols - 1, x0 + 1);
+    var z1 = Math.min(DRONE_DTM_TOPOLOGY.rows - 1, z0 + 1);
+    var fx = gx - x0;
+    var fz = gz - z0;
+    var r0 = DRONE_DTM_TOPOLOGY.deltaCm[z0];
+    var r1 = DRONE_DTM_TOPOLOGY.deltaCm[z1];
+    var top = r0[x0] + (r0[x1] - r0[x0]) * fx;
+    var bot = r1[x0] + (r1[x1] - r1[x0]) * fx;
+    return (top + (bot - top) * fz) * DRONE_DTM_TOPOLOGY.unitScale;
+  }
+
   function computeTerrainElevation(xm, zm) {
     var x = Number(xm) || 0;
     var z = Number(zm) || 0;
@@ -2850,39 +2907,30 @@
     }
 
     // D3. Scanned 'Banco Redondo de Pedras' & +1.30 m Earth-Filled 'Taipa' Upper Orchard Plateau
-    //     (banco_redondo_de_pedras_com_topologia_da_parte_de_cima_14_23_40!):
-    //     - Brings the circular stone bench close to the Fireplace (toe at r = 4.50m around (70.45, 12.50) -> Z = 17.00m at apex, 3.51m from Fire Pit!)
-    //     - True earth-filled TAIPA: behind the upright stone backrest (r = 5.28m) and East dry-stone taipa wing (X = 74.5..77.2m, Z = 15.1m),
-    //       the entire upper orchard sector sits on the +1.30 m (3.70 m+) earth-filled plateau (ZERO drop behind the stones!)
-    //       and climbs smoothly uphill from 3.70 m into the 5.40 m upper house ground so ALL fruit trees behind the bench sit on the upper level,
-    //       while grading gently down on the West into Circolozão's 3.35 m entrance forecourt!
-    if (x >= 63.2 && x <= 79.2 && z >= 13.8 && z <= 31.0) {
-      var dxB = x - 70.45, dzB = z - 12.50;
+    //     (recalibrated 1:1 on Dec-2026 UHD Drone Orthophoto + banco_redondo_de_pedras LiDAR!):
+    //     - Circular stone bench toe at r = 4.55 m around (69.85, 13.65) -> Z = 18.20 m at apex!
+    if (x >= 63.2 && x <= 80.2 && z >= 14.2 && z <= 31.5) {
+      var dxB = x - 69.85, dzB = z - 13.65;
       var rB = Math.hypot(dxB, dzB);
       var aB = Math.atan2(dzB, -dxB);
       if (rB >= 3.0 && rB <= 19.2 && aB >= 0.05 * Math.PI && aB <= 0.96 * Math.PI) {
-        var uB = clamp((aB - 0.325 * Math.PI) / (0.505 * Math.PI), 0, 1);
-        // Keep the full 2.50 m open space between the Ateliê white gate (65.37, 16.05) and the bench West end (67.69, 17.00) clear of the high bench taipa!
-        var westRampEdgeX = lerp(67.65, 67.10, smoothstep(16.8, 19.4, z));
-        var westMaskB = smoothstep(0.285 * Math.PI, 0.340 * Math.PI, aB) * smoothstep(westRampEdgeX - 0.45, westRampEdgeX + 0.45, x);
-        // Grade the +1.30m taipa plateau smoothly down Eastward from the circular stone bench back crest (X ~ 74.2m)
-        // along a gentle diagonal ramp all the way to the West curb of the Casinha stone walkway (Path 4: X = 77.85 + 0.128*(z-13.85)),
-        // eliminating any steep vertical cliff along the right side of the stone path!
-        var path4CurbX = 77.35 + 0.128 * clamp(z - 13.85, 0, 12.0);
-        var eastWingLimX = 77.45 + 0.128 * clamp(z - 14.0, 0, 11.5);
+        var uB = clamp((aB - 0.320 * Math.PI) / (0.525 * Math.PI), 0, 1);
+        // Keep the full 2.50 m open space between the Ateliê white gate (65.37, 16.05) and the bench West end clear of the high bench taipa!
+        var westRampEdgeX = lerp(67.20, 66.80, smoothstep(17.5, 19.8, z));
+        var westMaskB = smoothstep(0.285 * Math.PI, 0.335 * Math.PI, aB) * smoothstep(westRampEdgeX - 0.45, westRampEdgeX + 0.45, x);
+        // Grade the +1.30m taipa plateau smoothly down Eastward to the real West curb of Path 4 (X = 78.60 + 0.14*(z-14.0))
+        var path4CurbX = 78.10 + 0.14 * clamp(z - 14.0, 0, 10.0);
+        var eastWingLimX = 78.20 + 0.14 * clamp(z - 14.0, 0, 10.0);
         var eastMaskB = (1.0 - smoothstep(0.89 * Math.PI, 0.955 * Math.PI, aB)) * (1.0 - smoothstep(eastWingLimX - 0.35, eastWingLimX + 0.35, x));
-        var southEntryMaskB = smoothstep(13.95, 14.85, z) * (1.0 - smoothstep(16.2, 19.2, rB));
+        var southEntryMaskB = smoothstep(14.35, 15.25, z) * (1.0 - smoothstep(16.2, 19.2, rB));
         var envB = westMaskB * eastMaskB * southEntryMaskB;
 
         if (envB > 1e-4) {
-          var footYB = 2.40 + 0.03 * smoothstep(3.15, 4.45, rB);
+          var footYB = 2.40 + 0.03 * smoothstep(3.15, 4.50, rB);
           var seatYB = 2.96 + 0.04 * Math.sin(Math.PI * uB);
-          // Full +1.30 m (3.76..3.72 m) taipa crest across the center arc, descending smoothly at BOTH open ends:
-          // West end (uB: 0.00 -> 0.22, 2.50m from Ateliê) toward the open bench entrance & small ramp,
-          // and East end (uB: 0.65 -> 1.00) + low East stone wing (x: 74.99 -> 77.35) toward the Casinha walkway.
-          var uWing = clamp((x - 74.99) / 2.36, 0, 1);
-          var zWingLine = lerp(15.19, 15.05, uWing);
-          var eastWingBlend = smoothstep(74.45, 75.15, x);
+          var uWing = clamp((x - 74.56) / 3.29, 0, 1);
+          var zWingLine = lerp(16.14, 15.35, uWing);
+          var eastWingBlend = smoothstep(74.15, 74.85, x);
           var fullCrestYB = lerp(3.76, 3.72, smoothstep(0.15, 0.72, uB)) + 0.04 * Math.sin(Math.PI * uB);
           var westBenchDrop = 1.0 - smoothstep(0.00, 0.22, uB);
           var eastBenchDrop = smoothstep(0.65, 1.00, uB);
@@ -2890,44 +2938,33 @@
           var wingCrestYB = lerp(2.96, 2.86, smoothstep(0.0, 0.68, uWing)) - 0.40 * smoothstep(0.68, 1.00, uWing);
           var taipaCrestYB = lerp(benchCrestYB, wingCrestYB, eastWingBlend);
 
-          // On the East wing (x > 74.5), measure retention strictly perpendicular to the Z = 15.19..15.05m stone line
-          // so the ground in front of the wall (herb ring & walkway entry, z < zWingLine) stays flat at 2.40..2.43m!
-          var rWingEquiv = 5.28 + (z - zWingLine);
+          var rWingEquiv = 5.33 + (z - zWingLine);
           var rEff = lerp(rB, rWingEquiv, eastWingBlend);
 
           var stairProfY;
-          if (rEff <= 4.52 && eastWingBlend < 0.5) {
-            // Flat 2.40..2.43m fireplace amphitheater floor right up to the front face of the circular stone bench
+          if (rEff <= 4.57 && eastWingBlend < 0.5) {
             stairProfY = footYB;
             h = lerp(h, stairProfY, envB);
-          } else if (rEff <= 5.26) {
-            // Tucked cleanly 5 cm beneath the 0.78m stone seat slabs, and flat 2.40..2.43m in front of the East wing
-            var subSeatY = lerp(footYB, seatYB - 0.05, smoothstep(4.53, 4.70, rEff));
+          } else if (rEff <= 5.31) {
+            var subSeatY = lerp(footYB, seatYB - 0.05, smoothstep(4.58, 4.75, rEff));
             stairProfY = lerp(subSeatY, footYB, eastWingBlend);
             h = lerp(h, stairProfY, envB);
           } else {
-            // Earth-filled TAIPA behind the stones: starts flush with the descending stone crest (taipaCrestYB)
-            // and climbs smoothly uphill into the upper orchard & 5.40 m house ground, while sloping gently Eastward
-            // across a wide smooth ramp from the bench-back ridge (X ~ 73.6m) to the cobblestone path curb (path4CurbX)
-            // so there is ZERO steep vertical cliff along the right side of the stone path and ZERO hump at X=75!
-            var taipaRise = smoothstep(5.24, 5.44, rEff);
+            var taipaRise = smoothstep(5.29, 5.49, rEff);
             var climbRate = lerp(0.145, 0.128, smoothstep(0.35, 1.0, uB));
             var dxClimb = (dxB < 0) ? (dxB * 0.38) : dxB;
             var rClimb = Math.hypot(dxClimb, dzB);
-            var uphillDist = Math.max(0, rClimb - 5.44);
-            // Smooth Eastward ramp from the bench-back orchard rim (x = 73.6) straight to Path 4's West curb (path4CurbX)
-            var eastRidgeX = 73.60 + 0.08 * clamp(z - 16.5, 0, 9.0);
+            var uphillDist = Math.max(0, rClimb - 5.49);
+            var eastRidgeX = 73.60 + 0.08 * clamp(z - 17.0, 0, 9.0);
             var tEastRamp = clamp((x - eastRidgeX) / Math.max(1.5, path4CurbX - eastRidgeX), 0, 1);
             var eastRampFade = 1.0 - lerp(tEastRamp, tEastRamp * tEastRamp * (3.0 - 2.0 * tEastRamp), 0.30);
             var eastRecovery = (fullCrestYB - taipaCrestYB) * smoothstep(0.20, 2.80, uphillDist) * eastRampFade;
             var upperOrchardClimb = Math.min(1.65, uphillDist * climbRate) + eastRecovery;
             var baseLipY = lerp(Math.min(seatYB - 0.04, taipaCrestYB), footYB, eastWingBlend);
             var fullPlateauY = lerp(baseLipY, taipaCrestYB, taipaRise) + upperOrchardClimb;
-            // Right behind the low descending East stone wing (z = 15.1..15.8), keep the low stone-wing fill flush
-            // with `taipaCrestYB` (2.96 -> 2.46m), then glide smoothly into the gentle hillside ramp toward Path 4!
             var gentleHillY = lerp(h, Math.max(h, fullPlateauY), eastRampFade);
             var wingLowFillY = lerp(footYB, taipaCrestYB, taipaRise);
-            var wingZone = eastWingBlend * (1.0 - smoothstep(15.35, 16.85, z));
+            var wingZone = eastWingBlend * (1.0 - smoothstep(16.15, 17.50, z));
             stairProfY = lerp(gentleHillY, Math.max(gentleHillY, wingLowFillY), wingZone);
             h = lerp(h, Math.max(h, stairProfY), envB);
           }
@@ -2935,13 +2972,11 @@
       }
     }
 
-    // D3b. 2.50 m Open West Bench Entrance & Small Rampa between Ateliê SW Corner (65.37, 16.05) and Bench West End (67.69, 17.00):
-    //      Keeps the full 2.50 m apron beside the Ateliê white gate 100% flat at 2.44 m and grades a smooth
-    //      walkable small ramp (2.44 m -> 3.35 m) flanked on both sides by dry-stone taipa retaining walls.
-    if (x >= 64.15 && x <= 68.50 && z >= 13.80 && z <= 20.70) {
+    // D3b. 2.50 m Open West Bench Entrance & Small Rampa between Ateliê SW Corner (65.37, 16.05) and Bench West End (67.00, 18.15):
+    if (x >= 64.15 && x <= 68.20 && z >= 13.80 && z <= 20.70) {
       var tWR = clamp((z - 16.25) / 2.95, 0, 1);
-      var wrCenterX = lerp(66.40, 65.98, tWR);
-      var wrHalfW = lerp(1.52, 1.32, tWR);
+      var wrCenterX = lerp(66.20, 65.80, tWR);
+      var wrHalfW = lerp(1.48, 1.28, tWR);
       var wrLatMask = 1.0 - smoothstep(wrHalfW * 0.88, wrHalfW + 0.34, Math.abs(x - wrCenterX));
       var wrZMask = smoothstep(13.95, 14.85, z) * (1.0 - smoothstep(19.65, 20.55, z));
       var wrWeight = wrLatMask * wrZMask;
@@ -2951,13 +2986,13 @@
       }
     }
 
-    // Level 3.350 m pad directly under the WIP Ø 5,0 m Old-Roof-Tile Dome (59.9, 19.9 -> +0.95 m above 2.40 m courtyard!)
-    // plus open 3.35 m entrance forecourt along the 16.25° house-facing U-scroll portal (X = 61.5..65.4, Z = 18.7..22.3)
-    var dTileDomePad = Math.hypot((x - 59.9) / 3.2, (z - 19.9) / 2.85);
-    var fcDx = x - 63.55, fcDz = z - 20.65;
-    var fcAlong = fcDx * 0.960 + fcDz * 0.280;
-    var fcPerp = -fcDx * 0.280 + fcDz * 0.960;
-    var dTileForecourt = Math.hypot(fcAlong / 2.05, fcPerp / 1.70);
+    // Level 3.350 m pad directly under the recalibrated WIP Ø 5,04 m Old-Roof-Tile Dome (66.00, 22.55 -> +0.95 m above 2.40 m courtyard!)
+    // plus open 3.35 m entrance forecourt along the 28.0° ESE U-scroll portal
+    var dTileDomePad = Math.hypot((x - 66.00) / 3.2, (z - 22.55) / 2.95);
+    var fcDx = x - 69.20, fcDz = z - 24.25;
+    var fcAlong = fcDx * 0.883 + fcDz * 0.469;
+    var fcPerp = -fcDx * 0.469 + fcDz * 0.883;
+    var dTileForecourt = Math.hypot(fcAlong / 2.15, fcPerp / 1.75);
     var tilePadMetric = Math.min(dTileDomePad, dTileForecourt);
     if (tilePadMetric < 1.15) {
       h = lerp(h, 3.35, smoothstep(0, 1, (1.15 - tilePadMetric) / 0.50));
@@ -3082,6 +3117,9 @@
       var targetUpperY = lerp(8.90, 8.87, clamp((x - 88.0) / 24.1, 0, 1)) + palmCrown;
       h = lerp(h, targetUpperY, wallStep * triEastBlend);
     }
+
+    // H. DJI Mini 5 Pro 2026-12-20 Bare-Earth SfM DTM Residual Topology (anchor-protected on surveyed pads)
+    h += sampleDroneDtmResidual(x, z);
 
     return Math.round(h * 1000) / 1000;
   }
@@ -7577,18 +7615,10 @@
         mb.addBranch(aPt(3.80, pyPur, pzPur), aPt(rLx1 - 0.05, pyPur, pzPur), 0.04, 0.04, 4, woodWarm);
       }
 
-      // --- E2. Circolozao • WIP Ø 5,00 m Old-Roof-Tile Dome + 5 TRUE SEE-THROUGH V-Keystone Sunburst Portholes + House-Facing 180° U-Turn Bullnose Portal (59.9, 19.9!) ---
-      beginStruct('tile-dome-wip', 59.9, 19.9);
-      //     Calibrated 1:1 from circolozao_17_48_56 10cm-ruler orthographic elevations:
-      //     - Entrance Portal centered at 16.25° (spanning 5.5°..27.0°, 0.92 m clear width) facing directly towards the Main House front door (91.86, 29.22)!
-      //     - Symmetrical Twin 180° Hairpin U-Turn Bullnose Entrance Jambs: circular wall flares out to r = 2.74 m, wraps 180° around rounded bullnose heads,
-      //       and folds 0.54 m straight back inward (r = 2.72 -> 2.18 m) to form thick sculptural stacked-tile doorway cheeks (H = 1.94 m)!
-      //     - Fitted circle mean r = 2.49..2.50 m (outer r = 2.54 m, inner r = 2.30 m, 24 cm thick), wall height = 1.86 m above 3.35 m compacted red-earth floor
-      //       (with lower foundation extending -0.82 m on the downhill 252° retaining-wall side, matching the scan's downhill drop!)
-      //     - Distinct 2-Tone Stacked-Tile Masonry: warm pale lime-mortar lower courses (< 0.82 m) + rich terracotta old-roof-tile upper courses (0.82..1.86 m)
-      //       with upward-lit terracotta coping rim (normal +Y!)
-      //     - All 5 Scanned Porthole Windows (85.3°, 139.3°, 193.8°, 252.3°, 308.3°) w/ Ø 0.34 m clear concrete pipe sleeves (H = 1.24 m) & 1.36 m-wide V-keystone radial terracotta sunburst arches!
-      var tdCx = 59.9, tdCz = 19.9, tdR = 2.54, tdInnerR = 2.30, tdH = 1.86;
+      // --- E2. Circolozao • WIP Ø 5,04 m Old-Roof-Tile Dome + 5 TRUE SEE-THROUGH V-Keystone Sunburst Portholes + 28° ESE 180° U-Turn Bullnose Portal (66.00, 22.55!) ---
+      beginStruct('tile-dome-wip', 66.0, 22.55);
+      //     Recalibrated 1:1 from Dec-2026 UHD Drone Orthophoto + circolozao_17_48_56 10cm-ruler orthographic elevations:
+      var tdCx = 66.0, tdCz = 22.55, tdR = 2.54, tdInnerR = 2.30, tdH = 1.86;
       var tdY = computeTerrainElevation(tdCx, tdCz); // 3.35 m terrace (+0.95 m above 2.40 m courtyard!)
       mb.addGroundShadowDisc(tdCx, tdCz, 2.98, sun.dir);
       mb.addCylinder(tdCx, tdY - 0.05, tdCz, tdInnerR + 0.04, tdInnerR + 0.04, 0.08, 32, [0.46, 0.27, 0.18, 1.0], 0);
@@ -7600,11 +7630,11 @@
       var tileWallClay = [0.60, 0.32, 0.19, 1.0];
       var tileInnerClay = [0.53, 0.30, 0.19, 1.0];
 
-      // 72 sectors of 5° offset from -6.5° so sectors 0..3 span -6.5°..+13.5° (exact 20° portal centered on 3.5° = 3 o'clock towards Casa A-Frame!)
+      // 72 sectors of 5° offset from +18.0° so sectors 0..3 span 18.0°..38.0° (exact 20° portal centered on 28.0° ESE!)
       var tdSegs = 72;
-      var tdEntranceCenterDeg = 3.5;
-      var tdBaseDeg = tdEntranceCenterDeg - 10.0; // -6.5° -> sectors 0..3 are the 20° clear walk-in portal!
-      var tdPortholeAnglesDeg = [72.5, 126.5, 181.0, 239.5, 295.5];
+      var tdEntranceCenterDeg = 28.0;
+      var tdBaseDeg = tdEntranceCenterDeg - 10.0; // 18.0° -> sectors 0..3 are the 20° clear walk-in portal!
+      var tdPortholeAnglesDeg = [97.0, 151.0, 205.5, 264.0, 320.0];
 
       function isAngleInPortholeHole(midDeg) {
         for (var p = 0; p < tdPortholeAnglesDeg.length; p++) {
@@ -8016,18 +8046,18 @@
         mb.addLowPolySphere(rkX, rkY + 0.16, rkZ, 0.34, 0.20, 0.26, 3, 5, (rk % 2 === 0) ? [0.72, 0.50, 0.25, 1.0] : [0.58, 0.39, 0.21, 1.0], 0);
       }
 
-      // --- G. Área do Fogo, Concentric Banco Redondo de Pedras & Earth-Filled Stone Stair Terraces (71.15, 13.55 • banco_redondo_de_pedras_com_topologia_da_parte_de_cima_14_23_40!) ---
-      beginStruct('half-moon-campfire', 71.15, 13.55);
-      var fCx = 71.15, fCz = 13.55;
+      // --- G. Área do Fogo, Concentric Banco Redondo de Pedras & Earth-Filled Stone Stair Terraces (70.65, 13.85 • UHD Drone + LiDAR!) ---
+      beginStruct('half-moon-campfire', 70.65, 13.85);
+      var fCx = 70.65, fCz = 13.85;
       var fY = computeTerrainElevation(fCx, fCz);
-      var bArcCx = 70.45, bArcCz = 12.50;
+      var bArcCx = 69.85, bArcCz = 13.65;
       var amphSegs = 20;
       for (var amS = 0; amS < amphSegs; amS++) {
         var amA0 = (0.315 + (amS / amphSegs) * 0.545) * Math.PI;
         var amA1 = (0.315 + ((amS + 1) / amphSegs) * 0.545) * Math.PI;
-        // Crushed-basalt & lawn amphitheater floor extending flush to the r = 4.50m circular stone bench toe!
-        var pAm0 = [bArcCx - Math.cos(amA0) * 4.46, 2.435, bArcCz + Math.sin(amA0) * 4.46];
-        var pAm1 = [bArcCx - Math.cos(amA1) * 4.46, 2.435, bArcCz + Math.sin(amA1) * 4.46];
+        // Crushed-basalt & lawn amphitheater floor extending flush to the r = 4.55m circular stone bench toe!
+        var pAm0 = [bArcCx - Math.cos(amA0) * 4.50, 2.435, bArcCz + Math.sin(amA0) * 4.50];
+        var pAm1 = [bArcCx - Math.cos(amA1) * 4.50, 2.435, bArcCz + Math.sin(amA1) * 4.50];
         mb.addTri(
           [fCx - 0.25, fY + 0.025, fCz + 0.15],
           pAm1,
@@ -8041,12 +8071,12 @@
       var turfFillCol = [0.17, 0.45, 0.22, 1.0];
       var taipaShoulderSegs = 28;
       for (var ts = 0; ts < taipaShoulderSegs; ts++) {
-        var ta0 = (0.325 + (ts / taipaShoulderSegs) * 0.505) * Math.PI;
-        var ta1 = (0.325 + ((ts + 1) / taipaShoulderSegs) * 0.505) * Math.PI;
-        var ix0 = bArcCx - Math.cos(ta0) * 5.32, iz0 = bArcCz + Math.sin(ta0) * 5.32;
-        var ix1 = bArcCx - Math.cos(ta1) * 5.32, iz1 = bArcCz + Math.sin(ta1) * 5.32;
-        var ox0 = bArcCx - Math.cos(ta0) * 6.85, oz0 = bArcCz + Math.sin(ta0) * 6.85;
-        var ox1 = bArcCx - Math.cos(ta1) * 6.85, oz1 = bArcCz + Math.sin(ta1) * 6.85;
+        var ta0 = (0.320 + (ts / taipaShoulderSegs) * 0.525) * Math.PI;
+        var ta1 = (0.320 + ((ts + 1) / taipaShoulderSegs) * 0.525) * Math.PI;
+        var ix0 = bArcCx - Math.cos(ta0) * 5.36, iz0 = bArcCz + Math.sin(ta0) * 5.36;
+        var ix1 = bArcCx - Math.cos(ta1) * 5.36, iz1 = bArcCz + Math.sin(ta1) * 5.36;
+        var ox0 = bArcCx - Math.cos(ta0) * 6.90, oz0 = bArcCz + Math.sin(ta0) * 6.90;
+        var ox1 = bArcCx - Math.cos(ta1) * 6.90, oz1 = bArcCz + Math.sin(ta1) * 6.90;
         var iy0 = computeTerrainElevation(ix0, iz0) + 0.008;
         var iy1 = computeTerrainElevation(ix1, iz1) + 0.008;
         var oy0 = computeTerrainElevation(ox0, oz0) + 0.004;
@@ -8370,13 +8400,13 @@
         { type: 'structure', id: 'dome', label: 'Domo • Estufa (Ø 6m)', x: 100.15, y: computeTerrainElevation(100.15, 18.85) + 3.2, z: 18.85, color: '#4ade80' },
         { type: 'structure', id: 'main-house', label: 'Casa A-Frame (3 Pisos • 13 Painéis)', x: 91.85, y: computeTerrainElevation(91.4, 29.8) + 6.9, z: 22.75, color: '#10b981' },
         { type: 'structure', id: 'atelie', label: 'Ateliê & Dome-Builder (5,0m)', x: 63.75, y: computeTerrainElevation(63.75, 10.9) + 5.25, z: 10.9, color: '#c084fc' },
-        { type: 'structure', id: 'tile-dome-wip', label: 'Domo de Telhas Antigas (Ø 5m • WIP)', x: 59.9, y: computeTerrainElevation(59.9, 19.9) + 2.6, z: 19.9, color: '#eab308' },
+        { type: 'structure', id: 'tile-dome-wip', label: 'Domo de Telhas Antigas (Ø 5m • WIP)', x: 66.0, y: computeTerrainElevation(66.0, 22.55) + 2.6, z: 22.55, color: '#eab308' },
         { type: 'structure', id: 'pergolado-bambu', label: 'Pergolado & Deck', x: 105.35, y: computeTerrainElevation(105.35, 17.85) + 2.85, z: 17.85, color: '#f59e0b' },
         { type: 'structure', id: 'bamboo-structure', label: 'Bambu & Redes', x: 105.0, y: computeTerrainElevation(105.0, 10.0) + 4.0, z: 10.0, color: '#84cc16' },
         { type: 'structure', id: 'wip-pond', label: 'Lago de Pedra', x: 98.1, y: computeTerrainElevation(98.1, 10.1) + 0.8, z: 10.1, color: '#38bdf8' },
         { type: 'structure', id: 'house-drainage', label: 'Drenagem & Calhas → Lago', x: 95.7, y: computeTerrainElevation(95.7, 16.5) + 0.65, z: 16.5, color: '#38bdf8' },
         { type: 'structure', id: 'little-house', label: 'Casinha', x: 79.35, y: computeTerrainElevation(79.35, 9.75) + 3.9, z: 9.75, color: '#f59e0b' },
-        { type: 'structure', id: 'half-moon-campfire', label: 'Fogueira & Meia-Lua', x: 71.15, y: computeTerrainElevation(71.15, 13.55) + 1.4, z: 13.55, color: '#fb923c' },
+        { type: 'structure', id: 'half-moon-campfire', label: 'Fogueira & Meia-Lua', x: 70.65, y: computeTerrainElevation(70.65, 13.85) + 1.4, z: 13.85, color: '#fb923c' },
         { type: 'structure', id: 'deposito-madeira', label: 'Depósito', x: 48.68, y: computeTerrainElevation(48.68, 15.0) + 3.2, z: 15.0, color: '#fb923c' }
       ];
       for (var bst = 0; bst < baseStructureTargets.length; bst++) {
@@ -10899,6 +10929,8 @@
     minDistanceToWalkways: minDistanceToWalkways,
     computeRetainingWallRampProfile: computeRetainingWallRampProfile,
     evaluateStoneCarRampSurfaceY: evaluateStoneCarRampSurfaceY,
+    DRONE_DTM_TOPOLOGY: DRONE_DTM_TOPOLOGY,
+    sampleDroneDtmResidual: sampleDroneDtmResidual,
     computeTerrainElevation: computeTerrainElevation,
     computeHeartbeatScale: computeHeartbeatScale,
     WALK_HUD_PROXIMITY_DEFAULTS: WALK_HUD_PROXIMITY_DEFAULTS,
