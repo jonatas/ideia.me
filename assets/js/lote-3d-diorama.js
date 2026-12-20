@@ -470,27 +470,6 @@
     return Math.abs(p.x) <= 4.10 && Math.abs(p.z) <= 3.40;
   }
 
-  // Keep explicit selections and the workshop available without projecting
-  // distant outdoor inventory labels over the workstations.
-  function visibleRoomTargets(eye, targets, floor) {
-    if (floor === 2) {
-      return targets.filter(function (t) { return t.isSelected || t.isHoveredExt; });
-    }
-    var local = buildingLocal(SCANNED_EXTERIOR_ZONES.casinha, eye[0], eye[2]);
-    if (insideCasinha(local) || (local.x >= -7 && local.x <= 4 && local.z >= -3.25 && local.z <= 6.75)) {
-      return targets.filter(function (t) {
-        return t.id === 'little-house' || t.isSelected || t.isHoveredExt;
-      });
-    }
-    var shop = buildingLocal(SCANNED_ATELIE, eye[0], eye[2]);
-    var inAtelie = (Math.abs(shop.x) < 3.72 && Math.abs(shop.z) < 3.74) ||
-      (shop.x >= -6.28 && shop.x < -3.72 && shop.z >= -3.62 && shop.z <= 0.12);
-    if (!inAtelie) return targets;
-    return targets.filter(function (t) {
-      return t.id === 'atelie' || t.isSelected || t.isHoveredExt || Math.hypot(t.x - eye[0], t.z - eye[2]) < 3;
-    });
-  }
-
   // LiDAR-verified Front Courtyard Cubic Bezier Borders (>= 1.155 m clear inner-border width between West S-Curve & Ilha/Escada!)
   var westCurveSegs = [
     [[93.39, 31.20], [93.52, 31.95], [94.55, 32.48], [96.05, 32.78]],
@@ -2542,7 +2521,6 @@
     var cssW = Math.max(1, Number(o.cssW) || 960);
     var cssH = Math.max(1, Number(o.cssH) || 560);
     var cx = cssW * 0.5, cy = cssH * 0.5;
-    var diag = Math.max(cssW, cssH);
     var hasWalkPos = Number.isFinite(Number(o.walkX)) && Number.isFinite(Number(o.walkZ));
     var walkGroundY = Number.isFinite(Number(o.walkGroundY)) ? Number(o.walkGroundY) : 2.4;
 
@@ -2554,9 +2532,19 @@
       var wDist = Number.isFinite(Number(it.walkDistM))
         ? Number(it.walkDistM)
         : (hasWalkPos ? computeWalkTargetDistanceM(it.target, o.walkX, walkGroundY, o.walkZ) : Number(it.dist3d) || 0);
-      var centerPenalty = (Math.hypot((Number(it.sx) || cx) - cx, (Number(it.sy) || cy) - cy) / diag) * 1.25;
-      var isInspected = Boolean(o.inspectedTarget && isSamePickTarget(o.inspectedTarget, it.target));
+      // Visibility and radius are hard limits, including selected search
+      // results. Prefer a subject near the reticle, especially flowers,
+      // fruit and active wildlife. A small lead keeps close ties stable.
+      if (wDist > expandedR || it.sx < 0 || it.sy < 0 || it.sx > cssW || it.sy > cssH) continue;
+      var point = it.body || { x: it.sx, y: it.sy };
+      var aim = Math.hypot((point.x - cx) / cx, (point.y - cy) / cy);
+      var isInspected = isSamePickTarget(o.inspectedTarget, it.target);
       var isPinned = Boolean(isInspected || it.target.isSelected);
+      var interest = it.target.activity ? 0.4 :
+        it.target.grupo_id === 'flores' || it.target.grupo_id === 'frutos' ? 0.25 : 0;
+      var intent = isSamePickTarget(o.hoveredTarget, it.target) ? 8 :
+        isInspected ? 6 : isPinned ? 0.7 : 0;
+      var continuity = isSamePickTarget(o.previousTarget, it.target) ? 0.22 : 0;
       if (wDist <= nearR) nearCount++;
       enriched.push({
         item: it,
@@ -2569,7 +2557,7 @@
         walkDistM: wDist,
         isInspected: isInspected,
         isPinned: isPinned,
-        score: (isPinned ? -100 : 0) + wDist + centerPenalty
+        score: wDist + 2.3 * aim - interest - intent - continuity
       });
     }
 
@@ -2578,15 +2566,17 @@
     var candidates = [];
     for (var c = 0; c < enriched.length; c++) {
       var cand = enriched[c];
-      if (cand.walkDistM <= activeRadiusM || cand.isPinned) {
+      if (cand.walkDistM <= activeRadiusM) {
         candidates.push(cand);
       }
     }
 
     candidates.sort(function (a, b) { return a.score - b.score; });
-    var kept = candidates.slice(0, maxItems);
+    // Keep the fallback quiet. Show only one suggestion while walking
+    // through an otherwise empty view, then offer more when stationary.
+    var kept = candidates.slice(0, expanded ? 1 : o.walking ? Math.min(2, maxItems) : maxItems);
     var primaryItem = kept.length > 0 ? kept[0] : null;
-    var detailItem = (primaryItem && (primaryItem.walkDistM <= detailR || primaryItem.isInspected))
+    var detailItem = (primaryItem && !o.walking && primaryItem.walkDistM <= detailR)
       ? primaryItem
       : null;
 
@@ -2606,36 +2596,28 @@
     return a.type === b.type && a.id === b.id && (a.pinIndex || 0) === (b.pinIndex || 0);
   }
 
+  function targetPixelDistance(entry, sx, sy) {
+    var d = Math.hypot(entry.sx - sx, entry.sy - sy);
+    var body = entry.body;
+    return body && body.visible ? Math.min(d, Math.hypot(body.x - sx, body.y - sy)) : d;
+  }
+
   /**
    * Find the closest object on the 3D Diorama or First-Person Walk view for `[E]` details inspection.
    */
   function findClosestDioramaTarget(projectedItems, allTargets, opts) {
     var o = opts || {};
     var proj = Array.isArray(projectedItems) ? projectedItems : [];
-    if (o.hoveredTarget && (o.cameraMode !== 'walk' || proj.some(function (p) {
-      return p.target === o.hoveredTarget;
-    }))) return o.hoveredTarget;
+    if (o.cameraMode === 'walk') {
+      var match = selectWalkProximityHudItems(proj, o).primaryItem;
+      return match ? match.target : null;
+    }
+    if (o.hoveredTarget) return o.hoveredTarget;
     var all = Array.isArray(allTargets) ? allTargets : [];
     var cssW = Math.max(1, Number(o.cssW) || 960);
     var cssH = Math.max(1, Number(o.cssH) || 560);
     var cx = cssW * 0.5;
     var cy = cssH * 0.5;
-
-    if (o.cameraMode === 'walk') {
-      // Closest visible object in front of walker (slightly favoring center of view)
-      var bestWalk = null;
-      var bestWalkScore = Infinity;
-      for (var i = 0; i < proj.length; i++) {
-        var it = proj[i];
-        var centerPenalty = (Math.hypot(it.sx - cx, it.sy - cy) / Math.max(cssW, cssH)) * 3.5;
-        var score = it.dist3d + centerPenalty;
-        if (score < bestWalkScore) {
-          bestWalkScore = score;
-          bestWalk = it.target;
-        }
-      }
-      return bestWalk;
-    }
 
     // Isometric Diorama mode: closest projected point to pointer (if inside canvas), else closest to screen center / focal target
     var refX = (o.pointerLocal && typeof o.pointerLocal.sx === 'number') ? o.pointerLocal.sx : cx;
@@ -2643,7 +2625,11 @@
     var bestIso = null;
     var bestIsoDist = Infinity;
     for (var j = 0; j < proj.length; j++) {
-      var d2 = Math.hypot(proj[j].sx - refX, proj[j].sy - refY);
+      var d2 = targetPixelDistance(proj[j], refX, refY);
+      // Remote landmarks are navigational context, not an unsolicited
+      // inspection prompt. Still support deliberate pointing on the map.
+      if (proj[j].walkDistM > WALK_HUD_PROXIMITY_DEFAULTS.expandedRadiusM &&
+          (!o.pointerLocal || d2 > 22)) continue;
       if (d2 < bestIsoDist) {
         bestIsoDist = d2;
         bestIso = proj[j].target;
@@ -8701,8 +8687,10 @@
       }
       pickTargets[actor.target].span = span;
     }
+    var blockers = buildSightBlockers(triangles, staticEnd);
     return {
-      blockers: buildSightBlockers(triangles, staticEnd),
+      blockers: blockers,
+      sightGroups: buildSightGroups(blockers),
       animals: animals,
       batches: state.cull ? buildBatches(triangles, animals, reserveStart, reserveEnd) : null,
       triangles: triangles,
@@ -8725,7 +8713,7 @@
     var faces = [];
     for (var i = 0; i < end; i += 33) {
       var material = data[i + 10];
-      if (data[i + 9] < 0.9 || (material > 0 && material < 11)) continue;
+      if (data[i + 9] < 0.9 || (material > 0 && material < 5) || (material > 6 && material < 11)) continue;
       var x = data[i], y = data[i+1], z = data[i+2];
       var ax = data[i+11]-x, ay = data[i+12]-y, az = data[i+13]-z;
       var bx = data[i+22]-x, by = data[i+23]-y, bz = data[i+24]-z;
@@ -8736,15 +8724,44 @@
     return new Float32Array(faces);
   }
 
-  // Double-sided Möller–Trumbore segment test. Only run for nearby
-  // specimens large enough to see, never for the entire inventory.
-  function visibleInsect(faces, eye, t, body, width, height, seeking) {
-    if (!body || !body.visible || body.ndcZ < -1 || body.ndcZ > 1 ||
-        body.x < 0 || body.x > width || body.y < 0 || body.y > height ||
-        insectPixels(t, body, height) < (seeking ? 2 : 8)) return false;
-    var dx = t.x-eye[0], dy = t.bodyY-eye[1], dz = t.z-eye[2];
-    if (dx*dx + dy*dy + dz*dz > 36) return false;
-    for (var i = 0; i < faces.length; i += 9) {
+  // Terrain, walls and furniture are emitted in spatially coherent runs.
+  // Bound each run once on the worker so the HUD skips whole rooms per ray.
+  var SIGHT_GROUP = 24 * 9;
+  function buildSightGroups(faces) {
+    var groups = new Float32Array(Math.ceil(faces.length / SIGHT_GROUP) * 6);
+    for (var start = 0, g = 0; start < faces.length; start += SIGHT_GROUP, g += 6) {
+      var end = Math.min(faces.length, start + SIGHT_GROUP);
+      for (var axis = 0; axis < 3; axis++) {
+        var low = Infinity, high = -Infinity;
+        for (var i = start + axis; i < end; i += 9) {
+          var a = faces[i], b = a + faces[i+3], c = a + faces[i+6];
+          low = Math.min(low, a, b, c);
+          high = Math.max(high, a, b, c);
+        }
+        groups[g+axis] = low - 0.001;
+        groups[g+axis+3] = high + 0.001;
+      }
+    }
+    return groups;
+  }
+
+  function clearSight(faces, eye, x, y, z, groups) {
+    var dx = x-eye[0], dy = y-eye[1], dz = z-eye[2];
+    if (!groups) return clearSegment(faces, eye, dx, dy, dz, 0, faces.length);
+    var x0 = Math.min(x, eye[0]), y0 = Math.min(y, eye[1]), z0 = Math.min(z, eye[2]);
+    var x1 = Math.max(x, eye[0]), y1 = Math.max(y, eye[1]), z1 = Math.max(z, eye[2]);
+    for (var g = 0, start = 0; g < groups.length; g += 6, start += SIGHT_GROUP) {
+      if (x1 < groups[g] || x0 > groups[g+3] || z1 < groups[g+2] || z0 > groups[g+5] ||
+          y1 < groups[g+1] || y0 > groups[g+4]) continue;
+      if (!clearSegment(faces, eye, dx, dy, dz, start, Math.min(start + SIGHT_GROUP, faces.length))) return false;
+    }
+    return true;
+  }
+
+  // Double-sided Möller–Trumbore segment test. A wall still blocks a
+  // marker when the walker stands closer than the camera clipping plane.
+  function clearSegment(faces, eye, dx, dy, dz, start, end) {
+    for (var i = start; i < end; i += 9) {
       var ax = faces[i+3], ay = faces[i+4], az = faces[i+5];
       var bx = faces[i+6], by = faces[i+7], bz = faces[i+8];
       var px = dy*bz-dz*by, py = dz*bx-dx*bz, pz = dx*by-dy*bx;
@@ -8757,9 +8774,55 @@
       var v = (dx*qx + dy*qy + dz*qz) / det;
       if (v < 0 || u+v > 1) continue;
       var fraction = (bx*qx + by*qy + bz*qz) / det;
-      if (fraction * body.w > 0.25 && fraction < 0.9999) return false;
+      if (fraction > 0.0001 && fraction < 0.9999) return false;
     }
     return true;
+  }
+
+  function onScreen(point, width, height) {
+    return point && point.visible && point.ndcZ >= -1 && point.ndcZ <= 1 &&
+      point.x >= 0 && point.x <= width && point.y >= 0 && point.y <= height;
+  }
+
+  function visibleInsect(faces, eye, t, body, width, height, seeking, groups) {
+    if (!onScreen(body, width, height) || insectPixels(t, body, height) < (seeking ? 2 : 8)) return false;
+    return Math.hypot(t.x-eye[0], t.bodyY-eye[1], t.z-eye[2]) <= WALK_HUD_PROXIMITY_DEFAULTS.expandedRadiusM &&
+      clearSight(faces, eye, t.x, t.bodyY, t.z, groups);
+  }
+
+  // The old marker floats above the model. Project and ray-test the
+  // actual specimen so a name cannot peek over an opaque wall on its own.
+  function sightHeight(t) {
+    if (t.bodyY !== undefined) return t.bodyY + (t.organismKind === 'dog' ? 0.42 : 0);
+    if (t.type === 'plant') {
+      var height = t.ontogeny ? t.ontogeny.heightM : t.y - t.baseY;
+      return t.baseY + Math.min(1.45, height * 0.72);
+    }
+    if (t.type === 'structure') return t.y;
+    if (t.grupo_id === 'flores' || t.grupo_id === 'frutos') return t.y - 0.06;
+    if (t.organismKind) return (t.y + t.baseY) / 2;
+    return t.baseY + 0.68;
+  }
+
+  function projectWalkTarget(mesh, t, eye, groundY, viewProj, width, height, seeking) {
+    var limit = WALK_HUD_PROXIMITY_DEFAULTS.expandedRadiusM;
+    var walkDist = computeWalkTargetDistanceM(t, eye[0], groundY, eye[2]);
+    if (walkDist > limit) return null;
+    var y = sightHeight(t);
+    var distance = Math.hypot(t.x - eye[0], y - eye[1], t.z - eye[2]);
+    if (t.type !== 'structure' && distance > limit) return null;
+    var body = projectWorldToScreen(viewProj, t.x, y, t.z, width, height);
+    if (!onScreen(body, width, height)) return null;
+    var radius = 0;
+    if (t.grupo_id === 'insetos') {
+      if (!visibleInsect(mesh.blockers, eye, t, body, width, height, seeking, mesh.sightGroups)) return null;
+      radius = insectPixels(t, body, height) / 2;
+    } else if (!clearSight(mesh.blockers, eye, t.x, y, t.z, mesh.sightGroups)) return null;
+
+    return {
+      target: t, body: body, sx: body.x, sy: body.y - radius - 12,
+      ndcZ: body.ndcZ, dist3d: distance, walkDistM: walkDist
+    };
   }
 
   var WALK_TAN = Math.tan(29 * Math.PI / 180);
@@ -9580,7 +9643,9 @@
         // A filter or new route can remove the subject from this sightline.
         var next = mesh.animals.find(function (a) { return mesh.pickTargets[a.target].id === lens.target.id; });
         if (next) wildlife.advance(next, 0);
-        if (!next || Math.hypot(next.x - lens.target.x, next.y - lens.target.bodyY, next.z - lens.target.z) > 0.001) {
+        if (!next || Math.hypot(next.x - lens.target.x, next.y - lens.target.bodyY, next.z - lens.target.z) > 0.001 ||
+            !clearSight(mesh.blockers, [walkState.x, resolveWalkerFloorY(walkState.x, walkState.z) + walkState.eyeOffset, walkState.z],
+              next.x, next.y, next.z, mesh.sightGroups)) {
           closeLens();
         } else {
           lens.target = mesh.pickTargets[next.target];
@@ -9616,7 +9681,7 @@
       if (!workerFailed && window.Worker && optLm === window.LoteManager) {
         try {
           if (!worker) {
-            worker = new Worker('/lote/mesh-worker.js?v=65');
+            worker = new Worker('/lote/mesh-worker.js?v=67');
             worker.onmessage = function (e) {
               building = false;
               if (!meshDirty && !contextLost) acceptWorld(e.data);
@@ -9814,7 +9879,7 @@
       var str = (pressedKeys.KeyD ? 1 : 0) - (pressedKeys.KeyA ? 1 : 0) + virtualMove.strafe;
       var turn = (pressedKeys.ArrowRight ? 1 : 0) - (pressedKeys.ArrowLeft ? 1 : 0) + virtualMove.turn;
       var moving = !!(turn || fwd || str);
-      if (seeking && walking && !moving) sceneChanged = true;
+      if (walking !== moving) sceneChanged = true;
       if (moving && (!walking || hoveredTarget)) {
         hoveredTarget = null;
         onSceneMotion();
@@ -9860,7 +9925,9 @@
           bottom = Math.max(bottom, corner.y);
         }
         var cx = (left + right) / 2;
-        visible = cx > 0 && cx < width && top > 35 && top < height - 16;
+        var center = fromHouseLocal(-3.42, 0.32);
+        visible = cx > 0 && cx < width && top > 35 && top < height - 16 &&
+          clearSight(meshCache.blockers, eye, center.x, base + 1.1, center.z, meshCache.sightGroups);
         if (visible) {
           talksLink.style.transform = 'translate(' + Math.round(cx) + 'px,' + Math.round(top) + 'px) translateX(-50%)';
           talksLink.style.width = clamp(right - left, 44, width * 0.7) + 'px';
@@ -9884,6 +9951,7 @@
       recognizedHudItems = [];
       if (lens) {
         closestTarget = lens.target;
+        onProximityDetail(null, null);
         if (talksLink) talksLink.hidden = true;
         var radius = Math.min(cssW, cssH) * 0.36;
         ctx2d.beginPath();
@@ -9901,47 +9969,52 @@
       }
       var targets = meshCache.pickTargets;
       var candidate = null, aimRadius = Math.min(cssW, cssH) * 0.12;
-      if (cameraMode === 'walk' && !inspection && worldConfig.layerState.structures !== false) {
-        targets = visibleRoomTargets(eye, targets, walkState.floorLevel);
-      }
-      var walkGroundY = cameraMode === 'walk' ? resolveWalkerFloorY(walkState.x, walkState.z) : 2.4;
+      var inWalk = cameraMode === 'walk';
+      var walkGroundY = inWalk ? resolveWalkerFloorY(walkState.x, walkState.z) : 0;
+      // Tabletop rays are parallel. Only query nearby focus items and
+      // visible landmarks, plus explicit selections on this overview.
+      var isoDY = inWalk ? 0 : eye[1] - computeTerrainElevation(isoState.targetX, isoState.targetZ) - 1;
       for (var i = 0; i < targets.length; i++) {
         var t = targets[i];
-        if (seeking && t.grupo_id !== 'insetos') continue;
-        var pr = projectWorldToScreen(viewProj, t.x, t.y, t.z, cssW, cssH);
-        if (!pr.visible) continue;
-        var body = t.bodyY === undefined ? null : projectWorldToScreen(viewProj, t.x, t.bodyY, t.z, cssW, cssH);
-        var dist3d = Math.hypot(t.x - eye[0], (body ? t.bodyY : t.y) - eye[1], t.z - eye[2]);
-        if (cameraMode === 'walk') {
-          if (t.type !== 'structure' && dist3d > 18) continue;
-          if (pr.x < 0 || pr.x > cssW || pr.y < 0 || pr.y > cssH) continue;
-          if (t.grupo_id === 'insetos') {
-            if (!visibleInsect(meshCache.blockers, eye, t, body, cssW, cssH, seeking)) continue;
-            var pixels = insectPixels(t, body, cssH);
-            // Keep the dot off the specimen even when looking straight down.
-            pr.y = Math.min(pr.y, body.y - pixels * 0.5 - 12);
-            if (seeking) {
-              var offset = Math.hypot(body.x - cssW / 2, body.y - cssH / 2);
-              if (offset <= aimRadius) {
-                candidate = { target: t, dist3d: dist3d };
-                aimRadius = offset;
-              }
-              if (pixels < 8) continue;
+        if (inWalk) {
+          if (seeking && t.grupo_id !== 'insetos') continue;
+          var entry = projectWalkTarget(meshCache, t, eye, walkGroundY, viewProj, cssW, cssH, seeking);
+          if (!entry) continue;
+          if (seeking) {
+            var offset = Math.hypot(entry.body.x - cssW / 2, entry.body.y - cssH / 2);
+            if (offset <= aimRadius) {
+              candidate = entry;
+              aimRadius = offset;
             }
+            if (insectPixels(t, entry.body, cssH) < 8) continue;
           }
+          // Do not offer hidden targets under the mobile controls, including
+          // to the keyboard and tap handlers that share this visible set.
+          if (touchControls && (entry.sy < 120 ||
+              (entry.sx < 190 && entry.sy > cssH - 190) ||
+              (entry.sx > cssW * 0.55 && entry.sy > cssH - 150))) continue;
+          projectedItems.push(entry);
+          continue;
         }
-        var walkDistM = cameraMode === 'walk'
-          ? computeWalkTargetDistanceM(t, walkState.x, walkGroundY, walkState.z)
-          : Math.hypot(t.x - isoState.targetX, t.z - isoState.targetZ);
-        projectedItems.push({
-          target: t,
-          sx: pr.x,
-          sy: pr.y,
-          body: body,
-          ndcZ: pr.ndcZ,
-          dist3d: dist3d,
-          walkDistM: walkDistM
-        });
+
+        var walkDistM = Math.hypot(t.x - isoState.targetX, t.z - isoState.targetZ);
+        var pointerOnly = walkDistM > WALK_HUD_PROXIMITY_DEFAULTS.expandedRadiusM &&
+          t.type !== 'structure' && !t.isSelected && !t.isHoveredExt && !t.isBumping && t !== inspection && !moveMode.active;
+        if (pointerOnly && !pointerLocal) continue;
+        if (!moveMode.active && t.grupo_id === 'insetos' && t.span * cssH / (2 * isoState.orthoHalfH) < 4) continue;
+        var isoY = sightHeight(t);
+        var body = projectWorldToScreen(viewProj, t.x, isoY, t.z, cssW, cssH);
+        if (!onScreen(body, cssW, cssH)) continue;
+        var pr = projectWorldToScreen(viewProj, t.x, t.y, t.z, cssW, cssH);
+        if (!onScreen(pr, cssW, cssH)) continue;
+        var isoEntry = {
+          target: t, sx: pr.x, sy: pr.y, body: body, ndcZ: pr.ndcZ,
+          dist3d: Math.hypot(t.x - eye[0], isoY - eye[1], t.z - eye[2]), walkDistM: walkDistM
+        };
+        if (pointerOnly && targetPixelDistance(isoEntry, pointerLocal.sx, pointerLocal.sy) > 22) continue;
+        var isoEye = [t.x + eye[0] - isoState.targetX, isoY + isoDY, t.z + eye[2] - isoState.targetZ];
+        if (!clearSight(meshCache.blockers, isoEye, t.x, isoY, t.z, meshCache.sightGroups)) continue;
+        projectedItems.push(isoEntry);
       }
 
       if (candidate && !walking && !dragInfo && !lastPinchDist) {
@@ -9953,13 +10026,20 @@
       // Sort nearest first for clean label collision avoidance
       projectedItems.sort(function (a, b) { return a.walkDistM - b.walkDistM; });
 
-      if (hoveredTarget && !projectedItems.some(function (p) { return p.target === hoveredTarget; })) {
+      if (hoveredTarget && !projectedItems.some(function (p) {
+        return p.target === hoveredTarget && pointerLocal && targetPixelDistance(p, pointerLocal.sx, pointerLocal.sy) <= 26;
+      })) {
         hoveredTarget = null;
         onHoverTarget(null, null);
       }
       var inspecting = inspection && projectedItems.some(function (p) { return p.target === inspection; });
       var passesVisible = positionPasses(viewProj, eye, cssW, cssH);
       var occupiedBoxes = [];
+      if (inWalk) {
+        // Keep the compact labels clear of the walk pad and action buttons.
+        occupiedBoxes.push({ x: 0, y: cssH - 175, w: 166, h: 175 },
+          { x: cssW - 130, y: cssH - 130, w: 130, h: 130 });
+      }
 
       function canPlaceBox(x0, y0, w, h) {
         for (var k = 0; k < occupiedBoxes.length; k++) {
@@ -9989,26 +10069,26 @@
           cssW: cssW,
           cssH: cssH,
           touchControls: touchControls,
+          previousTarget: closestTarget,
+          hoveredTarget: hoveredTarget,
+          walking: walking || (dragInfo && dragInfo.moved) || lastPinchDist > 0,
           inspectedTarget: inspecting ? inspection : null
         });
-        recognizedHudItems = walkSelection.items;
-        closestTarget = (hoveredTarget && recognizedHudItems.some(function (r) { return isSamePickTarget(r.target, hoveredTarget); }))
-          ? hoveredTarget
-          : (walkSelection.primaryItem ? walkSelection.primaryItem.target : null);
+        closestTarget = walkSelection.primaryItem ? walkSelection.primaryItem.target : null;
         if (passesVisible) closestTarget = passes;
         activeDetailEntry = walkSelection.detailItem;
 
-        for (var wpIdx = 0; wpIdx < recognizedHudItems.length; wpIdx++) {
-          var wEntry = recognizedHudItems[wpIdx];
+        var primary = walkSelection.primaryItem;
+        for (var wpIdx = 0; wpIdx < walkSelection.items.length; wpIdx++) {
+          var wEntry = walkSelection.items[wpIdx];
+          // Avoid stacking the host-tree marker on top of its fruit or bloom.
+          if (wpIdx && Math.hypot(wEntry.sx-primary.sx, wEntry.sy-primary.sy) < 40) continue;
           var wTg = wEntry.target;
           var wIsHov = Boolean(isSamePickTarget(hoveredTarget, wTg) || wTg.isHoveredExt);
           var wIsClosest = isSamePickTarget(closestTarget, wTg);
           if (wIsClosest) closestDistM = wEntry.walkDistM;
           var wIsDetail = Boolean(activeDetailEntry && isSamePickTarget(activeDetailEntry.target, wTg));
-          if (touchControls && !wIsClosest && !wIsHov && !wTg.isSelected &&
-              ((wEntry.sx < 190 && wEntry.sy > cssH - 190) || (wEntry.sx > cssW * 0.55 && wEntry.sy > cssH - 150) || wEntry.sy < 120)) {
-            continue;
-          }
+          recognizedHudItems.push(wEntry);
           var wIsBump = Boolean((wIsHov || wTg.isBumping) && isHudPulseActive);
 
           if (wIsDetail || wIsHov || wIsClosest) {
@@ -10034,7 +10114,13 @@
           // Full detail card ONLY when really close (<= 1.0m radius!)
           if (wIsDetail) {
             var topInsetW = cssW < 760 ? 154 : cssW < 1100 ? 108 : 74;
-            if (wTg.type === 'plant') {
+            if (wTg.bio && wTg.bio.thumb_url) {
+              // The photo card already supplies the name, stage and action.
+              var cardX = clamp(wEntry.sx, 150, cssW - 150);
+              var cardY = Math.max(topInsetW + 90, wEntry.sy - 20);
+              activeDetailScreenBox = { x: cardX, y: cardY, bottomY: cardY };
+              canPlaceBox(cardX - 142, cardY - 122, 284, 122);
+            } else if (wTg.type === 'plant') {
               var plqW = wTg.lines || formatPlaqueLines(wTg.plant);
               var pwW = 244, phW = 70;
               var px0W = clamp(wEntry.sx - pwW * 0.5, 10, cssW - pwW - 10);
@@ -10102,10 +10188,11 @@
           var pillW = Math.min(cssW - 14, ctx2d.measureText(pillTxt).width + 14);
           var pillH = 20;
           var pillY = clamp(wEntry.sy - pillH - 7, touchControls ? 126 : 56, cssH - pillH - 48);
-          var minLeftX = (pillY > cssH - 170) ? 156 : 6;
-          var maxRightX = (pillY > cssH - 96) ? Math.max(minLeftX, cssW - pillW - 140) : (cssW - pillW - 6);
+          var minLeftX = (pillY > cssH - 199) ? 170 : 6;
+          var maxRightX = cssW - pillW - (pillY > cssH - 154 ? 134 : 6);
+          if (maxRightX < minLeftX) continue;
           var pillX = clamp(wEntry.sx - pillW * 0.5, minLeftX, Math.max(minLeftX, maxRightX));
-          if (!wIsClosest && !wIsHov && !canPlaceBox(pillX - 2, pillY - 2, pillW + 4, pillH + 4)) continue;
+          if (!canPlaceBox(pillX - 2, pillY - 2, pillW + 4, pillH + 4)) continue;
 
           ctx2d.fillStyle = wIsClosest ? 'rgba(15, 23, 42, 0.92)' : 'rgba(9, 13, 22, 0.78)';
           ctx2d.strokeStyle = wIsHov ? '#fbbf24' : (wIsClosest ? '#38bdf8' : (wTg.color || '#38bdf8'));
@@ -10135,7 +10222,7 @@
         onProximityDetail(null, null);
         // Isometric Diorama 3D: keep tabletop clean by showing only nearby focus items (2.8m -> 5.0m fallback, max 5),
         // structure landmarks, and explicitly hovered/selected/bumping items instead of 260 background dots!
-        closestTarget = inspecting ? inspection : findClosestDioramaTarget(projectedItems, targets, {
+        closestTarget = inspecting ? inspection : findClosestDioramaTarget(projectedItems, [], {
           hoveredTarget: hoveredTarget,
           cameraMode: cameraMode,
           pointerLocal: pointerLocal,
@@ -10168,7 +10255,7 @@
           if (inspecting && !isClosest) continue;
           var isHov = Boolean(isCanvasHov || tg.isHoveredExt);
           var isNearIso = isoNearSet.some(function (n) { return isSamePickTarget(n.target, tg); });
-          var showIsoMarker = isHov || isClosest || tg.isSelected || tg.isBumping || tg.type === 'structure' || isNearIso;
+          var showIsoMarker = moveMode.active || isHov || isClosest || tg.isSelected || tg.isBumping || tg.type === 'structure' || isNearIso;
           if (!showIsoMarker) continue;
           recognizedHudItems.push(item);
 
@@ -10458,7 +10545,8 @@
         gl.uniform3fv(triLoc.uSkyBg, sun.skyBg);
         gl.uniform1f(triLoc.uNightBlend, sun.nightBlend);
         gl.uniform1f(triLoc.uTime, animationTime);
-        gl.uniform1f(triLoc.uHeartbeat, beat);
+        // The overview's filled selection discs can bury a seedling at eye level.
+        gl.uniform1f(triLoc.uHeartbeat, cameraMode === 'walk' ? 0 : beat);
         drawTriangles(cam.viewProj);
 
         // 2. Draw crisp architectural ink outlines
@@ -10486,15 +10574,11 @@
       var rect = hudCanvas.getBoundingClientRect();
       var sx = clientX - rect.left;
       var sy = clientY - rect.top;
-      var pool = (recognizedHudItems && recognizedHudItems.length > 0) || cameraMode === 'walk'
-        ? recognizedHudItems
-        : projectedItems;
+      var pool = recognizedHudItems;
       var best = null, bestDist = 22;
       for (var i = 0; i < pool.length; i++) {
         var entry = pool[i];
-        var d = Math.hypot(entry.sx - sx, entry.sy - sy);
-        var body = entry.body;
-        if (body && body.visible) d = Math.min(d, Math.hypot(body.x - sx, body.y - sy));
+        var d = targetPixelDistance(entry, sx, sy);
         if (d < bestDist) {
           bestDist = d;
           best = entry;
@@ -10685,13 +10769,14 @@
       var pressedTarget = dragInfo.pressedTarget;
       var wasMoveGroundDrag = Boolean(dragInfo.moveGroundDrag);
       dragInfo = null;
-      if (seeking) sceneChanged = true;
+      if (seeking || wasMoved) sceneChanged = true;
       if (wasMoveGroundDrag) {
         scheduleTransformPreview(true);
         return;
       }
       if (!wasMoved) {
         var picked = pressedTarget || pickAtClientPoint(e.clientX, e.clientY);
+        if (picked && !recognizedHudItems.some(function (p) { return p.target === picked; })) return;
         if (moveMode.active && moveMode.phase === 'pick') {
           if (picked) grabMoveTarget(picked);
           return;
@@ -10711,6 +10796,7 @@
       clearTouchPointer(e.pointerId);
       if (dragInfo && dragInfo.pointerId === e.pointerId) {
         dragInfo = null;
+        sceneChanged = true;
       }
     });
 
@@ -11123,6 +11209,8 @@
     computeHeartbeatScale: computeHeartbeatScale,
     insectZoom: insectZoom,
     visibleInsect: visibleInsect,
+    clearSight: clearSight,
+    projectWalkTarget: projectWalkTarget,
     WALK_HUD_PROXIMITY_DEFAULTS: WALK_HUD_PROXIMITY_DEFAULTS,
     computeWalkTargetDistanceM: computeWalkTargetDistanceM,
     selectWalkProximityHudItems: selectWalkProximityHudItems,
