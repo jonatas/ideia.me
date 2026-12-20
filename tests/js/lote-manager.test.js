@@ -1503,11 +1503,11 @@ test('7-scan detail calibration: Ateliê tools & benches, 2-tier circular stone 
   // Verify +1.30m earth-filled taipa rise (ZERO drop behind the stones!) from 2.40m fireplace floor up to 5.40m upper orchard ground
   assert.equal(zones.fogueira.circularStoneBench.isEarthFilledTaipa, true, 'Banco Redondo must be marked as an earth-filled taipa');
   assert.ok(zones.fogueira.circularStoneBench.taipaPlateauGainMeters >= 1.30, 'Banco Redondo taipa must gain >= 1.30m above the 2.40m floor');
-  for (const angFrac of [0.42, 0.56, 0.72]) {
+  for (const angFrac of [0.46, 0.56, 0.64]) {
     const a = angFrac * Math.PI;
     const radii = [3.6, 5.75, 7.25, 8.75, 11.8];
     const samples = radii.map((r) => Diorama3D.computeTerrainElevation(70.45 - Math.cos(a) * r, 12.50 + Math.sin(a) * r));
-    const minCrestGain = angFrac <= 0.58 ? 1.28 : 0.75;
+    const minCrestGain = angFrac <= 0.58 ? 1.28 : 1.05;
     assert.ok(samples[1] - samples[0] >= minCrestGain, `Taipa crest along ray ${(angFrac * 180).toFixed(0)}° must rise >= +${minCrestGain}m above fireplace floor (${samples[0].toFixed(2)} -> ${samples[1].toFixed(2)})`);
     for (let k = 1; k < samples.length; k++) {
       assert.ok(
@@ -1515,6 +1515,20 @@ test('7-scan detail calibration: Ateliê tools & benches, 2-tier circular stone 
         `Earth-filled taipa terrain along ray ${(angFrac * 180).toFixed(0)}° must climb monotonically without any drop behind the taipa (${samples.map((v) => v.toFixed(2)).join(' -> ')})`
       );
     }
+  }
+  // Verify the terrain on the right (West) side of the Casinha cobblestone stone path (Path 4)
+  // slopes smoothly down from the bench taipa to the stone path curb (ZERO steep vertical cliff!)
+  // and climbs smoothly along the diagonal blue-line ramp from the lower East stone wing up to the bench back crest.
+  for (const zCheck of [17, 19, 21, 23]) {
+    const yCurb = Diorama3D.computeTerrainElevation(77.8, zCheck);
+    const yOneM = Diorama3D.computeTerrainElevation(76.8, zCheck);
+    const yTwoM = Diorama3D.computeTerrainElevation(75.8, zCheck);
+    assert.ok(yOneM - yCurb < 0.42 && yTwoM - yOneM < 0.45, `Slope beside stone path at z=${zCheck} must be gentle with no cliff (${yTwoM.toFixed(2)} -> ${yOneM.toFixed(2)} -> ${yCurb.toFixed(2)})`);
+  }
+  const blueLinePts = [[77.2, 15.2], [76.2, 16.2], [75.2, 17.2], [74.2, 18.2]];
+  const blueLineYs = blueLinePts.map(([bx, bz]) => Diorama3D.computeTerrainElevation(bx, bz));
+  for (let bi = 1; bi < blueLineYs.length; bi++) {
+    assert.ok(blueLineYs[bi] > blueLineYs[bi - 1] + 0.15, `Blue-line ramp from East wing to bench back must climb smoothly (${blueLineYs.map((v) => v.toFixed(2)).join(' -> ')})`);
   }
   // Verify Circolozão's 16.25° house-facing entrance forecourt stays low (~3.35..3.52m, ZERO artificial mound blocking the doorway!)
   const yCircoloFloor = Diorama3D.computeTerrainElevation(59.9, 19.9);
@@ -1527,6 +1541,20 @@ test('7-scan detail calibration: Ateliê tools & benches, 2-tier circular stone 
       `Circolozão entrance forecourt at d=${dFront}m (${fx.toFixed(2)}, ${fz.toFixed(2)}) must stay low near ${yCircoloFloor.toFixed(2)}m (got ${fy.toFixed(2)}m)`
     );
   }
+  // Verify the 2.50 m open West bench entrance & small ramp between the Ateliê white gate (65.37, 16.05) and bench West end (67.69, 17.00):
+  // Ateliê gate apron stays flat (~2.44m, zero green cliff through the gate!) and the 2.50 m small ramp grades smoothly up to 3.35m!
+  assert.equal(zones.fogueira.meiaLuaRetainingWall.westRampEntrance.openBenchEnd, true);
+  assert.equal(zones.fogueira.meiaLuaRetainingWall.westRampEntrance.widthMeters, 2.50);
+  assert.equal(zones.fogueira.meiaLuaRetainingWall.westRampEntrance.flankedByDualTaipas, true);
+  const benchBackWestX = 70.45 - 5.28 * Math.cos(0.325 * Math.PI);
+  const benchBackWestZ = 12.50 + 5.28 * Math.sin(0.325 * Math.PI);
+  const gapToAtelieM = Math.hypot(benchBackWestX - 65.37, benchBackWestZ - 16.05);
+  assert.ok(Math.abs(gapToAtelieM - 2.50) < 0.08, `Space between stone bench West end and Ateliê must be ~2.50m (got ${gapToAtelieM.toFixed(2)}m)`);
+  const yAtelieGateFront = Diorama3D.computeTerrainElevation(66.20, 16.10);
+  const yWestRampMid = Diorama3D.computeTerrainElevation(66.20, 17.75);
+  const yWestRampTop = Diorama3D.computeTerrainElevation(65.98, 19.15);
+  assert.ok(yAtelieGateFront < 2.52, `Ateliê gate apron at West ramp mouth must stay flat near 2.44m (got ${yAtelieGateFront.toFixed(2)}m)`);
+  assert.ok(yWestRampMid > yAtelieGateFront + 0.25 && yWestRampTop > yWestRampMid + 0.20, `Small West ramp must climb smoothly between both taipas (${yAtelieGateFront.toFixed(2)} -> ${yWestRampMid.toFixed(2)} -> ${yWestRampTop.toFixed(2)})`);
   // Verify the East stone wing descends smoothly behind the herb ring down to the cobblestone walkway,
   // and keeps the ground in front of the wall flat (zero green cliff protruding onto the herb ring!).
   const yHerbFront = Diorama3D.computeTerrainElevation(76.36, 14.67);
@@ -1539,7 +1567,7 @@ test('7-scan detail calibration: Ateliê tools & benches, 2-tier circular stone 
   const yFireFloor = Diorama3D.computeTerrainElevation(71.15, 13.55);
   for (const p of plants) {
     for (const pt of LoteManager.parsePlantPins(p)) {
-      if (pt.x >= 63.3 && pt.x <= 74.2 && pt.y >= 16.0 && pt.y <= 26.8) {
+      if (pt.x >= 68.0 && pt.x <= 74.2 && pt.y >= 16.5 && pt.y <= 26.8) {
         const yTree = Diorama3D.computeTerrainElevation(pt.x, pt.y);
         assert.ok(
           yTree >= yFireFloor + 1.30,
@@ -1626,4 +1654,88 @@ test('Casinha has a clear hall, recessed door, open kitchen, laundry and reserve
     assert.equal(walker.floorLevel, 0);
     assert.equal(walker.elevation, 2.448);
   }
+});
+
+test('MASTER_AR_ANCHORS, plaque AR fiducial matrix, and lote_soundscape.json align with Paraíso AR iOS & Home Server', () => {
+  assert.equal(LoteManager.MASTER_AR_ANCHORS.length, 6);
+  const domePortal = LoteManager.MASTER_AR_ANCHORS.find((a) => a.id === 'dome-west-portal');
+  assert.deepEqual(
+    { mapaX: domePortal.mapaX, mapaY: domePortal.mapaY, elevM: domePortal.elevM },
+    { mapaX: 97.17, mapaY: 18.85, elevM: 2.40 }
+  );
+
+  const uri = LoteManager.formatPlaqueARUri('cereja-do-rio-grande', 1);
+  assert.equal(uri, 'paraiso://plaque/cereja-do-rio-grande/1');
+  assert.deepEqual(LoteManager.parsePlaqueARUri(uri), { plantId: 'cereja-do-rio-grande', pinIndex: 1 });
+  assert.equal(LoteManager.parsePlaqueARUri('https://example.com'), null);
+
+  const mat0 = LoteManager.computePlaqueFiducialMatrix('cereja-do-rio-grande', 0);
+  const mat1 = LoteManager.computePlaqueFiducialMatrix('cereja-do-rio-grande', 1);
+  assert.equal(mat0.length, 6);
+  assert.equal(mat0[0].length, 6);
+  // Orientation corner invariants: (0,0)=true, (0,5)=true, (5,0)=true, (5,5)=false
+  assert.equal(mat0[0][0], true);
+  assert.equal(mat0[0][5], true);
+  assert.equal(mat0[5][0], true);
+  assert.equal(mat0[5][5], false);
+  assert.notDeepEqual(mat0, mat1, 'Different pin indices of the same variety must produce distinct fiducial matrices');
+
+  const soundscapeRaw = fs.readFileSync(path.join(ROOT, '_data/lote_soundscape.json'), 'utf8');
+  const soundscape = JSON.parse(soundscapeRaw);
+  assert.equal(soundscape.version, 1);
+  assert.ok(Array.isArray(soundscape.stems));
+});
+
+test('LoteSoundscape spatial 3D Web Audio engine, circadian Day/Night weights, and 14 real open wildlife audio stems', () => {
+  const LoteSoundscape = require('../../assets/js/lote-soundscape.js');
+  const { plants, biodiversity } = loadUnifiedSplit();
+  const plantIds = new Set(plants.map((p) => p.id));
+  const bioIds = new Set(biodiversity.map((b) => b.id));
+
+  const soundscape = JSON.parse(fs.readFileSync(path.join(ROOT, '_data/lote_soundscape.json'), 'utf8'));
+  assert.ok(soundscape.stems.length >= 14, 'Should include all 14 real Paraíso bird, amphibian, and insect stems');
+
+  for (const stem of soundscape.stems) {
+    assert.ok(stem.id && stem.nomePopular && stem.nomeCientifico, `Stem ${stem.id} must define names`);
+    assert.ok(['aves', 'anfibios', 'insetos'].includes(stem.taxonGroup), `Invalid taxonGroup on ${stem.id}`);
+    assert.ok(['diurno', 'crepuscular', 'noturno'].includes(stem.periodoAtivo), `Invalid periodoAtivo on ${stem.id}`);
+    assert.ok(/^CC(0| BY)/i.test(stem.license), `Stem ${stem.id} must carry open CC0/CC-BY license (got ${stem.license})`);
+    if (stem.plantaId) assert.ok(plantIds.has(stem.plantaId), `Stem ${stem.id} references unknown plantaId ${stem.plantaId}`);
+    if (stem.bioId) assert.ok(bioIds.has(stem.bioId), `Stem ${stem.id} references unknown bioId ${stem.bioId}`);
+
+    const diskPath = path.join(ROOT, stem.audioUrl.replace(/^\//, ''));
+    assert.ok(fs.existsSync(diskPath), `Audio stem file missing on disk: ${stem.audioUrl}`);
+    const stat = fs.statSync(diskPath);
+    assert.ok(stat.size > 4000 && stat.size < 90000, `Audio stem ${stem.id} should be a compact 4-90KB clip (got ${stat.size}B)`);
+  }
+
+  // Circadian gating: Sabiá-Laranjeira sings by day (+35°) and sleeps at night (-18°); Sapo-Ferreiro reverses!
+  assert.equal(LoteSoundscape.computeCircadianWeight('diurno', 12.5, 35.0), 1);
+  assert.equal(LoteSoundscape.computeCircadianWeight('diurno', 22.0, -18.0), 0);
+  assert.equal(LoteSoundscape.computeCircadianWeight('noturno', 22.0, -18.0), 1);
+  assert.equal(LoteSoundscape.computeCircadianWeight('noturno', 12.5, 35.0), 0);
+
+  // Spatial 3D distance & stereo azimuth check at Lago de Pedra (98.1, 10.1)
+  const sapoFerreiro = soundscape.stems.find((s) => s.id === 'sapo-ferreiro-lago');
+  const nearPondNight = LoteSoundscape.computeSpatialStemMix(
+    sapoFerreiro,
+    { x: 96.0, y: 2.4, z: 10.1, yawRad: 0, mode: 'walk' }, // Pond is +2.1m to the East (+X = right ear when yaw=0)
+    { hour: 21.5, elevationDeg: -16.0 },
+    {}
+  );
+  const farWestNight = LoteSoundscape.computeSpatialStemMix(
+    sapoFerreiro,
+    { x: 52.0, y: 2.4, z: 15.0, yawRad: 0, mode: 'walk' },
+    { hour: 21.5, elevationDeg: -16.0 },
+    {}
+  );
+  assert.ok(nearPondNight.gain > 0.85, `Sapo-Ferreiro must be loud right beside Lago de Pedra at night (got ${nearPondNight.gain})`);
+  assert.ok(nearPondNight.pan > 0.5, `Pond to the right of walker (+X) must pan to right stereo channel (got ${nearPondNight.pan})`);
+  assert.ok(farWestNight.gain < 0.16, `Sapo-Ferreiro must attenuate cleanly at 46m distance (got ${farWestNight.gain})`);
+
+  // Service worker precaches lote-soundscape.js
+  const loteHtml = fs.readFileSync(path.join(ROOT, 'lote.html'), 'utf8');
+  const swJs = fs.readFileSync(path.join(ROOT, 'lote', 'service-worker.js'), 'utf8');
+  const soundVerMatch = loteHtml.match(/\/assets\/js\/lote-soundscape\.js\?v=\d+/);
+  assert.ok(soundVerMatch && swJs.includes(soundVerMatch[0]), 'service-worker.js must precache lote-soundscape.js');
 });

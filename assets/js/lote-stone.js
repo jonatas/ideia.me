@@ -137,14 +137,43 @@
   let walls;
   function addWalls(mb, elevation, meiaLua, taipa) {
     if (!walls) {
+      const smooth = (e0, e1, x) => {
+        const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+        return t * t * (3 - 2 * t);
+      };
       const front = buildWall(19, 5, 282, (u, v, depth) => [
         57.55 + 4.67 * u, 2.365 + v * (1.01 + 0.026 * Math.sin(43 * u)), 16.84 + 0.115 * v - depth
       ]);
-      const wing = buildWall(8, 3, 452, (u, v, depth) => {
-        u = 1 - u;
-        const x = 63.85 + Math.sin(u * Math.PI * 0.75), z = 15.75 + 1.8 * u;
-        return [x - depth, elevation(x, z) - 0.055 + 0.54 * v, z];
+      // Other-side entrance dry-stone taipa flanking the Ateliê/Circolozão (right) side of the 2.5m West ramp,
+      // clear of the Ateliê white gate corner (65.37, 16.05) and rising smoothly into the 3.35m Circolozão terrace.
+      const wrStartX = 65.10, wrStartZ = 16.35;
+      const wrEndX = 64.80, wrEndZ = 19.15;
+      const wrDx = wrEndX - wrStartX, wrDz = wrEndZ - wrStartZ;
+      const wrLen = Math.hypot(wrDx, wrDz) || 1;
+      const wrNx = wrDz / wrLen, wrNz = -wrDx / wrLen; // points East (+X) out into the 2.5m small ramp
+      const wrFullH = 0.88;
+      const wing = buildWall(12, 3, 452, (u, v, depth) => {
+        const wx = wrStartX + wrDx * u;
+        const wz = wrStartZ + wrDz * u;
+        const yFoot = elevation(wx + wrNx * 0.40, wz + wrNz * 0.40) - 0.08;
+        const off = depth - 0.09 * v;
+        return [wx + wrNx * off, yFoot + wrFullH * v, wz + wrNz * off];
+      }, true, u => {
+        const wx = wrStartX + wrDx * u;
+        const wz = wrStartZ + wrDz * u;
+        const yFoot = elevation(wx + wrNx * 0.40, wz + wrNz * 0.40) - 0.08;
+        const yBack = Math.max(3.36, elevation(wx - wrNx * 0.50, wz - wrNz * 0.50) + 0.02);
+        const yCrest = 2.52 + (yBack - 2.52) * smooth(0.0, 0.34, u);
+        return Math.max(0.10, Math.min(1, (yCrest - yFoot) / wrFullH));
       });
+      // Short curved stone return tucking the downhill nose of the Ateliê-side taipa cleanly behind the Ateliê SW corner
+      const wrNose = buildWall(4, 2, 459, (u, v, depth) => {
+        const wx = 64.25 + (wrStartX - 64.25) * u;
+        const wz = 16.75 + (wrStartZ - 16.75) * u;
+        const yFoot = elevation(wx, wz - 0.35) - 0.07;
+        const off = depth - 0.07 * v;
+        return [wx - 0.45 * off, yFoot + 0.56 * v, wz - 0.89 * off];
+      }, true, u => 0.78 - 0.56 * smooth(0.45, 1.0, u));
 
       // Scanned Concentric Circular Stone Bench & Multi-Tier Earth-Filled Stone Stairs
       // ('Banco Redondo de Pedras com Topologia da Parte de Cima' — banco_redondo_de_pedras_com_topologia_da_parte_de_cima_14_23_40):
@@ -156,11 +185,7 @@
       const rToe = (meiaLua && meiaLua.toeRadiusMeters) || 4.50;
       const seatDepth = (meiaLua && meiaLua.seatDepthMeters) || 0.78;
       const rBack = rToe + seatDepth; // 5.28m
-      const a0 = 0.18 * Math.PI, a1 = 0.83 * Math.PI;
-      const smooth = (e0, e1, x) => {
-        const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
-        return t * t * (3 - 2 * t);
-      };
+      const a0 = 0.325 * Math.PI, a1 = 0.83 * Math.PI;
 
       function radialPoint(a, r) {
         return [cX - r * Math.cos(a), cZ + r * Math.sin(a)];
@@ -174,10 +199,12 @@
         const seatY = 2.96 + 0.04 * Math.sin(Math.PI * u);
         const [bx, bz] = radialPoint(a, rBack + 0.24);
         const fullCrestY = Math.max(3.72, seatY + 0.74, elevation(bx, bz) + 0.015);
-        // Smoothly descend along the East (Casinha) portion of the backrest so the upper wall
-        // tapers down to bench-seat height (~2.98 m) at the East end before the low East stone wing.
+        // Smoothly descend at BOTH open ends: West (u: 0.00 -> 0.22, leaving 2.50 m space to Ateliê!)
+        // and East (u: 0.65 -> 1.00) toward the herb planter ring & Casinha cobblestone walkway.
+        const westDrop = 1 - smooth(0.00, 0.22, u);
         const eastDrop = smooth(0.65, 1.00, u);
-        const crestY = fullCrestY + (seatY + 0.02 - fullCrestY) * eastDrop;
+        const endDrop = Math.max(westDrop, eastDrop);
+        const crestY = fullCrestY + (seatY + 0.02 - fullCrestY) * endDrop;
         return { a, nx, nz, footY, seatY, crestY };
       }
 
@@ -221,6 +248,39 @@
       }, true, u => {
         const g = benchProfile(u);
         return Math.max(0.05, Math.min(1, (g.crestY - (g.seatY - 0.03)) / backFullH));
+      });
+
+      // Stone West end-cap closing the 0.78m open radial cheek of the bench seat facing the small West ramp
+      const [wrToeX, wrToeZ] = radialPoint(a0, rToe);
+      const [wrBackX, wrBackZ] = radialPoint(a0, rBack);
+      const westBenchEnd = buildWall(3, 3, 413, (u, v, depth) => {
+        const g = benchProfile(0);
+        const r = rBack - (rBack - rToe) * u;
+        const [px, pz] = radialPoint(a0, r);
+        const tx = -Math.sin(a0), tz = -Math.cos(a0); // points West-NW out into the small ramp
+        return [px + tx * depth, g.footY - 0.07 + (g.seatY - (g.footY - 0.07)) * v, pz + tz * depth];
+      }, true);
+
+      // Left-of-Ramp Dry-Stone Taipa: continues uphill from the open West bench back corner (67.69, 17.00) to (67.15, 19.35),
+      // leaving 2.50 m clear space to the Ateliê SW corner & flanking taipa while retaining the orchard bank on the left of the ramp.
+      const wlTopX = 67.15, wlTopZ = 19.35;
+      const wlDx = wrBackX - wlTopX, wlDz = wrBackZ - wlTopZ;
+      const wlLen = Math.hypot(wlDx, wlDz) || 1;
+      const wlNx = wlDz / wlLen, wlNz = -wlDx / wlLen; // points West-NW out into the small ramp
+      const wlFullH = 0.82;
+      const westBenchTaipa = buildWall(10, 3, 415, (u, v, depth) => {
+        const wx = wlTopX + wlDx * u;
+        const wz = wlTopZ + wlDz * u;
+        const yFoot = elevation(wx + wlNx * 0.38, wz + wlNz * 0.38) - 0.08;
+        const off = depth - 0.09 * v;
+        return [wx + wlNx * off, yFoot + wlFullH * v, wz + wlNz * off];
+      }, true, u => {
+        const wx = wlTopX + wlDx * u;
+        const wz = wlTopZ + wlDz * u;
+        const yFoot = elevation(wx + wlNx * 0.38, wz + wlNz * 0.38) - 0.08;
+        const yBank = elevation(wx - wlNx * 0.26, wz - wlNz * 0.26) + 0.015;
+        const yCrest = Math.max(yFoot + 0.14, yBank * (1 - 0.10 * u) + 2.94 * (0.10 * u));
+        return Math.max(0.12, Math.min(1, (yCrest - yFoot) / wlFullH));
       });
 
       // Stone East end-cap closing the 0.78m radial cheek of the bench seat between benchRiser (rToe) and eastTaipaWing (rBack)
@@ -274,7 +334,7 @@
         return [wx + tNx * off, base + hWall * v, wz + tNz * off];
       }, true);
 
-      walls = front.concat(wing, benchRiser, seatSlabs, backrest, eastBenchEnd, eastTaipaWing, taipaWall);
+      walls = front.concat(wing, wrNose, benchRiser, seatSlabs, backrest, westBenchEnd, westBenchTaipa, eastBenchEnd, eastTaipaWing, taipaWall);
     }
     for (const face of walls) {
       if (face.length === 4) mb.addTri(...face, 11);

@@ -1503,6 +1503,108 @@ permalink: /lote/
     stroke-width: 3px;
   }
 
+  /* 3D Move & Rotate [M] Floating HUD Bar (accessible native buttons + clear :focus-visible) */
+  .diorama-move-hud {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    z-index: 60;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    max-width: calc(100% - 24px);
+    padding: 7px 12px;
+    border-radius: 14px;
+    background: rgba(10, 15, 28, 0.97);
+    border: 1.5px solid rgba(251, 191, 36, 0.9);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+    color: #f8fafc;
+    font-size: 0.78rem;
+  }
+
+  .lote-diorama-stage.is-move-mode .diorama-observation,
+  .lote-diorama-stage.is-move-mode .diorama-touch-hint {
+    display: none;
+  }
+
+  .diorama-move-hud[hidden] {
+    display: none !important;
+  }
+
+  .diorama-move-hud-title {
+    font-weight: 700;
+    color: #fde68a;
+    white-space: nowrap;
+    max-width: 210px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .diorama-move-hud-coords {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: #7dd3fc;
+    white-space: nowrap;
+  }
+
+  .diorama-move-btn {
+    min-block-size: 30px;
+    min-inline-size: 30px;
+    padding: 3px 9px;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(30, 41, 59, 0.9);
+    color: #f8fafc;
+    font-size: 0.74rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: box-shadow 140ms ease-out, scale 140ms ease-out, background-color 140ms ease-out;
+  }
+
+  .diorama-move-btn:hover {
+    background: rgba(51, 65, 85, 0.95);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  }
+
+  .diorama-move-btn:active {
+    scale: 0.97;
+  }
+
+  .diorama-move-btn:focus-visible,
+  #diorama-move-rot-slider:focus-visible {
+    outline: 2px solid #fbbf24;
+    outline-offset: 2px;
+  }
+
+  .diorama-move-btn.is-confirm {
+    background: rgba(16, 185, 129, 0.25);
+    border-color: #34d399;
+    color: #a7f3d0;
+  }
+
+  .diorama-move-btn.is-cancel {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(248, 113, 113, 0.7);
+    color: #fecaca;
+  }
+
+  #btn-hud-move-3d[aria-pressed="true"] {
+    background: rgba(251, 191, 36, 0.26);
+    border-color: #fbbf24;
+    color: #fde68a;
+  }
+
+  #diorama-move-rot-slider {
+    width: 84px;
+    accent-color: #fbbf24;
+  }
+
   /* Draggable Plant Pin Handle (following modern-web-guidance: drag) */
   .map-plant-pin {
     cursor: grab;
@@ -2297,6 +2399,74 @@ permalink: /lote/
     font-weight: 600;
     line-height: 1.3;
     margin-top: 0.15rem;
+  }
+
+  .plaque-ar-fiducial {
+    position: absolute;
+    right: 0.72rem;
+    bottom: 0.65rem;
+    width: 34px;
+    height: 34px;
+    border-radius: 4px;
+    padding: 2px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(15, 23, 42, 0.35);
+    display: none;
+  }
+
+  .plaque-grid.plaque-show-ar-fiducial .plaque-ar-fiducial {
+    display: block;
+  }
+
+  .plaque-grid.plaque-show-ar-fiducial .plaque-line-3,
+  .plaque-grid.plaque-show-ar-fiducial .plaque-line-4 {
+    padding-right: 2.6rem;
+  }
+
+  /* Spatial Soundscape & Bioacoustics HUD Popover */
+  .hud-soundscape-popover {
+    width: min(360px, calc(100vw - 1.5rem));
+    max-height: min(76vh, 540px);
+    overflow-y: auto;
+  }
+
+  .hud-icon-btn.is-sound-active {
+    border-color: rgba(16, 185, 129, 0.75) !important;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22);
+  }
+
+  .soundscape-voice-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.18rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.38);
+    color: #a7f3d0;
+  }
+
+  .soundscape-stem-list {
+    display: grid;
+    gap: 0.38rem;
+    margin-top: 0.45rem;
+    max-height: 210px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .soundscape-stem-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+    padding: 0.35rem 0.5rem;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    font-size: 0.74rem;
   }
 
   /* Responsive & Sortable Table (following modern-web-guidance) */
@@ -3357,6 +3527,16 @@ permalink: /lote/
       color: #000000 !important;
       margin: 0 !important;
     }
+
+    #plaque-grid-container.plaque-show-ar-fiducial .plaque-ar-fiducial {
+      display: block !important;
+      width: 11mm !important;
+      height: 11mm !important;
+      right: 3mm !important;
+      bottom: 2.5mm !important;
+      border: 0.6pt solid #000000 !important;
+      background: #ffffff !important;
+    }
   }
 </style>
 <script>
@@ -3441,6 +3621,9 @@ permalink: /lote/
             <button type="button" id="btn-diorama-mode" class="hud-icon-btn base-view-mode-btn lote-pressable" data-base-view="walk" aria-pressed="false" aria-label="Caminhar em 1ª pessoa no lote" title="Caminhar">
               <i class="bi bi-person-walking" aria-hidden="true"></i>
             </button>
+            <button type="button" id="btn-hud-move-3d" class="hud-icon-btn lote-pressable" aria-pressed="false" aria-keyshortcuts="M" aria-label="Mover ou girar árvore, flor ou objeto 3D (atalho M)" title="Mover / Girar [M]">
+              <i class="bi bi-arrows-move" aria-hidden="true"></i>
+            </button>
           </div>
 
           <span class="hud-toolbar-sep" role="separator" aria-orientation="vertical"></span>
@@ -3503,6 +3686,74 @@ permalink: /lote/
                 <p id="diorama-solar-summary" class="diorama-solar-summary mb-0" aria-live="polite"></p>
               </div>
             </div>
+
+            {% if site.data.lote_soundscape.stems %}
+            <!-- Ícone Independente: Paisagem Sonora Espacial 3D & Bioacústica Real (Dia / Noite + Ateliê) -->
+            <div class="hud-anchor-wrap">
+              <button type="button" id="btn-hud-soundscape" class="hud-icon-btn lote-pressable" aria-expanded="false" aria-controls="hud-soundscape-popover" aria-label="Paisagem sonora espacial e bioacústica do lote" title="Paisagem sonora &amp; bioacústica">
+                <i id="hud-soundscape-icon" class="bi bi-soundwave" style="color: #94a3b8;" aria-hidden="true"></i>
+              </button>
+              <div id="hud-soundscape-popover" class="hud-popover-panel hud-soundscape-popover" role="group" aria-label="Paisagem sonora espacial e bioacústica" hidden>
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2 pb-1 border-bottom border-secondary border-opacity-25">
+                  <strong class="small text-white"><i class="bi bi-soundwave text-success me-1" aria-hidden="true"></i>Bioacústica &amp; Música 3D</strong>
+                  <button type="button" id="btn-soundscape-power" class="btn btn-sm btn-outline-success py-0 px-2 fw-bold" style="min-block-size: 28px; font-size: 0.75rem;" aria-pressed="false">
+                    Ativar Som 3D
+                  </button>
+                </div>
+
+                <div class="diorama-slider-row mb-2">
+                  <label for="soundscape-volume-slider" class="diorama-slider-label">
+                    <i class="bi bi-volume-up-fill text-info me-1" aria-hidden="true"></i>Volume
+                  </label>
+                  <input type="range" id="soundscape-volume-slider" class="lote-brand-slider" min="0" max="100" step="2" value="72">
+                  <span id="soundscape-volume-readout" class="diorama-slider-readout">72%</span>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-1 mb-2" role="group" aria-label="Atalhos de ambiente diurno e noturno">
+                  <button type="button" class="diorama-ctrl-btn soundscape-scene-preset" data-sound-hour="7.2">
+                    <i class="bi bi-sunrise-fill text-warning" aria-hidden="true"></i>
+                    <span>Coro da Manhã (07h)</span>
+                  </button>
+                  <button type="button" class="diorama-ctrl-btn soundscape-scene-preset" data-sound-hour="21.5">
+                    <i class="bi bi-moon-stars-fill text-info" aria-hidden="true"></i>
+                    <span>Noite no Lote (21h30)</span>
+                  </button>
+                </div>
+
+                <div class="d-flex flex-wrap gap-1 mb-2" role="group" aria-label="Camadas acústicas ativas">
+                  <button type="button" class="layer-toggle-chip soundscape-layer-chip lote-pressable" style="--layer-color: #10b981;" data-sound-layer="aves" aria-pressed="true">
+                    <i class="bi bi-feather" aria-hidden="true"></i><span>Aves</span>
+                  </button>
+                  <button type="button" class="layer-toggle-chip soundscape-layer-chip lote-pressable" style="--layer-color: #38bdf8;" data-sound-layer="anfibios" aria-pressed="true">
+                    <i class="bi bi-droplet-fill" aria-hidden="true"></i><span>Anfíbios</span>
+                  </button>
+                  <button type="button" class="layer-toggle-chip soundscape-layer-chip lote-pressable" style="--layer-color: #f59e0b;" data-sound-layer="insetos" aria-pressed="true">
+                    <i class="bi bi-bug-fill" aria-hidden="true"></i><span>Insetos</span>
+                  </button>
+                  <button type="button" class="layer-toggle-chip soundscape-layer-chip lote-pressable" style="--layer-color: #c084fc;" data-sound-layer="musicaAtelie" aria-pressed="true">
+                    <i class="bi bi-music-note-beamed" aria-hidden="true"></i><span>Luteria Ateliê</span>
+                  </button>
+                  <button type="button" class="layer-toggle-chip soundscape-layer-chip lote-pressable" style="--layer-color: #0ea5e9;" data-sound-layer="aguaVento" aria-pressed="true">
+                    <i class="bi bi-water" aria-hidden="true"></i><span>Lago &amp; Brisa</span>
+                  </button>
+                </div>
+
+                <div class="mb-2">
+                  <div class="small text-white-50 mb-1" style="font-size: 0.71rem;">Vozes próximas no seu ponto atual:</div>
+                  <div id="soundscape-active-voices" class="d-flex flex-wrap gap-1">
+                    <span class="small text-muted" style="font-size: 0.72rem;">Ative o Som 3D para ouvir o entorno conforme caminha</span>
+                  </div>
+                </div>
+
+                <details id="soundscape-catalog-details" class="mt-1 pt-1 border-top border-secondary border-opacity-25">
+                  <summary class="small text-info fw-semibold" style="cursor: pointer; font-size: 0.75rem;">
+                    Catálogo &amp; Transcrição Acústica ({{ site.data.lote_soundscape.stems | size }} gravações reais abertas)
+                  </summary>
+                  <div id="soundscape-stem-catalog" class="soundscape-stem-list"></div>
+                </details>
+              </div>
+            </div>
+            {% endif %}
           </div>
 
           <span class="hud-toolbar-sep" role="separator" aria-orientation="vertical"></span>
@@ -4612,7 +4863,33 @@ permalink: /lote/
           </button>
           <button type="button" id="btn-diorama-touch-inspect" class="diorama-ctrl-btn" aria-label="Ver detalhes do objeto mais próximo">Ver detalhes</button>
         </div>
-        <p class="diorama-touch-hint">Use as setas para andar · Arraste a cena para olhar</p>
+        <p class="diorama-touch-hint">Use as setas para andar · Arraste a cena para olhar · [M] Mover/Girar</p>
+
+        <!-- Barra Flutuante de Mover & Girar em 3D (Atalho [M]) -->
+        <div id="diorama-move-hud" class="diorama-move-hud" role="toolbar" aria-label="Controles para mover e girar objeto em 3D" hidden>
+          <span id="diorama-move-target-label" class="diorama-move-hud-title">Modo Mover [M]</span>
+          <span id="diorama-move-coords" class="diorama-move-hud-coords">Clique em um objeto 3D</span>
+          <div id="diorama-move-rot-controls" class="d-inline-flex align-items-center gap-1" hidden>
+            <button type="button" id="btn-move-rot-ccw" class="diorama-move-btn" aria-label="Girar 15 graus anti-horário (atalho Q)" title="Girar -15° [Q]">
+              <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span>-15°</span>
+            </button>
+            <label for="diorama-move-rot-slider" class="visually-hidden">Rotação em graus</label>
+            <input type="range" id="diorama-move-rot-slider" min="0" max="355" step="5" value="0">
+            <button type="button" id="btn-move-rot-cw" class="diorama-move-btn" aria-label="Girar 15 graus horário (atalho E ou R)" title="Girar +15° [E/R]">
+              <span>+15°</span><i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+            </button>
+            <button type="button" id="btn-move-reset" class="diorama-move-btn" aria-label="Zerar rotação e posição" title="Zerar rotação">0°</button>
+          </div>
+          <button type="button" id="btn-move-confirm" class="diorama-move-btn is-confirm" aria-label="Confirmar nova posição e rotação (atalho Enter ou M)" title="Confirmar [Enter / M]" hidden>
+            <i class="bi bi-check-lg" aria-hidden="true"></i><span>Salvar</span>
+          </button>
+          <button type="button" id="btn-move-cancel" class="diorama-move-btn is-cancel" aria-label="Cancelar movimento (atalho Esc)" title="Cancelar [Esc]">
+            <i class="bi bi-x-lg" aria-hidden="true"></i><span>Cancelar</span>
+          </button>
+          <button type="button" id="btn-move-export-csv" class="diorama-move-btn" aria-label="Baixar lote.csv atualizado com novas posições" title="Baixar lote.csv atualizado">
+            <i class="bi bi-download" aria-hidden="true"></i><span>CSV</span>
+          </button>
+        </div>
 
         <!-- D-Pad Virtual Touch/Click para Caminhar em 1ª Pessoa no Mobile ou Mouse -->
         <div id="diorama-walk-dpad" class="diorama-walk-dpad" role="group" aria-label="Controles direcionais para caminhar no terreno" hidden>
@@ -4984,6 +5261,9 @@ permalink: /lote/
           <option value="plaque-theme-inox">Inox / Alumínio Escovado</option>
           <option value="plaque-theme-contraste">Alto Contraste P&amp;B (3D / Print)</option>
         </select>
+        <button type="button" id="btn-toggle-plaque-ar" class="btn btn-sm btn-outline-info text-nowrap" aria-pressed="false" title="Exibir marcador fiducial 6x6 nas plaquinhas para alinhamento AR centimétrico no iPhone">
+          <i class="bi bi-qr-code-scan me-1" aria-hidden="true"></i>Marcador AR
+        </button>
       </div>
     </div>
 
@@ -5647,12 +5927,16 @@ permalink: /lote/
 <script id="lote-initial-snapshots-json" type="application/json">
   {{ site.data.lote_snapshots | jsonify }}
 </script>
+<script id="lote-initial-soundscape-json" type="application/json">
+  {{ site.data.lote_soundscape | jsonify }}
+</script>
 
 <script src="/assets/js/lote-wildlife.js?v=3"></script>
-<script src="/assets/js/lote-nature.js?v=5"></script>
-<script src="/assets/js/lote-stone.js?v=6"></script>
-<script src="/assets/js/lote-3d-diorama.js?v=61"></script>
-<script src="/assets/js/lote-manager.js?v=48"></script>
+<script src="/assets/js/lote-nature.js?v=6"></script>
+<script src="/assets/js/lote-stone.js?v=8"></script>
+<script src="/assets/js/lote-3d-diorama.js?v=66"></script>
+<script src="/assets/js/lote-manager.js?v=50"></script>
+{% if site.data.lote_soundscape.stems %}<script src="/assets/js/lote-soundscape.js?v=1"></script>{% endif %}
 <script>
   (function () {
     'use strict';
@@ -5847,6 +6131,7 @@ permalink: /lote/
       var searchInput = document.getElementById('filter-search');
       var materialSelect = document.getElementById('plaque-material-select');
       var materialWrapper = document.getElementById('plaque-material-wrapper');
+      var btnTogglePlaqueAr = document.getElementById('btn-toggle-plaque-ar');
       var visibleBadge = document.getElementById('visible-count-badge');
       var categoryPills = document.querySelectorAll('.lote-cat-pill');
       var btnResetCategory = document.getElementById('btn-reset-category');
@@ -9920,8 +10205,63 @@ permalink: /lote/
 
       if (materialSelect && plaqueGrid) {
         materialSelect.addEventListener('change', function () {
-          plaqueGrid.className = 'plaque-grid ' + materialSelect.value;
+          var arActive = btnTogglePlaqueAr && btnTogglePlaqueAr.getAttribute('aria-pressed') === 'true';
+          plaqueGrid.className = 'plaque-grid ' + materialSelect.value + (arActive ? ' plaque-show-ar-fiducial' : '');
           announceStatus('Tema visual das plaquinhas alterado para ' + materialSelect.options[materialSelect.selectedIndex].text);
+        });
+      }
+
+      function ensurePlaqueArFiducialsRendered() {
+        if (!plaqueGrid || !Lote.computePlaqueFiducialMatrix) return;
+        var cards = plaqueGrid.querySelectorAll('.plaque-card');
+        var svgNs = 'http://www.w3.org/2000/svg';
+        for (var c = 0; c < cards.length; c++) {
+          var card = cards[c];
+          if (card.querySelector('.plaque-ar-fiducial')) continue;
+          var pid = card.getAttribute('data-plant-id') || '';
+          var matrix = Lote.computePlaqueFiducialMatrix(pid, 0);
+          var svg = document.createElementNS(svgNs, 'svg');
+          svg.setAttribute('class', 'plaque-ar-fiducial');
+          svg.setAttribute('viewBox', '0 0 8 8');
+          svg.setAttribute('role', 'img');
+          svg.setAttribute('aria-label', 'Marcador AR ' + Lote.formatPlaqueARUri(pid, 0));
+
+          // 8x8 quiet-finder border around the 6x6 interior fiducial payload
+          var border = document.createElementNS(svgNs, 'path');
+          border.setAttribute('d', 'M0,0H8V8H0ZM1,1V7H7V1Z');
+          border.setAttribute('fill', '#000000');
+          border.setAttribute('fill-rule', 'evenodd');
+          svg.appendChild(border);
+
+          for (var r = 0; r < 6; r++) {
+            for (var col = 0; col < 6; col++) {
+              if (matrix[r][col]) {
+                var cell = document.createElementNS(svgNs, 'rect');
+                cell.setAttribute('x', String(col + 1));
+                cell.setAttribute('y', String(r + 1));
+                cell.setAttribute('width', '1');
+                cell.setAttribute('height', '1');
+                cell.setAttribute('fill', '#000000');
+                svg.appendChild(cell);
+              }
+            }
+          }
+          card.appendChild(svg);
+        }
+      }
+
+      if (btnTogglePlaqueAr && plaqueGrid) {
+        btnTogglePlaqueAr.addEventListener('click', function () {
+          var nextActive = btnTogglePlaqueAr.getAttribute('aria-pressed') !== 'true';
+          btnTogglePlaqueAr.setAttribute('aria-pressed', nextActive ? 'true' : 'false');
+          btnTogglePlaqueAr.classList.toggle('active', nextActive);
+          if (nextActive) {
+            ensurePlaqueArFiducialsRendered();
+          }
+          plaqueGrid.classList.toggle('plaque-show-ar-fiducial', nextActive);
+          announceStatus(nextActive
+            ? 'Marcadores fiduciais Paraíso AR ativados nas plaquinhas para leitura centimétrica no iPhone'
+            : 'Marcadores fiduciais Paraíso AR ocultados nas plaquinhas');
         });
       }
 
@@ -10334,6 +10674,11 @@ permalink: /lote/
           if (Lote.STORAGE_KEY_STRUCTURES_CAL) {
             localStorage.removeItem(Lote.STORAGE_KEY_STRUCTURES_CAL);
           }
+          if (Lote.STORAGE_KEY_STRUCTURES_3D) {
+            localStorage.removeItem(Lote.STORAGE_KEY_STRUCTURES_3D);
+          }
+          structure3DTransforms = {};
+          applyStructure3DTransformsTo2DSvg();
           localStorage.removeItem('ideiame_lote_plantas_v4');
           localStorage.removeItem('ideiame_lote_plantas_v3');
           plants = defaultPlants.map(function (p) {
@@ -10448,6 +10793,58 @@ permalink: /lote/
         reducedMotionQuery.addEventListener('change', function (event) { updateAnimationPreference(event.matches); });
       }
 
+      // 3D <-> 2D Structure Move & Rotate Transforms (persisted via localStorage)
+      var STRUCTURE_3D_TO_2D_MAP = {
+        'dome': { svgId: 'dome', cx: 100.15, cz: 18.85 },
+        'main-house': { svgId: 'main-house', cx: 91.85, cz: 22.75 },
+        'atelie': { svgId: 'atelie', cx: 63.75, cz: 10.9 },
+        'tile-dome-wip': { svgId: 'tile-dome-wip', cx: 59.9, cz: 19.9 },
+        'pergolado-bambu': { svgId: 'pergolado-bambu', cx: 105.35, cz: 17.85 },
+        'bamboo-structure': { svgId: 'bamboo-structure', cx: 105.0, cz: 10.0 },
+        'wip-pond': { svgId: 'wip-pond', cx: 98.1, cz: 10.1 },
+        'little-house': { svgId: 'casinha', cx: 79.35, cz: 9.75 },
+        'half-moon-campfire': { svgId: 'patio-circle', cx: 71.15, cz: 13.55 },
+        'deposito-madeira': { svgId: 'deposito-madeira', cx: 48.68, cz: 15.0 }
+      };
+      var structure3DTransforms = {};
+      try {
+        if (Lote.STORAGE_KEY_STRUCTURES_3D) {
+          var rawStruct3D = localStorage.getItem(Lote.STORAGE_KEY_STRUCTURES_3D);
+          if (rawStruct3D) {
+            var parsedStruct3D = JSON.parse(rawStruct3D);
+            if (parsedStruct3D && typeof parsedStruct3D === 'object') structure3DTransforms = parsedStruct3D;
+          }
+        }
+      } catch (_errS3) {}
+
+      function saveStructure3DTransformsToStorage() {
+        try {
+          if (Lote.STORAGE_KEY_STRUCTURES_3D) {
+            localStorage.setItem(Lote.STORAGE_KEY_STRUCTURES_3D, JSON.stringify(structure3DTransforms));
+          }
+        } catch (_errS3Save) {}
+      }
+
+      function applyStructure3DTransformsTo2DSvg() {
+        if (!svgStructuresLayer) return;
+        for (var s3Id in STRUCTURE_3D_TO_2D_MAP) {
+          var info = STRUCTURE_3D_TO_2D_MAP[s3Id];
+          var grp = svgStructuresLayer.querySelector('.map-structure-group[data-structure-id="' + info.svgId + '"]');
+          if (!grp) continue;
+          var tf = structure3DTransforms[s3Id];
+          if (tf && (Math.abs(Number(tf.dx) || 0) > 1e-4 || Math.abs(Number(tf.dz) || 0) > 1e-4 || Math.abs(Number(tf.rotDeg) || 0) > 1e-4)) {
+            var txPx = Math.round((Number(tf.dx) || 0) * 100) / 10;
+            var tyPx = Math.round((Number(tf.dz) || 0) * 100) / 10;
+            var rot = Number(tf.rotDeg) || 0;
+            var cxPx = info.cx * 10, cyPx = info.cz * 10;
+            grp.setAttribute('transform', 'translate(' + txPx + ', ' + tyPx + ') rotate(' + rot + ', ' + cxPx + ', ' + cyPx + ')');
+          } else {
+            grp.removeAttribute('transform');
+          }
+        }
+      }
+      applyStructure3DTransformsTo2DSvg();
+
       function syncDioramaWorldState() {
         if (!dioramaViewer) return;
         var hasTextSearchActive = Boolean(String(activeFilters.query || activeBioFilters.query || '').trim());
@@ -10503,6 +10900,7 @@ permalink: /lote/
           fewPlantBump: fewPlants3D,
           fewBioBump: fewBio3D,
           heartbeatToken: (Date.now() < heartbeatActiveUntilMs) ? heartbeatNonce : 0,
+          structureTransforms: Object.assign({}, structure3DTransforms),
           reducedMotion: animationsPaused
         });
       }
@@ -10891,8 +11289,123 @@ permalink: /lote/
           },
           onStatusAnnounce: function (msg) {
             announceStatus(msg);
+          },
+          onTransformPreview: function (payload) {
+            apply3DMoveTransform(payload, false);
+          },
+          onTransformCommit: function (payload) {
+            apply3DMoveTransform(payload, true);
+          },
+          onMoveModeChange: function (mState) {
+            updateDioramaMoveHudUI(mState);
           }
         });
+
+        var btnHudMove3D = document.getElementById('btn-hud-move-3d');
+        var moveHudBar = document.getElementById('diorama-move-hud');
+        var moveHudLabel = document.getElementById('diorama-move-target-label');
+        var moveHudCoords = document.getElementById('diorama-move-coords');
+        var moveHudRotWrap = document.getElementById('diorama-move-rot-controls');
+        var moveRotSlider = document.getElementById('diorama-move-rot-slider');
+        var btnMoveRotCcw = document.getElementById('btn-move-rot-ccw');
+        var btnMoveRotCw = document.getElementById('btn-move-rot-cw');
+        var btnMoveReset = document.getElementById('btn-move-reset');
+        var btnMoveConfirm = document.getElementById('btn-move-confirm');
+        var btnMoveCancel = document.getElementById('btn-move-cancel');
+        var btnMoveExportCsv = document.getElementById('btn-move-export-csv');
+
+        function apply3DMoveTransform(payload, persist) {
+          if (!payload || !payload.type || !payload.id) return;
+          if (payload.type === 'plant') {
+            var pObj = plants.find(function (p) { return p.id === payload.id; });
+            if (!pObj) return;
+            if (Lote.setPlantPinTransform) {
+              Lote.setPlantPinTransform(pObj, payload.pinIndex || 0, payload.x, payload.z, payload.rotDeg);
+            } else {
+              var pins = Lote.parsePlantPins(pObj);
+              var idx = payload.pinIndex || 0;
+              if (pins[idx]) { pins[idx].x = payload.x; pins[idx].y = payload.z; pins[idx].rotDeg = payload.rotDeg; }
+              Lote.setPlantPins(pObj, pins, false);
+            }
+            renderMapPins();
+            if (persist) {
+              savePlantsToStorage();
+              renderTreePalette();
+              refreshKPIsAndCounts();
+            }
+            syncDioramaWorldState();
+          } else if (payload.type === 'bio') {
+            var bObj = biodiversityItems.find(function (b) { return b.id === payload.id; });
+            if (!bObj) return;
+            if (Lote.setBiodiversityPinTransform) {
+              Lote.setBiodiversityPinTransform(biodiversityItems, payload.id, payload.x, payload.z, payload.rotDeg);
+            } else {
+              bObj.mapa_x = String(payload.x);
+              bObj.mapa_y = String(payload.z);
+              bObj.rotacao_deg = payload.rotDeg ? String(payload.rotDeg) : '';
+            }
+            // If an attached flower/fruit was deliberately moved >2.2m away from its host tree, detach so it stays where dropped
+            if (persist && bObj.planta_id) {
+              var hostP = plants.find(function (p) { return p.id === bObj.planta_id; });
+              if (hostP) {
+                var hPins = Lote.parsePlantPins(hostP);
+                var minD = Infinity;
+                for (var hi = 0; hi < hPins.length; hi++) {
+                  var dd = Math.hypot(hPins[hi].x - payload.x, hPins[hi].y - payload.z);
+                  if (dd < minD) minD = dd;
+                }
+                if (minD > 2.2) bObj.planta_id = '';
+              }
+            }
+            renderBiodiversityMapPins();
+            if (persist) {
+              saveBiodiversityToStorage();
+              renderBiodiversityPalette();
+              refreshKPIsAndCounts();
+            }
+            syncDioramaWorldState();
+          } else if (payload.type === 'structure') {
+            var dxS = Number(payload.dx) || 0, dzS = Number(payload.dz) || 0, rotS = Number(payload.rotDeg) || 0;
+            if (Math.abs(dxS) < 1e-4 && Math.abs(dzS) < 1e-4 && Math.abs(rotS) < 1e-4) {
+              delete structure3DTransforms[payload.id];
+            } else {
+              structure3DTransforms[payload.id] = { dx: dxS, dz: dzS, rotDeg: rotS };
+            }
+            applyStructure3DTransformsTo2DSvg();
+            if (persist) saveStructure3DTransformsToStorage();
+            syncDioramaWorldState();
+          }
+        }
+
+        function updateDioramaMoveHudUI(mState) {
+          var active = Boolean(mState && mState.active);
+          if (btnHudMove3D) btnHudMove3D.setAttribute('aria-pressed', active ? 'true' : 'false');
+          if (dioramaStageEl) dioramaStageEl.classList.toggle('is-move-mode', active);
+          if (!moveHudBar) return;
+          moveHudBar.hidden = !active;
+          if (!active) return;
+          var tg = mState.target;
+          if (mState.phase === 'editing' && tg) {
+            if (moveHudLabel) moveHudLabel.textContent = '✥ ' + tg.label;
+            if (moveHudCoords) moveHudCoords.textContent = 'X ' + tg.x.toFixed(1) + 'm · Y ' + tg.z.toFixed(1) + 'm · ' + tg.rotDeg + '°';
+            if (moveHudRotWrap) moveHudRotWrap.hidden = false;
+            if (moveRotSlider) moveRotSlider.value = String(tg.rotDeg);
+            if (btnMoveConfirm) btnMoveConfirm.hidden = false;
+          } else {
+            if (moveHudLabel) moveHudLabel.textContent = 'Modo Mover [M]';
+            if (moveHudCoords) moveHudCoords.textContent = 'Clique em árvore, flor ou construção 3D';
+            if (moveHudRotWrap) moveHudRotWrap.hidden = true;
+            if (btnMoveConfirm) btnMoveConfirm.hidden = true;
+          }
+        }
+
+        if (btnMoveRotCcw) btnMoveRotCcw.addEventListener('click', function () { if (dioramaViewer) dioramaViewer.rotateMoveTarget(-15); });
+        if (btnMoveRotCw) btnMoveRotCw.addEventListener('click', function () { if (dioramaViewer) dioramaViewer.rotateMoveTarget(15); });
+        if (btnMoveReset) btnMoveReset.addEventListener('click', function () { if (dioramaViewer) dioramaViewer.resetMoveTarget(); });
+        if (moveRotSlider) moveRotSlider.addEventListener('input', function () { if (dioramaViewer) dioramaViewer.setMoveTargetRotation(Number(moveRotSlider.value) || 0); });
+        if (btnMoveConfirm) btnMoveConfirm.addEventListener('click', function () { if (dioramaViewer) dioramaViewer.commitMoveMode(); });
+        if (btnMoveCancel) btnMoveCancel.addEventListener('click', function () { if (dioramaViewer) dioramaViewer.cancelMoveMode(); });
+        if (btnMoveExportCsv) btnMoveExportCsv.addEventListener('click', function () { downloadUnifiedLoteCsv(); });
 
         var houseFloorChips = document.querySelectorAll('.house-floor-chip');
         for (var hfc = 0; hfc < houseFloorChips.length; hfc++) {
@@ -10952,6 +11465,9 @@ permalink: /lote/
       var btnHudSeason = document.getElementById('btn-hud-season');
       var hudSeasonIcon = document.getElementById('hud-season-icon');
       var hudSeasonPopover = document.getElementById('hud-season-popover');
+      var btnHudSoundscape = document.getElementById('btn-hud-soundscape');
+      var hudSoundscapePopover = document.getElementById('hud-soundscape-popover');
+      var hudSoundscapeIcon = document.getElementById('hud-soundscape-icon');
       var btnHudLayers = document.getElementById('btn-hud-layers');
       var hudLayersPopover = document.getElementById('hud-layers-popover');
       var playSettings = document.getElementById('btn-diorama-settings');
@@ -10960,6 +11476,7 @@ permalink: /lote/
       var HUD_POPOVERS = [
         { name: 'time', btn: btnHudTime, panel: hudTimePopover, label: 'Hora do dia' },
         { name: 'season', btn: btnHudSeason, panel: hudSeasonPopover, label: 'Estação do ano' },
+        { name: 'soundscape', btn: btnHudSoundscape, panel: hudSoundscapePopover, label: 'Paisagem sonora' },
         { name: 'layers', btn: btnHudLayers, panel: hudLayersPopover, label: 'Camadas' },
         { name: 'options', btn: playSettings, panel: hudOptionsPopover, label: 'Opções' }
       ];
@@ -11184,6 +11701,40 @@ permalink: /lote/
         });
       }
 
+      // [M] Move & Rotate toolbar button + 2D Satellite [M] shortcut (works immediately from any view)
+      var btnHudMoveTop = document.getElementById('btn-hud-move-3d');
+      if (btnHudMoveTop) {
+        btnHudMoveTop.addEventListener('click', function () {
+          if (activeBaseView === 'satellite') {
+            setBaseViewMode('diorama');
+          }
+          if (!dioramaViewer || !dioramaViewer.enterMoveMode) return;
+          var cur = dioramaViewer.getMoveModeState ? dioramaViewer.getMoveModeState() : null;
+          if (cur && cur.active) {
+            if (cur.phase === 'editing') dioramaViewer.commitMoveMode();
+            else dioramaViewer.cancelMoveMode();
+          } else {
+            dioramaViewer.enterMoveMode();
+          }
+        });
+      }
+      window.addEventListener('keydown', function (ev) {
+        if (ev.code !== 'KeyM' || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+        if (activeBaseView !== 'satellite') return;
+        var tTag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : '';
+        if (tTag === 'input' || tTag === 'textarea' || tTag === 'select') return;
+        if (document.querySelector('dialog[open]')) return;
+        ev.preventDefault();
+        var selPin = svgPlantsPinLayer && svgPlantsPinLayer.querySelector('.map-plant-pin.is-selected-pin');
+        if (selPin) {
+          selPin.focus();
+          announceStatus('Pino selecionado pronto p/ mover: use as setas do teclado ou arraste (ou clique no ícone Mover p/ girar em 3D)');
+        } else {
+          setBaseViewMode('diorama');
+          if (dioramaViewer && dioramaViewer.enterMoveMode) dioramaViewer.enterMoveMode();
+        }
+      });
+
       var btnDioramaRotCcw = document.getElementById('btn-diorama-rot-ccw');
       var btnDioramaRotCw = document.getElementById('btn-diorama-rot-cw');
       var btnDioramaZoomIn = document.getElementById('btn-diorama-zoom-in');
@@ -11398,6 +11949,215 @@ permalink: /lote/
           toggleHudPopover('season');
         });
       }
+      if (btnHudSoundscape) {
+        btnHudSoundscape.addEventListener('click', function () {
+          toggleHudPopover('soundscape');
+        });
+      }
+
+      // Spatial Soundscape & Bioacoustics Wiring (14 Real Open Wildlife Stems + Ateliê Luteria)
+      var soundscapeEngine = null;
+      (function initSpatialSoundscape() {
+        var SoundMod = window.LoteSoundscape;
+        if (!SoundMod) return;
+        var soundJsonEl = document.getElementById('lote-initial-soundscape-json');
+        var parsedSound = { stems: [] };
+        try {
+          parsedSound = soundJsonEl ? JSON.parse(soundJsonEl.textContent || '{}') : { stems: [] };
+        } catch (e) {
+          parsedSound = { stems: [] };
+        }
+        var stemsList = Array.isArray(parsedSound.stems) ? parsedSound.stems : [];
+        var powerBtn = document.getElementById('btn-soundscape-power');
+        var volSlider = document.getElementById('soundscape-volume-slider');
+        var volReadout = document.getElementById('soundscape-volume-readout');
+        var activeVoicesEl = document.getElementById('soundscape-active-voices');
+        var catalogEl = document.getElementById('soundscape-stem-catalog');
+        var layerChips = document.querySelectorAll('.soundscape-layer-chip');
+        var scenePresetBtns = document.querySelectorAll('.soundscape-scene-preset');
+
+        function resolveCurrentListenerPose() {
+          if (activeBaseView === 'walk' && dioramaViewer && dioramaViewer.getWalkPosition) {
+            var wp = dioramaViewer.getWalkPosition();
+            if (wp && Number.isFinite(wp.x) && Number.isFinite(wp.z)) {
+              return { x: wp.x, y: (wp.elevation || 2.4) + 1.6, z: wp.z, yawRad: wp.yawRad || 0, mode: 'walk' };
+            }
+          }
+          if (activeBaseView === 'diorama' && dioramaViewer && dioramaViewer.getIsometricFocus) {
+            var iso = dioramaViewer.getIsometricFocus();
+            if (iso && Number.isFinite(iso.x) && Number.isFinite(iso.z)) {
+              return { x: iso.x, y: 4.0, z: iso.z, yawRad: iso.yawRad || 0, zoomHalfH: iso.zoomHalfH || 18, mode: 'diorama' };
+            }
+          }
+          if (exploredLocationState && exploredLocationState.active) {
+            return { x: exploredLocationState.x, y: 3.5, z: exploredLocationState.y, yawRad: 0, satelliteZoom: currentZoomScale || 1, mode: 'satellite' };
+          }
+          return { x: 92.0, y: 3.8, z: 22.0, yawRad: 0, satelliteZoom: currentZoomScale || 1, mode: activeBaseView || 'satellite' };
+        }
+
+        function resolveCurrentSunState() {
+          if (Diorama3D && Diorama3D.computeSunState) {
+            var st = Diorama3D.computeSunState(dioramaSunHour, dioramaSolarDate);
+            return { hour: dioramaSunHour, elevationDeg: st.elevationDeg, isNight: Boolean(st.isNight) };
+          }
+          return { hour: dioramaSunHour, elevationDeg: (dioramaSunHour >= 6 && dioramaSunHour <= 18.5) ? 25 : -12, isNight: dioramaSunHour < 6 || dioramaSunHour > 18.5 };
+        }
+
+        function renderActiveVoices(voices) {
+          if (!activeVoicesEl) return;
+          while (activeVoicesEl.firstChild) activeVoicesEl.removeChild(activeVoicesEl.firstChild);
+          if (!soundscapeEngine || !soundscapeEngine.isEnabled()) {
+            var idle = document.createElement('span');
+            idle.className = 'small text-muted';
+            idle.style.fontSize = '0.72rem';
+            idle.textContent = 'Ative o Som 3D para ouvir o entorno conforme caminha';
+            activeVoicesEl.appendChild(idle);
+            return;
+          }
+          if (!voices || !voices.length) {
+            var listening = document.createElement('span');
+            listening.className = 'small text-white-50';
+            listening.style.fontSize = '0.72rem';
+            listening.textContent = 'Escutando brisa, Lago de Pedra e harmonia do Ateliê…';
+            activeVoicesEl.appendChild(listening);
+            return;
+          }
+          for (var i = 0; i < voices.length; i++) {
+            var pill = document.createElement('span');
+            pill.className = 'soundscape-voice-pill';
+            pill.textContent = voices[i].nomePopular + ' • ' + voices[i].distanceM + 'm';
+            activeVoicesEl.appendChild(pill);
+          }
+        }
+
+        soundscapeEngine = SoundMod.createEngine({
+          stems: stemsList,
+          getListenerPose: resolveCurrentListenerPose,
+          getSunState: resolveCurrentSunState,
+          onVoicesChanged: renderActiveVoices
+        });
+
+        function syncPowerUI(isOn) {
+          if (powerBtn) {
+            powerBtn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+            powerBtn.textContent = isOn ? 'Pausar Som 3D' : 'Ativar Som 3D';
+            powerBtn.className = isOn
+              ? 'btn btn-sm btn-success py-0 px-2 fw-bold'
+              : 'btn btn-sm btn-outline-success py-0 px-2 fw-bold';
+          }
+          if (btnHudSoundscape) {
+            btnHudSoundscape.classList.toggle('is-sound-active', isOn);
+          }
+          if (hudSoundscapeIcon) {
+            hudSoundscapeIcon.style.color = isOn ? '#10b981' : '#94a3b8';
+          }
+        }
+
+        if (powerBtn) {
+          powerBtn.addEventListener('click', function () {
+            var active = soundscapeEngine.toggle();
+            syncPowerUI(active);
+            announceStatus(active
+              ? 'Paisagem sonora espacial 3D do lote ativada'
+              : 'Paisagem sonora espacial pausada');
+          });
+        }
+
+        if (volSlider) {
+          volSlider.addEventListener('input', function () {
+            var pct = parseInt(volSlider.value, 10) || 0;
+            if (volReadout) volReadout.textContent = pct + '%';
+            soundscapeEngine.setVolume(pct / 100);
+          });
+        }
+
+        for (var lc = 0; lc < layerChips.length; lc++) {
+          layerChips[lc].addEventListener('click', function (e) {
+            var chip = e.currentTarget;
+            var key = chip.getAttribute('data-sound-layer');
+            var nextOn = chip.getAttribute('aria-pressed') !== 'true';
+            chip.setAttribute('aria-pressed', nextOn ? 'true' : 'false');
+            soundscapeEngine.setLayerEnabled(key, nextOn);
+            announceStatus('Camada sonora ' + chip.textContent.trim() + (nextOn ? ' ativada' : ' silenciada'));
+          });
+        }
+
+        for (var sp = 0; sp < scenePresetBtns.length; sp++) {
+          scenePresetBtns[sp].addEventListener('click', function (e) {
+            var hr = Number(e.currentTarget.getAttribute('data-sound-hour'));
+            if (Number.isFinite(hr) && dioramaSunSlider) {
+              if (activeBaseView === 'satellite') setBaseViewMode('diorama');
+              dioramaSunSlider.value = String(hr);
+              updateSolarControls();
+              if (!soundscapeEngine.isEnabled()) {
+                syncPowerUI(soundscapeEngine.start());
+              } else {
+                soundscapeEngine.refreshNow();
+              }
+            }
+          });
+        }
+
+        // Populate accessible species catalog with solo preview & teleport buttons (safe DOM creation, zero innerHTML)
+        if (catalogEl) {
+          for (var s = 0; s < stemsList.length; s++) {
+            (function (stem) {
+              var row = document.createElement('div');
+              row.className = 'soundscape-stem-row';
+
+              var info = document.createElement('div');
+              var title = document.createElement('div');
+              title.className = 'fw-semibold text-white';
+              title.textContent = stem.nomePopular + ' (' + stem.periodoAtivo + ')';
+              var sub = document.createElement('div');
+              sub.className = 'text-white-50';
+              sub.style.fontSize = '0.68rem';
+              sub.textContent = stem.nomeCientifico + ' • ' + stem.localLote + ' • ' + (stem.license || 'CC');
+              info.appendChild(title);
+              info.appendChild(sub);
+
+              var btns = document.createElement('div');
+              btns.className = 'd-inline-flex align-items-center gap-1 flex-shrink-0';
+
+              var playBtn = document.createElement('button');
+              playBtn.type = 'button';
+              playBtn.className = 'diorama-ctrl-btn py-0 px-2';
+              playBtn.textContent = 'Ouvir';
+              playBtn.setAttribute('aria-label', 'Ouvir ' + stem.nomePopular);
+              playBtn.addEventListener('click', function () {
+                soundscapeEngine.playStemPreview(stem.id);
+                announceStatus('Reproduzindo gravação de ' + stem.nomePopular);
+              });
+
+              var goBtn = document.createElement('button');
+              goBtn.type = 'button';
+              goBtn.className = 'diorama-ctrl-btn py-0 px-2';
+              goBtn.textContent = 'Ir';
+              goBtn.setAttribute('aria-label', 'Ir para ' + stem.nomePopular + ' no mapa');
+              goBtn.addEventListener('click', function () {
+                if (Number.isFinite(Number(stem.mapaX)) && Number.isFinite(Number(stem.mapaY))) {
+                  setExploredLocation(Number(stem.mapaX), Number(stem.mapaY), {
+                    label: stem.nomePopular,
+                    kind: 'bio',
+                    id: stem.bioId || stem.id
+                  });
+                  if (activeBaseView === 'satellite') {
+                    panAndZoomMapToMeters(Number(stem.mapaX), Number(stem.mapaY), 2.8, true);
+                  } else if (dioramaViewer && dioramaViewer.focusWorldPoint) {
+                    dioramaViewer.focusWorldPoint(Number(stem.mapaX), Number(stem.mapaY), activeBaseView === 'walk' ? undefined : 9.0, { syncBothModes: true });
+                  }
+                }
+              });
+
+              btns.appendChild(playBtn);
+              btns.appendChild(goBtn);
+              row.appendChild(info);
+              row.appendChild(btns);
+              catalogEl.appendChild(row);
+            })(stemsList[s]);
+          }
+        }
+      })();
       if (btnHudLayers) {
         btnHudLayers.addEventListener('click', function () {
           toggleHudPopover('layers');
