@@ -1764,6 +1764,7 @@
   function renderBotanicalPlant3D(mb, crown, sunDir, seedKey, solarDate) {
     var tx = crown.x, ty = crown.y, tz = crown.z;
     var onto = Object.assign({}, crown.tree);
+    var variety = seedKey.split('#')[0];
     var arch = Object.assign({}, onto.profile);
     var season = seasonForProfile(arch, solarDate);
     var flowering = season.flowers && onto.fruitingIntensity > 0;
@@ -1896,7 +1897,12 @@
         );
       }
       if (onto.fruitingIntensity > 0 && onto.subType !== 'caladium' && onto.subType !== 'guaimbe') {
-        mb.addJewel(tx + 0.12, ty + H * 0.66, tz + 0.10, 0.11, 1.8, arch.fruitColor, 0);
+        // A spike of overlapping bracts on a flowering stalk.
+        mb.addBranch([tx, ty, tz], [tx + 0.12, ty + H * 0.72, tz + 0.10], 0.012, 0.006, 4, arch.foliageColor);
+        for (var bract = 0; bract < 5; bract++) {
+          mb.addOrganicOval(tx + 0.12 + (bract % 2 ? 0.019 : -0.019), ty + H * 0.72 - bract * 0.026,
+            tz + 0.10, 0.044, 0.035, 0.032, arch.fruitColor);
+        }
       }
       return ty + H + 0.25;
     }
@@ -1929,9 +1935,8 @@
       var bchX = crownTop[0] + Math.cos(baseRot + 1.1) * 0.34, bchZ = crownTop[2] + Math.sin(baseRot + 1.1) * 0.34;
       crown.fruitSlots.push({ x: bchX, y: ty + stemH * 0.86, z: bchZ, angle: baseRot + 1.1, branchPt: crownTop, arch: arch });
       crown.flowerSlots.push({ x: bchX, y: ty + stemH * 0.56, z: bchZ, angle: baseRot + 1.1, branchPt: crownTop, arch: arch });
-      if (onto.fruitingIntensity > 0) {
-        mb.addJewel(bchX, ty + stemH * 0.80, bchZ, 0.14, 1.45, arch.fruitColor, 0);
-        mb.addJewel(bchX, ty + stemH * 0.56, bchZ, 0.07, 1.5, [0.48, 0.12, 0.22, 1.0], 0);
+      if (onto.fruitingIntensity > 0 && !crown.hasBunch) {
+        nature.addOrchardFruit(mb, variety, bchX, ty + stemH * 0.86, bchZ, crownTop, arch);
       }
       return ty + H + 0.25;
     }
@@ -1988,7 +1993,8 @@
           }
         }
         if (onto.fruitingIntensity > 0 && H >= 2.8 && ct === 2) {
-          mb.addJewel(tx + Math.cos(baseRot + ct) * tierR * 0.72, tierY, tz + Math.sin(baseRot + ct) * tierR * 0.72, 0.055, 1.0, arch.fruitColor, 0);
+          mb.addOrganicOval(tx + Math.cos(baseRot + ct) * tierR * 0.72, tierY,
+            tz + Math.sin(baseRot + ct) * tierR * 0.72, 0.055, 0.069, 0.055, arch.fruitColor);
         }
       }
       // Pointed apical cypress leader spire reaching exact height H
@@ -2112,7 +2118,18 @@
           }
         }
         if (onto.fruitingIntensity > 0 && sp === 0 && sH > 2.2) {
-          mb.addJewel(shaftBot[0] + 0.14, shaftBot[1] + 0.06, shaftBot[2] + 0.10, onto.subType === 'coconut' ? 0.16 : 0.13, 1.25, arch.fruitColor, 0);
+          if (onto.subType === 'coconut') {
+            nature.addOrchardFruit(mb, variety, shaftBot[0] + 0.14, shaftBot[1] - 0.13, shaftBot[2] + 0.10, shaftBot, arch);
+          } else {
+            var palmRadius = onto.subType === 'pupunha' ? 0.019 : 0.008;
+            var palmStalk = [shaftBot[0] + 0.17, shaftBot[1] - 0.04, shaftBot[2] + 0.12];
+            mb.addBranch(shaftBot, palmStalk, 0.012, 0.005, 4, arch.barkColor);
+            mb.addBranch(palmStalk, [palmStalk[0], palmStalk[1] - palmRadius * 8, palmStalk[2]], 0.005, 0.002, 3, arch.barkColor);
+            for (var pf = 0; pf < 8; pf++) {
+              mb.addOrganicOval(palmStalk[0] + Math.cos(pf*2.4)*palmRadius, palmStalk[1] - palmRadius*pf,
+                palmStalk[2] + Math.sin(pf*2.4)*palmRadius, palmRadius, palmRadius, palmRadius, arch.fruitColor);
+            }
+          }
         }
         if (ty + sH > maxTopP) maxTopP = ty + sH;
       }
@@ -2148,8 +2165,9 @@
           addSeasonalFoliage(tx + vxOff, ty + H * 0.86, tz, 0.22 + onto.growthFrac * 0.14, 0.19, 0.20, vc * 0.7, 0, arch.foliageColor, arch.flushColor);
           crown.fruitSlots.push({ x: tx + vxOff, y: ty + wireY - 0.04, z: tz + 0.09, angle: vc * 0.7, branchPt: [tx + vxOff, ty + wireY + 0.02, tz], arch: arch });
           crown.flowerSlots.push({ x: tx + vxOff, y: ty + wireY + 0.12, z: tz + 0.08, angle: vc * 0.7, branchPt: [tx + vxOff, ty + wireY + 0.02, tz], arch: arch });
-          if (onto.fruitingIntensity > 0 && vc % 2 === 0) {
-            mb.addJewel(tx + vxOff, ty + wireY - 0.10, tz + 0.11, 0.06, 1.45, arch.fruitColor, 0);
+          if (onto.fruitingIntensity > 0 && vc % 2 === 1) {
+            nature.addOrchardFruit(mb, variety, tx + vxOff, ty + wireY - 0.075, tz - 0.05,
+              [tx + vxOff, ty + wireY + 0.02, tz], arch);
           }
         }
         return ty + Math.max(H, trH) + 0.24;
@@ -2170,7 +2188,8 @@
           crown.flowerSlots.push({ x: tx + Math.cos(lAng) * lSlotR, y: lyC + 0.03, z: tz + Math.sin(lAng) * lSlotR, angle: lAng, branchPt: [tx, lyC, tz], arch: arch });
           crown.fruitSlots.push({ x: tx + Math.cos(lAng + 0.8) * lSlotR, y: lyC - 0.03, z: tz + Math.sin(lAng + 0.8) * lSlotR, angle: lAng + 0.8, branchPt: [tx, lyC, tz], arch: arch });
           if (onto.fruitingIntensity > 0 && lw >= 2 && lw % 2 === 0) {
-            mb.addJewel(tx + Math.cos(lAng + 0.8) * 0.24, lyC - 0.06, tz + Math.sin(lAng + 0.8) * 0.24, 0.045, 1.15, arch.fruitColor, 0);
+            nature.addOrchardFruit(mb, variety, tx + Math.cos(lAng + 0.8) * lSlotR, lyC - 0.08,
+              tz + Math.sin(lAng + 0.8) * lSlotR, [tx, lyC, tz], arch);
           }
         }
         return ty + Math.max(H, tutorH) + 0.22;
@@ -2188,7 +2207,12 @@
           var crT = R * (1.0 - cf * 0.58);
           addSeasonalFoliage(tx, cyT, tz, crT, 0.13, crT, baseRot + ct * 0.5, 0, arch.foliageColor, arch.flushColor);
           if (onto.fruitingIntensity > 0 && ct < nCoffeeTiers - 1) {
-            mb.addJewel(tx + Math.cos(baseRot + ct * 1.8) * crT * 0.72, cyT - 0.02, tz + Math.sin(baseRot + ct * 1.8) * crT * 0.72, 0.075, 0.9, arch.fruitColor, 0);
+            var coffeeTwig = [tx + Math.cos(baseRot + ct * 1.8) * crT * 0.72, cyT - 0.02, tz + Math.sin(baseRot + ct * 1.8) * crT * 0.72];
+            mb.addBranch([tx, cyT, tz], coffeeTwig, 0.008, 0.003, 3, arch.barkColor);
+            for (var cherry = 0; cherry < 3; cherry++) {
+              mb.addOrganicOval(coffeeTwig[0] + Math.cos(cherry*2.1)*0.007, coffeeTwig[1] - 0.004,
+                coffeeTwig[2] + Math.sin(cherry*2.1)*0.007, 0.007, 0.009, 0.007, arch.fruitColor);
+            }
           }
         }
         return ty + H + 0.22;
@@ -2204,7 +2228,9 @@
         crown.flowerSlots.push({ x: tipSX, y: tipSY + 0.12, z: tipSZ, angle: sA, branchPt: [tipSX, tipSY, tipSZ], arch: arch });
         crown.fruitSlots.push({ x: tipSX * 1.06 - tx * 0.06, y: tipSY + 0.08, z: tipSZ * 1.06 - tz * 0.06, angle: sA, branchPt: [tipSX, tipSY, tipSZ], arch: arch });
         if (onto.fruitingIntensity > 0 && (ss % 2 === 0 || onto.subType === 'camellia')) {
-          mb.addJewel(tipSX * 1.06 - tx * 0.06, tipSY + 0.14, tipSZ * 1.06 - tz * 0.06, 0.045, 0.95, arch.fruitColor, 0);
+          if (onto.subType === 'camellia') nature.addBlossom(mb, [tipSX, tipSY + 0.14, tipSZ], sA, 0.043, arch);
+          else nature.addOrchardFruit(mb, variety, tipSX + Math.cos(sA)*0.034, tipSY - 0.025,
+            tipSZ + Math.sin(sA)*0.034, [tipSX, tipSY, tipSZ], arch);
         }
       }
       addSeasonalFoliage(tx, ty + H * 0.76, tz, R * 0.48, H * 0.26, R * 0.48, baseRot, 0, arch.foliageColor, arch.flushColor);
@@ -2240,20 +2266,19 @@
 
     var blossomColor = onto.archetype !== 'prunus-vase' ? [1, 0.97, 0.83, 1] : [0.98, 0.68, 0.79, 1];
     if (arch.cauliflorous && (flowering || onto.fruitingIntensity > 0)) {
-      var nTrunkFruits = Math.ceil((onto.subType === 'jabuticaba' ? 10 : 4) * (flowering ? 1 : onto.fruitingIntensity));
+      var nTrunkFruits = Math.ceil((onto.subType === 'jabuticaba' ? 6 : 4) * (flowering ? 1 : onto.fruitingIntensity));
       for (var cfJ = 0; cfJ < nTrunkFruits; cfJ++) {
         var cfFrac = 0.28 + (cfJ / nTrunkFruits) * 0.68;
         var cfAng = baseRot + cfJ * 2.2;
-        var fRad = onto.subType === 'jackfruit' ? 0.17 : (onto.subType === 'theobroma' ? 0.11 : 0.065);
-        fRad = Math.min(fRad, forkH * 0.08);
-        var rSurf = lerp(trkR * 1.2, trkR * 0.9, cfFrac) + fRad * 0.4;
-        var fElong = onto.subType === 'jackfruit' ? 1.55 : (onto.subType === 'theobroma' ? 1.45 : 1.0);
-        mb.addJewel(
-          tx + leanX * forkH * cfFrac + Math.cos(cfAng) * rSurf,
-          ty + forkH * cfFrac,
-          tz + leanZ * forkH * cfFrac + Math.sin(cfAng) * rSurf,
-          fRad, fElong, flowering ? blossomColor : arch.fruitColor, 0
-        );
+        var fRad = flowering ? 0.009 : onto.subType === 'jackfruit' ? 0.14 : onto.subType === 'theobroma' ? 0.055 : 0.013;
+        var fElong = flowering ? 1 : onto.subType === 'jackfruit' ? 1.55 : onto.subType === 'theobroma' ? 1.85 : 1;
+        // Follow both sections of the crooked trunk, even for small jabuticabas.
+        var lower = cfFrac < 0.44, span = lower ? cfFrac / 0.44 : (cfFrac - 0.44) / 0.56;
+        var cxTrunk = lower ? lerp(tx, trunkMid[0], span) : lerp(trunkMid[0], forkPt[0], span);
+        var czTrunk = lower ? lerp(tz, trunkMid[2], span) : lerp(trunkMid[2], forkPt[2], span);
+        var rSurf = trkR * (lower ? lerp(1.28, 1, span) : lerp(1, 0.83, span)) * 0.94 + fRad * 0.46;
+        mb.addOrganicOval(cxTrunk + Math.cos(cfAng)*rSurf, ty + forkH*cfFrac, czTrunk + Math.sin(cfAng)*rSurf,
+          fRad, fRad*fElong, fRad, flowering ? blossomColor : arch.fruitColor);
       }
     }
 
@@ -2407,21 +2432,13 @@
       var fySlot = limbEnd[1] - clRy * 0.15;
       crown.fruitSlots.push({ x: fxSlot, y: fySlot, z: fzSlot, angle: lAng + 0.24, branchPt: limbEnd, arch: arch });
       if (!arch.cauliflorous && (lb + 0.5) / nLimbs <= onto.fruitingIntensity) {
-        var fxJ = fxSlot, fzJ = fzSlot, fyJ = fySlot;
-        var fSize = arch.leafType === 'pitanga' ? 0.014 :
-          (onto.subType === 'kinkan' ? 0.016 :
-            (onto.archetype === 'myrtaceae-mottled' ? 0.024 :
-              (onto.archetype === 'citrus-upright' ? 0.038 :
-                (onto.subType === 'mango' ? 0.052 : 0.036))));
-        fSize = Math.min(fSize, R * 0.085);
-        mb.addBranch(limbEnd, [fxJ, fyJ + fSize, fzJ], 0.005, 0.0025, 3, arch.barkColor);
-        if (arch.leafType === 'pitanga' || arch.archetype === 'citrus-upright') {
-          mb.addOrganicOval(fxJ, fyJ, fzJ, fSize, fSize * (arch.leafType === 'pitanga' ? 0.84 : 1.04),
-            fSize, arch.fruitColor);
-        } else if (arch.leafletPairs) {
-          var podLength = Math.min(arch.leafletPairs > 1 ? 0.48 : 0.24, H * 0.11);
-          mb.addBranch([fxJ, fyJ, fzJ], [fxJ + podLength * 0.18, fyJ - podLength, fzJ], fSize * 0.38, fSize * 0.26, 4, arch.fruitColor);
-        } else mb.addOrganicOval(fxJ, fyJ, fzJ, fSize, fSize * ((onto.subType === 'mango' || onto.subType === 'pear') ? 1.32 : 1.0), fSize, arch.fruitColor);
+        // Leave the outer slot available for the photographed specimen.
+        var fxJ = lerp(limbEnd[0], fxSlot, 0.55), fzJ = lerp(limbEnd[2], fzSlot, 0.55);
+        if (arch.leafletPairs) {
+          var podLength = Math.min(arch.leafletPairs > 1 ? 0.40 : 0.24, H * 0.11);
+          mb.addBranch(limbEnd, [fxJ, fySlot, fzJ], 0.005, 0.0025, 3, arch.barkColor);
+          mb.addBranch([fxJ, fySlot, fzJ], [fxJ + podLength * 0.18, fySlot - podLength, fzJ], 0.014, 0.009, 4, arch.fruitColor);
+        } else nature.addOrchardFruit(mb, variety, fxJ, fySlot - 0.064, fzJ, limbEnd, arch);
       }
     }
 
@@ -3315,11 +3332,11 @@
       return [nx / len, ny / len, nz / len];
     }
 
-    function addTri(a, b, c, col, matFlag, customNormal) {
+    function addTri(a, b, c, col, matFlag, customNormal, normalB, normalC) {
       var n = customNormal || computeNormal(a, b, c);
       pushVert(a, n, col, matFlag);
-      pushVert(b, n, col, matFlag);
-      pushVert(c, n, col, matFlag);
+      pushVert(b, normalB || n, col, matFlag);
+      pushVert(c, normalC || n, col, matFlag);
     }
 
     function addQuad(a, b, c, d, col, matFlag, customNormal) {
@@ -3978,6 +3995,116 @@
       });
     });
     return { triangles: combineBuffers([], mb.triData), lines: new Float32Array(mb.lineData) };
+  }
+
+  function resolveBioAttachment(bio, bx, bz, crownIndex, usedSlotMap) {
+    if ((bio.grupo_id !== 'flores' && bio.grupo_id !== 'frutos') || !bio.planta_id || !crownIndex) {
+      return { attached: false, x: bx, y: computeTerrainElevation(bx, bz), z: bz };
+    }
+    var hostPins = crownIndex.get(bio.planta_id);
+    if (!hostPins || !hostPins.length) {
+      return { attached: false, x: bx, y: computeTerrainElevation(bx, bz), z: bz };
+    }
+    // Choose the nearest rendered host pin to the photo observation
+    var bestCrown = null, bestPinIdx = 0, bestD = Infinity;
+    for (var hp = 0; hp < hostPins.length; hp++) {
+      var hc = hostPins[hp];
+      if (!hc) continue;
+      var hd = Math.hypot(hc.x - bx, hc.z - bz);
+      if (hd < bestD) { bestD = hd; bestCrown = hc; bestPinIdx = hp; }
+    }
+    if (!bestCrown) {
+      return { attached: false, x: bx, y: computeTerrainElevation(bx, bz), z: bz };
+    }
+    var isFlower = bio.grupo_id === 'flores';
+    var slots = isFlower
+      ? (bestCrown.flowerSlots && bestCrown.flowerSlots.length ? bestCrown.flowerSlots : bestCrown.fruitSlots)
+      : (bestCrown.fruitSlots && bestCrown.fruitSlots.length ? bestCrown.fruitSlots : bestCrown.flowerSlots);
+    var slotKey = bio.planta_id + '#' + bestPinIdx + ':' + bio.grupo_id;
+    var used = usedSlotMap[slotKey] || [];
+    var chosen = null;
+    if (slots && slots.length) {
+      var prefAngle = bestD > 0.08 ? Math.atan2(bz - bestCrown.z, bx - bestCrown.x) : (hashString01(bio.id) * Math.PI * 2);
+      var bestSlotIdx = -1, bestAngDiff = Infinity;
+      for (var si = 0; si < slots.length; si++) {
+        if (used.indexOf(si) !== -1) continue;
+        var diff = Math.abs(Math.atan2(Math.sin(slots[si].angle - prefAngle), Math.cos(slots[si].angle - prefAngle)));
+        if (diff < bestAngDiff) { bestAngDiff = diff; bestSlotIdx = si; }
+      }
+      if (bestSlotIdx === -1) bestSlotIdx = used.length % slots.length;
+      used.push(bestSlotIdx);
+      usedSlotMap[slotKey] = used;
+      chosen = slots[bestSlotIdx];
+    } else {
+      var fAng = hashString01(bio.id + '/slot') * Math.PI * 2;
+      var fR = Math.max(0.14, bestCrown.tree.crownRadiusM * 0.65);
+      chosen = {
+        x: bestCrown.x + Math.cos(fAng) * fR,
+        y: bestCrown.y + Math.max(0.16, bestCrown.tree.heightM * 0.68),
+        z: bestCrown.z + Math.sin(fAng) * fR,
+        angle: fAng,
+        branchPt: [bestCrown.x, bestCrown.y + bestCrown.tree.heightM * 0.65, bestCrown.z],
+        arch: bestCrown.tree.profile
+      };
+    }
+    return {
+      attached: true,
+      crown: bestCrown,
+      plantId: bio.planta_id,
+      x: chosen.x,
+      y: chosen.y,
+      z: chosen.z,
+      angle: chosen.angle,
+      branchPt: chosen.branchPt,
+      arch: chosen.arch
+    };
+  }
+
+  // The comparison viewer shares the field geometry, pin selection and metre units.
+  function buildSpecimenMesh(bio, options) {
+    var flower = bio.grupo_id === 'flores';
+    var draw = flower ? nature.addFlower : nature.addFruit;
+    var mb = createMeshBuilder();
+    mb.sites = [];
+    var att = { attached: !options.whole && (!flower || !!bio.planta_id), x: 0, y: 0, z: 0, catalog: true };
+    if (options.whole && bio.planta_id) {
+      var crowns = indexPlantCrowns(options.plants, options.parsePins, options.year);
+      var pins = crowns.get(bio.planta_id) || [];
+      var sun = computeSunState(12, options.solarDate);
+      var bx = Number(bio.mapa_x), bz = Number(bio.mapa_y);
+      // Resolve the nearest tree before filling its branch slots.
+      var host = resolveBioAttachment(bio, bx, bz, crowns, {}).crown;
+      if (host) {
+        host.hasBunch = !flower;
+        renderBotanicalPlant3D(mb, host, sun.dir, bio.planta_id + '#' + pins.indexOf(host), sun.date);
+        att = resolveBioAttachment(bio, bx, bz, crowns, {});
+      }
+    }
+    draw(mb, att.x, att.y, att.z, bio.id, att);
+    var vertices = combineBuffers([], mb.triData);
+    var center = flower ? nature.flowerSite(bio.id, att.attached) : [0, 0, 0];
+    // Fit the full bunch and stem for fruit, keeping small berries legible
+    // even when the supporting leaves extend far beyond the photograph.
+    var span = flower ? nature.flowerDiameter(bio.id) * 1.72 : 0;
+    if (options.whole || !flower) {
+      var low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
+      for (var i = 0; i < vertices.length; i += 11) {
+        for (var j = 0; j < 3; j++) {
+          low[j] = Math.min(low[j], vertices[i+j]);
+          high[j] = Math.max(high[j], vertices[i+j]);
+        }
+      }
+      center = low.map(function (v, axis) { return (v + high[axis]) / 2; });
+      span = Math.max(high[0]-low[0], high[1]-low[1], high[2]-low[2]) * 1.18;
+    }
+    if (!options.whole && !flower) {
+      var diameter = nature.fruitDiameter(bio.id);
+      var maxSpan = /uva/.test(bio.id) ? 0.17 : /banana/.test(bio.id) ? 0.58 : diameter * 3.2;
+      span = clamp(span, diameter * 1.72, maxSpan);
+      if (!/banana/.test(bio.id)) center = [0, Math.min(center[1], diameter * 0.24), 0];
+    }
+    var yaw = att.crown ? Math.atan2(att.x - att.crown.x, att.z - att.crown.z) : 0;
+    return { triangles: vertices, center: center, span: span, yaw: yaw };
   }
 
   function combineBuffers(ground, objects) {
@@ -8417,6 +8544,11 @@
           var isHoveredExt = state.hoveredPlantId === pid;
           var isBumping = isSelected || isHoveredExt || Boolean(state.fewPlantBump);
           var pTriStart = mb.triData.length, pLineStart = mb.lineData.length;
+          // A banana plant has one fruiting stem. Use the detailed observation
+          // in place of its seasonal bunch while the fruit layer is visible.
+          if (plantOntogeny.archetype === 'musa-banana-clump') {
+            crown.hasBunch = visibleBio.some(function (b) { return b.grupo_id === 'frutos' && b.planta_id === pid; });
+          }
           var topY = renderBotanicalPlant3D(mb, crown, sun.dir, pid + '#' + pk, sun.date);
           var pRotDeg = Number(crown.rotDeg) || 0;
           if (Math.abs(pRotDeg) > 1e-4) {
@@ -8484,69 +8616,6 @@
     // Pre-resolve flower & fruit attachments onto correspondent host plant branches BEFORE assigning animal routes
     var bioAttachments = new Map();
     var usedSlotMap = {};
-    function resolveBioAttachment(bio, bx, bz) {
-      if ((bio.grupo_id !== 'flores' && bio.grupo_id !== 'frutos') || !bio.planta_id || !crownIndex) {
-        return { attached: false, x: bx, y: computeTerrainElevation(bx, bz), z: bz };
-      }
-      var hostPins = crownIndex.get(bio.planta_id);
-      if (!hostPins || !hostPins.length) {
-        return { attached: false, x: bx, y: computeTerrainElevation(bx, bz), z: bz };
-      }
-      // Choose the nearest rendered host pin to the photo observation
-      var bestCrown = null, bestPinIdx = 0, bestD = Infinity;
-      for (var hp = 0; hp < hostPins.length; hp++) {
-        var hc = hostPins[hp];
-        if (!hc) continue;
-        var hd = Math.hypot(hc.x - bx, hc.z - bz);
-        if (hd < bestD) { bestD = hd; bestCrown = hc; bestPinIdx = hp; }
-      }
-      if (!bestCrown) {
-        return { attached: false, x: bx, y: computeTerrainElevation(bx, bz), z: bz };
-      }
-      var isFlower = bio.grupo_id === 'flores';
-      var slots = isFlower
-        ? (bestCrown.flowerSlots && bestCrown.flowerSlots.length ? bestCrown.flowerSlots : bestCrown.fruitSlots)
-        : (bestCrown.fruitSlots && bestCrown.fruitSlots.length ? bestCrown.fruitSlots : bestCrown.flowerSlots);
-      var slotKey = bio.planta_id + '#' + bestPinIdx + ':' + bio.grupo_id;
-      var used = usedSlotMap[slotKey] || [];
-      var chosen = null;
-      if (slots && slots.length) {
-        var prefAngle = bestD > 0.08 ? Math.atan2(bz - bestCrown.z, bx - bestCrown.x) : (hashString01(bio.id) * Math.PI * 2);
-        var bestSlotIdx = -1, bestAngDiff = Infinity;
-        for (var si = 0; si < slots.length; si++) {
-          if (used.indexOf(si) !== -1) continue;
-          var diff = Math.abs(Math.atan2(Math.sin(slots[si].angle - prefAngle), Math.cos(slots[si].angle - prefAngle)));
-          if (diff < bestAngDiff) { bestAngDiff = diff; bestSlotIdx = si; }
-        }
-        if (bestSlotIdx === -1) bestSlotIdx = used.length % slots.length;
-        used.push(bestSlotIdx);
-        usedSlotMap[slotKey] = used;
-        chosen = slots[bestSlotIdx];
-      } else {
-        var fAng = hashString01(bio.id + '/slot') * Math.PI * 2;
-        var fR = Math.max(0.14, bestCrown.tree.crownRadiusM * 0.65);
-        chosen = {
-          x: bestCrown.x + Math.cos(fAng) * fR,
-          y: bestCrown.y + Math.max(0.16, bestCrown.tree.heightM * 0.68),
-          z: bestCrown.z + Math.sin(fAng) * fR,
-          angle: fAng,
-          branchPt: [bestCrown.x, bestCrown.y + bestCrown.tree.heightM * 0.65, bestCrown.z],
-          arch: bestCrown.tree.profile
-        };
-      }
-      return {
-        attached: true,
-        crown: bestCrown,
-        plantId: bio.planta_id,
-        x: chosen.x,
-        y: chosen.y,
-        z: chosen.z,
-        angle: chosen.angle,
-        branchPt: chosen.branchPt,
-        arch: chosen.arch
-      };
-    }
-
     // Resolve all destinations before assigning routes, regardless of CSV order.
     for (var biPre = 0; biPre < visibleBio.length; biPre++) {
       var preBio = visibleBio[biPre];
@@ -8554,11 +8623,15 @@
       var pxPre = Number(preBio.mapa_x), pzPre = Number(preBio.mapa_y);
       if (!Number.isFinite(pxPre) || !Number.isFinite(pzPre)) continue;
       if (preBio.grupo_id === 'flores' || preBio.grupo_id === 'frutos') {
-        var attPre = resolveBioAttachment(preBio, pxPre, pzPre);
+        var attPre = resolveBioAttachment(preBio, pxPre, pzPre, crownIndex, usedSlotMap);
         bioAttachments.set(preBio.id, attPre);
         if (preBio.grupo_id === 'flores') {
-          var flSiteY = attPre.attached ? attPre.y : (attPre.y + (/girassol/.test(preBio.id) ? 1.28 : /mamoeiro/.test(preBio.id) ? 1.68 : /romazeira/.test(preBio.id) ? 1.12 : /gladiolo/.test(preBio.id) ? 0.72 : /mirra/.test(preBio.id) ? 0.68 : /acucena|amarilis|lirio|moreia/.test(preBio.id) ? 0.46 : 0.22));
-          mb.sites.push({ type: 'flower', x: attPre.x, y: flSiteY, z: attPre.z });
+          var offset = nature.flowerSite(preBio.id, attPre.attached);
+          var radians = (Number(preBio.rotacao_deg) || 0) * Math.PI / 180;
+          attPre.site = { type: 'flower', y: attPre.y + offset[1],
+            x: attPre.x + offset[0]*Math.cos(radians) - offset[2]*Math.sin(radians),
+            z: attPre.z + offset[0]*Math.sin(radians) + offset[2]*Math.cos(radians) };
+          mb.sites.push(attPre.site);
         }
       }
     }
@@ -8647,11 +8720,12 @@
           isSelected: isBioSelected,
           isHoveredExt: isBioHoveredExt,
           isBumping: isBioBumping,
-          x: rx,
+          x: att && att.site ? att.site.x : rx,
           y: markerY,
-          bodyY: (att && att.attached) ? ry : undefined,
+          bodyY: att ? (att.site ? att.site.y : att.attached ? ry : by + nature.fruitHeight(bio.id)) : undefined,
           baseY: (att && att.attached && att.crown) ? att.crown.y : by,
-          z: rz,
+          z: att && att.site ? att.site.z : rz,
+          approach: att && att.attached ? Math.atan2(rz - att.crown.z, rx - att.crown.x) : undefined,
           rotDeg: bioRotDeg,
           color: gMeta.color || '#f59e0b'
         });
@@ -9561,6 +9635,10 @@
 
     var worker = null, workerFailed = false, building = false;
     var inspectedId = '', inspectUntil = 0, inspection = null;
+    var focusedSpecimen = null;
+    function isSpecimen(t) {
+      return t && (t.grupo_id === 'flores' || t.grupo_id === 'frutos');
+    }
     var sessionSeed = Math.random();
     // The lens changes the projection only. Walking resumes at the same
     // position and heading, and all other wildlife keeps its own clock.
@@ -9609,6 +9687,28 @@
       notifyLens();
     }
 
+    // A photo pin can be several metres from its rendered branch. Stand on
+    // the outward side of that branch, trying both sides of any intervening wall.
+    function frameSpecimen(mesh, target) {
+      var direction = target.approach === undefined ? Math.PI / 2 : target.approach;
+      var y = sightHeight(target);
+      for (var i = 0; i < 12; i++) {
+        var angle = direction + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 6;
+        var x = target.x + Math.cos(angle) * 0.9, z = target.z + Math.sin(angle) * 0.9;
+        if (x < 4 || x > 116.8 || z < 2.5 || z > 57.6) continue;
+        var surface = resolveWalkerSurface({ x: x, z: z, floorLevel: 0 });
+        var eye = [x, surface.y + surface.eyeOffset, z];
+        if (!clearSight(mesh.blockers, eye, target.x, y, target.z, mesh.sightGroups)) continue;
+        walkState.x = x;
+        walkState.z = z;
+        walkState.floorLevel = 0;
+        walkState.eyeOffset = surface.eyeOffset;
+        walkState.yawRad = Math.atan2(target.x - x, z - target.z);
+        walkState.pitchRad = Math.atan2(y - eye[1], 0.9);
+        return;
+      }
+    }
+
     function acceptWorld(mesh) {
       // Preserve a route through selection, lighting and filter refreshes
       // when all its destinations still exist at the same positions.
@@ -9654,6 +9754,10 @@
           lens.target.z = next.z;
         }
       }
+      focusedSpecimen = inspectedId && cameraMode === 'walk' && mesh.pickTargets.find(function (t) {
+        return t.id === inspectedId && isSpecimen(t);
+      });
+      if (focusedSpecimen) frameSpecimen(mesh, focusedSpecimen);
       meshCache = mesh;
       hoveredTarget = null;
       sceneChanged = true;
@@ -9681,7 +9785,7 @@
       if (!workerFailed && window.Worker && optLm === window.LoteManager) {
         try {
           if (!worker) {
-            worker = new Worker('/lote/mesh-worker.js?v=67');
+            worker = new Worker('/lote/mesh-worker.js?v=68');
             worker.onmessage = function (e) {
               building = false;
               if (!meshDirty && !contextLost) acceptWorld(e.data);
@@ -9703,7 +9807,7 @@
     }
 
     function updateAnimals(dt) {
-      inspection = null;
+      inspection = focusedSpecimen && focusedSpecimen.id === inspectedId ? focusedSpecimen : null;
       for (var a of meshCache.animals) {
         var target = meshCache.pickTargets[a.target];
         var examining = lens ? target === lens.target : target.id === inspectedId && animationTime < inspectUntil;
@@ -9795,6 +9899,7 @@
     }
 
     function applyWalkerMove(rawNextX, rawNextZ) {
+      inspectedId = '';
       if (lens) closeLens();
       var prevFl = walkState.floorLevel || 0;
       var stepped = stepWalkerState(walkState, rawNextX, rawNextZ);
@@ -11070,6 +11175,7 @@
         if (cameraMode === 'walk' || opts.syncBothModes) {
           var prevFl = walkState.floorLevel || 0;
           if (opts.walkPose && Number.isFinite(Number(opts.walkPose.x)) && Number.isFinite(Number(opts.walkPose.z))) {
+            inspectedId = '';
             walkState.x = clamp(Number(opts.walkPose.x), 4, 116.8);
             walkState.z = clamp(Number(opts.walkPose.z), 2.5, 57.6);
             walkState.floorLevel = Number(opts.walkPose.floorLevel) || 0;
@@ -11078,7 +11184,7 @@
               : Math.atan2(nx - walkState.x, -(nz - walkState.z));
             walkState.pitchRad = Number.isFinite(Number(opts.walkPose.pitchRad)) ? Number(opts.walkPose.pitchRad) : -0.05;
           } else {
-            // Look down at the enlarged specimen when opening a field observation, or stand comfortably back facing trees/structures.
+            // Frame the rendered observation, or stand back facing trees and structures.
             var kind = observation && nature && nature.kindOf && nature.kindOf(observation);
             walkState.floorLevel = kind && worldConfig.layerState.structures !== false ? wildlifeLevel(nx, nz) : 0;
             if (kind) {
@@ -11101,6 +11207,10 @@
                 Math.hypot(nx - walkState.x, nz - walkState.z));
             } else {
               walkState.pitchRad = -0.06;
+              if (isSpecimen(live)) {
+                focusedSpecimen = live;
+                frameSpecimen(meshCache, live);
+              }
             }
           }
           var surfF = resolveWalkerSurface(walkState);
@@ -11224,6 +11334,8 @@
     mat4Invert: mat4Invert,
     unprojectScreenToGround: unprojectScreenToGround,
     projectWorldToScreen: projectWorldToScreen,
+    buildSpecimenMesh: buildSpecimenMesh,
+    createProgram: createProgram,
     buildParaisoWorldMeshes: buildParaisoWorldMeshes,
     createDioramaViewer: createDioramaViewer
   };
