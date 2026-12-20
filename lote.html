@@ -5,6 +5,7 @@ description: "Mapa proporcional horizontal interativo em tela cheia do lote em S
 permalink: /lote/
 ---
 
+<link rel="stylesheet" href="/assets/css/lote-catalog.css?v=1">
 <style>
   :root {
     --lote-card-bg: rgba(22, 27, 38, 0.88);
@@ -3785,6 +3786,9 @@ permalink: /lote/
                   </div>
                 </div>
 
+                <button type="button" id="btn-layers-flora" class="lote-quick-chip lote-pressable mb-2" aria-haspopup="dialog">
+                  <i class="bi bi-flower1" aria-hidden="true"></i> Flores e frutos em 3D
+                </button>
                 <div id="lote-multilayer-toolbar" class="lote-layers-toolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="Camadas visíveis do mapa e catálogo">
                   <div class="lote-toolbar-group" role="group" aria-label="Mapa base e construções">
                     <button type="button" class="layer-toggle-chip lote-pressable" style="--layer-color: #38bdf8;" data-layer-id="structures" aria-pressed="true" title="Alternar camada de construções, caminhos de pedra e limites">
@@ -5180,6 +5184,7 @@ permalink: /lote/
       <i class="bi bi-hammer" style="color: #c084fc;" aria-hidden="true"></i>
       <span>Ateliê &amp; Marcenaria</span>
     </button>
+    <button type="button" id="btn-catalog-flora" class="lote-quick-chip lote-pressable" aria-haspopup="dialog">Flores e frutos em 3D</button>
     <button type="button" id="btn-catalog-open-atelie" class="lote-quick-chip lote-pressable" style="border-color: rgba(192, 132, 252, 0.5); color: #e9d5ff;">
       <i class="bi bi-boxes" style="color: #c084fc;" aria-hidden="true"></i>
       <span>Vitrine Ateliê &amp; Dome-Builder ↗</span>
@@ -5657,6 +5662,8 @@ permalink: /lote/
   </div>
 </aside>
 
+{% include lote-catalog.html %}
+
 <!-- Modal Native Dialog para Ampliar Foto do Catálogo de Biodiversidade -->
 <dialog id="bio-photo-dialog" class="no-print" closedby="any" aria-labelledby="bio-dialog-title">
   <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
@@ -5668,6 +5675,7 @@ permalink: /lote/
     <button type="button" id="btn-close-bio-dialog" class="btn-close btn-close-white" aria-label="Fechar foto de biodiversidade"></button>
   </div>
 
+  <button type="button" id="btn-bio-compare" class="lote-quick-chip lote-pressable mb-2" aria-haspopup="dialog" hidden>Comparar foto e modelo 3D</button>
   <img id="bio-dialog-img" class="bio-dialog-photo mb-2" src="" alt="">
 
   <!-- Galeria rápida de ângulos relacionados (ex.: Domo vista externa, interior em mosaico e mandala de tijolos) -->
@@ -5938,6 +5946,7 @@ permalink: /lote/
 <script src="/assets/js/lote-stone.js?v=8"></script>
 <script src="/assets/js/lote-3d-diorama.js?v=68"></script>
 <script src="/assets/js/lote-manager.js?v=50"></script>
+<script src="/assets/js/lote-catalog.js?v=1"></script>
 {% if site.data.lote_soundscape.stems %}<script src="/assets/js/lote-soundscape.js?v=1"></script>{% endif %}
 <script>
   (function () {
@@ -5960,6 +5969,8 @@ permalink: /lote/
           // In private browsing the in-memory simulation still works without storage.
         });
       }
+      var initialCatalog = new URLSearchParams(location.search).get('catalogo');
+      var compareBio = document.getElementById('btn-bio-compare');
       var Lote = window.LoteManager;
       if (!Lote) return;
 
@@ -8842,6 +8853,8 @@ permalink: /lote/
         if (!bioPhotoDialog) return;
         var bioObj = biodiversityItems.find(function (b) { return b.id === bioId; });
         if (!bioObj) return;
+        compareBio.hidden = !['flores', 'frutos'].includes(bioObj.grupo_id);
+        compareBio.dataset.id = bioId;
         if (Lote.hasValidCoords(bioObj)) {
           setExploredLocation(bioObj.mapa_x, bioObj.mapa_y, {
             label: bioObj.nome_popular,
@@ -13865,6 +13878,29 @@ permalink: /lote/
       }
 
       restoreStateFromUrlOnBoot();
+
+      function openSpecimens(id) {
+        closeAllHudPopovers(false);
+        if (walkInputs) stopVirtualWalk();
+        window.LoteCatalog.open({
+          records: function () { return biodiversityItems; },
+          scene: function () { return { plants: plants, year: dioramaGrowthYear, solarDate: dioramaSolarDate }; },
+          visit: function (bio) {
+            activeLayerState.plants = true;
+            if (activeBaseView !== 'walk') setBaseViewMode('walk');
+            commitUnifiedSearchNavigation({ kind: 'bio', id: bio.id, raw: bio,
+              title: bio.nome_popular, hasCoords: true, x: +bio.mapa_x, y: +bio.mapa_y });
+            if (!isMapFullscreen()) dioramaStageEl.scrollIntoView({ block: 'center' });
+          }
+        }, id);
+      }
+      document.getElementById('btn-layers-flora').addEventListener('click', function () { openSpecimens(); });
+      document.getElementById('btn-catalog-flora').addEventListener('click', function () { openSpecimens(); });
+      compareBio.addEventListener('click', function () {
+        bioPhotoDialog.close();
+        openSpecimens(compareBio.dataset.id);
+      });
+      if (initialCatalog !== null) openSpecimens(initialCatalog);
 
       // Print Plaques: ensures secondary drawer is open during print so all 4-line plaques print cleanly
       var btnPrint = document.getElementById('btn-print-plaques');

@@ -1,0 +1,47 @@
+<dialog id="lote-catalog" aria-labelledby="lc-title" closedby="any" class="no-print">
+  <header>
+    <h2 id="lc-title">Flores e frutos</h2>
+    <nav aria-label="Grupo do catálogo">
+      <button type="button" data-group="flores" aria-pressed="true">Flores <span></span></button>
+      <button type="button" data-group="frutos" aria-pressed="false">Frutos <span></span></button>
+    </nav>
+    <button type="button" id="lc-close" aria-label="Fechar catálogo" autofocus>×</button>
+  </header>
+  <section class="lc-grid">
+    <nav id="lc-list" aria-label="Registros fotográficos"></nav>
+    <section class="lc-main" aria-labelledby="lc-name">
+      <h3 id="lc-name"></h3>
+      <p id="lc-species"></p>
+      <section class="lc-pair" aria-label="Comparação">
+        <figure>
+          <figcaption>Foto do lote</figcaption>
+          <img id="lc-photo" alt="">
+          <span id="lc-missing" hidden>Foto indisponível</span>
+          <time id="lc-date"></time>
+        </figure>
+        <figure class="lc-render">
+          <figcaption>Modelo 3D</figcaption>
+          <canvas id="lc-canvas" tabindex="0" aria-describedby="lc-help"></canvas>
+          <span id="lc-scale"></span>
+          <span id="lc-error" hidden>WebGL indisponível</span>
+        </figure>
+      </section>
+      <section class="lc-controls">
+        <button type="button" id="lc-whole" aria-pressed="false">Planta inteira</button>
+        <span id="lc-help">Arraste ou use as setas para girar</span>
+        <button type="button" id="lc-out" aria-label="Afastar modelo">−</button>
+        <button type="button" id="lc-reset" aria-label="Restaurar vista">1×</button>
+        <button type="button" id="lc-in" aria-label="Aproximar modelo">+</button>
+      </section>
+      <section class="lc-info">
+        <section>
+          <strong id="lc-stage"></strong>
+          <p id="lc-notes"></p>
+          <small id="lc-location"></small>
+        </section>
+        <button type="button" id="lc-visit">Ver no lote ↗</button>
+      </section>
+      <span class="visually-hidden" id="lc-status" aria-live="polite"></span>
+    </section>
+  </section>
+</dialog>

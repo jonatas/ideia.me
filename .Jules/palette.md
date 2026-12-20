@@ -33,3 +33,7 @@
 ## 2026-12-19 - [Observing small moving subjects]
 **Learning:** A touch target large enough to select a real-size insect can also cover it. In portrait mode a shared selection can add two rows above the observation.
 **Action:** Keep the hit area separate from the body and remove markers when magnifying. Anchor the live name, zoom and pause status beneath the wrapping toolbar. Preserve the walking viewpoint when releasing the subject.
+
+## 2026-12-20 - [Inspection at the scale of a flower]
+**Learning:** A photo pin can be several metres from the branch that carries its flower. A selection disc under a small plant can hide the very specimen the visitor came to see.
+**Action:** Aim at the rendered bloom or fruit from a clear approach. Keep the selection disc in the overview and give the walk a single nearby photo card. Use a scale bar when comparing models with photographs.
