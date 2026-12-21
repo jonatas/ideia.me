@@ -4,9 +4,19 @@
     "date": "2026-09-01",
     "label": "Foto Aérea Base (Pré-Drone)",
     "shortLabel": "Base Pré-Drone",
-    "src": "/images/lote-aereo.jpg?v=3",
+    "src": "/images/lote/snapshots/2026-09-pre-drone.jpg",
     "gsdCm": 5.0,
     "source": "Satélite / Aéreo Histórico",
-    "notes": "Ortofoto base calibrada pelo Domo Ø 6,0m (10px/m, 2560×1360px)"
+    "notes": "Ortofoto histórica pré-drone preservada para comparador Antes/Depois (10px/m, 2560×1360px)"
+  },
+  {
+    "id": "2026-12-mini5",
+    "date": "2026-12-20",
+    "label": "Voo Drone Mini 5 Pro (Dez/2026 • Ultra-HD)",
+    "shortLabel": "Drone Dez/2026",
+    "src": "/images/lote/snapshots/2026-12-ortho.webp?v=2",
+    "gsdCm": 2.5,
+    "source": "DJI Mini 5 Pro (Fusão 4K Multi-Altitude + DTM)",
+    "notes": "Ortofoto principal 5120×2720px (2,5 cm/px) fundindo 4 altitudes nadir 4K (108m/74m/48m/42m) sobre o DTM bare-earth SfM local (sem EXIF)"
   }
 ]

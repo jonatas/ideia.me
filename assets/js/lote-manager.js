@@ -30,7 +30,7 @@
     { id: 'dome-center-mandala', name: 'Domo Geodésico Ø 6m — Centro da Mandala', zone: 'nucleo-domo-casa', mapaX: 100.15, mapaY: 18.85, elevM: 2.40 },
     { id: 'aframe-south-door', name: 'Casa A-Frame — Porta de Correr Sul (1º Andar)', zone: 'nucleo-domo-casa', mapaX: 91.40, mapaY: 29.80, elevM: 5.40 },
     { id: 'atelie-east-gate', name: 'Ateliê — Canto Leste do Portão Basculante', zone: 'oeste-atelie', mapaX: 69.20, mapaY: 9.10, elevM: 2.44 },
-    { id: 'tile-dome-center', name: 'Domo de Telhas Antigas Ø 5m — Centro', zone: 'oeste-atelie', mapaX: 59.90, mapaY: 19.90, elevM: 3.35 },
+    { id: 'tile-dome-center', name: 'Domo de Telhas Antigas Ø 5m — Centro', zone: 'oeste-atelie', mapaX: 66.00, mapaY: 22.55, elevM: 3.35 },
     { id: 'bamboo-deck-peninsula', name: 'Bambu & Redes — Península do Lago de Pedra', zone: 'lago-bambu', mapaX: 102.50, mapaY: 10.00, elevM: 2.42 }
   ];
 
@@ -280,14 +280,14 @@
         name: 'Área do Fogo & Anfiteatro Meia-Lua em Pedra Seca',
         shortName: 'Área do Fogo',
         type: 'path',
-        cx: 711.5,
-        cy: 135.5,
+        cx: 706.5,
+        cy: 138.5,
         r: 28,
-        labelX: 711.5,
-        labelY: 135.5,
-        dimensionsMeters: 'Meia-lua ~9,6 m • Banco Redondo r=4,50 m + 3 Patamares em Escada Aterrada (Fogueira Ø 1,16 m)',
+        labelX: 706.5,
+        labelY: 138.5,
+        dimensionsMeters: 'Meia-lua ~9,6 m • Banco Redondo r=4,55 m + 3 Patamares em Escada Aterrada (Fogueira Ø 1,16 m)',
         areaSqMeters: 34.8,
-        description: 'Anfiteatro da Fogueira calibrado via LiDAR 3D entre o Ateliê e a Casinha: anel de pedras naturais (Ø 1,16 m) c/ leito de cinzas sobre brita de basalto, dois anéis de pedras p/ mudas a nordeste, Banco Redondo de Pedras integrado próximo à fogueira (r=4,50 m, assento de lajes de 78 cm a 0,56 m) e 3 patamares curvos aterrados em escadaria de pedra seca integrando sem degrau traseiro o pátio de 2,40 m ao terreno superior de 5,40 m',
+        description: 'Anfiteatro da Fogueira calibrado na ortofoto UHD Dez/2026 e LiDAR 3D entre o Ateliê e a Casinha: anel de pedras naturais (Ø 1,16 m em 70,65m × 13,85m), dois anéis de pedras p/ mudas a nordeste, Banco Redondo de Pedras (r=4,55 m centrado em 69,85m × 13,65m, assento de lajes 78 cm a 0,56 m) e taipa aterrada ligando o pátio de 2,40 m ao terreno superior',
         color: '#f97316'
       },
       {
@@ -306,17 +306,17 @@
       },
       {
         id: 'tile-dome-wip',
-        name: 'Domo Circular de Telhas Antigas (Ø 5,02 m • 5 Óculos & Portal p/ Casa)',
+        name: 'Domo Circular de Telhas Antigas (Ø 5,04 m • 5 Óculos & Portal ESE)',
         shortName: 'Domo de Telhas (5m)',
         type: 'circle',
-        cx: 599.0,
-        cy: 199.0,
-        r: 25.0,
-        labelX: 599.0,
-        labelY: 199.0,
-        dimensionsMeters: 'Ø 5,02 m (5 Óculos em Leque + Portal em U voltado p/ Porta da Casa)',
-        areaSqMeters: 19.8,
-        description: 'Domo circular em construção (Circolozão WIP sem cobertura, Ø 5,02 m) calibrado em 360° via LiDAR: base caiada clara e topo em telhas terracota empilhadas, 5 óculos circulares vazados c/ arcos radiais em leque e chave em V, e portal leste (3,5° • 3h) voltado diretamente p/ a Casa A-Frame c/ duas ombreiras simétricas dobradas em U (180°) sobre patamar +0,95 m',
+        cx: 660.0,
+        cy: 225.5,
+        r: 25.2,
+        labelX: 660.0,
+        labelY: 225.5,
+        dimensionsMeters: 'Ø 5,04 m (5 Óculos em Leque + Portal em U a 28° ESE)',
+        areaSqMeters: 19.9,
+        description: 'Domo circular em construção (Circolozão WIP sem cobertura, Ø 5,04 m em 66,0m × 22,55m) recalibrado na ortofoto UHD Dez/2026 + LiDAR 360°: base caiada clara e topo em telhas terracota empilhadas, 5 óculos circulares vazados c/ arcos radiais em leque e portal a 28° ESE c/ duas ombreiras simétricas dobradas em U (180°) sobre patamar +0,95 m',
         color: '#eab308'
       },
       {
@@ -1826,7 +1826,7 @@
     date: '2026-09-01',
     label: 'Foto Aérea Base (Pré-Drone)',
     shortLabel: 'Base Pré-Drone',
-    src: '/images/lote-aereo.jpg?v=3',
+    src: '/images/lote/snapshots/2026-09-pre-drone.jpg',
     gsdCm: 5.0,
     source: 'Satélite / Aéreo Histórico',
     notes: 'Ortofoto base calibrada pelo Domo Ø 6,0m (10px/m, 2560×1360px)'

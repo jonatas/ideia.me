@@ -2,18 +2,20 @@
 layout: null
 ---
 // Limited to /lote/. The page embeds the inventory, categories and snapshots.
-const cacheName = 'ideia-lote-v30';
+const cacheName = 'ideia-lote-v32';
 const page = '/lote/index.html';
 const core = [
   '/assets/css/lote-catalog.css?v=2', '/assets/js/lote-catalog.js?v=2',
   '/talks.html', '/assets/css/talks.css', '/assets/js/talks.js',
   page, '/lote/mesh-worker.js', '/assets/js/lote-wildlife.js?v=3',
-  '/assets/js/lote-nature.js?v=7', '/assets/js/lote-stone.js?v=8',
-  '/assets/js/lote-3d-diorama.js?v=69', '/assets/js/lote-manager.js?v=50',
+  '/assets/js/lote-nature.js?v=7', '/assets/js/lote-stone.js?v=9',
+  '/assets/js/lote-3d-diorama.js?v=71', '/assets/js/lote-manager.js?v=52',
   {% if site.data.lote_soundscape.stems %}'/assets/js/lote-soundscape.js?v=1',{% endif %}
   '/css/main.css', '/css/callouts.css', '/css/nimbus-pygments.css', '/css/interactive-learning.css',
   '/js/modern-effects.js', '/js/profile.js', '/js/interactive-learning.js', '/js/github-code-blocks.js',
-  '/images/lote-aereo.jpg?v=3'
+  '/images/lote-aereo.jpg?v=4',
+  '/images/lote/snapshots/2026-09-pre-drone.jpg',
+  '/images/lote/snapshots/2026-12-ortho.webp?v=2'
 ];
 // Reuse the shared layout's styles for offline reloads. No third-party scripts.
 const styles = [
