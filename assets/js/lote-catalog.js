@@ -110,8 +110,34 @@
     });
   }
 
+  // Project a vertical segment through the trunk using the model's own camera.
+  // The fitted bounds also include stakes, foliage and stones around the root.
+  function heightScale(root, heightM, matrix, width, height, D) {
+    const [x, y, z] = root;
+    const zero = D.projectWorldToScreen(matrix, x, y, z, width, height).y;
+    const tip = D.projectWorldToScreen(matrix, x, y + heightM, z, width, height).y;
+    const pixels = (zero - tip) / heightM;
+    if (!(pixels > 0) || zero < 0 || tip > height) return null;
+    // Use 1, 2 or 5 times a power of ten, keeping labels at least 26px apart.
+    const unit = 10 ** Math.floor(Math.log10(26 / pixels));
+    const step = [1, 2, 5, 10].find(n => n * unit * pixels >= 26) * unit;
+    const spacing = step * pixels;
+    const marker = Math.max(14, Math.min(height - 14, tip, zero - 23));
+    const ticks = [];
+    // A seedling may be shown in a fixed frame spanning tens of metres.
+    const cm = heightM < 1 && step < 1;
+    for (let i = Math.max(0, Math.ceil((zero - height + 8) / spacing)); i * spacing <= zero - 8; i++) {
+      const top = zero - i * spacing;
+      if (Math.abs(top - marker) < 21) continue;
+      const value = i * step * (cm ? 100 : 1);
+      const label = Number(value.toFixed(3)).toString().replace('.', ',');
+      ticks.push({ top, label: i && heightM < 1 && !cm ? label + ' m' : label });
+    }
+    return { zero, tip, marker, spacing, ticks };
+  }
+
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { catalogIndex, plantTimeline, plantSample };
+    module.exports = { catalogIndex, plantTimeline, plantSample, heightScale };
     return;
   }
   const D = window.LoteDiorama3D;
@@ -119,6 +145,7 @@
   const dialog = document.getElementById('lote-catalog');
   const get = key => dialog.querySelector('#lc-' + key);
   const canvas = get('canvas'), scale = get('scale'), status = get('status');
+  const ruler = get('ruler'), ticks = get('ticks'), tip = get('tip');
   const photo = get('photo'), list = get('list'), group = get('group'), search = get('search');
   const whole = get('whole'), visit = get('visit'), reset = get('reset'), spin = get('spin');
   const growth = get('growth'), slider = get('time'), play = get('play'), fixed = get('fixed'), survey = get('survey');
@@ -130,6 +157,38 @@
   let renderer, architecture, current, options, index, yaw, pitch, zoom, drag, selected, categoryId;
   let initialYaw = 0, ready = false, spinning = false, frame, previous;
   const isWhole = () => whole.getAttribute('aria-pressed') === 'true';
+
+  let lastRuler;
+  function drawRuler(axis, width, height, label) {
+    if (!axis) {
+      if (!ruler.hidden) ruler.hidden = true;
+      if (scale.hidden) scale.hidden = false;
+      return;
+    }
+    const { zero, tip: top, marker, spacing } = axis;
+    // Most spin frames only move the projected root by a fraction of a pixel.
+    if (!ruler.hidden && lastRuler && lastRuler.width === width && lastRuler.height === height &&
+        lastRuler.label === label && Math.abs(lastRuler.zero - zero) < .25 &&
+        Math.abs(lastRuler.top - top) < .25 && Math.abs(lastRuler.spacing - spacing) < .01) return;
+    lastRuler = { width, height, label, zero, top, spacing };
+    if (ruler.hidden) ruler.hidden = false;
+    if (!scale.hidden) scale.hidden = true;
+    const inset = Math.max(width < 260 ? 10 : 20, (width - height * 1.6) / 2);
+    ruler.style.right = inset + 'px';
+    ruler.style.setProperty('--guide', (width / 2 - inset) + 'px');
+    ruler.style.setProperty('--base', zero + 'px');
+    ruler.style.setProperty('--top', top + 'px');
+    ruler.style.setProperty('--minor', spacing / 5 + 'px');
+    tip.style.top = marker + 'px';
+    const text = (top < 0 ? '↑ ' : '') + label;
+    if (tip.textContent !== text) tip.textContent = text;
+    while (ticks.childElementCount > axis.ticks.length) ticks.lastChild.remove();
+    axis.ticks.forEach(({ top, label }, i) => {
+      const tick = ticks.children[i] || ticks.appendChild(document.createElement('span'));
+      tick.style.top = top + 'px';
+      if (tick.textContent !== label) tick.textContent = label;
+    });
+  }
 
   function makeRenderer() {
     const gl = canvas.getContext('webgl', { alpha: true, antialias: true });
@@ -181,7 +240,7 @@
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, window.LoteNature.createAtlas(true));
     gl.generateMipmap(gl.TEXTURE_2D);
-    let center, span, count, lines, lastScale;
+    let center, span, count, lines, lastScale, root, plantHeight, heightLabel, viewProjection;
     function project(width, height, angle, tilt, factor) {
       const metres = span / factor / Math.min(width, height);
       const x = metres * width / 2, y = metres * height / 2;
@@ -189,7 +248,8 @@
       const eye = center.map((v,i) => v + direction[i]*span*3);
       const view = D.mat4LookAt(eye, center, [0,1,0]);
       const projection = D.mat4Ortho(-x,x,-y,y,.001,span*6);
-      gl.uniformMatrix4fv(matrix, false, D.mat4Multiply(projection, view));
+      viewProjection = D.mat4Multiply(projection, view);
+      gl.uniformMatrix4fv(matrix, false, viewProjection);
       gl.drawArrays(gl.TRIANGLES, 0, count);
       if (lines) gl.drawArrays(gl.LINES, count, lines);
       return metres;
@@ -219,6 +279,11 @@
       },
       upload(mesh) {
         initialYaw = mesh.yaw;
+        root = mesh.root;
+        if (root) {
+          plantHeight = mesh.growth.heightM;
+          heightLabel = mesh.heightLabel;
+        }
         center = mesh.center;
         span = mesh.span;
         count = mesh.triangles.length / 11;
@@ -245,6 +310,10 @@
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         const metres = project(width, height, yaw, pitch, zoom);
+        const axis = root && Math.abs(Math.cos(pitch)) > .12 &&
+          heightScale(root, plantHeight, viewProjection, width, height, D);
+        drawRuler(axis, width, height, heightLabel);
+        if (axis) return;
         if (lastScale === metres) return;
         lastScale = metres;
         const maxMm = Math.min(width*.42, 104) * metres * 1000;
@@ -352,7 +421,9 @@
     caption.textContent = [seasons[seasonIndex].textContent, phase].filter(Boolean).join(' · ');
     date.textContent = monthLabel(value);
     age.textContent = ageLabel(tree.ageMonths) + ' · ' + tree.stageLabel;
-    height.textContent = (measured && tree.measuredHeightM !== null ? '' : '≈ ') + metres(tree.heightM);
+    const estimate = measured && tree.measuredHeightM !== null ? '' : '≈ ';
+    height.textContent = estimate + metres(tree.heightM);
+    mesh.heightLabel = estimate + (tree.heightM < 1 ? Math.round(tree.heightM * 100) + ' cm' : metres(tree.heightM));
     diameter.textContent = (measured && tree.measuredCrownDiameterM !== null ? '' : '≈ ') + metres(tree.crownDiameterM);
     slider.value = value;
     slider.setAttribute('aria-valuetext', [date.textContent, caption.textContent, age.textContent,
@@ -423,6 +494,7 @@
     get('error').hidden = ready;
     get('error').textContent = mesh ? 'WebGL indisponível' : current.living ?
       'Planta ainda não disponível no ano selecionado' : 'Registro fotográfico · sem modelo 3D';
+    ruler.hidden = true;
     canvas.hidden = scale.hidden = get('controls').hidden = !ready;
     get('caption').hidden = !ready;
     growth.hidden = !ready || !timeline;
@@ -475,6 +547,7 @@
     stopGrowth();
     growth.hidden = true;
     renderer = null;
+    ruler.hidden = true;
     ready = false;
     syncSpin();
   });

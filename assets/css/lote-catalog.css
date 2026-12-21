@@ -254,3 +254,93 @@
   #lote-catalog #lc-fixed { flex: 1 0 100%; }
   #lote-catalog #lc-reference { font-size: 12px; }
 }
+
+/* The ruler shares the canvas coordinate system, including when zoomed in. */
+#lc-ruler {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  pointer-events: none;
+  color: #f2fcfa;
+  font: 600 12px/1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#lc-ticks::before, #lc-ruler .lc-rise {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: var(--base);
+  width: 6px;
+  border-right: 1px solid #e3fff978;
+  background: linear-gradient(to top, #e3fff987 1px, transparent 1px) right bottom / 100% var(--minor) repeat-y;
+}
+#lc-ruler .lc-rise {
+  top: var(--top);
+  height: calc(var(--base) - var(--top));
+  width: 2px;
+  border: 0;
+  background: var(--lc-accent);
+  box-shadow: 0 0 8px #6de5ba5c;
+}
+#lc-ruler .lc-rise::before, #lc-ruler .lc-rise::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  width: var(--guide);
+  border-top: 1px dashed #a4ffdfa6;
+  mask-image: linear-gradient(to right, transparent, black 40%, transparent 93%);
+}
+#lc-ruler .lc-rise::after { bottom: 0; }
+#lc-ruler::after {
+  content: "";
+  position: absolute;
+  top: var(--top);
+  right: 1px;
+  transform: translate(50%, -50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lc-accent);
+  box-shadow: 0 0 0 3px #6de5ba35, 0 0 0 1px #092622;
+}
+#lc-ticks span, #lc-tip {
+  position: absolute;
+  right: 16px;
+  transform: translateY(-50%);
+  text-shadow: 0 1px 4px #020e17, 0 0 2px #020e17;
+}
+#lc-ticks span::after {
+  content: "";
+  position: absolute;
+  left: calc(100% + 5px);
+  width: 11px;
+  height: 1px;
+  top: 50%;
+  background: currentColor;
+}
+#lc-tip {
+  padding: 5px 8px;
+  background: var(--lc-accent);
+  color: #06271e;
+  font-weight: 750;
+  border-radius: 6px;
+  text-shadow: none;
+  box-shadow: 0 2px 9px #001b274d;
+}
+#lc-tip::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  transform: translateY(-50%);
+  border: 4px solid transparent;
+  border-left-color: var(--lc-accent);
+}
+@media (max-width: 800px) {
+  #lc-ruler { font-size: 11px; }
+  #lc-tip { right: 12px; padding: 4px 5px; }
+  #lc-model:has(#lc-ruler:not([hidden])) #lc-caption { max-width: calc(100% - 96px); }
+}

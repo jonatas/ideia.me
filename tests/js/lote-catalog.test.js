@@ -180,3 +180,47 @@ test('A catalog month changes both plant dimensions and Southern Hemisphere foli
   assert.equal(survey.heightM, survey.measuredHeightM);
   assert.equal(survey.crownDiameterM, survey.measuredCrownDiameterM);
 });
+
+test('The height ruler follows the trunk at the surveyed ground level through zoom, tilt and rotation', () => {
+  const { heightScale } = require('../../assets/js/lote-catalog.js');
+  const pine = plants.find(p => p.id === 'pinheiro-do-parana');
+  const opts = { plants, parsePins: lote.parsePlantPins, year: 2040, month: 5, solarDate: '2040-05-21' };
+  const mesh = scene.buildLivingMesh(pine, opts);
+  const { root, growth } = mesh;
+  const pin = lote.parsePlantPins(pine)[0];
+  assert.deepEqual(root, [pin.x, scene.computeTerrainElevation(pin.x, pin.y), pin.y]);
+  const center = [root[0] + .3, root[1] + growth.heightM / 2, root[2] - .2];
+  for (const tilt of [0, .25, -.9]) {
+    for (const zoom of [1, 2, 8]) {
+      for (const yaw of [0, .8, Math.PI]) {
+        const eye = [center[0] + 50 * Math.cos(tilt) * Math.sin(yaw),
+          center[1] + 50 * Math.sin(tilt), center[2] + 50 * Math.cos(tilt) * Math.cos(yaw)];
+        const view = scene.mat4LookAt(eye, center, [0, 1, 0]);
+        const ortho = scene.mat4Ortho(-20/zoom, 20/zoom, -10/zoom, 10/zoom, .001, 100);
+        const matrix = scene.mat4Multiply(ortho, view);
+        const axis = heightScale(root, growth.heightM, matrix, 400, 200, scene);
+        const pixels = 10 * zoom * Math.cos(tilt);
+        assert.ok(Math.abs(axis.zero - axis.tip - growth.heightM * pixels) < .001);
+        assert.ok(axis.marker >= 14 && axis.marker <= 186);
+        assert.ok(axis.ticks.length >= 2);
+        for (const tick of axis.ticks) {
+          assert.ok(tick.top >= 8 && tick.top <= 192);
+          assert.ok(Math.abs(tick.top - axis.marker) >= 21);
+          assert.ok(Math.abs(axis.zero - Number(tick.label.replace(',', '.')) * pixels - tick.top) < .01);
+        }
+      }
+    }
+  }
+});
+
+test('Ruler labels use centimetres for seedlings and stay legible in a fixed adult frame', () => {
+  const { heightScale } = require('../../assets/js/lote-catalog.js');
+  const camera = scene.mat4Ortho(-1, 1, -1, 1, .001, 100);
+  const small = heightScale([0, -.8, -1], .2, camera, 400, 400, scene);
+  assert.equal(small.ticks[0].label, '0');
+  assert.equal(small.ticks[1].label, '40'); // 20 cm is occupied by the tip badge.
+  const fixed = heightScale([0, -.8, -1], .2, scene.mat4Ortho(-10,10,-10,10,.001,100), 200, 200, scene);
+  assert.ok(fixed.zero - fixed.marker >= 22);
+  assert.ok(fixed.ticks.slice(1).every(tick => tick.label.endsWith(' m')));
+  assert.equal(heightScale([0, -2, -1], .2, camera, 400, 400, scene), null);
+});

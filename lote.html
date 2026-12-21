@@ -6,7 +6,7 @@ image: images/lote-aereo.jpg
 permalink: /lote/
 ---
 
-<link rel="stylesheet" href="/assets/css/lote-catalog.css?v=4">
+<link rel="stylesheet" href="/assets/css/lote-catalog.css?v=5">
 <style>
   :root {
     --lote-card-bg: rgba(22, 27, 38, 0.88);
@@ -5949,9 +5949,9 @@ permalink: /lote/
 <script src="/assets/js/lote-wildlife.js?v=3"></script>
 <script src="/assets/js/lote-nature.js?v=7"></script>
 <script src="/assets/js/lote-stone.js?v=9"></script>
-<script src="/assets/js/lote-3d-diorama.js?v=73"></script>
+<script src="/assets/js/lote-3d-diorama.js?v=74"></script>
 <script src="/assets/js/lote-manager.js?v=52"></script>
-<script src="/assets/js/lote-catalog.js?v=4"></script>
+<script src="/assets/js/lote-catalog.js?v=5"></script>
 {% if site.data.lote_soundscape.stems %}<script src="/assets/js/lote-soundscape.js?v=1"></script>{% endif %}
 <script>
   (function () {
@@ -5963,8 +5963,8 @@ permalink: /lote/
         navigator.serviceWorker.addEventListener('controllerchange', function () {
           if (!hadSwController) return;
           try {
-            if (sessionStorage.getItem('lote-sw-v18')) return;
-            sessionStorage.setItem('lote-sw-v18', '1');
+            if (sessionStorage.getItem('lote-sw-v19')) return;
+            sessionStorage.setItem('lote-sw-v19', '1');
           } catch (e) { /* private browsing */ }
           window.location.reload();
         });

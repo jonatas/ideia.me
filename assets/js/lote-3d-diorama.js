@@ -4853,6 +4853,7 @@
     }
     var mesh = fitCatalogMesh(combineBuffers([], mb.triData).subarray(tri), new Float32Array(mb.lineData.slice(line)), 0.35);
     if (mesh && crown) {
+      mesh.root = [crown.x, crown.y, crown.z];
       mesh.growth = crown.tree;
       mesh.season = seasonForProfile(crown.tree.profile, sun.date);
     }
@@ -10140,7 +10141,7 @@
       if (!workerFailed && window.Worker && optLm === window.LoteManager) {
         try {
           if (!worker) {
-            worker = new Worker('/lote/mesh-worker.js?v=73');
+            worker = new Worker('/lote/mesh-worker.js?v=74');
             worker.onmessage = function (e) {
               building = false;
               if (!meshDirty && !contextLost) acceptWorld(e.data);
