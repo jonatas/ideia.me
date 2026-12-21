@@ -41,12 +41,96 @@ test('Catalog and worker modules have matching offline cache keys', () => {
 
 test('The map has a dedicated catalog opener independent of the seasonal icon and filters', () => {
   const page = fs.readFileSync(path.join(root, 'lote.html'), 'utf8');
-  const searchArea = page.slice(page.indexOf('id="map-cmdk-widget"'), page.indexOf('id="map-selection-share-bar"'));
-  const opener = searchArea.match(/<button[^>]*id="btn-hud-flora"[^>]*>[\s\S]*?<\/button>/)?.[0];
+  const move = page.indexOf('id="btn-hud-move-3d"');
+  assert.ok(move > 0);
+  const afterMove = page.slice(page.indexOf('</button>', move) + 9);
+  const opener = afterMove.match(/^\s*<button[^>]*id="btn-hud-catalog"[^>]*>[\s\S]*?<\/button>/)?.[0];
   assert.ok(opener, 'catalog must be accessible without expanding Layers');
   assert.match(opener, /aria-controls="lote-catalog"/);
   assert.match(opener, /aria-haspopup="dialog"/);
-  assert.match(opener, /<svg\b/, 'the flower remains available without the icon font');
-  assert.doesNotMatch(opener, /hud-season-icon|data-quick-filter/);
+  assert.match(opener, /<svg\b/, 'the book remains available without the icon font');
+  assert.match(opener, /aria-label="Catálogo 3D"/);
+  assert.doesNotMatch(opener, /hud-season-icon|data-quick-filter|<span/);
   assert.doesNotMatch(page, /id="hud-season-icon"[^>]*bi-flower/);
+});
+
+function checkMesh(mesh, id) {
+  assert.ok(mesh && mesh.span > 0 && Number.isFinite(mesh.span), id);
+  assert.ok(mesh.center.every(Number.isFinite), id);
+  assert.ok(mesh.triangles.length && mesh.triangles.length % 33 === 0, id);
+  assert.ok(mesh.triangles.every(Number.isFinite), id);
+  assert.ok(mesh.lines.length % 14 === 0 && mesh.lines.every(Number.isFinite), id);
+}
+
+test('Every structure and named object has an isolated, turntable-ready mesh', () => {
+  const read = scene.buildCatalogArchitecture();
+  const objects = scene.getStructureTargets().concat(scene.getCatalogParts());
+  assert.equal(new Set(objects.map(r => r.id)).size, objects.length);
+  for (const item of objects) checkMesh(read(item.id, item.yaw), item.id);
+  assert.ok(read('main-house').span < 25, 'exclude the driveway');
+  assert.ok(read('deposito-madeira').span < 20, 'exclude the garage wall');
+  assert.ok(read('disc-sander').span < 1, 'exclude the supporting post');
+  assert.ok(read('digital-piano-88').lines.length);
+  assert.equal(read('unknown'), null);
+});
+
+test('The catalog renders plants per pin, unplaced plants and living observations at scene scale', () => {
+  const options = { plants, parsePins: lote.parsePlantPins, year: 2026, solarDate: '2026-12-20' };
+  for (const plant of plants) {
+    const count = Math.max(1, lote.parsePlantPins(plant).length);
+    for (let pinIndex = 0; pinIndex < count; pinIndex++) {
+      checkMesh(scene.buildLivingMesh(plant, { ...options, pinIndex }), plant.id);
+    }
+  }
+  for (const row of biodiversity.filter(r => ['fauna','insetos','fungos'].includes(r.grupo_id))) {
+    const mesh = scene.buildLivingMesh(row, options);
+    checkMesh(mesh, row.id);
+    if (row.grupo_id === 'insetos') assert.ok(mesh.span < .4, row.id);
+  }
+  assert.equal(scene.buildLivingMesh({ id: 'photo', grupo_id: 'marcenaria' }, options), null);
+});
+
+test('Catalog indexes every category, model and map pin without assigning geometry to photo beacons', () => {
+  const { catalogIndex } = require('../../assets/js/lote-catalog.js');
+  const nature = require('../../assets/js/lote-nature.js');
+  const { items, groups } = catalogIndex({
+    scene: () => ({ plants, transforms: { 'main-house': { dx: 2, dz: -1 } } }),
+    records: () => biodiversity, categories: {},
+    structurePhotos: { 'main-house': ['construcao-casa-aframe-fachada'] }
+  }, scene, lote, nature);
+  const lookup = id => items.find(item => item.id === id);
+  assert.equal(items.length, [...groups.values()].reduce((n, group) => n + group.count, 0));
+  for (const group of lote.BIODIVERSITY_GROUPS) {
+    assert.equal(groups.get(group.id).count, biodiversity.filter(row => row.grupo_id === group.id).length);
+  }
+  for (const plant of plants) {
+    const pins = lote.parsePlantPins(plant);
+    const entries = items.filter(item => item.id === plant.id);
+    assert.equal(entries.length, pins.length || 1);
+    assert.ok(entries.every(item => item.hasModel));
+    if (!pins.length) assert.equal(entries[0].point, null);
+    else assert.deepEqual(entries.map(item => item.point), pins);
+  }
+  for (const object of scene.getStructureTargets().concat(scene.getCatalogParts())) {
+    assert.equal(lookup(object.id).model.id, object.id);
+  }
+  assert.equal(lookup('construcao-casa-aframe-fachada').model.id, 'main-house');
+  assert.equal(lookup('main-house').photo.id, 'construcao-casa-aframe-fachada');
+  assert.equal(lookup('digital-piano-88').point.x, lookup('main-house').model.x + 2);
+  assert.equal(lookup('digital-piano-88').point.y, lookup('main-house').model.z - 1);
+  assert.ok(lookup('atelie').search.includes('atelie'));
+  assert.equal(lookup('horta-beterraba-domo').hasModel, false);
+  assert.equal(lookup('horta-babosa-aloe').living.id, 'babosa-2022');
+  assert.equal(lookup('fauna-tucano-bico-verde').living.id, 'fauna-tucano-bico-verde');
+  assert.equal(lookup('lagarta-do-limoeiro').living.id, 'lagarta-do-limoeiro');
+});
+
+test('Catalog exposes category samples as a keyboard toolbar above the results', () => {
+  const dialog = fs.readFileSync(path.join(root, '_includes/lote-catalog.html'), 'utf8');
+  assert.doesNotMatch(dialog, /<select\b|role="combobox"/);
+  assert.match(dialog, /id="lc-group" role="toolbar"/);
+  assert.ok(dialog.indexOf('id="lc-group"') < dialog.indexOf('id="lc-list"'));
+  for (const id of ['prev', 'next']) {
+    assert.match(dialog, new RegExp('id="lc-' + id + '" aria-label="[^"]+" aria-controls="lc-group"'));
+  }
 });

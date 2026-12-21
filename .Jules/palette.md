@@ -37,3 +37,7 @@
 ## 2026-12-20 - [Inspection at the scale of a flower]
 **Learning:** A photo pin can be several metres from the branch that carries its flower. A selection disc under a small plant can hide the very specimen the visitor came to see.
 **Action:** Aim at the rendered bloom or fruit from a clear approach. Keep the selection disc in the overview and give the walk a single nearby photo card. Use a scale bar when comparing models with photographs.
+
+## 2026-12-20 - [Inspecting the lote inventory by keyboard]
+**Learning:** A list of hundreds of specimens can put hundreds of Tab stops between search and the 3D controls. Automatic rotation can also move a detail away while someone is trying to inspect it.
+**Action:** Keep one list item in the Tab sequence, use arrow keys to change items, and pause rotation as soon as the visitor manipulates the model. Start with a still view when reduced motion is enabled.

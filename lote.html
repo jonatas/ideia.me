@@ -6,7 +6,7 @@ image: images/lote-aereo.jpg
 permalink: /lote/
 ---
 
-<link rel="stylesheet" href="/assets/css/lote-catalog.css?v=1">
+<link rel="stylesheet" href="/assets/css/lote-catalog.css?v=3">
 <style>
   :root {
     --lote-card-bg: rgba(22, 27, 38, 0.88);
@@ -368,25 +368,6 @@ permalink: /lote/
     min-inline-size: 0;
   }
 
-  #btn-hud-flora {
-    pointer-events: auto;
-    inline-size: auto;
-    min-inline-size: 44px;
-    block-size: 44px;
-    gap: 0.45rem;
-    padding-inline: 0.8rem;
-    border: 1px solid #47736b;
-    border-radius: 13px;
-    background: linear-gradient(155deg, #142f36, #091421);
-    color: #dcfce7;
-    font: 600 0.82rem system-ui, sans-serif;
-  }
-  #btn-hud-flora:hover { border-color: #6ee7b7; }
-  @media (max-width: 1050px) {
-    #btn-hud-flora { padding-inline: 0; }
-    #btn-hud-flora span { display: none; }
-  }
-
   .hud-top-actions-toolbar {
     margin-inline-start: auto;
     padding: 3px;
@@ -579,8 +560,7 @@ permalink: /lote/
       width: auto !important;
     }
     .map-cmdk-bar {
-      /* Leave space for the catalog and the mobile navigation toggle. */
-      width: min(260px, calc(100vw - 9rem));
+      width: min(260px, calc(100vw - 4.5rem));
     }
     .map-cmdk-input {
       font-size: 1rem !important;
@@ -3620,20 +3600,6 @@ permalink: /lote/
             </div>
           </div>
 
-          <button type="button" id="btn-hud-flora" class="hud-icon-btn lote-pressable"
-                  aria-haspopup="dialog" aria-controls="lote-catalog" aria-label="Flores e frutos em 3D" title="Flores e frutos em 3D">
-            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path fill="#6ee7b7" d="M11 13h2v6q2-4 9-4-2 7-10 8Q4 22 2 15q7 0 9 4Z"/>
-              <g fill="#f9a8d4">
-                <ellipse cx="12" cy="8" rx="3.2" ry="7.5"/>
-                <ellipse cx="12" cy="8" rx="3.2" ry="7.5" transform="rotate(60 12 8)"/>
-                <ellipse cx="12" cy="8" rx="3.2" ry="7.5" transform="rotate(120 12 8)"/>
-              </g>
-              <circle cx="12" cy="8" r="3" fill="#fde68a" stroke="#9d4a63"/>
-            </svg>
-            <span>Flores e frutos</span>
-          </button>
-
           <!-- Barra Flutuante de Seleção Persistente & Compartilhamento via URL -->
           <div id="map-selection-share-bar" class="map-selection-share-bar" hidden>
             <div id="map-selection-tags" class="d-inline-flex flex-wrap align-items-center gap-1"></div>
@@ -3661,6 +3627,14 @@ permalink: /lote/
             </button>
             <button type="button" id="btn-hud-move-3d" class="hud-icon-btn lote-pressable" aria-pressed="false" aria-keyshortcuts="M" aria-label="Mover ou girar árvore, flor ou objeto 3D (atalho M)" title="Mover / Girar [M]">
               <i class="bi bi-arrows-move" aria-hidden="true"></i>
+            </button>
+            <button type="button" id="btn-hud-catalog" class="hud-icon-btn lote-pressable"
+                    aria-haspopup="dialog" aria-controls="lote-catalog" aria-label="Catálogo 3D" title="Catálogo 3D">
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="1.8"
+                   stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false">
+                <path d="M12 6Q8 3 2 4.5v14Q8 17 12 20q4-3 10-1.5v-14Q16 3 12 6v14"/>
+                <path d="M5 8q2-.3 4 .6M5 11q2-.3 4 .6M15 8.6q2-.9 4-.6M15 11.6q2-.9 4-.6"/>
+              </svg>
             </button>
           </div>
 
@@ -3822,7 +3796,7 @@ permalink: /lote/
                 </div>
 
                 <button type="button" id="btn-layers-flora" class="lote-quick-chip lote-pressable mb-2" aria-haspopup="dialog">
-                  <i class="bi bi-flower1" aria-hidden="true"></i> Flores e frutos em 3D
+                  <i class="bi bi-book" aria-hidden="true"></i> Catálogo 3D
                 </button>
                 <div id="lote-multilayer-toolbar" class="lote-layers-toolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="Camadas visíveis do mapa e catálogo">
                   <div class="lote-toolbar-group" role="group" aria-label="Mapa base e construções">
@@ -5215,7 +5189,7 @@ permalink: /lote/
       <i class="bi bi-hammer" style="color: #c084fc;" aria-hidden="true"></i>
       <span>Ateliê &amp; Marcenaria</span>
     </button>
-    <button type="button" id="btn-catalog-flora" class="lote-quick-chip lote-pressable" aria-haspopup="dialog">Flores e frutos em 3D</button>
+    <button type="button" id="btn-catalog-flora" class="lote-quick-chip lote-pressable" aria-haspopup="dialog">Catálogo 3D</button>
     <button type="button" id="btn-catalog-open-atelie" class="lote-quick-chip lote-pressable" style="border-color: rgba(192, 132, 252, 0.5); color: #e9d5ff;">
       <i class="bi bi-boxes" style="color: #c084fc;" aria-hidden="true"></i>
       <span>Vitrine Ateliê &amp; Dome-Builder ↗</span>
@@ -5706,7 +5680,7 @@ permalink: /lote/
     <button type="button" id="btn-close-bio-dialog" class="btn-close btn-close-white" aria-label="Fechar foto de biodiversidade"></button>
   </div>
 
-  <button type="button" id="btn-bio-compare" class="lote-quick-chip lote-pressable mb-2" aria-haspopup="dialog" hidden>Comparar foto e modelo 3D</button>
+  <button type="button" id="btn-bio-compare" class="lote-quick-chip lote-pressable mb-2" aria-haspopup="dialog" hidden>Abrir no catálogo 3D</button>
   <img id="bio-dialog-img" class="bio-dialog-photo mb-2" src="" alt="">
 
   <!-- Galeria rápida de ângulos relacionados (ex.: Domo vista externa, interior em mosaico e mandala de tijolos) -->
@@ -5975,9 +5949,9 @@ permalink: /lote/
 <script src="/assets/js/lote-wildlife.js?v=3"></script>
 <script src="/assets/js/lote-nature.js?v=7"></script>
 <script src="/assets/js/lote-stone.js?v=9"></script>
-<script src="/assets/js/lote-3d-diorama.js?v=71"></script>
+<script src="/assets/js/lote-3d-diorama.js?v=72"></script>
 <script src="/assets/js/lote-manager.js?v=52"></script>
-<script src="/assets/js/lote-catalog.js?v=1"></script>
+<script src="/assets/js/lote-catalog.js?v=3"></script>
 {% if site.data.lote_soundscape.stems %}<script src="/assets/js/lote-soundscape.js?v=1"></script>{% endif %}
 <script>
   (function () {
@@ -8884,7 +8858,7 @@ permalink: /lote/
         if (!bioPhotoDialog) return;
         var bioObj = biodiversityItems.find(function (b) { return b.id === bioId; });
         if (!bioObj) return;
-        compareBio.hidden = !['flores', 'frutos'].includes(bioObj.grupo_id);
+        compareBio.hidden = false;
         compareBio.dataset.id = bioId;
         if (Lote.hasValidCoords(bioObj)) {
           setExploredLocation(bioObj.mapa_x, bioObj.mapa_y, {
@@ -13406,7 +13380,7 @@ permalink: /lote/
         applyFilters();
 
         if (item.kind === 'plant') {
-          selectPlantInSpotlight(item.id, 0, {
+          selectPlantInSpotlight(item.id, item.pinIndex || 0, {
             panToPin: Boolean(target && target.hasCoords),
             zoomIfNeeded: true,
             closeZoom: true,
@@ -13914,29 +13888,33 @@ permalink: /lote/
 
       restoreStateFromUrlOnBoot();
 
-      function openSpecimens(id) {
+      function openCatalog(id) {
         if (mapCmdkPanel && !mapCmdkPanel.hidden) setCmdkPanelOpen(false);
         closeAllHudPopovers(false);
         window.LoteCatalog.open({
           records: function () { return biodiversityItems; },
-          scene: function () { return { plants: plants, year: dioramaGrowthYear, solarDate: dioramaSolarDate }; },
-          visit: function (bio) {
-            activeLayerState.plants = true;
-            if (activeBaseView !== 'walk') setBaseViewMode('walk');
-            commitUnifiedSearchNavigation({ kind: 'bio', id: bio.id, raw: bio,
-              title: bio.nome_popular, hasCoords: true, x: +bio.mapa_x, y: +bio.mapa_y });
+          categories: categoryMap,
+          structurePhotos: STRUCTURE_PHOTO_IDS,
+          scene: function () {
+            return { plants: plants, year: dioramaGrowthYear, solarDate: dioramaSolarDate,
+              transforms: structure3DTransforms, paused: animationsPaused };
+          },
+          visit: function (item) {
+            var mode = item.kind === 'structure' ? 'diorama' : 'walk';
+            if (activeBaseView !== mode) setBaseViewMode(mode);
+            commitUnifiedSearchNavigation(item);
             if (!isMapFullscreen()) dioramaStageEl.scrollIntoView({ block: 'center' });
           }
         }, id);
       }
-      ['btn-hud-flora', 'btn-layers-flora', 'btn-catalog-flora'].forEach(function (id) {
-        document.getElementById(id).addEventListener('click', function () { openSpecimens(); });
+      ['btn-hud-catalog', 'btn-layers-flora', 'btn-catalog-flora'].forEach(function (id) {
+        document.getElementById(id).addEventListener('click', function () { openCatalog(); });
       });
       compareBio.addEventListener('click', function () {
         bioPhotoDialog.close();
-        openSpecimens(compareBio.dataset.id);
+        openCatalog(compareBio.dataset.id);
       });
-      if (initialCatalog !== null) openSpecimens(initialCatalog);
+      if (initialCatalog !== null) openCatalog(initialCatalog);
 
       // Print Plaques: ensures secondary drawer is open during print so all 4-line plaques print cleanly
       var btnPrint = document.getElementById('btn-print-plaques');

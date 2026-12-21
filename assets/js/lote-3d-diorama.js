@@ -4239,7 +4239,7 @@
       if (!/banana/.test(bio.id)) center = [0, Math.min(center[1], diameter * 0.24), 0];
     }
     var yaw = att.crown ? Math.atan2(att.x - att.crown.x, att.z - att.crown.z) : 0;
-    return { triangles: vertices, center: center, span: span, yaw: yaw };
+    return { triangles: vertices, lines: new Float32Array(mb.lineData), center: center, span: span, yaw: yaw };
   }
 
   function combineBuffers(ground, objects) {
@@ -4303,6 +4303,7 @@
     function top(wall, bench) {
       wall.box(bench.u, bench.height - 0.06, 0.06 + bench.depth / 2, bench.width, 0.06, bench.depth, oak, edge);
     }
+    if (mb.catalog) mb.catalog.begin('benches');
     top(right, bench);
     top(left, sawBench);
 
@@ -4332,6 +4333,8 @@
       left.box(1.70, sawBench.height + i * 0.025, 0.54, 1.38 - i * 0.10, 0.025, 0.30, pine, edge);
     }
 
+    if (mb.catalog) mb.catalog.end('benches');
+    if (mb.catalog) mb.catalog.begin('fans');
     // Fan cages, radial spokes and swept blades, one above the other on the bench.
     function fan(u, h, d, r, rim) {
       function polar(a, radius, depth) {
@@ -4356,6 +4359,7 @@
     right.box(2.82, bench.height + 0.035, 0.58, 0.065, 0.26, 0.075, iron);
     fan(2.82, 1.38, 0.69, 0.194, steel);
 
+    if (mb.catalog) mb.catalog.end('fans');
     // Closed four-leaf shutters behind the work surfaces.
     function shutters(wall, start, width, bottom, height) {
       wall.box(start + width / 2, bottom, 0.02, width, height, 0.04, [0.48, 0.34, 0.29, 1], edge);
@@ -4405,6 +4409,7 @@
       }
     });
 
+    if (mb.catalog) mb.catalog.begin('tool-board');
     // Black tool board. Open jaws and ring ends distinguish the spanners.
     var board = scan.toolBoard;
     left.box(board.u, board.bottom, 0.045, board.width, board.height, 0.09, black, edge);
@@ -4437,6 +4442,8 @@
     [1.92, 2.07].forEach(function (y) { left.strip(3.25, y, 3.35, y, 0.12, 0.018, steel); });
     left.strip(3.35, 1.79, 3.35, 1.93, 0.12, 0.032, blue);
 
+    if (mb.catalog) mb.catalog.end('tool-board');
+    if (mb.catalog) mb.catalog.begin('miter-saw');
     // Miter saw with a rotating base, fence, pivot arm and vertical blade.
     var saw = scan.miterSaw, base = left.pt(saw.u, sawBench.height, 0.57);
     mb.addCylinder(base[0], base[1], base[2], 0.24, 0.22, 0.13, 10, iron, 0);
@@ -4460,9 +4467,11 @@
       mb.addLine(guard(a, 0.04), guard(b, 0.04), edge);
     }
 
+    if (mb.catalog) mb.catalog.end('miter-saw');
     // Disc sander fixed to the central timber upright, facing the gates.
     var sander = scan.discSander;
     center.box(0, 0, -0.13, 0.26, 4.76, 0.26, walnut, edge);
+    if (mb.catalog) mb.catalog.begin('disc-sander');
     center.box(0, sander.top - 0.075, 0.18, 0.56, 0.075, 0.38, oak, edge);
     center.box(0, sander.top, 0.16, 0.40, 0.22, 0.28, iron, edge);
     center.box(-0.08, 1.37, 0.14, 0.22, 0.045, 0.31, yellow);
@@ -4470,6 +4479,7 @@
     center.disc(-0.08, 1.27, 0.32, sander.radius, pine);
     center.box(-0.08, 1.22, 0.39, 0.25, 0.022, 0.13, steel, edge);
     center.box(0.12, 1.24, 0.31, 0.034, 0.05, 0.026, red);
+    if (mb.catalog) mb.catalog.end('disc-sander');
   }
 
   // The two scans are in independent frames. Fit the masonry and deck to
@@ -4567,6 +4577,7 @@
     box(0, 2.04, -3.16, 7.90, 0.12, 0.14, wood, line);
     box(1.69, 2.04, 3.18, 4.40, 0.12, 0.14, wood, line);
 
+    if (mb.catalog) mb.catalog.begin('bird-wall');
     // Ochre relief beside the tap. Three rows of recessed green bottle ends
     // and small painted birds, sampled from the side-walk elevation.
     box(-3.20, 0.04, 3.29, 1.50, 2.04, 0.08, clay, line);
@@ -4612,6 +4623,7 @@
     box(-1.35, 0.22, 3.30, 0.027, 1.94, 0.03, cream);
     mb.addBranch(pt(-1.35, 1.02, 3.30), pt(-1.20, 1.02, 3.42), 0.019, 0.019, 5, iron);
 
+    if (mb.catalog) mb.catalog.end('bird-wall');
     // The front screen continues past the room to shelter the fig.
     box(-0.75, 0.04, 1.60, 0.61, 0.012, 1.10, dark);
     box(-0.45, 0.04, 1.60, 0.05, 0.12, 1.13, oak);
@@ -4643,6 +4655,7 @@
     railing(1.57, -3.16, 3.86, -3.16, scan.verandaBalusters - 5);
     railing(3.86, -3.04, 3.86, gap[0] - 0.06, 3);
     railing(3.86, gap[1] + 0.06, 3.86, 0.25, 2);
+    if (mb.catalog) mb.catalog.begin('kitchen');
     // Stone worktops, four burners and a short return into the room.
     box(0.06, 0.05, -2.76, 2.47, 0.77, 0.57, clay, line);
     box(0.06, 0.82, -2.76, 2.55, 0.065, 0.63, cream, line);
@@ -4666,10 +4679,12 @@
     mb.addBranch(pt(-2.64, 0.885, -2.99), pt(-2.64, 1.23, -2.99), 0.023, 0.021, 6, steel);
     mb.addBranch(pt(-2.64, 1.23, -2.99), pt(-2.64, 1.21, -2.74), 0.021, 0.021, 6, steel);
 
+    if (mb.catalog) mb.catalog.end('kitchen');
     // Laundry on the timber deck. Viewed from the kitchen the top-loader
     // is on the left, with the tanque and detergent rack on its right.
     wall(3.21, 0.35, -1, 0, 1.56, 2.46, wood, [], 'timber');
     wall(3.95, 3.18, 0, -1, 2.56, 2.16, wood, [scan.deckWindow], 'timber');
+    if (mb.catalog) mb.catalog.begin('laundry');
     var washer = scan.washer, lid = 0.048 + washer.height;
     box(washer.x, 0.048, 0, washer.width, washer.height - 0.055, washer.depth, porcelain, line);
     box(washer.x, lid - 0.055, 0, 0.65, 0.055, 0.61, cream, line);
@@ -4710,6 +4725,7 @@
       mb.addTri(pt(1.73, 1.45, 0.04), rim(k, 0.15, 0.04), rim(k + 1, 0.15, 0.04), blue, 0);
       mb.addLine(rim(k, 0.21, -0.08), rim(k + 1, 0.21, -0.08), steel);
     }
+    if (mb.catalog) mb.catalog.end('laundry');
   }
 
   // Illustrative tree line beyond the survey boundary. Walk scenery only,
@@ -4739,8 +4755,154 @@
   }
 
   // --- Build Complete 3D Paraíso Diorama World ---
+  function getStructureTargets() {
+    return [
+      { type: 'structure', id: 'dome', label: 'Domo • Estufa (Ø 6m)', x: 100.15, y: computeTerrainElevation(100.15, 18.85) + 3.2, z: 18.85, color: '#4ade80' },
+      { type: 'structure', id: 'main-house', label: 'Casa A-Frame (3 Pisos • 13 Painéis)', x: 91.85, y: computeTerrainElevation(91.4, 29.8) + 6.9, z: 22.75, color: '#10b981' },
+      { type: 'structure', id: 'atelie', label: 'Ateliê & Dome-Builder (5,0m)', x: 63.75, y: computeTerrainElevation(63.75, 10.9) + 5.25, z: 10.9, color: '#c084fc' },
+      { type: 'structure', id: 'tile-dome-wip', label: 'Domo de Telhas Antigas (Ø 5m • WIP)', x: 66.0, y: computeTerrainElevation(66.0, 22.55) + 2.6, z: 22.55, color: '#eab308' },
+      { type: 'structure', id: 'pergolado-bambu', label: 'Pergolado & Deck', x: 105.35, y: computeTerrainElevation(105.35, 17.85) + 2.85, z: 17.85, color: '#f59e0b' },
+      { type: 'structure', id: 'bamboo-structure', label: 'Bambu & Redes', x: 105.0, y: computeTerrainElevation(105.0, 10.0) + 4.0, z: 10.0, color: '#84cc16' },
+      { type: 'structure', id: 'wip-pond', label: 'Lago de Pedra', x: 98.1, y: computeTerrainElevation(98.1, 10.1) + 0.8, z: 10.1, color: '#38bdf8' },
+      { type: 'structure', id: 'house-drainage', label: 'Drenagem & Calhas → Lago', x: 95.7, y: computeTerrainElevation(95.7, 16.5) + 0.65, z: 16.5, color: '#38bdf8' },
+      { type: 'structure', id: 'little-house', label: 'Casinha', x: 79.35, y: computeTerrainElevation(79.35, 9.75) + 3.9, z: 9.75, color: '#f59e0b' },
+      { type: 'structure', id: 'half-moon-campfire', label: 'Fogueira & Meia-Lua', x: 70.65, y: computeTerrainElevation(70.65, 13.85) + 1.4, z: 13.85, color: '#fb923c' },
+      { type: 'structure', id: 'deposito-madeira', label: 'Depósito', x: 48.68, y: computeTerrainElevation(48.68, 15.0) + 3.2, z: 15.0, color: '#fb923c' }
+    ];
+  }
+
+  // Named parts share geometry with their containing structure. Keep these
+  // separate from pick targets so browsing them never adds markers to the map.
+  function getCatalogParts() {
+    var parts = SCANNED_HOUSE_INTERIOR.wallInstruments.map(function (item) {
+      return { id: item.id, label: item.label, parent: 'main-house', yaw: 1.28 };
+    });
+    return parts.concat([
+      { id: 'conference-passes', label: 'Credenciais de conferências', parent: 'main-house', yaw: 3.1 },
+      { id: 'daybed', label: 'Chaise de vime', parent: 'main-house' },
+      { id: 'doghouse', label: 'Casinha da Maya', parent: 'main-house' },
+      { id: 'benches', label: 'Bancadas de trabalho', parent: 'atelie' },
+      { id: 'fans', label: 'Ventiladores', parent: 'atelie' },
+      { id: 'tool-board', label: 'Painel de ferramentas', parent: 'atelie', yaw: 3.3 },
+      { id: 'miter-saw', label: 'Serra de esquadria', parent: 'atelie', yaw: 3.6 },
+      { id: 'disc-sander', label: 'Lixadeira de disco', parent: 'atelie', yaw: 1.2 },
+      { id: 'bird-wall', label: 'Painel de pássaros', parent: 'little-house' },
+      { id: 'kitchen', label: 'Cozinha aberta', parent: 'little-house' },
+      { id: 'laundry', label: 'Lavanderia · tanque e máquina', parent: 'little-house', yaw: 3.5 },
+      { id: 'bamboo-organ', label: 'Órgão de bambu e pedras' },
+      { id: 'garage-wall', label: 'Muro de basalto' },
+      { id: 'suspended-arbor', label: 'Caramanchão da garagem' }
+    ]);
+  }
+
+  function fitCatalogMesh(triangles, lines, yaw) {
+    if (!triangles.length) return null;
+    var low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
+    function include(buffer, stride) {
+      for (var i = 0; i < buffer.length; i += stride) {
+        for (var j = 0; j < 3; j++) {
+          low[j] = Math.min(low[j], buffer[i+j]);
+          high[j] = Math.max(high[j], buffer[i+j]);
+        }
+      }
+    }
+    include(triangles, 11);
+    include(lines, 7);
+    var center = low.map(function (v, axis) { return (v + high[axis]) / 2; });
+    // Fit the actual vertices through a full rotation, even at steep pitches.
+    var radiusSquared = 0;
+    function measure(buffer, stride) {
+      for (var i = 0; i < buffer.length; i += stride) {
+        var dx = buffer[i]-center[0], dy = buffer[i+1]-center[1], dz = buffer[i+2]-center[2];
+        radiusSquared = Math.max(radiusSquared, dx*dx + dy*dy + dz*dz);
+      }
+    }
+    measure(triangles, 11);
+    measure(lines, 7);
+    var span = Math.sqrt(radiusSquared) * 2.24;
+    return { triangles: triangles, lines: lines, center: center, span: span, yaw: yaw || 0 };
+  }
+
+  function buildLivingMesh(row, options) {
+    if (row.grupo_id === 'flores' || row.grupo_id === 'frutos') return buildSpecimenMesh(row, options);
+    var mb = createMeshBuilder(), tri = 0, line = 0;
+    mb.sites = [];
+    if (row.categoria_id) {
+      var index = options.pinIndex || 0;
+      var mapped = options.parsePins(row).length;
+      // A local origin lets unplaced inventory be inspected without mapping it.
+      var crowns = mapped ? indexPlantCrowns(options.plants, options.parsePins, options.year)
+        : indexPlantCrowns([row], function () { return [{ x: 0, y: 0 }]; }, options.year);
+      var crown = (crowns.get(row.id) || [])[index];
+      if (!crown) return null;
+      var sun = computeSunState(12, options.solarDate);
+      renderBotanicalPlant3D(mb, crown, sun.dir, row.id + '#' + index, sun.date);
+    } else {
+      var kind = nature.kindOf(row);
+      if (!kind) return null;
+      nature.addOrganism(mb, row, kind, 0, 0, 0, hashString01(row.id), function () {
+        tri = mb.triData.length;
+        line = mb.lineData.length;
+      });
+    }
+    return fitCatalogMesh(combineBuffers([], mb.triData).subarray(tri), new Float32Array(mb.lineData.slice(line)), 0.35);
+  }
+
+  // Record ranges only on the first architectural selection in a catalog session.
+  // A building may span several ranges (e.g. the solar roof follows the driveway).
+  function catalogRanges(mb, glass, film) {
+    var starts = new Map(), ranges = new Map();
+    function cursor() {
+      return { tri: mb.triData.length, line: mb.lineData.length, glass: glass.length, film: film.length };
+    }
+    return {
+      begin: function (id) { starts.set(id, cursor()); },
+      end: function (id) {
+        if (!starts.has(id)) return;
+        if (!ranges.has(id)) ranges.set(id, []);
+        ranges.get(id).push([starts.get(id), cursor()]);
+        starts.delete(id);
+      },
+      finish: function () {
+        // Append glass after the opaque surfaces, as in the walk renderer.
+        ranges.forEach(function (sections) {
+          var start = cursor();
+          sections.forEach(function (pair) {
+            glass.slice(pair[0].glass, pair[1].glass).forEach(function (q) { mb.addQuad.apply(null, q); });
+            film.slice(pair[0].film, pair[1].film).forEach(function (t) { mb.addTri.apply(null, t); });
+          });
+          if (start.tri < mb.triData.length) sections.push([start, cursor()]);
+        });
+        return catalogReader(ranges, combineBuffers([], mb.triData), new Float32Array(mb.lineData));
+      }
+    };
+  }
+
+  function catalogReader(ranges, triangles, lines) {
+    return function (id, yaw) {
+      var sections = ranges.get(id);
+      if (!sections) return null;
+      function collect(buffer, key) {
+        if (sections.length === 1) return buffer.subarray(sections[0][0][key], sections[0][1][key]);
+        var out = new Float32Array(sections.reduce(function (n, pair) { return n + pair[1][key] - pair[0][key]; }, 0));
+        var offset = 0;
+        sections.forEach(function (pair) {
+          var part = buffer.subarray(pair[0][key], pair[1][key]);
+          out.set(part, offset);
+          offset += part.length;
+        });
+        return out;
+      }
+      return fitCatalogMesh(collect(triangles, 'tri'), collect(lines, 'line'), yaw || 0.75);
+    };
+  }
+
+  function buildCatalogArchitecture() {
+    return buildParaisoWorldMeshes({ catalog: true, sunHour: 12 });
+  }
+
   function buildParaisoWorldMeshes(state) {
-    if (!groundMesh) groundMesh = buildGroundMesh();
+    if (!state.catalog && !groundMesh) groundMesh = buildGroundMesh();
     var mb = createMeshBuilder();
     mb.mobile = !!state.mobile;
     mb.sites = [];
@@ -4753,12 +4915,14 @@
     // Deferred translucent window glass panes & Geodesic Dome film (drawn at the very end so looking OUT from inside Home Office or Dome sees all trees, Pergolado & Lake!)
     var deferredWindowQuads = [];
     var deferredDomeFilmTris = [];
+    if (state.catalog) mb.catalog = catalogRanges(mb, deferredWindowQuads, deferredDomeFilmTris);
 
     // User-applied 3D Move/Rotate transforms for drawn structures ({ [structId]: { dx, dz, rotDeg } })
     var structTransforms = (state && state.structureTransforms && typeof state.structureTransforms === 'object') ? state.structureTransforms : {};
     var activeStructSlice = null;
     function beginStruct(id, cx, cz) {
       endStruct();
+      if (mb.catalog) mb.catalog.begin(id);
       activeStructSlice = {
         id: id, cx: cx, cz: cz,
         startTri: mb.triData.length,
@@ -4771,6 +4935,7 @@
       if (!activeStructSlice) return;
       var s = activeStructSlice;
       activeStructSlice = null;
+      if (mb.catalog) mb.catalog.end(s.id);
       var tf = structTransforms[s.id];
       if (!tf) return;
       var dx = Number(tf.dx) || 0, dz = Number(tf.dz) || 0, rotDeg = Number(tf.rotDeg) || 0;
@@ -5042,6 +5207,7 @@
       var threshPt = hPt(0.02, yF1Bot - 0.12, -8.68);
       mb.addBox(threshPt[0], threshPt[1], threshPt[2], 0.90, 0.16, 0.88, houseYaw, [0.58, 0.56, 0.52, 1.0], 0, ink);
 
+      if (mb.catalog) mb.catalog.begin('house-drainage');
       // 3) LEFT-SIDE WATER DRAINAGE SYSTEM (between East/Left wall of House and Geodesic Dome — uploaded_media_0 left side!):
       //    - 5 tiered semicircular concrete half-pipe cascade troughs (calhas meia-cana escalonadas) + basalt boulder settings
       //    - Concrete open-top drainage channel running forward beside the patio & Dome concrete ring into the Stepped Basalt Lake
@@ -5091,6 +5257,7 @@
         mb.addLine([grX - 0.44, grY + 0.055, barZ], [grX + 0.44, grY + 0.055, barZ], [0.76, 0.42, 0.24, 0.95]);
       }
 
+      if (mb.catalog) mb.catalog.end('house-drainage');
       // --- FLOOR 2 (y = 5.22m .. 7.32m, ly = -0.18 .. +1.92): LiDAR-Calibrated Interior, True See-Through Windows & Wall of Instruments! ---
       var northRoof = HOUSE_ROOF_PROFILES.north;
       var southRoof = HOUSE_ROOF_PROFILES.south;
@@ -5275,6 +5442,7 @@
         hPt(-3.28, 1.72, zN1 + 0.01), hPt(-3.56, 1.72, zN1 + 0.01),
         seeThroughGlassCol, glassFlag
       ]);
+      if (mb.catalog) mb.catalog.begin('conference-passes');
       // Five conference passes below the small return window beside the piano.
       // Slightly tilted cards, doubled woven straps, metal clips and printed stripes.
       var rail = hPt(-3.42, 1.34, zN1 - 0.018);
@@ -5304,6 +5472,7 @@
         print(-0.025, -0.061, 0.03, 0.005, 0.002, woodDark);
         print(0.011, -0.076, 0.015, 0.015, 0.002, woodDark);
       });
+      if (mb.catalog) mb.catalog.end('conference-passes');
       mb.addQuad(hPt(hwStepIn, yF2Bot, zN1), hPt(hw2, yF2Bot, zN1), hPt(hw2, yF2Top, zN1), hPt(hwStepIn, yF2Top, zN1), pineInterior, 0);
       mb.addQuad(hPt(hw2, yF2Bot, zN1 + 0.02), hPt(hwStepIn, yF2Bot, zN1 + 0.02), hPt(hwStepIn, yF2Top, zN1 + 0.02), hPt(hw2, yF2Top, zN1 + 0.02), woodDark, 0);
       addReturnSlopeTri(hwStepIn, yF2Top, hw2, yF2Top, hwStepIn, yStepInTop);
@@ -5510,28 +5679,43 @@
       }
 
       // Exact Wall Lineup from parede_dos_instrumentos_15_08_30.zip (10cm grid, North-to-South lz = -2.24 -> +0.08, strictly below Roof 2 eave!):
+      if (mb.catalog) mb.catalog.begin('oud-bandolim-amber');
       // 1. Full-Size Honey-Amber Pear-Bodied Oud / Mandocello (82cm long, 26cm wide, hanging at ly=1.06..1.88 across mullion 1-2!)
       addWallHangingLute(-2.24, 1.06, 0.82, 0.26, 0.34, 0.072, 'pear-oud',    [0.78, 0.50, 0.20, 1.0], [0.56, 0.33, 0.13, 1.0], [0.22, 0.14, 0.09, 1.0]);
+      if (mb.catalog) mb.catalog.end('oud-bandolim-amber');
+      if (mb.catalog) mb.catalog.begin('ukulele-soprano-ash');
       // 2. Pale Cream/Ash Slim Solid-Body / Silent Ukulele (50cm long x 12cm wide at ly=1.34..1.84)
       addWallHangingLute(-1.96, 1.34, 0.50, 0.12, 0.19, 0.038, 'slim-uke',    [0.87, 0.81, 0.68, 1.0], [0.68, 0.60, 0.46, 1.0], [0.24, 0.16, 0.10, 1.0]);
+      if (mb.catalog) mb.catalog.end('ukulele-soprano-ash');
+      if (mb.catalog) mb.catalog.begin('ukulele-bambu-atelie');
       // 3. Slender Monobloc Golden Bamboo Travel Ukulele crafted in the Ateliê (58cm long x 9.5cm wide at ly=1.30..1.88)
       addWallHangingLute(-1.74, 1.30, 0.58, 0.095, 0.17, 0.046, 'bamboo-uke', [0.84, 0.69, 0.36, 1.0], [0.64, 0.49, 0.22, 1.0], [0.20, 0.13, 0.08, 1.0]);
+      if (mb.catalog) mb.catalog.end('ukulele-bambu-atelie');
+      if (mb.catalog) mb.catalog.begin('cavaquinho-folk-lute');
       // 4. Rustic Long-Necked Folk Lute / Cavaquinho (56cm long, 13.5cm pear soundbox at ly=1.31..1.87)
       addWallHangingLute(-1.47, 1.31, 0.56, 0.135, 0.15, 0.048, 'folk-pear',  [0.79, 0.67, 0.48, 1.0], [0.56, 0.44, 0.28, 1.0], [0.26, 0.17, 0.10, 1.0]);
+      if (mb.catalog) mb.catalog.end('cavaquinho-folk-lute');
+      if (mb.catalog) mb.catalog.begin('ocarina-terracotta-flute');
       // 5. Carved Terracotta / Cedar Globular Vessel Flute / Ocarina (22cm tall x 10cm wide at ly=1.45..1.67)
       addWallHangingLute(-1.23, 1.45, 0.22, 0.10, 0.22, 0.042, 'ocarina',     [0.64, 0.30, 0.16, 1.0], [0.46, 0.20, 0.10, 1.0], [0.30, 0.16, 0.09, 1.0]);
+      if (mb.catalog) mb.catalog.end('ocarina-terracotta-flute');
+      if (mb.catalog) mb.catalog.begin('ukulele-mahogany-concert');
       // 6. Classic Warm Reddish-Mahogany Concert Ukulele (55cm long, 20cm figure-8 waisted body at ly=1.32..1.87)
       addWallHangingLute(-0.98, 1.32, 0.55, 0.20, 0.25, 0.056, 'figure8-uke', [0.58, 0.24, 0.13, 1.0], [0.40, 0.15, 0.08, 1.0], [0.19, 0.11, 0.07, 1.0]);
+      if (mb.catalog) mb.catalog.end('ukulele-mahogany-concert');
+      if (mb.catalog) mb.catalog.begin('flauta-xamanica-shaker');
       // 7. Vertical Dark-Hardwood Native Flute & Shaker on cord (lz=-0.72, ly=1.50..1.86)
       var flRattleP = hPt(-3.595, 1.50, -0.72);
       mb.addCylinder(flRattleP[0], hY + 1.50, flRattleP[2], 0.026, 0.022, 0.13, 6, [0.28, 0.16, 0.09, 1.0], 0);
       mb.addBranch(hPt(-3.598, 1.63, -0.72), hPt(-3.598, 1.86, -0.72), 0.011, 0.009, 4, [0.44, 0.26, 0.14, 1.0]);
+      if (mb.catalog) mb.catalog.end('flauta-xamanica-shaker');
       // 8. Colorful Carved Wooden Ceremonial Mask (14cm x 24cm, red/turquoise/gold) + Horizontal Feather Plume above (lz=-0.47, ly=1.56..1.85)!
       addLowPolyContourBody(-hw2 + 0.032, 0.042, 1.56, 0.24, -0.47, 0.072, PROFILE_SLIM, [0.78, 0.20, 0.16, 1.0], [0.42, 0.14, 0.10, 1.0]);
       mb.addQuad(hPt(-3.572, 1.65, -0.42), hPt(-3.572, 1.65, -0.52), hPt(-3.572, 1.73, -0.52), hPt(-3.572, 1.73, -0.42), [0.16, 0.68, 0.72, 1.0], 0);
       mb.addLine(hPt(-3.570, 1.69, -0.51), hPt(-3.570, 1.69, -0.48), [0.96, 0.82, 0.24, 1.0]);
       mb.addLine(hPt(-3.570, 1.69, -0.46), hPt(-3.570, 1.69, -0.43), [0.96, 0.82, 0.24, 1.0]);
       mb.addQuad(hPt(-3.585, 1.82, -0.39), hPt(-3.585, 1.84, -0.55), hPt(-3.585, 1.87, -0.53), hPt(-3.585, 1.85, -0.39), [0.76, 0.66, 0.54, 1.0], 0);
+      if (mb.catalog) mb.catalog.begin('handpan-mandala-disc');
       // 9. Hand-Painted Purple/Cyan/Magenta Mandala Disc / Handpan (lz = +0.08, ly = 1.665, Ø 0.39m — 12-segment dome!)
       var hPanSegs = 12, hPanR = 0.195, hPanZ = 0.08, hPanY = 1.665;
       var hPanCenter = hPt(-3.582, hPanY, hPanZ);
@@ -5548,6 +5732,8 @@
         mb.addLine(pRim0, pRim1, [0.78, 0.62, 0.94, 0.85]);
       }
 
+      if (mb.catalog) mb.catalog.end('handpan-mandala-disc');
+      if (mb.catalog) mb.catalog.begin('digital-piano-88');
       // 10) Below the 4 Clerestory Windows: 88-Key Digital Piano on Black X-Stand (lz=-1.17..-0.07, H=0.82m), Floor Planters & Leaning Black-Framed Landscape Painting!
       var pianoCenter = hPt(-3.24, 0.78, -0.62), keybedPos = hPt(-3.13, 0.83, -0.62);
       mb.addBranch(hPt(-3.24, 0.02, -1.00), hPt(-3.24, 0.77, -0.24), 0.024, 0.024, 4, [0.11, 0.12, 0.15, 1.0]); // Crossed X-stand leg 1
@@ -5558,6 +5744,7 @@
         var bkP = hPt(-3.16, 0.845, -0.62 + bkOct * 0.122);
         mb.addBox(bkP[0], hY + 0.845, bkP[2], 0.065, 0.018, 0.074, houseYaw, [0.09, 0.09, 0.11, 1.0], 0); // Black sharp/flat clusters
       }
+      if (mb.catalog) mb.catalog.end('digital-piano-88');
       // White ceramic SW corner planter (lz=+0.11) & rustic tree-bark stump planter (lz=-1.42) flanking the X-stand!
       var potPlanter1 = hPt(-3.32, 0.0, 0.11), barkPlanter = hPt(-3.36, 0.0, -1.42);
       mb.addCylinder(potPlanter1[0], hY, potPlanter1[2], 0.12, 0.095, 0.24, 6, [0.90, 0.89, 0.86, 1.0], 0);
@@ -5574,6 +5761,7 @@
       mb.addQuad(hPt(-2.96, 0.0, 1.72), hPt(-2.96, 0.0, 0.40), hPt(-2.96, yAlcIn, 0.40), hPt(-2.96, yAlcIn, 1.72), pineInterior, 0);
       mb.addQuad(hPt(-3.16, 0.0, 1.72), hPt(-2.96, 0.0, 1.72), hPt(-2.96, yAlcIn, 1.72), hPt(-3.16, yAlcOut, 1.72), pineInterior, 0);
       mb.addQuad(hPt(-2.96, yAlcIn, 0.40), hPt(-3.16, yAlcOut, 0.40), hPt(-3.16, yAlcOut, 1.72), hPt(-2.96, yAlcIn, 1.72), pineInterior, 0);
+      if (mb.catalog) mb.catalog.begin('atabaque-rawhide-drum');
       var atabaquePos = hPt(-2.98, 0.72, 0.78);
       mb.addCylinder(atabaquePos[0], hY + 0.72, atabaquePos[2], 0.13, 0.10, 0.76, 7, [0.42, 0.30, 0.22, 1.0], 0);
       mb.addCylinder(atabaquePos[0], hY + 1.45, atabaquePos[2], 0.135, 0.135, 0.05, 7, [0.88, 0.85, 0.78, 1.0], 0); // Rawhide top drumhead
@@ -5581,12 +5769,15 @@
         var lzRope0 = 0.68 + drL * 0.045;
         mb.addLine(hPt(-2.85, 0.78, lzRope0), hPt(-2.85, 1.44, lzRope0 + 0.04), [0.90, 0.88, 0.84, 0.85]); // Rope tuning laces
       }
+      if (mb.catalog) mb.catalog.end('atabaque-rawhide-drum');
+      if (mb.catalog) mb.catalog.begin('pandeiro-flutes-rack');
       // Round woven frame drum / Pandeiro (lz = 1.28, ly = 0.58) & twin vertical wooden flutes (lz = 1.48, ly = 0.90..1.48)
       var pandeiroP = hPt(-3.03, 0.45, 1.28);
       mb.addBox(pandeiroP[0], hY + 0.45, pandeiroP[2], 0.06, 0.26, 0.26, houseYaw, [0.48, 0.31, 0.18, 1.0], 0, [0.28, 0.16, 0.09, 0.9]);
       mb.addBranch(hPt(-3.03, 0.92, 1.44), hPt(-3.03, 1.46, 1.44), 0.016, 0.014, 4, [0.22, 0.14, 0.09, 1.0]);
       mb.addBranch(hPt(-3.03, 0.96, 1.54), hPt(-3.03, 1.42, 1.54), 0.014, 0.013, 4, [0.58, 0.38, 0.19, 1.0]);
 
+      if (mb.catalog) mb.catalog.end('pandeiro-flutes-rack');
       // F) SOUTH-WEST BATHROOM ENCLOSURE, GLASS PANTRY HUTCH, STAINLESS FRIDGE & SOUTH READING LOUNGE (beveled strictly under South Roof 1!)
       var hutchPos = hPt(-1.78, 0.0, 1.88), fridgePos = hPt(-0.66, 0.0, 1.92);
       mb.addBox(hutchPos[0], hY, hutchPos[2], 1.18, 1.98, 0.38, houseYaw, [0.76, 0.62, 0.46, 1.0], 0, woodDark);
@@ -6100,6 +6291,7 @@
         hPt(-3.26, 0.084, 8.12), hPt(3.20, 0.084, 8.12),
         [0.44, 0.56, 0.64, 1.0], 0
       );
+      if (mb.catalog) mb.catalog.begin('daybed');
       // 1) Round dark-brown woven rattan daybed lounger with white mattress & two patterned throw pillows (SW corner — construcao-casa-aframe-solar.jpg!)
       var daybedPos = hPt(-2.22, 0.08, 7.34);
       mb.addCylinder(daybedPos[0], daybedPos[1], daybedPos[2], 0.76, 0.82, 0.34, 10, [0.26, 0.15, 0.09, 1.0], 0);
@@ -6108,6 +6300,7 @@
       var pilA = hPt(-2.42, 0.48, 6.88), pilB = hPt(-2.02, 0.48, 6.90);
       mb.addBox(pilA[0], pilA[1], pilA[2], 0.28, 0.20, 0.12, houseYaw + 0.22, [0.84, 0.82, 0.78, 1.0], 0, ink);
       mb.addBox(pilB[0], pilB[1], pilB[2], 0.26, 0.19, 0.12, houseYaw - 0.18, [0.72, 0.70, 0.66, 1.0], 0, ink);
+      if (mb.catalog) mb.catalog.end('daybed');
       // 2) Three-Legged Hand-Sculpted Live-Edge Wooden High Stool / Side Table right beside the Sliding Glass Door (construcao-casa-aframe-solar.jpg!)
       var stoolTop = hPt(2.04, 0.70, 6.72);
       mb.addBox(stoolTop[0], hY + 0.68, stoolTop[2], 0.56, 0.06, 0.42, houseYaw - 0.18, [0.66, 0.44, 0.24, 1.0], 0, ink);
@@ -6119,6 +6312,7 @@
       var blueChair = hPt(2.74, 0.08, 7.18);
       mb.addBox(blueChair[0], hY + 0.08, blueChair[2], 0.56, 0.34, 0.58, houseYaw - 0.35, [0.10, 0.44, 0.82, 1.0], 0, woodDark);
 
+      if (mb.catalog) mb.catalog.end('main-house');
       // (SW Terraço entrance apron & curbs are now unified directly inside STONE_WALKWAY_POLYLINES[4] + [1] in buildWalkwayMesh,
       //  eliminating the stale pre-drone checkered stub at (84.60, 28.55) and all crossing internal curbs!)
       // Scanned Front Lawn Circular Brick & Bamboo Garden Dome Hoop (X=88.8, Z=33.6, Ø 1.45m) + Boulders + West Timber Pergola Enclosure (X=82.2, Z=30.8)!
@@ -6501,6 +6695,7 @@
       addExplicitYCurbRibbon(rampNorthCurbWestPts, 0.072, 0.085, 0.08, curbWhite, curbSide);
       addExplicitYCurbRibbon(rampSouthToePts, 0.058, 0.055, 0.06, curbWhite, curbSide);
 
+      if (mb.catalog) mb.catalog.begin('bamboo-organ');
       // c2) Bamboo Organ Planters, Horizontal Giant-Bamboo Border Log, Carved River-Stone Sphere on Cedar Stump & Stacked River-Pebble Cairns
       //     Nestled in the CARVED RIGHT-HAND EMBANKMENT ('talude escavado' on the right/west side of Caminho da Escada, X = 94.08 -> 91.84, Z = 36.85 -> 38.25),
       //     closer to the 9 Portuguese Cedars (cedro-portugues-2021) — calibrated 1:1 from IMG_0561.HEIC, atelie-orgao-bambu-cairns-rio.jpg & construcao-muro-pedra-orgao-bambu.jpg!
@@ -6594,6 +6789,7 @@
         mb.addLowPolySphere(93.04, miniCairnY + mcr * 0.046, 37.14, mcrR, 0.026, mcrR * 0.86, 3, 6, [0.58, 0.57, 0.54, 1.0], 0);
       }
 
+      if (mb.catalog) mb.catalog.end('bamboo-organ');
       // Natural Sandstone & Basalt Boulders set BEHIND the Bamboo Organ & Stone Sphere on the upper carved bank (ZERO overlap with bamboo pipes!)
       var organBankBoulders = [
         [93.82, 38.06, 0.34, 0.22, 0.25],
@@ -6725,6 +6921,7 @@
         mb.addQuad([eF[0], yGroundE, eF[1]], [eOutF[0], yGroundE, eOutF[1]], [eOutF[0], yCheekTopE, eOutF[1]], [eF[0], yCheekTopE, eF[1]], stairRiserStone, 0);
       }
 
+      if (mb.catalog) mb.catalog.begin('doghouse');
       // Maya's Scanned Cedar Doghouse w/ Light-Blue Pitched Zinc Roof, Dark Arched Doorway & White Ceramic Water Bowl
       // on the East Courtyard Lawn beside the East Throat Curb (98.45, 31.15 — house_surrounding_lote_xz.jpg & house_surrounding_facade_A.jpg!)
       var dogCx = 98.45, dogCz = 31.15, dogYaw = -0.58;
@@ -6738,6 +6935,7 @@
       var bowlY = computeTerrainElevation(bowlX, bowlZ);
       mb.addCylinder(bowlX, bowlY, bowlZ, 0.13, 0.15, 0.09, 8, [0.93, 0.94, 0.92, 1.0], 0);
       mb.addCylinder(bowlX, bowlY + 0.075, bowlZ, 0.11, 0.11, 0.02, 8, [0.24, 0.62, 0.82, 0.88], 0);
+      if (mb.catalog) mb.catalog.end('doghouse');
       // Weathered Timber Garden Storage Chest beside West Ramp (86.4, 26.8)
       var westChestY = computeTerrainElevation(86.4, 26.8);
       mb.addBox(86.4, westChestY - 0.06, 26.8, 0.92, 0.54, 0.56, 0.08, [0.58, 0.40, 0.23, 1.0], 0, woodDark);
@@ -6789,6 +6987,7 @@
       mb.addCylinder(94.68, seBarrelY, 30.48, 0.24, 0.25, 0.68, 8, [0.08, 0.42, 0.84, 1.0], 0);
       mb.addCylinder(94.68, seBarrelY + 0.66, 30.48, 0.255, 0.255, 0.04, 8, [0.05, 0.28, 0.62, 1.0], 0);
 
+      if (mb.catalog) mb.catalog.begin('main-house');
       // Stainless Steel Wood-Stove Chimney Flue emerging between the 10-panel & 3-panel arrays + Ridge-Peak Starlink Dish on Second Roof!
       var flueBaseY = ySouthRoofAt(1.84);
       var fluePt = hPt(1.84, flueBaseY, 0.84);
@@ -6848,6 +7047,7 @@
         mb.addLine(hPt(rpx, 2.55, zRail - 0.01), hPt(rpx, 3.53, zRail - 0.01), whiteFrame);
       }
 
+      if (mb.catalog) mb.catalog.end('main-house');
       // The photograph puts the brick pillar on the grass beside the fork.
       var pilY = computeTerrainElevation(100.42, 25.25);
       mb.addBox(100.42, pilY - 0.11, 25.25, 0.46, 0.93, 0.46, 0.12, terracottaBrick, 0, ink);
@@ -8143,6 +8343,7 @@
         }
       }
 
+      if (mb.catalog) mb.catalog.end('tile-dome-wip');
       // 1) Solid Red-Earth Excavated Cut-Bank Face behind Depósito & behind the Main Dry-Stone Retaining Wall
       for (var cb = 0; cb < 10; cb++) {
         var cbx0 = lerp(44.0, 57.6, cb / 10), cbx1 = lerp(44.0, 57.6, (cb + 1) / 10);
@@ -8253,6 +8454,7 @@
       mb.addBranch(casPt(rX0, yRR - 0.04, rZR), casPt(rX0, yRN - 0.06, rZN), 0.075, 0.075, 4, royalBlueFascia);
       mb.addBox(casPt((rX0 + rXM) * 0.5, yRN - 0.12, rZN)[0], cY + yRN - 0.12, casPt((rX0 + rXM) * 0.5, yRN - 0.12, rZN)[2], rXM - rX0, 0.14, 0.08, cYaw, royalBlueFascia, 0);
 
+      if (mb.catalog) mb.catalog.end('little-house');
       // SW Circular Stone Herb Planter Ring (Ø 1.30m at 75.75, 14.75) + Low Ochre Fieldstone Rockery Border East of Casinha's Walkway!
       var herbRingY = computeTerrainElevation(75.75, 14.75);
       mb.addCylinder(75.75, herbRingY - 0.05, 14.75, 0.64, 0.66, 0.24, 10, [0.46, 0.44, 0.42, 1.0], 0);
@@ -8391,6 +8593,8 @@
       mb.addLowPolySphere(cartX + 0.74, cartY + 0.34, cartZ - 0.30, 0.34, 0.34, 0.08, 4, 8, [0.34, 0.24, 0.16, 1.0], 0);
       mb.addBranch([cartX + 0.52, cartY + 0.36, cartZ - 0.22], [cartX - 0.85, cartY + 1.35, cartZ + 0.35], 0.04, 0.03, 4, [0.58, 0.50, 0.42, 1.0]); // angled ox-cart tongue!
 
+      if (mb.catalog) mb.catalog.end('deposito-madeira');
+      if (mb.catalog) mb.catalog.begin('garage-wall');
       // I. Cut basalt above the rising drive. The backing supplies the recessed
       // mortar between stones, including partial courses along the ramp.
       var wallSegs = 32;
@@ -8434,6 +8638,7 @@
         mb.addQuad(shA0, shB0, shB1, shA1, [0.20, 0.53, 0.27, 1.0], 0, [0, 1, 0]);
       }
 
+      if (mb.catalog) mb.catalog.end('garage-wall');
       // Scanned Protruding Mortared Stone Utility / Water-Meter Box against the Garage Basalt Wall (X=104.6, 13_basalt_wall_and_ramp_from_house.jpg!)
       var cubProf = computeRetainingWallRampProfile(104.6);
       var cubYaw = Math.atan2(5.95, 24.1);
@@ -8463,6 +8668,7 @@
       }
 
       // =======================================================================
+      if (mb.catalog) mb.catalog.begin('suspended-arbor');
       // GARAGE SUSPENDED FLOWERS WIRE SYSTEM (2 MAIN POSTS <-> BASALT STONE WALL)
       // & 5 SMALL JASMINE POSTS PROVIDING CAR SHADE (gar_01b & gar_04 LiDAR scan!)
       // =======================================================================
@@ -8607,27 +8813,18 @@
           potCounter++;
         }
       }
+      if (mb.catalog) mb.catalog.end('suspended-arbor');
       endStruct();
     }
+
+    if (mb.catalog) return mb.catalog.finish();
 
     // 3. Planted Orchard & Agroforestry Trees (when Pomar layer is active)
     var staticEnd = groundMesh.triangles.length + mb.triData.length;
     var pickTargets = [];
 
     if (layerState.structures !== false) {
-      var baseStructureTargets = [
-        { type: 'structure', id: 'dome', label: 'Domo • Estufa (Ø 6m)', x: 100.15, y: computeTerrainElevation(100.15, 18.85) + 3.2, z: 18.85, color: '#4ade80' },
-        { type: 'structure', id: 'main-house', label: 'Casa A-Frame (3 Pisos • 13 Painéis)', x: 91.85, y: computeTerrainElevation(91.4, 29.8) + 6.9, z: 22.75, color: '#10b981' },
-        { type: 'structure', id: 'atelie', label: 'Ateliê & Dome-Builder (5,0m)', x: 63.75, y: computeTerrainElevation(63.75, 10.9) + 5.25, z: 10.9, color: '#c084fc' },
-        { type: 'structure', id: 'tile-dome-wip', label: 'Domo de Telhas Antigas (Ø 5m • WIP)', x: 66.0, y: computeTerrainElevation(66.0, 22.55) + 2.6, z: 22.55, color: '#eab308' },
-        { type: 'structure', id: 'pergolado-bambu', label: 'Pergolado & Deck', x: 105.35, y: computeTerrainElevation(105.35, 17.85) + 2.85, z: 17.85, color: '#f59e0b' },
-        { type: 'structure', id: 'bamboo-structure', label: 'Bambu & Redes', x: 105.0, y: computeTerrainElevation(105.0, 10.0) + 4.0, z: 10.0, color: '#84cc16' },
-        { type: 'structure', id: 'wip-pond', label: 'Lago de Pedra', x: 98.1, y: computeTerrainElevation(98.1, 10.1) + 0.8, z: 10.1, color: '#38bdf8' },
-        { type: 'structure', id: 'house-drainage', label: 'Drenagem & Calhas → Lago', x: 95.7, y: computeTerrainElevation(95.7, 16.5) + 0.65, z: 16.5, color: '#38bdf8' },
-        { type: 'structure', id: 'little-house', label: 'Casinha', x: 79.35, y: computeTerrainElevation(79.35, 9.75) + 3.9, z: 9.75, color: '#f59e0b' },
-        { type: 'structure', id: 'half-moon-campfire', label: 'Fogueira & Meia-Lua', x: 70.65, y: computeTerrainElevation(70.65, 13.85) + 1.4, z: 13.85, color: '#fb923c' },
-        { type: 'structure', id: 'deposito-madeira', label: 'Depósito', x: 48.68, y: computeTerrainElevation(48.68, 15.0) + 3.2, z: 15.0, color: '#fb923c' }
-      ];
+      var baseStructureTargets = getStructureTargets();
       for (var bst = 0; bst < baseStructureTargets.length; bst++) {
         var stItem = baseStructureTargets[bst];
         stItem.origX = stItem.x;
@@ -9932,7 +10129,7 @@
       if (!workerFailed && window.Worker && optLm === window.LoteManager) {
         try {
           if (!worker) {
-            worker = new Worker('/lote/mesh-worker.js?v=68');
+            worker = new Worker('/lote/mesh-worker.js?v=71');
             worker.onmessage = function (e) {
               building = false;
               if (!meshDirty && !contextLost) acceptWorld(e.data);
@@ -11483,6 +11680,10 @@
     mat4Invert: mat4Invert,
     unprojectScreenToGround: unprojectScreenToGround,
     projectWorldToScreen: projectWorldToScreen,
+    getStructureTargets: getStructureTargets,
+    getCatalogParts: getCatalogParts,
+    buildCatalogArchitecture: buildCatalogArchitecture,
+    buildLivingMesh: buildLivingMesh,
     buildSpecimenMesh: buildSpecimenMesh,
     createProgram: createProgram,
     buildParaisoWorldMeshes: buildParaisoWorldMeshes,

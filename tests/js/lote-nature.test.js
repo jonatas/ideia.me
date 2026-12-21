@@ -233,7 +233,10 @@ test('3D Move & Rotate [M]: plants, flowers, and drawn structures transform clea
   assert.ok(structMoved.triangles.every(Number.isFinite) && structMoved.lines.every(Number.isFinite));
   const movedDome = structMoved.pickTargets.find(t => t.type === 'structure' && t.id === 'tile-dome-wip');
   assert.ok(movedDome);
-  assert.ok(Math.abs(movedDome.x - (59.9 + 2.5)) < 0.01);
-  assert.ok(Math.abs(movedDome.z - (19.9 - 1.2)) < 0.01);
+  // Keep the 3D move anchored to the surveyed 2D center, including half decimetres.
+  const dome = Lote.LOTE_GEOMETRY.structures.find(s => s.id === movedDome.id);
+  const scale = Lote.LOTE_GEOMETRY.scalePxPerMeter;
+  assert.ok(Math.abs(movedDome.x - (dome.cx / scale + 2.5)) < 0.01);
+  assert.ok(Math.abs(movedDome.z - (dome.cy / scale - 1.2)) < 0.01);
   assert.equal(movedDome.rotDeg, 45);
 });
