@@ -41,3 +41,7 @@
 ## 2026-12-20 - [Inspecting the lote inventory by keyboard]
 **Learning:** A list of hundreds of specimens can put hundreds of Tab stops between search and the 3D controls. Automatic rotation can also move a detail away while someone is trying to inspect it.
 **Action:** Keep one list item in the Tab sequence, use arrow keys to change items, and pause rotation as soon as the visitor manipulates the model. Start with a still view when reduced motion is enabled.
+
+## 2026-12-21 - [Keeping plant growth visible at different scales]
+**Learning:** Fitting every month to the same viewport hides growth. Framing every month around a mature tree reduces a seedling to a few pixels on a phone.
+**Action:** Let the camera pull back gradually, keep a metric scale bar in view and offer a fixed scale for comparisons. Distinguish modeled values from field measurements and announce changes when playback pauses.

@@ -79,8 +79,39 @@
     return { items, groups };
   }
 
+  // Count calendar months independently of the browser's timezone.
+  function plantTimeline(item, whole, scene, D, Lote) {
+    const plant = whole && item.detail ? item.host : item.living;
+    if (!plant?.categoria_id || item.model) return null;
+    let pinIndex = item.pinIndex ?? 0;
+    if (item.pinIndex == null && item.point) {
+      let nearest = Infinity;
+      for (const pin of Lote.parsePlantPins(plant)) {
+        const distance = Math.hypot(pin.x - item.point.x, pin.y - item.point.y);
+        if (distance < nearest) {
+          nearest = distance;
+          pinIndex = pin.index;
+        }
+      }
+    }
+    const { plantYr, plantMonth, monthKnown } = D.parsePlantingSchedule(plant, pinIndex);
+    const start = plantYr * 12 + plantMonth - 1, end = 2045 * 12 + 11;
+    if (start > end) return null;
+    const month = Number(scene.solarDate?.slice(5, 7)) || 12;
+    const value = Math.min(end, Math.max(start, (Number(scene.year) || 2026) * 12 + month - 1));
+    return { plant, pinIndex, start, end, value, monthKnown };
+  }
+
+  function plantSample(timeline, value, scene, D, Lote) {
+    const year = Math.floor(value / 12), month = value % 12 + 1;
+    const solarDate = year + '-' + String(month).padStart(2, '0') + '-21';
+    return D.buildLivingMesh(timeline.plant, {
+      ...scene, year, month, solarDate, parsePins: Lote.parsePlantPins, pinIndex: timeline.pinIndex
+    });
+  }
+
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { catalogIndex };
+    module.exports = { catalogIndex, plantTimeline, plantSample };
     return;
   }
   const D = window.LoteDiorama3D;
@@ -90,6 +121,11 @@
   const canvas = get('canvas'), scale = get('scale'), status = get('status');
   const photo = get('photo'), list = get('list'), group = get('group'), search = get('search');
   const whole = get('whole'), visit = get('visit'), reset = get('reset'), spin = get('spin');
+  const growth = get('growth'), slider = get('time'), play = get('play'), fixed = get('fixed'), survey = get('survey');
+  const seasons = growth.querySelectorAll('[data-month]');
+  const model = get('model'), caption = get('caption'), reference = get('reference');
+  const date = get('month'), age = get('age'), height = get('height'), diameter = get('diameter');
+  let timeline, timer;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let renderer, architecture, current, options, index, yaw, pitch, zoom, drag, selected, categoryId;
   let initialYaw = 0, ready = false, spinning = false, frame, previous;
@@ -227,6 +263,9 @@
     if (!current) return;
     status.textContent = [current.title, ready && (isWhole() ? 'Planta inteira' : 'Modelo 3D'),
       ready && reset.textContent, ready && (spinning ? 'Rotação automática' : 'Rotação pausada'),
+      ready && timeline && slider.getAttribute('aria-valuetext'),
+      ready && timeline && (timer ? 'Crescimento em curso' : 'Crescimento pausado'),
+      ready && timeline && (timeline.fixed ? 'Escala fixa' : 'Escala automática'),
       !ready && get('error').textContent].filter(Boolean).join(' · ');
   }
   function tick(now) {
@@ -274,8 +313,110 @@
       ...options.scene(), whole: fullPlant, parsePins: Lote.parsePlantPins, pinIndex: item.pinIndex
     });
   }
+  const months = 'Jan Fev Mar Abr Mai Jun Jul Ago Set Out Nov Dez'.split(' ');
+  const monthLabel = value => months[value % 12] + ' ' + Math.floor(value / 12);
+  const metres = n => n.toFixed(2).replace('.', ',') + ' m';
+  function ageLabel(total) {
+    const years = Math.floor(total / 12), rest = total % 12;
+    return [years && years + (years === 1 ? ' ano' : ' anos'),
+      rest && rest + (rest === 1 ? ' mês' : ' meses')].filter(Boolean).join(' e ') || 'Plantio';
+  }
+
+  function growthMesh() {
+    const { value, end } = timeline;
+    const scene = options.scene();
+    const mesh = plantSample(timeline, value, scene, D, Lote);
+    if (!mesh) return null;
+    // Use a single mature frame so a seedling never fills the viewport just
+    // because its bounding box is small. Retain no extra vertex buffers.
+    if (timeline.fixed || timeline.started) {
+      if (!timeline.frame) {
+        const { center, span } = value === end ? mesh : plantSample(timeline, end, scene, D, Lote);
+        timeline.frame = { center, span };
+      }
+      if (timeline.fixed) Object.assign(mesh, timeline.frame);
+      else {
+        // Pull back more slowly than the plant grows. Even the youngest
+        // specimen gets at least a third of its fitted size on small screens.
+        const ratio = Math.sqrt(timeline.frame.span / mesh.span);
+        mesh.span *= Math.max(1, Math.min(3, ratio));
+      }
+    }
+    const { growth: tree, season } = mesh;
+    const measured = value === tree.referenceYear * 12 + 11;
+    const seasonIndex = Math.floor(((value + 1) % 12) / 3);
+    seasons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === seasonIndex)));
+    model.dataset.season = seasonIndex;
+    const phase = season.flowers && tree.fruitingIntensity ? 'Floração' :
+      !season.leafFraction ? 'Sem folhas' : season.autumnTint ? 'Folhas de outono' : '';
+    caption.textContent = [seasons[seasonIndex].textContent, phase].filter(Boolean).join(' · ');
+    date.textContent = monthLabel(value);
+    age.textContent = ageLabel(tree.ageMonths) + ' · ' + tree.stageLabel;
+    height.textContent = (measured && tree.measuredHeightM !== null ? '' : '≈ ') + metres(tree.heightM);
+    diameter.textContent = (measured && tree.measuredCrownDiameterM !== null ? '' : '≈ ') + metres(tree.crownDiameterM);
+    slider.value = value;
+    slider.setAttribute('aria-valuetext', [date.textContent, caption.textContent, age.textContent,
+      'altura ' + height.textContent, 'diâmetro da copa ' + diameter.textContent].join(' · '));
+    fixed.setAttribute('aria-pressed', String(!!timeline.fixed));
+    return mesh;
+  }
+
+  function stopGrowth() {
+    clearInterval(timer);
+    timer = null;
+    play.setAttribute('aria-pressed', 'false');
+    play.textContent = timeline && timeline.value === timeline.end ? '↺ Rever' :
+      timeline?.started && timeline.value !== timeline.start ? '▶ Retomar' : '▶ Crescer';
+  }
+  function seek(value, playing = false) {
+    timeline.started = true;
+    timeline.value = value;
+    if (!playing || value >= timeline.end) stopGrowth();
+    renderer.upload(growthMesh());
+    draw();
+    if (!timer) announce();
+  }
+  play.addEventListener('click', () => {
+    if (timer) {
+      stopGrowth();
+      announce();
+      return;
+    }
+    if (!timeline.started || timeline.value === timeline.end) seek(timeline.start);
+    play.textContent = 'Ⅱ Pausar';
+    play.setAttribute('aria-pressed', 'true');
+    timer = setInterval(() => seek(timeline.value + 1, true), 240);
+    announce();
+  });
+  slider.addEventListener('input', () => seek(slider.valueAsNumber));
+  survey.addEventListener('click', () => seek(timeline.survey));
+  get('start').addEventListener('click', () => seek(timeline.start));
+  get('end').addEventListener('click', () => seek(timeline.end));
+  for (const button of seasons) {
+    button.addEventListener('click', () => {
+      const value = timeline.value - timeline.value % 12 + Number(button.dataset.month) - 1;
+      seek(value < timeline.start ? value + 12 : value);
+    });
+  }
+  fixed.addEventListener('click', () => {
+    timeline.fixed = !timeline.fixed;
+    renderer.upload(growthMesh());
+    draw();
+    announce();
+  });
+
   function updateMesh() {
-    const mesh = meshFor(current, isWhole());
+    timeline = plantTimeline(current, isWhole(), options.scene(), D, Lote);
+    stopGrowth();
+    delete model.dataset.season;
+    if (timeline) {
+      slider.min = timeline.start;
+      slider.max = timeline.end;
+      for (const button of seasons) {
+        button.disabled = timeline.end - 12 + Number(button.dataset.month) < timeline.start;
+      }
+    }
+    const mesh = timeline ? growthMesh() : meshFor(current, isWhole());
     if (mesh && !renderer) renderer = makeRenderer();
     ready = !!(renderer && mesh);
     get('model').hidden = !ready && !get('original').hidden;
@@ -284,13 +425,23 @@
       'Planta ainda não disponível no ano selecionado' : 'Registro fotográfico · sem modelo 3D';
     canvas.hidden = scale.hidden = get('controls').hidden = !ready;
     get('caption').hidden = !ready;
-    get('caption').textContent = isWhole() ? 'Planta inteira' :
+    growth.hidden = !ready || !timeline;
+    if (!growth.hidden) {
+      const tree = mesh.growth;
+      const records = [tree.measuredHeightM !== null && 'altura ' + metres(tree.measuredHeightM),
+        tree.measuredCrownDiameterM !== null && 'Ø da copa ' + metres(tree.measuredCrownDiameterM)].filter(Boolean);
+      timeline.survey = tree.referenceYear * 12 + 11;
+      survey.hidden = !records.length || timeline.survey > timeline.end;
+      survey.textContent = 'Ver medição';
+      reference.textContent = ['Plantio em ' + monthLabel(timeline.start) + (timeline.monthKnown ? '' : ' (mês estimado)'),
+        records.length && 'Medição de ' + tree.referenceYear, ...records, '≈ estimativa'].filter(Boolean).join(' · ');
+    }
+    if (!timeline) caption.textContent = isWhole() ? 'Planta inteira' :
       current.kind === 'bio' && current.model ? current.model.label : 'Modelo 3D';
     get('message').hidden = !get('model').hidden;
     get('message').textContent = get('error').textContent;
     if (ready) {
       renderer.upload(mesh);
-      canvas.setAttribute('aria-label', current.title + ' · ' + get('caption').textContent);
       home();
     } else announce();
     syncSpin();
@@ -321,24 +472,37 @@
   });
   canvas.addEventListener('webglcontextlost', e => {
     e.preventDefault();
+    stopGrowth();
+    growth.hidden = true;
     renderer = null;
     ready = false;
     syncSpin();
   });
   canvas.addEventListener('webglcontextrestored', () => { if (dialog.open && current) updateMesh(); });
   new ResizeObserver(draw).observe(canvas);
-  document.addEventListener('visibilitychange', syncSpin);
-  motion.addEventListener('change', () => { if (motion.matches) setSpin(false); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopGrowth();
+    syncSpin();
+  });
+  motion.addEventListener('change', () => {
+    if (motion.matches) {
+      stopGrowth();
+      setSpin(false);
+    }
+  });
   spin.addEventListener('click', () => setSpin(!spinning));
   get('in').addEventListener('click', () => setZoom(zoom * 1.5));
   get('out').addEventListener('click', () => setZoom(zoom / 1.5));
   reset.addEventListener('click', home);
   whole.addEventListener('click', () => {
     whole.setAttribute('aria-pressed', String(!isWhole()));
+    whole.textContent = isWhole() ? 'Ver detalhe' : 'Planta inteira';
     updateMesh();
   });
   get('close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
+    stopGrowth();
+    timeline = null;
     cancelAnimationFrame(frame);
     architecture = index = current = selected = drag = options = null;
     ready = false;
@@ -369,13 +533,13 @@
     const { row, photo: reference } = item;
     const plant = item.kind === 'plant';
     whole.hidden = !item.detail;
-    whole.textContent = item.host ? 'Planta · ' + options.scene().year : 'Planta inteira';
+    whole.textContent = 'Planta inteira';
     whole.setAttribute('aria-pressed', 'false');
     get('name').textContent = item.title;
     get('species').textContent = [row.nome_cientifico, row.familia].filter(Boolean).join(' · ') || item.category;
-    get('stage').textContent = plant ? [item.category, options.scene().year].join(' · ') :
+    get('stage').textContent = plant ? item.category :
       row.estagio_qualificacao || item.place || '';
-    get('notes').textContent = plant ? [row.plantio && 'Plantio em ' + row.plantio, row.origem].filter(Boolean).join(' · ') :
+    get('notes').textContent = plant ? row.origem || '' :
       row.papel_ecologico || '';
     get('location').textContent = item.kind === 'structure' ? reference?.nome_popular || '' : item.place;
     const hasPhoto = localImage(reference?.foto_url);
@@ -404,6 +568,8 @@
     get('main').hidden = !target;
     get('empty').hidden = !!target;
     if (!target) {
+      stopGrowth();
+      timeline = null;
       ready = false;
       current = null;
       syncSpin();

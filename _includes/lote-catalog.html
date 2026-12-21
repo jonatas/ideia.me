@@ -24,7 +24,7 @@
         </figure>
         <figure id="lc-model" class="lc-render">
           <figcaption id="lc-caption">Modelo 3D</figcaption>
-          <canvas id="lc-canvas" tabindex="0" aria-describedby="lc-help"></canvas>
+          <canvas id="lc-canvas" tabindex="0" aria-labelledby="lc-name lc-caption" aria-describedby="lc-help"></canvas>
           <span id="lc-scale"></span>
           <span id="lc-error" hidden>WebGL indisponível</span>
         </figure>
@@ -37,6 +37,31 @@
         <button type="button" id="lc-out" aria-label="Afastar modelo">−</button>
         <button type="button" id="lc-reset" aria-label="Restaurar vista">1×</button>
         <button type="button" id="lc-in" aria-label="Aproximar modelo">+</button>
+      </section>
+      <section id="lc-growth" aria-label="Crescimento da planta" hidden>
+        <div class="lc-readings">
+          <strong id="lc-month"></strong>
+          <span id="lc-age"></span>
+          <span>Altura <b id="lc-height"></b></span>
+          <span>Ø da copa <b id="lc-diameter"></b></span>
+        </div>
+        <div class="lc-scrub">
+          <button type="button" id="lc-play" aria-pressed="false">▶ Crescer</button>
+          <button type="button" id="lc-start">Plantio</button>
+          <input type="range" id="lc-time" step="1" aria-label="Mês da simulação de crescimento">
+          <button type="button" id="lc-end">2045</button>
+        </div>
+        <div class="lc-seasons" role="group" aria-label="Ir para uma estação do ano">
+          <button type="button" data-month="12" aria-pressed="false">Verão</button>
+          <button type="button" data-month="4" aria-pressed="false">Outono</button>
+          <button type="button" data-month="7" aria-pressed="false">Inverno</button>
+          <button type="button" data-month="9" aria-pressed="false">Primavera</button>
+          <button type="button" id="lc-fixed" aria-pressed="false" title="Manter a mesma escala ao longo do tempo">Escala fixa</button>
+        </div>
+        <div class="lc-record">
+          <p id="lc-reference"></p>
+          <button type="button" id="lc-survey" hidden></button>
+        </div>
       </section>
       <section class="lc-info">
         <section>

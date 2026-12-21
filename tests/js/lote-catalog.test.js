@@ -134,3 +134,49 @@ test('Catalog exposes category samples as a keyboard toolbar above the results',
     assert.match(dialog, new RegExp('id="lc-' + id + '" aria-label="[^"]+" aria-controls="lc-group"'));
   }
 });
+
+test('The timeline uses individual planting dates and only follows a host in whole-plant view', () => {
+  const { catalogIndex, plantTimeline } = require('../../assets/js/lote-catalog.js');
+  const state = { plants, year: 2026, solarDate: '2022-04-21' };
+  const { items } = catalogIndex({
+    scene: () => state, records: () => biodiversity, categories: {}
+  }, scene, lote, require('../../assets/js/lote-nature.js'));
+  const timeline = (item, whole = false) => plantTimeline(item, whole, state, scene, lote);
+  const cherries = items.filter(item => item.id === 'cereja-do-rio-grande');
+  assert.equal(timeline(cherries[0]).value, 2026 * 12 + 3);
+  assert.equal(timeline(cherries[1]).value, 2026 * 12 + 10);
+  assert.equal(timeline(cherries[1]).start, 2026 * 12 + 10);
+  assert.equal(timeline(items.find(item => item.id === 'lagarta-do-limoeiro')), null);
+  assert.equal(timeline(items.find(item => item.id === 'main-house')), null);
+  const detail = items.find(item => item.detail && item.host);
+  assert.equal(timeline(detail), null);
+  assert.equal(timeline(detail, true).plant, detail.host);
+  assert.equal(timeline({ ...detail, host: cherries[0].row, point: cherries[1].point }, true).pinIndex, 1);
+});
+
+test('A catalog month changes both plant dimensions and Southern Hemisphere foliage without changing the map', () => {
+  const { plantTimeline, plantSample } = require('../../assets/js/lote-catalog.js');
+  const state = Object.freeze({ plants, year: 2026, solarDate: '2026-12-21' });
+  const timeline = id => plantTimeline({ living: plants.find(p => p.id === id) }, false, state, scene, lote);
+  const sample = (t, value) => plantSample(t, value, state, scene, lote);
+  const plum = timeline('ameixa-santa-rosa');
+  const seedling = sample(plum, plum.start);
+  const summer = sample(plum, plum.value);
+  const winter = sample(plum, plum.value - 5);
+  assert.equal(seedling.growth.ageMonths, 0);
+  assert.equal(summer.growth.ageMonths, 51);
+  assert.equal(summer.season.leafFraction, 1);
+  assert.ok(sample(plum, plum.value - 8).season.autumnTint > 0);
+  assert.equal(winter.season.leafFraction, 0);
+  assert.ok(winter.triangles.length < summer.triangles.length);
+  assert.equal(winter.season.flowers, true);
+  assert.ok(sample(plum, plum.value - 3).season.leafFraction > 0);
+  assert.ok(seedling.span < summer.span && summer.span < sample(plum, plum.end).span);
+  const citrus = timeline('tangerina-ponkan');
+  assert.equal(sample(citrus, citrus.value - 5).season.leafFraction, 1);
+  const survey = sample(citrus, citrus.value).growth;
+  assert.equal(survey.heightM, 2.6);
+  assert.equal(survey.crownDiameterM, 1.2);
+  assert.equal(survey.heightM, survey.measuredHeightM);
+  assert.equal(survey.crownDiameterM, survey.measuredCrownDiameterM);
+});

@@ -197,3 +197,60 @@
   #lc-help { order: 1; width: 100%; text-align: center; }
   #lote-catalog .lc-info { align-items: flex-start; flex-wrap: wrap; gap: 10px; }
 }
+
+/* Plant timeline. Keep the model and its measurements visible together. */
+#lote-catalog .lc-main:has(#lc-growth:not([hidden])) figure {
+  height: clamp(216px, calc(94dvh - 606px), 410px);
+}
+#lc-model[data-season="0"] { background: radial-gradient(ellipse at 50% 35%, #52614b, #192f33 82%); }
+#lc-model[data-season="1"] { background: radial-gradient(ellipse at 50% 35%, #714c36, #33252a 82%); }
+#lc-model[data-season="2"] { background: radial-gradient(ellipse at 50% 35%, #496883, #162937 82%); }
+#lc-model[data-season="3"] { background: radial-gradient(ellipse at 50% 35%, #416459, #142936 82%); }
+#lc-growth {
+  background: #0b1522;
+  border: 1px solid var(--lc-border);
+  border-radius: 14px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+#lc-growth .lc-readings, #lc-growth .lc-scrub, #lc-growth .lc-seasons {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+#lc-growth .lc-readings { flex-wrap: wrap; column-gap: 16px; color: #c1d4e4; }
+#lc-growth .lc-readings b { color: #fff; white-space: nowrap; }
+#lc-month { color: var(--lc-accent); font-size: 16px; min-width: 5em; }
+#lc-age { margin-right: auto; }
+#lc-growth .lc-scrub { margin: 6px 0; }
+#lote-catalog #lc-time {
+  flex: 1;
+  width: 0;
+  accent-color: var(--lc-accent);
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+#lote-catalog #lc-growth button { padding: 5px 10px; font-size: 13px; }
+#lote-catalog #lc-play { min-width: 100px; background: var(--lc-accent); color: #082824; }
+#lote-catalog #lc-play[aria-pressed=true] { background: #ffcf86; }
+#lote-catalog :is(#lc-start,#lc-end) { color: #c1d4e4; background: transparent; border-color: transparent; }
+#lote-catalog .lc-seasons button { flex: 1; }
+#lote-catalog #lc-fixed { margin-left: auto; flex: 0 0 auto; }
+#lc-growth .lc-record { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+#lote-catalog #lc-survey { flex: none; margin-left: auto; color: var(--lc-accent); }
+#lote-catalog #lc-reference { font-size: 13px; color: #b4c9d7; }
+@media(max-width: 800px) {
+  #lote-catalog .lc-main:has(#lc-growth:not([hidden])) figure { height: clamp(166px, 24dvh, 270px); }
+  #lc-growth { padding: 8px; font-size: 13px; }
+  #lc-growth .lc-readings { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; }
+  #lc-growth .lc-seasons { flex-wrap: wrap; gap: 4px; }
+  #lote-catalog #lc-growth button { font-size: 12px; padding: 4px; }
+  #lote-catalog #lc-play { min-width: 76px; }
+  #lote-catalog #lc-fixed { flex: 1 0 100%; }
+  #lote-catalog #lc-reference { font-size: 12px; }
+}
