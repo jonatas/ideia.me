@@ -1789,6 +1789,7 @@ test('DJI Mini 5 Pro 2026-12-20 first flight: bare-earth SfM DTM topology, EXIF-
   assert.ok(swHillsideDelta >= 2.40 && swHillsideDelta <= 3.20, `SW Cornfield hillside (60,42) must reflect real +2.5..3.1m drone DTM rise (got ${swHillsideDelta.toFixed(2)}m)`);
   assert.ok(Diorama3D.computeTerrainElevation(28, 8) > 3.0, 'West Trail terrain elevation must exceed 3.0m after drone DTM integration');
   assert.ok(Diorama3D.computeTerrainElevation(60, 42) > 8.5, 'SW hillside across Estrada Leste must rise above 8.5m after drone DTM integration');
+  assert.ok(Diorama3D.sampleDroneDtmResidual(80, 44) >= 1.80, 'Multi-flight evening oblique sweep must resolve the continuous Estrada Leste climb near (80,44)');
 
   // 2. Dec-2026 Ultra-HD orthophoto snapshot promoted as main satellite view & historical pre-drone archived
   const snaps = JSON.parse(fs.readFileSync(path.join(ROOT, '_data/lote_snapshots.json'), 'utf8'));

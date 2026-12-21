@@ -45,14 +45,14 @@
   var STONE_WALKWAY_POLYLINES = [
     // 0: Casinha front sidewalk & diagonal to House NW (recalibrated to UHD ortho)
     [[74.9, 13.3], [82.5, 13.6], [83.8, 14.55], [86.0, 15.3], [88.15, 16.1]],
-    // 1: West side of twin A-Frames terminating cleanly at the top of the flared SW Terraço entrance apron
-    [[88.1, 15.6], [87.45, 23.2], [87.55, 28.85]],
+    // 1: West side of twin A-Frames welding seamlessly into the flared SW Terraço stone entrance apron
+    [[88.1, 15.6], [87.45, 23.2], [87.58, 29.35]],
     // 2: East corridor along outer side of Left/East Water Drainage System & Espada-de-São-Jorge planter into SE patio edge
     [[96.65, 15.55], [96.6, 18.75], [96.25, 21.8], [96.25, 23.4], [95.65, 24.8], [95.05, 30.15]],
     // 3: Dome West Portal entrance spur
     [[96.6, 18.75], [97.3, 18.75]],
-    // 4: UHD-calibrated West lawn cobblestone walkway: Casinha -> brick shrine bend (80.45, 22.95) -> flared SW Terraço apron!
-    [[78.60, 14.00], [79.10, 17.00], [79.55, 20.40], [80.15, 22.90], [81.65, 24.55], [84.20, 26.65], [86.60, 28.80], [87.85, 29.40]],
+    // 4: UHD-calibrated West lawn cobblestone walkway: Casinha -> brick shrine bend -> smoothly flared SW Terraço entrance!
+    [[78.60, 14.00], [79.10, 17.00], [79.55, 20.40], [80.15, 22.90], [81.65, 24.55], [84.20, 26.65], [85.55, 28.05], [86.80, 29.45], [88.10, 29.83]],
     // 5: LiDAR-calibrated East curved path south of Dome -> Y-fork apex (100.35, 26.45) -> East orchard loop -> Pergolado South step!
     [[96.55, 20.60], [96.85, 22.60], [98.20, 24.70], [100.35, 26.45], [103.85, 27.25], [105.45, 26.05], [105.55, 22.80], [105.45, 20.40]],
     // 6: LiDAR-calibrated Lower Y-fork arch: (100.35, 26.45) -> enclosing the emerald triangular lawn island & welding into SE Terraço entrance plaza!
@@ -2746,16 +2746,18 @@
    *   Palmeira-Azul (107.9, 48.5) at the highest point of the lot.
    */
   /**
-   * DJI Mini 5 Pro 4K SfM Bare-Earth Terrain Topology Residual Grid (2026-12-20):
-   * Extracted from 58 bundle-adjusted aerial frames (35,870 3D points, 0.56px reprojection error,
-   * median ground-benchmark residual 0.18m) aligned to the canonical 10px/m Paraíso frame.
+   * DJI Mini 5 Pro 4K Multi-Flight SfM Bare-Earth Terrain Topology Residual Grid (2026-12-20):
+   * Joint per-clip OPENCV bundle adjustment combining morning (0002, 0004) + evening overcast
+   * MasterShot & low close-up flights (0027, 0029, 0030): 104 registered 4K cameras, 33,570 3D points
+   * (11,672 bare-earth ground points, median |dY|=0.23m across 12 open-sky surveyed benchmarks).
    * Encodes bare-earth elevation residuals in centimeters on a 4.0m grid (X=0..120m, Z=0..60m),
    * anchor-protected (0 cm) over all LiDAR-surveyed pads/walkways/retaining walls while capturing
-   * the true West Apex climb (+0.4..1.0m), orchard contours, Estrada Leste grade, and SW hillside (+3.1m).
+   * the true West Apex climb, Depósito/Circolozão hillside, Estrada Leste continuous approach,
+   * East orchard hollow, and SW ridge (+3.1m).
    */
   var DRONE_DTM_TOPOLOGY = {
     surveyDate: '2026-12-20',
-    source: 'DJI Mini 5 Pro 4K SfM Bare-Earth DTM (2026-12-20, 58 frames, 35,870 3D pts, median |dY|=0.18m)',
+    source: 'DJI Mini 5 Pro 4K Multi-Flight OPENCV SfM Bare-Earth DTM (2026-12-20, 5 flights / 104 cams, 33,570 3D pts, median |dY|=0.23m)',
     xMin: 0,
     xMax: 120,
     zMin: 0,
@@ -2765,22 +2767,22 @@
     rows: 16,
     unitScale: 0.01,
     deltaCm: [
-      [   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0], // Z= 0m
-      [   0,   7,  17,  27,  37,  42,  40,  36,  29,  18,   7,  -2,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0], // Z= 4m
-      [   4,  41,  60,  72,  88,  96,  89,  80,  74,  52,  29,   8,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0], // Z= 8m
-      [  34,  84, 128, 136, 118, 105, 100,  96,  99,  78,  48,  28,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0], // Z=12m
-      [ 105, 145, 194, 231, 203, 175, 149, 140, 126, 104,  77,  43,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0], // Z=16m
-      [ 170, 219, 242, 244, 228, 227, 215, 201, 148,  86,  54,   9,   0,   4,   0,   0,   0,   0,   0,   0,  37,  19,   0,   0,   0,   0,   0,   0,   0,   0,   0], // Z=20m
-      [ 228, 277, 273, 226, 201, 198, 189, 170, 126,  82,  73,  73,  48,  49,  35,  35,   0,   0,   0,   4,  13,   1,   0,   0,   0,   0,   2,  -1,   0,   0,   0], // Z=24m
-      [ 216, 246, 235, 215, 200, 190, 171, 143,  99,  65,  64, 104,  98,  87,  52,  29,  34,  14,  -3, -14, -10, -12,   0,   0,   0, -40, -46, -27,   0,   0,   0], // Z=28m
-      [ 193, 227, 249, 258, 254, 243, 219, 197, 160, 107,  81,  89, 106, 123, 125,  99,  72,  57,  14,  -7,   0,   0,   0,   0,   0,   3,  12,  -2,   0,   0,   0], // Z=32m
-      [ 179, 243, 291, 303, 302, 297, 281, 258, 230, 187, 147, 125, 139, 158, 179, 197, 190, 151,  67, -43,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0], // Z=36m
-      [ 178, 222, 266, 307, 310, 310, 310, 309, 305, 287, 249, 226, 233, 245, 256, 265, 269, 254, 170,  32, -54, -41,   0,   0,   0,   0,   0,   0,   0,   0,   0], // Z=40m
-      [ 117, 169, 245, 304, 310, 310, 310, 310, 310, 310, 308, 305, 306, 307, 309, 309, 309, 304, 248, 128,  26, -10,   0,   0,   0,   0,   0,   0,   0,   0,   0], // Z=44m
-      [ 102, 176, 264, 309, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 302, 225, 144,  81,   0,   0,   0,   0,   0,   0,   0,   0,   0], // Z=48m
-      [  95, 167, 251, 306, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 306, 297, 146,   0,   0,   0,   0,   0,   0,   0,   0,   0], // Z=52m
-      [  69, 138, 221, 297, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 309, 165,   0,   0,   0,   0,   0,   0,   0,   0,   0], // Z=56m
-      [  46, 118, 200, 276, 309, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 310, 309, 169,   0,   0,   0,   0,   0,   0,   0,   0,   0]  // Z=60m
+      [   0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0], // Z= 0m
+      [   5,   14,   25,   37,   58,   77,   80,   73,   68,   68,   73,   58,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0], // Z= 4m
+      [  21,   42,   65,   91,  112,  116,  112,  104,  100,   93,   94,   82,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0], // Z= 8m
+      [  58,   89,  125,  147,  148,  142,  135,  133,  127,  113,  104,   95,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0], // Z=12m
+      [ 116,  151,  202,  220,  200,  187,  181,  179,  158,  134,  119,  113,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0], // Z=16m
+      [ 179,  214,  263,  282,  267,  250,  241,  227,  183,  142,  125,  112,   94,   63,    0,    0,    0,    0,    0,    0,   -2,  -10,    0,    0,    0,    0,    0,    0,    0,    0,    0], // Z=20m
+      [ 222,  259,  286,  291,  282,  261,  244,  223,  187,  158,  149,  139,  126,  104,   88,   92,    0,    0,    0,   -8,  -15,  -25,    0,    0,    0,    0,    0,    0,    0,    0,    0], // Z=24m
+      [ 227,  274,  293,  291,  292,  280,  255,  225,  189,  169,  166,  179,  183,  158,  130,  121,  107,   69,   25,   11,   -2,  -24,    0,    0,    0,  -51,  -49,  -57,    0,    0,    0], // Z=28m
+      [ 214,  272,  299,  302,  305,  303,  292,  270,  237,  207,  184,  192,  208,  206,  199,  186,  143,   92,   55,   49,    0,    0,    0,    0,    0,  -13,   -3,  -39,    0,    0,    0], // Z=32m
+      [ 199,  253,  296,  307,  309,  309,  308,  302,  289,  267,  236,  224,  232,  244,  255,  256,  222,  155,   85,   27,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0], // Z=36m
+      [ 177,  220,  276,  305,  310,  310,  310,  309,  308,  302,  288,  279,  280,  288,  294,  297,  286,  249,  179,   87,   42,   43,    0,    0,    0,    0,    0,    0,    0,    0,    0], // Z=40m
+      [ 144,  190,  256,  302,  310,  310,  310,  310,  310,  309,  308,  306,  306,  307,  309,  309,  308,  300,  275,  238,  214,  174,    0,    0,    0,    0,    0,    0,    0,    0,    0], // Z=44m
+      [ 124,  178,  250,  301,  309,  310,  310,  310,  310,  310,  310,  310,  310,  310,  310,  310,  310,  309,  307,  304,  300,  278,    0,    0,    0,    0,    0,    0,    0,    0,    0], // Z=48m
+      [ 110,  166,  239,  294,  309,  310,  310,  310,  310,  310,  310,  310,  310,  310,  310,  310,  310,  310,  310,  310,  310,  306,    0,    0,    0,    0,    0,    0,    0,    0,    0], // Z=52m
+      [  89,  145,  219,  281,  307,  310,  310,  310,  310,  310,  310,  310,  310,  310,  310,  310,  310,  310,  310,  310,  310,  310,    0,    0,    0,    0,    0,    0,    0,    0,    0], // Z=56m
+      [  72,  128,  203,  269,  304,  310,  310,  310,  310,  310,  310,  310,  310,  310,  310,  310,  310,  310,  310,  310,  310,  310,    0,    0,    0,    0,    0,    0,    0,    0,    0]  // Z=60m
     ]
   };
 
@@ -3926,31 +3928,96 @@
     var paths = STONE_WALKWAY_POLYLINES.map(smoothWalkwayPolyline);
     var cutEnds = [];
     var pathEnds = [];
+    function walkwayHalfWidths(pathIdx, xVal) {
+      if (pathIdx !== 4) return { left: halfPathW, right: halfPathW, flared: false };
+      var flare = smoothstep(84.40, 87.85, xVal);
+      return {
+        left: lerp(halfPathW, 0.93, flare),
+        right: lerp(halfPathW, 0.84, flare),
+        flared: flare > 1e-4
+      };
+    }
+    function signedClearanceToWalkway(px, pz, pathIdx) {
+      var polyLine = paths[pathIdx];
+      if (!polyLine || polyLine.length < 2) return 1e9;
+      if (pathIdx !== 4) return minDistToPolyline(px, pz, polyLine) - halfPathW;
+      var best = 1e9;
+      for (var s = 0; s < polyLine.length - 1; s++) {
+        var ax = polyLine[s][0], az = polyLine[s][1];
+        var bx = polyLine[s + 1][0], bz = polyLine[s + 1][1];
+        var vx = bx - ax, vz = bz - az;
+        var l2 = vx * vx + vz * vz;
+        var t = l2 > 1e-8 ? clamp(((px - ax) * vx + (pz - az) * vz) / l2, 0, 1) : 0;
+        var qx = ax + t * vx, qz = az + t * vz;
+        var dist = Math.hypot(px - qx, pz - qz);
+        var lSeg = Math.sqrt(l2) || 1;
+        var nxSeg = -vz / lSeg, nzSeg = vx / lSeg;
+        var sideDot = (px - qx) * nxSeg + (pz - qz) * nzSeg;
+        var hw = walkwayHalfWidths(4, qx);
+        var effHw = sideDot >= 0 ? hw.right : hw.left;
+        var clr = dist - effHw;
+        if (clr < best) best = clr;
+      }
+      return best;
+    }
+    function signedClearanceToSwTerraceWest(px, pz) {
+      var hl = toHouseLocal(px, pz);
+      var dx = Math.max(-3.30 - hl.lx, 0, hl.lx - (-2.20));
+      var dz = Math.max(6.43 - hl.lz, 0, hl.lz - 8.29);
+      if (dx > 0 || dz > 0) return Math.hypot(dx, dz);
+      return -Math.min(hl.lx - (-3.30), -2.20 - hl.lx, hl.lz - 6.43, 8.29 - hl.lz);
+    }
+    function signedClearanceToSeCourtyardThroat(px, pz) {
+      var dx = Math.max(94.35 - px, 0, px - 96.80);
+      var dz = Math.max(29.85 - pz, 0, pz - 31.50);
+      if (dx > 0 || dz > 0) return Math.hypot(dx, dz);
+      return -Math.min(px - 94.35, 96.80 - px, pz - 29.85, 31.50 - pz);
+    }
     function curbStrip(a, b, color) {
       mb.addQuad(a[1], b[1], b[2], a[2], color, 14, [0, 1, 0]);
       mb.addQuad(a[0], b[0], b[1], a[1], curbSide, 14);
       mb.addQuad(a[2], b[2], b[3], a[3], curbSide, 14);
     }
+    function trimCurbAgainstField(seg, evalFn, ownPathIdx, otherPathIdx) {
+      var a = seg.a, b = seg.b;
+      var da = evalFn(a[1][0], a[1][2]);
+      var db = evalFn(b[1][0], b[1][2]);
+      if (da < 0 && db < 0) return null;
+      if (da >= 0 && db >= 0) return seg;
+      var t = da / (da - db);
+      var join = [];
+      for (var j = 0; j < 4; j++) {
+        join.push([lerp(a[j][0], b[j][0], t), lerp(a[j][1], b[j][1], t), lerp(a[j][2], b[j][2], t)]);
+      }
+      if (da < 0) a = join;
+      else b = join;
+      if (otherPathIdx >= 0) {
+        cutEnds.push({ section: join, pathIndex: ownPathIdx, other: otherPathIdx });
+      }
+      mb.addQuad(join[0], join[1], join[2], join[3], curbSide, 14);
+      return { a: a, b: b };
+    }
     function pathCurb(a, b, pathIndex, color) {
-      // Omit the inside edges of junctions, including the Y south of the dome.
+      var seg = { a: a, b: b };
+      // Omit the inside edges of junctions, including the Y south of the dome and the flared SW Terraço entrance.
       for (var i = 0; i < paths.length; i++) {
         if (i === pathIndex) continue;
-        var da = minDistToPolyline(a[1][0], a[1][2], paths[i]) - halfPathW;
-        var db = minDistToPolyline(b[1][0], b[1][2], paths[i]) - halfPathW;
-        if (da < 0 && db < 0) return;
-        if (da >= 0 && db >= 0) continue;
-        // Trim to the intersecting path instead of dropping a complete section.
-        var t = da / (da - db);
-        var join = [];
-        for (var j = 0; j < 4; j++) {
-          join.push([lerp(a[j][0], b[j][0], t), lerp(a[j][1], b[j][1], t), lerp(a[j][2], b[j][2], t)]);
-        }
-        if (da < 0) a = join;
-        else b = join;
-        cutEnds.push({ section: join, other: i });
-        mb.addQuad(join[0], join[1], join[2], join[3], curbSide, 14);
+        seg = trimCurbAgainstField(seg, function (x, z) {
+          return signedClearanceToWalkway(x, z, i);
+        }, pathIndex, i);
+        if (!seg) return;
       }
-      curbStrip(a, b, color);
+      // Trim West-side walkway curbs flush against the West edge of Casa A-Frame's South Terracotta Reading Patio.
+      if (pathIndex === 1 || pathIndex === 4) {
+        seg = trimCurbAgainstField(seg, signedClearanceToSwTerraceWest, pathIndex, -1);
+        if (!seg) return;
+      }
+      // Trim East/SE walkway curbs flush where they enter the SE Front Courtyard Plaza (Z >= 29.85).
+      if (pathIndex === 2 || pathIndex === 6) {
+        seg = trimCurbAgainstField(seg, signedClearanceToSeCourtyardThroat, pathIndex, -1);
+        if (!seg) return;
+      }
+      curbStrip(seg.a, seg.b, color);
     }
     for (var wp = 0; wp < paths.length; wp++) {
       var poly = paths[wp];
@@ -3977,19 +4044,27 @@
           miterScale = clamp(1.0 / Math.max(0.55, dotM), 1.0, 1.35);
         }
         var nxM = mx * miterScale, nzM = mz * miterScale;
-        var yL = computeTerrainElevation(currP[0] - nxM * halfPathW, currP[1] - nzM * halfPathW) + 0.045;
-        var yR = computeTerrainElevation(currP[0] + nxM * halfPathW, currP[1] + nzM * halfPathW) + 0.045;
+        var hwSt = walkwayHalfWidths(wp, currP[0]);
+        var hwLeft = hwSt.left, hwRight = hwSt.right;
+        var yL = computeTerrainElevation(currP[0] - nxM * hwLeft, currP[1] - nzM * hwLeft) + 0.045;
+        var yR = computeTerrainElevation(currP[0] + nxM * hwRight, currP[1] + nzM * hwRight) + 0.045;
         // Extrude the exterior down into the hillside so a side view
         // never exposes daylight underneath the concrete cap.
-        function curbSection(side, y) {
-          var innerX = currP[0] + side * nxM * halfPathW, innerZ = currP[1] + side * nzM * halfPathW;
+        function curbSection(side, halfWHere, y) {
+          var innerX = currP[0] + side * nxM * halfWHere, innerZ = currP[1] + side * nzM * halfWHere;
           var outerX = innerX + side * nxM * curbW, outerZ = innerZ + side * nzM * curbW;
           return [[innerX, y, innerZ], [innerX, y + 0.055, innerZ], [outerX, y + 0.055, outerZ],
             [outerX, Math.min(y - 0.10, computeTerrainElevation(outerX, outerZ) - 0.02), outerZ]];
         }
+        var midLx = currP[0] - nxM * hwLeft * 0.5, midLz = currP[1] - nzM * hwLeft * 0.5;
+        var midRx = currP[0] + nxM * hwRight * 0.5, midRz = currP[1] + nzM * hwRight * 0.5;
         stations.push({
           center: [currP[0], computeTerrainElevation(currP[0], currP[1]) + 0.045, currP[1]],
-          left: curbSection(-1, yL), right: curbSection(1, yR)
+          midL: [midLx, computeTerrainElevation(midLx, midLz) + 0.045, midLz],
+          midR: [midRx, computeTerrainElevation(midRx, midRz) + 0.045, midRz],
+          flared: hwSt.flared,
+          spanW: hwLeft + hwRight,
+          left: curbSection(-1, hwLeft, yL), right: curbSection(1, hwRight, yR)
         });
       }
 
@@ -4006,19 +4081,27 @@
         // outside edge on a tight bend should not create a dark half-strip.
         var run = Math.hypot(st1.center[0] - st0.center[0], st1.center[2] - st0.center[2]) || 1;
         var slope = (st1.center[1] - st0.center[1]) / run;
-        var fall = (st0.right[0][1] - st0.left[0][1] + st1.right[0][1] - st1.left[0][1]) / (4 * halfPathW);
+        var avgSpanW = Math.max(0.5, (st0.spanW + st1.spanW) * 0.5);
+        var fall = (st0.right[0][1] - st0.left[0][1] + st1.right[0][1] - st1.left[0][1]) / (2 * avgSpanW);
         var nx = (st1.center[0] - st0.center[0]) / run, nz = (st1.center[2] - st0.center[2]) / run;
         var invLen = 1 / Math.hypot(slope, 1, fall);
         var normal = [(-slope * nx + fall * nz) * invLen, invLen, (-slope * nz - fall * nx) * invLen];
-        mb.addQuad(st0.left[0], st0.center, st1.center, st1.left[0], bedC, paving, normal);
-        mb.addQuad(st0.center, st0.right[0], st1.right[0], st1.center, bedC, paving, normal);
+        if (st0.flared || st1.flared) {
+          mb.addQuad(st0.left[0], st0.midL, st1.midL, st1.left[0], bedC, paving, normal);
+          mb.addQuad(st0.midL, st0.center, st1.center, st1.midL, bedC, paving, normal);
+          mb.addQuad(st0.center, st0.midR, st1.midR, st1.center, bedC, paving, normal);
+          mb.addQuad(st0.midR, st0.right[0], st1.right[0], st1.midR, bedC, paving, normal);
+        } else {
+          mb.addQuad(st0.left[0], st0.center, st1.center, st1.left[0], bedC, paving, normal);
+          mb.addQuad(st0.center, st0.right[0], st1.right[0], st1.center, bedC, paving, normal);
+        }
         pathCurb(st0.left, st1.left, wp, crbC);
         pathCurb(st1.right, st0.right, wp, crbC);
       }
     }
     // Smoothing can pull a through-path a few centimetres away from the
-    // end of its spur. Bridge just that small gap at the outside curb.
-    cutEnds.forEach(function (cut) {
+    // end of its spur. Bridge just that small gap at the outside curb, plus mutual L-corner miters.
+    cutEnds.forEach(function (cut, idxA) {
       var a = cut.section;
       pathEnds[cut.other].forEach(function (end) {
         [end.left, end.right].forEach(function (b) {
@@ -4029,6 +4112,22 @@
           mb.addTri(a[0], b[0], end.center, flagstoneRust, 12, [0, 1, 0]);
         });
       });
+      for (var idxB = idxA + 1; idxB < cutEnds.length; idxB++) {
+        var cutB = cutEnds[idxB];
+        if (cut.other !== cutB.pathIndex || cutB.other !== cut.pathIndex) continue;
+        if (cut.pathIndex >= 7 || cutB.pathIndex >= 7) continue;
+        var bSec = cutB.section;
+        var innerGap = Math.hypot(a[1][0] - bSec[1][0], a[1][2] - bSec[1][2]);
+        if (innerGap > 0.16) continue;
+        var midIn = [(a[1][0] + bSec[1][0]) * 0.5, (a[1][1] + bSec[1][1]) * 0.5, (a[1][2] + bSec[1][2]) * 0.5];
+        var vAx = a[2][0] - midIn[0], vAz = a[2][2] - midIn[2];
+        var vBx = bSec[2][0] - midIn[0], vBz = bSec[2][2] - midIn[2];
+        var crossY = vBz * vAx - vBx * vAz;
+        var sFirst = crossY >= 0 ? a : bSec;
+        var sSecond = crossY >= 0 ? bSec : a;
+        mb.addTri(midIn, sFirst[2], sSecond[2], curbWhite, 14, [0, 1, 0]);
+        mb.addQuad(sFirst[3], sSecond[3], sSecond[2], sFirst[2], curbSide, 14);
+      }
     });
     return { triangles: combineBuffers([], mb.triData), lines: new Float32Array(mb.lineData) };
   }
@@ -6020,30 +6119,8 @@
       var blueChair = hPt(2.74, 0.08, 7.18);
       mb.addBox(blueChair[0], hY + 0.08, blueChair[2], 0.56, 0.34, 0.58, houseYaw - 0.35, [0.10, 0.44, 0.82, 1.0], 0, woodDark);
 
-      // Flared Curved SW Terraço Stone Entrance Apron connecting West cobblestone path (84.60, 28.55) tangentially into West Terraço edge ([88.02, 28.88]..[87.86, 30.73])!
-      var swApronNorthPts = sampleCubicBezierChain([
-        [[84.88, 28.12], [85.85, 28.68], [86.95, 28.85], [88.02, 28.88]]
-      ], 10);
-      var swApronSouthPts = sampleCubicBezierChain([
-        [[84.32, 28.98], [85.45, 29.88], [86.65, 30.62], [87.86, 30.73]]
-      ], 10);
-      var nSwCols = swApronNorthPts.length - 1;
-      var nSwRows = 5;
-      for (var swI = 0; swI < nSwCols; swI++) {
-        var swN0 = swApronNorthPts[swI], swN1 = swApronNorthPts[swI + 1];
-        var swS0 = swApronSouthPts[swI], swS1 = swApronSouthPts[swI + 1];
-        for (var swJ = 0; swJ < nSwRows; swJ++) {
-          var vSw0 = swJ / nSwRows, vSw1 = (swJ + 1) / nSwRows;
-          var nwSwX = lerp(swN0[0], swS0[0], vSw0), nwSwZ = lerp(swN0[1], swS0[1], vSw0);
-          var swSwX = lerp(swN0[0], swS0[0], vSw1), swSwZ = lerp(swN0[1], swS0[1], vSw1);
-          var seSwX = lerp(swN1[0], swS1[0], vSw1), seSwZ = lerp(swN1[1], swS1[1], vSw1);
-          var neSwX = lerp(swN1[0], swS1[0], vSw0), neSwZ = lerp(swN1[1], swS1[1], vSw0);
-          var swCellTone = ((swI + swJ) % 4 === 0) ? garageBlockB : (((swI + swJ) % 2 === 0) ? garageBlockA : garagePaveBase);
-          addPaveQuad(nwSwX, nwSwZ, swSwX, swSwZ, seSwX, seSwZ, neSwX, neSwZ, swCellTone);
-        }
-      }
-      addSmoothMiteredCurbRibbon(swApronNorthPts, false, 0.065, 0.105, 0.10, curbWhite, curbSide);
-      addSmoothMiteredCurbRibbon(swApronSouthPts, false, 0.065, 0.105, 0.10, curbWhite, curbSide);
+      // (SW Terraço entrance apron & curbs are now unified directly inside STONE_WALKWAY_POLYLINES[4] + [1] in buildWalkwayMesh,
+      //  eliminating the stale pre-drone checkered stub at (84.60, 28.55) and all crossing internal curbs!)
       // Scanned Front Lawn Circular Brick & Bamboo Garden Dome Hoop (X=88.8, Z=33.6, Ø 1.45m) + Boulders + West Timber Pergola Enclosure (X=82.2, Z=30.8)!
       var hoopCx = 88.85, hoopCz = 33.65, hoopGy = computeTerrainElevation(hoopCx, hoopCz);
       mb.addCylinder(hoopCx, hoopGy - 0.06, hoopCz, 0.74, 0.76, 0.24, 10, terracottaBrick, 0);
@@ -6227,6 +6304,7 @@
       // a) Same-Z Horizontal-Aligned Bezier Courtyard & SE Terraço Plaza Stone Pavement:
       //    Full-width courtyard plaza north of the stairs/island (Z <= 35.80), then continuing cleanly along the East Throat (X >= 99.55) into the 5.90 m Garage
       //    so flat ground pavement never undercuts the climbing front-door stairs ('Caminho da Escada')!
+      var garageStone = [0.43, 0.39, 0.36, 1];
       var nRowsThroat = westThroatPts.length - 1;
       var nColsThroat = 10;
       for (var trR = 0; trR < nRowsThroat; trR++) {
@@ -6243,8 +6321,13 @@
           var p10x = lerp(rowLeft1, e1[0], u0T), p10z = w1[1];
           var p11x = lerp(rowLeft1, e1[0], u1T), p11z = w1[1];
           var p01x = lerp(rowLeft0, e0[0], u1T), p01z = w0[1];
-          var cellTone = ((Math.floor(trR * 0.5) + trC) % 4 === 0) ? garageBlockB : (((Math.floor(trR * 0.5) + trC) % 2 === 0) ? garageBlockA : garagePaveBase);
-          addPaveQuad(p00x, p00z, p10x, p10z, p11x, p11z, p01x, p01z, cellTone);
+          mb.addQuad(
+            [p00x, computeTerrainElevation(p00x, p00z) + paveLift, p00z],
+            [p10x, computeTerrainElevation(p10x, p10z) + paveLift, p10z],
+            [p11x, computeTerrainElevation(p11x, p11z) + paveLift, p11z],
+            [p01x, computeTerrainElevation(p01x, p01z) + paveLift, p01z],
+            garageStone, 18, [0, 1, 0]
+          );
         }
       }
 
@@ -6253,8 +6336,7 @@
       function evalGarageNorthZ(gxVal) {
         return lerp(37.20, 39.73, clamp((gxVal - 101.60) / 10.25, 0, 1));
       }
-      // A single metre-scaled texture continues across the NE triangle, garage bay, and ramp seams.
-      var garageStone = [0.43, 0.39, 0.36, 1];
+      // A single metre-scaled texture continues across the front courtyard, NE triangle, garage bay, and ramp seams.
       var garCols = 18;
       var triRows = 6;
       for (var gc = 0; gc < garCols; gc++) {
