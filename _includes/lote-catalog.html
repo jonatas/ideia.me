@@ -1,10 +1,14 @@
 <dialog id="lote-catalog" aria-labelledby="lc-title" closedby="any" class="no-print">
   <header>
     <h2 id="lc-title">Catálogo 3D</h2>
-    <select id="lc-group" aria-label="Categoria"></select>
     <input id="lc-search" type="search" placeholder="Buscar no catálogo" aria-label="Buscar no catálogo" autocomplete="off">
     <button type="button" id="lc-close" aria-label="Fechar catálogo" autofocus>×</button>
   </header>
+  <nav class="lc-rail" aria-label="Categorias do catálogo">
+    <button type="button" id="lc-prev" aria-label="Categorias anteriores" aria-controls="lc-group">‹</button>
+    <div id="lc-group" role="toolbar" aria-label="Filtrar por categoria"></div>
+    <button type="button" id="lc-next" aria-label="Próximas categorias" aria-controls="lc-group">›</button>
+  </nav>
   <section class="lc-grid">
     <nav id="lc-list" aria-label="Itens do catálogo"></nav>
     <p id="lc-empty" role="status" hidden>Nenhum item encontrado nesta categoria.</p>

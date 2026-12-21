@@ -1,4 +1,4 @@
-// Index metadata up front. Generate geometry only when a record is selected.
+// Index local inventory records, then render a sample per category and the selected model.
 (function () {
   'use strict';
   const localImage = path => /^\/images\/lote\/[\w/-]+\.(jpe?g|webp|png)$/i.test(path);
@@ -12,8 +12,8 @@
     const models = new Map();
     const groups = new Map();
     const items = [];
-    function group(id, label, section) {
-      groups.set(id, { id, label, section, count: 0 });
+    function group(id, label) {
+      groups.set(id, { id, label, count: 0 });
     }
     function add(item) {
       const category = groups.get(item.group);
@@ -24,8 +24,8 @@
         item.category, item.place].join(' '));
       items.push(item);
     }
-    group('structures', 'Estruturas', 'Lote');
-    group('objects', 'Objetos e instrumentos', 'Lote');
+    group('structures', 'Estruturas');
+    group('objects', 'Objetos e instrumentos');
     const structures = D.getStructureTargets();
     const parts = D.getCatalogParts();
     const photos = { ...options.structurePhotos,
@@ -49,27 +49,30 @@
         kind: 'structure', id: model.id, row: {}, title: model.label, model, photo,
         point, target, place: parent && parent.label });
     }
-    for (const g of Lote.BIODIVERSITY_GROUPS) group(g.id, g.label, 'Biodiversidade');
+    for (const g of Lote.BIODIVERSITY_GROUPS) group(g.id, g.label);
     for (const row of records) {
-      if (!groups.has(row.grupo_id)) group(row.grupo_id, row.grupo_id, 'Biodiversidade');
+      if (!groups.has(row.grupo_id)) group(row.grupo_id, row.grupo_id);
       const detail = ['flores', 'frutos'].includes(row.grupo_id);
       const host = plants.find(p => p.id === row.planta_id);
-      if (host && !byPlant.has(host.id)) byPlant.set(host.id, row);
+      // An animal can be recorded on a host tree. Show the animal itself
+      // and reserve the tree's reference photo for a botanical observation.
+      const living = detail || nature.kindOf(row) ? row : host;
+      if (host && (detail || living === host) && !byPlant.has(host.id)) byPlant.set(host.id, row);
       const model = models.get(row.id) ||
         (row.grupo_id === 'construcoes' && row.id.startsWith('atelie-') && structures.find(s => s.id === 'atelie'));
       add({ group: row.grupo_id, kind: 'bio', id: row.id, row, title: row.nome_popular,
-        photo: row, model, detail, host, living: detail || nature.kindOf(row) || host,
+        photo: row, model, detail, host, living,
         point: Lote.parsePlantPins(row)[0] || (host && Lote.parsePlantPins(host)[0]),
         place: [host && host.nome_popular, row.local_lote].filter(Boolean).join(' · ') });
     }
     for (const row of plants) {
       const id = 'plant-' + row.categoria_id;
-      if (!groups.has(id)) group(id, options.categories[row.categoria_id]?.nome_categoria || row.categoria_id, 'Plantas');
+      if (!groups.has(id)) group(id, options.categories[row.categoria_id]?.nome_categoria || row.categoria_id);
       const pins = Lote.parsePlantPins(row);
       for (const point of pins.length ? pins : [null]) {
         const pinIndex = point ? point.index : 0;
         const title = row.nome_popular + (pins.length > 1 ? ' #' + (pinIndex + 1) : '');
-        add({ group: id, kind: 'plant', id: row.id, row, title, living: true, point, pinIndex,
+        add({ group: id, kind: 'plant', id: row.id, row, title, living: row, point, pinIndex,
           photo: byPlant.get(row.id), place: row.secao_lote });
       }
     }
@@ -88,7 +91,7 @@
   const photo = get('photo'), list = get('list'), group = get('group'), search = get('search');
   const whole = get('whole'), visit = get('visit'), reset = get('reset'), spin = get('spin');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let renderer, architecture, current, options, index, yaw, pitch, zoom, drag, selected;
+  let renderer, architecture, current, options, index, yaw, pitch, zoom, drag, selected, categoryId;
   let initialYaw = 0, ready = false, spinning = false, frame, previous;
   const isWhole = () => whole.getAttribute('aria-pressed') === 'true';
 
@@ -143,7 +146,41 @@
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, window.LoteNature.createAtlas(true));
     gl.generateMipmap(gl.TEXTURE_2D);
     let center, span, count, lines, lastScale;
+    function project(width, height, angle, tilt, factor) {
+      const metres = span / factor / Math.min(width, height);
+      const x = metres * width / 2, y = metres * height / 2;
+      const direction = [Math.sin(angle)*Math.cos(tilt), Math.sin(tilt), Math.cos(angle)*Math.cos(tilt)];
+      const eye = center.map((v,i) => v + direction[i]*span*3);
+      const view = D.mat4LookAt(eye, center, [0,1,0]);
+      const projection = D.mat4Ortho(-x,x,-y,y,.001,span*6);
+      gl.uniformMatrix4fv(matrix, false, D.mat4Multiply(projection, view));
+      gl.drawArrays(gl.TRIANGLES, 0, count);
+      if (lines) gl.drawArrays(gl.LINES, count, lines);
+      return metres;
+    }
     return {
+      // Draw one sheet in the shared WebGL context before uploading the
+      // selected model. Static cutouts require no extra animation loops.
+      miniatures(samples) {
+        const w = 144, h = 108, columns = 6;
+        canvas.width = w * columns;
+        canvas.height = h * Math.ceil(samples.length / columns);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        samples.forEach(({ mesh, tilt }, i) => {
+          this.upload(mesh);
+          const x = i % columns * w, y = Math.floor(i / columns) * h;
+          gl.viewport(x, canvas.height - y - h, w, h);
+          gl.enable(gl.SCISSOR_TEST);
+          gl.scissor(x, canvas.height - y - h, w, h);
+          project(w, h, mesh.yaw, tilt, 1.12);
+        });
+        gl.disable(gl.SCISSOR_TEST);
+        samples.forEach(({ icon }, i) => {
+          icon.width = w;
+          icon.height = h;
+          icon.getContext('2d').drawImage(canvas, i % columns * w, Math.floor(i / columns) * h, w, h, 0, 0, w, h);
+        });
+      },
       upload(mesh) {
         initialYaw = mesh.yaw;
         center = mesh.center;
@@ -171,15 +208,7 @@
         if (canvas.height !== Math.round(height * ratio)) canvas.height = Math.round(height * ratio);
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-        const metres = span / zoom / Math.min(width, height);
-        const x = metres * width / 2, y = metres * height / 2;
-        const direction = [Math.sin(yaw)*Math.cos(pitch), Math.sin(pitch), Math.cos(yaw)*Math.cos(pitch)];
-        const eye = center.map((v,i) => v + direction[i]*span*3);
-        const view = D.mat4LookAt(eye, center, [0,1,0]);
-        const projection = D.mat4Ortho(-x,x,-y,y,.001,span*6);
-        gl.uniformMatrix4fv(matrix, false, D.mat4Multiply(projection, view));
-        gl.drawArrays(gl.TRIANGLES, 0, count);
-        if (lines) gl.drawArrays(gl.LINES, count, lines);
+        const metres = project(width, height, yaw, pitch, zoom);
         if (lastScale === metres) return;
         lastScale = metres;
         const maxMm = Math.min(width*.42, 104) * metres * 1000;
@@ -235,19 +264,18 @@
       current.group === 'flores' || current.group === 'insetos' ? .86 : .41;
     setZoom(1);
   }
-  function meshFor(item) {
+  function meshFor(item, fullPlant = false) {
     if (item.model) {
       if (!architecture) architecture = D.buildCatalogArchitecture();
       return architecture(item.model.id, item.model.yaw);
     }
     if (!item.living) return null;
-    const row = item.kind === 'bio' && !item.detail && item.host ? item.host : item.row;
-    return D.buildLivingMesh(row, {
-      ...options.scene(), whole: isWhole(), parsePins: Lote.parsePlantPins, pinIndex: item.pinIndex
+    return D.buildLivingMesh(item.living, {
+      ...options.scene(), whole: fullPlant, parsePins: Lote.parsePlantPins, pinIndex: item.pinIndex
     });
   }
   function updateMesh() {
-    const mesh = meshFor(current);
+    const mesh = meshFor(current, isWhole());
     if (mesh && !renderer) renderer = makeRenderer();
     ready = !!(renderer && mesh);
     get('model').hidden = !ready && !get('original').hidden;
@@ -315,6 +343,7 @@
     architecture = index = current = selected = drag = options = null;
     ready = false;
     list.replaceChildren();
+    group.replaceChildren();
   });
   visit.addEventListener('click', () => {
     const { kind, row, point, id, title, target, pinIndex } = current;
@@ -366,8 +395,8 @@
   function showItems(id) {
     const term = normalize(search.value);
     const matches = index.items.filter(item => {
-      const included = group.value === 'all' || item.group === group.value ||
-        (group.value === 'models' && item.hasModel) || (group.value === 'photos' && !item.hasModel);
+      const included = categoryId === 'all' || item.group === categoryId ||
+        (categoryId === 'models' && item.hasModel) || (categoryId === 'photos' && !item.hasModel);
       return included && item.search.includes(term);
     });
     const target = matches.find(item => item.id === id) || matches[0];
@@ -413,44 +442,128 @@
     list.appendChild(results);
     select(target, active);
   }
-  list.addEventListener('keydown', e => {
-    if (!selected) return;
+  function moveFocus(e) {
+    const selected = e.target, container = e.currentTarget;
+    if (selected.parentElement !== container) return;
     const next = { ArrowUp: selected.previousElementSibling, ArrowLeft: selected.previousElementSibling,
       ArrowDown: selected.nextElementSibling, ArrowRight: selected.nextElementSibling,
-      Home: list.firstElementChild, End: list.lastElementChild }[e.key];
+      Home: container.firstElementChild, End: container.lastElementChild }[e.key];
     if (!next || !next.focus) return;
     e.preventDefault();
     next.focus();
     next.click();
-  });
-  group.addEventListener('change', () => { search.value = ''; showItems(); });
+  }
+  list.addEventListener('keydown', moveFocus);
+  group.addEventListener('keydown', moveFocus);
   search.addEventListener('input', () => showItems());
+
+  // Compact names for the rail. Each specimen is resolved against the live
+  // inventory so an imported replacement still gets a representative icon.
+  const samples = {
+    all: ['Tudo', 'dome'],
+    flores: ['Flores', 'girassol-aframe'],
+    frutos: ['Frutos', 'fruto-tangerina-ponkan'],
+    structures: ['Estruturas', 'main-house'],
+    objects: ['Objetos', 'digital-piano-88'],
+    insetos: ['Insetos', 'mariposa-imperial'],
+    fauna: ['Fauna', 'fauna-tucano-bico-verde'],
+    fungos: ['Fungos', 'fungo-chapeu-estriado'],
+    hortalicas: ['Horta', 'horta-babosa-aloe'],
+    marcenaria: ['Marcenaria', 'atelie-ukulele-bambu-artesanal'],
+    construcoes: ['Construções', 'atelie-fachada-espinha-peixe'],
+    'plant-citricas': ['Cítricas', 'tangerina-ponkan'],
+    'plant-rosaceas-temperadas': ['Temperadas', 'pessego-branco'],
+    'plant-madeireiras-palmeiras-nozes': ['Matrizes', 'palmeira-azul'],
+    'plant-viticultura': ['Videiras', 'uva-1-isabel'],
+    'plant-tropicais-subtropicais': ['Tropicais', 'manga-2022'],
+    'plant-nativas-mata-atlantica-cerrado': ['Nativas', 'jabuticaba-preta'],
+    'plant-especiarias-estimulantes': ['Especiarias', 'cardamomo'],
+    'plant-amazonicas-sombreadas': ['Amazônicas', 'cacau'],
+    'plant-pequenas-frutas-berries': ['Berries', 'framboesa-autumn-bliss'],
+    'plant-bananeiras-musaceas': ['Bananeiras', 'banana-maca'],
+    models: ['Com 3D', 'miter-saw'],
+    photos: ['Só fotos', 'horta-beterraba-domo']
+  };
+  function chooseGroup(button, id) {
+    categoryId = button.dataset.group;
+    for (const control of group.children) {
+      control.tabIndex = control === button ? 0 : -1;
+      control.setAttribute('aria-pressed', String(control === button));
+    }
+    search.value = '';
+    showItems(id || samples[categoryId]?.[1]);
+    button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    status.textContent = button.title + ' · ' + status.textContent;
+    updateArrows();
+  }
+  const prev = get('prev'), next = get('next');
+  function updateArrows() {
+    prev.disabled = group.scrollLeft <= 1;
+    next.disabled = group.scrollLeft + group.clientWidth >= group.scrollWidth - 1;
+  }
+  for (const arrow of [prev, next]) {
+    arrow.addEventListener('click', () => group.scrollBy({
+      left: (arrow === prev ? -1 : 1) * Math.max(90, group.clientWidth - 85),
+      behavior: motion.matches ? 'instant' : 'smooth'
+    }));
+  }
+  group.addEventListener('scroll', updateArrows, { passive: true });
+  new ResizeObserver(updateArrows).observe(group);
+
+  function buildRail(id) {
+    const count3d = index.items.filter(item => item.hasModel).length;
+    const filters = [
+      { id: 'all', label: 'Todas as categorias', count: index.items.length },
+      ...index.groups.values(),
+      { id: 'models', label: 'Com modelo 3D', count: count3d },
+      { id: 'photos', label: 'Somente foto', count: index.items.length - count3d }
+    ];
+    const order = Object.keys(samples);
+    filters.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+    const initial = index.items.find(r => r.id === id)?.group || 'all';
+    const sheet = [];
+    let active;
+    group.replaceChildren();
+    if (!renderer) renderer = makeRenderer();
+    for (const category of filters) {
+      if (!category.count) continue;
+      const [label, sample] = samples[category.id] || [category.label];
+      const item = index.items.find(entry => entry.id === sample) ||
+        index.items.find(entry => entry.group === category.id && entry.hasModel) ||
+        index.items.find(entry => entry.group === category.id);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.group = category.id;
+      button.title = category.label + ' · ' + category.count;
+      button.setAttribute('aria-label', category.label === label ? button.title : label + ' · ' + button.title);
+      const mesh = renderer && item && meshFor(item);
+      const icon = document.createElement(mesh ? 'canvas' : 'img');
+      icon.setAttribute('aria-hidden', 'true');
+      if (mesh) {
+        const tilt = ['flores','insetos'].includes(item.group) ? .9 : .36;
+        sheet.push({ mesh, icon, tilt });
+      } else {
+        icon.alt = '';
+        if (localImage(item?.photo?.thumb_url)) icon.src = item.photo.thumb_url;
+      }
+      const count = document.createElement('span');
+      count.textContent = category.count;
+      button.append(icon, label, count);
+      button.addEventListener('click', () => chooseGroup(button));
+      group.append(button);
+      if (category.id === initial) active = button;
+    }
+    if (sheet.length) renderer.miniatures(sheet);
+    chooseGroup(active, id);
+  }
+
   window.LoteCatalog = {
     open(config, id) {
       options = config;
       index = catalogIndex(options, D, Lote, window.LoteNature);
-      const count3d = index.items.filter(item => item.hasModel).length;
-      group.replaceChildren(
-        new Option('Todas as categorias (' + index.items.length + ')', 'all'),
-        new Option('Com modelo 3D (' + count3d + ')', 'models'),
-        new Option('Somente foto (' + (index.items.length - count3d) + ')', 'photos')
-      );
-      const sections = new Map();
-      for (const category of index.groups.values()) {
-        if (!category.count) continue;
-        if (!sections.has(category.section)) {
-          const section = document.createElement('optgroup');
-          section.label = category.section;
-          sections.set(category.section, section);
-          group.append(section);
-        }
-        sections.get(category.section).append(new Option(category.label + ' (' + category.count + ')', category.id));
-      }
-      group.value = index.items.find(r => r.id === id)?.group || 'all';
-      search.value = '';
       spinning = !motion.matches && !options.scene().paused;
       dialog.showModal();
-      showItems(id);
+      buildRail(id);
     }
   };
 })();

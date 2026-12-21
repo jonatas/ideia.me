@@ -120,4 +120,17 @@ test('Catalog indexes every category, model and map pin without assigning geomet
   assert.equal(lookup('digital-piano-88').point.y, lookup('main-house').model.z - 1);
   assert.ok(lookup('atelie').search.includes('atelie'));
   assert.equal(lookup('horta-beterraba-domo').hasModel, false);
+  assert.equal(lookup('horta-babosa-aloe').living.id, 'babosa-2022');
+  assert.equal(lookup('fauna-tucano-bico-verde').living.id, 'fauna-tucano-bico-verde');
+  assert.equal(lookup('lagarta-do-limoeiro').living.id, 'lagarta-do-limoeiro');
+});
+
+test('Catalog exposes category samples as a keyboard toolbar above the results', () => {
+  const dialog = fs.readFileSync(path.join(root, '_includes/lote-catalog.html'), 'utf8');
+  assert.doesNotMatch(dialog, /<select\b|role="combobox"/);
+  assert.match(dialog, /id="lc-group" role="toolbar"/);
+  assert.ok(dialog.indexOf('id="lc-group"') < dialog.indexOf('id="lc-list"'));
+  for (const id of ['prev', 'next']) {
+    assert.match(dialog, new RegExp('id="lc-' + id + '" aria-label="[^"]+" aria-controls="lc-group"'));
+  }
 });
