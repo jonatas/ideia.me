@@ -1458,14 +1458,15 @@
     var plantYr = Number(plant && plant.ano_base) || 2026;
     var yrMatch = seg.match(/(20\d\d)/);
     if (yrMatch) plantYr = Number(yrMatch[1]);
-    var monthFrac = 0.50;
+    var monthFrac = 0.50, plantMonth = 7;
     for (var mi = 0; mi < PT_MONTH_FRAC.length; mi++) {
       if (seg.indexOf(PT_MONTH_FRAC[mi][0]) !== -1) {
+        plantMonth = mi + 1;
         monthFrac = PT_MONTH_FRAC[mi][1];
         break;
       }
     }
-    return { plantYr: plantYr, monthFrac: monthFrac };
+    return { plantYr: plantYr, plantMonth: plantMonth, monthKnown: monthFrac !== 0.50, monthFrac: monthFrac };
   }
 
   function computeEffectiveGrowthAge(ageYears) {
@@ -1492,7 +1493,7 @@
    * When drone-measured altura_m and/or copa_d_m exist on the pin, anchors the growth curve directly
    * to those real-world measurements while preserving smooth monotonic growth across 2022..2045.
    */
-  function computeTreeOntogeny(plant, growthYear, pinIndex) {
+  function computeTreeOntogeny(plant, growthYear, pinIndex, growthMonth) {
     var arch = classifyPlantArchitecture(plant);
     var pid = String((plant && plant.id) || '').toLowerCase();
     var yr = Number(growthYear) || 2026;
@@ -1516,8 +1517,12 @@
     if (measuredH !== null && measuredH >= adultH * 0.92) {
       adultH = Math.max(adultH, measuredH * 1.12);
     }
-    var isPrePlanting = yr < plantYr;
-    var ageYears = Math.max(0, yr + 0.97 - (plantYr + monthFrac));
+    // Map snapshots and measurements refer to December. Move back one
+    // twelfth at a time for the catalog, preserving the annual curve exactly.
+    var month = clamp(Math.round(Number(growthMonth) || 12), 1, 12);
+    var monthsSincePlanting = (yr - plantYr) * 12 + month - sched.plantMonth;
+    var isPrePlanting = monthsSincePlanting < 0;
+    var ageYears = Math.max(0, yr + 0.97 - (12 - month) / 12 - (plantYr + monthFrac));
     var ageRef = Math.max(0.015, refYr + 0.97 - (plantYr + monthFrac));
     var palm = arch.archetype === 'feather-palm' || arch.archetype === 'bismarckia-fan-palm';
     var araucaria = arch.subType === 'araucaria';
@@ -1537,8 +1542,8 @@
     }
     function anchoredSize(start, target, fraction, observed, atObservation) {
       if (observed === null) return lerp(start, target, fraction);
-      if (yr === refYr) return observed;
-      if (yr < refYr) return lerp(Math.min(start, observed), observed, fraction / Math.max(1e-9, atObservation));
+      if (yr === refYr && month === 12) return observed;
+      if (yr <= refYr) return lerp(Math.min(start, observed), observed, fraction / Math.max(1e-9, atObservation));
       var remaining = (fraction - atObservation) / Math.max(1e-9, 1 - atObservation);
       return lerp(observed, Math.max(target, observed), clamp(remaining, 0, 1));
     }
@@ -1607,6 +1612,7 @@
       mudaHeightM: Math.round(mudaH * 100) / 100,
       adultHeightM: Math.round(adultH * 100) / 100,
       ageYears: Math.round(ageYears * 100) / 100,
+      ageMonths: Math.max(0, monthsSincePlanting),
       growthFrac: Math.round(growthFrac * 1000) / 1000,
       stage: stage,
       stageLabel: stageLabel,
@@ -1703,13 +1709,13 @@
 
   // Index crown volumes once, before applying search filters. Terrain height
   // matters: an understory tree under a high clear bole need not displace its crown.
-  function indexPlantCrowns(plants, parsePins, year) {
+  function indexPlantCrowns(plants, parsePins, year, month) {
     var rows = new Map();
     var crowns = [];
     plants.forEach(function (plant) {
       var pins = parsePins(plant);
       var trees = pins.map(function (pin, index) {
-        var tree = computeTreeOntogeny(plant, year, index);
+        var tree = computeTreeOntogeny(plant, year, index, month);
         var x = Number(pin.x), z = Number(pin.y);
         if (!tree.heightM || !Number.isFinite(x) || !Number.isFinite(z)) return null;
         var y = computeTerrainElevation(x, z);
@@ -4732,8 +4738,8 @@
       var index = options.pinIndex || 0;
       var mapped = options.parsePins(row).length;
       // A local origin lets unplaced inventory be inspected without mapping it.
-      var crowns = mapped ? indexPlantCrowns(options.plants, options.parsePins, options.year)
-        : indexPlantCrowns([row], function () { return [{ x: 0, y: 0 }]; }, options.year);
+      var crowns = mapped ? indexPlantCrowns(options.plants, options.parsePins, options.year, options.month)
+        : indexPlantCrowns([row], function () { return [{ x: 0, y: 0 }]; }, options.year, options.month);
       var crown = (crowns.get(row.id) || [])[index];
       if (!crown) return null;
       var sun = computeSunState(12, options.solarDate);
@@ -4746,7 +4752,12 @@
         line = mb.lineData.length;
       });
     }
-    return fitCatalogMesh(combineBuffers([], mb.triData).subarray(tri), new Float32Array(mb.lineData.slice(line)), 0.35);
+    var mesh = fitCatalogMesh(combineBuffers([], mb.triData).subarray(tri), new Float32Array(mb.lineData.slice(line)), 0.35);
+    if (mesh && crown) {
+      mesh.growth = crown.tree;
+      mesh.season = seasonForProfile(crown.tree.profile, sun.date);
+    }
+    return mesh;
   }
 
   // Record ranges only on the first architectural selection in a catalog session.
@@ -10047,7 +10058,7 @@
       if (!workerFailed && window.Worker && optLm === window.LoteManager) {
         try {
           if (!worker) {
-            worker = new Worker('/lote/mesh-worker.js?v=71');
+            worker = new Worker('/lote/mesh-worker.js?v=72');
             worker.onmessage = function (e) {
               building = false;
               if (!meshDirty && !contextLost) acceptWorld(e.data);
@@ -11570,6 +11581,7 @@
     classifyPlantArchitecture: classifyPlantArchitecture,
     indexPlantCrowns: indexPlantCrowns,
     branchReach: branchReach,
+    parsePlantingSchedule: parsePlantingSchedule,
     computeTreeOntogeny: computeTreeOntogeny,
     computePlantSeasonState: computePlantSeasonState,
     formatPlantHeightLabel: formatPlantHeightLabel,

@@ -222,3 +222,36 @@ test('Guajuvira grows from June 2020 and Banana de Mico occupies the gap in the 
     assert.ok(Math.abs(Number(plant[coord]) - midpoint) < 0.05);
   }
 });
+
+test('Monthly growth starts at each pin’s planting month and retains December measurements', () => {
+  const cherry = plants.find(p => p.id === 'cereja-do-rio-grande');
+  assert.equal(Diorama.computeTreeOntogeny(cherry, 2026, 0, 10).ageMonths, 9);
+  assert.equal(Diorama.computeTreeOntogeny(cherry, 2026, 1, 10).heightM, 0);
+  assert.equal(Diorama.computeTreeOntogeny(cherry, 2026, 1, 11).ageMonths, 0);
+  for (const plant of plants) {
+    const count = Math.max(1, Lote.parsePlantPins(plant).length);
+    for (let i = 0; i < count; i++) {
+      const start = Diorama.parsePlantingSchedule(plant, i);
+      let height = 0, diameter = 0;
+      for (let year = start.plantYr; year <= 2045; year++) {
+        for (let m = 1; m <= 12; m++) {
+          const tree = Diorama.computeTreeOntogeny(plant, year, i, m);
+          const label = [plant.id, i, year, m].join('/');
+          assert.equal(tree.heightM > 0, year > start.plantYr || m >= start.plantMonth, label);
+          assert.ok(tree.heightM >= height && tree.crownDiameterM >= diameter, label);
+          height = tree.heightM;
+          diameter = tree.crownDiameterM;
+          if (m === 12) {
+            const annual = Diorama.computeTreeOntogeny(plant, year, i);
+            assert.equal(height, annual.heightM, label);
+            assert.equal(diameter, annual.crownDiameterM, label);
+            if (year === tree.referenceYear) {
+              if (tree.measuredHeightM !== null) assert.equal(height, tree.measuredHeightM, label);
+              if (tree.measuredCrownDiameterM !== null) assert.equal(diameter, tree.measuredCrownDiameterM, label);
+            }
+          }
+        }
+      }
+    }
+  }
+});
