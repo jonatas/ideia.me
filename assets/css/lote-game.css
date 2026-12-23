@@ -1618,6 +1618,257 @@
   min-height: 44px;
 }
 
+/* Biodiversity Field Guide, Eco-Role Badges, Rank Banner & Curiosity Quizzes */
+.pg-eco-role-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.72rem;
+  margin-bottom: 0.55rem;
+  border-radius: 12px;
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  background-color: rgba(15, 23, 42, 0.86) !important;
+  color: #f8fafc;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.pg-fact-curiosity {
+  background-color: rgba(30, 58, 138, 0.45) !important;
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #e0f2fe;
+}
+
+.pg-quiz-box {
+  padding: 0.72rem 0.85rem;
+  margin-bottom: 0.75rem;
+  border-radius: 14px;
+  border: 1px solid rgba(168, 85, 247, 0.52);
+  background-color: rgba(30, 27, 75, 0.68) !important;
+}
+
+.pg-quiz-head {
+  font-size: 0.82rem;
+  color: #e9d5ff;
+  margin-bottom: 0.35rem;
+}
+
+.pg-quiz-q {
+  margin: 0 0 0.55rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.35;
+}
+
+.pg-quiz-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.pg-quiz-opt {
+  min-height: 40px;
+  padding: 0.42rem 0.75rem;
+  border-radius: 11px;
+  border: 1px solid rgba(148, 163, 184, 0.38);
+  background-color: rgba(15, 23, 42, 0.88) !important;
+  color: #f1f5f9;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, transform 0.12s ease;
+}
+
+.pg-quiz-opt:hover {
+  border-color: #fde047;
+  transform: translateX(2px);
+}
+
+.pg-quiz-opt:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 2px;
+}
+
+.pg-quiz-opt.is-correct {
+  border-color: #34d399;
+  background-color: rgba(6, 95, 70, 0.90) !important;
+  color: #ecfdf5;
+}
+
+.pg-quiz-opt.is-wrong {
+  border-color: #fb923c;
+  background-color: rgba(124, 45, 18, 0.65) !important;
+  color: #ffedd5;
+}
+
+.pg-quiz-feedback {
+  margin-top: 0.48rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  line-height: 1.35;
+}
+
+.pg-quiz-feedback.is-ok {
+  color: #6ee7b7;
+}
+
+.pg-quiz-feedback.is-retry {
+  color: #fdba74;
+}
+
+.pg-rank-banner {
+  padding: 0.68rem 0.88rem;
+  margin-bottom: 0.75rem;
+  border-radius: 14px;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  background-image: linear-gradient(135deg, rgba(6, 78, 59, 0.68), rgba(30, 41, 59, 0.92));
+}
+
+.pg-rank-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.92rem;
+  color: #fef3c7;
+  margin-bottom: 0.4rem;
+}
+
+.pg-rank-stats {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.pg-rank-sub {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #fde68a;
+}
+
+.pg-role-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+  margin-bottom: 0.72rem;
+}
+
+.pg-role-chip {
+  min-height: 34px;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background-color: rgba(30, 41, 59, 0.85) !important;
+  color: #e2e8f0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pg-role-chip[aria-pressed="true"] {
+  border-color: #6ee7b7;
+  background-color: rgba(6, 95, 70, 0.92) !important;
+  color: #ecfdf5;
+}
+
+.pg-role-chip:focus-visible {
+  outline: 2px solid #fde047;
+  outline-offset: 2px;
+}
+
+.pg-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.58rem;
+  margin-bottom: 0.4rem;
+}
+
+.pg-guide-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.55rem;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background-color: rgba(30, 41, 59, 0.78) !important;
+  color: #f1f5f9;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.pg-guide-card:hover {
+  transform: translateY(-2px);
+  border-color: #fde047;
+}
+
+.pg-guide-card.is-studied {
+  border-color: rgba(52, 211, 153, 0.72);
+  background-image: linear-gradient(155deg, rgba(6, 78, 59, 0.45), rgba(15, 23, 42, 0.92));
+}
+
+.pg-guide-thumb {
+  width: 60px;
+  height: 60px;
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: #0f172a !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.9rem;
+  flex-shrink: 0;
+}
+
+.pg-guide-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pg-guide-body {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.pg-guide-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+  line-height: 1.2;
+  color: #f8fafc;
+}
+
+.pg-guide-star {
+  color: #fbbf24;
+  flex-shrink: 0;
+}
+
+.pg-guide-role {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #6ee7b7;
+  margin: 0.16rem 0;
+}
+
+.pg-guide-snip {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.28;
+  color: #cbd5e1;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 .pg-sunset-actions .pg-secondary-btn {
   flex: 0 1 auto;
   min-height: 44px;

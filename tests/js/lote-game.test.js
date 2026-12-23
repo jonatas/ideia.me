@@ -293,3 +293,56 @@ test('sunset high-altitude quest unlocks real drone photo for butterfly/toucan/b
   assert.equal(Game.saveGameState(storage, s1), true);
   assert.equal(Game.loadGameState(storage, 'pt').sunsetPhotoUnlocked, true);
 });
+
+test('LoteBioEdu covers 24 real _data/lote.csv species, 6 eco roles, 14 card quizzes, and rank rewards', () => {
+  const BioEdu = require('../../assets/js/lote-bio-edu.js');
+  const csvText = fs.readFileSync(path.join(__dirname, '..', '..', '_data', 'lote.csv'), 'utf8');
+
+  assert.equal(BioEdu.ROLE_ORDER.length, 6);
+  for (const rid of BioEdu.ROLE_ORDER) {
+    const role = BioEdu.getRole(rid);
+    assert.ok(role.emoji && role.label.en && role.label.pt && role.summary.en && role.summary.pt);
+  }
+
+  assert.equal(BioEdu.BIO_GUIDE.length, 24);
+  for (const entry of BioEdu.BIO_GUIDE) {
+    assert.ok(csvText.includes(`,${entry.csvId},`), `BIO_GUIDE csvId missing in _data/lote.csv: ${entry.csvId}`);
+    assert.ok(BioEdu.ECO_ROLES[entry.role], `Invalid role on ${entry.csvId}`);
+    assert.ok(entry.name.en && entry.name.pt && entry.superpower.en && entry.superpower.pt);
+    assert.ok(entry.curiosity.en && entry.curiosity.pt && entry.gardenTip.en && entry.gardenTip.pt);
+    assert.ok(Number.isFinite(entry.x) && Number.isFinite(entry.z));
+  }
+
+  for (const sticker of Game.STICKERS) {
+    const q = BioEdu.getQuizForCard(sticker.id);
+    assert.ok(q, `Missing quiz for sticker: ${sticker.id}`);
+    assert.equal(q.options.length, 3);
+    assert.ok(q.answerIdx >= 0 && q.answerIdx < 3);
+    assert.ok(q.q.en && q.q.pt && q.explain.en && q.explain.pt);
+  }
+
+  assert.ok(BioEdu.POLLINATION_TIPS.length >= 4);
+  assert.ok(BioEdu.BERRY_FACTS.length >= 3);
+  assert.ok(BioEdu.pickMayaTip(false, 1).en && BioEdu.pickMayaTip(true, 1).pt);
+
+  const s0 = Game.createInitialState('pt');
+  const st1 = Game.markBioStudied(s0, 'louva-a-deus');
+  assert.equal(st1.isNew, true);
+  assert.equal(st1.state.natureStars, 1);
+  assert.equal(Game.markBioStudied(st1.state, 'louva-a-deus').isNew, false);
+
+  const q1 = Game.markQuizSolved(st1.state, 'bee');
+  assert.equal(q1.isNew, true);
+  assert.equal(q1.state.natureStars, 3);
+  assert.equal(Game.markQuizSolved(q1.state, 'bee').isNew, false);
+
+  const rank = BioEdu.getExplorerRank(15);
+  assert.equal(rank.current.title.en, 'Friend of Bugs');
+
+  const storage = createMemoryStorage();
+  assert.equal(Game.saveGameState(storage, q1.state), true);
+  const reloaded = Game.loadGameState(storage, 'en');
+  assert.deepEqual(reloaded.bioStudiedIds, ['louva-a-deus']);
+  assert.deepEqual(reloaded.quizzesSolvedIds, ['bee']);
+  assert.equal(reloaded.natureStars, 3);
+});

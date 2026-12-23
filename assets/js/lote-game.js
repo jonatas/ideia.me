@@ -7,11 +7,11 @@
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
-    module.exports = factory();
+    module.exports = factory(require('./lote-bio-edu.js'));
   } else {
-    root.LoteGame = factory();
+    root.LoteGame = factory(root.LoteBioEdu || null);
   }
-})(typeof self !== 'undefined' ? self : this, function () {
+})(typeof self !== 'undefined' ? self : this, function (BioEdu) {
   'use strict';
 
   var STORAGE_KEY = 'paradise_explorer_state_v1';
@@ -24,6 +24,27 @@
       gameTitle: 'Paradise Explorer',
       exitGame: 'Exit',
       album: 'Cards',
+      guideTab: 'Guide',
+      guideTitle: 'Biodiversity Field Guide',
+      guideSubtitle: 'Discover the real job of every insect, spider, mushroom, and bird living on this land!',
+      guideFilterAll: 'All',
+      guideStarsLabel: '{stars} Stars',
+      guideStudiedLabel: '{done}/{total} studied',
+      guideQuizLabel: '{done}/{total} quizzes',
+      guideNextRank: 'Next rank at {stars} ★',
+      guideMaxRank: 'Top Explorer Rank!',
+      guideRoleLabel: 'Eco Job:',
+      guideSuperpowerLabel: 'Superpower',
+      guideCuriosityLabel: 'Curiosity',
+      guideTipLabel: 'Garden Tip',
+      guideStudiedBadge: 'Studied',
+      guideNewBadge: '+1 ★ New!',
+      guideSpotBtn: 'Curiosity: {name}',
+      quizTitle: 'Quick Curiosity Quiz (+2 ★)',
+      quizSolvedBadge: 'Quiz Solved!',
+      quizTryAgain: 'Almost! Try another answer — you’ve got this!',
+      quizBonusMsg: 'Brilliant! +{bonus} Nature Stars earned!',
+      starsEarnedMsg: '+{n} ★',
       menuBtn: 'Menu',
       menuTitle: 'Paradise Explorer Menu',
       domeBuilderLink: 'Open 7m Dome Builder App',
@@ -166,6 +187,27 @@
       gameTitle: 'Explorador de Paraíso',
       exitGame: 'Sair',
       album: 'Cartas',
+      guideTab: 'Guia',
+      guideTitle: 'Guia da Biodiversidade',
+      guideSubtitle: 'Descubra a função real de cada inseto, aranha, cogumelo e ave que vive nesta terra!',
+      guideFilterAll: 'Todos',
+      guideStarsLabel: '{stars} Estrelas',
+      guideStudiedLabel: '{done}/{total} estudados',
+      guideQuizLabel: '{done}/{total} quizzes',
+      guideNextRank: 'Próximo nível em {stars} ★',
+      guideMaxRank: 'Nível Máximo de Explorador!',
+      guideRoleLabel: 'Função Ecológica:',
+      guideSuperpowerLabel: 'Superpoder',
+      guideCuriosityLabel: 'Curiosidade',
+      guideTipLabel: 'Dica p/ o Jardim',
+      guideStudiedBadge: 'Estudado',
+      guideNewBadge: '+1 ★ Novo!',
+      guideSpotBtn: 'Curiosidade: {name}',
+      quizTitle: 'Quiz Rápido de Curiosidade (+2 ★)',
+      quizSolvedBadge: 'Quiz Acertado!',
+      quizTryAgain: 'Quase lá! Tente outra opção — você consegue!',
+      quizBonusMsg: 'Brilhante! +{bonus} Estrelas da Natureza!',
+      starsEarnedMsg: '+{n} ★',
       menuBtn: 'Menu',
       menuTitle: 'Menu do Explorador',
       domeBuilderLink: 'Abrir App Dome Builder (7m)',
@@ -1166,6 +1208,9 @@
       foundIds: [],
       mosaicFoundIds: [],
       pollinations: 0,
+      bioStudiedIds: [],
+      quizzesSolvedIds: [],
+      natureStars: 0,
       customSeeds: [],
       tileDomeRoofStage: 0,
       sunsetPhotoUnlocked: false,
@@ -1205,6 +1250,10 @@
       STICKERS.forEach(function (s) { validIds[s.id] = true; });
       var validMosaicIds = {};
       MOSAIC_HUNT.forEach(function (m) { validMosaicIds[m.id] = true; });
+      var validBioIds = {};
+      if (BioEdu && Array.isArray(BioEdu.BIO_GUIDE)) {
+        BioEdu.BIO_GUIDE.forEach(function (b) { validBioIds[b.csvId] = true; });
+      }
       var validCreatures = {};
       CREATURES.forEach(function (c) { validCreatures[c.id] = true; });
       var cleanFound = Array.isArray(parsed.foundIds)
@@ -1213,6 +1262,12 @@
       var cleanMosaic = Array.isArray(parsed.mosaicFoundIds)
         ? Array.from(new Set(parsed.mosaicFoundIds.filter(function (id) { return validMosaicIds[id]; })))
         : [];
+      var cleanBio = Array.isArray(parsed.bioStudiedIds)
+        ? Array.from(new Set(parsed.bioStudiedIds.filter(function (id) { return validBioIds[id]; })))
+        : [];
+      var cleanQuizzes = Array.isArray(parsed.quizzesSolvedIds)
+        ? Array.from(new Set(parsed.quizzesSolvedIds.filter(function (id) { return validIds[id]; })))
+        : [];
       return {
         version: 1,
         lang: parsed.lang === 'pt' ? 'pt' : (parsed.lang === 'en' ? 'en' : fallback.lang),
@@ -1220,6 +1275,9 @@
         foundIds: cleanFound,
         mosaicFoundIds: cleanMosaic,
         pollinations: Math.max(0, Math.floor(Number(parsed.pollinations) || 0)),
+        bioStudiedIds: cleanBio,
+        quizzesSolvedIds: cleanQuizzes,
+        natureStars: Math.max(0, Math.floor(Number(parsed.natureStars) || 0)),
         customSeeds: sanitizeSeeds(parsed.customSeeds),
         tileDomeRoofStage: Math.max(0, Math.min(4, Math.floor(Number(parsed.tileDomeRoofStage) || 0))),
         sunsetPhotoUnlocked: Boolean(parsed.sunsetPhotoUnlocked),
@@ -1241,6 +1299,9 @@
         foundIds: Array.isArray(state.foundIds) ? state.foundIds : [],
         mosaicFoundIds: Array.isArray(state.mosaicFoundIds) ? state.mosaicFoundIds : [],
         pollinations: Math.max(0, Math.floor(Number(state.pollinations) || 0)),
+        bioStudiedIds: Array.isArray(state.bioStudiedIds) ? state.bioStudiedIds : [],
+        quizzesSolvedIds: Array.isArray(state.quizzesSolvedIds) ? state.quizzesSolvedIds : [],
+        natureStars: Math.max(0, Math.floor(Number(state.natureStars) || 0)),
         customSeeds: sanitizeSeeds(state.customSeeds),
         tileDomeRoofStage: Math.max(0, Math.min(4, Math.floor(Number(state.tileDomeRoofStage) || 0))),
         sunsetPhotoUnlocked: Boolean(state.sunsetPhotoUnlocked),
@@ -1271,6 +1332,31 @@
   function setCreatureState(state, creatureId) {
     var c = getCreature(creatureId);
     return Object.assign({}, state, { creatureId: c.id });
+  }
+
+  function awardStars(state, amount) {
+    var add = Math.max(0, Math.floor(Number(amount) || 0));
+    return Object.assign({}, state, { natureStars: Math.max(0, (Number(state.natureStars) || 0) + add) });
+  }
+
+  function markBioStudied(state, csvId) {
+    if (!state || !csvId || !BioEdu || !BioEdu.getBioEntry(csvId)) return { state: state, isNew: false };
+    var list = Array.isArray(state.bioStudiedIds) ? state.bioStudiedIds : [];
+    if (list.indexOf(csvId) >= 0) return { state: state, isNew: false };
+    return {
+      state: awardStars(Object.assign({}, state, { bioStudiedIds: list.concat([csvId]) }), 1),
+      isNew: true
+    };
+  }
+
+  function markQuizSolved(state, cardId) {
+    if (!state || !cardId || !BioEdu || !BioEdu.getQuizForCard(cardId)) return { state: state, isNew: false };
+    var list = Array.isArray(state.quizzesSolvedIds) ? state.quizzesSolvedIds : [];
+    if (list.indexOf(cardId) >= 0) return { state: state, isNew: false };
+    return {
+      state: awardStars(Object.assign({}, state, { quizzesSolvedIds: list.concat([cardId]) }), 2),
+      isNew: true
+    };
   }
 
   function resetProgress(state) {
@@ -1755,6 +1841,12 @@
     var activeBerry = null;
     var activeMosaic = null;
     var activeFlower = null;
+    var lastActiveBioGuide = null;
+    var activeBioFactEntry = null;
+    var guideFilterRole = 'all';
+    var mayaTipCounter = 0;
+    var pollTipCounter = 0;
+    var berryFactCounter = 0;
     var carryingPollen = null; // { id, name }
     var rideDestLabel = '';
     var rideArrivedAnnounced = false;
@@ -1939,7 +2031,12 @@
 
       if (announceIt) {
         toyAudio.playMorph(creature.soundPitch);
-        var msg = tr('mayaMorphed', { name: creature.emoji + ' ' + creature.name[state.lang], note: creature.note[state.lang] });
+        var crRoleInfo = BioEdu && BioEdu.CREATURE_ROLES && BioEdu.CREATURE_ROLES[creature.id];
+        var crRoleBadge = crRoleInfo ? BioEdu.getRole(crRoleInfo.role) : null;
+        var baseMsg = tr('mayaMorphed', { name: creature.emoji + ' ' + creature.name[state.lang], note: creature.note[state.lang] });
+        var msg = crRoleBadge
+          ? baseMsg + ' — ' + crRoleBadge.emoji + ' ' + crRoleBadge.label[state.lang] + ': ' + crRoleInfo.tip[state.lang]
+          : baseMsg;
         mayaMsg.textContent = msg;
         clearNode(mayaActions);
         if (creature.showKaleShortcut) {
@@ -1966,6 +2063,8 @@
       syncStaticLabels();
       if (activeModal === 'welcome') openWelcomeModal();
       else if (activeModal === 'album') openAlbumModal();
+      else if (activeModal === 'guide') openGuideModal(guideFilterRole);
+      else if (activeModal === 'biofact' && activeBioFactEntry) openBioFactModal(activeBioFactEntry);
       else if (activeModal === 'drum') openDrumModal();
       else if (activeModal === 'plant') openPlantModal();
       else if (activeModal === 'timeline') openTimelineModal();
@@ -1985,7 +2084,7 @@
       btnExit.setAttribute('aria-label', tr('exitGame'));
       menuLabel.textContent = tr('menuBtn') + ' ' + state.foundIds.length + '/' + STICKERS.length;
       btnMenu.setAttribute('aria-label', tr('menuTitle') + ' (' + state.foundIds.length + '/' + STICKERS.length + ')');
-      btnMenu.setAttribute('aria-pressed', String(activeModal === 'album' || activeModal === 'plant' || activeModal === 'timeline' || activeModal === 'drum' || activeModal === 'build-tab' || buildOpen));
+      btnMenu.setAttribute('aria-pressed', String(activeModal === 'album' || activeModal === 'guide' || activeModal === 'plant' || activeModal === 'timeline' || activeModal === 'drum' || activeModal === 'build-tab' || buildOpen));
 
       var night = isNightHour(getSunHour());
       var atSunset = isSunsetHour(getSunHour(), getSunsetHour());
@@ -2179,6 +2278,22 @@
           }
         }
       }
+      var activeBioGuide = null;
+      if (BioEdu && Array.isArray(BioEdu.BIO_GUIDE)) {
+        var bestBioDist = 3.9;
+        var studiedSet = {};
+        (state.bioStudiedIds || []).forEach(function (id) { studiedSet[id] = true; });
+        for (var bgi = 0; bgi < BioEdu.BIO_GUIDE.length; bgi++) {
+          var bg = BioEdu.BIO_GUIDE[bgi];
+          if (studiedSet[bg.csvId]) continue;
+          var bgCoords = livePos[bg.csvId] || bg;
+          var bgDist = Math.hypot(bgCoords.x - pose.x, bgCoords.z - pose.z);
+          if (bgDist < bestBioDist) {
+            bestBioDist = bgDist;
+            activeBioGuide = bg;
+          }
+        }
+      }
       if (rideSt && rideSt.active) {
         discoverPrompt.hidden = true;
       } else if (activeFlower) {
@@ -2195,6 +2310,10 @@
         discoverEmoji.textContent = currentNearby.sticker.emoji;
         discoverText.textContent = tr('snapBtn') + ' ' + currentNearby.sticker.title[state.lang];
         discoverPrompt.hidden = Boolean(activeModal || buildOpen);
+      } else if (activeBioGuide) {
+        discoverEmoji.textContent = activeBioGuide.emoji;
+        discoverText.textContent = tr('guideSpotBtn', { name: activeBioGuide.name[state.lang] });
+        discoverPrompt.hidden = Boolean(activeModal || buildOpen);
       } else if (activeBerry) {
         discoverEmoji.textContent = '🍓';
         discoverText.textContent = tr('nibbleBerryBtn');
@@ -2202,6 +2321,7 @@
       } else {
         discoverPrompt.hidden = true;
       }
+      lastActiveBioGuide = activeBioGuide;
 
       currentQuest = computeNextQuest(state.foundIds, STICKERS, sunHour, pose, livePos);
       if (currentQuest.complete) {
@@ -2331,9 +2451,63 @@
       }
       media.appendChild(el('span', { className: 'pg-reveal-stamp' }, tr(isNew ? 'newSticker' : 'alreadyFound')));
       pokeFrame.appendChild(media);
+
+      var bioEntry = BioEdu && BioEdu.getBioEntry ? BioEdu.getBioEntry(sticker.csvId) : null;
+      if (bioEntry) {
+        var rInfo = BioEdu.getRole(bioEntry.role);
+        var roleStrip = el('div', { className: 'pg-eco-role-pill' });
+        roleStrip.style.borderColor = rInfo.color;
+        roleStrip.appendChild(el('span', null, rInfo.emoji + ' ' + tr('guideRoleLabel') + ' ' + rInfo.label[state.lang]));
+        pokeFrame.appendChild(roleStrip);
+      }
+
       pokeFrame.appendChild(el('div', { className: 'pg-fact-box' }, sticker.fact[state.lang]));
       pokeFrame.appendChild(el('div', { className: 'pg-challenge-box' }, tr('challengePrefix') + ' ' + sticker.challenge[state.lang]));
       modalCard.appendChild(pokeFrame);
+
+      // Interactive 1-tap Mini Curiosity Quiz (+2 Nature Stars!)
+      var quizData = BioEdu && BioEdu.getQuizForCard ? BioEdu.getQuizForCard(sticker.id) : null;
+      if (quizData) {
+        var alreadySolved = (state.quizzesSolvedIds || []).indexOf(sticker.id) >= 0;
+        var quizBox = el('div', { className: 'pg-quiz-box' });
+        var qHead = el('div', { className: 'pg-quiz-head' });
+        qHead.appendChild(el('strong', null, '🧠 ' + tr(alreadySolved ? 'quizSolvedBadge' : 'quizTitle')));
+        quizBox.appendChild(qHead);
+        quizBox.appendChild(el('p', { className: 'pg-quiz-q' }, quizData.q[state.lang]));
+        var qOpts = el('div', { className: 'pg-quiz-opts' });
+        var qFeedback = el('div', { className: 'pg-quiz-feedback', 'aria-live': 'polite' },
+          alreadySolved ? '✅ ' + quizData.explain[state.lang] : '');
+        quizData.options.forEach(function (opt, oIdx) {
+          var ob = el('button', {
+            type: 'button',
+            className: 'pg-quiz-opt' + (alreadySolved && oIdx === quizData.answerIdx ? ' is-correct' : '')
+          }, opt[state.lang]);
+          ob.addEventListener('click', function () {
+            if (oIdx === quizData.answerIdx) {
+              var qRes = markQuizSolved(state, sticker.id);
+              state = qRes.state;
+              persist();
+              ob.classList.add('is-correct');
+              qHead.firstChild.textContent = '🧠 ' + tr('quizSolvedBadge');
+              qFeedback.className = 'pg-quiz-feedback is-ok';
+              qFeedback.textContent = (qRes.isNew ? '⭐ ' + tr('quizBonusMsg', { bonus: 2 }) + ' ' : '✅ ') + quizData.explain[state.lang];
+              ensureSoundActiveForInstrument();
+              toyAudio.playFanfare();
+              announce(qFeedback.textContent);
+              syncStaticLabels();
+            } else {
+              ob.classList.add('is-wrong');
+              qFeedback.className = 'pg-quiz-feedback is-retry';
+              qFeedback.textContent = '💡 ' + tr('quizTryAgain');
+              announce(qFeedback.textContent);
+            }
+          });
+          qOpts.appendChild(ob);
+        });
+        quizBox.appendChild(qOpts);
+        quizBox.appendChild(qFeedback);
+        modalCard.appendChild(quizBox);
+      }
 
       // Offline Family Voice Note strip (IndexedDB + native MediaRecorder, zero backend)
       var voiceStrip = el('div', { className: 'pg-voice-strip' });
@@ -2453,6 +2627,7 @@
     function makeHubTabs(activeKey) {
       var tabs = [
         { key: 'album', icon: '🃏', label: tr('album') + ' ' + state.foundIds.length + '/' + STICKERS.length, open: openAlbumModal },
+        { key: 'guide', icon: '🔍', label: tr('guideTab') + ' ' + ((state.bioStudiedIds || []).length) + '/' + (BioEdu ? BioEdu.BIO_GUIDE.length : 0), open: function () { openGuideModal(guideFilterRole); } },
         { key: 'plant', icon: '🪴', label: tr('plantBtn'), open: openPlantModal },
         { key: 'build-tab', icon: '🔨', label: tr('buildBtn'), open: openBuildTabModal },
         { key: 'timeline', icon: '🌱', label: tr('timeline'), open: openTimelineModal },
@@ -2606,6 +2781,181 @@
       c3.appendChild(domeLink);
       grid.appendChild(c3);
 
+      modalCard.appendChild(grid);
+    }
+
+    function openBioFactModal(entry) {
+      if (!entry || !BioEdu) return;
+      activeBioFactEntry = entry;
+      var studiedRes = markBioStudied(state, entry.csvId);
+      state = studiedRes.state;
+      persist();
+      ensureSoundActiveForInstrument();
+      if (studiedRes.isNew) toyAudio.playDiscovery();
+      openModal('biofact', false);
+
+      var role = BioEdu.getRole(entry.role);
+      modalCard.appendChild(makeModalHeader(entry.emoji + ' ' + entry.name[state.lang], true));
+
+      var frame = el('div', { className: 'pg-poke-frame' });
+      var top = el('div', { className: 'pg-poke-top' });
+      top.appendChild(el('span', null, role.emoji + ' ' + role.label[state.lang].toUpperCase()));
+      top.appendChild(el('span', null, entry.scientific));
+      frame.appendChild(top);
+
+      var media = el('div', { className: 'pg-reveal-media' });
+      var rec = findBioRecord(entry.csvId);
+      var imgUrl = rec && (rec.foto_url || rec.thumb_url);
+      if (imgUrl) {
+        var img = el('img', { src: imgUrl, alt: entry.name[state.lang] });
+        img.addEventListener('error', function () {
+          clearNode(media);
+          media.appendChild(el('div', { className: 'pg-reveal-emoji-fallback', 'aria-hidden': 'true' }, entry.emoji));
+        });
+        media.appendChild(img);
+      } else {
+        media.appendChild(el('div', { className: 'pg-reveal-emoji-fallback', 'aria-hidden': 'true' }, entry.emoji));
+      }
+      media.appendChild(el('span', { className: 'pg-reveal-stamp' },
+        tr(studiedRes.isNew ? 'guideNewBadge' : 'guideStudiedBadge')));
+      frame.appendChild(media);
+
+      var roleBox = el('div', { className: 'pg-eco-role-pill' });
+      roleBox.style.borderColor = role.color;
+      roleBox.appendChild(el('span', null, role.emoji + ' ' + role.summary[state.lang]));
+      frame.appendChild(roleBox);
+
+      frame.appendChild(el('div', { className: 'pg-fact-box' }, '⚡ ' + tr('guideSuperpowerLabel') + ': ' + entry.superpower[state.lang]));
+      frame.appendChild(el('div', { className: 'pg-fact-box pg-fact-curiosity' }, '✨ ' + tr('guideCuriosityLabel') + ': ' + entry.curiosity[state.lang]));
+      frame.appendChild(el('div', { className: 'pg-challenge-box' }, '💚 ' + tr('guideTipLabel') + ': ' + entry.gardenTip[state.lang]));
+      modalCard.appendChild(frame);
+
+      var actions = el('div', { className: 'd-flex gap-2 flex-wrap' });
+      var goBtn = el('button', { type: 'button', className: 'pg-secondary-btn' }, '🧭 ' + tr('visitSpot'));
+      goBtn.addEventListener('click', function () {
+        closeModal();
+        var v = getViewer();
+        if (v && typeof v.focusWorldPoint === 'function') {
+          v.focusWorldPoint(entry.x, entry.z, 9.0, {
+            syncBothModes: true,
+            standDistanceM: 2.6,
+            observation: rec || undefined
+          });
+        }
+        updateProximityAndQuest();
+      });
+      var guideBtn = el('button', { type: 'button', className: 'pg-secondary-btn' }, '🔍 ' + tr('guideTab'));
+      guideBtn.addEventListener('click', function () { openGuideModal(guideFilterRole); });
+      var okBtn = el('button', { type: 'button', className: 'pg-primary-cta flex-grow-1' }, tr('awesomeBtn'));
+      okBtn.addEventListener('click', closeModal);
+      actions.appendChild(goBtn);
+      actions.appendChild(guideBtn);
+      actions.appendChild(okBtn);
+      modalCard.appendChild(actions);
+      announce(entry.name[state.lang] + ' — ' + entry.superpower[state.lang]);
+    }
+
+    function openGuideModal(roleFilter) {
+      if (!BioEdu) return;
+      guideFilterRole = roleFilter || 'all';
+      openModal('guide', true);
+      modalCard.appendChild(makeModalHeader('🎒 ' + tr('menuTitle'), true));
+      modalCard.appendChild(makeHubTabs('guide'));
+
+      var stars = Math.max(0, Number(state.natureStars) || 0);
+      var rankInfo = BioEdu.getExplorerRank(stars);
+      var rankBanner = el('div', { className: 'pg-rank-banner' });
+      var rankTitle = el('div', { className: 'pg-rank-title' });
+      rankTitle.appendChild(el('strong', null, rankInfo.current.emoji + ' ' + rankInfo.current.title[state.lang]));
+      rankTitle.appendChild(el('span', { className: 'pg-rank-stats' },
+        '⭐ ' + tr('guideStarsLabel', { stars: stars }) + ' · ' +
+        tr('guideStudiedLabel', { done: (state.bioStudiedIds || []).length, total: BioEdu.BIO_GUIDE.length }) + ' · ' +
+        tr('guideQuizLabel', { done: (state.quizzesSolvedIds || []).length, total: STICKERS.length })));
+      rankBanner.appendChild(rankTitle);
+
+      var pct = rankInfo.next
+        ? Math.round(((stars - rankInfo.current.minStars) / Math.max(1, rankInfo.next.minStars - rankInfo.current.minStars)) * 100)
+        : 100;
+      var track = el('div', { className: 'pg-progress-track mb-1' });
+      var fill = el('div', { className: 'pg-progress-fill' });
+      fill.style.width = Math.max(4, Math.min(100, pct)) + '%';
+      track.appendChild(fill);
+      rankBanner.appendChild(track);
+      rankBanner.appendChild(el('div', { className: 'pg-rank-sub' },
+        rankInfo.next ? tr('guideNextRank', { stars: rankInfo.next.minStars }) : '🎉 ' + tr('guideMaxRank')));
+      modalCard.appendChild(rankBanner);
+
+      // Role filter chips
+      var filterRow = el('div', { className: 'pg-role-filters', role: 'group', 'aria-label': tr('guideRoleLabel') });
+      var allChip = el('button', {
+        type: 'button',
+        className: 'pg-role-chip',
+        'aria-pressed': String(guideFilterRole === 'all')
+      }, '🌈 ' + tr('guideFilterAll') + ' (' + BioEdu.BIO_GUIDE.length + ')');
+      allChip.addEventListener('click', function () { openGuideModal('all'); });
+      filterRow.appendChild(allChip);
+
+      BioEdu.ROLE_ORDER.forEach(function (rid) {
+        var rMeta = BioEdu.getRole(rid);
+        var count = BioEdu.BIO_GUIDE.filter(function (b) { return b.role === rid; }).length;
+        var chip = el('button', {
+          type: 'button',
+          className: 'pg-role-chip',
+          'aria-pressed': String(guideFilterRole === rid)
+        }, rMeta.emoji + ' ' + rMeta.label[state.lang] + ' (' + count + ')');
+        chip.addEventListener('click', function () { openGuideModal(rid); });
+        filterRow.appendChild(chip);
+      });
+      modalCard.appendChild(filterRow);
+
+      // Show role summary when filtered
+      if (guideFilterRole !== 'all') {
+        var activeRole = BioEdu.getRole(guideFilterRole);
+        var roleSum = el('div', { className: 'pg-eco-role-pill mb-2' });
+        roleSum.style.borderColor = activeRole.color;
+        roleSum.appendChild(el('span', null, activeRole.emoji + ' ' + activeRole.summary[state.lang]));
+        modalCard.appendChild(roleSum);
+      }
+
+      var studiedSet = {};
+      (state.bioStudiedIds || []).forEach(function (id) { studiedSet[id] = true; });
+      var filtered = guideFilterRole === 'all'
+        ? BioEdu.BIO_GUIDE
+        : BioEdu.BIO_GUIDE.filter(function (b) { return b.role === guideFilterRole; });
+
+      var grid = el('div', { className: 'pg-guide-grid' });
+      filtered.forEach(function (entry) {
+        var r = BioEdu.getRole(entry.role);
+        var studied = Boolean(studiedSet[entry.csvId]);
+        var card = el('button', {
+          type: 'button',
+          className: 'pg-guide-card' + (studied ? ' is-studied' : '')
+        });
+        var thumb = el('div', { className: 'pg-guide-thumb' });
+        var rec = findBioRecord(entry.csvId);
+        var url = rec && (rec.thumb_url || rec.foto_url);
+        if (url) {
+          var im = el('img', { src: url, alt: entry.name[state.lang], loading: 'lazy' });
+          im.addEventListener('error', function () {
+            clearNode(thumb);
+            thumb.textContent = entry.emoji;
+          });
+          thumb.appendChild(im);
+        } else {
+          thumb.textContent = entry.emoji;
+        }
+        card.appendChild(thumb);
+        var body = el('div', { className: 'pg-guide-body' });
+        var titleRow = el('div', { className: 'pg-guide-title' });
+        titleRow.appendChild(el('strong', null, entry.emoji + ' ' + entry.name[state.lang]));
+        if (studied) titleRow.appendChild(el('span', { className: 'pg-guide-star' }, '★'));
+        body.appendChild(titleRow);
+        body.appendChild(el('div', { className: 'pg-guide-role' }, r.emoji + ' ' + r.label[state.lang]));
+        body.appendChild(el('p', { className: 'pg-guide-snip' }, entry.superpower[state.lang]));
+        card.appendChild(body);
+        card.addEventListener('click', function () { openBioFactModal(entry); });
+        grid.appendChild(card);
+      });
       modalCard.appendChild(grid);
     }
 
@@ -3176,6 +3526,19 @@
       });
       mayaActions.appendChild(rideHeadBtn);
 
+      if (BioEdu) {
+        var guideBtnMini = el('button', { type: 'button', className: 'pg-btn-mini' }, '🔍 ' + tr('guideTab'));
+        guideBtnMini.addEventListener('click', function () {
+          mayaBubble.hidden = true;
+          openGuideModal('all');
+        });
+        mayaActions.appendChild(guideBtnMini);
+
+        var tipObj = BioEdu.pickMayaTip(isNightHour(getSunHour()), mayaTipCounter);
+        mayaTipCounter += 1;
+        mayaMsg.textContent = mayaMsg.textContent + '\n💡 ' + tipObj[state.lang];
+      }
+
       if (mayaTimer) window.clearTimeout(mayaTimer);
       mayaTimer = window.setTimeout(function () { mayaBubble.hidden = true; }, 22000);
       announce(mayaMsg.textContent + (mayaDirPill.hidden ? '' : ' ' + mayaDirText.textContent));
@@ -3204,11 +3567,15 @@
         if (carryingPollen && carryingPollen.id !== activeFlower.id) {
           var fromName = carryingPollen.name[state.lang];
           var toName = activeFlower.name[state.lang];
-          state = Object.assign({}, state, { pollinations: (state.pollinations || 0) + 1 });
+          state = awardStars(Object.assign({}, state, { pollinations: (state.pollinations || 0) + 1 }), 2);
           carryingPollen = { id: activeFlower.id, name: activeFlower.name };
           persist();
           toyAudio.playFanfare();
-          showShortMayaToast('🌸 ' + tr('pollinatedMsg', { from: fromName, to: toName, count: state.pollinations }));
+          var pTip = (BioEdu && BioEdu.POLLINATION_TIPS && BioEdu.POLLINATION_TIPS.length)
+            ? ' 💡 ' + BioEdu.POLLINATION_TIPS[pollTipCounter % BioEdu.POLLINATION_TIPS.length][state.lang]
+            : '';
+          pollTipCounter += 1;
+          showShortMayaToast('🌸 ' + tr('pollinatedMsg', { from: fromName, to: toName, count: state.pollinations }) + ' (+2 ★)' + pTip);
         } else {
           carryingPollen = { id: activeFlower.id, name: activeFlower.name };
           toyAudio.playDiscovery();
@@ -3219,35 +3586,53 @@
       }
       if (activeMosaic) {
         var mList = Array.isArray(state.mosaicFoundIds) ? state.mosaicFoundIds.slice() : [];
-        if (mList.indexOf(activeMosaic.id) === -1) mList.push(activeMosaic.id);
-        state = Object.assign({}, state, { mosaicFoundIds: mList });
+        var isNewMosaic = mList.indexOf(activeMosaic.id) === -1;
+        if (isNewMosaic) {
+          mList.push(activeMosaic.id);
+          state = awardStars(Object.assign({}, state, { mosaicFoundIds: mList }), 2);
+        }
         persist();
         ensureSoundActiveForInstrument();
+        var mEco = (BioEdu && BioEdu.MOSAIC_ECO_FACTS && BioEdu.MOSAIC_ECO_FACTS[activeMosaic.id])
+          ? ' 💡 ' + BioEdu.MOSAIC_ECO_FACTS[activeMosaic.id][state.lang]
+          : '';
         if (mList.length === MOSAIC_HUNT.length) {
           toyAudio.playFanfare();
-          showShortMayaToast('🏆 ' + tr('mosaicAllDone'));
+          showShortMayaToast('🏆 ' + tr('mosaicAllDone') + (isNewMosaic ? ' (+2 ★)' : '') + mEco);
         } else {
           toyAudio.playDiscovery();
           showShortMayaToast(activeMosaic.emoji + ' ' + tr('mosaicFoundMsg', {
             name: activeMosaic.name[state.lang],
             found: mList.length,
             total: MOSAIC_HUNT.length
-          }));
+          }) + (isNewMosaic ? ' (+2 ★)' : '') + mEco);
         }
         updateProximityAndQuest();
         return true;
       }
+      if (!currentNearby && lastActiveBioGuide) {
+        openBioFactModal(lastActiveBioGuide);
+        return true;
+      }
       if (!currentNearby && activeBerry) {
         berryNibbles += 1;
+        if (berryNibbles === 1) {
+          state = awardStars(state, 1);
+          persist();
+        }
         ensureSoundActiveForInstrument();
         toyAudio.playDiscovery();
-        showShortMayaToast(tr('berryNibbleMsg', { count: berryNibbles }));
+        var bFact = (BioEdu && BioEdu.BERRY_FACTS && BioEdu.BERRY_FACTS.length)
+          ? ' 💡 ' + BioEdu.BERRY_FACTS[berryFactCounter % BioEdu.BERRY_FACTS.length][state.lang]
+          : '';
+        berryFactCounter += 1;
+        showShortMayaToast(tr('berryNibbleMsg', { count: berryNibbles }) + (berryNibbles === 1 ? ' (+1 ★)' : '') + bFact);
         return true;
       }
       if (!currentNearby) return false;
       var sticker = currentNearby.sticker;
       var res = unlockSticker(state, sticker.id);
-      state = res.state;
+      state = res.isNew ? awardStars(res.state, 3) : res.state;
       persist();
       if (state.foundIds.length === STICKERS.length && res.isNew) toyAudio.playFanfare();
       else toyAudio.playDiscovery();
@@ -3316,7 +3701,7 @@
 
     btnExit.addEventListener('click', stop);
     btnMenu.addEventListener('click', function () {
-      if (activeModal === 'album' || activeModal === 'plant' || activeModal === 'build-tab' || activeModal === 'timeline' || activeModal === 'drum') {
+      if (activeModal === 'album' || activeModal === 'guide' || activeModal === 'biofact' || activeModal === 'plant' || activeModal === 'build-tab' || activeModal === 'timeline' || activeModal === 'drum') {
         closeModal();
       } else {
         openAlbumModal();
@@ -3422,7 +3807,7 @@
       } else if (lower === 'e') {
         var vNow = getViewer();
         var ridingNow = vNow && typeof vNow.getMayaRideState === 'function' && vNow.getMayaRideState().active;
-        if (ridingNow || currentNearby || activeBerry || activeMosaic || activeFlower) {
+        if (ridingNow || currentNearby || activeBerry || activeMosaic || activeFlower || lastActiveBioGuide) {
           ev.preventDefault(); ev.stopPropagation();
           collectNearby();
         }
@@ -3482,6 +3867,9 @@
     loadGameState: loadGameState,
     saveGameState: saveGameState,
     unlockSticker: unlockSticker,
+    awardStars: awardStars,
+    markBioStudied: markBioStudied,
+    markQuizSolved: markQuizSolved,
     setLang: setLang,
     setCreatureState: setCreatureState,
     resetProgress: resetProgress,
