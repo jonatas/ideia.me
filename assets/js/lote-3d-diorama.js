@@ -440,7 +440,7 @@
     houseSurrounding: {
       acGreenRoofHouse: { x: 82.85, z: 31.85, livingGreenRoof: true, louverSlats: 16, acCondenserInside: true },
       taipaDePedras: { start: [80.30, 33.05], end: [85.58, 33.88], lengthM: 5.34, heightMeters: 1.08 },
-      mayaDoghouse: { x: 98.45, z: 31.15, roofTone: 'light-blue-zinc', waterBowl: true },
+      mayaDoghouse: { x: 100.75, z: 32.60, roofTone: 'light-blue-zinc', waterBowl: true },
       northSandstonePatio: { steppedDomeTransition: true }
     },
     circolozao: {
@@ -6683,45 +6683,14 @@
         mb.addCylinder(potP[0], potP[1], potP[2], 0.08, 0.11, 0.14, 6, [0.62, 0.34, 0.20, 1.0], 0);
         mb.addLowPolySphere(potP[0], potP[1] + 0.18, potP[2], 0.12, 0.09, 0.12, 3, 5, [0.22, 0.52, 0.24, 1.0], 0);
       }
-      // 4) Front Courtyard Outdoor Wicker Lounge Set on Green Lawn between South Terrace & Bamboo Organ (s02_courtyard_top & s02_lounge_south_wall!)
-      //    - Reclining wicker chaise lounger (espreguiçadeira) + 3 woven wicker armchairs + round glass-top patio table!
-      var chLPos = [91.05, computeTerrainElevation(91.05, 34.10), 34.10];
-      mb.addBox(chLPos[0], chLPos[1] + 0.24, chLPos[2], 0.68, 0.08, 1.82, 0.36, wickerDark, 0, ink);
-      mb.addBox(chLPos[0] - 0.22, chLPos[1] + 0.44, chLPos[2] + 0.58, 0.66, 0.42, 0.07, 0.36, wickerDark, 0, ink);
-      var lawnChairs = [[91.95, 34.95, -0.18], [92.65, 35.15, -0.10], [93.35, 35.20, 0.22]];
-      for (var lc = 0; lc < lawnChairs.length; lc++) {
-        var lcx = lawnChairs[lc][0], lcz = lawnChairs[lc][1], lcy = computeTerrainElevation(lcx, lcz), lcr = lawnChairs[lc][2];
-        mb.addBox(lcx, lcy + 0.36, lcz, 0.52, 0.06, 0.50, lcr, wickerDark, 0, ink);
-        mb.addBox(lcx, lcy + 0.42, lcz + 0.21, 0.52, 0.44, 0.06, lcr, wickerDark, 0, ink);
-        mb.addLine([lcx - 0.22, lcy, lcz - 0.20], [lcx - 0.22, lcy + 0.36, lcz - 0.20], silverTrim);
-        mb.addLine([lcx + 0.22, lcy, lcz - 0.20], [lcx + 0.22, lcy + 0.36, lcz - 0.20], silverTrim);
-        mb.addLine([lcx - 0.22, lcy, lcz + 0.20], [lcx - 0.22, lcy + 0.36, lcz + 0.20], silverTrim);
-        mb.addLine([lcx + 0.22, lcy, lcz + 0.20], [lcx + 0.22, lcy + 0.36, lcz + 0.20], silverTrim);
-      }
+      // 4) Keep ONLY the real round glass-top patio table (gTblX/Z) and real fieldstone (89.65, 35.05);
+      //    removed phantom chaise bed, 3 armchairs, blue box, brick hoop w/ yellow wires & gray cylinder (2026-12-23 review!)
       var gTblX = 93.42, gTblZ = 34.42, gTblY = computeTerrainElevation(gTblX, gTblZ);
       mb.addCylinder(gTblX, gTblY, gTblZ, 0.04, 0.04, 0.66, 5, silverTrim, 0);
       mb.addCylinder(gTblX, gTblY + 0.66, gTblZ, 0.44, 0.44, 0.025, 10, [0.76, 0.88, 0.92, 0.62], 0);
-      // Cobalt-Blue Lounge Chair tucked cleanly at SE interior corner, leaving the SE Terraço entrance unobstructed!
-      var blueChair = hPt(2.74, 0.08, 7.18);
-      mb.addBox(blueChair[0], hY + 0.08, blueChair[2], 0.56, 0.34, 0.58, houseYaw - 0.35, [0.10, 0.44, 0.82, 1.0], 0, woodDark);
 
       if (mb.catalog) mb.catalog.end('main-house');
-      // (SW Terraço entrance apron & curbs are now unified directly inside STONE_WALKWAY_POLYLINES[4] + [1] in buildWalkwayMesh,
-      //  eliminating the stale pre-drone checkered stub at (84.60, 28.55) and all crossing internal curbs!)
-      // Scanned Front Lawn Circular Brick & Bamboo Garden Dome Hoop (X=88.8, Z=33.6, Ø 1.45m) + Boulders + West Timber Pergola Enclosure (X=82.2, Z=30.8)!
-      var hoopCx = 88.85, hoopCz = 33.65, hoopGy = computeTerrainElevation(hoopCx, hoopCz);
-      mb.addCylinder(hoopCx, hoopGy - 0.06, hoopCz, 0.74, 0.76, 0.24, 10, terracottaBrick, 0);
-      mb.addCylinder(hoopCx, hoopGy + 0.16, hoopCz, 0.64, 0.64, 0.04, 10, [0.24, 0.17, 0.12, 1.0], 0);
-      for (var hpA = 0; hpA < 4; hpA++) {
-        var hAng = (hpA / 4) * Math.PI;
-        var hx0 = hoopCx + Math.cos(hAng) * 0.68, hz0 = hoopCz + Math.sin(hAng) * 0.68;
-        var hx1 = hoopCx - Math.cos(hAng) * 0.68, hz1 = hoopCz - Math.sin(hAng) * 0.68;
-        var hTop = [hoopCx, hoopGy + 0.74, hoopCz];
-        mb.addLine([hx0, hoopGy + 0.18, hz0], hTop, [0.84, 0.76, 0.52, 0.90]);
-        mb.addLine(hTop, [hx1, hoopGy + 0.18, hz1], [0.84, 0.76, 0.52, 0.90]);
-      }
-      var ring2Gy = computeTerrainElevation(90.55, 35.30);
-      mb.addCylinder(90.55, ring2Gy - 0.05, 35.30, 0.52, 0.54, 0.26, 9, [0.58, 0.56, 0.52, 1.0], 0);
+      // Real fieldstone boulder on the front lawn (89.65, 35.05)
       mb.addLowPolySphere(89.65, computeTerrainElevation(89.65, 35.05) + 0.12, 35.05, 0.28, 0.18, 0.24, 3, 6, [0.68, 0.48, 0.28, 1.0], 0);
 
       // SW Small House of the Air Conditioning w/ Living Green Roof ('Casinha do AC com Teto Verde') + 16-Slat Wooden Louver Door
@@ -7333,8 +7302,8 @@
 
       if (mb.catalog) mb.catalog.begin('doghouse');
       // Maya's Scanned Cedar Doghouse w/ Light-Blue Pitched Zinc Roof, Dark Arched Doorway & White Ceramic Water Bowl
-      // on the East Courtyard Lawn beside the East Throat Curb (98.45, 31.15 — house_surrounding_lote_xz.jpg & house_surrounding_facade_A.jpg!)
-      var dogCx = 98.45, dogCz = 31.15, dogYaw = -0.58;
+      // Positioned 1.20m from garage-main-post-west (101.79, 33.23) behind the heliconias (z=30.1..30.5), aligned with front facade!
+      var dogCx = 100.75, dogCz = 32.60, dogYaw = 0.08;
       var dogY = computeTerrainElevation(dogCx, dogCz);
       mb.addBox(dogCx, dogY - 0.08, dogCz, 0.92, 0.74, 1.12, dogYaw, [0.74, 0.45, 0.19, 1.0], 0, ink);
       var dogDoorX = dogCx - Math.sin(dogYaw) * 0.57, dogDoorZ = dogCz + Math.cos(dogYaw) * 0.57;
@@ -7387,15 +7356,12 @@
         var bladeCol = (sv % 2 === 0) ? [0.16, 0.50, 0.22, 1.0] : [0.26, 0.60, 0.25, 1.0];
         mb.addCylinder(svWorld[0], svGroundY, svWorld[2], 0.085, 0.015, 0.56 + (sv % 4) * 0.11, 4, bladeCol, 0);
       }
-      // SE Corner Outdoor Standpipe Faucet, Translucent Glass Demijohn & Scanned Blue Rainwater Barrel (94.68, 30.48 — verified_zoom_a_lado.jpg!)
+      // SE Corner Outdoor Standpipe Faucet & Glass Demijohn (removed phantom blue rainwater barrel per 2026-12-23 review!)
       var tapPos = hPt(3.26, 0.0, 5.85), bottlePos = hPt(3.38, 0.0, 6.26);
       var tapGy = computeTerrainElevation(tapPos[0], tapPos[2]);
       mb.addCylinder(tapPos[0], tapGy, tapPos[2], 0.025, 0.025, 0.62, 5, [0.22, 0.24, 0.28, 1.0], 0);
       mb.addLowPolySphere(bottlePos[0], tapGy + 0.22, bottlePos[2], 0.16, 0.22, 0.16, 4, 7, [0.76, 0.88, 0.92, 0.68], 0);
       mb.addCylinder(bottlePos[0], tapGy + 0.40, bottlePos[2], 0.045, 0.04, 0.12, 6, [0.80, 0.90, 0.94, 0.75], 0);
-      var seBarrelY = computeTerrainElevation(94.68, 30.48);
-      mb.addCylinder(94.68, seBarrelY, 30.48, 0.24, 0.25, 0.68, 8, [0.08, 0.42, 0.84, 1.0], 0);
-      mb.addCylinder(94.68, seBarrelY + 0.66, 30.48, 0.255, 0.255, 0.04, 8, [0.05, 0.28, 0.62, 1.0], 0);
 
       if (mb.catalog) mb.catalog.begin('main-house');
       // Stainless Steel Wood-Stove Chimney Flue emerging between the 10-panel & 3-panel arrays + Ridge-Peak Starlink Dish on Second Roof!
@@ -7469,15 +7435,7 @@
       var pilY = computeTerrainElevation(100.42, 25.25);
       mb.addBox(100.42, pilY - 0.11, 25.25, 0.46, 0.93, 0.46, 0.12, terracottaBrick, 0, ink);
       mb.addCylinder(100.42, pilY + 0.82, 25.25, 0.38, 0.06, 0.22, 4, [0.72, 0.36, 0.18, 1.0], 0);
-      // Giant Golden-Bamboo Organ-Pipe Planters seated smoothly on the sloped garden border (paraiso-2025-aug-bamboo-organ-planters.jpg!)
-      for (var bop = 0; bop < 7; bop++) {
-        var bxOp = 94.8 + bop * 0.26;
-        var bzOp = 25.4 - bop * 0.12;
-        var byOp = computeTerrainElevation(bxOp, bzOp);
-        var bHeight = 0.28 + bop * 0.11;
-        mb.addCylinder(bxOp, byOp, bzOp, 0.10, 0.10, bHeight, 7, [0.80, 0.60, 0.24, 1.0], 0);
-        mb.addLowPolySphere(bxOp, byOp + bHeight + 0.05, bzOp, 0.11, 0.07, 0.11, 3, 5, [0.22, 0.64, 0.28, 1.0], 0);
-      }
+      // (Removed phantom vertical bamboo-organ-pipe planter row beside Maya per 2026-12-23 review)
 
       // --- B. Ø 6,0 m Geodesic Dome Greenhouse (cx=100.15, cz=18.85, r=3.0m) ---
       beginStruct('dome', 100.15, 18.85);
@@ -9285,18 +9243,66 @@
         );
       }
 
-      // Natural Ø 1.16m ring of 12 warm ochre & basalt boulders + white wood-ash bed + crossed logs & glowing campfire!
-      for (var fSt = 0; fSt < 12; fSt++) {
-        var fStA = (fSt / 12) * Math.PI * 2;
-        mb.addLowPolySphere(
-          fCx + Math.cos(fStA) * 0.58, fY + 0.14, fCz + Math.sin(fStA) * 0.58,
-          0.20, 0.16, 0.18, 3, 5, (fSt % 2 === 0) ? [0.64, 0.44, 0.24, 1.0] : [0.38, 0.32, 0.29, 1.0], 0
+      // Helper: sculpted outward-normal fieldstone boulder so sunlit top & side faces NEVER shade black!
+      function addFieldStone(cx, cy, cz, rx, ry, rz, yaw, col, jitter) {
+        var nSeg = 7;
+        var cY = Math.cos(yaw || 0), sY = Math.sin(yaw || 0);
+        function xform(lx, ly, lz) {
+          return [cx + lx * cY - lz * sY, cy + ly, cz + lx * sY + lz * cY];
+        }
+        var j = jitter || 0.08;
+        var topRing = [], midRing = [], botRing = [];
+        for (var si = 0; si < nSeg; si++) {
+          var a = (si / nSeg) * Math.PI * 2;
+          var rMod = 1 + Math.sin(a * 3 + (yaw || 0) * 2.1) * j;
+          var rTop = 0.64 * rMod;
+          var rMid = 1.00 * rMod;
+          var rBot = 0.90 * rMod;
+          topRing.push(xform(Math.cos(a) * rx * rTop, ry * (0.94 + Math.cos(a * 2) * 0.06), Math.sin(a) * rz * rTop));
+          midRing.push(xform(Math.cos(a) * rx * rMid, ry * 0.36, Math.sin(a) * rz * rMid));
+          botRing.push(xform(Math.cos(a) * rx * rBot, -ry * 0.55, Math.sin(a) * rz * rBot));
+        }
+        var topC = xform(0, ry * 1.08, 0);
+        for (var sk = 0; sk < nSeg; sk++) {
+          var sn = (sk + 1) % nSeg;
+          // CCW winding viewed from OUTSIDE guarantees outward-facing normals!
+          mb.addTri(topC, topRing[sn], topRing[sk], col, 11);
+          mb.addQuad(topRing[sk], topRing[sn], midRing[sn], midRing[sk], col, 11);
+          mb.addQuad(midRing[sk], midRing[sn], botRing[sn], botRing[sk], [col[0] * 0.80, col[1] * 0.80, col[2] * 0.80, 1.0], 11);
+        }
+      }
+
+      // Full closed Ø 1.16m double-course ring of warm ochre & basalt fieldstones (zero black gaps!) + white wood-ash bed + crossed logs & glowing campfire!
+      var firePalette = [
+        [0.72, 0.50, 0.28, 1.0],
+        [0.54, 0.45, 0.38, 1.0],
+        [0.64, 0.42, 0.24, 1.0],
+        [0.46, 0.43, 0.40, 1.0]
+      ];
+      // Lower interlocking course: 16 boulders closing 100% of the perimeter
+      for (var fSt = 0; fSt < 16; fSt++) {
+        var fStA = (fSt / 16) * Math.PI * 2;
+        var fR = 0.57 + ((fSt % 3) - 1) * 0.015;
+        addFieldStone(
+          fCx + Math.cos(fStA) * fR, fY + 0.08, fCz + Math.sin(fStA) * fR,
+          0.175 + (fSt % 2) * 0.025, 0.145 + (fSt % 3) * 0.018, 0.165,
+          fStA + 0.3, firePalette[fSt % firePalette.length], 0.10
         );
       }
-      mb.addCylinder(fCx, fY + 0.03, fCz, 0.48, 0.48, 0.10, 10, [0.76, 0.75, 0.73, 1.0], 0); // white wood-ash core!
-      mb.addBox(fCx, fY + 0.15, fCz, 0.74, 0.10, 0.12, 0.45, woodDark, 0);
-      mb.addBox(fCx, fY + 0.17, fCz, 0.74, 0.10, 0.12, -0.55, woodWarm, 0);
-      mb.addLowPolySphere(fCx, fY + 0.50, fCz, 0.33, 0.46, 0.33, 4, 6, [1.0, 0.48, 0.10, 0.96], 8);
+      // Upper staggered coping stones for a rich, solid stacked fire-pit rim
+      for (var fCp = 0; fCp < 10; fCp++) {
+        var fCpA = ((fCp + 0.5) / 10) * Math.PI * 2;
+        var fCR = 0.585 + ((fCp % 2) ? 0.018 : -0.012);
+        addFieldStone(
+          fCx + Math.cos(fCpA) * fCR, fY + 0.205, fCz + Math.sin(fCpA) * fCR,
+          0.195 + (fCp % 3) * 0.015, 0.095 + (fCp % 2) * 0.022, 0.155,
+          fCpA + 0.15, firePalette[(fCp + 1) % firePalette.length], 0.09
+        );
+      }
+      mb.addCylinder(fCx, fY + 0.03, fCz, 0.46, 0.46, 0.11, 14, [0.78, 0.76, 0.73, 1.0], 0); // white wood-ash core!
+      mb.addBox(fCx, fY + 0.16, fCz, 0.68, 0.10, 0.12, 0.45, woodDark, 0);
+      mb.addBox(fCx, fY + 0.18, fCz, 0.68, 0.10, 0.12, -0.55, woodWarm, 0);
+      mb.addLowPolySphere(fCx, fY + 0.52, fCz, 0.31, 0.44, 0.31, 4, 6, [1.0, 0.48, 0.10, 0.96], 8);
 
       // Low herbaceous tufts tucked along the +1.30m taipa stone crest
       for (var mlI = 1; mlI < 14; mlI += 3) {
@@ -9313,11 +9319,12 @@
       for (var nrI = 0; nrI < neRings.length; nrI++) {
         var nr = neRings[nrI];
         var nrY = computeTerrainElevation(nr.x, nr.z);
-        for (var nrs = 0; nrs < 8; nrs++) {
-          var nra = (nrs / 8) * Math.PI * 2;
-          mb.addLowPolySphere(
-            nr.x + Math.cos(nra) * (nr.diameterM * 0.5), nrY + 0.10, nr.z + Math.sin(nra) * (nr.diameterM * 0.5),
-            0.14, 0.12, 0.13, 3, 5, (nrs % 2 === 0) ? [0.68, 0.47, 0.25, 1.0] : [0.46, 0.44, 0.42, 1.0], 0
+        for (var nrs = 0; nrs < 10; nrs++) {
+          var nra = (nrs / 10) * Math.PI * 2;
+          addFieldStone(
+            nr.x + Math.cos(nra) * (nr.diameterM * 0.5), nrY + 0.08, nr.z + Math.sin(nra) * (nr.diameterM * 0.5),
+            0.145, 0.115, 0.135, nra + nrI,
+            firePalette[(nrs + nrI) % firePalette.length], 0.09
           );
         }
         mb.addLeafCluster(nr.x, nrY + 0.22, nr.z, 0.26, 0.18, 0.26, nrI * 0.9, 0, [0.22, 0.58, 0.24, 1.0], [0.40, 0.76, 0.28, 1.0]);
@@ -10765,15 +10772,16 @@
   /**
    * Mount interactive 3D Isometric Diorama + First-Person Walkthrough onto a stage container
    */
-  // Two triangles paint the distant sky; the terrain naturally occludes the sun.
+  // Two triangles paint the distant world-space sky; moon phase & winter constellations are fixed to the celestial sphere.
   var SKY_VERT_SRC = 'attribute vec2 aSkyPosition; varying vec2 vSky; void main(){ vSky=aSkyPosition; gl_Position=vec4(aSkyPosition,1.0,1.0); }';
   var SKY_FRAG_SRC = [
     'precision highp float;',
     'varying vec2 vSky;',
-    'uniform vec3 uForward, uRight, uUp, uSunDir, uSkyBg, uSkyMid, uSkyHorizon, uSunGlow;',
-    'uniform float uAspect, uDaylight, uTwilightGlow, uAfterglow, uTime;',
+    'uniform vec3 uForward, uRight, uUp, uSunDir, uMoonDir, uSkyBg, uSkyMid, uSkyHorizon, uSunGlow;',
+    'uniform float uAspect, uFovTan, uDaylight, uTwilightGlow, uAfterglow, uMoonPhase, uShowStars, uTime;',
+    'float starHash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453123); }',
     'void main(){',
-    ' vec3 ray=normalize(uForward + 0.554309*(vSky.x*uAspect*uRight + vSky.y*uUp));',
+    ' vec3 ray=normalize(uForward + uFovTan*(vSky.x*uAspect*uRight + vSky.y*uUp));',
     ' float elev=clamp(ray.y,0.0,1.0);',
     ' vec3 horizRay=normalize(vec3(ray.x,0.0,ray.z)+vec3(0.0001,0.0,0.0));',
     ' vec3 horizSun=normalize(vec3(uSunDir.x,0.0,uSunDir.z)+vec3(0.0001,0.0,0.0));',
@@ -10786,6 +10794,19 @@
     ' color=mix(color,mix(uSkyHorizon,uSunGlow,0.42),warmFan*uTwilightGlow*0.62);',
     ' float antiGlow=pow(1.0-sunAz,1.8)*(1.0-smoothstep(0.0,0.45,elev));',
     ' color=mix(color,uSkyMid*vec3(0.86,0.78,1.08),antiGlow*uAfterglow*0.26);',
+    ' float starVis=uShowStars*smoothstep(0.02,0.22,ray.y);',
+    ' if(starVis>0.02){',
+    '  vec2 stUv=vec2(atan(ray.z,ray.x)*42.0, asin(clamp(ray.y,-1.0,1.0))*82.0);',
+    '  vec2 stId=floor(stUv); vec2 stF=fract(stUv)-0.5;',
+    '  float h=starHash(stId);',
+    '  if(h>0.945){',
+    '   float tw=0.68+0.32*sin(uTime*2.1+h*41.0);',
+    '   float d=length(stF-(vec2(fract(h*13.7),fract(h*29.3))-0.5)*0.55);',
+    '   float pt=smoothstep(0.22,0.02,d)*tw;',
+    '   vec3 sCol=mix(vec3(0.78,0.86,1.0),vec3(1.0,0.94,0.80),fract(h*7.3));',
+    '   color+=sCol*pt*starVis*(0.55+0.95*fract(h*19.1));',
+    '  }',
+    ' }',
     ' if(ray.y>0.012){',
     '  vec2 cUv=ray.xz/(ray.y+0.16);',
     '  vec2 drift=vec2(uTime*0.008,-uTime*0.004);',
@@ -10800,13 +10821,35 @@
     '  color=mix(color,cloudCol,cloudAlpha);',
     ' }',
     ' float facing=dot(ray,uSunDir);',
-    // Slightly enlarged disc (1.2° radius) stays legible on a phone; its center is astronomical.
     ' float disc=smoothstep(0.99970,0.99986,facing);',
     ' float glow=pow(max(0.0,facing),160.0)*0.34;',
     ' float afterFan=pow(max(0.0,dot(ray,normalize(vec3(uSunDir.x,max(uSunDir.y,-0.02),uSunDir.z)))),14.0)*0.24;',
     ' float above=smoothstep(-0.0145,0.006,uSunDir.y);',
     ' color+=uSunGlow*(disc*1.65+glow)*above;',
     ' color+=mix(uSkyHorizon,uSunGlow,0.45)*afterFan*uTwilightGlow*(1.0-elev*0.65);',
+    ' float mAbove=smoothstep(-0.02,0.04,uMoonDir.y);',
+    ' float mCos=dot(ray,uMoonDir);',
+    ' float mVis=max(uShowStars,smoothstep(0.0,0.3,1.0-uDaylight)*0.55)*mAbove;',
+    ' if(mVis>0.01 && mCos>0.990){',
+    '  vec3 mRight=normalize(cross(vec3(0.0,1.0,0.0),uMoonDir));',
+    '  vec3 mUp=cross(uMoonDir,mRight);',
+    '  vec2 mp=vec2(dot(ray,mRight),dot(ray,mUp))/0.030;',
+    '  float r2=dot(mp,mp);',
+    '  float mHalo=pow(max(0.0,mCos),90.0)*0.28*mVis;',
+    '  color+=vec3(0.76,0.84,1.0)*mHalo;',
+    '  if(r2<1.0){',
+    '   float nz=sqrt(max(0.0,1.0-r2));',
+    '   vec3 mn=vec3(mp.x,mp.y,nz);',
+    '   float pAng=uMoonPhase*6.2831853;',
+    '   vec3 sunSide=normalize(vec3(sin(pAng),0.12,-cos(pAng)));',
+    '   float litM=smoothstep(-0.06,0.14,dot(mn,sunSide));',
+    '   float maria=0.88+0.12*sin(mp.x*6.5+mp.y*3.2)*cos(mp.y*5.4-mp.x*2.1);',
+    '   vec3 moonLit=vec3(0.96,0.95,0.88)*maria;',
+    '   vec3 moonDark=vec3(0.09,0.12,0.20)*maria;',
+    '   float edge=smoothstep(1.0,0.88,r2);',
+    '   color=mix(color,mix(moonDark,moonLit,litM),edge*clamp(mVis*1.2,0.0,1.0));',
+    '  }',
+    ' }',
     ' gl_FragColor=vec4(clamp(color,0.0,1.0),1.0);',
     '}'
   ].join('\n');
@@ -10854,7 +10897,7 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
       skyPosition = gl.getAttribLocation(skyProg, 'aSkyPosition');
-      ['uForward', 'uRight', 'uUp', 'uSunDir', 'uSkyBg', 'uSkyMid', 'uSkyHorizon', 'uSunGlow', 'uAspect', 'uDaylight', 'uTwilightGlow', 'uAfterglow', 'uTime'].forEach(function (name) {
+      ['uForward', 'uRight', 'uUp', 'uSunDir', 'uMoonDir', 'uSkyBg', 'uSkyMid', 'uSkyHorizon', 'uSunGlow', 'uAspect', 'uFovTan', 'uDaylight', 'uTwilightGlow', 'uAfterglow', 'uMoonPhase', 'uShowStars', 'uTime'].forEach(function (name) {
         skyUniforms[name] = gl.getUniformLocation(skyProg, name);
       });
       triProg = createProgram(gl, VERT_SRC, FRAG_SRC);
@@ -10944,6 +10987,70 @@
       headingRad: 0,
       arrived: false
     };
+    var mayaSummon = { active: false, arrived: false, headNodSec: 0 };
+    var mayaIdleModes = ['downdog', 'updog', 'sniff', 'roll', 'scratch', 'rest'];
+    var mayaIdleIdx = 0;
+    var mayaIdleTimer = 0;
+    var mayaLastActivity = '';
+    var thirdPersonMode = false;
+    var walkGroundYSmoothed = null;
+    var showConstellations = false;
+    var opticalZoom = 1.0;
+
+    function computeMoonState(sun, dateStr) {
+      var d = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) ? new Date(dateStr + 'T00:00:00Z') : new Date('2026-12-23T00:00:00Z');
+      if (!Number.isFinite(d.getTime())) d = new Date('2026-12-23T00:00:00Z');
+      var refNewMoonMs = Date.UTC(2000, 0, 6, 18, 14, 0);
+      var synodicDays = 29.53058867;
+      var ageDays = ((d.getTime() + ((sun && sun.hour) || 21) * 3600000) - refNewMoonMs) / 86400000;
+      var phase = ((ageDays / synodicDays) % 1 + 1) % 1;
+      var sd = (sun && sun.dir) || [0, -0.5, 0.86];
+      var offsetAz = (phase - 0.5) * Math.PI * 1.4;
+      var cA = Math.cos(offsetAz), sA = Math.sin(offsetAz);
+      var mx = -(sd[0] * cA - sd[2] * sA);
+      var mz = -(sd[0] * sA + sd[2] * cA);
+      var my = Math.max(-0.8, Math.min(0.95, -sd[1] * 0.88 + 0.14));
+      var mLen = Math.hypot(mx, my, mz) || 1;
+      return {
+        phase: phase,
+        dir: [mx / mLen, my / mLen, mz / mLen],
+        label: phase < 0.06 || phase > 0.94 ? 'Lua Nova'
+          : phase < 0.22 ? 'Lua Crescente'
+          : phase < 0.30 ? 'Quarto Crescente'
+          : phase < 0.45 ? 'Gibosa Crescente'
+          : phase < 0.55 ? 'Lua Cheia'
+          : phase < 0.72 ? 'Gibosa Minguante'
+          : phase < 0.80 ? 'Quarto Minguante'
+          : 'Lua Minguante'
+      };
+    }
+
+    var CONSTELLATIONS = [
+      {
+        id: 'crux', en: 'Southern Cross (Crux)', pt: 'Cruzeiro do Sul',
+        tip: { en: 'Points straight to the South Celestial Pole — our Southern compass for centuries!', pt: 'Aponta direto para o Polo Sul Celeste — nossa bússola do hemisfério sul há séculos!' },
+        stars: [[-0.22, 0.62, 0.75], [-0.24, 0.48, 0.84], [-0.30, 0.56, 0.77], [-0.15, 0.57, 0.80]],
+        edges: [[0, 1], [2, 3]]
+      },
+      {
+        id: 'orion', en: 'Orion (Three Marys)', pt: 'Órion (Três Marias)',
+        tip: { en: 'The three glowing belt stars line up straight across the night sky!', pt: 'As três estrelas alinhadas do cinturão brilham bem alto no céu!' },
+        stars: [[0.56, 0.58, 0.59], [0.66, 0.55, 0.51], [0.59, 0.49, 0.64], [0.62, 0.48, 0.62], [0.65, 0.47, 0.60], [0.57, 0.37, 0.73], [0.69, 0.36, 0.62]],
+        edges: [[0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 6], [0, 1], [5, 6]]
+      },
+      {
+        id: 'scorpius', en: 'Scorpius', pt: 'Escorpião',
+        tip: { en: 'Giant curved winter constellation with bright red star Antares at its heart!', pt: 'Constelação gigante do inverno com a estrela vermelha Antares bem no coração!' },
+        stars: [[-0.64, 0.46, -0.61], [-0.57, 0.52, -0.64], [-0.50, 0.50, -0.71], [-0.46, 0.42, -0.78], [-0.52, 0.34, -0.78], [-0.62, 0.31, -0.72], [-0.68, 0.36, -0.64]],
+        edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]]
+      },
+      {
+        id: 'canis-major', en: 'Canis Major (Sirius)', pt: 'Cão Maior (Sirius)',
+        tip: { en: 'Home to Sirius, the brightest star in Earth’s entire night sky!', pt: 'Lar de Sirius, a estrela mais brilhante de todo o céu noturno da Terra!' },
+        stars: [[0.24, 0.60, 0.76], [0.16, 0.50, 0.85], [0.29, 0.44, 0.85], [0.35, 0.52, 0.78]],
+        edges: [[0, 1], [0, 3], [3, 2], [1, 2]]
+      }
+    ];
 
     var worldConfig = {
       sunHour: 15.5,
@@ -11387,13 +11494,105 @@
       acceptWorld(buildParaisoWorldMeshes(worldConfig));
     }
 
+    function isAnimalActiveAtHour(a, hour) {
+      if (!a || a.mode === 'dog' || a.mode === 'web') return true;
+      var hr = ((Number(hour) || 12) % 24 + 24) % 24;
+      var nocturnal = a.kind === 'moth' || a.kind === 'toad';
+      if (nocturnal) return hr >= 17.5 || hr < 6.5;
+      var diurnal = a.kind === 'butterfly' || a.kind === 'bee' || a.kind === 'bird' || a.kind === 'damselfly' || a.kind === 'caterpillar';
+      if (diurnal) return hr >= 5.8 && hr < 19.8;
+      return true;
+    }
+
+    function matchesPlayerCreature(a, cid) {
+      if (!a || !cid) return false;
+      if (cid === 'maya') return a.mode === 'dog';
+      if (cid === 'butterfly') return a.kind === 'butterfly';
+      if (cid === 'bee') return a.kind === 'bee';
+      if (cid === 'toucan') return a.kind === 'bird';
+      if (cid === 'caterpillar') return a.mode === 'crawl';
+      if (cid === 'toad') return a.kind === 'toad';
+      return false;
+    }
+
+    var PLAYER_YAW_OFFSET = { caterpillar: Math.PI / 2, toad: Math.PI };
+
     function updateAnimals(dt) {
       inspection = focusedSpecimen && focusedSpecimen.id === inspectedId ? focusedSpecimen : null;
+      var curHour = (meshCache && meshCache.sun && Number.isFinite(meshCache.sun.hour)) ? meshCache.sun.hour : worldConfig.sunHour;
+      var activeCid = (thirdPersonMode && cameraMode === 'walk' && creatureProfile && !mayaRide.active) ? creatureProfile.id : null;
+      var claimedPlayerMesh = false;
       for (var a of meshCache.animals) {
+        var isPlayerAvatar = activeCid && !claimedPlayerMesh && matchesPlayerCreature(a, activeCid);
+        a.isPlayerAvatar = Boolean(isPlayerAvatar);
+        a.sleeping = isPlayerAvatar ? false : !isAnimalActiveAtHour(a, curHour);
         var target = meshCache.pickTargets[a.target];
         var examining = lens ? target === lens.target : target.id === inspectedId && animationTime < inspectUntil;
         if (examining) inspection = target;
-        wildlife.advance(a, examining ? 0 : dt);
+        if (isPlayerAvatar) {
+          claimedPlayerMesh = true;
+          var pGround = walkGroundYSmoothed !== null ? walkGroundYSmoothed : resolveWalkerFloorY(walkState.x, walkState.z);
+          var pEyeOff = Math.max(0.02, Number(creatureProfile.eyeHeightM) || 0.25);
+          a.x = walkState.x;
+          a.z = walkState.z;
+          a.y = pGround + creatureClimbY + creatureJumpY + (a.mode === 'bird' || a.mode === 'pollinator' ? pEyeOff * 0.45 : 0);
+          a.yaw = walkState.yawRad + (PLAYER_YAW_OFFSET[activeCid] || 0);
+          a.effort = walking ? 1 : 0.15;
+        } else if (a.mode === 'dog' && mayaSummon.active && !mayaRide.active) {
+          var dxM = walkState.x - a.x, dzM = walkState.z - a.z;
+          var dM = Math.hypot(dxM, dzM);
+          var wantYaw = Math.atan2(dxM, -dzM);
+          var diffYaw = wantYaw - (a.yaw || 0);
+          while (diffYaw > Math.PI) diffYaw -= Math.PI * 2;
+          while (diffYaw < -Math.PI) diffYaw += Math.PI * 2;
+          a.yaw = (a.yaw || 0) + diffYaw * Math.min(1, dt * 8.0);
+          if (mayaSummon.headNodSec > 0) mayaSummon.headNodSec = Math.max(0, mayaSummon.headNodSec - dt);
+          if (dM > 1.85) {
+            var stepM = Math.min(dM - 1.75, 4.8 * dt);
+            a.x += (dxM / Math.max(0.001, dM)) * stepM;
+            a.z += (dzM / Math.max(0.001, dM)) * stepM;
+            a.y = computeTerrainElevation(a.x, a.z);
+            a.effort = 1.0;
+            a.activity = 'correndo até você!';
+            mayaSummon.arrived = false;
+          } else {
+            a.y = computeTerrainElevation(a.x, a.z);
+            a.effort = mayaSummon.headNodSec > 0 ? 0.55 : 0.18;
+            a.activity = 'chegou e está abanando o rabo!';
+            if (!mayaSummon.arrived) {
+              mayaSummon.arrived = true;
+              mayaSummon.headNodSec = 1.8;
+            }
+          }
+          mayaLastActivity = a.activity;
+        } else {
+          wildlife.advance(a, (examining || a.sleeping) ? 0 : dt);
+          if (a.mode === 'dog' && a.effort < 0.12) {
+            mayaIdleTimer += dt;
+            if (mayaIdleTimer > 6.0) {
+              mayaIdleTimer = 0;
+              mayaIdleIdx = (mayaIdleIdx + 1) % mayaIdleModes.length;
+            }
+            var modeNow = mayaIdleModes[mayaIdleIdx];
+            a.activity = modeNow === 'downdog' ? 'alongando (cachorro p/ baixo)'
+              : modeNow === 'updog' ? 'alongando (cachorro p/ cima)'
+              : modeNow === 'sniff' ? 'farejando bichinhos no chão'
+              : modeNow === 'roll' ? 'rolando na grama!'
+              : modeNow === 'scratch' ? 'se coçando contente'
+              : 'descansando atenta';
+            mayaLastActivity = a.activity;
+          }
+        }
+        // Move the real sculpted 3D Border Collie Maya along the active ride spline!
+        if (a.mode === 'dog' && mayaRide.active) {
+          var rTm = clamp(mayaRide.progress, 0, 1);
+          var rSm = rTm * rTm * (3 - 2 * rTm);
+          a.x = mayaRide.startX + (mayaRide.destX - mayaRide.startX) * rSm;
+          a.z = mayaRide.startZ + (mayaRide.destZ - mayaRide.startZ) * rSm;
+          a.y = computeTerrainElevation(a.x, a.z);
+          a.yaw = mayaRide.headingRad + mayaRide.lookOffsetRad;
+          a.effort = mayaRide.arrived ? 0 : 1;
+        }
         target.bodyY = a.y;
         target.x = a.x;
         target.y = a.y + a.labelOffset;
@@ -11434,6 +11633,12 @@
       return true;
     }
 
+    function setThirdPersonMode(on) {
+      thirdPersonMode = Boolean(on);
+      sceneChanged = true;
+      return thirdPersonMode;
+    }
+
     function drawTriangles(matrix) {
       setPlanes(matrix);
       pose(triLoc, null);
@@ -11441,6 +11646,12 @@
       for (var batch of meshCache.batches) {
         if (batch.walkOnly && cameraMode !== 'walk') continue;
         var actor = batch.animal;
+        if (actor && actor.sleeping) {
+          if (end > start) gl.drawArrays(gl.TRIANGLES, start, end - start);
+          start = batch.end;
+          end = batch.end;
+          continue;
+        }
         if (!inView(actor || batch, batch.r)) continue;
         if (!actor && end === batch.start) {
           end = batch.end;
@@ -11474,15 +11685,16 @@
     }
 
     function computeDomeBedSupportY(wx, wz) {
-      // Raised 40 cm circular garden bed inside the Ø 6.0 m Geodesic Dome (100.15, 18.85)
+      // Smooth raised 40 cm circular garden bed ramp inside the Ø 6.0 m Geodesic Dome (100.15, 18.85)
+      // Ramps linearly 0.0 -> 0.40 m across r = 1.44 -> 1.84 m so Ants walk right onto the kale & strawberries!
       var dx = wx - 100.15, dz = wz - 18.85;
       var dist = Math.hypot(dx, dz);
-      if (dist < 1.78 || dist > 2.94) return 0;
+      if (dist < 1.44 || dist > 2.96) return 0;
       var ang = Math.atan2(dz, dx);
       if (ang < 0) ang += Math.PI * 2;
-      // Leave West doorway gap (segments 13 & 14 of 28) at ground level
       var seg = (ang / (Math.PI * 2)) * 28;
       if (seg >= 12.8 && seg <= 15.2) return 0;
+      if (dist < 1.84) return clamp((dist - 1.44) / 0.40, 0, 1) * 0.40;
       return 0.40;
     }
 
@@ -11523,18 +11735,41 @@
           var rYaw = mayaRide.headingRad + mayaRide.lookOffsetRad;
           var rPitch = clamp(walkState.pitchRad, -0.45, 0.45);
           var rCosP = Math.cos(rPitch);
-          // Ride cleanly above & slightly ahead of Maya's neck so her head frames the view without clipping!
+          if (thirdPersonMode) {
+            // 3rd-person composite shot: see Maya trotting WITH your butterfly/ant perched on her head!
+            var tpFwdX = Math.sin(rYaw), tpFwdZ = -Math.cos(rYaw);
+            var tpSideX = Math.cos(rYaw), tpSideZ = Math.sin(rYaw);
+            var rEye3 = [
+              rX - tpFwdX * 1.95 + tpSideX * 0.68,
+              rY + 1.24 + trotBob * 0.5,
+              rZ - tpFwdZ * 1.95 + tpSideZ * 0.68
+            ];
+            var rTarget3 = [rX + tpFwdX * 0.35, rY + 0.54 + trotBob, rZ + tpFwdZ * 0.35];
+            var rProj3 = mat4Perspective(2 * Math.atan(WALK_TAN / Math.max(0.96, opticalZoom)), aspect, 0.10, 560.0);
+            var rView3 = mat4LookAt(rEye3, rTarget3, [0, 1, 0]);
+            return { viewProj: mat4Multiply(rProj3, rView3), eye: rEye3, target: rTarget3, fovTan: WALK_TAN / Math.max(0.96, opticalZoom), isPersp: true };
+          }
+          // 1st-person ride cleanly above & slightly ahead of Maya's neck
           var rEye = [rX + Math.sin(rYaw) * 0.28, rY + 0.74 + trotBob, rZ - Math.cos(rYaw) * 0.28];
           var rTarget = [
             rEye[0] + Math.sin(rYaw) * rCosP,
             rEye[1] + Math.sin(rPitch),
             rEye[2] - Math.cos(rYaw) * rCosP
           ];
-          var rProj = mat4Perspective(2 * Math.atan(WALK_TAN / 0.96), aspect, 0.12, 560.0);
+          var rProj = mat4Perspective(2 * Math.atan(WALK_TAN / Math.max(0.96, opticalZoom)), aspect, 0.12, 560.0);
           var rView = mat4LookAt(rEye, rTarget, [0, 1, 0]);
-          return { viewProj: mat4Multiply(rProj, rView), eye: rEye };
+          return { viewProj: mat4Multiply(rProj, rView), eye: rEye, target: rTarget, fovTan: WALK_TAN / Math.max(0.96, opticalZoom), isPersp: true };
         }
-        var groundY = resolveWalkerFloorY(walkState.x, walkState.z);
+        var rawGroundY = resolveWalkerFloorY(walkState.x, walkState.z);
+        if (walkGroundYSmoothed === null || Math.abs(rawGroundY - walkGroundYSmoothed) > 6.0) {
+          walkGroundYSmoothed = rawGroundY;
+        } else if (Math.abs(rawGroundY - walkGroundYSmoothed) > 0.004) {
+          walkGroundYSmoothed += (rawGroundY - walkGroundYSmoothed) * 0.18;
+          sceneChanged = true;
+        } else {
+          walkGroundYSmoothed = rawGroundY;
+        }
+        var groundY = walkGroundYSmoothed;
         var activeEyeOffset = walkState.eyeOffset;
         var fovZoom = 1;
         var nearPlane = 0.25;
@@ -11572,14 +11807,42 @@
           -Math.cos(walkState.yawRad) * cosP
         ];
         var target = [eye[0] + dir[0], eye[1] + dir[1], eye[2] + dir[2]];
+        if (thirdPersonMode && !lens && opticalZoom <= 1.05) {
+          var cid = (creatureProfile && creatureProfile.id) || 'ghost';
+          var chaseBack = cid === 'ant' ? 0.30
+            : cid === 'caterpillar' ? 0.36
+            : cid === 'toad' ? 0.62
+            : cid === 'bee' ? 0.95
+            : cid === 'butterfly' ? 1.35
+            : cid === 'maya' ? 2.15
+            : cid === 'toucan' ? 2.95
+            : 2.35;
+          var chaseUp = cid === 'ant' ? 0.14
+            : cid === 'caterpillar' ? 0.18
+            : cid === 'toad' ? 0.26
+            : cid === 'bee' ? 0.38
+            : cid === 'butterfly' ? 0.48
+            : cid === 'maya' ? 0.78
+            : cid === 'toucan' ? 1.05
+            : 0.75;
+          target = [eye[0], eye[1], eye[2]];
+          eye = [
+            target[0] - Math.sin(walkState.yawRad) * chaseBack,
+            Math.max(groundY + 0.04, target[1] + chaseUp - Math.sin(walkState.pitchRad) * chaseBack * 0.45),
+            target[2] + Math.cos(walkState.yawRad) * chaseBack
+          ];
+          nearPlane = Math.min(nearPlane, cid === 'ant' || cid === 'caterpillar' ? 0.015 : 0.08);
+        }
         if (lens) {
           target = [lens.target.x, lens.target.bodyY, lens.target.z];
           // Looking vertically down needs a nonzero horizontal camera axis.
           if (target[0] === eye[0] && target[2] === eye[2]) target[2] -= 0.00001;
         }
-        var projP = mat4Perspective(2 * Math.atan(WALK_TAN / (lens ? lens.zoom : fovZoom)), aspect, nearPlane, 560.0);
+        var activeZoom = lens ? lens.zoom : (fovZoom * opticalZoom);
+        var activeFovTan = WALK_TAN / Math.max(0.5, activeZoom);
+        var projP = mat4Perspective(2 * Math.atan(activeFovTan), aspect, nearPlane, 560.0);
         var viewP = mat4LookAt(eye, target, [0, 1, 0]);
-        return { viewProj: mat4Multiply(projP, viewP), eye: eye };
+        return { viewProj: mat4Multiply(projP, viewP), eye: eye, target: target, fovTan: activeFovTan, isPersp: true };
       }
 
       // Orthographic Isometric Diorama Camera (isomap.app style)
@@ -11594,8 +11857,9 @@
       var halfH = isoState.orthoHalfH;
       var halfW = halfH * aspect;
       var projO = mat4Ortho(-halfW, halfW, -halfH, halfH, -380.0, 520.0);
-      var viewO = mat4LookAt(eyeIso, [isoState.targetX, tY + 1.0, isoState.targetZ], [0, 1, 0]);
-      return { viewProj: mat4Multiply(projO, viewO), eye: eyeIso };
+      var isoTarget = [isoState.targetX, tY + 1.0, isoState.targetZ];
+      var viewO = mat4LookAt(eyeIso, isoTarget, [0, 1, 0]);
+      return { viewProj: mat4Multiply(projO, viewO), eye: eyeIso, target: isoTarget, fovTan: WALK_TAN, isPersp: false };
     }
 
     var walking = false;
@@ -11696,25 +11960,29 @@
         sceneChanged = true;
       }
 
-      // Climbing insect wall-scaling (Ant & Caterpillar): auto-climbs onto raised Dome garden beds (0.40 m)!
+      // Climbing insect wall-scaling (Ant & Caterpillar): NEVER levitate in mid-air when looking up!
+      // Only climb physically when standing on/against a solid wall or the raised Dome garden bed rim.
       var bedSupport = (creatureProfile && creatureProfile.canClimb) ? computeDomeBedSupportY(walkState.x, walkState.z) : 0;
+      var dDomeWall = Math.hypot(walkState.x - 100.15, walkState.z - 18.85);
+      var nearDomeRim = (Math.abs(dDomeWall - 1.78) < 0.24 || Math.abs(dDomeWall - 2.94) < 0.24);
+      var groundFloor = bedSupport;
       if (creatureProfile && creatureProfile.canClimb) {
         if (bedSupport > 0 && creatureClimbY < bedSupport) {
           creatureClimbY = Math.min(bedSupport, creatureClimbY + 2.4 * dtSec);
           creatureIsClimbing = true;
           sceneChanged = true;
         }
-        if (holdingShift && creatureClimbY > bedSupport) {
-          creatureClimbY = Math.max(bedSupport, creatureClimbY - 1.8 * dtSec);
-          creatureIsClimbing = creatureClimbY > bedSupport + 0.03;
+        if (holdingShift && creatureClimbY > groundFloor) {
+          creatureClimbY = Math.max(groundFloor, creatureClimbY - 1.8 * dtSec);
+          creatureIsClimbing = creatureClimbY > groundFloor + 0.03;
           sceneChanged = true;
-        } else if (fwd > 0 && walkState.pitchRad > 0.30) {
-          creatureClimbY = Math.min(4.8, creatureClimbY + ((Number(creatureProfile.speed) || 0.5) * 1.9 + 0.45) * dtSec);
-          creatureIsClimbing = creatureClimbY > bedSupport + 0.03;
+        } else if (nearDomeRim && fwd > 0 && walkState.pitchRad > 0.28) {
+          creatureClimbY = Math.min(1.65, creatureClimbY + ((Number(creatureProfile.speed) || 0.4) * 2.1 + 0.35) * dtSec);
+          creatureIsClimbing = creatureClimbY > groundFloor + 0.03;
           sceneChanged = true;
-        } else if (fwd > 0 && walkState.pitchRad < -0.22 && creatureClimbY > bedSupport) {
-          creatureClimbY = Math.max(bedSupport, creatureClimbY - ((Number(creatureProfile.speed) || 0.5) * 2.1 + 0.65) * dtSec);
-          creatureIsClimbing = creatureClimbY > bedSupport + 0.03;
+        } else if (!nearDomeRim && creatureClimbY > groundFloor) {
+          creatureClimbY = Math.max(groundFloor, creatureClimbY - 2.4 * dtSec);
+          creatureIsClimbing = creatureClimbY > groundFloor + 0.03;
           sceneChanged = true;
         }
       } else if (creatureClimbY > 0) {
@@ -11727,7 +11995,6 @@
       var magnitude = Math.max(1, Math.hypot(fwd, str));
       fwd /= magnitude;
       str /= magnitude;
-      // For flying or climbing creatures, Shift descends instead of sprinting
       var isSprint = Boolean(holdingShift && !(creatureProfile && (creatureProfile.canFly || creatureProfile.canClimb)));
       var baseSpeed = (creatureProfile && Number(creatureProfile.speed)) || 5.8;
       var sprintSpeed = (creatureProfile && Number(creatureProfile.sprintSpeed)) || (baseSpeed * 1.9);
@@ -11738,18 +12005,16 @@
       var dz = (-cosY * fwd + sinY * str) * speed * dtSec;
       applyWalkerMove(walkState.x + dx, walkState.z + dz);
 
-      // Auto-climb vertical walls/sides when an Ant or Caterpillar walks into a solid structure wall!
       if (creatureProfile && creatureProfile.canClimb && Math.hypot(dx, dz) > 1e-4) {
         var movedDist = Math.hypot(walkState.x - prevWx, walkState.z - prevWz);
         var blockedByWall = movedDist < Math.hypot(dx, dz) * 0.35;
         var nextBed = computeDomeBedSupportY(walkState.x, walkState.z);
         if (blockedByWall && fwd > 0) {
-          creatureClimbY = Math.min(4.8, creatureClimbY + (speed * 2.4 + 0.45) * dtSec);
+          creatureClimbY = Math.min(3.6, creatureClimbY + (speed * 2.2 + 0.38) * dtSec);
           creatureIsClimbing = true;
           sceneChanged = true;
-        } else if (!blockedByWall && walkState.pitchRad <= 0.30 && creatureClimbY > nextBed && creatureJumpY === 0) {
-          // Gently descend back toward ground/raised bed once walking off the wall edge
-          creatureClimbY = Math.max(nextBed, creatureClimbY - 0.85 * dtSec);
+        } else if (!blockedByWall && creatureClimbY > nextBed && !nearDomeRim && creatureJumpY === 0) {
+          creatureClimbY = Math.max(nextBed, creatureClimbY - 2.6 * dtSec);
           creatureIsClimbing = creatureClimbY > nextBed + 0.03;
           sceneChanged = true;
         }
@@ -11915,9 +12180,20 @@
       var activeDetailEntry = null;
 
       if (cameraMode === 'walk') {
-        // Walk 3D: strictly nearby-only recognition (2.65m default -> 5.0m fallback only when empty, max 4 items),
-        // unlocking multi-line details + photo thumbnail ONLY within <= 1.0m close-inspection radius!
-        var walkSelection = selectWalkProximityHudItems(projectedItems, {
+        // Hide floating thumbnail/label over whichever animal is currently piloted in 3rd-person!
+        var playerTargetObj = null;
+        if (thirdPersonMode && meshCache && Array.isArray(meshCache.animals)) {
+          for (var pai = 0; pai < meshCache.animals.length; pai++) {
+            if (meshCache.animals[pai] && meshCache.animals[pai].isPlayerAvatar) {
+              playerTargetObj = meshCache.pickTargets[meshCache.animals[pai].target];
+              break;
+            }
+          }
+        }
+        var walkPool = playerTargetObj
+          ? projectedItems.filter(function (it) { return it && it.target !== playerTargetObj; })
+          : projectedItems;
+        var walkSelection = selectWalkProximityHudItems(walkPool, {
           walkX: walkState.x,
           walkGroundY: walkGroundY,
           walkZ: walkState.z,
@@ -12308,39 +12584,110 @@
       ctx2d.restore();
     }
 
-    function drawSky(sun, aspect, eye) {
-      if (!skyProg) return;
-      var yaw = cameraMode === 'walk' ? walkState.yawRad : isoState.yawRad;
-      var pitch = cameraMode === 'walk' ? walkState.pitchRad : -isoState.pitchRad;
-      if (lens) {
-        var dx = lens.target.x - eye[0], dz = lens.target.z - eye[2];
-        yaw = Math.atan2(dx, -dz);
-        pitch = Math.atan2(lens.target.bodyY - eye[1], Math.hypot(dx, dz));
-      }
-      var sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch);
+    function drawSky(sun, aspect, cam) {
+      if (!skyProg || !cam) return;
+      var fx = cam.target[0] - cam.eye[0];
+      var fy = cam.target[1] - cam.eye[1];
+      var fz = cam.target[2] - cam.eye[2];
+      var fLen = Math.hypot(fx, fy, fz) || 1;
+      fx /= fLen; fy /= fLen; fz /= fLen;
+      var rx = -fz, ry = 0, rz = fx;
+      var rLen = Math.hypot(rx, rz) || 1;
+      rx /= rLen; rz /= rLen;
+      var ux = ry * fz - rz * fy;
+      var uy = rz * fx - rx * fz;
+      var uz = rx * fy - ry * fx;
+      var moon = computeMoonState(sun, worldConfig.solarDate);
+      var showStars = clamp((sun.nightBlend || 0) * 1.15 - (sun.twilightGlow || 0) * 0.45, 0, 1);
+
       gl.disable(gl.DEPTH_TEST);
       gl.depthMask(false);
       gl.useProgram(skyProg);
       gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
       gl.enableVertexAttribArray(skyPosition);
       gl.vertexAttribPointer(skyPosition, 2, gl.FLOAT, false, 0, 0);
-      var zoom = lens ? lens.zoom : (creatureProfile ? (Number(creatureProfile.fovZoom) || 1) : 1);
-      gl.uniform3fv(skyUniforms.uForward, [sy * cp * zoom, sp * zoom, -cy * cp * zoom]);
-      gl.uniform3fv(skyUniforms.uRight, [cy, 0, sy]);
-      gl.uniform3fv(skyUniforms.uUp, [-sy * sp, cp, cy * sp]);
+      gl.uniform3fv(skyUniforms.uForward, [fx, fy, fz]);
+      gl.uniform3fv(skyUniforms.uRight, [rx, ry, rz]);
+      gl.uniform3fv(skyUniforms.uUp, [ux, uy, uz]);
       gl.uniform3fv(skyUniforms.uSunDir, sun.dir);
+      gl.uniform3fv(skyUniforms.uMoonDir, moon.dir);
       gl.uniform3fv(skyUniforms.uSkyBg, sun.skyZenith || sun.skyBg);
       gl.uniform3fv(skyUniforms.uSkyMid, sun.skyMid || sun.skyBg);
       gl.uniform3fv(skyUniforms.uSkyHorizon, sun.skyHorizon || sun.skyBg);
       gl.uniform3fv(skyUniforms.uSunGlow, sun.sunGlowColor || [1.0, 0.70, 0.26]);
       gl.uniform1f(skyUniforms.uAspect, aspect);
+      gl.uniform1f(skyUniforms.uFovTan, cam.fovTan || WALK_TAN);
       gl.uniform1f(skyUniforms.uDaylight, 1 - sun.nightBlend);
       gl.uniform1f(skyUniforms.uTwilightGlow, sun.twilightGlow || 0);
       gl.uniform1f(skyUniforms.uAfterglow, sun.afterglowBlend || 0);
+      gl.uniform1f(skyUniforms.uMoonPhase, moon.phase);
+      gl.uniform1f(skyUniforms.uShowStars, showStars);
       gl.uniform1f(skyUniforms.uTime, animationTime);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
       gl.depthMask(true);
       gl.enable(gl.DEPTH_TEST);
+    }
+
+    function drawConstellationsOverlay(cam, sun, cssW, cssH) {
+      if (!showConstellations || !ctx2d || !cam || cameraMode !== 'walk') return;
+      var nightVis = clamp((sun.nightBlend || 0) * 1.2 - (sun.twilightGlow || 0) * 0.5, 0, 1);
+      if (nightVis < 0.15) return;
+      var fx = cam.target[0] - cam.eye[0], fy = cam.target[1] - cam.eye[1], fz = cam.target[2] - cam.eye[2];
+      var fLen = Math.hypot(fx, fy, fz) || 1;
+      fx /= fLen; fy /= fLen; fz /= fLen;
+      var rx = -fz, rz = fx;
+      var rLen = Math.hypot(rx, rz) || 1;
+      rx /= rLen; rz /= rLen;
+      var ux = -rz * fy, uy = rz * fx - rx * fz, uz = rx * fy;
+      var aspect = cssW / Math.max(1, cssH);
+      var fovTan = cam.fovTan || WALK_TAN;
+      function projectCelestial(dir) {
+        var vz = dir[0] * fx + dir[1] * fy + dir[2] * fz;
+        if (vz <= 0.12) return null;
+        var vx = dir[0] * rx + dir[2] * rz;
+        var vy = dir[0] * ux + dir[1] * uy + dir[2] * uz;
+        var nx = vx / (vz * fovTan * aspect);
+        var ny = vy / (vz * fovTan);
+        return { x: (nx * 0.5 + 0.5) * cssW, y: (0.5 - ny * 0.5) * cssH };
+      }
+      ctx2d.save();
+      ctx2d.globalAlpha = Math.min(0.92, nightVis);
+      CONSTELLATIONS.forEach(function (con) {
+        var pts = con.stars.map(projectCelestial);
+        ctx2d.strokeStyle = 'rgba(147, 197, 253, 0.56)';
+        ctx2d.lineWidth = 1.5;
+        ctx2d.beginPath();
+        var visible = 0;
+        con.edges.forEach(function (e) {
+          var a = pts[e[0]], b = pts[e[1]];
+          if (a && b) {
+            ctx2d.moveTo(a.x, a.y);
+            ctx2d.lineTo(b.x, b.y);
+            visible += 1;
+          }
+        });
+        ctx2d.stroke();
+        if (!visible) return;
+        var cx = 0, cy = 0, nVis = 0;
+        pts.forEach(function (p) {
+          if (!p) return;
+          ctx2d.fillStyle = '#fef9c3';
+          ctx2d.beginPath();
+          ctx2d.arc(p.x, p.y, 3.0, 0, Math.PI * 2);
+          ctx2d.fill();
+          cx += p.x; cy += p.y; nVis += 1;
+        });
+        if (nVis > 0) {
+          var lx = cx / nVis, ly = cy / nVis - 14;
+          if (lx > 40 && lx < cssW - 40 && ly > 40 && ly < cssH - 40) {
+            ctx2d.font = '600 12px system-ui, sans-serif';
+            ctx2d.textAlign = 'center';
+            ctx2d.fillStyle = 'rgba(224, 242, 254, 0.94)';
+            ctx2d.fillText('✨ ' + con.pt, lx, ly);
+          }
+        }
+      });
+      ctx2d.restore();
     }
 
     function drawFrame(nowMs) {
@@ -12376,7 +12723,7 @@
         gl.viewport(0, 0, glCanvas.width, glCanvas.height);
         gl.clearColor(sun.skyBg[0], sun.skyBg[1], sun.skyBg[2], 1.0);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-        drawSky(sun, dims.cssW / dims.cssH, cam.eye);
+        drawSky(sun, dims.cssW / dims.cssH, cam);
 
         // 1. Draw solid & translucent triangles
         gl.useProgram(triProg);
@@ -12431,6 +12778,7 @@
       }
 
       renderHudOverlay(cam.viewProj, cam.eye, dims.cssW, dims.cssH, dims.dpr);
+      drawConstellationsOverlay(cam, sun, dims.cssW, dims.cssH);
     }
 
     // --- Pointer Pan / Orbit / Look & Picking on hudCanvas ---
@@ -13012,14 +13360,22 @@
           mayaRide.active = false;
           mayaRide.arrived = false;
         } else {
-          if (creatureEyeY === null) creatureEyeY = walkState.eyeOffset;
-          if (!profile.canClimb) {
+          var nextEye = Math.max(0.018, Number(profile.eyeHeightM) || walkState.eyeOffset);
+          creatureEyeY = nextEye;
+          creatureJumpY = 0;
+          creatureJumpVy = 0;
+          creatureVertInput = 0;
+          mayaRide.active = false;
+          mayaRide.arrived = false;
+          if (profile.canClimb) {
+            creatureClimbY = computeDomeBedSupportY(walkState.x, walkState.z);
+            creatureIsClimbing = false;
+            walkState.pitchRad = clamp(walkState.pitchRad, -0.35, 0.12);
+          } else {
             creatureClimbY = 0;
             creatureIsClimbing = false;
           }
-          if (!profile.canFly && creatureJumpY > 0 && creatureJumpVy === 0) {
-            creatureJumpVy = -1.5;
-          }
+          walkGroundYSmoothed = null;
           creatureProfile = Object.assign({}, profile);
         }
         sceneChanged = true;
@@ -13028,12 +13384,72 @@
         creatureVertInput = dir > 0 ? 1 : (dir < 0 ? -1 : 0);
         if (creatureVertInput !== 0) sceneChanged = true;
       },
+      setShowConstellations: function (on) {
+        showConstellations = Boolean(on);
+        sceneChanged = true;
+        return showConstellations;
+      },
+      setOpticalZoom: function (z) {
+        opticalZoom = clamp(Number(z) || 1.0, 1.0, 6.0);
+        sceneChanged = true;
+        return opticalZoom;
+      },
+      getSkyInfo: function () {
+        var sun = (meshCache && meshCache.sun) || computeSunState(worldConfig.sunHour, worldConfig.solarDate);
+        var moon = computeMoonState(sun, worldConfig.solarDate);
+        return {
+          sunHour: sun.hour,
+          elevationDeg: sun.elevationDeg,
+          moonPhase: moon.phase,
+          moonLabel: moon.label,
+          showConstellations: showConstellations,
+          constellations: CONSTELLATIONS.map(function (c) { return { id: c.id, en: c.en, pt: c.pt, tip: c.tip }; })
+        };
+      },
+      captureSnapshotDataUrl: function (maxW, maxH) {
+        try {
+          if (!glCanvas || !gl || !triProg) return '';
+          var dims = resizeCanvases();
+          var cam = computeViewProj(dims.cssW / dims.cssH);
+          var sun = (meshCache && meshCache.sun) || computeSunState(worldConfig.sunHour, worldConfig.solarDate);
+          gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+          gl.clearColor(sun.skyBg[0], sun.skyBg[1], sun.skyBg[2], 1.0);
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          drawSky(sun, dims.cssW / dims.cssH, cam);
+          gl.useProgram(triProg);
+          gl.bindBuffer(gl.ARRAY_BUFFER, triBuf);
+          var st = 11 * 4;
+          gl.enableVertexAttribArray(triLoc.aPos);
+          gl.vertexAttribPointer(triLoc.aPos, 3, gl.FLOAT, false, st, 0);
+          gl.enableVertexAttribArray(triLoc.aNormal);
+          gl.vertexAttribPointer(triLoc.aNormal, 3, gl.FLOAT, false, st, 3 * 4);
+          gl.enableVertexAttribArray(triLoc.aColor);
+          gl.vertexAttribPointer(triLoc.aColor, 4, gl.FLOAT, false, st, 6 * 4);
+          gl.enableVertexAttribArray(triLoc.aMatFlag);
+          gl.vertexAttribPointer(triLoc.aMatFlag, 1, gl.FLOAT, false, st, 10 * 4);
+          gl.uniformMatrix4fv(triLoc.uViewProj, false, cam.viewProj);
+          gl.uniform3fv(triLoc.uEye, cam.eye);
+          gl.uniform3fv(triLoc.uSunDir, sun.dir);
+          gl.uniform3fv(triLoc.uSunColor, sun.sunColor);
+          gl.uniform1f(triLoc.uNightBlend, sun.nightBlend);
+          drawTriangles(cam.viewProj);
+          var tw = Math.min(360, Number(maxW) || 320);
+          var th = Math.min(240, Number(maxH) || 200);
+          var off = document.createElement('canvas');
+          off.width = tw; off.height = th;
+          var octx = off.getContext('2d');
+          octx.drawImage(glCanvas, 0, 0, tw, th);
+          return off.toDataURL('image/jpeg', 0.65);
+        } catch (_) {
+          return '';
+        }
+      },
       jump: function () {
         if (cameraMode !== 'walk') return false;
         var prof = creatureProfile;
+        if (prof && prof.canJump === false) return false;
         var vy = (prof && Number(prof.jumpVelocity)) || 4.8;
         if (prof && prof.canFly) {
-          // Tap Space for an airy upward boost; hold Space to soar smoothly up to 14 m!
           creatureJumpVy = Math.min(4.2, Math.max(2.6, vy));
           sceneChanged = true;
           return true;
@@ -13066,13 +13482,28 @@
                 headX: ma.x + Math.sin(ma.yaw || 0) * 0.22,
                 headY: ma.y + 0.56,
                 headZ: ma.z - Math.cos(ma.yaw || 0) * 0.22,
-                activity: ma.activity || ''
+                activity: mayaLastActivity || ma.activity || '',
+                summonActive: mayaSummon.active,
+                arrived: mayaSummon.arrived,
+                distM: Math.round(Math.hypot(walkState.x - ma.x, walkState.z - ma.z))
               };
             }
           }
         }
-        return { found: false, x: 76.15, y: computeTerrainElevation(76.15, 10.65), z: 10.65, yawRad: 0, headX: 76.15, headY: computeTerrainElevation(76.15, 10.65) + 0.56, headZ: 10.65, activity: '' };
+        return { found: false, x: 76.15, y: computeTerrainElevation(76.15, 10.65), z: 10.65, yawRad: 0, headX: 76.15, headY: computeTerrainElevation(76.15, 10.65) + 0.56, headZ: 10.65, activity: '', summonActive: false, arrived: false, distM: 0 };
       },
+      summonMaya: function () {
+        mayaSummon.active = true;
+        mayaSummon.arrived = false;
+        mayaSummon.headNodSec = 1.6;
+        sceneChanged = true;
+        return true;
+      },
+      getStoneWalkways: function () {
+        return STONE_WALKWAY_POLYLINES.slice();
+      },
+      setThirdPersonMode: setThirdPersonMode,
+      getThirdPersonMode: function () { return thirdPersonMode; },
       startMayaRide: function (destX, destZ) {
         var mp = null;
         if (meshCache && Array.isArray(meshCache.animals)) {
@@ -13176,6 +13607,7 @@
           var dims = resizeCanvases();
           var cam = computeViewProj(dims.cssW / dims.cssH);
           renderHudOverlay(cam.viewProj, cam.eye, dims.cssW, dims.cssH, dims.dpr);
+      drawConstellationsOverlay(cam, sun, dims.cssW, dims.cssH);
         }
       }
     };

@@ -7,7 +7,7 @@ permalink: /lote/
 ---
 
 <link rel="stylesheet" href="/assets/css/lote-catalog.css?v=5">
-<link rel="stylesheet" href="/assets/css/lote-game.css?v=12">
+<link rel="stylesheet" href="/assets/css/lote-game.css?v=17">
 <style>
   :root {
     --lote-card-bg: rgba(22, 27, 38, 0.88);
@@ -5986,11 +5986,11 @@ permalink: /lote/
 <script src="/assets/js/lote-wildlife.js?v=3"></script>
 <script src="/assets/js/lote-nature.js?v=7"></script>
 <script src="/assets/js/lote-stone.js?v=10"></script>
-<script src="/assets/js/lote-3d-diorama.js?v=88"></script>
+<script src="/assets/js/lote-3d-diorama.js?v=92"></script>
 <script src="/assets/js/lote-manager.js?v=53"></script>
 <script src="/assets/js/lote-catalog.js?v=5"></script>
 <script src="/assets/js/lote-bio-edu.js?v=2"></script>
-<script src="/assets/js/lote-game.js?v=17"></script>
+<script src="/assets/js/lote-game.js?v=25"></script>
 {% if site.data.lote_soundscape.stems %}<script src="/assets/js/lote-soundscape.js?v=1"></script>{% endif %}
 <script>
   (function () {
@@ -9819,6 +9819,24 @@ permalink: /lote/
       });
 
       document.addEventListener('keydown', function (e) {
+        var eTag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+        var eTyping = eTag === 'input' || eTag === 'textarea' || eTag === 'select';
+        var eMoveActive = Boolean(dioramaViewer && dioramaViewer.getMoveModeState && dioramaViewer.getMoveModeState().active);
+        if (!eTyping && !eMoveActive && String(e.key || '').toLowerCase() === 'e' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+          var openDlg = document.querySelector('dialog[open]');
+          if (openDlg) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            if (typeof openDlg.close === 'function') openDlg.close();
+            return;
+          }
+          if (hudInspector && !hudInspector.classList.contains('hud-hidden')) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            dismissFloatingHoverDetails();
+            return;
+          }
+        }
         // Native dialogs own Escape until their close request has been handled.
         // Leave the default dialog cancellation intact and preserve the immersive scene.
         if (e.defaultPrevented || document.querySelector('dialog[open]')) return;
@@ -13956,6 +13974,10 @@ permalink: /lote/
         }
       }
 
+      var bootQs = new URLSearchParams(window.location.search);
+      var bootStage = bootQs.get('stage') || '';
+      var bootPlayGame = bootQs.get('play') === '1' || bootQs.get('game') === '1' || bootQs.get('paradise-explorer') === '1' || Boolean(bootStage);
+
       restoreStateFromUrlOnBoot();
 
       // Paradise Explorer (paradise-explorer) — Cozy EN/PT organism shapeshifting & nature card game
@@ -13967,6 +13989,7 @@ permalink: /lote/
           stageEl: dioramaStageEl,
           panelEl: mapStudioPanel,
           toggleBtn: btnHudPlayGame,
+          initialStage: bootStage,
           getViewer: function () { return dioramaViewer; },
           getSunHour: function () { return dioramaSunHour; },
           getSunsetHour: function () {
@@ -14029,9 +14052,8 @@ permalink: /lote/
           },
           announce: announceStatus
         });
-        var qs = new URLSearchParams(window.location.search);
-        if (paraisoGameController && (qs.get('play') === '1' || qs.get('paradise-explorer') === '1')) {
-          paraisoGameController.start();
+        if (paraisoGameController && bootPlayGame) {
+          paraisoGameController.start(bootStage);
         }
       }
 

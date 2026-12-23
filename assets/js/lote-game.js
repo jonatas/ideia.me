@@ -15,9 +15,13 @@
   'use strict';
 
   var STORAGE_KEY = 'paradise_explorer_state_v1';
-  var DISCOVERY_RADIUS_M = 7.5;
+  var DISCOVERY_RADIUS_M = 3.2;
   var DEFAULT_DAY_HOUR = 10.5;
-  var DEFAULT_NIGHT_HOUR = 21.0;
+  var DEFAULT_SUNSET_HOUR = 19.25;
+  var DEFAULT_NIGHT_HOUR = 21.5;
+  var GAME_MINUTES_PER_10_SEC = 15;
+  var HOURS_PER_REAL_SEC = GAME_MINUTES_PER_10_SEC / 60 / 10; // 0.025 h/s (15 min per 10s, 24h in 16 min)
+  var MAX_OBSERVATION_PHOTOS = 16;
 
   var I18N = {
     en: {
@@ -120,6 +124,12 @@
       legendMove: 'Move: WASD/Arrows • Up: [Space] • Down: [Shift]',
       legendStory: 'Time Story: [T] 2020 → 2035',
       legendSnap: 'Catch Card: [E] nearby',
+      cam1pLabel: '1st',
+      cam3pLabel: '3rd',
+      camToggleHint: 'Switch 1st / 3rd person view (key O)',
+      sunsetAutoInvite: '🌅 Golden sunset has arrived! For the next 5 minutes, become the Butterfly 🦋 and fly high [Space] to unlock the secret sunset photo!',
+      sunsetButterflyOnlyHint: 'Tip: To unlock the real sunset drone photo, morph into the Butterfly 🦋 and fly up past 8.5m during Sunset!',
+      seeRide3pBtn: 'See Maya + Me in 3D',
       jumpBtn: 'Jump',
       flapBtn: 'Fly Up',
       downBtn: 'Down',
@@ -283,6 +293,12 @@
       legendMove: 'Andar: WASD/Setas • Subir: [Espaço] • Descer: [Shift]',
       legendStory: 'Linha do Tempo: [T] 2020 → 2035',
       legendSnap: 'Capturar: [E] perto',
+      cam1pLabel: '1ª',
+      cam3pLabel: '3ª',
+      camToggleHint: 'Alternar câmera 1ª / 3ª pessoa (tecla O)',
+      sunsetAutoInvite: '🌅 Chegou o pôr do sol! Nos próximos 5 minutos, vire a Borboleta 🦋 e voe bem alto [Espaço] para desbloquear a foto secreta!',
+      sunsetButterflyOnlyHint: 'Dica: Para desbloquear a foto real do pôr do sol, vire a Borboleta 🦋 e voe acima de 8,5m no pôr do sol!',
+      seeRide3pBtn: 'Ver Maya + Eu em 3D',
       jumpBtn: 'Pular',
       flapBtn: 'Subir',
       downBtn: 'Descer',
@@ -421,7 +437,8 @@
       hoverFloat: false,
       canFly: false,
       canClimb: true,
-      jumpVelocity: 2.4,
+      canJump: false,
+      jumpVelocity: 0,
       gravity: 9.5,
       soundPitch: 980,
       showKaleShortcut: true
@@ -447,7 +464,8 @@
       hoverFloat: false,
       canFly: false,
       canClimb: true,
-      jumpVelocity: 1.8,
+      canJump: false,
+      jumpVelocity: 0,
       gravity: 8.5,
       soundPitch: 740,
       showKaleShortcut: true
@@ -595,7 +613,114 @@
   var MAX_CUSTOM_SEEDS = 24;
   var SUNSET_PHOTO_URL = '/images/lote/sunset-drone-paraiso.jpg';
   var SUNSET_ALTITUDE_M = 8.5;
-  var SUNSET_FLYERS = ['butterfly', 'toucan', 'bee'];
+  var SUNSET_FLYERS = ['butterfly'];
+  var AUTO_DAY_MS = 15 * 60 * 1000;
+  var AUTO_SUNSET_MS = 5 * 60 * 1000;
+
+  var STAGE_LINKS = [
+    { id: 'sunset-butterfly', emoji: '🌅', en: 'Sunset Butterfly Flight', pt: 'Voo da Borboleta no Pôr do Sol', desc: { en: 'Jump straight to Golden Sunset morphed as the Butterfly.', pt: 'Vá direto ao Pôr do Sol dourado como Borboleta.' } },
+    { id: 'ant-dome', emoji: '🐜', en: 'Ant Inside Dome', pt: 'Formiga no Domo', desc: { en: 'Explore under giant purple kale & trencadís mosaic.', pt: 'Explore embaixo das couves e mosaico no Domo.' } },
+    { id: 'night-patrol', emoji: '🐸', en: 'Night Patrol', pt: 'Patrulha Noturna', desc: { en: 'Jump to nightfall when toads & giant moths wake up.', pt: 'Vá direto à noite com sapos e mariposas gigantes.' } },
+    { id: 'winter-stars', emoji: '🌌', en: 'Winter Stars & Moon', pt: 'Inverno, Lua & Constelações', desc: { en: 'Special night sky with Moon phases & Southern Cross!', pt: 'Céu especial de inverno com fases da Lua e Cruzeiro do Sul!' } },
+    { id: 'tile-dome-build', emoji: '🏛', en: 'Tile Dome Builder', pt: 'Construir Domo de Telhas', desc: { en: 'Open the isometric geodesic roof builder challenge.', pt: 'Abra o desafio isométrico de montar o teto do domo.' } },
+    { id: 'fire-pit', emoji: '🔥', en: 'Campfire Circle', pt: 'Fogueira & Meia-Lua', desc: { en: 'Visit the stone fire pit ring and amphitheater bench.', pt: 'Visite o círculo de pedras da fogueira e a meia-lua.' } }
+  ];
+
+  var ACHIEVEMENTS = [
+    { id: 'first-card', emoji: '🌱', title: { en: 'First Discovery', pt: 'Primeira Descoberta' }, req: { en: 'Collect 1 nature card', pt: 'Colete 1 carta da natureza' }, check: function (s) { return (s.foundIds || []).length >= 1; } },
+    { id: 'explorer-5', emoji: '🧭', title: { en: 'Trail Scout', pt: 'Explorador das Trilhas' }, req: { en: 'Collect 5 nature cards', pt: 'Colete 5 cartas da natureza' }, check: function (s) { return (s.foundIds || []).length >= 5; } },
+    { id: 'pollinator', emoji: '🌸', title: { en: 'Pollen Courier', pt: 'Mensageiro do Pólen' }, req: { en: 'Pollinate 1 real flower', pt: 'Polinize 1 flor real' }, check: function (s) { return (s.pollinations || 0) >= 1; } },
+    { id: 'mosaic-hunter', emoji: '🧩', title: { en: 'Mosaic Detective', pt: 'Detetive do Mosaico' }, req: { en: 'Spot 3 Dome mosaic figures', pt: 'Ache 3 figuras do mosaico' }, check: function (s) { return (s.mosaicFoundIds || []).length >= 3; } },
+    { id: 'photo-scout', emoji: '📸', title: { en: 'Field Photographer', pt: 'Fotógrafo de Campo' }, req: { en: 'Save 1 binocular/loupe photo', pt: 'Tire 1 foto c/ binóculo ou lupa' }, check: function (s) { return (s.observationPhotos || []).length >= 1; } },
+    { id: 'sunset-flier', emoji: '🌅', title: { en: 'Golden Sky Flier', pt: 'Voo Dourado' }, req: { en: 'Unlock the Butterfly sunset photo', pt: 'Desbloqueie a foto do pôr do sol' }, check: function (s) { return Boolean(s.sunsetPhotoUnlocked); } },
+    { id: 'bio-scholar', emoji: '🔍', title: { en: 'Bio Scholar', pt: 'Guardião da Bio' }, req: { en: 'Study 5 Field Guide species', pt: 'Estude 5 espécies no Guia' }, check: function (s) { return (s.bioStudiedIds || []).length >= 5; } },
+    { id: 'card-master', emoji: '👑', title: { en: 'Paradise Guardian', pt: 'Guardião de Paraíso' }, req: { en: 'Collect all 14 nature cards', pt: 'Colete todas as 14 cartas' }, check: function (s) { return (s.foundIds || []).length >= 14; } }
+  ];
+
+  function computeUnlockedAchievements(state) {
+    var s = state || {};
+    return ACHIEVEMENTS.filter(function (a) { return a.check(s); }).map(function (a) { return a.id; });
+  }
+
+  function isWinterStarsUnlocked(state) {
+    if (!state) return false;
+    if (state.constellationsUnlocked) return true;
+    return computeUnlockedAchievements(state).length >= 5 || (Number(state.natureStars) || 0) >= 18;
+  }
+
+  function advanceClockHour(currentHour, dtSec) {
+    var hr = Number(currentHour);
+    if (!Number.isFinite(hr)) hr = DEFAULT_DAY_HOUR;
+    var step = Math.max(0, Number(dtSec) || 0) * HOURS_PER_REAL_SEC;
+    return ((hr + step) % 24 + 24) % 24;
+  }
+
+  function formatGameClock(sunHour) {
+    var norm = ((Number(sunHour) || 0) % 24 + 24) % 24;
+    var totalMin = Math.floor(norm * 60 + 0.001) % 1440;
+    var hh = Math.floor(totalMin / 60);
+    var mm = totalMin % 60;
+    return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+  }
+
+  function getCreatureLockReason(creatureId, state, sunHour) {
+    var cards = (state && Array.isArray(state.foundIds)) ? state.foundIds.length : 0;
+    var polls = (state && Number(state.pollinations)) || 0;
+    var night = isNightHour(sunHour);
+    if (creatureId === 'ghost' || creatureId === 'maya' || creatureId === 'ant' || creatureId === 'butterfly') return null;
+    if (creatureId === 'caterpillar' && cards < 1) return { en: 'Find 1 card first to unlock Caterpillar!', pt: 'Ache 1 carta primeiro para liberar a Lagarta!' };
+    if (creatureId === 'bee' && cards < 2 && polls < 1) return { en: 'Find 2 cards (or pollinate 1 flower) to unlock Bee!', pt: 'Ache 2 cartas (ou polinize 1 flor) p/ liberar a Abelha!' };
+    if (creatureId === 'toad' && cards < 3 && !night) return { en: 'Find 3 cards (or visit at Night) to unlock Toad!', pt: 'Ache 3 cartas (ou visite à Noite) p/ liberar o Sapo!' };
+    if (creatureId === 'toucan' && cards < 5) return { en: 'Find 5 cards to unlock Toucan!', pt: 'Ache 5 cartas para liberar o Tucano!' };
+    return null;
+  }
+
+  function checkCardRequirement(sticker, state, sunHour) {
+    if (!sticker) return { ok: false, reason: '' };
+    var cards = (state && Array.isArray(state.foundIds)) ? state.foundIds.length : 0;
+    var polls = (state && Number(state.pollinations)) || 0;
+    var cid = (state && state.creatureId) || 'ghost';
+    var lang = (state && state.lang) === 'pt' ? 'pt' : 'en';
+    if (!isStickerActiveNow(sticker, sunHour)) {
+      return { ok: false, reason: lang === 'pt' ? (sticker.timeWindow === 'night' ? '🔒 Só aparece à Noite!' : '🔒 Só aparece de Dia!') : (sticker.timeWindow === 'night' ? '🔒 Only active at Night!' : '🔒 Only active during Day!') };
+    }
+    if (sticker.minCards && cards < sticker.minCards) {
+      return { ok: false, reason: lang === 'pt' ? ('🔒 Ache ' + sticker.minCards + ' cartas primeiro!') : ('🔒 Find ' + sticker.minCards + ' cards first!') };
+    }
+    if (sticker.minPollinations && polls < sticker.minPollinations) {
+      return { ok: false, reason: lang === 'pt' ? '🔒 Polinize 1 flor antes!' : '🔒 Pollinate 1 flower first!' };
+    }
+    if (Array.isArray(sticker.requiredCreatures) && sticker.requiredCreatures.length && sticker.requiredCreatures.indexOf(cid) === -1) {
+      var names = sticker.requiredCreatures.map(function (rid) {
+        var rc = getCreature(rid);
+        return rc.emoji + ' ' + rc.name[lang];
+      }).join(' / ');
+      return { ok: false, reason: lang === 'pt' ? ('🔒 Vire ' + names + '!') : ('🔒 Morph into ' + names + '!') };
+    }
+    return { ok: true, reason: '' };
+  }
+
+  function computeAutoSunHour(elapsedMs, sunsetHour) {
+    var ms = Math.max(0, Number(elapsedMs) || 0);
+    var target = Number.isFinite(Number(sunsetHour)) && Number(sunsetHour) > 12 ? Number(sunsetHour) : 19.45;
+    if (ms < AUTO_DAY_MS) {
+      var dayT = ms / AUTO_DAY_MS;
+      return { phase: 'day', hour: DEFAULT_DAY_HOUR + (target - 0.80 - DEFAULT_DAY_HOUR) * dayT };
+    }
+    if (ms < AUTO_DAY_MS + AUTO_SUNSET_MS) {
+      var sunT = (ms - AUTO_DAY_MS) / AUTO_SUNSET_MS;
+      return { phase: 'sunset', hour: (target - 0.72) + sunT * 1.25 };
+    }
+    return { phase: 'night', hour: DEFAULT_NIGHT_HOUR };
+  }
+
+  function trackEvent(eventName, params) {
+    try {
+      if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+        window.gtag('event', String(eventName), Object.assign({ app: 'paradise_explorer' }, params || {}));
+      }
+    } catch (_) {}
+  }
 
   function isSunsetHour(sunHour, sunsetHour) {
     var hr = Number(sunHour);
@@ -725,7 +850,7 @@
       creatureId: 'maya',
       x: 76.15,
       z: 10.65,
-      radiusM: 8.5,
+      radiusM: 3.8,
       title: { en: 'Maya the Border Collie', pt: 'Maya (Border Collie)' },
       hint: {
         en: 'Our 3-year-old farm guardian loves the Casinha veranda and trails.',
@@ -750,7 +875,8 @@
       creatureId: 'ant',
       x: 101.4,
       z: 17.5,
-      radiusM: 8.0,
+      radiusM: 3.0,
+      requiredCreatures: ['ant', 'caterpillar'],
       title: { en: 'Giant Purple-Stem Kale', pt: 'Couve de Talo Roxo Gigante' },
       hint: {
         en: 'Inside the round Geodesic Dome! Best explored shrunk down as an Ant!',
@@ -774,7 +900,7 @@
       timeWindow: 'day',
       x: 101.0,
       z: 17.5,
-      radiusM: 8.0,
+      radiusM: 3.0,
       title: { en: 'Garden Strawberry', pt: 'Morango do Canteiro' },
       hint: {
         en: 'Tucked into the raised mosaic beds right next to the kale in the Dome.',
@@ -798,7 +924,8 @@
       timeWindow: 'any',
       x: 99.0,
       z: 20.8,
-      radiusM: 8.5,
+      radiusM: 3.6,
+      minCards: 2,
       title: { en: 'Geodesic Dome (6m)', pt: 'Domo Geodésico (6m)' },
       hint: {
         en: 'Look for the round geometric greenhouse beside the A-Frame house.',
@@ -822,7 +949,7 @@
       timeWindow: 'any',
       x: 63.4,
       z: 10.2,
-      radiusM: 9.0,
+      radiusM: 3.6,
       opensDrum: true,
       title: { en: 'Ateliê Slit Drum', pt: 'Tambor de Língua do Ateliê' },
       hint: {
@@ -848,7 +975,9 @@
       creatureId: 'toucan',
       x: 85.1,
       z: 10.5,
-      radiusM: 8.5,
+      radiusM: 4.0,
+      minCards: 4,
+      requiredCreatures: ['toucan', 'butterfly'],
       title: { en: 'Green-Billed Toucan', pt: 'Tucano-de-Bico-Verde' },
       hint: {
         en: 'Look up in the avocado tree on the north edge during the day.',
@@ -873,7 +1002,8 @@
       creatureId: 'caterpillar',
       x: 81.7,
       z: 19.2,
-      radiusM: 7.5,
+      radiusM: 2.8,
+      requiredCreatures: ['ant', 'caterpillar'],
       title: { en: 'Lemon Tree Caterpillar', pt: 'Lagarta-do-Limoeiro' },
       hint: {
         en: 'Check the sunny citrus orchard near the lime trees.',
@@ -898,7 +1028,8 @@
       creatureId: 'butterfly',
       x: 86.5,
       z: 16.0,
-      radiusM: 7.5,
+      radiusM: 3.2,
+      requiredCreatures: ['bee', 'butterfly'],
       title: { en: 'Golden Carpenter Bee', pt: 'Mamangava-Dourada' },
       hint: {
         en: 'Listen for a happy buzz near the orchard and passionfruit vines.',
@@ -922,7 +1053,8 @@
       timeWindow: 'day',
       x: 98.5,
       z: 16.5,
-      radiusM: 7.5,
+      radiusM: 3.2,
+      minPollinations: 1,
       title: { en: 'Passionflower', pt: 'Flor de Maracujá' },
       hint: {
         en: 'Growing along the trellis near the Geodesic Dome and pond path.',
@@ -946,7 +1078,7 @@
       timeWindow: 'day',
       x: 71.5,
       z: 24.2,
-      radiusM: 7.5,
+      radiusM: 3.2,
       title: { en: 'Golden Starfruit', pt: 'Carambola Dourada' },
       hint: {
         en: 'In the western orchard between the Ateliê and the house.',
@@ -970,7 +1102,8 @@
       timeWindow: 'day',
       x: 105.9,
       z: 33.5,
-      radiusM: 8.0,
+      radiusM: 3.4,
+      minCards: 3,
       title: { en: 'Ruby Blood Orange', pt: 'Laranja Sanguínea' },
       hint: {
         en: 'Follow the southeast slope along the sunny citrus row.',
@@ -995,7 +1128,8 @@
       creatureId: 'toad',
       x: 87.3,
       z: 29.0,
-      radiusM: 8.0,
+      radiusM: 3.4,
+      minCards: 3,
       title: { en: 'Night Patrol Toad', pt: 'Sapo-Cururu Noturno' },
       hint: {
         en: 'Only comes out at Night! Patrols the stone & brick walkway.',
@@ -1020,7 +1154,8 @@
       creatureId: 'butterfly',
       x: 64.9,
       z: 14.0,
-      radiusM: 8.0,
+      radiusM: 3.5,
+      minCards: 4,
       title: { en: 'Giant Mirror Moth', pt: 'Mariposa-Espelho Gigante' },
       hint: {
         en: 'Switch to Night and look near the Ateliê gate lights.',
@@ -1045,7 +1180,8 @@
       creatureId: 'butterfly',
       x: 91.2,
       z: 16.1,
-      radiusM: 8.0,
+      radiusM: 3.6,
+      minCards: 5,
       title: { en: 'Jaguar Moth', pt: 'Mariposa-Onça-Amarela' },
       hint: {
         en: 'Switch to Night and visit the glowing A-Frame house veranda.',
@@ -1214,9 +1350,28 @@
       customSeeds: [],
       tileDomeRoofStage: 0,
       sunsetPhotoUnlocked: false,
+      constellationsUnlocked: false,
+      observationPhotos: [],
+      thirdPerson: false,
       soundEnabled: true,
       seenWelcome: false
     };
+  }
+
+  function sanitizePhotos(raw) {
+    if (!Array.isArray(raw)) return [];
+    return raw.filter(function (p) {
+      return p && typeof p === 'object' && typeof p.dataUrl === 'string' && p.dataUrl.indexOf('data:image/jpeg;base64,') === 0;
+    }).slice(-MAX_OBSERVATION_PHOTOS).map(function (p) {
+      return {
+        id: String(p.id || 'p0').slice(0, 32),
+        dataUrl: p.dataUrl,
+        tool: p.tool === 'loupe' ? 'loupe' : 'binoculars',
+        subject: String(p.subject || 'Paraíso').slice(0, 64),
+        timeStr: String(p.timeStr || '12:00').slice(0, 10),
+        creatureId: String(p.creatureId || 'ghost').slice(0, 24)
+      };
+    });
   }
 
   function sanitizeSeeds(rawSeeds) {
@@ -1281,6 +1436,9 @@
         customSeeds: sanitizeSeeds(parsed.customSeeds),
         tileDomeRoofStage: Math.max(0, Math.min(4, Math.floor(Number(parsed.tileDomeRoofStage) || 0))),
         sunsetPhotoUnlocked: Boolean(parsed.sunsetPhotoUnlocked),
+        constellationsUnlocked: Boolean(parsed.constellationsUnlocked),
+        observationPhotos: sanitizePhotos(parsed.observationPhotos),
+        thirdPerson: Boolean(parsed.thirdPerson),
         soundEnabled: parsed.soundEnabled !== false,
         seenWelcome: Boolean(parsed.seenWelcome)
       };
@@ -1305,6 +1463,9 @@
         customSeeds: sanitizeSeeds(state.customSeeds),
         tileDomeRoofStage: Math.max(0, Math.min(4, Math.floor(Number(state.tileDomeRoofStage) || 0))),
         sunsetPhotoUnlocked: Boolean(state.sunsetPhotoUnlocked),
+        constellationsUnlocked: Boolean(state.constellationsUnlocked),
+        observationPhotos: sanitizePhotos(state.observationPhotos),
+        thirdPerson: Boolean(state.thirdPerson),
         soundEnabled: state.soundEnabled !== false,
         seenWelcome: Boolean(state.seenWelcome)
       }));
@@ -1785,12 +1946,6 @@
     btnTime.appendChild(timeIcon);
     btnTime.appendChild(timeLabel);
 
-    var btnSunset = el('button', { type: 'button', className: 'pg-pill pg-pill-sunset', 'aria-pressed': 'false' });
-    var sunsetIcon = el('span', { 'aria-hidden': 'true' }, '🌅');
-    var sunsetLabel = el('span', null, '');
-    btnSunset.appendChild(sunsetIcon);
-    btnSunset.appendChild(sunsetLabel);
-
     var btnSound = el('button', { type: 'button', className: 'pg-pill pg-pill-icon', 'aria-pressed': String(state.soundEnabled) });
     var soundIcon = el('span', { 'aria-hidden': 'true' }, state.soundEnabled ? '🔊' : '🔇');
     btnSound.appendChild(soundIcon);
@@ -1801,7 +1956,6 @@
 
     topRight.appendChild(btnMenu);
     topRight.appendChild(btnTime);
-    topRight.appendChild(btnSunset);
     topRight.appendChild(btnSound);
     topRight.appendChild(btnLang);
     topBar.appendChild(topLeft);
@@ -1822,12 +1976,237 @@
       var nm = el('span', null, creature.name[state.lang]);
       btn.appendChild(nm);
       btn.addEventListener('click', function () {
+        var lock = getCreatureLockReason(creature.id, state, getSunHour());
+        if (lock) {
+          showShortMayaToast('🔒 ' + lock[state.lang]);
+          return;
+        }
         applyCreature(creature.id, true);
       });
       morphDock.appendChild(btn);
       morphBtns[creature.id] = { btn: btn, label: nm };
     });
+    var btnOptics = el('button', {
+      type: 'button',
+      className: 'pg-morph-btn pg-cam-btn',
+      'aria-pressed': 'false',
+      title: 'Binóculo / Lupa [B]'
+    });
+    var opticsIcon = el('span', { 'aria-hidden': 'true' }, '🔭');
+    var opticsLabel = el('span', null, '🔭');
+    btnOptics.appendChild(opticsIcon);
+    btnOptics.appendChild(opticsLabel);
+    btnOptics.addEventListener('click', function () { toggleOptics(); });
+    morphDock.appendChild(btnOptics);
+
+    var btnCamMode = el('button', {
+      type: 'button',
+      className: 'pg-morph-btn pg-cam-btn',
+      'aria-pressed': String(Boolean(state.thirdPerson)),
+      title: tr('camToggleHint')
+    });
+    var camIcon = el('span', { 'aria-hidden': 'true' }, state.thirdPerson ? '🎥' : '👁');
+    var camLabel = el('span', null, state.thirdPerson ? tr('cam3pLabel') : tr('cam1pLabel'));
+    btnCamMode.appendChild(camIcon);
+    btnCamMode.appendChild(camLabel);
+    btnCamMode.addEventListener('click', function () { toggleThirdPerson(); });
+    morphDock.appendChild(btnCamMode);
     root.appendChild(morphDock);
+
+    // Binoculars (double-barrel) & Magnifying Glass (brass macro ring) HUD overlay
+    var opticsMode = ''; // '', 'binoculars', 'loupe'
+    var opticsZoomLevel = 3.0;
+    var opticsOverlay = el('div', { className: 'pg-optics-overlay', hidden: true, 'aria-live': 'polite' });
+    var opticsRing = el('div', { className: 'pg-optics-ring', 'aria-hidden': 'true' });
+    var opticsSvgNs = 'http://www.w3.org/2000/svg';
+    function buildOpticsMask(kind) {
+      while (opticsRing.firstChild) opticsRing.removeChild(opticsRing.firstChild);
+      var svg = document.createElementNS(opticsSvgNs, 'svg');
+      svg.setAttribute('viewBox', '0 0 1000 600');
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+      svg.style.width = '100%';
+      svg.style.height = '100%';
+      svg.style.display = 'block';
+      var defs = document.createElementNS(opticsSvgNs, 'defs');
+      var mask = document.createElementNS(opticsSvgNs, 'mask');
+      mask.setAttribute('id', 'pg-lens-mask-' + kind);
+      var mBg = document.createElementNS(opticsSvgNs, 'rect');
+      mBg.setAttribute('width', '1000'); mBg.setAttribute('height', '600');
+      mBg.setAttribute('fill', 'white');
+      mask.appendChild(mBg);
+      if (kind === 'binoculars') {
+        [365, 635].forEach(function (cx) {
+          var c = document.createElementNS(opticsSvgNs, 'circle');
+          c.setAttribute('cx', String(cx)); c.setAttribute('cy', '300'); c.setAttribute('r', '185');
+          c.setAttribute('fill', 'black');
+          mask.appendChild(c);
+        });
+      } else {
+        var cl = document.createElementNS(opticsSvgNs, 'circle');
+        cl.setAttribute('cx', '500'); cl.setAttribute('cy', '300'); cl.setAttribute('r', '210');
+        cl.setAttribute('fill', 'black');
+        mask.appendChild(cl);
+      }
+      defs.appendChild(mask);
+      svg.appendChild(defs);
+      var cover = document.createElementNS(opticsSvgNs, 'rect');
+      cover.setAttribute('width', '1000'); cover.setAttribute('height', '600');
+      cover.setAttribute('fill', kind === 'binoculars' ? 'rgba(6,10,16,0.92)' : 'rgba(6,10,16,0.72)');
+      cover.setAttribute('mask', 'url(#pg-lens-mask-' + kind + ')');
+      svg.appendChild(cover);
+      if (kind === 'binoculars') {
+        [365, 635].forEach(function (cx) {
+          var ring = document.createElementNS(opticsSvgNs, 'circle');
+          ring.setAttribute('cx', String(cx)); ring.setAttribute('cy', '300'); ring.setAttribute('r', '185');
+          ring.setAttribute('fill', 'none'); ring.setAttribute('stroke', 'rgba(203,213,225,0.45)');
+          ring.setAttribute('stroke-width', '5');
+          svg.appendChild(ring);
+        });
+      } else {
+        var rim = document.createElementNS(opticsSvgNs, 'circle');
+        rim.setAttribute('cx', '500'); rim.setAttribute('cy', '300'); rim.setAttribute('r', '210');
+        rim.setAttribute('fill', 'none'); rim.setAttribute('stroke', 'rgba(217,166,78,0.92)');
+        rim.setAttribute('stroke-width', '10');
+        svg.appendChild(rim);
+      }
+      opticsRing.appendChild(svg);
+    }
+    var opticsBar = el('div', { className: 'pg-optics-bar' });
+    var opticsTitle = el('span', { className: 'pg-optics-title' }, '');
+    var opticsSwapBtn = el('button', { type: 'button', className: 'pg-btn-mini' }, '🔍 Lupa');
+    var opticsZoomOut = el('button', { type: 'button', className: 'pg-btn-mini' }, '−');
+    var opticsZoomIn = el('button', { type: 'button', className: 'pg-btn-mini' }, '+');
+    var opticsSnapBtn = el('button', { type: 'button', className: 'pg-btn-mini is-ride' }, '📸 Foto [P]');
+    var opticsCloseBtn = el('button', { type: 'button', className: 'pg-btn-mini' }, '✕');
+    opticsBar.appendChild(opticsTitle);
+    opticsBar.appendChild(opticsSwapBtn);
+    opticsBar.appendChild(opticsZoomOut);
+    opticsBar.appendChild(opticsZoomIn);
+    opticsBar.appendChild(opticsSnapBtn);
+    opticsBar.appendChild(opticsCloseBtn);
+    opticsOverlay.appendChild(opticsRing);
+    opticsOverlay.appendChild(opticsBar);
+    root.appendChild(opticsOverlay);
+
+    function syncOpticsUi() {
+      var v = getViewer();
+      if (!opticsMode) {
+        opticsOverlay.hidden = true;
+        opticsOverlay.classList.remove('is-binoculars', 'is-loupe');
+        btnOptics.setAttribute('aria-pressed', 'false');
+        if (v && typeof v.setOpticalZoom === 'function') v.setOpticalZoom(1.0);
+        return;
+      }
+      opticsOverlay.hidden = false;
+      opticsOverlay.classList.toggle('is-binoculars', opticsMode === 'binoculars');
+      opticsOverlay.classList.toggle('is-loupe', opticsMode === 'loupe');
+      buildOpticsMask(opticsMode);
+      btnOptics.setAttribute('aria-pressed', 'true');
+      var isPt = state.lang === 'pt';
+      opticsTitle.textContent = (opticsMode === 'binoculars' ? '🔭 ' + (isPt ? 'Binóculo' : 'Binoculars') : '🔍 ' + (isPt ? 'Lupa' : 'Loupe')) + ' ' + opticsZoomLevel.toFixed(1) + '×';
+      opticsSwapBtn.textContent = opticsMode === 'binoculars' ? ('🔍 ' + (isPt ? 'Lupa' : 'Loupe')) : ('🔭 ' + (isPt ? 'Binóculo' : 'Binoculars'));
+      opticsSnapBtn.textContent = '📸 ' + (isPt ? 'Foto [P]' : 'Photo [P]');
+      if (v && typeof v.setOpticalZoom === 'function') v.setOpticalZoom(opticsZoomLevel);
+    }
+
+    function toggleOptics(forcedKind) {
+      if (forcedKind) {
+        opticsMode = forcedKind;
+        opticsZoomLevel = forcedKind === 'loupe' ? 2.4 : 3.2;
+      } else if (opticsMode) {
+        opticsMode = '';
+      } else {
+        var cid = state.creatureId;
+        opticsMode = (cid === 'ant' || cid === 'caterpillar' || cid === 'bee') ? 'loupe' : 'binoculars';
+        opticsZoomLevel = opticsMode === 'loupe' ? 2.4 : 3.2;
+      }
+      syncOpticsUi();
+    }
+
+    function captureObservationPhoto() {
+      var v = getViewer();
+      if (!v || typeof v.captureSnapshotDataUrl !== 'function') return false;
+      var dataUrl = v.captureSnapshotDataUrl(320, 200);
+      if (!dataUrl || dataUrl.indexOf('data:image/jpeg;base64,') !== 0) {
+        showShortMayaToast(state.lang === 'pt' ? 'Não foi possível capturar a foto agora.' : 'Could not capture photo right now.');
+        return false;
+      }
+      var subject = lastActiveBioGuide ? lastActiveBioGuide.name[state.lang]
+        : (currentNearby ? currentNearby.sticker.title[state.lang]
+        : (activeFlower ? activeFlower.name[state.lang]
+        : (isNightHour(getSunHour()) ? (state.lang === 'pt' ? 'Céu Noturno' : 'Night Sky') : 'Paraíso')));
+      var item = {
+        id: 'ph' + Date.now().toString(36),
+        dataUrl: dataUrl,
+        tool: opticsMode === 'loupe' ? 'loupe' : 'binoculars',
+        subject: subject,
+        timeStr: formatGameClock(getSunHour()),
+        creatureId: state.creatureId
+      };
+      var photos = Array.isArray(state.observationPhotos) ? state.observationPhotos.slice() : [];
+      if (photos.length >= MAX_OBSERVATION_PHOTOS) photos.shift();
+      photos.push(item);
+      state = awardStars(Object.assign({}, state, { observationPhotos: photos }), 1);
+      persist();
+      trackEvent('photo_capture', { tool: item.tool, subject: subject, total_photos: photos.length });
+      toyAudio.playDiscovery();
+      showShortMayaToast('📸 ' + (state.lang === 'pt' ? 'Foto salva na Coleção! (+1 ★) — ' : 'Photo saved to Collection! (+1 ★) — ') + subject);
+      return true;
+    }
+
+    opticsSwapBtn.addEventListener('click', function () {
+      toggleOptics(opticsMode === 'binoculars' ? 'loupe' : 'binoculars');
+    });
+    opticsZoomOut.addEventListener('click', function () {
+      opticsZoomLevel = Math.max(1.5, Math.round((opticsZoomLevel - 0.5) * 10) / 10);
+      syncOpticsUi();
+    });
+    opticsZoomIn.addEventListener('click', function () {
+      opticsZoomLevel = Math.min(5.5, Math.round((opticsZoomLevel + 0.5) * 10) / 10);
+      syncOpticsUi();
+    });
+    opticsSnapBtn.addEventListener('click', captureObservationPhoto);
+    opticsCloseBtn.addEventListener('click', function () { opticsMode = ''; syncOpticsUi(); });
+
+    function applyStageJump(stageId) {
+      var v = getViewer();
+      if (!v) return;
+      closeModal();
+      closeBuildPanel();
+      if (stageId === 'sunset-butterfly') {
+        enterWalkMode();
+        setSunHour(DEFAULT_SUNSET_HOUR);
+        applyCreature('butterfly', false);
+        if (typeof v.lookAtSun === 'function') v.lookAtSun();
+        showShortMayaToast('🌅 ' + (state.lang === 'pt' ? 'Voe alto [Espaço] até 8,5m como Borboleta para liberar a foto!' : 'Fly high [Space] past 8.5m as Butterfly to unlock the photo!'));
+      } else if (stageId === 'ant-dome') {
+        enterWalkMode();
+        applyCreature('ant', false);
+        if (typeof v.focusWorldPoint === 'function') v.focusWorldPoint(101.2, 17.6, 2.0, { syncBothModes: true });
+        showShortMayaToast('🐜 ' + (state.lang === 'pt' ? 'Você está sob as couves do Domo! Suba nos talos e canteiros!' : 'You are under the Dome kale! Climb beds & stems!'));
+      } else if (stageId === 'night-patrol') {
+        enterWalkMode();
+        setSunHour(DEFAULT_NIGHT_HOUR);
+        if (typeof v.focusWorldPoint === 'function') v.focusWorldPoint(87.3, 29.0, 2.0, { syncBothModes: true });
+        showShortMayaToast('🌙 ' + (state.lang === 'pt' ? 'Noite ativada! Sapos e mariposas gigantes estão acordados!' : 'Nightfall! Toads & giant moths are awake!'));
+      } else if (stageId === 'winter-stars') {
+        state = Object.assign({}, state, { constellationsUnlocked: true });
+        persist();
+        enterWalkMode();
+        setSunHour(22.25);
+        if (typeof v.setShowConstellations === 'function') v.setShowConstellations(true);
+        if (typeof v.focusWorldPoint === 'function') v.focusWorldPoint(84.0, 24.0, 2.0, { syncBothModes: true });
+        var sInfo = typeof v.getSkyInfo === 'function' ? v.getSkyInfo() : null;
+        showShortMayaToast('🌌 ' + (state.lang === 'pt' ? 'Céu de Inverno! Fase da Lua: ' + ((sInfo && sInfo.moonLabel) || 'Cheia') + ' — olhe para cima!' : 'Winter Sky! Constellations & Moon Phase active — look up!'));
+      } else if (stageId === 'tile-dome-build') {
+        openBuildPanel();
+      } else if (stageId === 'fire-pit') {
+        setViewMode('diorama');
+        if (typeof v.focusWorldPoint === 'function') v.focusWorldPoint(70.65, 13.85, 5.5, { syncBothModes: true });
+        showShortMayaToast('🔥 ' + (state.lang === 'pt' ? 'Fogueira & Meia-Lua com o círculo completo de pedras!' : 'Campfire & Half-Moon with complete closed stone ring!'));
+      }
+      syncStaticLabels();
+    }
 
     // Sense readout pill (shows real eye height & pace + Giant Kale quick jump for Ant/Caterpillar)
     var senseBadge = el('div', { className: 'pg-sense-badge', 'aria-live': 'polite' });
@@ -1837,6 +2216,110 @@
     var pollenPill = el('span', { className: 'pg-pollen-pill', hidden: true }, '');
     var sunsetAltPill = el('span', { className: 'pg-sunset-alt-pill', hidden: true }, '');
     var flowerBtn = el('button', { type: 'button', className: 'pg-flower-btn', hidden: true }, '');
+    var staminaWrap = el('div', { className: 'pg-stamina-wrap', title: 'Energia / Energy' });
+    var staminaFill = el('div', { className: 'pg-stamina-fill' });
+    staminaWrap.appendChild(el('span', { 'aria-hidden': 'true' }, '⚡'));
+    var staminaTrack = el('div', { className: 'pg-stamina-track' });
+    staminaTrack.appendChild(staminaFill);
+    staminaWrap.appendChild(staminaTrack);
+    var staminaLevel = 100;
+    var lastPosForStamina = null;
+
+    // Retro Pac-Man style Mini-Map (ONLY: big structures, walkways, Maya, and player!)
+    var miniMapWrap = el('div', { className: 'pg-pacman-map', 'aria-label': 'Mini-mapa' });
+    var miniMapToggle = el('button', { type: 'button', className: 'pg-pacman-toggle', title: 'Mini-mapa' }, '🗺');
+    var miniMapCanvas = el('canvas', { className: 'pg-pacman-canvas', width: '176', height: '104' });
+    miniMapWrap.appendChild(miniMapCanvas);
+    miniMapWrap.appendChild(miniMapToggle);
+    root.appendChild(miniMapWrap);
+    var miniMapOpen = true;
+    miniMapToggle.addEventListener('click', function () {
+      miniMapOpen = !miniMapOpen;
+      miniMapCanvas.hidden = !miniMapOpen;
+      miniMapToggle.setAttribute('aria-pressed', String(miniMapOpen));
+    });
+
+    var MAP_STRUCTS = [
+      { x: 91.4, z: 24.5, w: 7.4, h: 13.8, c: '#38bdf8' }, // Casa A-Frame
+      { x: 100.15, z: 18.85, r: 3.0, c: '#4ade80' },       // Domo 6m
+      { x: 66.0, z: 22.55, r: 2.5, c: '#facc15' },         // Domo Telhas WIP
+      { x: 63.75, z: 10.9, w: 8.6, h: 8.2, c: '#c084fc' }, // Ateliê
+      { x: 79.35, z: 9.75, w: 8.0, h: 6.2, c: '#fb923c' }, // Casinha
+      { x: 48.68, z: 15.0, w: 6.0, h: 8.0, c: '#94a3b8' }, // Depósito
+      { x: 105.35, z: 17.85, w: 4.0, h: 4.2, c: '#f59e0b' }, // Pergolado
+      { x: 105.0, z: 10.0, w: 5.6, h: 8.8, c: '#84cc16' }, // Bambu & Redes
+      { x: 98.1, z: 10.1, w: 6.8, h: 7.2, c: '#0ea5e9' },  // Lago de Pedra
+      { x: 70.65, z: 13.85, r: 0.9, c: '#fb923c' }         // Fogueira
+    ];
+
+    function renderPacManMap(pose, mayaPose) {
+      if (!miniMapOpen || !miniMapCanvas) return;
+      miniMapWrap.hidden = Boolean(activeModal || buildOpen || opticsMode);
+      if (miniMapWrap.hidden) return;
+      var ctx = miniMapCanvas.getContext('2d');
+      if (!ctx) return;
+      var W = miniMapCanvas.width, H = miniMapCanvas.height;
+      // Lot bounds focused on the playable core
+      var minX = 42, maxX = 115, minZ = 3, maxZ = 48;
+      function tx(wx) { return ((wx - minX) / (maxX - minX)) * W; }
+      function tz(wz) { return ((wz - minZ) / (maxZ - minZ)) * H; }
+      ctx.fillStyle = '#050b18';
+      ctx.fillRect(0, 0, W, H);
+      // Glowing arcade blue paths
+      var v = getViewer();
+      var paths = (v && typeof v.getStoneWalkways === 'function') ? v.getStoneWalkways() : [];
+      ctx.strokeStyle = '#2563eb';
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      paths.forEach(function (poly) {
+        if (!Array.isArray(poly) || poly.length < 2) return;
+        ctx.beginPath();
+        poly.forEach(function (pt, idx) {
+          if (idx === 0) ctx.moveTo(tx(pt[0]), tz(pt[1]));
+          else ctx.lineTo(tx(pt[0]), tz(pt[1]));
+        });
+        ctx.stroke();
+      });
+      // Big structures only
+      MAP_STRUCTS.forEach(function (s) {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.strokeStyle = s.c;
+        ctx.lineWidth = 1.6;
+        if (s.r) {
+          ctx.beginPath();
+          ctx.arc(tx(s.x), tz(s.z), Math.max(2.6, (s.r / (maxX - minX)) * W), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          var rw = (s.w / (maxX - minX)) * W;
+          var rh = (s.h / (maxZ - minZ)) * H;
+          ctx.fillRect(tx(s.x) - rw / 2, tz(s.z) - rh / 2, rw, rh);
+          ctx.strokeRect(tx(s.x) - rw / 2, tz(s.z) - rh / 2, rw, rh);
+        }
+      });
+      // Maya dot (pulsing magenta/pink when called!)
+      if (mayaPose) {
+        var mx = tx(mayaPose.x), mz = tz(mayaPose.z);
+        var pulse = mayaPose.summonActive && !mayaPose.arrived ? (4.0 + Math.sin(Date.now() * 0.014) * 2.0) : 3.4;
+        ctx.fillStyle = mayaPose.summonActive ? '#f472b6' : '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(mx, mz, pulse, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Player as classic yellow Pac-Man wedge facing yawRad!
+      if (pose && Number.isFinite(pose.x) && Number.isFinite(pose.z)) {
+        var px = tx(pose.x), pz = tz(pose.z);
+        var ang = Math.atan2(-Math.cos(pose.yawRad || 0), Math.sin(pose.yawRad || 0));
+        var mouth = 0.42 + Math.sin(Date.now() * 0.01) * 0.14;
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.moveTo(px, pz);
+        ctx.arc(px, pz, 5.2, ang + mouth, ang + Math.PI * 2 - mouth);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
     var berryNibbles = 0;
     var activeBerry = null;
     var activeMosaic = null;
@@ -1847,6 +2330,21 @@
     var mayaTipCounter = 0;
     var pollTipCounter = 0;
     var berryFactCounter = 0;
+    var sessionStartMs = 0;
+    var autoClockBaseMs = 0;
+    var lastAutoPhase = 'day';
+    var sunsetAutoPrompted = false;
+    var lastHeartbeatSec = 0;
+
+    function toggleThirdPerson(forceOn) {
+      var next = typeof forceOn === 'boolean' ? forceOn : !state.thirdPerson;
+      state = Object.assign({}, state, { thirdPerson: next });
+      persist();
+      var v = getViewer();
+      if (v && typeof v.setThirdPersonMode === 'function') v.setThirdPersonMode(next);
+      syncStaticLabels();
+      trackEvent('camera_mode_toggle', { mode: next ? '3p' : '1p', creature: state.creatureId });
+    }
     var carryingPollen = null; // { id, name }
     var rideDestLabel = '';
     var rideArrivedAnnounced = false;
@@ -1887,6 +2385,7 @@
       updateProximityAndQuest();
     });
     senseBadge.appendChild(senseText);
+    senseBadge.appendChild(staminaWrap);
     senseBadge.appendChild(kaleBtn);
     senseBadge.appendChild(mosaicPill);
     senseBadge.appendChild(pollenPill);
@@ -1902,10 +2401,13 @@
 
     var rideBanner = el('div', { className: 'pg-ride-banner', hidden: true, 'aria-live': 'polite' });
     var rideBannerText = el('span', null, '');
+    var rideView3pBtn = el('button', { type: 'button', className: 'pg-btn-mini is-ride' }, '');
+    rideView3pBtn.addEventListener('click', function () { toggleThirdPerson(true); });
     var rideHopBtn = el('button', { type: 'button', className: 'pg-btn-mini' }, '');
     rideHopBtn.addEventListener('click', function () { stopMayaHeadRide(); });
     rideBanner.appendChild(el('span', { 'aria-hidden': 'true' }, '🐕'));
     rideBanner.appendChild(rideBannerText);
+    rideBanner.appendChild(rideView3pBtn);
     rideBanner.appendChild(rideHopBtn);
     root.appendChild(rideBanner);
 
@@ -2031,6 +2533,7 @@
 
       if (announceIt) {
         toyAudio.playMorph(creature.soundPitch);
+        trackEvent('creature_morph', { creature_id: creature.id, view_mode: state.thirdPerson ? '3p' : '1p' });
         var crRoleInfo = BioEdu && BioEdu.CREATURE_ROLES && BioEdu.CREATURE_ROLES[creature.id];
         var crRoleBadge = crRoleInfo ? BioEdu.getRole(crRoleInfo.role) : null;
         var baseMsg = tr('mayaMorphed', { name: creature.emoji + ' ' + creature.name[state.lang], note: creature.note[state.lang] });
@@ -2088,19 +2591,17 @@
 
       var night = isNightHour(getSunHour());
       var atSunset = isSunsetHour(getSunHour(), getSunsetHour());
+      var clockStr = formatGameClock(getSunHour());
       root.classList.toggle('is-night', night && !atSunset);
       root.classList.toggle('is-sunset', atSunset);
       btnTime.classList.toggle('is-night', night && !atSunset);
-      btnTime.setAttribute('aria-pressed', String(night && !atSunset));
-      timeIcon.textContent = night && !atSunset ? '🌙' : '☀️';
-      timeLabel.textContent = night && !atSunset ? tr('night') : tr('day');
-
-      btnSunset.classList.toggle('is-unlocked', Boolean(state.sunsetPhotoUnlocked));
-      btnSunset.classList.toggle('is-active', atSunset);
-      btnSunset.setAttribute('aria-pressed', String(atSunset || activeModal === 'sunset'));
-      sunsetIcon.textContent = state.sunsetPhotoUnlocked ? '🖼️' : '🌅';
-      sunsetLabel.textContent = state.sunsetPhotoUnlocked ? tr('sunsetUnlockedBtn') : tr('sunsetBtn');
-      btnSunset.setAttribute('aria-label', sunsetLabel.textContent);
+      btnTime.classList.toggle('is-sunset', atSunset);
+      btnTime.classList.toggle('is-unlocked', atSunset && Boolean(state.sunsetPhotoUnlocked));
+      btnTime.setAttribute('aria-pressed', String(night || atSunset));
+      timeIcon.textContent = atSunset ? '🌅' : (night ? '🌙' : '☀️');
+      timeLabel.textContent = clockStr + ' · ' + (atSunset ? tr('sunsetBtn') : (night ? tr('night') : tr('day')));
+      btnTime.setAttribute('aria-label', timeLabel.textContent);
+      btnTime.setAttribute('title', tr('day') + ' → ' + tr('sunsetBtn') + ' → ' + tr('night') + ' [N]');
 
       btnSound.setAttribute('aria-pressed', String(state.soundEnabled));
       btnSound.setAttribute('aria-label', state.soundEnabled ? tr('soundOn') : tr('soundOff'));
@@ -2112,9 +2613,16 @@
       CREATURES.forEach(function (c) {
         var entry = morphBtns[c.id];
         if (!entry) return;
+        var lock = getCreatureLockReason(c.id, state, getSunHour());
         entry.btn.setAttribute('aria-pressed', String(c.id === creature.id));
-        entry.label.textContent = c.name[state.lang];
+        entry.btn.classList.toggle('is-locked', Boolean(lock));
+        entry.label.textContent = (lock ? '🔒 ' : '') + c.name[state.lang];
       });
+      opticsLabel.textContent = state.lang === 'pt' ? 'Lente' : 'Lens';
+      var vConst = getViewer();
+      if (vConst && typeof vConst.setShowConstellations === 'function') {
+        vConst.setShowConstellations(isWinterStarsUnlocked(state));
+      }
 
       senseText.textContent = tr('senseFormat', {
         emoji: creature.emoji,
@@ -2134,6 +2642,13 @@
         ? '🟡 ' + tr('pollenCarryPill', { name: carryingPollen.name[state.lang], count: state.pollinations || 0 })
         : '🌸 ' + tr('pollenEmptyPill', { count: state.pollinations || 0 });
       rideHopBtn.textContent = tr('rideHopOff') + ' [E]';
+      rideView3pBtn.textContent = '🎥 ' + tr('seeRide3pBtn');
+      rideView3pBtn.hidden = Boolean(state.thirdPerson);
+      btnCamMode.setAttribute('aria-pressed', String(Boolean(state.thirdPerson)));
+      btnCamMode.setAttribute('aria-label', tr('camToggleHint'));
+      btnCamMode.setAttribute('title', tr('camToggleHint'));
+      camIcon.textContent = state.thirdPerson ? '🎥' : '👁';
+      camLabel.textContent = state.thirdPerson ? tr('cam3pLabel') : tr('cam1pLabel');
 
       mayaLabel.textContent = tr('mayaBtn');
       mayaNameEl.textContent = tr('mayaTitle');
@@ -2160,8 +2675,10 @@
       var v = getViewer();
       var rideSt = v && typeof v.getMayaRideState === 'function' ? v.getMayaRideState() : null;
       if (rideSt && rideSt.active) {
-        mayaEars.hidden = false;
+        // Hide 1st-person CSS ear silhouettes when viewing the full 3D Maya + rider together!
+        mayaEars.hidden = Boolean(state.thirdPerson);
         rideBanner.hidden = false;
+        rideView3pBtn.hidden = Boolean(state.thirdPerson);
         if (rideSt.arrived) {
           rideBannerText.textContent = tr('rideBannerArrived', { name: rideDestLabel });
           if (!rideArrivedAnnounced) {
@@ -2180,6 +2697,57 @@
       var vs = v && typeof v.getVerticalState === 'function' ? v.getVerticalState() : null;
       var cInfo = getCreature(state.creatureId);
       var currentSunsetHr = Number(getSunsetHour()) || 19.45;
+      // Live dynamic clock: 10 real seconds = 15 in-game minutes (0.025 h/s), plus 60s analytics heartbeat
+      if (sessionStartMs > 0) {
+        var nowMs = Date.now();
+        var sessionSec = Math.floor((nowMs - sessionStartMs) / 1000);
+        if (sessionSec >= lastHeartbeatSec + 60) {
+          lastHeartbeatSec = sessionSec;
+          trackEvent('game_heartbeat', {
+            session_sec: sessionSec,
+            creature: state.creatureId,
+            time_of_day: lastAutoPhase,
+            view_mode: state.thirdPerson ? '3p' : '1p',
+            cards_found: state.foundIds.length,
+            stars: state.natureStars || 0
+          });
+        }
+        if (lastClockTickMs > 0 && !activeModal && !buildOpen && nowMs - lastClockTickMs >= 1000) {
+          var dtClock = Math.min(5, (nowMs - lastClockTickMs) / 1000);
+          lastClockTickMs = nowMs;
+          var nextHr = advanceClockHour(getSunHour(), dtClock);
+          setSunHour(nextHr);
+          var newPhase = isSunsetHour(nextHr, currentSunsetHr) ? 'sunset' : (isNightHour(nextHr) ? 'night' : 'day');
+          timeIcon.textContent = newPhase === 'sunset' ? '🌅' : (newPhase === 'night' ? '🌙' : '☀️');
+          timeLabel.textContent = formatGameClock(nextHr) + ' · ' + (newPhase === 'sunset' ? tr('sunsetBtn') : (newPhase === 'night' ? tr('night') : tr('day')));
+          if (newPhase !== lastAutoPhase) {
+            lastAutoPhase = newPhase;
+            trackEvent('time_cycle', { phase: newPhase, trigger: 'auto' });
+            if (newPhase === 'sunset' && !sunsetAutoPrompted && !state.sunsetPhotoUnlocked) {
+              sunsetAutoPrompted = true;
+              mayaNameEl.textContent = tr('mayaTitle');
+              mayaMsg.textContent = tr('sunsetAutoInvite');
+              mayaDirPill.hidden = true;
+              clearNode(mayaActions);
+              var bAuto = el('button', { type: 'button', className: 'pg-btn-mini is-ride' }, '🦋 ' + tr('sunsetInviteAction'));
+              bAuto.addEventListener('click', function () {
+                applyCreature('butterfly', true);
+                var vw = getViewer();
+                if (vw && typeof vw.lookAtSun === 'function') vw.lookAtSun();
+                mayaBubble.hidden = true;
+              });
+              mayaActions.appendChild(bAuto);
+              mayaBubble.hidden = false;
+              if (mayaTimer) window.clearTimeout(mayaTimer);
+              mayaTimer = window.setTimeout(function () { mayaBubble.hidden = true; }, 22000);
+              announce(tr('sunsetAutoInvite'));
+            }
+            syncStaticLabels();
+          }
+        } else if (lastClockTickMs === 0) {
+          lastClockTickMs = nowMs;
+        }
+      }
       var isSunsetNow = isSunsetHour(sunHour, currentSunsetHr);
       var altM = cInfo.eyeHeightM + (vs && Number.isFinite(vs.jumpY) ? vs.jumpY : 0);
       var isSunsetFlyer = SUNSET_FLYERS.indexOf(cInfo.id) >= 0;
@@ -2198,8 +2766,9 @@
       }
 
       if (!state.sunsetPhotoUnlocked && !activeModal && !buildOpen && canUnlockSunsetPhoto(cInfo.id, altM, sunHour, currentSunsetHr)) {
-        state = Object.assign({}, state, { sunsetPhotoUnlocked: true });
+        state = awardStars(Object.assign({}, state, { sunsetPhotoUnlocked: true }), 5);
         persist();
+        trackEvent('sunset_unlock', { creature_id: cInfo.id, altitude_m: Math.round(altM * 10) / 10 });
         toyAudio.playFanfare();
         announce(tr('sunsetModalTitle'));
         syncStaticLabels();
@@ -2268,12 +2837,35 @@
           }
         }
       }
+      // Dynamic Energy / Stamina (drains faster when moving or climbing/flying, regenerates when resting!)
+      var movedM = 0;
+      if (lastPosForStamina && pose && Number.isFinite(pose.x)) {
+        movedM = Math.hypot(pose.x - lastPosForStamina.x, pose.z - lastPosForStamina.z);
+      }
+      lastPosForStamina = pose ? { x: pose.x, z: pose.z } : null;
+      if (movedM > 0.12 && cInfo.id !== 'ghost') {
+        var drain = cInfo.canFly ? 2.1 : (cInfo.id === 'maya' ? 1.5 : 0.8);
+        staminaLevel = Math.max(8, staminaLevel - Math.min(6, movedM * drain));
+      } else {
+        staminaLevel = Math.min(100, staminaLevel + 4.5);
+      }
+      staminaFill.style.width = Math.round(staminaLevel) + '%';
+      staminaFill.style.backgroundColor = staminaLevel < 28 ? '#f87171' : (staminaLevel < 55 ? '#fbbf24' : '#4ade80');
+
+      var mayaLiveForMap = v && typeof v.getMayaWorldPose === 'function' ? v.getMayaWorldPose() : null;
+      renderPacManMap(pose, mayaLiveForMap);
+
       if (cInfo.canPollinate) {
         for (var fli = 0; fli < POLLINATION_FLOWERS.length; fli++) {
           var flObj = POLLINATION_FLOWERS[fli];
           var flCoords = livePos[flObj.id] || flObj;
           if (Math.hypot(flCoords.x - pose.x, flCoords.z - pose.z) <= 2.65) {
-            activeFlower = flObj;
+            // Do NOT re-show "Collect pollen" prompt if player is ALREADY carrying this exact flower's pollen!
+            if (carryingPollen && carryingPollen.id === flObj.id) {
+              activeFlower = null;
+            } else {
+              activeFlower = flObj;
+            }
             break;
           }
         }
@@ -2294,30 +2886,36 @@
           }
         }
       }
+      var popupBusy = Boolean(activeModal || buildOpen || opticsMode || !mayaBubble.hidden);
       if (rideSt && rideSt.active) {
+        discoverPrompt.hidden = true;
+      } else if (popupBusy) {
         discoverPrompt.hidden = true;
       } else if (activeFlower) {
         discoverEmoji.textContent = carryingPollen && carryingPollen.id !== activeFlower.id ? '✨' : '🟡';
         discoverText.textContent = carryingPollen && carryingPollen.id !== activeFlower.id
           ? tr('pollinateBtn', { name: activeFlower.name[state.lang] })
           : tr('collectPollenBtn', { name: activeFlower.name[state.lang] });
-        discoverPrompt.hidden = Boolean(activeModal || buildOpen);
+        discoverPrompt.hidden = false;
       } else if (activeMosaic) {
         discoverEmoji.textContent = activeMosaic.emoji;
         discoverText.textContent = tr('inspectMosaicBtn', { name: activeMosaic.name[state.lang] });
-        discoverPrompt.hidden = Boolean(activeModal || buildOpen);
+        discoverPrompt.hidden = false;
       } else if (currentNearby) {
-        discoverEmoji.textContent = currentNearby.sticker.emoji;
-        discoverText.textContent = tr('snapBtn') + ' ' + currentNearby.sticker.title[state.lang];
-        discoverPrompt.hidden = Boolean(activeModal || buildOpen);
+        var reqCheck = checkCardRequirement(currentNearby.sticker, state, sunHour);
+        discoverEmoji.textContent = reqCheck.ok ? currentNearby.sticker.emoji : '🔒';
+        discoverText.textContent = reqCheck.ok
+          ? (tr('snapBtn') + ' ' + currentNearby.sticker.title[state.lang])
+          : (currentNearby.sticker.title[state.lang] + ' · ' + reqCheck.reason);
+        discoverPrompt.hidden = false;
       } else if (activeBioGuide) {
         discoverEmoji.textContent = activeBioGuide.emoji;
         discoverText.textContent = tr('guideSpotBtn', { name: activeBioGuide.name[state.lang] });
-        discoverPrompt.hidden = Boolean(activeModal || buildOpen);
+        discoverPrompt.hidden = false;
       } else if (activeBerry) {
         discoverEmoji.textContent = '🍓';
         discoverText.textContent = tr('nibbleBerryBtn');
-        discoverPrompt.hidden = Boolean(activeModal || buildOpen);
+        discoverPrompt.hidden = false;
       } else {
         discoverPrompt.hidden = true;
       }
@@ -2396,30 +2994,57 @@
 
     function openWelcomeModal() {
       openModal('welcome', false);
-      modalCard.appendChild(makeModalHeader('👻 ' + tr('gameTitle'), true));
+      modalCard.appendChild(makeModalHeader('🌿 ' + tr('gameTitle'), true));
 
       var hero = el('div', { className: 'pg-welcome-hero' });
-      hero.appendChild(el('div', { className: 'pg-welcome-badge', 'aria-hidden': 'true' }, '👻'));
-      hero.appendChild(el('p', { className: 'pg-welcome-copy' }, tr('welcomeSubtitle')));
+      hero.appendChild(el('div', { className: 'pg-welcome-badge', 'aria-hidden': 'true' }, '🏡'));
+      hero.appendChild(el('p', { className: 'pg-welcome-copy' }, state.lang === 'pt'
+        ? 'Escolha como quer começar a explorar o Paraíso:'
+        : 'Choose how you want to start exploring Paradise:'));
       modalCard.appendChild(hero);
 
-      var legend = el('div', { className: 'pg-controls-legend' });
-      ['legendMorph', 'legendAnt', 'legendSunset', 'legendMove', 'legendStory', 'legendSnap'].forEach(function (k) {
-        legend.appendChild(el('div', { className: 'pg-legend-item' }, tr(k)));
-      });
-      modalCard.appendChild(legend);
-
-      var startBtn = el('button', { type: 'button', className: 'pg-primary-cta' }, '👻 ' + tr('welcomeCta'));
-      startBtn.addEventListener('click', function () {
+      var modeRow = el('div', { className: 'pg-start-modes' });
+      var btnStartWalk = el('button', { type: 'button', className: 'pg-primary-cta' },
+        state.lang === 'pt' ? '🚶 1ª Pessoa (Explorar)' : '🚶 First Person (Explore)');
+      btnStartWalk.addEventListener('click', function () {
         state = Object.assign({}, state, { seenWelcome: true });
-        applyCreature('ghost', false);
+        enterWalkMode();
+        applyCreature(state.creatureId || 'ghost', false);
         persist();
         toyAudio.playMorph(520);
         closeModal();
         showMayaHint(false);
       });
-      modalCard.appendChild(startBtn);
-      startBtn.focus({ preventScroll: true });
+      var btnStartDio = el('button', { type: 'button', className: 'pg-secondary-btn justify-content-center py-3' },
+        state.lang === 'pt' ? '🏛 Modo Diorama (Maquete)' : '🏛 Diorama Mode (Tabletop)');
+      btnStartDio.addEventListener('click', function () {
+        state = Object.assign({}, state, { seenWelcome: true });
+        setViewMode('diorama');
+        persist();
+        toyAudio.playDiscovery();
+        closeModal();
+        showShortMayaToast(state.lang === 'pt'
+          ? '🏛 Modo Diorama ativo! Clique em Menu → Ajuda para trocar de fase.'
+          : '🏛 Diorama mode active! Open Menu → Help to jump to any stage.');
+      });
+      modeRow.appendChild(btnStartWalk);
+      modeRow.appendChild(btnStartDio);
+      modalCard.appendChild(modeRow);
+
+      var stageQuick = el('div', { className: 'pg-controls-legend mt-2' });
+      ['sunset-butterfly', 'ant-dome', 'winter-stars', 'fire-pit'].forEach(function (sid) {
+        var st = STAGE_LINKS.find(function (x) { return x.id === sid; });
+        if (!st) return;
+        var b = el('button', { type: 'button', className: 'pg-btn-mini justify-content-start' }, st.emoji + ' ' + st[state.lang]);
+        b.addEventListener('click', function () {
+          state = Object.assign({}, state, { seenWelcome: true });
+          persist();
+          applyStageJump(st.id);
+        });
+        stageQuick.appendChild(b);
+      });
+      modalCard.appendChild(stageQuick);
+      btnStartWalk.focus({ preventScroll: true });
     }
 
     function openRevealModal(sticker, isNew) {
@@ -2487,6 +3112,7 @@
               var qRes = markQuizSolved(state, sticker.id);
               state = qRes.state;
               persist();
+              trackEvent('quiz_answer', { card_id: sticker.id, correct: true, first_solve: qRes.isNew });
               ob.classList.add('is-correct');
               qHead.firstChild.textContent = '🧠 ' + tr('quizSolvedBadge');
               qFeedback.className = 'pg-quiz-feedback is-ok';
@@ -2625,9 +3251,12 @@
     }
 
     function makeHubTabs(activeKey) {
+      var photos = Array.isArray(state.observationPhotos) ? state.observationPhotos : [];
       var tabs = [
         { key: 'album', icon: '🃏', label: tr('album') + ' ' + state.foundIds.length + '/' + STICKERS.length, open: openAlbumModal },
         { key: 'guide', icon: '🔍', label: tr('guideTab') + ' ' + ((state.bioStudiedIds || []).length) + '/' + (BioEdu ? BioEdu.BIO_GUIDE.length : 0), open: function () { openGuideModal(guideFilterRole); } },
+        { key: 'photos', icon: '📸', label: (state.lang === 'pt' ? 'Fotos' : 'Photos') + ' ' + photos.length, open: openPhotosModal },
+        { key: 'help', icon: '❓', label: state.lang === 'pt' ? 'Ajuda' : 'Help', open: openHelpModal },
         { key: 'plant', icon: '🪴', label: tr('plantBtn'), open: openPlantModal },
         { key: 'build-tab', icon: '🔨', label: tr('buildBtn'), open: openBuildTabModal },
         { key: 'timeline', icon: '🌱', label: tr('timeline'), open: openTimelineModal },
@@ -2700,34 +3329,23 @@
         openSunsetPhotoModal(false);
         return;
       }
-      if (SUNSET_FLYERS.indexOf(state.creatureId) === -1) {
-        mayaNameEl.textContent = tr('mayaTitle');
-        mayaMsg.textContent = tr('sunsetEncourageMsg');
-        mayaDirPill.hidden = true;
-        clearNode(mayaActions);
-        var bBtn = el('button', { type: 'button', className: 'pg-btn-mini is-ride' }, '🦋 ' + tr('sunsetInviteAction'));
-        bBtn.addEventListener('click', function () {
-          applyCreature('butterfly', true);
-          var vw = getViewer();
-          if (vw && typeof vw.lookAtSun === 'function') vw.lookAtSun();
-          mayaBubble.hidden = true;
-        });
-        var tBtn = el('button', { type: 'button', className: 'pg-btn-mini' }, '🦜 ' + tr('sunsetToucanAction'));
-        tBtn.addEventListener('click', function () {
-          applyCreature('toucan', true);
-          var vw = getViewer();
-          if (vw && typeof vw.lookAtSun === 'function') vw.lookAtSun();
-          mayaBubble.hidden = true;
-        });
-        mayaActions.appendChild(bBtn);
-        mayaActions.appendChild(tBtn);
-        mayaBubble.hidden = false;
-        if (mayaTimer) window.clearTimeout(mayaTimer);
-        mayaTimer = window.setTimeout(function () { mayaBubble.hidden = true; }, 16000);
-        announce(tr('sunsetEncourageMsg'));
-      } else {
-        showShortMayaToast(tr('sunsetEncourageMsg'));
-      }
+      // Strictly locked until the Butterfly flies high (>= 8.5m) during Sunset!
+      mayaNameEl.textContent = tr('mayaTitle');
+      mayaMsg.textContent = tr('sunsetButterflyOnlyHint');
+      mayaDirPill.hidden = true;
+      clearNode(mayaActions);
+      var bBtn = el('button', { type: 'button', className: 'pg-btn-mini is-ride' }, '🦋 ' + tr('sunsetInviteAction'));
+      bBtn.addEventListener('click', function () {
+        applyCreature('butterfly', true);
+        var vw = getViewer();
+        if (vw && typeof vw.lookAtSun === 'function') vw.lookAtSun();
+        mayaBubble.hidden = true;
+      });
+      mayaActions.appendChild(bBtn);
+      mayaBubble.hidden = false;
+      if (mayaTimer) window.clearTimeout(mayaTimer);
+      mayaTimer = window.setTimeout(function () { mayaBubble.hidden = true; }, 16000);
+      announce(tr('sunsetButterflyOnlyHint'));
       syncStaticLabels();
     }
 
@@ -2790,6 +3408,7 @@
       var studiedRes = markBioStudied(state, entry.csvId);
       state = studiedRes.state;
       persist();
+      if (studiedRes.isNew) trackEvent('bio_study', { csv_id: entry.csvId, role: entry.role, total_studied: state.bioStudiedIds.length });
       ensureSoundActiveForInstrument();
       if (studiedRes.isNew) toyAudio.playDiscovery();
       openModal('biofact', false);
@@ -2853,6 +3472,99 @@
       actions.appendChild(okBtn);
       modalCard.appendChild(actions);
       announce(entry.name[state.lang] + ' — ' + entry.superpower[state.lang]);
+    }
+
+    function openPhotosModal() {
+      openModal('photos', true);
+      modalCard.appendChild(makeModalHeader('📸 ' + (state.lang === 'pt' ? 'Coleção de Fotos' : 'Observation Photos'), true));
+      modalCard.appendChild(makeHubTabs('photos'));
+      var photos = Array.isArray(state.observationPhotos) ? state.observationPhotos.slice().reverse() : [];
+      if (!photos.length) {
+        modalCard.appendChild(el('p', { className: 'pg-empty-note' }, state.lang === 'pt'
+          ? 'Nenhuma foto ainda! Use o botão 🔭 Lente [B] e aperte 📸 Foto [P] para registrar pássaros, insetos e estrelas.'
+          : 'No photos yet! Open 🔭 Lens [B] and tap 📸 Photo [P] to capture birds, insects, and stars.'));
+        return;
+      }
+      var grid = el('div', { className: 'pg-photo-grid' });
+      photos.forEach(function (ph) {
+        var card = el('div', { className: 'pg-photo-card' });
+        var img = el('img', { src: ph.dataUrl, alt: ph.subject });
+        card.appendChild(img);
+        var meta = el('div', { className: 'pg-photo-meta' });
+        meta.appendChild(el('strong', null, (ph.tool === 'loupe' ? '🔍 ' : '🔭 ') + ph.subject));
+        meta.appendChild(el('span', null, ph.timeStr));
+        var del = el('button', { type: 'button', className: 'pg-btn-mini' }, '🗑');
+        del.addEventListener('click', function () {
+          state = Object.assign({}, state, {
+            observationPhotos: (state.observationPhotos || []).filter(function (x) { return x.id !== ph.id; })
+          });
+          persist();
+          openPhotosModal();
+        });
+        meta.appendChild(del);
+        card.appendChild(meta);
+        grid.appendChild(card);
+      });
+      modalCard.appendChild(grid);
+    }
+
+    function openHelpModal() {
+      openModal('help', true);
+      var isPt = state.lang === 'pt';
+      modalCard.appendChild(makeModalHeader('❓ ' + (isPt ? 'Manual, Conquistas & Fases' : 'Manual, Achievements & Stages'), true));
+      modalCard.appendChild(makeHubTabs('help'));
+
+      var v = getViewer();
+      var skyInfo = v && typeof v.getSkyInfo === 'function' ? v.getSkyInfo() : null;
+      var unlockedAch = computeUnlockedAchievements(state);
+      var starsUnlocked = isWinterStarsUnlocked(state);
+
+      // Sky & Clock Info Box
+      var skyBox = el('div', { className: 'pg-rank-banner' });
+      skyBox.appendChild(el('strong', null,
+        '🕒 ' + formatGameClock(getSunHour()) + ' (10s = 15min) · ' +
+        '🌙 ' + ((skyInfo && skyInfo.moonLabel) || 'Lua') + ' · ' +
+        (starsUnlocked ? '🌌 ' + (isPt ? 'Constelações Liberadas!' : 'Constellations Unlocked!') : '🔒 ' + (isPt ? 'Constelações: 5 conquistas ou 18★' : 'Constellations: 5 achievements or 18★'))));
+      skyBox.appendChild(el('div', { className: 'pg-rank-sub' }, isPt
+        ? 'Controles: WASD/Setas andar · Mouse girar câmera · Espaço pular/voar (Formiga e Lagarta ficam no chão!) · Shift descer · [B] Binóculo/Lupa · [P] Foto · [O] 1ª/3ª pessoa · [N] Dia/Pôr do Sol/Noite · [F] Maya · [E] Ver/Fechar detalhes.'
+        : 'Controls: WASD/Arrows move · Mouse look · Space jump/fly (Ant & Caterpillar stay grounded!) · Shift descend · [B] Binoculars/Loupe · [P] Photo · [O] 1st/3rd person · [N] Day/Sunset/Night · [F] Maya · [E] Toggle details.'));
+      modalCard.appendChild(skyBox);
+
+      // Achievements Grid
+      modalCard.appendChild(el('h3', { className: 'h6 mt-3 mb-2' }, '🏆 ' + (isPt ? 'Conquistas' : 'Achievements') + ' (' + unlockedAch.length + '/' + ACHIEVEMENTS.length + ')'));
+      var aGrid = el('div', { className: 'pg-ach-grid' });
+      ACHIEVEMENTS.forEach(function (ach) {
+        var done = unlockedAch.indexOf(ach.id) >= 0;
+        var item = el('div', { className: 'pg-ach-card' + (done ? ' is-done' : '') });
+        item.appendChild(el('span', { className: 'pg-ach-emoji' }, done ? ach.emoji : '🔒'));
+        var txt = el('div');
+        txt.appendChild(el('strong', null, ach.title[state.lang]));
+        txt.appendChild(el('div', { className: 'small opacity-75' }, ach.req[state.lang]));
+        item.appendChild(txt);
+        aGrid.appendChild(item);
+      });
+      modalCard.appendChild(aGrid);
+
+      // Direct Shareable Stage Links
+      modalCard.appendChild(el('h3', { className: 'h6 mt-3 mb-2' }, '🔗 ' + (isPt ? 'Acesso Direto às Fases (Links)' : 'Direct Stage Links')));
+      var sGrid = el('div', { className: 'pg-stage-grid' });
+      STAGE_LINKS.forEach(function (st) {
+        var card = el('div', { className: 'pg-stage-card' });
+        card.appendChild(el('strong', null, st.emoji + ' ' + st[state.lang]));
+        card.appendChild(el('div', { className: 'small opacity-75 mb-1' }, st.desc[state.lang]));
+        var row = el('div', { className: 'd-flex gap-2 flex-wrap' });
+        var goBtn = el('button', { type: 'button', className: 'pg-btn-mini is-ride' }, isPt ? 'Ir agora' : 'Go now');
+        goBtn.addEventListener('click', function () { applyStageJump(st.id); });
+        var link = el('a', {
+          href: '?game=1&stage=' + encodeURIComponent(st.id),
+          className: 'pg-btn-mini text-decoration-none'
+        }, '🔗 ?stage=' + st.id);
+        row.appendChild(goBtn);
+        row.appendChild(link);
+        card.appendChild(row);
+        sGrid.appendChild(card);
+      });
+      modalCard.appendChild(sGrid);
     }
 
     function openGuideModal(roleFilter) {
@@ -3419,6 +4131,7 @@
       rideArrivedAnnounced = false;
       mayaBubble.hidden = true;
       toyAudio.playMayaYip();
+      trackEvent('maya_ride_start', { creature_id: state.creatureId, destination: dest.label });
       v.startMayaRide(dest.x, dest.z);
       updateProximityAndQuest();
       announce(tr('rideBanner', { name: dest.label }));
@@ -3434,7 +4147,11 @@
     }
 
     function showMayaHint(playBark, forcedSticker) {
-      if (playBark) toyAudio.playMayaYip();
+      if (playBark) {
+        toyAudio.playMayaYip();
+        var vSummon = getViewer();
+        if (vSummon && typeof vSummon.summonMaya === 'function') vSummon.summonMaya();
+      }
       clearNode(mayaActions);
       mayaNameEl.textContent = tr('mayaTitle');
       mayaBubble.hidden = false;
@@ -3570,6 +4287,7 @@
           state = awardStars(Object.assign({}, state, { pollinations: (state.pollinations || 0) + 1 }), 2);
           carryingPollen = { id: activeFlower.id, name: activeFlower.name };
           persist();
+          trackEvent('flower_pollinate', { from_id: fromName, to_id: activeFlower.id, total: state.pollinations });
           toyAudio.playFanfare();
           var pTip = (BioEdu && BioEdu.POLLINATION_TIPS && BioEdu.POLLINATION_TIPS.length)
             ? ' 💡 ' + BioEdu.POLLINATION_TIPS[pollTipCounter % BioEdu.POLLINATION_TIPS.length][state.lang]
@@ -3590,6 +4308,7 @@
         if (isNewMosaic) {
           mList.push(activeMosaic.id);
           state = awardStars(Object.assign({}, state, { mosaicFoundIds: mList }), 2);
+          trackEvent('mosaic_found', { motif_id: activeMosaic.id, total: mList.length });
         }
         persist();
         ensureSoundActiveForInstrument();
@@ -3631,9 +4350,15 @@
       }
       if (!currentNearby) return false;
       var sticker = currentNearby.sticker;
+      var req = checkCardRequirement(sticker, state, getSunHour());
+      if (!req.ok) {
+        showShortMayaToast(req.reason + ' — ' + sticker.hint[state.lang]);
+        return false;
+      }
       var res = unlockSticker(state, sticker.id);
       state = res.isNew ? awardStars(res.state, 3) : res.state;
       persist();
+      if (res.isNew) trackEvent('card_collect', { card_id: sticker.id, rarity: sticker.rarity || 1, total_found: state.foundIds.length });
       if (state.foundIds.length === STICKERS.length && res.isNew) toyAudio.playFanfare();
       else toyAudio.playDiscovery();
       openRevealModal(sticker, res.isNew);
@@ -3642,9 +4367,34 @@
     }
 
     function toggleDayNight() {
-      var nextHour = isNightHour(getSunHour()) ? DEFAULT_DAY_HOUR : DEFAULT_NIGHT_HOUR;
-      setSunHour(nextHour);
-      syncStaticLabels();
+      var hr = getSunHour();
+      var sunsetHr = Number(getSunsetHour()) || 19.45;
+      var atSunset = isSunsetHour(hr, sunsetHr);
+      var atNight = isNightHour(hr) && !atSunset;
+      if (atSunset) {
+        // Sunset -> Night
+        setSunHour(DEFAULT_NIGHT_HOUR);
+        lastAutoPhase = 'night';
+        autoClockBaseMs = AUTO_DAY_MS + AUTO_SUNSET_MS;
+        sessionStartMs = sessionStartMs ? Date.now() : 0;
+        trackEvent('time_cycle', { phase: 'night', trigger: 'manual' });
+        syncStaticLabels();
+      } else if (atNight) {
+        // Night -> Day
+        setSunHour(DEFAULT_DAY_HOUR);
+        lastAutoPhase = 'day';
+        autoClockBaseMs = 0;
+        sessionStartMs = sessionStartMs ? Date.now() : 0;
+        trackEvent('time_cycle', { phase: 'day', trigger: 'manual' });
+        syncStaticLabels();
+      } else {
+        // Day -> Sunset (never auto-unlocks photo; invites flying up as Butterfly!)
+        lastAutoPhase = 'sunset';
+        autoClockBaseMs = AUTO_DAY_MS;
+        sessionStartMs = sessionStartMs ? Date.now() : 0;
+        trackEvent('time_cycle', { phase: 'sunset', trigger: 'manual' });
+        launchSunsetChallenge();
+      }
     }
 
     function cycleCreature() {
@@ -3653,7 +4403,9 @@
       applyCreature(next.id, true);
     }
 
-    function start() {
+    var lastClockTickMs = 0;
+
+    function start(requestedStage) {
       if (active) return;
       active = true;
       panelEl.classList.add('is-game-mode');
@@ -3663,18 +4415,52 @@
       onCompanionCrittersChange(true);
       onCustomSeedsChange(state.customSeeds || []);
       onTileDomeStageChange(state.tileDomeRoofStage || 0);
-      // Start in Ghost mode on fresh launch (or restore saved creature)
+      sessionStartMs = Date.now();
+      lastClockTickMs = sessionStartMs;
+      autoClockBaseMs = 0;
+      lastAutoPhase = isSunsetHour(getSunHour(), getSunsetHour()) ? 'sunset' : (isNightHour(getSunHour()) ? 'night' : 'day');
+      lastHeartbeatSec = 0;
+      sunsetAutoPrompted = false;
+      var vStart = getViewer();
+      if (vStart && typeof vStart.setThirdPersonMode === 'function') vStart.setThirdPersonMode(Boolean(state.thirdPerson));
+      trackEvent('game_start', { lang: state.lang, returning: Boolean(state.seenWelcome) });
       applyCreature(state.seenWelcome ? state.creatureId : 'ghost', false);
       if (pollTimer) window.clearInterval(pollTimer);
       pollTimer = window.setInterval(updateProximityAndQuest, 280);
       announce(tr('gameStartedStatus'));
-      if (!state.seenWelcome) openWelcomeModal();
-      else showMayaHint(false);
+      var urlStage = String(requestedStage || config.initialStage || '');
+      if (!urlStage) {
+        try { urlStage = new URLSearchParams(window.location.search).get('stage') || ''; } catch (_) {}
+      }
+      if (urlStage && STAGE_LINKS.some(function (x) { return x.id === urlStage; })) {
+        var tries = 0;
+        var tryJump = function () {
+          if (getViewer()) {
+            applyStageJump(urlStage);
+          } else if (tries < 15) {
+            tries += 1;
+            window.setTimeout(tryJump, 250);
+          }
+        };
+        tryJump();
+      } else {
+        openWelcomeModal();
+      }
     }
 
     function stop() {
       if (!active) return;
       active = false;
+      if (sessionStartMs > 0) {
+        trackEvent('game_exit', {
+          session_sec: Math.floor((Date.now() - sessionStartMs) / 1000),
+          cards_found: state.foundIds.length,
+          stars: state.natureStars || 0,
+          pollinations: state.pollinations || 0,
+          mosaics_found: (state.mosaicFoundIds || []).length
+        });
+        sessionStartMs = 0;
+      }
       closeModal();
       closeBuildPanel();
       if (pollTimer) { window.clearInterval(pollTimer); pollTimer = 0; }
@@ -3701,14 +4487,13 @@
 
     btnExit.addEventListener('click', stop);
     btnMenu.addEventListener('click', function () {
-      if (activeModal === 'album' || activeModal === 'guide' || activeModal === 'biofact' || activeModal === 'plant' || activeModal === 'build-tab' || activeModal === 'timeline' || activeModal === 'drum') {
+      if (activeModal === 'album' || activeModal === 'guide' || activeModal === 'photos' || activeModal === 'help' || activeModal === 'biofact' || activeModal === 'plant' || activeModal === 'build-tab' || activeModal === 'timeline' || activeModal === 'drum') {
         closeModal();
       } else {
         openAlbumModal();
       }
     });
     btnTime.addEventListener('click', toggleDayNight);
-    btnSunset.addEventListener('click', launchSunsetChallenge);
     btnSound.addEventListener('click', function () {
       state = Object.assign({}, state, { soundEnabled: !state.soundEnabled });
       toyAudio.setEnabled(state.soundEnabled);
@@ -3772,7 +4557,15 @@
         strikeDrumBar(idx, bars[idx]);
         return;
       }
-      if (activeModal) return;
+      if (activeModal) {
+        if (String(ev.key || '').toLowerCase() === 'e' &&
+          (activeModal === 'reveal' || activeModal === 'biofact' || activeModal === 'sunset')) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          closeModal();
+        }
+        return;
+      }
 
       var lower = String(ev.key || '').toLowerCase();
       if (lower === 'f') {
@@ -3780,7 +4573,10 @@
         showMayaHint(true);
       } else if (lower === 'b') {
         ev.preventDefault(); ev.stopPropagation();
-        openAlbumModal();
+        toggleOptics();
+      } else if (lower === 'p' && opticsMode) {
+        ev.preventDefault(); ev.stopPropagation();
+        captureObservationPhoto();
       } else if (lower === 'c') {
         ev.preventDefault(); ev.stopPropagation();
         cycleCreature();
@@ -3796,6 +4592,9 @@
       } else if (lower === 'n') {
         ev.preventDefault(); ev.stopPropagation();
         toggleDayNight();
+      } else if (lower === 'o') {
+        ev.preventDefault(); ev.stopPropagation();
+        toggleThirdPerson();
       } else if (ev.key === ' ') {
         ev.preventDefault(); ev.stopPropagation();
         var curC = getCreature(state.creatureId);
@@ -3805,6 +4604,12 @@
         var curCs = getCreature(state.creatureId);
         if (curCs.canFly || curCs.canClimb) setVertHold(-1);
       } else if (lower === 'e') {
+        if (!mayaBubble.hidden) {
+          ev.preventDefault(); ev.stopPropagation();
+          mayaBubble.hidden = true;
+          updateProximityAndQuest();
+          return;
+        }
         var vNow = getViewer();
         var ridingNow = vNow && typeof vNow.getMayaRideState === 'function' && vNow.getMayaRideState().active;
         if (ridingNow || currentNearby || activeBerry || activeMosaic || activeFlower || lastActiveBioGuide) {
@@ -3842,6 +4647,20 @@
     SUNSET_PHOTO_URL: SUNSET_PHOTO_URL,
     SUNSET_ALTITUDE_M: SUNSET_ALTITUDE_M,
     SUNSET_FLYERS: SUNSET_FLYERS,
+    AUTO_DAY_MS: AUTO_DAY_MS,
+    AUTO_SUNSET_MS: AUTO_SUNSET_MS,
+    GAME_MINUTES_PER_10_SEC: GAME_MINUTES_PER_10_SEC,
+    HOURS_PER_REAL_SEC: HOURS_PER_REAL_SEC,
+    STAGE_LINKS: STAGE_LINKS,
+    ACHIEVEMENTS: ACHIEVEMENTS,
+    advanceClockHour: advanceClockHour,
+    formatGameClock: formatGameClock,
+    getCreatureLockReason: getCreatureLockReason,
+    checkCardRequirement: checkCardRequirement,
+    computeUnlockedAchievements: computeUnlockedAchievements,
+    isWinterStarsUnlocked: isWinterStarsUnlocked,
+    computeAutoSunHour: computeAutoSunHour,
+    trackEvent: trackEvent,
     MOSAIC_HUNT: MOSAIC_HUNT,
     POLLINATION_FLOWERS: POLLINATION_FLOWERS,
     TIMELINE_MILESTONES: TIMELINE_MILESTONES,

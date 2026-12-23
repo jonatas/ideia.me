@@ -71,12 +71,15 @@ test('creatures start on Ghost and scale eye-height, near-plane, and pace realis
   assert.equal(ant.showKaleShortcut, true);
   assert.equal(ant.canClimb, true);
   assert.equal(cat.canClimb, true);
+  assert.equal(ant.canJump, false);
+  assert.equal(cat.canJump, false);
   assert.equal(maya.canClimb, false);
   assert.equal(bf.canFly, true);
   assert.equal(toucan.canFly, true);
   assert.equal(ghost.canFly, true);
   for (const c of Game.CREATURES) {
-    assert.ok(c.jumpVelocity > 0 && c.gravity > 0, `Missing jump physics for ${c.id}`);
+    if (c.canJump !== false) assert.ok(c.jumpVelocity > 0 && c.gravity > 0, `Missing jump physics for ${c.id}`);
+    else assert.equal(c.jumpVelocity, 0, `Grounded insect ${c.id} must not jump`);
     assert.ok(c.name.en && c.name.pt && c.note.en && c.note.pt);
     assert.ok(c.heightLabel.en && c.heightLabel.pt && c.paceLabel.en && c.paceLabel.pt);
   }
@@ -267,10 +270,10 @@ test('mosaic treasure hunt has 5 motifs and persists mosaicFoundIds and pollinat
   assert.equal(sanitized.pollinations, 0);
 });
 
-test('sunset high-altitude quest unlocks real drone photo for butterfly/toucan/bee at sunset', () => {
+test('sunset high-altitude quest unlocks real drone photo strictly for butterfly at sunset + 15m/5m auto clock', () => {
   assert.equal(Game.SUNSET_PHOTO_URL, '/images/lote/sunset-drone-paraiso.jpg');
   assert.ok(fs.existsSync(path.join(__dirname, '../../images/lote/sunset-drone-paraiso.jpg')));
-  assert.deepEqual(Game.SUNSET_FLYERS, ['butterfly', 'toucan', 'bee']);
+  assert.deepEqual(Game.SUNSET_FLYERS, ['butterfly']);
   assert.ok(Game.SUNSET_ALTITUDE_M >= 8);
 
   assert.equal(Game.isSunsetHour(19.45, 19.45), true);
@@ -280,18 +283,33 @@ test('sunset high-altitude quest unlocks real drone photo for butterfly/toucan/b
   assert.equal(Game.isSunsetHour(17.85, 17.83), true, 'Tracks winter sunset hour dynamically');
 
   assert.equal(Game.canUnlockSunsetPhoto('butterfly', 9.0, 19.45, 19.45), true);
-  assert.equal(Game.canUnlockSunsetPhoto('toucan', 8.5, 19.2, 19.45), true);
-  assert.equal(Game.canUnlockSunsetPhoto('bee', 10.2, 19.6, 19.45), true);
+  assert.equal(Game.canUnlockSunsetPhoto('toucan', 9.0, 19.45, 19.45), false, 'Strictly requires Butterfly');
+  assert.equal(Game.canUnlockSunsetPhoto('bee', 10.2, 19.6, 19.45), false, 'Strictly requires Butterfly');
   assert.equal(Game.canUnlockSunsetPhoto('maya', 12.0, 19.45, 19.45), false, 'Ground creature cannot unlock');
   assert.equal(Game.canUnlockSunsetPhoto('butterfly', 4.0, 19.45, 19.45), false, 'Must fly high');
-  assert.equal(Game.canUnlockSunsetPhoto('toucan', 12.0, 12.0, 19.45), false, 'Must be sunset window');
+  assert.equal(Game.canUnlockSunsetPhoto('butterfly', 12.0, 12.0, 19.45), false, 'Must be sunset window');
+
+  // Natural 15-min Day -> 5-min Sunset -> Night clock
+  assert.equal(Game.AUTO_DAY_MS, 15 * 60 * 1000);
+  assert.equal(Game.AUTO_SUNSET_MS, 5 * 60 * 1000);
+  assert.equal(Game.computeAutoSunHour(0, 19.45).phase, 'day');
+  assert.equal(Game.computeAutoSunHour(14 * 60 * 1000, 19.45).phase, 'day');
+  assert.equal(Game.computeAutoSunHour(15 * 60 * 1000, 19.45).phase, 'sunset');
+  assert.equal(Game.computeAutoSunHour(19 * 60 * 1000, 19.45).phase, 'sunset');
+  assert.equal(Game.computeAutoSunHour(20 * 60 * 1000, 19.45).phase, 'night');
+
+  // Analytics helper safely no-ops offline / in Node
+  assert.doesNotThrow(() => Game.trackEvent('test_event', { ok: true }));
 
   const storage = createMemoryStorage();
   const s0 = Game.createInitialState('en');
   assert.equal(s0.sunsetPhotoUnlocked, false);
-  const s1 = Object.assign({}, s0, { sunsetPhotoUnlocked: true });
+  assert.equal(s0.thirdPerson, false);
+  const s1 = Object.assign({}, s0, { sunsetPhotoUnlocked: true, thirdPerson: true });
   assert.equal(Game.saveGameState(storage, s1), true);
-  assert.equal(Game.loadGameState(storage, 'pt').sunsetPhotoUnlocked, true);
+  const rel = Game.loadGameState(storage, 'pt');
+  assert.equal(rel.sunsetPhotoUnlocked, true);
+  assert.equal(rel.thirdPerson, true);
 });
 
 test('LoteBioEdu covers 24 real _data/lote.csv species, 6 eco roles, 14 card quizzes, and rank rewards', () => {
@@ -345,4 +363,34 @@ test('LoteBioEdu covers 24 real _data/lote.csv species, 6 eco roles, 14 card qui
   assert.deepEqual(reloaded.bioStudiedIds, ['louva-a-deus']);
   assert.deepEqual(reloaded.quizzesSolvedIds, ['bee']);
   assert.equal(reloaded.natureStars, 3);
+});
+
+test('real-time clock (10s = 15min), tighter discovery radius, achievements, winter stars & stage links', () => {
+  assert.equal(Game.GAME_MINUTES_PER_10_SEC, 15);
+  assert.equal(Game.advanceClockHour(10.0, 10), 10.25);
+  assert.ok(Math.abs(Game.advanceClockHour(23.8, 10) - 0.05) < 1e-6);
+  assert.equal(Game.formatGameClock(10.5), '10:30');
+  assert.equal(Game.formatGameClock(19.25), '19:15');
+  assert.ok(Game.DISCOVERY_RADIUS_M <= 3.5);
+  assert.equal(Game.STAGE_LINKS.length, 6);
+  assert.ok(Game.STAGE_LINKS.some((s) => s.id === 'winter-stars'));
+  assert.ok(Game.ACHIEVEMENTS.length >= 8);
+
+  const s0 = Game.createInitialState('pt');
+  assert.equal(Game.isWinterStarsUnlocked(s0), false);
+  assert.ok(Game.getCreatureLockReason('bee', s0, 12.0));
+  assert.equal(Game.getCreatureLockReason('ant', s0, 12.0), null);
+  assert.equal(Game.getCreatureLockReason('butterfly', s0, 12.0), null);
+  assert.equal(Game.getCreatureLockReason('maya', s0, 12.0), null);
+
+  const advanced = Object.assign({}, s0, {
+    foundIds: ['maya', 'giant-kale', 'strawberry', 'dome', 'starfruit'],
+    pollinations: 2,
+    mosaicFoundIds: ['butterfly', 'cat', 'cactus'],
+    sunsetPhotoUnlocked: true,
+    bioStudiedIds: ['a', 'b', 'c', 'd', 'e']
+  });
+  assert.ok(Game.computeUnlockedAchievements(advanced).length >= 5);
+  assert.equal(Game.isWinterStarsUnlocked(advanced), true);
+  assert.equal(Game.getCreatureLockReason('toucan', advanced, 12.0), null);
 });

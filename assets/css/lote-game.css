@@ -1546,26 +1546,24 @@
   color: #ffffff;
 }
 
-/* Sunset high-altitude quest pill, altitude badge & drone photo unlock card */
+/* Sunset state on unified Day / Sunset / Night pill */
+.pg-pill.is-sunset,
 .pg-pill-sunset {
-  border-color: rgba(251, 146, 60, 0.65);
-  background: linear-gradient(135deg, rgba(124, 45, 18, 0.78), rgba(131, 24, 67, 0.78));
+  border-color: rgba(251, 146, 60, 0.72);
+  background: linear-gradient(135deg, rgba(124, 45, 18, 0.86), rgba(131, 24, 67, 0.86));
   color: #ffedd5;
+  box-shadow: 0 0 14px rgba(251, 146, 60, 0.38);
 }
 
+.pg-pill.is-sunset:hover,
 .pg-pill-sunset:hover {
   border-color: #fdba74;
-  background: linear-gradient(135deg, rgba(194, 65, 12, 0.88), rgba(190, 24, 93, 0.86));
+  background: linear-gradient(135deg, rgba(194, 65, 12, 0.92), rgba(190, 24, 93, 0.90));
 }
 
-.pg-pill-sunset.is-active {
-  border-color: #fb923c;
-  box-shadow: 0 0 14px rgba(251, 146, 60, 0.45);
-}
-
-.pg-pill-sunset.is-unlocked {
+.pg-pill.is-sunset.is-unlocked {
   border-color: #fde047;
-  background: linear-gradient(135deg, rgba(234, 88, 12, 0.86), rgba(219, 39, 119, 0.82));
+  background: linear-gradient(135deg, rgba(234, 88, 12, 0.92), rgba(219, 39, 119, 0.88));
   color: #ffffff;
 }
 
@@ -1869,6 +1867,17 @@
   overflow: hidden;
 }
 
+.pg-cam-btn {
+  border-left: 1px solid rgba(148, 163, 184, 0.35);
+  margin-left: 0.15rem;
+  padding-left: 0.65rem;
+}
+
+.pg-cam-btn[aria-pressed="true"] {
+  background-image: linear-gradient(135deg, rgba(217, 119, 6, 0.55), rgba(245, 158, 11, 0.45));
+  color: #fef3c7;
+}
+
 .pg-sunset-actions .pg-secondary-btn {
   flex: 0 1 auto;
   min-height: 44px;
@@ -1938,4 +1947,192 @@
 .pg-sunset-album-meta span {
   font-size: 0.76rem;
   color: #fed7aa;
+}
+
+/* --- Start Mode Picker, Optics (Binoculars / Loupe), Photos, Achievements & Stage Links --- */
+.pg-start-modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.pg-morph-btn.is-locked {
+  opacity: 0.62;
+  border-style: dashed;
+}
+
+.pg-optics-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 112px;
+}
+
+.pg-optics-overlay[hidden] {
+  display: none !important;
+}
+
+.pg-optics-ring {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pg-optics-overlay.is-binoculars .pg-optics-ring,
+.pg-optics-overlay.is-loupe .pg-optics-ring {
+  background: none !important;
+}
+
+.pg-optics-bar {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background-color: rgba(15, 23, 34, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f8fafc;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.pg-optics-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-right: 4px;
+  white-space: nowrap;
+}
+
+.pg-photo-grid,
+.pg-ach-grid,
+.pg-stage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.pg-photo-card {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: rgba(18, 28, 42, 0.86) !important;
+}
+
+.pg-photo-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.pg-photo-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  font-size: 0.78rem;
+}
+
+.pg-ach-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: rgba(15, 23, 34, 0.72) !important;
+  opacity: 0.7;
+}
+
+.pg-ach-card.is-done {
+  opacity: 1;
+  border-color: rgba(250, 204, 21, 0.55);
+  background-color: rgba(54, 42, 16, 0.72) !important;
+}
+
+.pg-ach-emoji {
+  font-size: 1.4rem;
+}
+
+.pg-stage-card {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background-color: rgba(15, 28, 44, 0.82) !important;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pg-empty-note {
+  padding: 20px;
+  text-align: center;
+  opacity: 0.85;
+}
+
+/* --- Retro Pac-Man Mini-Map & Dynamic Stamina Bar --- */
+.pg-pacman-map {
+  position: fixed;
+  left: 14px;
+  bottom: 148px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  pointer-events: auto;
+}
+
+.pg-pacman-map[hidden] {
+  display: none !important;
+}
+
+.pg-pacman-canvas {
+  border-radius: 10px;
+  border: 2px solid rgba(59, 130, 246, 0.85);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 12px rgba(37, 99, 235, 0.35);
+  display: block;
+}
+
+.pg-pacman-toggle {
+  background-color: rgba(15, 23, 42, 0.88) !important;
+  color: #fde047;
+  border: 1px solid rgba(59, 130, 246, 0.65);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.pg-stamina-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.pg-stamina-track {
+  width: 48px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.18) !important;
+  overflow: hidden;
+}
+
+.pg-stamina-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background-color: #4ade80 !important;
+  transition: width 0.25s linear, background-color 0.25s ease;
 }
