@@ -1,0 +1,295 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const Game = require('../../assets/js/lote-game.js');
+
+function createMemoryStorage() {
+  const store = new Map();
+  return {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => { store.set(k, String(v)); },
+    removeItem: (k) => { store.delete(k); }
+  };
+}
+
+test('i18n has complete matching EN and PT keys', () => {
+  const enKeys = Object.keys(Game.I18N.en).sort();
+  const ptKeys = Object.keys(Game.I18N.pt).sort();
+  assert.deepEqual(enKeys, ptKeys);
+  for (const key of enKeys) {
+    assert.ok(Game.I18N.en[key].length > 0, `Empty EN key: ${key}`);
+    assert.ok(Game.I18N.pt[key].length > 0, `Empty PT key: ${key}`);
+  }
+  assert.equal(Game.t('albumProgress', 'en', { found: 3, total: 14 }), '3 of 14 cards collected');
+  assert.equal(Game.t('albumProgress', 'pt', { found: 3, total: 14 }), '3 de 14 cartas coletadas');
+});
+
+test('all 14 nature cards have bilingual copy, rarity, and exist in _data/lote.csv', () => {
+  assert.equal(Game.STICKERS.length, 14);
+  const csvPath = path.join(__dirname, '../../_data/lote.csv');
+  const csvText = fs.readFileSync(csvPath, 'utf8');
+  const idsInCsv = new Set(
+    csvText.split(/\r?\n/).slice(1).filter(Boolean).map((line) => line.split(',')[1])
+  );
+  const seen = new Set();
+  for (const s of Game.STICKERS) {
+    assert.ok(!seen.has(s.id), `Duplicate card id: ${s.id}`);
+    seen.add(s.id);
+    assert.ok(idsInCsv.has(s.csvId), `Card csvId missing in lote.csv: ${s.csvId}`);
+    assert.ok(Number.isFinite(s.x) && Number.isFinite(s.z), `Bad coords for ${s.id}`);
+    assert.ok(['any', 'day', 'night'].includes(s.timeWindow));
+    assert.ok([1, 2, 3].includes(s.rarity));
+    for (const lang of ['en', 'pt']) {
+      assert.ok(s.title[lang] && s.hint[lang] && s.fact[lang] && s.challenge[lang]);
+    }
+  }
+  assert.ok(seen.has('giant-kale'), 'Should include giant kale card for Ant mode');
+  assert.ok(seen.has('strawberry'), 'Should include strawberry patch card');
+});
+
+test('creatures start on Ghost and scale eye-height, near-plane, and pace realistically', () => {
+  assert.equal(Game.CREATURES[0].id, 'ghost');
+  const ant = Game.getCreature('ant');
+  const cat = Game.getCreature('caterpillar');
+  const toad = Game.getCreature('toad');
+  const maya = Game.getCreature('maya');
+  const bf = Game.getCreature('butterfly');
+  const ghost = Game.getCreature('ghost');
+  const toucan = Game.getCreature('toucan');
+
+  assert.ok(ant.eyeHeightM < cat.eyeHeightM);
+  assert.ok(cat.eyeHeightM < toad.eyeHeightM);
+  assert.ok(toad.eyeHeightM < maya.eyeHeightM);
+  assert.ok(maya.eyeHeightM < bf.eyeHeightM);
+  assert.ok(bf.eyeHeightM < ghost.eyeHeightM);
+  assert.ok(ghost.eyeHeightM < toucan.eyeHeightM);
+
+  assert.ok(ant.speed < maya.speed && maya.speed < toucan.speed);
+  assert.ok(ant.near < 0.02, 'Ant needs tiny near plane so kale leaves do not clip');
+  assert.equal(ant.showKaleShortcut, true);
+  assert.equal(ant.canClimb, true);
+  assert.equal(cat.canClimb, true);
+  assert.equal(maya.canClimb, false);
+  assert.equal(bf.canFly, true);
+  assert.equal(toucan.canFly, true);
+  assert.equal(ghost.canFly, true);
+  for (const c of Game.CREATURES) {
+    assert.ok(c.jumpVelocity > 0 && c.gravity > 0, `Missing jump physics for ${c.id}`);
+    assert.ok(c.name.en && c.name.pt && c.note.en && c.note.pt);
+    assert.ok(c.heightLabel.en && c.heightLabel.pt && c.paceLabel.en && c.paceLabel.pt);
+  }
+});
+
+test('timeline milestones span 2020 to 2035 with bilingual storytelling', () => {
+  assert.equal(Game.TIMELINE_MILESTONES[0].year, 2020);
+  assert.equal(Game.TIMELINE_MILESTONES[Game.TIMELINE_MILESTONES.length - 1].year, 2035);
+  assert.equal(Game.getTimelineMilestone(2020).year, 2020);
+  assert.equal(Game.getTimelineMilestone(2024).year, 2023);
+  assert.equal(Game.getTimelineMilestone(2035).year, 2035);
+  for (const ms of Game.TIMELINE_MILESTONES) {
+    assert.ok(ms.title.en && ms.title.pt && ms.story.en && ms.story.pt);
+  }
+});
+
+test('day/night window filtering activates nocturnal critters only at night', () => {
+  const toad = Game.STICKERS.find((s) => s.id === 'cururu-toad');
+  const toucan = Game.STICKERS.find((s) => s.id === 'toucan');
+  const maya = Game.STICKERS.find((s) => s.id === 'maya');
+
+  assert.equal(Game.isNightHour(10.5), false);
+  assert.equal(Game.isNightHour(21.0), true);
+  assert.equal(Game.isNightHour(3.5), true);
+
+  assert.equal(Game.isStickerActiveNow(toad, 12.0), false);
+  assert.equal(Game.isStickerActiveNow(toad, 21.0), true);
+  assert.equal(Game.isStickerActiveNow(toucan, 12.0), true);
+  assert.equal(Game.isStickerActiveNow(toucan, 21.0), false);
+  assert.equal(Game.isStickerActiveNow(maya, 12.0), true);
+  assert.equal(Game.isStickerActiveNow(maya, 21.0), true);
+});
+
+test('findNearbyStickers honors distance, live overrides, found list, and time of day', () => {
+  const toad = Game.STICKERS.find((s) => s.id === 'cururu-toad');
+  assert.equal(Game.findNearbyStickers({ x: toad.x, z: toad.z }, Game.STICKERS, [], 12.0).length, 0);
+  const nightHits = Game.findNearbyStickers({ x: toad.x, z: toad.z }, Game.STICKERS, [], 21.5);
+  assert.equal(nightHits[0].sticker.id, 'cururu-toad');
+  assert.equal(Game.findNearbyStickers({ x: toad.x, z: toad.z }, Game.STICKERS, ['cururu-toad'], 21.5).length, 0);
+  const live = { 'fauna-maya-border-collie': { x: 95.0, z: 32.0 } };
+  const liveHits = Game.findNearbyStickers({ x: 95.5, z: 32.5 }, Game.STICKERS, [], 12.0, live);
+  assert.equal(liveHits[0].sticker.id, 'maya');
+});
+
+test('computeCompassGuidance points straight ahead (0°), right (+90°), left (-90°)', () => {
+  const ahead = Game.computeCompassGuidance({ x: 80, z: 20, yawRad: 0 }, { x: 80, z: 10 });
+  assert.equal(ahead.distanceM, 10);
+  assert.equal(Math.round(ahead.relDeg), 0);
+  assert.equal(Math.round(Game.computeCompassGuidance({ x: 80, z: 20, yawRad: 0 }, { x: 90, z: 20 }).relDeg), 90);
+  assert.equal(Math.round(Game.computeCompassGuidance({ x: 80, z: 20, yawRad: 0 }, { x: 70, z: 20 }).relDeg), -90);
+  assert.equal(Game.describeDirection(0, 'en'), 'straight ahead');
+  assert.equal(Game.describeDirection(90, 'pt'), 'à sua direita');
+  assert.equal(Game.describeDirection(-90, 'en'), 'to your left');
+  assert.equal(Game.describeDirection(175, 'pt'), 'atrás de você');
+});
+
+test('computeNextQuest prompts time flip when only opposite-time cards remain', () => {
+  const onlyNightLeft = Game.STICKERS.filter((s) => s.timeWindow !== 'night').map((s) => s.id);
+  const qDay = Game.computeNextQuest(onlyNightLeft, Game.STICKERS, 12.0, { x: 85, z: 20 });
+  assert.equal(qDay.complete, false);
+  assert.equal(qDay.needsTimeFlip, true);
+  assert.equal(qDay.sticker.timeWindow, 'night');
+
+  const qNight = Game.computeNextQuest(onlyNightLeft, Game.STICKERS, 21.0, { x: 85, z: 20 });
+  assert.equal(qNight.complete, false);
+  assert.equal(qNight.needsTimeFlip, false);
+
+  const allIds = Game.STICKERS.map((s) => s.id);
+  assert.equal(Game.computeNextQuest(allIds, Game.STICKERS, 12.0, { x: 85, z: 20 }).complete, true);
+});
+
+test('state persistence sanitizes invalid data and persists creatureId', () => {
+  const storage = createMemoryStorage();
+  storage.setItem(Game.STORAGE_KEY, '{not valid json');
+  const recovered = Game.loadGameState(storage, 'pt');
+  assert.equal(recovered.lang, 'pt');
+  assert.equal(recovered.creatureId, 'ghost');
+  assert.deepEqual(recovered.foundIds, []);
+
+  const u1 = Game.unlockSticker(recovered, 'giant-kale');
+  assert.equal(u1.isNew, true);
+  const u2 = Game.unlockSticker(u1.state, 'giant-kale');
+  assert.equal(u2.isNew, false);
+  assert.equal(Game.unlockSticker(u1.state, 'ghost-id').isNew, false);
+
+  const asAnt = Game.setCreatureState(u1.state, 'ant');
+  const enState = Game.setLang(asAnt, 'en');
+  assert.equal(Game.saveGameState(storage, enState), true);
+  const reloaded = Game.loadGameState(storage, 'pt');
+  assert.equal(reloaded.lang, 'en');
+  assert.equal(reloaded.creatureId, 'ant');
+  assert.deepEqual(reloaded.foundIds, ['giant-kale']);
+
+  const reset = Game.resetProgress(reloaded);
+  assert.deepEqual(reset.foundIds, []);
+  assert.equal(reset.creatureId, 'ant');
+  assert.ok(Game.getRarityLabel(3, 'en').includes('★★★'));
+});
+
+test('custom seeds compute safe spot ahead, add/remove, and persist cleanly', () => {
+  assert.equal(Game.SEED_TYPES.length, 5);
+  for (const st of Game.SEED_TYPES) {
+    assert.ok(st.emoji && st.name.en && st.name.pt);
+  }
+  const ahead = Game.computeSeedSpot({ x: 84, z: 22, yawRad: 0 }, 2.2);
+  assert.equal(ahead.x, 84);
+  assert.equal(ahead.z, 19.8);
+  const clamped = Game.computeSeedSpot({ x: 118, z: 1, yawRad: 0 }, 5);
+  assert.ok(clamped.x <= 112 && clamped.z >= 4);
+
+  const storage = createMemoryStorage();
+  const s0 = Game.createInitialState('en');
+  const added = Game.addCustomSeed(s0, 'sunflower', { x: 84, z: 22, yawRad: 0 }, 2026, 'pt');
+  assert.equal(added.state.customSeeds.length, 1);
+  assert.equal(added.seed.kind, 'sunflower');
+  assert.equal(added.seed.plantedYear, 2026);
+  assert.equal(Game.saveGameState(storage, added.state), true);
+  const reloaded = Game.loadGameState(storage, 'en');
+  assert.equal(reloaded.customSeeds.length, 1);
+  assert.equal(reloaded.customSeeds[0].kind, 'sunflower');
+
+  const removed = Game.removeCustomSeed(reloaded, reloaded.customSeeds[0].id);
+  assert.equal(removed.customSeeds.length, 0);
+});
+
+test('tile dome geodesic roof stages clamp 0..4 and persist cleanly', () => {
+  assert.equal(Game.TILE_DOME_STAGES.length, 4);
+  for (const st of Game.TILE_DOME_STAGES) {
+    assert.ok(st.emoji && st.name.en && st.name.pt);
+  }
+  const storage = createMemoryStorage();
+  const s0 = Game.createInitialState('pt');
+  assert.equal(s0.tileDomeRoofStage, 0);
+  const s3 = Game.setTileDomeRoofStage(s0, 3);
+  assert.equal(s3.tileDomeRoofStage, 3);
+  const sMax = Game.setTileDomeRoofStage(s0, 99);
+  assert.equal(sMax.tileDomeRoofStage, 4);
+  const sMin = Game.setTileDomeRoofStage(s0, -5);
+  assert.equal(sMin.tileDomeRoofStage, 0);
+  assert.equal(Game.saveGameState(storage, s3), true);
+  assert.equal(Game.loadGameState(storage, 'en').tileDomeRoofStage, 3);
+});
+
+test('createToyAudio exposes drum note and melody playback safely in Node', () => {
+  const audio = Game.createToyAudio();
+  assert.equal(typeof audio.playDrumNote, 'function');
+  assert.equal(typeof audio.playDrumMelody, 'function');
+  assert.doesNotThrow(() => audio.playDrumNote(0));
+  assert.doesNotThrow(() => audio.playDrumMelody([0, 2, 3, 4], 0.24));
+});
+
+test('bee and butterfly can fly and pollinate real blooms from _data/lote.csv', () => {
+  const bee = Game.getCreature('bee');
+  const butterfly = Game.getCreature('butterfly');
+  assert.equal(bee.id, 'bee');
+  assert.equal(bee.canFly, true);
+  assert.equal(bee.canPollinate, true);
+  assert.equal(butterfly.canFly, true);
+  assert.equal(butterfly.canPollinate, true);
+
+  const csvText = fs.readFileSync(path.join(__dirname, '..', '..', '_data', 'lote.csv'), 'utf8');
+  assert.ok(Game.POLLINATION_FLOWERS.length >= 5);
+  for (const fl of Game.POLLINATION_FLOWERS) {
+    assert.ok(fl.name.en && fl.name.pt && Number.isFinite(fl.x) && Number.isFinite(fl.z));
+    assert.ok(csvText.includes(`,${fl.id},`), `Flower id missing in _data/lote.csv: ${fl.id}`);
+  }
+});
+
+test('mosaic treasure hunt has 5 motifs and persists mosaicFoundIds and pollinations cleanly', () => {
+  assert.equal(Game.MOSAIC_HUNT.length, 5);
+  const ids = Game.MOSAIC_HUNT.map((m) => m.id);
+  assert.deepEqual(ids, ['butterfly', 'mushroom', 'cactus', 'serpent', 'cat']);
+  for (const m of Game.MOSAIC_HUNT) {
+    assert.ok(m.name.en && m.name.pt && m.emoji && Number.isFinite(m.x) && Number.isFinite(m.z));
+  }
+
+  const storage = createMemoryStorage();
+  const s0 = Game.createInitialState('pt');
+  const s1 = Object.assign({}, s0, { mosaicFoundIds: ['butterfly', 'cat'], pollinations: 4 });
+  assert.equal(Game.saveGameState(storage, s1), true);
+  const reloaded = Game.loadGameState(storage, 'en');
+  assert.deepEqual(reloaded.mosaicFoundIds, ['butterfly', 'cat']);
+  assert.equal(reloaded.pollinations, 4);
+
+  storage.setItem(Game.STORAGE_KEY, JSON.stringify({ mosaicFoundIds: ['cat', 'fake', 'cat'], pollinations: -2 }));
+  const sanitized = Game.loadGameState(storage, 'pt');
+  assert.deepEqual(sanitized.mosaicFoundIds, ['cat']);
+  assert.equal(sanitized.pollinations, 0);
+});
+
+test('sunset high-altitude quest unlocks real drone photo for butterfly/toucan/bee at sunset', () => {
+  assert.equal(Game.SUNSET_PHOTO_URL, '/images/lote/sunset-drone-paraiso.jpg');
+  assert.ok(fs.existsSync(path.join(__dirname, '../../images/lote/sunset-drone-paraiso.jpg')));
+  assert.deepEqual(Game.SUNSET_FLYERS, ['butterfly', 'toucan', 'bee']);
+  assert.ok(Game.SUNSET_ALTITUDE_M >= 8);
+
+  assert.equal(Game.isSunsetHour(19.45, 19.45), true);
+  assert.equal(Game.isSunsetHour(19.0, 19.45), true);
+  assert.equal(Game.isSunsetHour(12.5, 19.45), false);
+  assert.equal(Game.isSunsetHour(22.0, 19.45), false);
+  assert.equal(Game.isSunsetHour(17.85, 17.83), true, 'Tracks winter sunset hour dynamically');
+
+  assert.equal(Game.canUnlockSunsetPhoto('butterfly', 9.0, 19.45, 19.45), true);
+  assert.equal(Game.canUnlockSunsetPhoto('toucan', 8.5, 19.2, 19.45), true);
+  assert.equal(Game.canUnlockSunsetPhoto('bee', 10.2, 19.6, 19.45), true);
+  assert.equal(Game.canUnlockSunsetPhoto('maya', 12.0, 19.45, 19.45), false, 'Ground creature cannot unlock');
+  assert.equal(Game.canUnlockSunsetPhoto('butterfly', 4.0, 19.45, 19.45), false, 'Must fly high');
+  assert.equal(Game.canUnlockSunsetPhoto('toucan', 12.0, 12.0, 19.45), false, 'Must be sunset window');
+
+  const storage = createMemoryStorage();
+  const s0 = Game.createInitialState('en');
+  assert.equal(s0.sunsetPhotoUnlocked, false);
+  const s1 = Object.assign({}, s0, { sunsetPhotoUnlocked: true });
+  assert.equal(Game.saveGameState(storage, s1), true);
+  assert.equal(Game.loadGameState(storage, 'pt').sunsetPhotoUnlocked, true);
+});

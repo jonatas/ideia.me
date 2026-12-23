@@ -7,6 +7,7 @@ permalink: /lote/
 ---
 
 <link rel="stylesheet" href="/assets/css/lote-catalog.css?v=5">
+<link rel="stylesheet" href="/assets/css/lote-game.css?v=11">
 <style>
   :root {
     --lote-card-bg: rgba(22, 27, 38, 0.88);
@@ -1082,6 +1083,16 @@ permalink: /lote/
   .diorama-ctrl-btn:focus-visible {
     outline: 2px solid #34d399;
     outline-offset: 2px;
+  }
+
+  .hud-sunset-preset {
+    border-color: rgba(251, 146, 60, 0.55);
+    color: #fed7aa;
+  }
+
+  .hud-sunset-preset:hover {
+    background: linear-gradient(135deg, rgba(253, 106, 33, 0.28), rgba(212, 121, 143, 0.28));
+    border-color: #fb923c;
   }
 
   .diorama-ctrl-btn[aria-pressed="true"],
@@ -3636,6 +3647,10 @@ permalink: /lote/
                 <path d="M5 8q2-.3 4 .6M5 11q2-.3 4 .6M15 8.6q2-.9 4-.6M15 11.6q2-.9 4-.6"/>
               </svg>
             </button>
+            <button type="button" id="btn-hud-play-game" class="hud-icon-btn hud-play-game-btn lote-pressable"
+                    aria-pressed="false" aria-label="Paradise Explorer / Explorador de Paraíso (EN/PT)" title="Paradise Explorer (EN/PT)">
+              <i class="bi bi-controller" aria-hidden="true"></i>
+            </button>
           </div>
 
           <span class="hud-toolbar-sep" role="separator" aria-orientation="vertical"></span>
@@ -3655,10 +3670,14 @@ permalink: /lote/
                   <span id="diorama-sun-readout" class="diorama-slider-readout">15:30</span>
                 </div>
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-                  <div class="d-inline-flex align-items-center gap-1" role="group" aria-label="Atalhos de horário">
+                  <div class="d-inline-flex flex-wrap align-items-center gap-1" role="group" aria-label="Atalhos de horário">
                     <button type="button" class="diorama-ctrl-btn hud-time-preset" data-sun-hour="7.0" title="Amanhecer (07:00)">07h</button>
                     <button type="button" class="diorama-ctrl-btn hud-time-preset" data-sun-hour="12.5" title="Meio-dia solar (12:30)">12h30</button>
                     <button type="button" class="diorama-ctrl-btn hud-time-preset" data-sun-hour="17.5" title="Fim de tarde (17:30)">17h30</button>
+                    <button type="button" id="btn-hud-sunset" class="diorama-ctrl-btn hud-time-preset hud-sunset-preset" data-sun-mode="sunset" title="Pôr do sol (19:27)" aria-label="Ir para o pôr do sol (19:27)">
+                      <i class="bi bi-sunset-fill" style="color: #fb923c;" aria-hidden="true"></i>
+                      <span id="hud-sunset-label">19:27</span>
+                    </button>
                     <button type="button" class="diorama-ctrl-btn hud-time-preset" data-sun-hour="21.0" title="Noite estrelada (21:00)">21h</button>
                   </div>
                   <button type="button" id="btn-diorama-look-sun" class="diorama-ctrl-btn">
@@ -4146,16 +4165,15 @@ permalink: /lote/
               d="M 848.6 266.7 C 858.5 275.4, 869.5 286.8, 880.2 288.8 L 878.6 307.3 C 867.1 305.8, 854.0 292.0, 841.8 273.5 Z"
               stroke-width="2.0" />
 
-            <!-- Pátio Arredondado (Curva em S Superior >= 1,15m livre), Entrada Sudeste (SE) Aberta do Terraço, Contorno Leste da Ilha Expandida, Garagem Ampla c/ Baia NE e Rampa de Pedras Rente ao Muro (Calibrado 1:1 no LiDAR 3D!) -->
+            <!-- Pátio Arredondado (Curva em S Superior calibrada 1:1 no meio-fio branco da ortofoto UHD), Entrada Sudeste (SE), Contorno Leste da Ilha Expandida, Garagem Ampla e Rampa de Pedras -->
             <path
               d="M 933.9 312.0
-                 C 935.2 319.5, 945.5 324.8, 960.5 327.8
-                 C 968.8 329.5, 972.2 331.8, 971.6 334.8
-                 C 970.8 338.0, 961.5 339.2, 952.5 341.2
-                 C 946.0 343.0, 944.2 348.5, 946.2 355.8
-                 C 948.5 362.2, 951.8 367.8, 952.2 373.5
-                 C 952.4 378.8, 946.2 384.5, 941.8 391.5
-                 C 939.6 396.2, 939.4 400.5, 938.0 399.5
+                 C 936.5 318.0, 948.0 320.2, 962.5 321.8
+                 C 969.5 322.8, 972.2 326.8, 969.8 330.5
+                 C 966.5 333.2, 955.0 334.0, 948.5 339.0
+                 C 943.8 343.5, 943.2 349.5, 945.0 356.5
+                 C 946.8 362.8, 948.6 368.2, 948.4 373.5
+                 C 948.2 379.0, 944.2 384.8, 941.4 392.3
                  L 880.0 377.1
                  L 840.0 354.0
                  L 838.0 384.5
@@ -4164,13 +4182,13 @@ permalink: /lote/
                  L 1121.0 472.5
                  L 1118.5 397.3
                  C 1113.0 389.8, 1101.5 381.8, 1087.5 373.0
-                 C 1061.0 356.5, 1033.0 340.5, 1005.0 326.0
-                 C 984.0 315.0, 969.5 307.5, 966.5 298.5
+                 C 1061.0 355.8, 1032.0 339.0, 1002.5 324.5
+                 C 978.5 313.8, 968.8 308.2, 966.5 298.5
                  L 953.5 298.5
                  C 949.5 297.2, 946.5 295.6, 945.1 294.3
                  L 943.5 312.8
                  Z"
-              stroke-width="2.0" />
+              stroke-width="2.4" />
 
             <!-- Caminho Diagonal em Tijolo/Pedra Espinha-de-Peixe: Casinha -> Lado Direito do Pátio Frontal do Subsolo (Calibrado na Ortofoto UHD Dez/2026) -->
             <path d="M 825.0 136.0 L 838.0 145.5 L 860.0 153.0 L 881.5 161.0" fill="none" stroke-width="12.2" />
@@ -4230,13 +4248,12 @@ permalink: /lote/
               stroke="none" />
             <path
               d="M 933.9 312.0
-                 C 935.2 319.5, 945.5 324.8, 960.5 327.8
-                 C 968.8 329.5, 972.2 331.8, 971.6 334.8
-                 C 970.8 338.0, 961.5 339.2, 952.5 341.2
-                 C 946.0 343.0, 944.2 348.5, 946.2 355.8
-                 C 948.5 362.2, 951.8 367.8, 952.2 373.5
-                 C 952.4 378.8, 946.2 384.5, 941.8 391.5
-                 C 939.6 396.2, 939.4 400.5, 938.0 399.5
+                 C 936.5 318.0, 948.0 320.2, 962.5 321.8
+                 C 969.5 322.8, 972.2 326.8, 969.8 330.5
+                 C 966.5 333.2, 955.0 334.0, 948.5 339.0
+                 C 943.8 343.5, 943.2 349.5, 945.0 356.5
+                 C 946.8 362.8, 948.6 368.2, 948.4 373.5
+                 C 948.2 379.0, 944.2 384.8, 941.4 392.3
                  L 880.0 377.1
                  L 840.0 354.0
                  L 838.0 384.5
@@ -4245,8 +4262,8 @@ permalink: /lote/
                  L 1121.0 472.5
                  L 1118.5 397.3
                  C 1113.0 389.8, 1101.5 381.8, 1087.5 373.0
-                 C 1061.0 356.5, 1033.0 340.5, 1005.0 326.0
-                 C 984.0 315.0, 969.5 307.5, 966.5 298.5
+                 C 1061.0 355.8, 1032.0 339.0, 1002.5 324.5
+                 C 978.5 313.8, 968.8 308.2, 966.5 298.5
                  L 953.5 298.5
                  C 949.5 297.2, 946.5 295.6, 945.1 294.3
                  L 943.5 312.8
@@ -4254,12 +4271,32 @@ permalink: /lote/
               class="map-structure-shape"
               fill="url(#stone-path-pattern)"
               stroke="none" />
+            <!-- Linhas brancas nítidas de meio-fio dividindo grama e pedra em todo o Pátio Frontal, Escada, Rampa e Aproximação SW -->
+            <g id="front-courtyard-grass-stone-curbs" fill="none" stroke="rgba(241, 245, 249, 0.94)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">
+              <!-- Divisa Oeste (Curva em S do Gramado Frontal + lateral Oeste da Escada até a Rampa de Carros) -->
+              <path
+                d="M 933.9 312.0
+                   C 936.5 318.0, 948.0 320.2, 962.5 321.8
+                   C 969.5 322.8, 972.2 326.8, 969.8 330.5
+                   C 966.5 333.2, 955.0 334.0, 948.5 339.0
+                   C 943.8 343.5, 943.2 349.5, 945.0 356.5
+                   C 946.8 362.8, 948.6 368.2, 948.4 373.5
+                   C 948.2 379.0, 944.2 384.8, 941.4 392.3" />
+              <!-- Divisa Leste (Garganta SE do Terraço -> Casinha Maya -> Triângulo de Jasmins -> Canto NE da Garagem) -->
+              <path
+                d="M 966.5 298.5
+                   C 968.8 308.2, 978.5 313.8, 1002.5 324.5
+                   C 1032.0 339.0, 1061.0 355.8, 1087.5 373.0
+                   C 1101.5 381.8, 1113.0 389.8, 1118.5 397.3" />
+              <!-- Bordas externas grama/pedra do alargamento Sudoeste (SW) do Terraço -->
+              <path d="M 848.6 266.7 C 858.5 275.4, 869.5 286.8, 880.2 288.8 M 876.5 311.2 L 878.6 307.3 C 867.1 305.8, 854.0 292.0, 841.8 273.5" />
+            </g>
             <!-- Meio-fio interno separando o Pátio Amplo da Garagem (5,90m) da Rampa de Pedras Rente ao Muro (com boca aberta na chegada da Escada Frontal X=94.14..95.82!) -->
             <path
-              d="M 1012.0 409.5 L 958.2 396.4 M 941.4 392.3 L 880.0 377.1 L 840.0 354.0"
+              d="M 1012.0 409.5 L 955.8 395.8 M 941.4 392.3 L 880.0 377.1 L 840.0 354.0"
               fill="none"
-              stroke="rgba(226, 232, 240, 0.85)"
-              stroke-width="1.5"
+              stroke="rgba(241, 245, 249, 0.92)"
+              stroke-width="2.0"
               pointer-events="none" />
             <!-- Juntas transversais das pedras na Rampa de Carros (X=100.5 -> 88.0 -> Estrada Leste) -->
             <line x1="862.0" y1="366.8" x2="858.5" y2="397.8" stroke="rgba(148, 163, 184, 0.45)" stroke-width="0.9" pointer-events="none" />
@@ -4277,17 +4314,17 @@ permalink: /lote/
             <path d="M 965.5 206.0 C 967.5 218.0, 972.0 235.0, 982.0 247.0 L 1003.5 264.5 L 1038.5 272.5 C 1049.5 273.0, 1054.5 267.5, 1055.0 256.5 L 1054.5 204.0" fill="none" stroke="url(#stone-path-pattern)" stroke-width="10.0" />
             <path d="M 1003.5 264.5 C 985.0 269.0, 969.5 279.5, 962.5 299.0" fill="none" stroke="url(#stone-path-pattern)" stroke-width="10.5" />
 
-            <!-- 9 Degraus em Pedra do Caminho da Escada subindo do Pátio Frontal (Z=35.76) até encontrar a Rampa de Pedras (Z=39.23..39.64) -->
-            <line x1="946.9" y1="357.6" x2="962.6" y2="357.6" stroke="rgba(226, 232, 240, 0.80)" stroke-width="1.2" pointer-events="none" />
-            <line x1="948.6" y1="361.5" x2="964.6" y2="361.9" stroke="rgba(226, 232, 240, 0.76)" stroke-width="1.15" pointer-events="none" />
-            <line x1="950.4" y1="365.3" x2="966.8" y2="366.2" stroke="rgba(226, 232, 240, 0.74)" stroke-width="1.1" pointer-events="none" />
-            <line x1="951.7" y1="369.2" x2="967.9" y2="370.5" stroke="rgba(226, 232, 240, 0.74)" stroke-width="1.1" pointer-events="none" />
-            <line x1="952.2" y1="373.0" x2="968.0" y2="374.8" stroke="rgba(226, 232, 240, 0.74)" stroke-width="1.1" pointer-events="none" />
-            <line x1="951.4" y1="376.9" x2="966.4" y2="379.1" stroke="rgba(226, 232, 240, 0.74)" stroke-width="1.1" pointer-events="none" />
-            <line x1="949.0" y1="380.7" x2="963.8" y2="383.4" stroke="rgba(226, 232, 240, 0.74)" stroke-width="1.1" pointer-events="none" />
-            <line x1="945.8" y1="384.6" x2="961.0" y2="387.7" stroke="rgba(226, 232, 240, 0.74)" stroke-width="1.1" pointer-events="none" />
-            <line x1="943.0" y1="388.4" x2="958.8" y2="392.0" stroke="rgba(226, 232, 240, 0.74)" stroke-width="1.1" pointer-events="none" />
-            <line x1="941.4" y1="392.3" x2="958.2" y2="396.4" stroke="rgba(253, 230, 138, 0.85)" stroke-width="1.25" pointer-events="none" />
+            <!-- 9 Degraus em Pedra do Caminho da Escada subindo do Pátio Frontal (Z=35.76) até encontrar a Rampa de Pedras (Z=39.23..39.58) -->
+            <line x1="945.2" y1="357.6" x2="960.7" y2="357.6" stroke="rgba(226, 232, 240, 0.82)" stroke-width="1.2" pointer-events="none" />
+            <line x1="946.5" y1="361.5" x2="961.7" y2="361.8" stroke="rgba(226, 232, 240, 0.78)" stroke-width="1.15" pointer-events="none" />
+            <line x1="947.5" y1="365.3" x2="962.1" y2="366.1" stroke="rgba(226, 232, 240, 0.76)" stroke-width="1.1" pointer-events="none" />
+            <line x1="948.2" y1="369.2" x2="962.2" y2="370.3" stroke="rgba(226, 232, 240, 0.76)" stroke-width="1.1" pointer-events="none" />
+            <line x1="948.4" y1="373.0" x2="961.7" y2="374.6" stroke="rgba(226, 232, 240, 0.76)" stroke-width="1.1" pointer-events="none" />
+            <line x1="947.8" y1="376.9" x2="960.7" y2="378.8" stroke="rgba(226, 232, 240, 0.76)" stroke-width="1.1" pointer-events="none" />
+            <line x1="946.5" y1="380.7" x2="959.6" y2="383.1" stroke="rgba(226, 232, 240, 0.76)" stroke-width="1.1" pointer-events="none" />
+            <line x1="944.8" y1="384.6" x2="958.1" y2="387.3" stroke="rgba(226, 232, 240, 0.76)" stroke-width="1.1" pointer-events="none" />
+            <line x1="942.9" y1="388.4" x2="956.6" y2="391.6" stroke="rgba(226, 232, 240, 0.76)" stroke-width="1.1" pointer-events="none" />
+            <line x1="941.4" y1="392.3" x2="955.8" y2="395.8" stroke="rgba(253, 230, 138, 0.88)" stroke-width="1.25" pointer-events="none" />
             <!-- Canteiro Lateral Leste de Pedra c/ Espada-de-São-Jorge + Tonel Azul SE (946.8, 304.8) + Pilares de Tijolo nas Curvas Leste (1004.2, 252.5) e Oeste (801.5, 235.5) -->
             <polygon points="953.4,241.0 957.6,241.5 952.6,300.5 948.6,300.0" fill="rgba(22, 101, 52, 0.72)" stroke="#cbd5e1" stroke-width="0.85" pointer-events="none" />
             <circle cx="946.8" cy="304.8" r="2.5" fill="#1d4ed8" stroke="#93c5fd" stroke-width="0.7" pointer-events="none" />
@@ -4296,22 +4333,22 @@ permalink: /lote/
           </g>
         </g>
 
-        <!-- ESTRUTURA 1D: Ilha Orgânica Esculpida de Flores, Pedras, Órgão de Bambu & Caminho da Escada (Calibrada 1:1 via LiDAR 3D!) -->
+        <!-- ESTRUTURA 1D: Ilha Orgânica Esculpida de Flores, Pedras, Órgão de Bambu & Caminho da Escada (Calibrada 1:1 na Ortofoto UHD Dez/2026 + LiDAR 3D!) -->
         <g class="map-structure-group" data-structure-id="stone-island-stairs">
           <path
-            d="M 964.0 361.2
-               C 960.4 357.4, 960.6 353.4, 966.2 351.6
-               C 972.8 349.6, 982.8 350.8, 990.5 355.8
-               C 998.5 360.8, 1002.2 370.5, 1002.5 380.5
+            d="M 960.5 357.2
+               C 958.8 351.2, 962.0 345.2, 969.8 344.0
+               C 978.2 342.8, 987.0 347.2, 993.2 354.2
+               C 999.8 361.2, 1002.2 370.5, 1002.5 380.5
                C 1003.0 390.5, 996.5 397.5, 986.5 399.5
-               C 976.5 401.0, 965.2 398.8, 958.8 394.2
-               C 959.8 388.2, 965.0 382.2, 968.2 375.0
-               C 969.0 369.2, 967.0 364.5, 964.0 361.2
+               C 975.0 401.2, 962.2 399.4, 955.8 395.8
+               C 957.8 388.6, 961.2 380.2, 962.0 373.0
+               C 962.6 366.8, 962.0 362.0, 960.5 357.2
                Z"
             class="map-structure-shape"
             fill="rgba(22, 101, 52, 0.62)"
-            stroke="#4ade80"
-            stroke-width="1.8" />
+            stroke="rgba(241, 245, 249, 0.94)"
+            stroke-width="2.1" />
           <!-- Talude Escavado à Direita da Escada (junto aos Cedros-Portugueses): Tronco Horizontal de Bambu, Órgão de Bambu, Esfera de Pedra & Cairn de Rio (IMG_0561.HEIC!) -->
           <path d="M 943.5 362.5 C 934.0 361.2, 922.0 359.5, 912.0 358.2" fill="none" stroke="rgba(180, 83, 9, 0.68)" stroke-width="1.6" stroke-dasharray="3,1.5" pointer-events="none" />
           <line x1="941.2" y1="371.2" x2="918.6" y2="368.2" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round" pointer-events="none" />
@@ -4328,7 +4365,7 @@ permalink: /lote/
         <!-- ESTRUTURA 1E: Garagem Ampla (~9,5m de profundidade até o Muro de Basalto + Baia NE) & Rampa de Pedras Rente ao Muro -> Estrada Leste (+3m) -->
         <g class="map-structure-group" data-structure-id="garage">
           <polygon
-            points="942,404 1002,380 1016,372 1118.5,397.3 1121,472.5 945,429 880,413 838,384.5 840,354 880,377"
+            points="941.4,392.3 955.8,395.8 986.5,400.5 1002.5,380.5 1016,372 1118.5,397.3 1121,472.5 945,429 880,413 838,384.5 840,354 880,377"
             class="map-structure-shape"
             fill="rgba(16, 185, 129, 0.20)"
             stroke="#34d399"
@@ -5948,10 +5985,11 @@ permalink: /lote/
 
 <script src="/assets/js/lote-wildlife.js?v=3"></script>
 <script src="/assets/js/lote-nature.js?v=7"></script>
-<script src="/assets/js/lote-stone.js?v=9"></script>
-<script src="/assets/js/lote-3d-diorama.js?v=74"></script>
-<script src="/assets/js/lote-manager.js?v=52"></script>
+<script src="/assets/js/lote-stone.js?v=10"></script>
+<script src="/assets/js/lote-3d-diorama.js?v=88"></script>
+<script src="/assets/js/lote-manager.js?v=53"></script>
 <script src="/assets/js/lote-catalog.js?v=5"></script>
+<script src="/assets/js/lote-game.js?v=15"></script>
 {% if site.data.lote_soundscape.stems %}<script src="/assets/js/lote-soundscape.js?v=1"></script>{% endif %}
 <script>
   (function () {
@@ -9748,6 +9786,9 @@ permalink: /lote/
       if (btnMapFullscreen && mapStudioPanel) {
         btnMapFullscreen.addEventListener('click', function () {
           if (isMapFullscreen()) {
+            if (navigator.keyboard && typeof navigator.keyboard.unlock === 'function') {
+              try { navigator.keyboard.unlock(); } catch (_) {}
+            }
             if (document.fullscreenElement === mapStudioPanel && document.exitFullscreen) {
               document.exitFullscreen();
             }
@@ -9756,7 +9797,11 @@ permalink: /lote/
           } else {
             mapStudioPanel.classList.add('map-fullscreen-active');
             if (mapStudioPanel.requestFullscreen) {
-              mapStudioPanel.requestFullscreen().catch(function () {
+              mapStudioPanel.requestFullscreen().then(function () {
+                if (navigator.keyboard && typeof navigator.keyboard.lock === 'function') {
+                  navigator.keyboard.lock(['Escape']).catch(function () {});
+                }
+              }).catch(function () {
                 // Keep CSS fixed fullscreen active if browser blocks native requestFullscreen
               });
             }
@@ -9801,9 +9846,10 @@ permalink: /lote/
           dioramaViewer.toggleLoupe();
           return;
         }
-        if (e.key === 'Escape' && mapStudioPanel && mapStudioPanel.classList.contains('map-fullscreen-active') && !document.fullscreenElement) {
-          mapStudioPanel.classList.remove('map-fullscreen-active');
-          updateFullscreenButtonUI();
+        if (e.key === 'Escape' && mapStudioPanel && mapStudioPanel.classList.contains('map-fullscreen-active')) {
+          // Keep fullscreen active when pressing Esc; use the fullscreen toggle button to exit.
+          e.preventDefault();
+          return;
         }
       }, true);
 
@@ -10729,6 +10775,9 @@ permalink: /lote/
       var dioramaSunHour = 15.5;
       var dioramaSolarDate = '2026-12-21';
       var dioramaGrowthYear = 2026;
+      var gameCompanionCritters = false;
+      var gameCustomSeeds = [];
+      var gameTileDomeRoofStage = 0;
 
       var baseViewBtns = document.querySelectorAll('.base-view-mode-btn');
       var dioramaStageEl = document.getElementById('lote-diorama-3d-stage');
@@ -10921,6 +10970,9 @@ permalink: /lote/
           fewBioBump: fewBio3D,
           heartbeatToken: (Date.now() < heartbeatActiveUntilMs) ? heartbeatNonce : 0,
           structureTransforms: Object.assign({}, structure3DTransforms),
+          companionCritters: Boolean(gameCompanionCritters),
+          customSeeds: gameCustomSeeds.slice(),
+          tileDomeRoofStage: gameTileDomeRoofStage,
           reducedMotion: animationsPaused
         });
       }
@@ -11823,16 +11875,24 @@ permalink: /lote/
       var solarDateInput = document.getElementById('diorama-solar-date');
       var seasonSelect = document.getElementById('diorama-season');
       var solarSummary = document.getElementById('diorama-solar-summary');
+      var btnHudSunset = document.getElementById('btn-hud-sunset');
+      var hudSunsetLabel = document.getElementById('hud-sunset-label');
 
       function updateHudEnvironmentIcons(sun) {
         var timeLbl = formatSunHourLabel(dioramaSunHour);
         if (hudTimeIcon) {
-          if (sun && sun.isNight) {
+          if (sun && sun.twilightGlow > 0.45 && sun.elevationDeg <= 8 && sun.elevationDeg >= -6) {
+            hudTimeIcon.className = sun.hour >= sun.solarNoonHour ? 'bi bi-sunset-fill' : 'bi bi-sunrise-fill';
+            hudTimeIcon.style.color = sun.elevationDeg <= 0.5 ? '#fb923c' : '#fbbf24';
+          } else if (sun && sun.isNight) {
             hudTimeIcon.className = 'bi bi-moon-stars-fill text-info';
+            hudTimeIcon.style.color = '';
           } else if (sun && sun.elevationDeg < 14) {
-            hudTimeIcon.className = 'bi bi-sunrise-fill text-warning';
+            hudTimeIcon.className = sun.hour >= sun.solarNoonHour ? 'bi bi-sunset-fill text-warning' : 'bi bi-sunrise-fill text-warning';
+            hudTimeIcon.style.color = '';
           } else {
             hudTimeIcon.className = 'bi bi-clock-fill text-warning';
+            hudTimeIcon.style.color = '';
           }
         }
         if (btnHudTime) {
@@ -11890,6 +11950,12 @@ permalink: /lote/
         if (solarSummary) {
           solarSummary.textContent = position + ' · nasce ' + formatSunHourLabel(sun.sunriseHour) + ' · se põe ' + formatSunHourLabel(sun.sunsetHour) + ' · Paraíso, SC';
         }
+        var sunsetLbl = formatSunHourLabel(sun.sunsetHour);
+        if (hudSunsetLabel) hudSunsetLabel.textContent = sunsetLbl;
+        if (btnHudSunset) {
+          btnHudSunset.setAttribute('title', 'Pôr do sol (' + sunsetLbl + ')');
+          btnHudSunset.setAttribute('aria-label', 'Ir para o pôr do sol (' + sunsetLbl + ')');
+        }
         syncBrandSlider(dioramaSunSlider, time + ' · ' + position);
         updateHudEnvironmentIcons(sun);
         syncDioramaWorldState();
@@ -11901,7 +11967,10 @@ permalink: /lote/
       var timePresetBtns = document.querySelectorAll('.hud-time-preset');
       for (var tp = 0; tp < timePresetBtns.length; tp++) {
         timePresetBtns[tp].addEventListener('click', function (e) {
-          var hr = Number(e.currentTarget.getAttribute('data-sun-hour'));
+          var btn = e.currentTarget;
+          var hr = btn.getAttribute('data-sun-mode') === 'sunset' && Diorama3D && Diorama3D.computeSunState
+            ? Diorama3D.computeSunState(12, dioramaSolarDate).sunsetHour
+            : Number(btn.getAttribute('data-sun-hour'));
           if (Number.isFinite(hr) && dioramaSunSlider) {
             if (activeBaseView === 'satellite') setBaseViewMode('diorama');
             dioramaSunSlider.value = String(hr);
@@ -13887,6 +13956,83 @@ permalink: /lote/
       }
 
       restoreStateFromUrlOnBoot();
+
+      // Paradise Explorer (paradise-explorer) — Cozy EN/PT organism shapeshifting & nature card game
+      var btnHudPlayGame = document.getElementById('btn-hud-play-game');
+      var paraisoGameController = null;
+      if (window.LoteGame && dioramaStageEl && mapStudioPanel) {
+        var preGameViewMode = 'diorama';
+        paraisoGameController = window.LoteGame.mount({
+          stageEl: dioramaStageEl,
+          panelEl: mapStudioPanel,
+          toggleBtn: btnHudPlayGame,
+          getViewer: function () { return dioramaViewer; },
+          getSunHour: function () { return dioramaSunHour; },
+          getSunsetHour: function () {
+            return Diorama3D && Diorama3D.computeSunState
+              ? Diorama3D.computeSunState(12, dioramaSolarDate).sunsetHour
+              : 19.45;
+          },
+          setSunHour: function (hr) {
+            dioramaSunHour = hr;
+            if (dioramaSunSlider) {
+              dioramaSunSlider.value = String(hr);
+              updateSolarControls();
+            } else {
+              syncDioramaWorldState();
+            }
+          },
+          getGrowthYear: function () { return dioramaGrowthYear || 2026; },
+          setGrowthYear: function (yr) {
+            dioramaGrowthYear = parseInt(yr, 10) || 2026;
+            if (dioramaGrowthSlider) {
+              dioramaGrowthSlider.value = String(dioramaGrowthYear);
+              dioramaGrowthSlider.dispatchEvent(new Event('input', { bubbles: true }));
+            } else {
+              syncDioramaWorldState();
+            }
+          },
+          onCustomSeedsChange: function (seeds) {
+            gameCustomSeeds = Array.isArray(seeds) ? seeds.slice() : [];
+            syncDioramaWorldState();
+          },
+          onCompanionCrittersChange: function (flag) {
+            gameCompanionCritters = Boolean(flag);
+            syncDioramaWorldState();
+          },
+          onTileDomeStageChange: function (stage) {
+            gameTileDomeRoofStage = Math.max(0, Math.min(4, Math.floor(Number(stage) || 0)));
+            syncDioramaWorldState();
+          },
+          getViewMode: function () { return activeBaseView || 'walk'; },
+          setViewMode: function (mode) {
+            if (mode === 'diorama' || mode === 'walk') setBaseViewMode(mode);
+          },
+          getBioRecords: function () { return biodiversityItems; },
+          enterWalkMode: function () {
+            preGameViewMode = activeBaseView || 'diorama';
+            closeAllHudPopovers(false);
+            if (mapCmdkPanel && !mapCmdkPanel.hidden) setCmdkPanelOpen(false);
+            if (activeBaseView !== 'walk') setBaseViewMode('walk');
+            if (!isMapFullscreen() && dioramaStageEl && dioramaStageEl.scrollIntoView) {
+              dioramaStageEl.scrollIntoView({ block: 'center' });
+            }
+            if (dioramaViewer && dioramaViewer.focusWorldPoint) {
+              dioramaViewer.focusWorldPoint(84.5, 22.0, 10, { syncBothModes: true, standDistanceM: 7.5 });
+            }
+          },
+          exitWalkMode: function () {
+            if (preGameViewMode && preGameViewMode !== activeBaseView) {
+              setBaseViewMode(preGameViewMode);
+            }
+          },
+          announce: announceStatus
+        });
+        var qs = new URLSearchParams(window.location.search);
+        if (paraisoGameController && (qs.get('play') === '1' || qs.get('paradise-explorer') === '1')) {
+          paraisoGameController.start();
+        }
+      }
 
       function openCatalog(id) {
         if (mapCmdkPanel && !mapCmdkPanel.hidden) setCmdkPanelOpen(false);

@@ -2,18 +2,21 @@
 layout: null
 ---
 // Limited to /lote/. The page embeds the inventory, categories and snapshots.
-const cacheName = 'ideia-lote-v37';
+const cacheName = 'ideia-lote-v58';
 const page = '/lote/index.html';
 const core = [
   '/assets/css/lote-catalog.css?v=5', '/assets/js/lote-catalog.js?v=5',
+  '/assets/css/lote-game.css?v=11', '/assets/js/lote-game.js?v=15',
   '/talks.html', '/assets/css/talks.css', '/assets/js/talks.js',
   page, '/lote/mesh-worker.js', '/assets/js/lote-wildlife.js?v=3',
-  '/assets/js/lote-nature.js?v=7', '/assets/js/lote-stone.js?v=9',
-  '/assets/js/lote-3d-diorama.js?v=74', '/assets/js/lote-manager.js?v=52',
+  '/assets/js/lote-nature.js?v=7', '/assets/js/lote-stone.js?v=10',
+  '/assets/js/lote-3d-diorama.js?v=88', '/assets/js/lote-manager.js?v=53',
   {% if site.data.lote_soundscape.stems %}'/assets/js/lote-soundscape.js?v=1',{% endif %}
   '/css/main.css', '/css/callouts.css', '/css/nimbus-pygments.css', '/css/interactive-learning.css',
   '/js/modern-effects.js', '/js/profile.js', '/js/interactive-learning.js', '/js/github-code-blocks.js',
   '/images/lote-aereo.jpg?v=4',
+  '/images/lote/maya-avatar.png',
+  '/images/lote/sunset-drone-paraiso.jpg',
   '/images/lote/snapshots/2026-09-pre-drone.jpg',
   '/images/lote/snapshots/2026-12-ortho.webp?v=2'
 ];

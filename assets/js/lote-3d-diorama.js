@@ -197,11 +197,11 @@
     if (z >= 35.65 && z <= 39.75) {
       var zSpanSt = clamp((z - 35.68) / 3.78, 0, 1);
       var xWestSt = (z < 37.35)
-        ? lerp(94.66, 95.20, clamp((z - 35.68) / 1.67, 0, 1))
-        : lerp(95.20, 94.12, clamp((z - 37.35) / 1.88, 0, 1));
-      var xEastSt = (z < 37.45)
-        ? lerp(96.26, 96.76, clamp((z - 35.68) / 1.77, 0, 1))
-        : lerp(96.76, 95.78, clamp((z - 37.45) / 2.18, 0, 1));
+        ? lerp(94.50, 94.84, clamp((z - 35.68) / 1.67, 0, 1))
+        : lerp(94.84, 94.14, clamp((z - 37.35) / 1.88, 0, 1));
+      var xEastSt = (z < 37.30)
+        ? lerp(96.05, 96.22, clamp((z - 35.68) / 1.62, 0, 1))
+        : lerp(96.22, 95.58, clamp((z - 37.30) / 2.28, 0, 1));
       if (x >= xWestSt - 0.16 && x <= xEastSt + 0.16) {
         var stRampProf = computeRetainingWallRampProfile(clamp(x, 94.12, 95.82));
         var zTopSt = stRampProf.rampNorthZ;
@@ -221,28 +221,29 @@
   var HOUSE_COS = Math.cos(HOUSE_YAW_RAD);
   var HOUSE_SIN = Math.sin(HOUSE_YAW_RAD);
 
-  // Twin A-frames share both ridge direction and roof pitch, with the second larger
-  // North roof parallel to the first South roof and exactly 50 cm (+0.50 m) upper to it.
+  // Twin A-frames share both ridge direction and roof pitch (verified to ~1 deg by Dec-21 gravity-locked
+  // 103-camera pycolmap SfM!), with generous overhanging eaves (+20..24cm wider sweep matching 4K facade hovers)
+  // and the larger North roof parallel and exact +50 cm (+0.50 m) upper to the South roof.
   var HOUSE_ROOF_STEP_M = 0.50;
   var HOUSE_ROOF_PITCH = (5.36 - 1.42) / 3.65;
   var HOUSE_ROOF_PROFILES = {
     south: {
-      halfWidth: 3.65,
+      halfWidth: 3.85,
       wallHalfWidth: 3.22,
       wallTopY: 5.36 - 3.22 * HOUSE_ROOF_PITCH,
-      eaveY: 1.42,
+      eaveY: 5.36 - 3.85 * HOUSE_ROOF_PITCH,
       ridgeY: 5.36,
       zStart: 0.38,
-      zEnd: 7.08
+      zEnd: 7.22
     },
     north: {
-      halfWidth: 4.08,
+      halfWidth: 4.32,
       wallHalfWidth: 3.65,
       wallTopY: 1.42 + HOUSE_ROOF_STEP_M,
-      eaveY: (5.36 + HOUSE_ROOF_STEP_M) - 4.08 * HOUSE_ROOF_PITCH,
+      eaveY: (5.36 + HOUSE_ROOF_STEP_M) - 4.32 * HOUSE_ROOF_PITCH,
       ridgeY: 5.36 + HOUSE_ROOF_STEP_M,
       verticalStepM: HOUSE_ROOF_STEP_M,
-      zStart: -7.95,
+      zStart: -8.08,
       zEnd: 0.62
     }
   };
@@ -306,18 +307,19 @@
     ]
   };
 
-  // Calibrated Garage Suspended Flowers Wire System & 5-Post Jasmine Car-Shade Trellis collinear along straight Garage North division ((101.60, 37.20) -> (111.85, 39.73))
+  // Calibrated Garage Suspended Flowers Wire System & 5-Post Jasmine Car-Shade Trellis
+  // aligned along the curved white stone-path boundary (FRONT_COURTYARD_CURVES.eastThroatBorder)
   var GARAGE_SUSPENDED_ARBOR = {
     mainPosts: [
-      { id: 'garage-main-post-west', label: 'Poste Mestre Oeste dos Cabos Suspensos', x: 101.90, z: 37.14, heightM: 2.94, radiusM: 0.085 },
-      { id: 'garage-main-post-east', label: 'Poste Mestre Leste dos Cabos Suspensos', x: 109.10, z: 38.92, heightM: 2.94, radiusM: 0.085 }
+      { id: 'garage-main-post-west', label: 'Poste Mestre Oeste dos Cabos Suspensos', x: 101.79, z: 33.23, heightM: 2.94, radiusM: 0.085 },
+      { id: 'garage-main-post-east', label: 'Poste Mestre Leste dos Cabos Suspensos', x: 109.06, z: 37.50, heightM: 2.94, radiusM: 0.085 }
     ],
     jasminePosts: [
-      { id: 'jasmine-post-1', x: 103.10, z: 37.44, heightM: 2.16 },
-      { id: 'jasmine-post-2', x: 104.30, z: 37.74, heightM: 2.16 },
-      { id: 'jasmine-post-3', x: 105.50, z: 38.03, heightM: 2.16 },
-      { id: 'jasmine-post-4', x: 106.70, z: 38.33, heightM: 2.16 },
-      { id: 'jasmine-post-5', x: 107.90, z: 38.62, heightM: 2.16 }
+      { id: 'jasmine-post-1', x: 103.10, z: 33.93, heightM: 2.16 },
+      { id: 'jasmine-post-2', x: 104.40, z: 34.65, heightM: 2.16 },
+      { id: 'jasmine-post-3', x: 105.46, z: 35.27, heightM: 2.16 },
+      { id: 'jasmine-post-4', x: 106.72, z: 36.02, heightM: 2.16 },
+      { id: 'jasmine-post-5', x: 107.95, z: 36.79, heightM: 2.16 }
     ],
     wireCount: 6,
     suspendedFlowerBaskets: 9
@@ -470,28 +472,29 @@
     return Math.abs(p.x) <= 4.10 && Math.abs(p.z) <= 3.40;
   }
 
-  // LiDAR-verified Front Courtyard Cubic Bezier Borders (>= 1.155 m clear inner-border width between West S-Curve & Ilha/Escada!)
+  // UHD Drone Orthophoto + LiDAR-verified Front Courtyard Cubic Bezier Borders
+  // (>= 1.07 m clear inner-border width between West S-Curve & fuller Flower Island, 1:1 with real grass/stone curbs!)
   var westCurveSegs = [
-    [[93.39, 31.20], [93.52, 31.95], [94.55, 32.48], [96.05, 32.78]],
-    [[96.05, 32.78], [96.88, 32.95], [97.22, 33.18], [97.16, 33.48]],
-    [[97.16, 33.48], [97.08, 33.80], [96.15, 33.92], [95.25, 34.12]],
-    [[95.25, 34.12], [94.60, 34.30], [94.42, 34.85], [94.62, 35.58]],
-    [[94.62, 35.58], [94.85, 36.22], [95.18, 36.78], [95.22, 37.35]],
-    [[95.22, 37.35], [95.24, 37.88], [94.62, 38.45], [94.18, 39.15]],
-    [[94.18, 39.15], [93.96, 39.62], [93.94, 40.05], [94.00, 40.45]]
+    [[93.39, 31.20], [93.65, 31.80], [94.80, 32.02], [96.25, 32.18]],
+    [[96.25, 32.18], [96.95, 32.28], [97.22, 32.68], [96.98, 33.05]],
+    [[96.98, 33.05], [96.65, 33.32], [95.50, 33.40], [94.85, 33.90]],
+    [[94.85, 33.90], [94.38, 34.35], [94.32, 34.95], [94.50, 35.65]],
+    [[94.50, 35.65], [94.68, 36.28], [94.86, 36.82], [94.84, 37.35]],
+    [[94.84, 37.35], [94.82, 37.90], [94.42, 38.48], [94.14, 39.23]],
+    [[94.14, 39.23], [93.96, 39.65], [93.94, 40.05], [94.00, 40.45]]
   ];
   var islandCurveSegs = [
-    [[96.40, 36.12], [96.04, 35.74], [96.06, 35.34], [96.62, 35.16]],
-    [[96.62, 35.16], [97.28, 34.96], [98.28, 35.08], [99.05, 35.58]],
-    [[99.05, 35.58], [99.85, 36.08], [100.22, 37.05], [100.25, 38.05]],
+    [[96.05, 35.72], [95.88, 35.12], [96.20, 34.52], [96.98, 34.40]],
+    [[96.98, 34.40], [97.82, 34.28], [98.70, 34.72], [99.32, 35.42]],
+    [[99.32, 35.42], [99.98, 36.12], [100.22, 37.05], [100.25, 38.05]],
     [[100.25, 38.05], [100.30, 39.05], [99.65, 39.75], [98.65, 39.95]],
-    [[98.65, 39.95], [97.65, 40.10], [96.52, 39.88], [95.88, 39.42]],
-    [[95.88, 39.42], [95.98, 38.82], [96.50, 38.22], [96.82, 37.50]],
-    [[96.82, 37.50], [96.90, 36.92], [96.70, 36.45], [96.40, 36.12]]
+    [[98.65, 39.95], [97.50, 40.12], [96.22, 39.94], [95.58, 39.58]],
+    [[95.58, 39.58], [95.78, 38.86], [96.12, 38.02], [96.20, 37.30]],
+    [[96.20, 37.30], [96.26, 36.68], [96.20, 36.20], [96.05, 35.72]]
   ];
   var eastCurveSegs = [
-    [[96.65, 29.85], [96.95, 30.75], [98.40, 31.50], [100.50, 32.60]],
-    [[100.50, 32.60], [103.30, 34.05], [106.10, 35.65], [108.75, 37.30]],
+    [[96.65, 29.85], [96.88, 30.82], [97.85, 31.38], [100.25, 32.45]],
+    [[100.25, 32.45], [103.20, 33.90], [106.10, 35.58], [108.75, 37.30]],
     [[108.75, 37.30], [110.15, 38.18], [111.30, 38.98], [111.85, 39.73]]
   ];
   var FRONT_COURTYARD_CURVES = {
@@ -2808,6 +2811,96 @@
     return (top + (bot - top) * fz) * DRONE_DTM_TOPOLOGY.unitScale;
   }
 
+  /**
+   * Extended Surrounding Valley Topology & River / Reservoir Reconstruction (2026-12-21):
+   * Gravity-locked 4-DOF DJI Mini 5 Pro high-altitude 360° SfM (59 cams, 31,073 3D pts,
+   * 178/230 ortho inliers, 0.527 m median XY error, 0.66 px reprojection error):
+   * - River water level Y_river = -3.80 m (6.20 m below the 2.40 m Paraíso lower valley plateau).
+   * - Lush ~32 m riparian Atlantic Forest bank sloping down from Limite Oeste (Z=0) to the
+   *   South riverbank (Z ≈ -22..-46 m), opening onto a 120..220 m wide ochre-brown river/reservoir
+   *   with the iconic green forested Peninsula jutting out on the NE side (X=82..230, Z=-148..-175).
+   * - Rolling green pastures, cornfields, and wooded Atlantic Forest ridges rising South across
+   *   Estrada Leste (Z=60..175 m -> Y = +10..+34 m) and neighbor Divisa Jair context (X > 119 m).
+   */
+  var SURROUNDINGS_TOPOLOGY = {
+    surveyDate: '2026-12-21',
+    source: 'DJI Mini 5 Pro 4K High-Altitude 360° Gravity-Locked SfM (59 cams, 31,073 3D pts, med_err=0.53m)',
+    yRiverM: -3.80,
+    domainX: [-110, 230],
+    domainZ: [-175, 175],
+    coreBounds: { minX: 2, maxX: 119, minZ: 0, maxZ: 60 },
+    riverShoreSouthZ: function (xm) {
+      // Gently curved Paraíso-side riverbank triangulated from S06 ray-casting
+      var x = Number(xm) || 0;
+      if (x < -40) return lerp(-18.0, -28.0, clamp((x + 110) / 70, 0, 1));
+      if (x < 120) return lerp(-28.0, -35.0, smoothstep(-40, 25, x)) + 2.2 * Math.sin((x - 30) * 0.045);
+      return lerp(-34.0, -52.0, smoothstep(120, 230, x));
+    },
+    riverShoreNorthZ: function (xm) {
+      // Opposite bank & iconic green forested Peninsula jutting from NE (X=75..230, Z=-148..-175)
+      var x = Number(xm) || 0;
+      if (x < 68) return -195.0; // Wide western river basin extends smoothly to outer boundary
+      var pen = smoothstep(68, 118, x);
+      return lerp(-195.0, -148.0, pen) + 5.0 * Math.sin(x * 0.032);
+    },
+    computeElevation: function (xm, zm) {
+      var x = Number(xm) || 0;
+      var z = Number(zm) || 0;
+      var yRiver = -3.80;
+      var cX = clamp(x, 2, 119);
+      var cZ = clamp(z, 0, 60);
+      var edgeY = computeTerrainElevation(cX, cZ);
+      // Inside core lot slab: return exact high-resolution core terrain elevation
+      if (x >= 2 && x <= 119 && z >= 0 && z <= 60) return edgeY;
+
+      var y = edgeY;
+      // 1) North of Limite Oeste (Z < 0): sloped riparian Atlantic Forest bank -> River (-3.80m) -> NE Peninsula hills
+      if (z < 0) {
+        var zSouth = SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(x);
+        var zNorth = SURROUNDINGS_TOPOLOGY.riverShoreNorthZ(x);
+        if (z >= zSouth) {
+          var tBank = smoothstep(0, zSouth, z);
+          y = lerp(edgeY, yRiver + 0.15, Math.pow(tBank, 0.85));
+        } else if (z >= zNorth) {
+          // Recessed riverbed cleanly 1.4m below water surface so water sheet never Z-fights
+          var shoreBlend = Math.min(smoothstep(zSouth, zSouth - 8, z), smoothstep(zNorth, zNorth + 10, z));
+          y = yRiver - 1.45 * shoreBlend;
+        } else {
+          // Rising green forested Peninsula & opposite hills across the River!
+          var penDist = zNorth - z;
+          var penRidge = 14.5 * smoothstep(0, 38, penDist) + 4.0 * Math.sin(x * 0.035 + z * 0.02);
+          y = yRiver + 0.3 + penRidge;
+        }
+        // Blend smoothly at West/East outer flanks when x < 2 or x > 119
+        var sideDrop = (x < 2) ? (2 - x) * 0.015 : (x > 119 ? (x - 119) * 0.012 : 0);
+        if (z >= zSouth) y += Math.sin(x * 0.04) * Math.min(1.5, sideDrop * 3.0);
+        return Math.round(y * 100) / 100;
+      }
+
+      // 2) South of the lot (Z > 60): rolling green pastures, cornfields & Atlantic Forest ridges (+10..+34m)
+      if (z > 60) {
+        var dS = z - 60;
+        var baseClimb = dS * 0.195;
+        var ridgeUndul = 3.2 * Math.sin(x * 0.022 + 0.6) * smoothstep(0, 55, dS) + 2.4 * Math.cos((x - 40) * 0.035 - dS * 0.018) * smoothstep(15, 90, dS);
+        var westValleyDip = -3.8 * smoothstep(10, -70, x) * smoothstep(0, 70, dS);
+        y = edgeY + baseClimb + ridgeUndul + westValleyDip;
+      }
+
+      // 3) West (X < 2) & East Divisa Jair (X > 119) continuous side hillsides
+      if (x < 2) {
+        var dW = 2 - x;
+        var northSlopeW = smoothstep(0, 28, z);
+        y += dW * (0.045 * northSlopeW) + 1.8 * Math.sin(dW * 0.05 + z * 0.03) * smoothstep(0, 45, dW);
+      } else if (x > 119) {
+        var dE = x - 119;
+        // Neighbor Jair flat-ish plateau near driveway (X=119..145) then gentle eastern hills
+        var platFlat = smoothstep(26, 75, dE);
+        y += dE * 0.028 * platFlat + 2.2 * Math.sin(dE * 0.042 - z * 0.025) * platFlat;
+      }
+      return Math.round(y * 100) / 100;
+    }
+  };
+
   function computeTerrainElevation(xm, zm) {
     var x = Number(xm) || 0;
     var z = Number(zm) || 0;
@@ -3158,18 +3251,58 @@
     var horizonCos = (Math.sin(-0.833 * rad) - Math.sin(lat) * Math.sin(decl)) / (Math.cos(lat) * Math.cos(decl));
     var halfDayHours = Math.acos(clamp(horizonCos, -1, 1)) / rad / 15;
     var nightBlend = 1 - smoothstep(-6, 3, elevationDeg);
-    var goldenBlend = Math.exp(-Math.pow((elevationDeg - 2) / 9, 2));
+    var goldenBlend = Math.exp(-Math.pow((elevationDeg - 3.5) / 8.5, 2));
+    var sunsetPeak = Math.exp(-Math.pow((elevationDeg - 0.0) / 3.8, 2));
+    var afterglowBlend = Math.exp(-Math.pow((elevationDeg + 3.2) / 3.2, 2));
+    var twilightGlow = clamp(Math.max(goldenBlend * 0.85, sunsetPeak, afterglowBlend * 0.92), 0, 1);
     var daylight = smoothstep(-0.833, 3, elevationDeg);
+    var deepNight = 1 - smoothstep(-9.5, -2.5, elevationDeg);
+    var lerp3 = function (a, b, t) {
+      return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+    };
+
+    // Sky palette sampled from Paraíso drone sunset photographs (2026-12-23):
+    // Golden hour (+3.5°): periwinkle zenith #9481bb, dusty rose mid #c89996, apricot horizon #dba381, gold core #ffd791
+    // Sunset peak (0°): plum zenith #8d6593, coral-vermilion mid #f36448, tangerine horizon #fd6a21, molten amber #ff9820
+    // Civil afterglow (-3.2°): lavender-plum zenith #634b74, rose-magenta mid #d4798f, coral-pink horizon #e594a2
+    var skyZenith = lerp3([0.16, 0.40, 0.68], [0.58, 0.51, 0.73], goldenBlend * 0.88);
+    skyZenith = lerp3(skyZenith, [0.52, 0.36, 0.56], sunsetPeak * 0.82);
+    skyZenith = lerp3(skyZenith, [0.34, 0.25, 0.44], afterglowBlend * 0.76);
+    skyZenith = lerp3(skyZenith, [0.015, 0.025, 0.065], deepNight * (1 - afterglowBlend * 0.55));
+
+    var skyMid = lerp3([0.36, 0.57, 0.80], [0.78, 0.60, 0.59], goldenBlend * 0.90);
+    skyMid = lerp3(skyMid, [0.95, 0.39, 0.28], sunsetPeak * 0.86);
+    skyMid = lerp3(skyMid, [0.83, 0.47, 0.56], afterglowBlend * 0.84);
+    skyMid = lerp3(skyMid, [0.022, 0.036, 0.088], deepNight * (1 - afterglowBlend * 0.42));
+
+    var skyHorizon = lerp3([0.54, 0.74, 0.88], [0.86, 0.64, 0.51], goldenBlend * 0.92);
+    skyHorizon = lerp3(skyHorizon, [0.99, 0.42, 0.13], sunsetPeak * 0.90);
+    skyHorizon = lerp3(skyHorizon, [0.90, 0.50, 0.52], afterglowBlend * 0.80);
+    skyHorizon = lerp3(skyHorizon, [0.032, 0.052, 0.118], deepNight * (1 - afterglowBlend * 0.36));
+
+    var sunGlowColor = lerp3([1.0, 0.88, 0.62], [1.0, 0.84, 0.57], goldenBlend);
+    sunGlowColor = lerp3(sunGlowColor, [1.0, 0.60, 0.13], sunsetPeak);
+    sunGlowColor = lerp3(sunGlowColor, [0.95, 0.50, 0.54], afterglowBlend * 0.72);
+
+    var skyBg = lerp3(skyZenith, skyMid, twilightGlow * 0.32);
     return {
       hour: hr, date: date.toISOString().slice(0, 10), timezone: -3,
       elevationDeg: elevationDeg, azimuthDeg: azimuthDeg, declinationDeg: decl / rad,
       solarNoonHour: noon, sunriseHour: noon - halfDayHours, sunsetHour: noon + halfDayHours,
       dayLengthHours: halfDayHours * 2,
       isNight: elevationDeg < -0.833, nightBlend: nightBlend, goldenBlend: goldenBlend,
+      sunsetPeak: sunsetPeak, afterglowBlend: afterglowBlend, twilightGlow: twilightGlow,
       dir: dir,
-      skyBg: [lerp(0.16 + goldenBlend * 0.20, 0.015, nightBlend),
-        lerp(0.40 - goldenBlend * 0.13, 0.025, nightBlend), lerp(0.68 - goldenBlend * 0.35, 0.065, nightBlend)],
-      sunColor: [daylight, daylight * (1 - goldenBlend * 0.22), daylight * (0.91 - goldenBlend * 0.43)]
+      skyBg: skyBg,
+      skyZenith: skyZenith,
+      skyMid: skyMid,
+      skyHorizon: skyHorizon,
+      sunGlowColor: sunGlowColor,
+      sunColor: [
+        daylight,
+        daylight * clamp(1 - goldenBlend * 0.26 - sunsetPeak * 0.18, 0.38, 1),
+        daylight * clamp(0.91 - goldenBlend * 0.42 - sunsetPeak * 0.28, 0.18, 1)
+      ]
     };
   }
 
@@ -3712,9 +3845,9 @@
           flag: 0.0
         };
       }
-      // East municipal street ('Estrada Leste' — follows exact curved polyline up to the +3.0 m upper street & ramp entrance!)
+      // East municipal street ('Estrada Leste' — compacted red-clay/gravel dirt road calibrated to Dec-21 4K sweep)
       if (x >= 4 && x <= 118.5 && minDistToPolyline(x, z, ESTRADA_LESTE_POLYLINE) < 1.95) {
-        return { col: [0.53, 0.33, 0.20, 1.0], flag: 0.0 };
+        return { col: [0.56, 0.39, 0.25, 1.0], flag: 31 };
       }
       if (inLot) {
         // Active red-earth bioconstruction court, cut-bank & ramp around Depósito & Ø 5m Tile Dome (lote-aereo.jpg & IMG_8864.MOV!)
@@ -3727,9 +3860,9 @@
           var earthMix = smoothstep(0.0, 0.65, earthMask);
           return {
             col: [
-              lerp(0.17, 0.45, earthMix),
-              lerp(0.44, 0.25, earthMix),
-              lerp(0.21, 0.16, earthMix),
+              lerp(0.24, 0.47, earthMix),
+              lerp(0.47, 0.27, earthMix),
+              lerp(0.20, 0.16, earthMix),
               1.0
             ],
             flag: 15
@@ -3744,31 +3877,37 @@
           if (carvedSoilMix > 0.03) {
             return {
               col: [
-                lerp(0.16, 0.41, carvedSoilMix),
-                lerp(0.43, 0.24, carvedSoilMix),
-                lerp(0.21, 0.15, carvedSoilMix),
+                lerp(0.24, 0.42, carvedSoilMix),
+                lerp(0.47, 0.25, carvedSoilMix),
+                lerp(0.20, 0.15, carvedSoilMix),
                 1.0
               ],
-              flag: 0.0
+              flag: 15
             };
           }
         }
-        // Rich agroforestry grass & subtle 10m grid tint
-        var checker = ((Math.floor(x / 10) + Math.floor(z / 10)) % 2 === 0) ? 0.018 : -0.012;
-        var lush = clamp((x - 40) / 75, 0, 1) * 0.04;
+        // Living sunlit Paraíso agroforestry lawn (organic multi-scale turf shader, calibrated to Dec-21 4K low-hover grass)
+        var lush = clamp((x - 36) / 78, 0, 1) * 0.045;
+        var sunlitSlope = smoothstep(14, 36, z) * 0.03;
         return {
-          col: [0.16 + checker, 0.43 + lush + checker, 0.21 + checker * 0.5, 1.0],
-          flag: 0.0
+          col: [0.25 + sunlitSlope, 0.47 + lush + sunlitSlope * 0.6, 0.19, 1.0],
+          flag: 24
         };
       }
       // Surrounding Atlantic Forest & neighbour border context on the diorama slab
-      return { col: [0.10, 0.24, 0.14, 1.0], flag: 0.0 };
+      var southPasture = smoothstep(26, 46, z) * (1.0 - smoothstep(98, 114, x));
+      return {
+        col: [lerp(0.16, 0.30, southPasture), lerp(0.27, 0.40, southPasture), lerp(0.12, 0.17, southPasture), 1.0],
+        flag: 33
+      };
     }
 
     var colsX = [];
     for (var gx = minX; gx <= maxX; gx += step) colsX.push(gx);
+    if (colsX[colsX.length - 1] < maxX - 0.01) colsX.push(maxX);
     var rowsZ = [];
     for (var gz = minZ; gz <= maxZ; gz += step) rowsZ.push(gz);
+    if (rowsZ[rowsZ.length - 1] < maxZ - 0.01) rowsZ.push(maxZ);
 
     // Refine only where the narrow photo-matched paving or refuge well needs it.
     // A coarse lawn triangle otherwise bridges across the excavation or pokes through paths.
@@ -3846,35 +3985,200 @@
       }
     });
 
-    // Diorama Cutaway Tabletop Skirt Sides (isomap.app miniature slab border following hillside contour!)
-    var skirtSoil = [0.32, 0.20, 0.14, 1.0];
-    var skirtRock = [0.15, 0.18, 0.24, 1.0];
-    for (var sx = 0; sx < colsX.length - 1; sx++) {
-      var xa = colsX[sx], xb = colsX[sx + 1];
-      // South/Front cutaway face (z = maxZ)
-      var yaF = computeTerrainElevation(xa, maxZ), ybF = computeTerrainElevation(xb, maxZ);
-      var saF = Math.max(plinthBottomY + 0.4, yaF - 0.85), sbF = Math.max(plinthBottomY + 0.4, ybF - 0.85);
-      mb.addQuad([xa, saF, maxZ], [xb, sbF, maxZ], [xb, ybF, maxZ], [xa, yaF, maxZ], skirtSoil, 0);
-      mb.addQuad([xa, plinthBottomY, maxZ], [xb, plinthBottomY, maxZ], [xb, sbF, maxZ], [xa, saF, maxZ], skirtRock, 0);
-      // North/Back cutaway face (z = minZ)
-      var yaB = computeTerrainElevation(xa, minZ), ybB = computeTerrainElevation(xb, minZ);
-      var saB = Math.max(plinthBottomY + 0.4, yaB - 0.85), sbB = Math.max(plinthBottomY + 0.4, ybB - 0.85);
-      mb.addQuad([xb, sbB, minZ], [xa, saB, minZ], [xa, yaB, minZ], [xb, ybB, minZ], skirtSoil, 0);
-      mb.addQuad([xb, plinthBottomY, minZ], [xa, plinthBottomY, minZ], [xa, saB, minZ], [xb, sbB, minZ], skirtRock, 0);
+    // Extended Estrada Leste dirt road continuing West & SE outside the core lot (s06_river_and_lot_w & s07_nadir_divisa_jair)
+    var EXTENDED_ESTRADA_POLYLINE = [
+      [-110.0, 2.0], [-72.0, 3.2], [-34.0, 5.2], [4.88, 7.69],
+      [18.83, 9.98], [44.48, 17.95], [73.54, 32.29], [84.04, 37.87],
+      [93.80, 43.95], [112.80, 55.85], [118.20, 59.10],
+      [144.0, 74.0], [182.0, 92.0], [230.0, 108.0]
+    ];
+
+    // 1c. Extended Surrounding Valley Topology, Riparian Forest Bank, Rolling Pastures & Wide Curved River (2026-12-21 SfM!)
+    var sDomX = SURROUNDINGS_TOPOLOGY.domainX;
+    var sDomZ = SURROUNDINGS_TOPOLOGY.domainZ;
+    var yRiver = SURROUNDINGS_TOPOLOGY.yRiverM;
+    var sXs = [-110, -90, -70, -50, -32, -16, 2, 16, 32, 48, 64, 80, 96, 112, 119, 136, 156, 178, 204, 230];
+    var sZs = [-175, -158, -142, -120, -92, -64, -44, -30, -16, 0, 15, 30, 45, 60, 78, 98, 122, 148, 175];
+
+    function surrColorAt(x, z, y) {
+      // Riverbed submerged silt
+      if (z < SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(x) && z > SURROUNDINGS_TOPOLOGY.riverShoreNorthZ(x)) {
+        return { col: [0.38, 0.29, 0.21, 1.0], flag: 15 };
+      }
+      // Riparian Atlantic Forest belt along riverbanks & distant Peninsula + wooded mountain ridges (Z > 118)
+      if (z < 0 || z > 118 || (x < -12 && z < 26)) {
+        return { col: [0.15, 0.26, 0.12, 1.0], flag: 33 };
+      }
+      // Sunlit green pastures & cornfield slopes across Estrada Leste (s06_hills_pasture!)
+      if (z > 48 && x < 145) {
+        var cropBand = smoothstep(55, 88, z) * (1.0 - smoothstep(104, 120, z)) * (1.0 - smoothstep(65, 108, x));
+        return {
+          col: [lerp(0.28, 0.35, cropBand), lerp(0.42, 0.48, cropBand), lerp(0.16, 0.18, cropBand), 1.0],
+          flag: 33
+        };
+      }
+      // Neighbor Jair manicured lawn & orchard East of Divisa Jair
+      if (x > 119 && z >= 0 && z <= 62) {
+        return { col: [0.24, 0.44, 0.19, 1.0], flag: 24 };
+      }
+      return { col: [0.18, 0.31, 0.14, 1.0], flag: 33 };
     }
-    for (var sz = 0; sz < rowsZ.length - 1; sz++) {
-      var za = rowsZ[sz], zb = rowsZ[sz + 1];
-      // East/Right cutaway face (x = maxX)
-      var yaR = computeTerrainElevation(maxX, za), ybR = computeTerrainElevation(maxX, zb);
-      var saR = Math.max(plinthBottomY + 0.4, yaR - 0.85), sbR = Math.max(plinthBottomY + 0.4, ybR - 0.85);
-      mb.addQuad([maxX, sbR, zb], [maxX, saR, za], [maxX, yaR, za], [maxX, ybR, zb], skirtSoil, 0);
-      mb.addQuad([maxX, plinthBottomY, zb], [maxX, plinthBottomY, za], [maxX, saR, za], [maxX, sbR, zb], skirtRock, 0);
-      // West/Left cutaway face (x = minX)
-      var yaL = computeTerrainElevation(minX, za), ybL = computeTerrainElevation(minX, zb);
-      var saL = Math.max(plinthBottomY + 0.4, yaL - 0.85), sbL = Math.max(plinthBottomY + 0.4, ybL - 0.85);
-      mb.addQuad([minX, saL, za], [minX, sbL, zb], [minX, ybL, zb], [minX, yaL, za], skirtSoil, 0);
-      mb.addQuad([minX, plinthBottomY, za], [minX, plinthBottomY, zb], [minX, sbL, zb], [minX, saL, za], skirtRock, 0);
+
+    for (var sxi = 0; sxi < sXs.length - 1; sxi++) {
+      for (var szi = 0; szi < sZs.length - 1; szi++) {
+        var ax = sXs[sxi], bx = sXs[sxi + 1];
+        var az = sZs[szi], bz = sZs[szi + 1];
+        // Skip the high-resolution core lot rectangle [2..119] x [0..60]
+        if (ax >= 2 && bx <= 119 && az >= 0 && bz <= 60) continue;
+        var mx = (ax + bx) * 0.5, mz = (az + bz) * 0.5;
+        var y00 = SURROUNDINGS_TOPOLOGY.computeElevation(ax, az);
+        var y10 = SURROUNDINGS_TOPOLOGY.computeElevation(bx, az);
+        var y11 = SURROUNDINGS_TOPOLOGY.computeElevation(bx, bz);
+        var y01 = SURROUNDINGS_TOPOLOGY.computeElevation(ax, bz);
+        var scS = surrColorAt(mx, mz, (y00 + y11) * 0.5);
+        mb.addQuad([ax, y00, az], [ax, y01, bz], [bx, y11, bz], [bx, y10, az], scS.col, scS.flag);
+      }
     }
+
+    // Zero-gap ground-hugging skirt sealing the exact [2..119] x [0..60] fine-grid perimeter to coarse outer cells
+    function sealCoreEdge(pts) {
+      for (var k = 0; k < pts.length - 1; k++) {
+        var a = pts[k], b = pts[k + 1];
+        var ya = computeTerrainElevation(a[0], a[1]);
+        var yb = computeTerrainElevation(b[0], b[1]);
+        var col = surrColorAt((a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5, ya);
+        mb.addQuad([a[0], ya - 1.4, a[1]], [b[0], yb - 1.4, b[1]], [b[0], yb + 0.01, b[1]], [a[0], ya + 0.01, a[1]], col.col, col.flag);
+      }
+    }
+    sealCoreEdge(colsX.map(function (cx) { return [cx, minZ]; }).reverse());
+    sealCoreEdge(colsX.map(function (cx) { return [cx, maxZ]; }));
+    sealCoreEdge(rowsZ.map(function (cz) { return [minX, cz]; }));
+    sealCoreEdge(rowsZ.map(function (cz) { return [maxX, cz]; }).reverse());
+
+    // Smooth extruded red-clay dirt road ribbons for Extended Estrada Leste & Neighbor Jair Driveway (zero stair-stepping!)
+    function addDirtRoadRibbon(poly, halfW) {
+      var roadCol = [0.56, 0.39, 0.25, 1.0];
+      for (var ri = 0; ri < poly.length - 1; ri++) {
+        var p0 = poly[ri], p1 = poly[ri + 1];
+        var segLen = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1;
+        var steps = Math.max(1, Math.ceil(segLen / 5.0));
+        var nxR = -(p1[1] - p0[1]) / segLen * halfW;
+        var nzR = (p1[0] - p0[0]) / segLen * halfW;
+        for (var rs = 0; rs < steps; rs++) {
+          var t0 = rs / steps, t1 = (rs + 1) / steps;
+          var x0 = lerp(p0[0], p1[0], t0), z0 = lerp(p0[1], p1[1], t0);
+          var x1 = lerp(p0[0], p1[0], t1), z1 = lerp(p0[1], p1[1], t1);
+          var xl0 = x0 - nxR, zl0 = z0 - nzR, xr0 = x0 + nxR, zr0 = z0 + nzR;
+          var xl1 = x1 - nxR, zl1 = z1 - nzR, xr1 = x1 + nxR, zr1 = z1 + nzR;
+          mb.addQuad(
+            [xl0, SURROUNDINGS_TOPOLOGY.computeElevation(xl0, zl0) + 0.14, zl0],
+            [xr0, SURROUNDINGS_TOPOLOGY.computeElevation(xr0, zr0) + 0.14, zr0],
+            [xr1, SURROUNDINGS_TOPOLOGY.computeElevation(xr1, zr1) + 0.14, zr1],
+            [xl1, SURROUNDINGS_TOPOLOGY.computeElevation(xl1, zl1) + 0.14, zl1],
+            roadCol, 31, [0, 1, 0]
+          );
+        }
+      }
+    }
+    addDirtRoadRibbon([[-110.0, 2.0], [-72.0, 3.2], [-34.0, 5.2], [4.88, 7.69]], 2.1);
+    addDirtRoadRibbon([[118.20, 59.10], [144.0, 74.0], [182.0, 92.0], [230.0, 108.0]], 2.1);
+    addDirtRoadRibbon([[133.2, 65.5], [130.5, 42.0], [128.5, 22.0], [127.0, 8.0]], 1.65);
+
+    // Wide Animated Ochre-Brown River / Reservoir Water Sheet at Y_river = -3.80 m (matFlag = 32!)
+    var riverCol = [0.60, 0.46, 0.35, 0.96];
+    var rSegsX = 34;
+    for (var rx = 0; rx < rSegsX; rx++) {
+      var xA = lerp(sDomX[0], sDomX[1], rx / rSegsX);
+      var xB = lerp(sDomX[0], sDomX[1], (rx + 1) / rSegsX);
+      var zSA = SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(xA) + 3.5;
+      var zSB = SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(xB) + 3.5;
+      var zNA = Math.max(sDomZ[0], SURROUNDINGS_TOPOLOGY.riverShoreNorthZ(xA) - 4.0);
+      var zNB = Math.max(sDomZ[0], SURROUNDINGS_TOPOLOGY.riverShoreNorthZ(xB) - 4.0);
+      // Subdivide across river width into 3 smooth bands for crisp Fresnel reflection & waves
+      for (var rb = 0; rb < 3; rb++) {
+        var f0 = rb / 3, f1 = (rb + 1) / 3;
+        var za0 = lerp(zNA, zSA, f0), za1 = lerp(zNA, zSA, f1);
+        var zb0 = lerp(zNB, zSB, f0), zb1 = lerp(zNB, zSB, f1);
+        mb.addQuad([xA, yRiver, za0], [xA, yRiver, za1], [xB, yRiver, zb1], [xB, yRiver, zb0], riverCol, 32, [0, 1, 0]);
+      }
+    }
+
+    // Outer Valley Diorama Cutaway Rim at [-110..230] x [-175..175] (keeps tabletop aesthetic clean at high zoom!)
+    var outerPlinthY = -12.0;
+    var skirtSoil = [0.30, 0.20, 0.14, 1.0];
+    var skirtRock = [0.14, 0.17, 0.22, 1.0];
+    for (var ox = 0; ox < sXs.length - 1; ox++) {
+      var oxa = sXs[ox], oxb = sXs[ox + 1];
+      var oyaF = SURROUNDINGS_TOPOLOGY.computeElevation(oxa, sDomZ[1]), oybF = SURROUNDINGS_TOPOLOGY.computeElevation(oxb, sDomZ[1]);
+      mb.addQuad([oxa, outerPlinthY, sDomZ[1]], [oxb, outerPlinthY, sDomZ[1]], [oxb, oybF, sDomZ[1]], [oxa, oyaF, sDomZ[1]], skirtRock, 0);
+      var oyaB = Math.max(yRiver, SURROUNDINGS_TOPOLOGY.computeElevation(oxa, sDomZ[0])), oybB = Math.max(yRiver, SURROUNDINGS_TOPOLOGY.computeElevation(oxb, sDomZ[0]));
+      mb.addQuad([oxb, outerPlinthY, sDomZ[0]], [oxa, outerPlinthY, sDomZ[0]], [oxa, oyaB, sDomZ[0]], [oxb, oybB, sDomZ[0]], skirtRock, 0);
+    }
+    for (var oz = 0; oz < sZs.length - 1; oz++) {
+      var oza = sZs[oz], ozb = sZs[oz + 1];
+      var oyaR = Math.max(yRiver, SURROUNDINGS_TOPOLOGY.computeElevation(sDomX[1], oza)), oybR = Math.max(yRiver, SURROUNDINGS_TOPOLOGY.computeElevation(sDomX[1], ozb));
+      mb.addQuad([sDomX[1], outerPlinthY, ozb], [sDomX[1], outerPlinthY, oza], [sDomX[1], oyaR, oza], [sDomX[1], oybR, ozb], skirtRock, 0);
+      var oyaL = Math.max(yRiver, SURROUNDINGS_TOPOLOGY.computeElevation(sDomX[0], oza)), oybL = Math.max(yRiver, SURROUNDINGS_TOPOLOGY.computeElevation(sDomX[0], ozb));
+      mb.addQuad([sDomX[0], outerPlinthY, oza], [sDomX[0], outerPlinthY, ozb], [sDomX[0], oybL, ozb], [sDomX[0], oyaL, oza], skirtSoil, 0);
+    }
+
+    // Low-Poly Surrounding Landscape Context: Soft Rounded Multi-Puff Riparian Atlantic Forest Belt
+    // (incl. flowering Ipê-Amarelo!), Forested Peninsula across the River, South Ridge Forest, and Divisa Jair Neighbor Context!
+    var barkDark = [0.27, 0.20, 0.14, 1.0];
+    function addRoundedForestTree(tx, ty, tz, rad, h, seed, colDark, colBright) {
+      mb.addBranch([tx, ty - 0.3, tz], [tx, ty + h * 0.58, tz], 0.18, 0.09, 4, barkDark);
+      var cy = ty + h * 0.68;
+      mb.addLowPolySphere(tx, cy, tz, rad, rad * 0.68, rad, 4, 7, colDark, 0);
+      mb.addLowPolySphere(tx + rad * 0.42 * Math.cos(seed * 6.2), cy + rad * 0.22, tz + rad * 0.42 * Math.sin(seed * 6.2), rad * 0.72, rad * 0.56, rad * 0.72, 3, 6, colBright, 0);
+      mb.addLowPolySphere(tx - rad * 0.38 * Math.sin(seed * 5.1), cy + rad * 0.10, tz + rad * 0.36 * Math.cos(seed * 5.1), rad * 0.66, rad * 0.52, rad * 0.66, 3, 6, colDark, 0);
+    }
+    // A) Riparian Atlantic Forest belt along South riverbank (X = -80..195, Z = -7..-31)
+    for (var rt = 0; rt < 52; rt++) {
+      var rSeed = hashString01('riparian-2026-' + rt);
+      var rxT = -82 + rt * 5.3 + (rSeed - 0.5) * 3.2;
+      var zBank = SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(rxT);
+      var rzT = lerp(-5.5, zBank + 3.5, 0.18 + ((rt * 37) % 100) / 120.0);
+      var ryT = SURROUNDINGS_TOPOLOGY.computeElevation(rxT, rzT);
+      var rRad = 2.4 + rSeed * 2.1;
+      var rH = 5.0 + rSeed * 5.5;
+      // Iconic golden-flowering Ipê-Amarelo crown directly behind Ateliê/Depósito (visible in s06_river_and_lot_w!)
+      var isIpe = (rt === 22 || rt === 23);
+      var cDark = isIpe ? [0.76, 0.58, 0.08, 1.0] : [0.13 + rSeed * 0.06, 0.28 + rSeed * 0.11, 0.11, 1.0];
+      var cBright = isIpe ? [0.95, 0.78, 0.16, 1.0] : [0.24 + rSeed * 0.09, 0.43 + rSeed * 0.12, 0.16, 1.0];
+      addRoundedForestTree(rxT, ryT, rzT, rRad, rH, rSeed, cDark, cBright);
+    }
+    // B) Green Forested Peninsula & Opposite Riverbank Woods (X = 76..222, Z = -152..-172)
+    for (var pt = 0; pt < 24; pt++) {
+      var pSeed = hashString01('peninsula-' + pt);
+      var pxT = 78 + pt * 6.0 + (pSeed - 0.5) * 3.5;
+      var zPN = SURROUNDINGS_TOPOLOGY.riverShoreNorthZ(pxT);
+      var pzT = zPN - 4.0 - pSeed * 18.0;
+      var pyT = SURROUNDINGS_TOPOLOGY.computeElevation(pxT, pzT);
+      var pRad = 3.8 + pSeed * 3.0;
+      addRoundedForestTree(pxT, pyT, pzT, pRad, 6.0 + pSeed * 4.5, pSeed,
+        [0.12, 0.26 + pSeed * 0.09, 0.11, 1.0], [0.24, 0.41 + pSeed * 0.10, 0.16, 1.0]);
+    }
+    // C) Distant Wooded Mountain Ridges South of Pastures (Z = 122..170)
+    for (var st = 0; st < 28; st++) {
+      var sSeed = hashString01('south-ridge-' + st);
+      var sxT = -95 + st * 11.5 + (sSeed - 0.5) * 6.0;
+      var szT = 122 + sSeed * 46.0;
+      var syT = SURROUNDINGS_TOPOLOGY.computeElevation(sxT, szT);
+      var sRad = 4.2 + sSeed * 3.4;
+      addRoundedForestTree(sxT, syT, szT, sRad, 6.5 + sSeed * 4.5, sSeed,
+        [0.13, 0.26 + sSeed * 0.08, 0.12, 1.0], [0.26, 0.42 + sSeed * 0.09, 0.17, 1.0]);
+    }
+    // D) Divisa Jair Neighbor Context East of X=119 (white-roofed barn/galpão & house visible in s07_nadir_divisa_jair!)
+    var nShedX = 126.5, nShedZ = 22.0, nShedY = SURROUNDINGS_TOPOLOGY.computeElevation(nShedX, nShedZ);
+    mb.addBox(nShedX, nShedY - 0.2, nShedZ, 5.8, 3.2, 10.5, 0.22, [0.76, 0.74, 0.70, 1.0], 14);
+    mb.addQuad([nShedX - 3.3, nShedY + 3.0, nShedZ - 5.5], [nShedX - 3.3, nShedY + 3.0, nShedZ + 5.5],
+      [nShedX + 3.3, nShedY + 3.5, nShedZ + 5.5], [nShedX + 3.3, nShedY + 3.5, nShedZ - 5.5], [0.80, 0.83, 0.85, 1.0], 25);
+    var nHouseX = 135.5, nHouseZ = 9.0, nHouseY = SURROUNDINGS_TOPOLOGY.computeElevation(nHouseX, nHouseZ);
+    mb.addBox(nHouseX, nHouseY - 0.2, nHouseZ, 8.2, 3.4, 7.6, 0.18, [0.78, 0.73, 0.66, 1.0], 14);
+    mb.addQuad([nHouseX - 4.5, nHouseY + 3.2, nHouseZ - 4.2], [nHouseX + 4.5, nHouseY + 3.2, nHouseZ - 4.2],
+      [nHouseX + 4.5, nHouseY + 4.6, nHouseZ], [nHouseX - 4.5, nHouseY + 4.6, nHouseZ], [0.68, 0.70, 0.72, 1.0], 25);
+    mb.addQuad([nHouseX + 4.5, nHouseY + 3.2, nHouseZ + 4.2], [nHouseX - 4.5, nHouseY + 3.2, nHouseZ + 4.2],
+      [nHouseX - 4.5, nHouseY + 4.6, nHouseZ], [nHouseX + 4.5, nHouseY + 4.6, nHouseZ], [0.68, 0.70, 0.72, 1.0], 25);
 
     // Blue & White Survey Boundary Ribbon Posts along the 2,509 m² Triangle Lot
     for (var bp = 0; bp < LOT_POLYGON_METERS.length; bp++) {
@@ -4734,27 +5038,26 @@
     if (mb.catalog) mb.catalog.end('laundry');
   }
 
-  // Illustrative tree line beyond the survey boundary. Walk scenery only,
-  // without inventory records, shadows on the plot, or foraging destinations.
+  // Close-range riparian reserve trees just beyond Limite Oeste (seated on the true SfM sloped riverbank!).
   function drawReserve(mb) {
     var bark = [0.29, 0.21, 0.15, 1];
-    mb.addQuad([47, 2.26, 2], [115, 2.26, 2], [115, 1.7, -22], [47, 1.7, -22], [0.15, 0.33, 0.17, 1], 0);
     for (var i = 0; i < 55; i++) {
       var seed = hashString01('reserve-' + i);
       var far = i < 20;
       var x = far ? 49 + i * 3.35 : 57 + (i - 20) * 1.35;
       var z = far ? -15 + seed * 6 : -6 + seed * 6;
+      var baseY = SURROUNDINGS_TOPOLOGY.computeElevation(x, z);
       var height = (far ? 10 : 5.6) + 3.2 * Math.sin(i * 7.2) + 2.8 * seed;
       var r = far ? 4.9 : 1.6 + seed;
       var shade = far ? [0.15, 0.34 + seed * 0.13, 0.29, 1] : [0.16 + seed * 0.1, 0.34 + seed * 0.21, 0.18, 1];
-      var tip = [x + seed - 0.5, 2 + height, z];
-      mb.addBranch([x, 1.8, z], tip, 0.14, 0.065, 5, bark);
+      var tip = [x + seed - 0.5, baseY + height, z];
+      mb.addBranch([x, baseY - 0.3, z], tip, 0.14, 0.065, 5, bark);
       if (far) mb.addLeafCluster(tip[0], tip[1], z, r, r * 0.84, r, i, seed * 0.31, shade, [0.52, 0.69, 0.27, 1]);
       if (!far) {
         nature.addSprays(mb, i % 2 ? 'myrtle' : 'pinnate', tip, [r * 1.22, r, r * 1.22], i, seed, 0, 0);
-        nature.addSprays(mb, 'broad', [x, 2.55, 1 + seed], [1.32, 1.35, 1.18], i, seed, 0, 0.13);
-        var fork = [x + 1.15, 2 + height * 0.57, z - 0.45];
-        mb.addBranch([x, 2 + height * 0.27, z], fork, 0.07, 0.035, 4, bark);
+        nature.addSprays(mb, 'broad', [x, baseY + 0.55, 1 + seed], [1.32, 1.35, 1.18], i, seed, 0, 0.13);
+        var fork = [x + 1.15, baseY + height * 0.57, z - 0.45];
+        mb.addBranch([x, baseY + height * 0.27, z], fork, 0.07, 0.035, 4, bark);
         nature.addSprays(mb, 'pitanga', fork, [1.55, 1.72, 1.51], i + seed, seed, 0, 0.08);
       }
     }
@@ -4989,11 +5292,12 @@
       var whiteFrame = [0.92, 0.94, 0.96, 1.0];
       var silverTrim = [0.80, 0.84, 0.88, 0.95];
       var forestGreenDoor = [0.12, 0.24, 0.17, 1.0];
-      var woodDark = [0.40, 0.24, 0.13, 1.0];
-      var woodWarm = [0.55, 0.34, 0.18, 1.0];
-      var pineSoffit = [0.68, 0.44, 0.22, 1.0];
-      var terracottaBrick = [0.62, 0.34, 0.22, 1.0];
-      var roofMetal = [0.60, 0.64, 0.69, 1.0];
+      var woodDark = [0.37, 0.21, 0.11, 1.0];
+      var woodWarm = [0.46, 0.27, 0.14, 1.0];
+      var pineSoffit = [0.68, 0.45, 0.23, 1.0];
+      var terracottaBrick = [0.56, 0.40, 0.32, 1.0];
+      var roofMetal = [0.65, 0.69, 0.72, 1.0];
+      var roofNorthWeathered = [0.52, 0.53, 0.51, 1.0];
       var glassDay = [0.18, 0.38, 0.52, 0.96];
       var glassSubDay = [0.10, 0.20, 0.18, 0.96];
       var glassCol = sun.isNight ? [1.0, 0.80, 0.40, 1.0] : glassDay;
@@ -5011,7 +5315,7 @@
       var f1L1 = hPt(-hw1, yF1Bot, zN1), f1R1 = hPt(hw1, yF1Bot, zN1);
       var f1Lt0 = hPt(-hw1, yF1Top, zN0), f1Rt0 = hPt(hw1, yF1Top, zN0);
       var f1Lt1 = hPt(-hw1, yF1Top, zN1), f1Rt1 = hPt(hw1, yF1Top, zN1);
-      mb.addQuad(f1L0, f1L1, f1Lt1, f1Lt0, [0.64, 0.84, 0.68, 1.0], 0); // West mint-green sculpted cob-glass wall (Video u2 t=6,7!)
+      mb.addQuad(f1L0, f1L1, f1Lt1, f1Lt0, [0.54, 0.47, 0.39, 1.0], 30); // West rustic fieldstone-in-mortar Subsolo wall (s04_subsolo_cob_path!)
       // River-cobble stone plinth + 6 organic rounded cob-glass windows + arched white cellar door on West Floor 1 wall!
       mb.addQuad(
         hPt(-hw1 - 0.02, yF1Bot, zN0 + 0.15), hPt(-hw1 - 0.02, yF1Bot, zN1 - 0.15),
@@ -5032,6 +5336,13 @@
           hPt(-hw1 - 0.03, cwO.y1, cwO.z1), hPt(-hw1 - 0.03, cwO.y1, cwO.z0),
           glassSubCol, glassFlag
         );
+        // Dark forest-green multi-pane window frame & mullions embedded in rustic stone wall (s04_subsolo_cob_path!)
+        mb.addLine(hPt(-hw1 - 0.04, cwO.y0, cwO.z0), hPt(-hw1 - 0.04, cwO.y0, cwO.z1), forestGreenDoor);
+        mb.addLine(hPt(-hw1 - 0.04, cwO.y1, cwO.z0), hPt(-hw1 - 0.04, cwO.y1, cwO.z1), forestGreenDoor);
+        mb.addLine(hPt(-hw1 - 0.04, cwO.y0, cwO.z0), hPt(-hw1 - 0.04, cwO.y1, cwO.z0), forestGreenDoor);
+        mb.addLine(hPt(-hw1 - 0.04, cwO.y0, cwO.z1), hPt(-hw1 - 0.04, cwO.y1, cwO.z1), forestGreenDoor);
+        mb.addLine(hPt(-hw1 - 0.04, (cwO.y0 + cwO.y1) * 0.5, cwO.z0), hPt(-hw1 - 0.04, (cwO.y0 + cwO.y1) * 0.5, cwO.z1), forestGreenDoor);
+        mb.addLine(hPt(-hw1 - 0.04, cwO.y0, (cwO.z0 + cwO.z1) * 0.5), hPt(-hw1 - 0.04, cwO.y1, (cwO.z0 + cwO.z1) * 0.5), forestGreenDoor);
       }
       // Arched white cellar door on south end of West Floor 1 wall + West Espada-de-São-Jorge (Sansevieria) planter!
       mb.addQuad(
@@ -5049,18 +5360,30 @@
       // East Dome-corridor masonry wall framed AROUND the 3-panel walk-out sliding glass door (lz = -4.95..-1.95) so you walk right through!
       function addEastF1Quad(zA, yA, zB, yB) {
         var q0 = hPt(hw1, yA, zB), q1 = hPt(hw1, yA, zA), q2 = hPt(hw1, yB, zA), q3 = hPt(hw1, yB, zB);
-        mb.addQuad(q0, q1, q2, q3, concreteGrey, 0);
-        mb.addQuad(q1, q0, q3, q2, f1InteriorWall, 0);
+        mb.addQuad(q0, q1, q2, q3, concreteGrey, 14);
+        mb.addQuad(q1, q0, q3, q2, f1InteriorWall, 14);
       }
       addEastF1Quad(zN0, yF1Bot, -4.95, yF1Top);
       addEastF1Quad(-1.95, yF1Bot, zN1, yF1Top);
       addEastF1Quad(-4.95, yF1Top - 0.35, -1.95, yF1Top);
+      // Arched dark-wood cellar doorway on South end of East Subsolo white-plastered wall (visible in s04_house_east_flank!)
+      mb.addQuad(
+        hPt(hw1 + 0.025, yF1Bot + 0.06, -0.48), hPt(hw1 + 0.025, yF1Bot + 0.06, -1.24),
+        hPt(hw1 + 0.025, yF1Bot + 1.54, -1.24), hPt(hw1 + 0.025, yF1Bot + 1.54, -0.48),
+        [0.24, 0.15, 0.09, 1.0], 22
+      );
+      mb.addTri(
+        hPt(hw1 + 0.025, yF1Bot + 1.54, -0.48), hPt(hw1 + 0.025, yF1Bot + 1.54, -1.24),
+        hPt(hw1 + 0.025, yF1Bot + 1.84, -0.86), [0.24, 0.15, 0.09, 1.0], 22
+      );
+      mb.addLine(hPt(hw1 + 0.03, yF1Bot + 0.06, -1.24), hPt(hw1 + 0.03, yF1Bot + 1.54, -1.24), whiteFrame);
+      mb.addLine(hPt(hw1 + 0.03, yF1Bot + 0.06, -0.48), hPt(hw1 + 0.03, yF1Bot + 1.54, -0.48), whiteFrame);
 
       // North lake-facing concrete portal framed AROUND the Twin Dark-Green French Door Bays ([-2.98..-0.20] & [+0.20..+3.10])!
       function addNorthF1Quad(xA, yA, xB, yB) {
         var q0 = hPt(xA, yA, zN0), q1 = hPt(xB, yA, zN0), q2 = hPt(xB, yB, zN0), q3 = hPt(xA, yB, zN0);
-        mb.addQuad(q0, q1, q2, q3, concreteGrey, 0);
-        mb.addQuad(q1, q0, q3, q2, f1InteriorWall, 0);
+        mb.addQuad(q0, q1, q2, q3, concreteGrey, 14);
+        mb.addQuad(q1, q0, q3, q2, f1InteriorWall, 14);
       }
       addNorthF1Quad(-hw1, yF1Bot, -2.98, yF1Top);
       addNorthF1Quad(-0.20, yF1Bot, 0.20, yF1Top);
@@ -5183,7 +5506,7 @@
       // 1) Grounded mortared irregular sandstone/terracotta forecourt slab right outside the dark-green Floor 1 doors (construcao-casa-aframe-fachada.jpg!)
       var patioSand = [0.64, 0.52, 0.43, 1.0];
       var pfCenter = hPt(-0.04, yF1Bot - 0.16, -7.52);
-      mb.addBox(pfCenter[0], pfCenter[1], pfCenter[2], 6.88, 0.20, 1.44, houseYaw, patioSand, 0, [0.50, 0.42, 0.35, 0.75]);
+      mb.addBox(pfCenter[0], pfCenter[1], pfCenter[2], 6.88, 0.20, 1.44, houseYaw, patioSand, 12, [0.50, 0.42, 0.35, 0.75]);
       // Staggered natural sandstone & warm stone flagstone mosaic across the Floor 1 forecourt patio (no zebra stripes!)
       for (var pRow = 0; pRow < 2; pRow++) {
         var pzA = -8.12 + pRow * 0.64, pzB = pzA + 0.56;
@@ -5197,7 +5520,7 @@
           mb.addQuad(
             hPt(pxA, yF1Bot + 0.046, pzA), hPt(pxA, yF1Bot + 0.046, pzB),
             hPt(pxB, yF1Bot + 0.046, pzB), hPt(pxB, yF1Bot + 0.046, pzA),
-            flagTone, 0
+            flagTone, 12
           );
         }
       }
@@ -5288,12 +5611,12 @@
 
       // Double-sided West & East side walls WITH TRUE CUTOUT OPENINGS matching the 3D LiDAR scan!
       function addDoubleSidedWestWall(zA, yA, zB, yB) {
-        mb.addQuad(hPt(-hw2, yA, zA), hPt(-hw2, yA, zB), hPt(-hw2, yB, zB), hPt(-hw2, yB, zA), woodDark, 0);
-        mb.addQuad(hPt(-hw2 + 0.02, yA, zB), hPt(-hw2 + 0.02, yA, zA), hPt(-hw2 + 0.02, yB, zA), hPt(-hw2 + 0.02, yB, zB), pineInterior, 0);
+        mb.addQuad(hPt(-hw2, yA, zA), hPt(-hw2, yA, zB), hPt(-hw2, yB, zB), hPt(-hw2, yB, zA), woodDark, 27);
+        mb.addQuad(hPt(-hw2 + 0.02, yA, zB), hPt(-hw2 + 0.02, yA, zA), hPt(-hw2 + 0.02, yB, zA), hPt(-hw2 + 0.02, yB, zB), pineInterior, 23);
       }
       function addDoubleSidedEastWall(zA, yA, zB, yB) {
-        mb.addQuad(hPt(hw2, yA, zB), hPt(hw2, yA, zA), hPt(hw2, yB, zA), hPt(hw2, yB, zB), woodDark, 0);
-        mb.addQuad(hPt(hw2 - 0.02, yA, zA), hPt(hw2 - 0.02, yA, zB), hPt(hw2 - 0.02, yB, zB), hPt(hw2 - 0.02, yB, zA), pineInterior, 0);
+        mb.addQuad(hPt(hw2, yA, zB), hPt(hw2, yA, zA), hPt(hw2, yB, zA), hPt(hw2, yB, zB), woodDark, 27);
+        mb.addQuad(hPt(hw2 - 0.02, yA, zA), hPt(hw2 - 0.02, yA, zB), hPt(hw2 - 0.02, yB, zB), hPt(hw2 - 0.02, yB, zA), pineInterior, 23);
       }
       function addSideWindowFrameAndGlass(xWall, outSgn, zA, yA, zB, yB, addCenterSplit) {
         var xExt = xWall + outSgn * 0.025, xInt = xWall - outSgn * 0.025, xGls = xWall + outSgn * 0.005;
@@ -5355,13 +5678,13 @@
       // 3) NORTH LAKE-FACING WALL: Twin Chamfered Hexagonal Windows (sill 0.34m, transom 0.98m, top 2.16m) + True Far-West Casement Cutout!
       function addDoubleSidedNorthQuad(xA, yA, xB, yB, extCol) {
         var q0 = hPt(xA, yA, zNW), q1 = hPt(xB, yA, zNW), q2 = hPt(xB, yB, zNW), q3 = hPt(xA, yB, zNW);
-        mb.addQuad(q0, q1, q2, q3, extCol, 0);
-        mb.addQuad(q1, q0, q3, q2, pineInterior, 0);
+        mb.addQuad(q0, q1, q2, q3, extCol, 27);
+        mb.addQuad(q1, q0, q3, q2, pineInterior, 23);
       }
       function addDoubleSidedNorthTri(xA, yA, xB, yB, xC, yC, extCol) {
         var aT = hPt(xA, yA, zNW), bT = hPt(xB, yB, zNW), cT = hPt(xC, yC, zNW);
-        mb.addTri(aT, bT, cT, extCol, 0);
-        mb.addTri(bT, aT, cT, pineInterior, 0);
+        mb.addTri(aT, bT, cT, extCol, 27);
+        mb.addTri(bT, aT, cT, pineInterior, 23);
       }
       addDoubleSidedNorthQuad(-hw2, yF2Bot, hw2, 0.34, woodWarm);    // Bottom spandrel band (LiDAR Y=0.34m)
       addDoubleSidedNorthQuad(-2.86, 2.16, 2.86, 2.42, woodWarm);    // Center lintel band below balcony slab (strictly inside Roof 2!)
@@ -5416,17 +5739,27 @@
         var pelmPos = hPt((cBay.x0 + cBay.x1) * 0.5, 2.16, zNW + 0.07);
         mb.addBox(pelmPos[0], hY + 2.16, pelmPos[2], cBay.x1 - cBay.x0 + 0.06, 0.10, 0.10, houseYaw, whiteFrame, 0);
 
-        mb.addLine(u01, u11, silverTrim);
-        mb.addLine(u01, u00, silverTrim);
-        mb.addLine(u11, u10, silverTrim);
-        mb.addLine(u00, u10, silverTrim);
-        mb.addLine(t01, t00, silverTrim);
-        mb.addLine(t00, t10, silverTrim);
-        mb.addLine(t10, t11, silverTrim);
+        // Bold white 3D perimeter frame trim on Twin Chamfered Hexagonal Panoramic Windows (s01_north_facade_near!)
+        var fMidX = (cBay.x0 + cBay.x1) * 0.5;
+        mb.addBox(hPt(fMidX, yTopWin, zWin - 0.01)[0], hY + yTopWin - 0.03, hPt(fMidX, yTopWin, zWin - 0.01)[2], cBay.x1 - cBay.x0 + 0.06, 0.07, 0.06, houseYaw, whiteFrame, 0);
+        mb.addBox(hPt(fMidX, yMidBar, zWin - 0.01)[0], hY + yMidBar - 0.025, hPt(fMidX, yMidBar, zWin - 0.01)[2], cBay.x1 - cBay.x0 + 0.06, 0.06, 0.06, houseYaw, whiteFrame, 0);
+        mb.addBox(hPt(fMidX, yBotWin, zWin - 0.01)[0], hY + yBotWin - 0.02, hPt(fMidX, yBotWin, zWin - 0.01)[2], (cBay.x1 - cBay.x0) - chCut * 2 + 0.06, 0.06, 0.06, houseYaw, whiteFrame, 0);
+        mb.addBranch(t01, t00, 0.032, 0.032, 4, whiteFrame);
+        mb.addBranch(t10, t11, 0.032, 0.032, 4, whiteFrame);
+        mb.addBranch(u00, u01, 0.032, 0.032, 4, whiteFrame);
+        mb.addBranch(u10, u11, 0.032, 0.032, 4, whiteFrame);
+
+        mb.addLine(u01, u11, whiteFrame);
+        mb.addLine(u01, u00, whiteFrame);
+        mb.addLine(u11, u10, whiteFrame);
+        mb.addLine(u00, u10, whiteFrame);
+        mb.addLine(t01, t00, whiteFrame);
+        mb.addLine(t00, t10, whiteFrame);
+        mb.addLine(t10, t11, whiteFrame);
         var m1x = lerp(cBay.x0, cBay.x1, 0.333), m2x = lerp(cBay.x0, cBay.x1, 0.667);
-        mb.addLine(hPt(m1x, yMidBar, zWin), hPt(m1x, yTopWin, zWin), silverTrim);
-        mb.addLine(hPt(m2x, yMidBar, zWin), hPt(m2x, yTopWin, zWin), silverTrim);
-        mb.addLine(hPt((cBay.x0 + cBay.x1) * 0.5, yBotWin, zWin), hPt((cBay.x0 + cBay.x1) * 0.5, yMidBar, zWin), silverTrim);
+        mb.addLine(hPt(m1x, yMidBar, zWin), hPt(m1x, yTopWin, zWin), whiteFrame);
+        mb.addLine(hPt(m2x, yMidBar, zWin), hPt(m2x, yTopWin, zWin), whiteFrame);
+        mb.addLine(hPt((cBay.x0 + cBay.x1) * 0.5, yBotWin, zWin), hPt((cBay.x0 + cBay.x1) * 0.5, yMidBar, zWin), whiteFrame);
       }
 
       // Seal ONLY the 43cm exterior step-in return shoulders (|lx| = 3.22..3.65) beveled strictly along Roof 2 slope (9cm below roofMetal)!
@@ -5930,18 +6263,18 @@
         pineInterior, 0
       );
 
-      // Overhanging 6x7m Steep Corrugated A-Frame Roof (parallel to South Roof and exact +50 cm upper!) + Full Warm Golden-Pine Underside Ceiling!
+      // Overhanging 6x7m Steep Corrugated A-Frame Roof (weathered fiber-cement/metal sheeting calibrated to s03_house_west_far & s01_north_facade_mid!)
       var rNL0 = hPt(-hwRoofN, yEaveN, zRoofN0), rNR0 = hPt(hwRoofN, yEaveN, zRoofN0);
       var rNL1 = hPt(-hwRoofN, yEaveN, zRoofN1), rNR1 = hPt(hwRoofN, yEaveN, zRoofN1);
       var rNP0 = hPt(0, yApexN, zRoofN0),        rNP1 = hPt(0, yApexN, zRoofN1);
-      mb.addQuad(rNL0, rNL1, rNP1, rNP0, roofMetal, 0); // West outer roof
-      mb.addQuad(rNR1, rNR0, rNP0, rNP1, roofMetal, 0); // East outer roof
+      mb.addQuad(rNL0, rNL1, rNP1, rNP0, roofNorthWeathered, 25); // West outer roof
+      mb.addQuad(rNR1, rNR0, rNP0, rNP1, roofNorthWeathered, 25); // East outer roof
       // Warm golden-pine underside soffit & full interior loft ceiling from zRoofN0 to zRoofN1 - 0.03 (12cm strictly below Roof 2!)
       var sNL0 = hPt(-hwRoofN + 0.08, yNorthRoofAt(hwRoofN - 0.08) - 0.12, zRoofN0 + 0.02), sNR0 = hPt(hwRoofN - 0.08, yNorthRoofAt(hwRoofN - 0.08) - 0.12, zRoofN0 + 0.02);
       var sNL1 = hPt(-hwRoofN + 0.08, yNorthRoofAt(hwRoofN - 0.08) - 0.12, zRoofN1 - 0.03), sNR1 = hPt(hwRoofN - 0.08, yNorthRoofAt(hwRoofN - 0.08) - 0.12, zRoofN1 - 0.03);
       var sNP0 = hPt(0, yApexN - 0.12, zRoofN0 + 0.02),                                     sNP1 = hPt(0, yApexN - 0.12, zRoofN1 - 0.03);
-      mb.addQuad(sNL1, sNL0, sNP0, sNP1, pineSoffit, 0);
-      mb.addQuad(sNR0, sNR1, sNP1, sNP0, pineSoffit, 0);
+      mb.addQuad(sNL1, sNL0, sNP0, sNP1, pineSoffit, 28);
+      mb.addQuad(sNR0, sNR1, sNP1, sNP0, pineSoffit, 28);
       mb.addLine(rNP0, rNP1, ink);
       mb.addLine(rNL0, rNP0, pineSoffit); mb.addLine(rNR0, rNP0, pineSoffit);
       mb.addLine(rNL1, rNP1, ink); mb.addLine(rNR1, rNP1, ink);
@@ -5970,61 +6303,61 @@
 
         if (dsgn > 0) {
           // East small-house outer wooden wall + upper gable triangle + horizontal underside soffit box
-          mb.addQuad(dcA, dcB, dcC, dcD, woodWarm, 0);
-          mb.addTri(dcD, dcC, dcPeak, woodWarm, 0);
-          mb.addQuad(hPt(dxValBot, dyBot, dz0), hPt(dxWallAbs, dyBot, dz0), hPt(dxWallAbs, dyBot, dz1), hPt(dxValBot, dyBot, dz1), woodDark, 0, [0, -1, 0]);
+          mb.addQuad(dcA, dcB, dcC, dcD, woodWarm, 27);
+          mb.addTri(dcD, dcC, dcPeak, woodWarm, 27);
+          mb.addQuad(hPt(dxValBot, dyBot, dz0), hPt(dxWallAbs, dyBot, dz0), hPt(dxWallAbs, dyBot, dz1), hPt(dxValBot, dyBot, dz1), woodDark, 27, [0, -1, 0]);
           // Roof-clipped South & North wooden cheek walls (zero triangles below Roof 2!)
-          mb.addQuad(hPt(dxWallAbs, dyBot, dz1), hPt(dxValBot, dyBot, dz1), hPt(dxValWall, dyEaveD, dz1), hPt(dxWallAbs, dyEaveD, dz1), woodDark, 0);
-          mb.addQuad(hPt(dxValBot, dyBot, dz0), hPt(dxWallAbs, dyBot, dz0), hPt(dxWallAbs, dyEaveD, dz0), hPt(dxValWall, dyEaveD, dz0), woodDark, 0);
+          mb.addQuad(hPt(dxWallAbs, dyBot, dz1), hPt(dxValBot, dyBot, dz1), hPt(dxValWall, dyEaveD, dz1), hPt(dxWallAbs, dyEaveD, dz1), woodDark, 27);
+          mb.addQuad(hPt(dxValBot, dyBot, dz0), hPt(dxWallAbs, dyBot, dz0), hPt(dxWallAbs, dyEaveD, dz0), hPt(dxValWall, dyEaveD, dz0), woodDark, 27);
           // TWO PITCHED CORRUGATED ROOFS (South roof slope + North roof slope meeting at horizontal East-West ridge!) + warm pine soffits
           mb.addQuad(
             hPt(dxValRidge, dyRidgeD, dzMid), hPt(dxValOverEave, dyOverEaveD, dzOver1),
             hPt(xRoofOut, dyOverEaveD, dzOver1), hPt(xRoofOut, dyRidgeD, dzMid),
-            roofMetal, 0
+            roofNorthWeathered, 25
           );
           mb.addQuad(
             hPt(xRoofOut, dyRidgeD, dzMid), hPt(xRoofOut, dyOverEaveD, dzOver0),
             hPt(dxValOverEave, dyOverEaveD, dzOver0), hPt(dxValRidge, dyRidgeD, dzMid),
-            roofMetal, 0
+            roofNorthWeathered, 25
           );
           mb.addQuad(
             hPt(xRoofOut - 0.03, dyRidgeD - 0.05, dzMid), hPt(xRoofOut - 0.03, dyOverEaveD - 0.05, dzOver1),
             hPt(dxValOverEave + 0.05, dyOverEaveD - 0.05, dzOver1), hPt(dxValRidge + 0.05, dyRidgeD - 0.05, dzMid),
-            pineSoffit, 0
+            pineSoffit, 28
           );
           mb.addQuad(
             hPt(dxValRidge + 0.05, dyRidgeD - 0.05, dzMid), hPt(dxValOverEave + 0.05, dyOverEaveD - 0.05, dzOver0),
             hPt(xRoofOut - 0.03, dyOverEaveD - 0.05, dzOver0), hPt(xRoofOut - 0.03, dyRidgeD - 0.05, dzMid),
-            pineSoffit, 0
+            pineSoffit, 28
           );
         } else {
           // West small-house outer wooden wall + upper gable triangle + horizontal underside soffit box
-          mb.addQuad(dcB, dcA, dcD, dcC, woodWarm, 0);
-          mb.addTri(dcC, dcD, dcPeak, woodWarm, 0);
-          mb.addQuad(hPt(-dxWallAbs, dyBot, dz0), hPt(-dxValBot, dyBot, dz0), hPt(-dxValBot, dyBot, dz1), hPt(-dxWallAbs, dyBot, dz1), woodDark, 0, [0, -1, 0]);
+          mb.addQuad(dcB, dcA, dcD, dcC, woodWarm, 27);
+          mb.addTri(dcC, dcD, dcPeak, woodWarm, 27);
+          mb.addQuad(hPt(-dxWallAbs, dyBot, dz0), hPt(-dxValBot, dyBot, dz0), hPt(-dxValBot, dyBot, dz1), hPt(-dxWallAbs, dyBot, dz1), woodDark, 27, [0, -1, 0]);
           // Roof-clipped South & North wooden cheek walls
-          mb.addQuad(hPt(-dxValBot, dyBot, dz1), hPt(-dxWallAbs, dyBot, dz1), hPt(-dxWallAbs, dyEaveD, dz1), hPt(-dxValWall, dyEaveD, dz1), woodDark, 0);
-          mb.addQuad(hPt(-dxWallAbs, dyBot, dz0), hPt(-dxValBot, dyBot, dz0), hPt(-dxValWall, dyEaveD, dz0), hPt(-dxWallAbs, dyEaveD, dz0), woodDark, 0);
+          mb.addQuad(hPt(-dxValBot, dyBot, dz1), hPt(-dxWallAbs, dyBot, dz1), hPt(-dxWallAbs, dyEaveD, dz1), hPt(-dxValWall, dyEaveD, dz1), woodDark, 27);
+          mb.addQuad(hPt(-dxWallAbs, dyBot, dz0), hPt(-dxValBot, dyBot, dz0), hPt(-dxValWall, dyEaveD, dz0), hPt(-dxWallAbs, dyEaveD, dz0), woodDark, 27);
           // TWO PITCHED CORRUGATED ROOFS (South roof slope + North roof slope meeting at horizontal East-West ridge!) + warm pine soffits
           mb.addQuad(
             hPt(xRoofOut, dyRidgeD, dzMid), hPt(xRoofOut, dyOverEaveD, dzOver1),
             hPt(-dxValOverEave, dyOverEaveD, dzOver1), hPt(-dxValRidge, dyRidgeD, dzMid),
-            roofMetal, 0
+            roofNorthWeathered, 25
           );
           mb.addQuad(
             hPt(-dxValRidge, dyRidgeD, dzMid), hPt(-dxValOverEave, dyOverEaveD, dzOver0),
             hPt(xRoofOut, dyOverEaveD, dzOver0), hPt(xRoofOut, dyRidgeD, dzMid),
-            roofMetal, 0
+            roofNorthWeathered, 25
           );
           mb.addQuad(
             hPt(-dxValRidge - 0.05, dyRidgeD - 0.05, dzMid), hPt(-dxValOverEave - 0.05, dyOverEaveD - 0.05, dzOver1),
             hPt(xRoofOut + 0.03, dyOverEaveD - 0.05, dzOver1), hPt(xRoofOut + 0.03, dyRidgeD - 0.05, dzMid),
-            pineSoffit, 0
+            pineSoffit, 28
           );
           mb.addQuad(
             hPt(xRoofOut + 0.03, dyRidgeD - 0.05, dzMid), hPt(xRoofOut + 0.03, dyOverEaveD - 0.05, dzOver0),
             hPt(-dxValOverEave - 0.05, dyOverEaveD - 0.05, dzOver0), hPt(-dxValRidge - 0.05, dyRidgeD - 0.05, dzMid),
-            pineSoffit, 0
+            pineSoffit, 28
           );
         }
         mb.addLine(hPt(dsgn * dxValRidge, dyRidgeD, dzMid), hPt(xRoofOut, dyRidgeD, dzMid), ink);
@@ -6055,7 +6388,7 @@
       mb.addQuad(
         hPt(hw1 + 0.02, -0.08, -5.08), hPt(hw1 + 0.02, -0.08, -1.85),
         hPt(hwRoofN + 0.24, -0.58, -1.85), hPt(hwRoofN + 0.24, -0.58, -5.08),
-        roofMetal, 0
+        roofMetal, 25
       );
       mb.addLine(hPt(hwRoofN + 0.24, -0.58, -5.08), hPt(hwRoofN + 0.24, -0.58, -1.85), ink);
 
@@ -6076,20 +6409,20 @@
       mb.addQuad(spR1, spL1, stL1, stR1, [0.30, 0.27, 0.25, 1.0], 0);
 
       // Horizontal-plank timber side walls behind Sansevieria planter up to ySouthWallTop (1.82m) + Double-Sided South Hardwood A-Frame Gable Wall!
-      mb.addQuad(stL0, stL1, hPt(-hwS, ySouthWallTop, zS1), hPt(-hwS, ySouthWallTop, zS0), woodDark, 0);
-      mb.addQuad(hPt(-hwS, ySouthWallTop, zS1), stL1, stL0, hPt(-hwS, ySouthWallTop, zS0), pineInterior, 0);
-      mb.addQuad(stR1, stR0, hPt(hwS, ySouthWallTop, zS0),  hPt(hwS, ySouthWallTop, zS1),  woodDark, 0);
-      mb.addQuad(stR0, stR1, hPt(hwS, ySouthWallTop, zS1),  hPt(hwS, ySouthWallTop, zS0),  pineInterior, 0);
+      mb.addQuad(stL0, stL1, hPt(-hwS, ySouthWallTop, zS1), hPt(-hwS, ySouthWallTop, zS0), woodDark, 27);
+      mb.addQuad(hPt(-hwS, ySouthWallTop, zS1), stL1, stL0, hPt(-hwS, ySouthWallTop, zS0), pineInterior, 23);
+      mb.addQuad(stR1, stR0, hPt(hwS, ySouthWallTop, zS0),  hPt(hwS, ySouthWallTop, zS1),  woodDark, 27);
+      mb.addQuad(stR0, stR1, hPt(hwS, ySouthWallTop, zS1),  hPt(hwS, ySouthWallTop, zS0),  pineInterior, 23);
 
       var sdX0 = 0.28, sdX1 = 1.66, sdY0 = 0.02, sdY1 = 1.96;
       var wwX0 = -2.02, wwX1 = -0.54, wwY0 = 0.92, wwY1 = 1.96;
       function addDoubleSidedSouthQuad(xA, yA, xB, yB) {
-        mb.addQuad(hPt(xB, yA, zS1), hPt(xA, yA, zS1), hPt(xA, yB, zS1), hPt(xB, yB, zS1), woodWarm, 0);
-        mb.addQuad(hPt(xA, yA, zS1 - 0.02), hPt(xB, yA, zS1 - 0.02), hPt(xB, yB, zS1 - 0.02), hPt(xA, yB, zS1 - 0.02), pineInterior, 0);
+        mb.addQuad(hPt(xB, yA, zS1), hPt(xA, yA, zS1), hPt(xA, yB, zS1), hPt(xB, yB, zS1), woodWarm, 27);
+        mb.addQuad(hPt(xA, yA, zS1 - 0.02), hPt(xB, yA, zS1 - 0.02), hPt(xB, yB, zS1 - 0.02), hPt(xA, yB, zS1 - 0.02), pineInterior, 23);
       }
       function addDoubleSidedSouthTri(xA, yA, xB, yB, xC, yC) {
-        mb.addTri(hPt(xB, yB, zS1), hPt(xA, yA, zS1), hPt(xC, yC, zS1), woodWarm, 0);
-        mb.addTri(hPt(xA, yA, zS1 - 0.02), hPt(xB, yB, zS1 - 0.02), hPt(xC, yC, zS1 - 0.02), pineInterior, 0);
+        mb.addTri(hPt(xB, yB, zS1), hPt(xA, yA, zS1), hPt(xC, yC, zS1), woodWarm, 27);
+        mb.addTri(hPt(xA, yA, zS1 - 0.02), hPt(xB, yB, zS1 - 0.02), hPt(xC, yC, zS1 - 0.02), pineInterior, 23);
       }
       // Frame South gable wall strictly inside South Roof 1 around BOTH the West 4x3 Colonial Window (-2.02..-0.54, 0.92..1.96) AND East Sliding Door (0.28..1.66, 0..1.96)!
       addDoubleSidedSouthQuad(-hwS, 0.0, wwX0, ySouthWallTop);
@@ -6153,6 +6486,18 @@
         hPt(sdMidX + 0.02, sdY1 - 0.04, zS1 + 0.02), hPt(sdX1 - 0.03, sdY1 - 0.04, zS1 + 0.02),
         seeThroughGlassCol, glassFlag
       ]);
+      // Hinged Silver-Framed Dark-Mesh Screen Door swung open to the left of South Entry (s07_south_door_close — keeps lx=0.95 walk entry wide open!)
+      var scrTip = hPt(sdX0 - 0.44, sdY0, zS1 + 0.56);
+      var scrHinge = hPt(sdX0, sdY0, zS1 + 0.04);
+      var scrHingeTop = hPt(sdX0, sdY1, zS1 + 0.04);
+      var scrTipTop = hPt(sdX0 - 0.44, sdY1, zS1 + 0.56);
+      var scrMidH = hPt(sdX0, 0.94, zS1 + 0.04), scrMidT = hPt(sdX0 - 0.44, 0.94, zS1 + 0.56);
+      mb.addLine(scrHinge, scrTip, silverTrim);
+      mb.addLine(scrHingeTop, scrTipTop, silverTrim);
+      mb.addLine(scrHinge, scrHingeTop, silverTrim);
+      mb.addLine(scrTip, scrTipTop, silverTrim);
+      mb.addLine(scrMidH, scrMidT, silverTrim);
+      deferredWindowQuads.push([scrHinge, scrTip, scrTipTop, scrHingeTop, [0.14, 0.15, 0.16, 0.42], 0]);
       // Warm Golden Exterior Wall Sconce under the Upper South Loft Window + Hanging Rustic Bell by East Eave (construcao-casa-aframe-solar.jpg!)
       var sconcePos = hPt(-0.18, 2.56, zS1 + 0.08);
       mb.addJewel(sconcePos[0], sconcePos[1], sconcePos[2], 0.075, 1.25, sun.isNight ? [1.0, 0.86, 0.44, 1.0] : [0.96, 0.88, 0.65, 0.95], 2.0);
@@ -6184,22 +6529,22 @@
         seeThroughGlassCol, glassFlag
       );
 
-      // Steep Full-to-Ground 6x6m Corrugated A-Frame Roof + Full Warm Pine Interior Ceiling & South Overhang Soffit!
+      // Steep Full-to-Ground 6x6m Corrugated Aluzinc A-Frame Roof + Full Warm Pine Interior Ceiling & South Overhang Soffit!
       var rSL0 = hPt(-hwSRoof, yEaveS, zS0),     rSR0 = hPt(hwSRoof, yEaveS, zS0);
       var rSL1 = hPt(-hwSRoof, yEaveS, zSRoof1), rSR1 = hPt(hwSRoof, yEaveS, zSRoof1);
       var rSP0 = hPt(0, yApexS, zS0),            rSP1 = hPt(0, yApexS, zSRoof1);
-      mb.addQuad(rSL0, rSL1, rSP1, rSP0, roofMetal, 0);
-      mb.addQuad(rSR1, rSR0, rSP0, rSP1, roofMetal, 0);
+      mb.addQuad(rSL0, rSL1, rSP1, rSP0, roofMetal, 25);
+      mb.addQuad(rSR1, rSR0, rSP0, rSP1, roofMetal, 25);
       // Full-length pine interior ceiling & South overhang soffit (12cm strictly below South Roof 1!)
       mb.addQuad(
         hPt(-hwSRoof + 0.08, ySouthRoofAt(hwSRoof - 0.08) - 0.12, zS0 + 0.02), hPt(-hwSRoof + 0.08, ySouthRoofAt(hwSRoof - 0.08) - 0.12, zSRoof1 - 0.02),
         hPt(0, yApexS - 0.12, zSRoof1 - 0.02),                                 hPt(0, yApexS - 0.12, zS0 + 0.02),
-        pineSoffit, 0
+        pineSoffit, 28
       );
       mb.addQuad(
         hPt(hwSRoof - 0.08, ySouthRoofAt(hwSRoof - 0.08) - 0.12, zSRoof1 - 0.02), hPt(hwSRoof - 0.08, ySouthRoofAt(hwSRoof - 0.08) - 0.12, zS0 + 0.02),
         hPt(0, yApexS - 0.12, zS0 + 0.02),                                        hPt(0, yApexS - 0.12, zSRoof1 - 0.02),
-        pineSoffit, 0
+        pineSoffit, 28
       );
       mb.addLine(rSP0, rSP1, ink);
       mb.addLine(rSL1, rSP1, ink); mb.addLine(rSR1, rSP1, ink);
@@ -6295,13 +6640,13 @@
         );
       }
 
-      // South Grounded Terracotta Reading Patio (top = hY + 0.080m = 5.480m, proud of 5.468m stone aprons!) + Pebbled Curb + Round Daybed + Live-Edge Stool + SE Cobalt Lounge Chair!
+      // South Grounded Terracotta Herringbone Reading Patio (top = hY + 0.080m = 5.480m, proud of 5.468m stone aprons!) + Crushed-Glass Mosaic Border (s07_south_terrace_top!)
       var sPatioCenter = hPt(-0.04, -0.22, 7.36);
-      mb.addBox(sPatioCenter[0], sPatioCenter[1], sPatioCenter[2], 6.52, 0.30, 1.86, houseYaw, terracottaBrick, 0, [0.78, 0.72, 0.66, 0.85]);
+      mb.addBox(sPatioCenter[0], sPatioCenter[1], sPatioCenter[2], 6.52, 0.30, 1.86, houseYaw, terracottaBrick, 13, [0.78, 0.72, 0.66, 0.85]);
       mb.addQuad(
         hPt(3.20, 0.084, 8.28), hPt(-3.26, 0.084, 8.28),
-        hPt(-3.26, 0.084, 8.12), hPt(3.20, 0.084, 8.12),
-        [0.44, 0.56, 0.64, 1.0], 0
+        hPt(-3.26, 0.084, 8.10), hPt(3.20, 0.084, 8.10),
+        [0.48, 0.62, 0.70, 1.0], 29
       );
       if (mb.catalog) mb.catalog.begin('daybed');
       // 1) Round dark-brown woven rattan daybed lounger with white mattress & two patterned throw pillows (SW corner — construcao-casa-aframe-solar.jpg!)
@@ -6320,7 +6665,43 @@
       mb.addBranch(hPt(2.24, 0.08, 6.82), hPt(2.12, 0.68, 6.72), 0.028, 0.024, 4, woodWarm);
       mb.addBranch(hPt(2.04, 0.08, 6.52), hPt(2.04, 0.68, 6.66), 0.028, 0.024, 4, woodWarm);
       mb.addBranch(hPt(1.90, 0.30, 6.80), hPt(2.18, 0.30, 6.78), 0.020, 0.020, 4, woodDark);
-      // 3) Cobalt-Blue Lounge Chair tucked cleanly at SE interior corner, leaving the SE Terraço entrance unobstructed!
+      // 3) Outdoor Bistro Table & 2 Dark Woven Wicker Chairs on West half of South Terrace + East Potted Succulent Bench (s02_lounge_south_wall & s07_south_door_close!)
+      var wickerDark = [0.27, 0.17, 0.11, 1.0];
+      var bistroTbl = hPt(-1.05, 0.08, 7.28);
+      mb.addCylinder(bistroTbl[0], bistroTbl[1], bistroTbl[2], 0.04, 0.04, 0.64, 5, [0.22, 0.22, 0.24, 1.0], 0);
+      mb.addCylinder(bistroTbl[0], bistroTbl[1] + 0.64, bistroTbl[2], 0.34, 0.34, 0.03, 10, [0.36, 0.24, 0.16, 1.0], 0);
+      var bCh1 = hPt(-1.62, 0.08, 7.22), bCh2 = hPt(-0.48, 0.08, 7.36);
+      mb.addBox(bCh1[0], bCh1[1] + 0.38, bCh1[2], 0.44, 0.06, 0.44, houseYaw + 0.35, wickerDark, 0, ink);
+      mb.addBox(bCh1[0], bCh1[1] + 0.44, bCh1[2] - 0.18, 0.44, 0.40, 0.05, houseYaw + 0.35, wickerDark, 0, ink);
+      mb.addBox(bCh2[0], bCh2[1] + 0.38, bCh2[2], 0.44, 0.06, 0.44, houseYaw - 0.45, wickerDark, 0, ink);
+      mb.addBox(bCh2[0], bCh2[1] + 0.44, bCh2[2] - 0.18, 0.44, 0.40, 0.05, houseYaw - 0.45, wickerDark, 0, ink);
+      // East Terrace concrete step + potted succulent bench (s07_south_door_close bottom right!)
+      var succBench = hPt(3.48, -0.02, 7.38);
+      mb.addBox(succBench[0], succBench[1], succBench[2], 0.56, 0.34, 1.32, houseYaw, [0.58, 0.56, 0.52, 1.0], 14, ink);
+      for (var spP = 0; spP < 4; spP++) {
+        var potP = hPt(3.48, 0.32, 6.92 + spP * 0.30);
+        mb.addCylinder(potP[0], potP[1], potP[2], 0.08, 0.11, 0.14, 6, [0.62, 0.34, 0.20, 1.0], 0);
+        mb.addLowPolySphere(potP[0], potP[1] + 0.18, potP[2], 0.12, 0.09, 0.12, 3, 5, [0.22, 0.52, 0.24, 1.0], 0);
+      }
+      // 4) Front Courtyard Outdoor Wicker Lounge Set on Green Lawn between South Terrace & Bamboo Organ (s02_courtyard_top & s02_lounge_south_wall!)
+      //    - Reclining wicker chaise lounger (espreguiçadeira) + 3 woven wicker armchairs + round glass-top patio table!
+      var chLPos = [91.05, computeTerrainElevation(91.05, 34.10), 34.10];
+      mb.addBox(chLPos[0], chLPos[1] + 0.24, chLPos[2], 0.68, 0.08, 1.82, 0.36, wickerDark, 0, ink);
+      mb.addBox(chLPos[0] - 0.22, chLPos[1] + 0.44, chLPos[2] + 0.58, 0.66, 0.42, 0.07, 0.36, wickerDark, 0, ink);
+      var lawnChairs = [[91.95, 34.95, -0.18], [92.65, 35.15, -0.10], [93.35, 35.20, 0.22]];
+      for (var lc = 0; lc < lawnChairs.length; lc++) {
+        var lcx = lawnChairs[lc][0], lcz = lawnChairs[lc][1], lcy = computeTerrainElevation(lcx, lcz), lcr = lawnChairs[lc][2];
+        mb.addBox(lcx, lcy + 0.36, lcz, 0.52, 0.06, 0.50, lcr, wickerDark, 0, ink);
+        mb.addBox(lcx, lcy + 0.42, lcz + 0.21, 0.52, 0.44, 0.06, lcr, wickerDark, 0, ink);
+        mb.addLine([lcx - 0.22, lcy, lcz - 0.20], [lcx - 0.22, lcy + 0.36, lcz - 0.20], silverTrim);
+        mb.addLine([lcx + 0.22, lcy, lcz - 0.20], [lcx + 0.22, lcy + 0.36, lcz - 0.20], silverTrim);
+        mb.addLine([lcx - 0.22, lcy, lcz + 0.20], [lcx - 0.22, lcy + 0.36, lcz + 0.20], silverTrim);
+        mb.addLine([lcx + 0.22, lcy, lcz + 0.20], [lcx + 0.22, lcy + 0.36, lcz + 0.20], silverTrim);
+      }
+      var gTblX = 93.42, gTblZ = 34.42, gTblY = computeTerrainElevation(gTblX, gTblZ);
+      mb.addCylinder(gTblX, gTblY, gTblZ, 0.04, 0.04, 0.66, 5, silverTrim, 0);
+      mb.addCylinder(gTblX, gTblY + 0.66, gTblZ, 0.44, 0.44, 0.025, 10, [0.76, 0.88, 0.92, 0.62], 0);
+      // Cobalt-Blue Lounge Chair tucked cleanly at SE interior corner, leaving the SE Terraço entrance unobstructed!
       var blueChair = hPt(2.74, 0.08, 7.18);
       mb.addBox(blueChair[0], hY + 0.08, blueChair[2], 0.56, 0.34, 0.58, houseYaw - 0.35, [0.10, 0.44, 0.82, 1.0], 0, woodDark);
 
@@ -6622,9 +7003,9 @@
         mb.addQuad([rx0, ry0, rp0.rampNorthZ], [rx0, ry0, rp0.wallFrontZ],
           [rx1, ry1, rp1.wallFrontZ], [rx1, ry1, rp1.rampNorthZ], garageStone, 18, rNorm);
 
-        // Grounded mortared stone north cheek wall supporting the rising stone ramp above the courtyard, Island toe & carved Cedro shoulder
-        // (tucked cleanly under the top tread across the flush stair landing mouth X = 94.14..95.82!)
-        if (rx0 < 101.2) {
+        // Grounded dry-stone north cheek wall supporting the rising stone ramp above the courtyard & carved Cedro shoulder
+        // Stops cleanly at the flat garage edge (X = 100.50) so nothing sticks out into the garage pavers!
+        if (rx0 < 100.50) {
           var inStairMouth = (rx1 > stairTopWestX + 0.04 && rx0 < stairTopEastX - 0.04);
           var northGround0 = inStairMouth
             ? (ry0 - 0.24)
@@ -6692,18 +7073,19 @@
       for (var egClose = 1; egClose <= 6; egClose++) {
         eastFullCurbPts.push([lerp(111.85, 112.10, egClose / 6), lerp(39.73, 47.00, egClose / 6)]);
       }
-      // West S-Curve courtyard curb ends cleanly at the foot of the climbing front-door stairs (Z <= 35.80)
+      // West S-Curve courtyard curb runs continuously down to meet the Stone Car Ramp curb at (94.14, 39.23) dividing grass from stone & stairs!
       var westCourtyardCurbPts = [];
       for (var wcp = 0; wcp < westFullBezierPts.length; wcp++) {
-        if (westFullBezierPts[wcp][1] <= 35.82) {
+        if (westFullBezierPts[wcp][1] <= 39.25) {
           westCourtyardCurbPts.push(westFullBezierPts[wcp]);
         }
       }
-      westCourtyardCurbPts.push([evalXAtMonotonicZ(westFullBezierPts, 35.78), 35.78]);
+      westCourtyardCurbPts.push([evalXAtMonotonicZ(westFullBezierPts, 39.23), 39.23]);
       addSmoothMiteredCurbRibbon(westCourtyardCurbPts, false, 0.068, 0.108, 0.10, curbWhite, curbSide);
       addSmoothMiteredCurbRibbon(eastFullCurbPts, false, 0.065, 0.105, 0.12, curbWhite, curbSide);
 
-      addExplicitYCurbRibbon(rampNorthCurbEastPts, 0.072, 0.085, 0.08, curbWhite, curbSide);
+      // Replace the straight white ramp-north continuation across the garage with rustic dry-stone taipa (matching Image 1!)
+      stone.addRampNorthTaipa(mb, computeRetainingWallRampProfile, computeTerrainElevation, stairTopEastX, 100.50);
       addExplicitYCurbRibbon(rampNorthCurbWestPts, 0.072, 0.085, 0.08, curbWhite, curbSide);
       addExplicitYCurbRibbon(rampSouthToePts, 0.058, 0.055, 0.06, curbWhite, curbSide);
 
@@ -6815,10 +7197,10 @@
         mb.addLowPolySphere(bd[0], bdY, bd[1], bd[2], bd[3], bd[4], 4, 6, (obB % 2 === 0) ? [0.58, 0.41, 0.23, 1.0] : [0.48, 0.34, 0.20, 1.0], 0);
       }
 
-      // d) LiDAR-Calibrated Sculpted Organic Flower & Rockery Island ('Ilha/Escada' — >= 1.155 m clear inner-border separation from West S-Curve & >= 1.275 m from East Throat!)
+      // d) UHD Drone + LiDAR-Calibrated Fuller Organic Flower & Rockery Island ('Ilha/Escada')
       var kidneyBezierChain = sampleCubicBezierChain(FRONT_COURTYARD_CURVES.islandBorder, 6);
       kidneyBezierChain.pop();
-      var islCx = 97.95, islCz = 37.25;
+      var islCx = 97.90, islCz = 37.10;
       var islCy = computeTerrainElevation(islCx, islCz) + 0.24;
       for (var ki = 0; ki < kidneyBezierChain.length; ki++) {
         var k0 = kidneyBezierChain[ki];
@@ -6829,16 +7211,32 @@
         var yK1 = computeTerrainElevation(k1[0], k1[1]) + 0.185;
         var yKm0 = computeTerrainElevation(km0[0], km0[1]) + 0.22;
         var yKm1 = computeTerrainElevation(km1[0], km1[1]) + 0.22;
-        mb.addTri([islCx, islCy, islCz], [km1[0], yKm1, km1[1]], [km0[0], yKm0, km0[1]], [0.18, 0.51, 0.24, 1.0], 0, [0, 1, 0]);
-        mb.addQuad([km0[0], yKm0, km0[1]], [km1[0], yKm1, km1[1]], [k1[0], yK1, k1[1]], [k0[0], yK0, k0[1]], [0.15, 0.46, 0.22, 1.0], 0, [0, 1, 0]);
+        mb.addTri([islCx, islCy, islCz], [km1[0], yKm1, km1[1]], [km0[0], yKm0, km0[1]], [0.24, 0.49, 0.21, 1.0], 24, [0, 1, 0]);
+        mb.addQuad([km0[0], yKm0, km0[1]], [km1[0], yKm1, km1[1]], [k1[0], yK1, k1[1]], [k0[0], yK0, k0[1]], [0.22, 0.45, 0.20, 1.0], 24, [0, 1, 0]);
       }
-      addSmoothMiteredCurbRibbon(kidneyBezierChain, true, 0.072, 0.205, 0.08, curbWhite, curbSide);
+      // Natural grass/soil edge skirt around the Jenipapo island (no white border — garage area has no path borders!)
+      var islandEdgeCol = [0.22, 0.34, 0.16, 1.0];
+      for (var ks = 0; ks < kidneyBezierChain.length; ks++) {
+        var sk0 = kidneyBezierChain[ks];
+        var sk1 = kidneyBezierChain[(ks + 1) % kidneyBezierChain.length];
+        var syTop0 = computeTerrainElevation(sk0[0], sk0[1]) + 0.185;
+        var syTop1 = computeTerrainElevation(sk1[0], sk1[1]) + 0.185;
+        var syBot0 = computeTerrainElevation(sk0[0], sk0[1]) - 0.04;
+        var syBot1 = computeTerrainElevation(sk1[0], sk1[1]) - 0.04;
+        mb.addQuad(
+          [sk0[0], syBot0, sk0[1]],
+          [sk1[0], syBot1, sk1[1]],
+          [sk1[0], syTop1, sk1[1]],
+          [sk0[0], syTop0, sk0[1]],
+          islandEdgeCol, 0
+        );
+      }
       // Sculpted interior rockery boulders & ornamental bromeliad/flower cushions inside the Expanded Island (15_island_and_cedros_from_garage.jpg!)
       var islAccents = [
-        [97.15, 35.65, 0.32, [0.88, 0.24, 0.34, 1.0]],
-        [98.55, 35.85, 0.36, [0.96, 0.76, 0.16, 1.0]],
+        [96.95, 35.15, 0.34, [0.88, 0.24, 0.34, 1.0]],
+        [98.55, 35.75, 0.36, [0.96, 0.76, 0.16, 1.0]],
         [99.15, 37.35, 0.38, [0.22, 0.62, 0.30, 1.0]],
-        [97.45, 38.65, 0.34, [0.68, 0.28, 0.76, 1.0]]
+        [97.35, 38.65, 0.34, [0.68, 0.28, 0.76, 1.0]]
       ];
       for (var ia = 0; ia < islAccents.length; ia++) {
         var acc = islAccents[ia];
@@ -6851,15 +7249,15 @@
       //    ALL THE WAY UP to meet the Rising Stone Car Ramp FLUSH at rampNorthZ (7.43 m at X=94.14, Z=39.225 .. 7.09 m at X=95.82, Z=39.640),
       //    flanked by dry-stacked red-ochre sandstone cheeks matching IMG_0561.HEIC!
       var stairEastRail = [
-        [96.26, 35.76],
-        [96.46, 36.19],
-        [96.68, 36.62],
-        [96.79, 37.05],
-        [96.80, 37.48],
-        [96.64, 37.91],
-        [96.38, 38.34],
-        [96.10, 38.77],
-        [95.88, 39.20],
+        [96.07, 35.76],
+        [96.17, 36.18],
+        [96.21, 36.61],
+        [96.22, 37.03],
+        [96.17, 37.46],
+        [96.07, 37.88],
+        [95.96, 38.31],
+        [95.81, 38.73],
+        [95.66, 39.16],
         [stairTopEastX, rpStairE.rampNorthZ]
       ];
       var stairCount = stairEastRail.length - 1; // 9 treads
@@ -7014,8 +7412,8 @@
       );
 
       // 13 Monocrystalline Solar Panels on East Roof Slopes (2x5 = 10 on 6x6m South Roof + 3 tucked cleanly below East Small-House Dormer on 6x7m North Roof!)
-      var solarBlue = [0.06, 0.16, 0.36, 1.0];
-      var solarFrame = [0.76, 0.86, 0.96, 0.82];
+      var solarBlue = [0.10, 0.15, 0.26, 1.0];
+      var solarFrame = [0.80, 0.86, 0.94, 0.86];
       for (var spR = 0; spR < 2; spR++) {
         var tLow = 0.08 + spR * 0.44, tHigh = tLow + 0.40;
         for (var spC = 0; spC < 5; spC++) {
@@ -7024,7 +7422,7 @@
           var p10 = hPt(lerp(hwSRoof, 0, tLow) + 0.04,  lerp(yEaveS, yApexS, tLow) + 0.05,  zB);
           var p11 = hPt(lerp(hwSRoof, 0, tHigh) + 0.04, lerp(yEaveS, yApexS, tHigh) + 0.05, zB);
           var p01 = hPt(lerp(hwSRoof, 0, tHigh) + 0.04, lerp(yEaveS, yApexS, tHigh) + 0.05, zA);
-          mb.addQuad(p00, p10, p11, p01, solarBlue, 0);
+          mb.addQuad(p00, p10, p11, p01, solarBlue, 26);
           mb.addLine(p00, p10, solarFrame); mb.addLine(p10, p11, solarFrame);
           mb.addLine(p11, p01, solarFrame); mb.addLine(p01, p00, solarFrame);
         }
@@ -7035,7 +7433,7 @@
         var q10 = hPt(lerp(hwRoofN, 0, 0.04) + 0.04, lerp(yEaveN, yApexN, 0.04) + 0.05, znB);
         var q11 = hPt(lerp(hwRoofN, 0, 0.25) + 0.04, lerp(yEaveN, yApexN, 0.25) + 0.05, znB);
         var q01 = hPt(lerp(hwRoofN, 0, 0.25) + 0.04, lerp(yEaveN, yApexN, 0.25) + 0.05, znA);
-        mb.addQuad(q00, q10, q11, q01, solarBlue, 0);
+        mb.addQuad(q00, q10, q11, q01, solarBlue, 26);
         mb.addLine(q00, q10, solarFrame); mb.addLine(q10, q11, solarFrame);
         mb.addLine(q11, q01, solarFrame); mb.addLine(q01, q00, solarFrame);
       }
@@ -7057,6 +7455,13 @@
       for (var rp = -2; rp <= 2; rp++) {
         var rpx = rp * (xRailRect * 0.5);
         mb.addLine(hPt(rpx, 2.55, zRail - 0.01), hPt(rpx, 3.53, zRail - 0.01), whiteFrame);
+      }
+      // Lush Green Balcony Planter Trough ('Jardineira') along Floor 3 Glass Balcony Railing (s01_north_facade_near!)
+      var balcBoxPos = hPt(0.0, 2.55, zRail + 0.12);
+      mb.addBox(balcBoxPos[0], hY + 2.55, balcBoxPos[2], xRailRect * 1.88, 0.24, 0.22, houseYaw, [0.42, 0.27, 0.16, 1.0], 27, ink);
+      for (var bpI = -4; bpI <= 4; bpI++) {
+        var bpPt = hPt(bpI * 0.40, 2.86, zRail + 0.11);
+        mb.addLowPolySphere(bpPt[0], bpPt[1], bpPt[2], 0.24, 0.16, 0.20, 3, 5, (bpI % 2 === 0) ? [0.22, 0.54, 0.21, 1.0] : [0.32, 0.62, 0.24, 1.0], 0);
       }
 
       if (mb.catalog) mb.catalog.end('main-house');
@@ -7125,28 +7530,52 @@
         addCurvedRingArc(dR - 0.19, dR + 0.05, dY + domeStemH - 0.025, dY + domeStemH + 0.008, oa0, oa1, [0.74, 0.71, 0.67, 1.0]);
       }
 
-      // 2) Internal 40 cm (0.40 m) Elevated Circular Plant Space Made of Stacked Roof Tiles (r = 1.84 m .. 2.86 m)
+      // 2) Internal 40 cm (0.40 m) Elevated Circular Plant Space with Authentic 360° Trencadís Mosaic Wall
+      //    (Extracted from dji_fly_20261222_194754_0039 first 12s full interior rotation!)
       var rInnerWall = 1.86;
       var rSoilIn = 1.94, rSoilOut = 2.85;
+      var mosaicWhite = [0.98, 0.98, 0.96, 1.0];
+      var mosaicWhiteWarm = [0.92, 0.92, 0.89, 1.0];
+      var mosaicGrout = [0.56, 0.54, 0.50, 1.0];
+      var copingPalette = {
+        black: [0.14, 0.15, 0.18, 1.0],
+        sky: [0.42, 0.72, 0.88, 1.0],
+        white: [0.93, 0.93, 0.91, 1.0],
+        grey: [0.68, 0.70, 0.72, 1.0],
+        red: [0.80, 0.22, 0.22, 1.0]
+      };
+      // Authentic color-blocked top coping sequence CCW around the 28-seg ring (door gap at segs 13 & 14)
+      // Calibrated directly to dji_fly_20261222_194754_0039 frames 01..12 (0° = East Pergolado, 180° = West door)
+      var copingBandBySeg = [
+        'sky', 'grey', 'black', 'white', 'red', 'red', 'black', 'black', 'grey', 'grey', 'sky', 'white', 'white',
+        'white', 'white',
+        'white', 'white', 'black', 'sky', 'white', 'black', 'red', 'red', 'white', 'black', 'black', 'black', 'sky'
+      ];
       for (var iSeg = 0; iSeg < domeSegCount; iSeg++) {
         if (iSeg === 13 || iSeg === 14) continue; // Walk-in doorway gap from West vestibule onto the brick mandala!
         var ia0 = (iSeg / domeSegCount) * Math.PI * 2;
         var ia1 = ((iSeg + 1) / domeSegCount) * Math.PI * 2;
         var imAng = (ia0 + ia1) * 0.5;
 
-        // Continuous curved 40 cm inner retaining wall core + 5 horizontal stacked-roof-tile courses facing the brick mandala!
-        addCurvedRingArc(rInnerWall - 0.06, rInnerWall + 0.08, dY + 0.02, dY + domeStemH - 0.015, ia0, ia1, [0.48, 0.32, 0.22, 1.0]);
-        for (var itc = 0; itc < 5; itc++) {
-          var itcy = dY + 0.045 + itc * 0.066;
-          var itCol = ((itc + iSeg) % 2 === 0) ? [0.70, 0.41, 0.25, 1.0] : [0.58, 0.49, 0.42, 1.0];
-          addCurvedRingArc(rInnerWall - 0.085, rInnerWall + 0.085, itcy, itcy + 0.034, ia0, ia1, itCol);
+        // White broken-tile (trencadís) curved 40 cm inner retaining wall facing the brick mandala
+        addCurvedRingArc(rInnerWall - 0.06, rInnerWall + 0.08, dY + 0.02, dY + domeStemH - 0.015, ia0, ia1, mosaicWhite);
+        // Subtle staggered trencadís tile facet relief courses so it reads as hand-laid mosaic even at 2.8 cm Ant scale
+        for (var mtc = 0; mtc < 4; mtc++) {
+          var mtcy = dY + 0.055 + mtc * 0.082;
+          var mtCol = ((mtc + iSeg) % 2 === 0) ? mosaicWhite : mosaicWhiteWarm;
+          var shardMid = ia0 + (ia1 - ia0) * (mtc % 2 === 0 ? 0.5 : 0.42);
+          addCurvedRingArc(rInnerWall - 0.066, rInnerWall - 0.055, mtcy, mtcy + 0.066, ia0 + 0.012, shardMid - 0.01, mtCol);
+          addCurvedRingArc(rInnerWall - 0.066, rInnerWall - 0.055, mtcy, mtcy + 0.066, shardMid + 0.01, ia1 - 0.012, mosaicWhiteWarm);
         }
-        // Wide smooth terracotta-ochre mortared curved coping rim on top of the 40 cm tile wall (uploaded_media_1 & IMG_6420.MOV foreground!)
-        addCurvedRingArc(rInnerWall - 0.10, rInnerWall + 0.10, dY + domeStemH - 0.018, dY + domeStemH + 0.016, ia0, ia1, innerCopingTerra);
+        // Thin mortar grout shadow border separating white vertical wall from colorful top mosaic coping
+        addCurvedRingArc(rInnerWall - 0.088, rInnerWall + 0.088, dY + domeStemH - 0.024, dY + domeStemH - 0.010, ia0, ia1, mosaicGrout);
+        // Authentic color-blocked scalloped top coping rim (black / sky blue / white / grey / crimson red)
+        var cColor = copingPalette[copingBandBySeg[iSeg]] || mosaicWhite;
+        addCurvedRingArc(rInnerWall - 0.098, rInnerWall + 0.10, dY + domeStemH - 0.010, dY + domeStemH + 0.018, ia0, ia1, cColor);
         mb.addLine(
-          [dCx + Math.cos(ia0) * (rInnerWall - 0.10), dY + domeStemH + 0.018, dCz + Math.sin(ia0) * (rInnerWall - 0.10)],
-          [dCx + Math.cos(ia1) * (rInnerWall - 0.10), dY + domeStemH + 0.018, dCz + Math.sin(ia1) * (rInnerWall - 0.10)],
-          [0.54, 0.33, 0.19, 0.65]
+          [dCx + Math.cos(ia0) * (rInnerWall - 0.098), dY + domeStemH + 0.020, dCz + Math.sin(ia0) * (rInnerWall - 0.098)],
+          [dCx + Math.cos(ia1) * (rInnerWall - 0.098), dY + domeStemH + 0.020, dCz + Math.sin(ia1) * (rInnerWall - 0.098)],
+          mosaicGrout
         );
 
         // Continuous elevated dark-compost soil bed surface at y = +0.38 m between inner & outer 40 cm tile walls!
@@ -7198,15 +7627,219 @@
           mb.addLine([cropOutX, bedSoilY + 0.1, cropOutZ], [dCx + Math.cos(imAng) * 2.45, dY + domeStemH + 1.65, dCz + Math.sin(imAng) * 2.45], [0.82, 0.78, 0.68, 0.55]);
         }
       }
-      // Two Stacked-Tile End-Return Cheek Walls closing the 40 cm elevated plant ring cleanly on both sides of the West doorway (+dAng radial alignment!)
+      // Two White Trencadís Mosaic End-Return Cheek Walls closing the 40 cm elevated plant ring cleanly on both sides of the West doorway
       var doorAngles = [(13 / domeSegCount) * Math.PI * 2, (15 / domeSegCount) * Math.PI * 2];
       for (var dwSide = 0; dwSide < 2; dwSide++) {
         var dAng = doorAngles[dwSide];
         var retR = (rInnerWall + rSoilOut) * 0.5;
         mb.addBox(
           dCx + Math.cos(dAng) * retR, dY + 0.02, dCz + Math.sin(dAng) * retR,
-          rSoilOut - rInnerWall + 0.08, domeStemH - 0.01, 0.14,
-          dAng, innerCopingTerra, 0
+          rSoilOut - rInnerWall + 0.08, domeStemH - 0.028, 0.14,
+          dAng, mosaicWhite, 0
+        );
+        mb.addBox(
+          dCx + Math.cos(dAng) * retR, dY + domeStemH - 0.010, dCz + Math.sin(dAng) * retR,
+          rSoilOut - rInnerWall + 0.10, 0.026, 0.16,
+          dAng, copingPalette.white, 0
+        );
+      }
+
+      // Authentic 360° Broken-Tile (Trencadís) Mosaic Relief Motifs on the inner white retaining wall (r = rInnerWall - 0.072)
+      // Mapped from dji_fly_20261222_194754_0039 frames 01..12 (East 0° -> North 270° -> West Door 180° -> South 90° -> East)
+      (function buildDomeMosaicMotifs() {
+        var mRBase = rInnerWall - 0.074;
+        var mYCenter = dY + 0.195;
+        var mCol = {
+          red: [0.80, 0.20, 0.16, 1.0],
+          orange: [0.90, 0.36, 0.14, 1.0],
+          gold: [0.88, 0.72, 0.22, 1.0],
+          green: [0.22, 0.42, 0.20, 1.0],
+          greenLt: [0.34, 0.56, 0.26, 1.0],
+          sky: [0.38, 0.68, 0.86, 1.0],
+          black: [0.13, 0.14, 0.16, 1.0],
+          russet: [0.52, 0.20, 0.16, 1.0],
+          white: [0.96, 0.96, 0.94, 1.0]
+        };
+        function addMosaicTile(centerDeg, uM, vM, wM, hM, col, layerOff) {
+          var rad = mRBase - (layerOff || 0);
+          var a0 = (centerDeg * Math.PI / 180) + (uM - wM * 0.5) / rad;
+          var a1 = (centerDeg * Math.PI / 180) + (uM + wM * 0.5) / rad;
+          var am = (a0 + a1) * 0.5;
+          var y0 = mYCenter + vM - hM * 0.5;
+          var y1 = mYCenter + vM + hM * 0.5;
+          var p0 = [dCx + Math.cos(a0) * rad, y0, dCz + Math.sin(a0) * rad];
+          var p1 = [dCx + Math.cos(a1) * rad, y0, dCz + Math.sin(a1) * rad];
+          var p2 = [dCx + Math.cos(a1) * rad, y1, dCz + Math.sin(a1) * rad];
+          var p3 = [dCx + Math.cos(a0) * rad, y1, dCz + Math.sin(a0) * rad];
+          mb.addQuad(p0, p1, p2, p3, col, 0, [-Math.cos(am), 0.06, -Math.sin(am)]);
+        }
+        function addMosaicDot(centerDeg, uM, vM, rM, col, layerOff) {
+          addMosaicTile(centerDeg, uM, vM, rM * 1.9, rM * 1.9, col, layerOff);
+        }
+
+        // --- EAST (facing Pergolado deck, frame_01..03) ---
+        // Green-and-red rooster (~332°)
+        addMosaicTile(332, 0.00, 0.00, 0.14, 0.08, mCol.green, 0);
+        addMosaicTile(332, -0.06, 0.04, 0.07, 0.06, mCol.greenLt, 0.002);
+        addMosaicTile(332, -0.07, 0.09, 0.04, 0.05, mCol.red, 0.003); // comb
+        addMosaicTile(332, 0.08, 0.06, 0.07, 0.09, mCol.red, 0.002);  // plume tail
+        addMosaicTile(332, 0.01, 0.01, 0.05, 0.04, mCol.red, 0.003);  // wing spot
+        addMosaicTile(332, -0.02, -0.07, 0.02, 0.07, mCol.black, 0);
+        addMosaicTile(332, 0.03, -0.07, 0.02, 0.07, mCol.black, 0);
+
+        // Red blooming flower (~350°)
+        addMosaicDot(350, 0.00, 0.02, 0.055, mCol.red, 0);
+        addMosaicTile(350, -0.05, 0.04, 0.04, 0.05, mCol.orange, 0.002);
+        addMosaicTile(350, 0.05, 0.03, 0.04, 0.05, mCol.red, 0.002);
+        addMosaicTile(350, 0.00, 0.02, 0.035, 0.035, mCol.gold, 0.004);
+        addMosaicTile(350, 0.00, -0.06, 0.022, 0.07, mCol.green, 0);
+
+        // Black origami bird / boat (~2°)
+        addMosaicTile(2, 0.00, 0.01, 0.14, 0.04, mCol.black, 0);
+        addMosaicTile(2, -0.04, 0.04, 0.05, 0.04, mCol.black, 0.001);
+        addMosaicTile(2, 0.04, 0.04, 0.05, 0.04, mCol.black, 0.001);
+
+        // Sky-blue gecko / leaping figure (~16°)
+        addMosaicTile(16, -0.04, 0.02, 0.12, 0.04, mCol.sky, 0);
+        addMosaicTile(16, -0.10, 0.04, 0.05, 0.05, mCol.sky, 0.002); // head
+        addMosaicTile(16, 0.06, 0.04, 0.11, 0.035, mCol.sky, 0.001); // curved tail
+        addMosaicTile(16, 0.09, -0.02, 0.04, 0.05, mCol.sky, 0.001);
+        addMosaicTile(16, -0.06, -0.04, 0.03, 0.06, mCol.sky, 0);
+        addMosaicTile(16, 0.02, -0.04, 0.03, 0.06, mCol.sky, 0);
+
+        // Coiling green serpent (~34°)
+        for (var sp = 0; sp < 8; sp++) {
+          var sU = -0.14 + sp * 0.040;
+          var sV = Math.sin(sp * 1.15) * 0.055;
+          addMosaicTile(34, sU, sV, 0.052, 0.038, (sp % 2 === 0 ? mCol.green : mCol.greenLt), 0.001);
+        }
+        addMosaicTile(34, -0.17, 0.02, 0.04, 0.035, mCol.green, 0.003); // serpent head
+        addMosaicTile(34, -0.19, 0.02, 0.02, 0.015, mCol.orange, 0.004); // tongue
+
+        // --- NE -> NORTH (frame_04..08, real green kale bed above) ---
+        // Golden flower / sun (~304°)
+        addMosaicDot(304, 0.00, 0.01, 0.06, mCol.gold, 0);
+        addMosaicTile(304, 0.00, 0.01, 0.04, 0.04, mCol.orange, 0.003);
+        addMosaicTile(304, -0.06, 0.02, 0.04, 0.04, mCol.gold, 0.002);
+        addMosaicTile(304, 0.06, 0.02, 0.04, 0.04, mCol.gold, 0.002);
+
+        // Curling green vine sprig (~284°)
+        for (var vn = 0; vn < 6; vn++) {
+          addMosaicTile(284, -0.09 + vn * 0.036, Math.cos(vn * 1.0) * 0.045, 0.044, 0.028, mCol.green, 0);
+        }
+
+        // Blue-and-green little chicken with orange legs (~264°)
+        addMosaicTile(264, 0.00, 0.01, 0.13, 0.075, mCol.sky, 0);
+        addMosaicTile(264, -0.06, 0.06, 0.06, 0.06, mCol.black, 0.002); // head
+        addMosaicTile(264, -0.09, 0.06, 0.03, 0.02, mCol.orange, 0.004); // beak
+        addMosaicTile(264, 0.07, 0.05, 0.06, 0.05, mCol.green, 0.002);  // tail
+        addMosaicTile(264, -0.02, -0.06, 0.025, 0.065, mCol.orange, 0.001); // leg L
+        addMosaicTile(264, 0.03, -0.06, 0.025, 0.065, mCol.orange, 0.001);  // leg R
+
+        // Red-and-black bird / rooster (~236°)
+        addMosaicTile(236, 0.00, 0.00, 0.13, 0.075, mCol.russet, 0);
+        addMosaicTile(236, -0.06, 0.04, 0.06, 0.06, mCol.orange, 0.002);
+        addMosaicTile(236, 0.06, 0.03, 0.07, 0.06, mCol.black, 0.002);
+        addMosaicTile(236, -0.02, -0.07, 0.022, 0.06, mCol.black, 0);
+        addMosaicTile(236, 0.03, -0.07, 0.022, 0.06, mCol.black, 0);
+
+        // Red blooming flower on curving dark vine (~210°, right of West door)
+        for (var fv = 0; fv < 7; fv++) {
+          addMosaicTile(210, -0.14 + fv * 0.045, Math.sin(fv * 0.85) * 0.05, 0.045, 0.024, mCol.black, 0);
+        }
+        addMosaicDot(210, -0.02, 0.03, 0.06, mCol.red, 0.002);
+        addMosaicTile(210, -0.02, 0.03, 0.032, 0.032, mCol.gold, 0.004);
+
+        // --- SW -> SOUTH (frame_10..12, purple cabbages on bed above) ---
+        // Black 4-point star (~152°, left of West door)
+        addMosaicTile(152, 0.00, 0.00, 0.11, 0.04, mCol.black, 0);
+        addMosaicTile(152, 0.00, 0.00, 0.04, 0.11, mCol.black, 0.001);
+
+        // Bright orange-red butterfly centerpiece (~136°)
+        addMosaicTile(136, -0.07, 0.03, 0.10, 0.085, mCol.orange, 0);
+        addMosaicTile(136, 0.07, 0.03, 0.10, 0.085, mCol.orange, 0);
+        addMosaicTile(136, -0.055, -0.04, 0.075, 0.06, mCol.red, 0.001);
+        addMosaicTile(136, 0.055, -0.04, 0.075, 0.06, mCol.red, 0.001);
+        addMosaicTile(136, 0.00, 0.00, 0.032, 0.125, mCol.black, 0.004); // body
+
+        // Black butterfly / bat (~116°)
+        addMosaicTile(116, -0.065, 0.02, 0.09, 0.055, mCol.black, 0);
+        addMosaicTile(116, 0.065, 0.02, 0.09, 0.055, mCol.black, 0);
+        addMosaicTile(116, 0.00, 0.00, 0.035, 0.075, mCol.black, 0.002);
+
+        // Green saguaro cactus (~94°)
+        addMosaicTile(94, 0.00, 0.00, 0.065, 0.21, mCol.green, 0);
+        addMosaicTile(94, -0.06, 0.02, 0.06, 0.035, mCol.greenLt, 0.001);
+        addMosaicTile(94, -0.08, 0.06, 0.035, 0.07, mCol.greenLt, 0.002);
+        addMosaicTile(94, 0.06, -0.01, 0.06, 0.035, mCol.green, 0.001);
+        addMosaicTile(94, 0.08, 0.04, 0.035, 0.075, mCol.green, 0.002);
+
+        // Little russet cat silhouette (~74°)
+        addMosaicTile(74, 0.00, -0.035, 0.065, 0.10, mCol.russet, 0);
+        addMosaicTile(74, 0.00, 0.045, 0.055, 0.055, mCol.russet, 0.002); // head
+        addMosaicTile(74, -0.022, 0.082, 0.022, 0.028, mCol.russet, 0.002); // ear L
+        addMosaicTile(74, 0.022, 0.082, 0.022, 0.028, mCol.russet, 0.002);  // ear R
+        addMosaicTile(74, -0.048, -0.05, 0.04, 0.022, mCol.russet, 0.001);  // tail
+
+        // Red-and-white spotted toadstool mushroom (cogumelo, ~54°)
+        addMosaicTile(54, 0.00, -0.065, 0.068, 0.10, mCol.black, 0); // stem outline
+        addMosaicTile(54, 0.00, -0.065, 0.038, 0.085, mCol.white, 0.002);
+        addMosaicTile(54, 0.00, 0.035, 0.19, 0.075, mCol.red, 0.001); // wide cap
+        addMosaicTile(54, 0.00, 0.085, 0.13, 0.048, mCol.red, 0.001);
+        addMosaicDot(54, -0.055, 0.045, 0.016, mCol.white, 0.004);
+        addMosaicDot(54, 0.015, 0.075, 0.017, mCol.white, 0.004);
+        addMosaicDot(54, 0.058, 0.032, 0.015, mCol.white, 0.004);
+        addMosaicDot(54, -0.012, 0.022, 0.014, mCol.white, 0.004);
+      })();
+
+      // Three real purple cabbages (repolho-roxo) on the South raised bed above cactus & cat (frame_11..12)
+      var cabbageAnglesDeg = [74, 92, 108];
+      for (var cbi = 0; cbi < cabbageAnglesDeg.length; cbi++) {
+        var cbAng = cabbageAnglesDeg[cbi] * Math.PI / 180;
+        var cbX = dCx + Math.cos(cbAng) * 2.24, cbZ = dCz + Math.sin(cbAng) * 2.24;
+        var cbY = dY + domeStemH + 0.055;
+        mb.addLeafCluster(cbX, cbY, cbZ, 0.14, 0.10, 0.14, cbAng, 0.08, [0.34, 0.24, 0.44, 1.0], [0.56, 0.44, 0.66, 1.0]);
+        mb.addLeafCluster(cbX, cbY + 0.04, cbZ, 0.09, 0.07, 0.09, cbAng + 0.8, 0.0, [0.46, 0.34, 0.56, 1.0], [0.70, 0.60, 0.78, 1.0]);
+      }
+
+      // Bright green garden hose curving cleanly over the South cheek end and across the brick mandala (frame_09..10)
+      var hosePts = [
+        [dCx - 2.18, dY + 0.432, dCz + 0.42],
+        [dCx - 1.88, dY + 0.428, dCz + 0.38],
+        [dCx - 1.66, dY + 0.082, dCz + 0.34],
+        [dCx - 1.32, dY + 0.082, dCz + 0.50],
+        [dCx - 0.90, dY + 0.082, dCz + 0.56],
+        [dCx - 0.45, dY + 0.082, dCz + 0.42]
+      ];
+      var hoseCol = [0.16, 0.78, 0.30, 1.0];
+      for (var hp = 0; hp < hosePts.length - 1; hp++) {
+        var hpA = hosePts[hp], hpB = hosePts[hp + 1];
+        var hDx = hpB[0] - hpA[0], hDz = hpB[2] - hpA[2];
+        var hLen = Math.hypot(hDx, hDz) || 1;
+        var hPx = (-hDz / hLen) * 0.020, hPz = (hDx / hLen) * 0.020;
+        var hTop = 0.026;
+        // Top sunlit face (+Y)
+        mb.addQuad(
+          [hpA[0] - hPx, hpA[1] + hTop, hpA[2] - hPz],
+          [hpA[0] + hPx, hpA[1] + hTop, hpA[2] + hPz],
+          [hpB[0] + hPx, hpB[1] + hTop, hpB[2] + hPz],
+          [hpB[0] - hPx, hpB[1] + hTop, hpB[2] - hPz],
+          hoseCol, 0, [0, 1, 0]
+        );
+        // Both side faces so the hose reads rounded and solid from Ant eye level
+        mb.addQuad(
+          [hpA[0] + hPx, hpA[1], hpA[2] + hPz],
+          [hpB[0] + hPx, hpB[1], hpB[2] + hPz],
+          [hpB[0] + hPx, hpB[1] + hTop, hpB[2] + hPz],
+          [hpA[0] + hPx, hpA[1] + hTop, hpA[2] + hPz],
+          [0.10, 0.56, 0.20, 1.0], 0, [hPx, 0.2, hPz]
+        );
+        mb.addQuad(
+          [hpB[0] - hPx, hpB[1], hpB[2] - hPz],
+          [hpA[0] - hPx, hpA[1], hpA[2] - hPz],
+          [hpA[0] - hPx, hpA[1] + hTop, hpA[2] - hPz],
+          [hpB[0] - hPx, hpB[1] + hTop, hpB[2] - hPz],
+          [0.10, 0.56, 0.20, 1.0], 0, [-hPx, 0.2, -hPz]
         );
       }
       // Small Tied-Bamboo Lattice Side Trellis inside the South-East elevated plant bed
@@ -7275,22 +7908,25 @@
       }
 
       // West Timber-Framed Screen Portal Vestibule of the Dome (aligned to West doorway at X=97.15, Z=18.85)
-      var vestFrameCol = [0.68, 0.48, 0.24, 0.95];
-      var vestScreenCol = [0.76, 0.88, 0.80, 0.34];
-      mb.addLine([96.55, dY, 18.25], [96.55, dY + 2.15, 18.25], vestFrameCol);
-      mb.addLine([96.55, dY, 19.45], [96.55, dY + 2.15, 19.45], vestFrameCol);
-      mb.addLine([96.55, dY + 2.15, 18.25], [97.45, dY + 2.15, 18.25], vestFrameCol);
-      mb.addLine([96.55, dY + 2.15, 19.45], [97.45, dY + 2.15, 19.45], vestFrameCol);
-      mb.addLine([96.55, dY + 2.15, 18.25], [96.55, dY + 2.15, 19.45], vestFrameCol);
+      var vestFrameCol = [0.68, 0.46, 0.24, 1.0];
+      var vestScreenCol = [0.76, 0.88, 0.80, 0.28];
+      mb.addBranch([96.55, dY, 18.25], [96.55, dY + 2.15, 18.25], 0.042, 0.042, 5, vestFrameCol);
+      mb.addBranch([96.55, dY, 19.45], [96.55, dY + 2.15, 19.45], 0.042, 0.042, 5, vestFrameCol);
+      mb.addBranch([96.55, dY + 2.15, 18.25], [97.45, dY + 2.15, 18.25], 0.040, 0.040, 5, vestFrameCol);
+      mb.addBranch([96.55, dY + 2.15, 19.45], [97.45, dY + 2.15, 19.45], 0.040, 0.040, 5, vestFrameCol);
+      mb.addBranch([96.55, dY + 2.15, 18.25], [96.55, dY + 2.15, 19.45], 0.042, 0.042, 5, vestFrameCol);
       deferredDomeFilmTris.push([[96.55, dY + 2.15, 18.25], [96.55, dY + 2.15, 19.45], [97.42, dY + 2.15, 19.45], vestScreenCol, sun.isNight ? 2.0 : 0]);
       deferredDomeFilmTris.push([[96.55, dY + 2.15, 18.25], [97.42, dY + 2.15, 19.45], [97.42, dY + 2.15, 18.25], vestScreenCol, sun.isNight ? 2.0 : 0]);
 
-      // 4) Geodesic V3 Wooden Strut Frame + Raised Pentagonal Apex Ventilation Cupola + Propped-Open Triangular Vent!
-      //    (Translucent film triangles are deferred until after Pergolado, Bambu & Trees so looking out from inside Dome is 100% see-through!)
+      // 4) Geodesic V3 Good Karma Wooden Strut Frame (solid 3D timber beams & hub connectors!)
+      //    + Raised Pentagonal Apex Ventilation Cupola + Propped-Open Triangular Vent!
       var domeRings = 5, domeSectors = 15;
-      var domeFilmCol = sun.isNight ? [0.88, 0.82, 0.52, 0.42] : [0.82, 0.94, 0.88, 0.30];
+      var domeFilmCol = sun.isNight ? [0.88, 0.82, 0.52, 0.36] : [0.82, 0.94, 0.88, 0.24];
       var domeFilmFlag = sun.isNight ? 2.0 : 0.0;
-      var strutWoodCol = [0.64, 0.42, 0.22, 0.96];
+      var strutWoodCol = [0.68, 0.45, 0.22, 1.0];
+      var strutWoodLight = [0.78, 0.55, 0.29, 1.0];
+      var hubWoodCol = [0.54, 0.34, 0.17, 1.0];
+      var strutR = 0.036;
       function dPt(phi, th) {
         return [
           dCx + Math.sin(phi) * Math.cos(th) * dR,
@@ -7298,7 +7934,14 @@
           dCz + Math.sin(phi) * Math.sin(th) * dR
         ];
       }
-      // Rings dr = 1..4 form the main geodesic shell below the raised apex cupola (dr = 0 is the open apex exhaust collar!)
+      // Solid cedar base timber sill ring bolted onto the 40 cm stacked-tile outer wall
+      for (var dsBase = 0; dsBase < domeSectors; dsBase++) {
+        if (dsBase === 7 || dsBase === 8) continue;
+        var ba0S = (dsBase / domeSectors) * Math.PI * 2;
+        var ba1S = ((dsBase + 1) / domeSectors) * Math.PI * 2;
+        mb.addBranch(dPt(Math.PI * 0.50, ba0S), dPt(Math.PI * 0.50, ba1S), 0.048, 0.048, 5, hubWoodCol);
+      }
+      // Rings dr = 1..4 form the main Good Karma wooden geodesic triangulation below the apex cupola
       for (var dr = 1; dr < domeRings; dr++) {
         var phi0 = (dr / domeRings) * (Math.PI * 0.50);
         var phi1 = ((dr + 1) / domeRings) * (Math.PI * 0.50);
@@ -7314,30 +7957,31 @@
           var isProppedVent = (dr === 1 && (ds === 1 || ds === 13));
           if (!isWestPortalCut) {
             if (isProppedVent) {
-              // Propped-open hinged triangular vent window tilted outward for hot-air exhaust (IMG_6420.MOV #1, #2!)
               var ventTip = [
                 vB0[0] + (vB0[0] - dCx) * 0.14,
                 vB0[1] + 0.22,
                 vB0[2] + (vB0[2] - dCz) * 0.14
               ];
               deferredDomeFilmTris.push([vA0, ventTip, vA1, domeFilmCol, domeFilmFlag]);
-              mb.addLine(vA0, ventTip, strutWoodCol);
-              mb.addLine(vA1, ventTip, strutWoodCol);
-              mb.addLine(vB0, ventTip, [0.78, 0.58, 0.30, 0.95]); // wooden vent prop stick!
+              mb.addBranch(vA0, ventTip, 0.028, 0.026, 4, strutWoodLight);
+              mb.addBranch(vA1, ventTip, 0.028, 0.026, 4, strutWoodLight);
+              mb.addBranch(vB0, ventTip, 0.018, 0.018, 4, [0.84, 0.65, 0.36, 1.0]);
             } else {
               deferredDomeFilmTris.push([vA0, vB0, vA1, domeFilmCol, domeFilmFlag]);
             }
             deferredDomeFilmTris.push([vA1, vB0, vB1, domeFilmCol, domeFilmFlag]);
           }
-          mb.addLine(vA0, vA1, strutWoodCol);
+          // Solid 3D Good Karma wood ribs & timber vertex hubs
+          mb.addBranch(vA0, vA1, strutR, strutR, 4, strutWoodLight);
+          mb.addLowPolySphere(vA0[0], vA0[1], vA0[2], 0.056, 0.052, 0.056, 2, 5, hubWoodCol, 0);
           if (!isWestPortalCut) {
-            mb.addLine(vB0, vB1, strutWoodCol);
-            mb.addLine(vA1, vB0, strutWoodCol);
-            mb.addLine(vA1, vB1, strutWoodCol);
+            mb.addBranch(vB0, vB1, strutR, strutR, 4, strutWoodCol);
+            mb.addBranch(vA1, vB0, strutR * 0.92, strutR * 0.92, 4, strutWoodCol);
+            mb.addBranch(vA1, vB1, strutR * 0.92, strutR * 0.92, 4, strutWoodLight);
           }
         }
       }
-      // Raised Pentagonal Geodesic Apex Ventilation Cupola (lanternim pentagonal elevado — IMG_6704.MOV #4, #5 & uploaded_media_1!)
+      // Raised Pentagonal Geodesic Apex Ventilation Cupola (solid timber frame)
       var phiCollar = (1 / domeRings) * (Math.PI * 0.50);
       var cupolaLift = 0.22;
       var cupolaApex = [dCx, dY + domeStemH + dR * 0.96 + cupolaLift + 0.12, dCz];
@@ -7348,11 +7992,13 @@
         var liftP0 = [baseP0[0] + (baseP0[0] - dCx) * 0.06, baseP0[1] + cupolaLift, baseP0[2] + (baseP0[2] - dCz) * 0.06];
         var baseP1 = dPt(phiCollar, cAng1);
         var liftP1 = [baseP1[0] + (baseP1[0] - dCx) * 0.06, baseP1[1] + cupolaLift, baseP1[2] + (baseP1[2] - dCz) * 0.06];
-        mb.addBranch(baseP0, liftP0, 0.025, 0.022, 4, strutWoodCol); // Vertical wooden cupola standoff post!
-        mb.addLine(liftP0, liftP1, strutWoodCol);
-        mb.addLine(liftP0, cupolaApex, strutWoodCol);
+        mb.addBranch(baseP0, liftP0, 0.032, 0.028, 4, strutWoodCol);
+        mb.addBranch(liftP0, liftP1, 0.032, 0.032, 4, strutWoodLight);
+        mb.addBranch(liftP0, cupolaApex, 0.028, 0.024, 4, strutWoodLight);
+        mb.addLowPolySphere(liftP0[0], liftP0[1], liftP0[2], 0.048, 0.044, 0.048, 2, 5, hubWoodCol, 0);
         deferredDomeFilmTris.push([liftP0, liftP1, cupolaApex, domeFilmCol, domeFilmFlag]);
       }
+      mb.addLowPolySphere(cupolaApex[0], cupolaApex[1], cupolaApex[2], 0.085, 0.055, 0.085, 2, 5, hubWoodCol, 0);
 
       // --- C. LiDAR-Calibrated D-Shaped / Stadium-Curved 3-Tier Stepped Basalt Lake + Ø 2.0m East Stone Peninsula Alcove + NW Water Spout! ---
       beginStruct('wip-pond', 98.1, 10.1);
@@ -7473,12 +8119,12 @@
       var deckWeathered = [0.56, 0.46, 0.37, 1.0];
       var pergolaBeamCol = [0.46, 0.35, 0.25, 1.0];
       // Grounded weathered timber plank deck + South step meeting the East curved stone path (105.2, 20.5) + North bridge into Bambu & Redes!
-      mb.addBox(pgCx, pgY - 0.14, pgCz, 4.10, 0.38, 5.15, pgYaw, deckWeathered, 0, ink);
+      mb.addBox(pgCx, pgY - 0.14, pgCz, 4.10, 0.38, 5.15, pgYaw, [0.51, 0.46, 0.40, 1.0], 28, ink);
       var pgStepPos = pgPt(-0.1, -0.06, 2.75);
-      mb.addBox(pgStepPos[0], pgY - 0.08, pgStepPos[2], 1.85, 0.20, 0.42, pgYaw, [0.50, 0.40, 0.32, 1.0], 0, ink);
+      mb.addBox(pgStepPos[0], pgY - 0.08, pgStepPos[2], 1.85, 0.20, 0.42, pgYaw, [0.47, 0.41, 0.35, 1.0], 28, ink);
       // Scanned Crushed-Basalt Dark Gravel Transition Courtyard + Straight Terracotta-Brick South Threshold Curb into Bambu & Redes (verified_zoom_a_lado.jpg!)
       var pgBridgePos = pgPt(-0.05, -0.10, -2.25);
-      mb.addBox(pgBridgePos[0], pgY + 0.02, pgBridgePos[2], 4.25, 0.16, 1.55, pgYaw, [0.27, 0.29, 0.33, 1.0], 0);
+      mb.addBox(pgBridgePos[0], pgY + 0.02, pgBridgePos[2], 4.25, 0.16, 1.55, pgYaw, [0.30, 0.31, 0.34, 1.0], 17);
       var brickCurbPos = pgPt(0.05, 0.12, -3.02);
       mb.addBox(brickCurbPos[0], pgY + 0.14, brickCurbPos[2], 4.65, 0.14, 0.22, pgYaw + 0.05, [0.74, 0.39, 0.22, 1.0], 0, ink);
       for (var gBld = -2; gBld <= 2; gBld++) {
@@ -7540,6 +8186,32 @@
       var fernPos = pgPt(1.62, 1.62, 2.26);
       mb.addLine(pgPt(1.62, 2.46, 2.26), fernPos, [0.20, 0.20, 0.22, 0.8]);
       mb.addLeafCluster(fernPos[0], fernPos[1], fernPos[2], 0.24, 0.18, 0.24, 0.3, 0, [0.16, 0.48, 0.20, 1.0], [0.30, 0.64, 0.24, 1.0]);
+      // Hanging Dark-Woven Wicker Egg-Chair Swing ('Cadeira Ovo Suspensa') with open hoop & seat cushion (s04_pergolado_egg!)
+      var eggTop = pgPt(-1.12, 2.60, -1.16);
+      mb.addLine(eggTop, pgPt(-1.12, 1.78, -1.16), [0.22, 0.22, 0.24, 0.92]);
+      var eggBack = pgPt(-1.12, 1.24, -1.36);
+      var eggSeat = pgPt(-1.12, 0.94, -1.14);
+      mb.addLowPolySphere(eggBack[0], eggBack[1], eggBack[2], 0.44, 0.56, 0.18, 4, 7, [0.24, 0.16, 0.11, 1.0], 0);
+      mb.addCylinder(eggSeat[0], eggSeat[1], eggSeat[2], 0.38, 0.32, 0.14, 8, [0.26, 0.17, 0.11, 1.0], 0);
+      mb.addCylinder(eggSeat[0], eggSeat[1] + 0.14, eggSeat[2], 0.34, 0.34, 0.08, 8, [0.85, 0.81, 0.73, 1.0], 0);
+      // Open wicker hoop rib arcs framing the egg chair opening
+      for (var eh = 0; eh < 10; eh++) {
+        var ea0 = (eh / 10) * Math.PI * 2, ea1 = ((eh + 1) / 10) * Math.PI * 2;
+        mb.addBranch(
+          pgPt(-1.12 + Math.cos(ea0) * 0.44, 1.28 + Math.sin(ea0) * 0.52, -1.04),
+          pgPt(-1.12 + Math.cos(ea1) * 0.44, 1.28 + Math.sin(ea1) * 0.52, -1.04),
+          0.024, 0.024, 4, [0.28, 0.19, 0.12, 1.0]
+        );
+      }
+      var pgStool = pgPt(1.38, 0.24, -1.26);
+      mb.addCylinder(pgStool[0], pgStool[1], pgStool[2], 0.13, 0.11, 0.42, 6, [0.44, 0.28, 0.16, 1.0], 0);
+      mb.addCylinder(pgStool[0], pgStool[1] + 0.42, pgStool[2], 0.28, 0.28, 0.06, 7, [0.58, 0.38, 0.22, 1.0], 0);
+      // 3-tier curved natural dry-stone garden steps climbing East behind Pergolado (s04_pergolado_egg!)
+      for (var estS = 0; estS < 3; estS++) {
+        var esX = 108.15 + estS * 0.48, esZ = 18.85;
+        var esY = computeTerrainElevation(esX, esZ);
+        mb.addBox(esX, esY - 0.04, esZ, 0.44, 0.20, 1.55 - estS * 0.12, 0.06, [0.52, 0.43, 0.35, 1.0], 12, ink);
+      }
 
       // --- D2. Estrutura de Bambu & Redes (105.0, 10.0 • 4,5m x 8,6m Woven Diagrid Vault + Deck Hammock-Net Lounge Pit, IMG_6704.MOV #13..#24!) ---
       beginStruct('bamboo-structure', 105.0, 10.0);
@@ -7551,7 +8223,7 @@
       }
       mb.addGroundShadowDisc(bCx, bCz, 4.4, sun.dir);
       // Grounded wooden plank deck platform connected to Pergolado, strictly inside X=102.1..107.9!
-      mb.addBox(bCx, bY - 0.24, bCz, 5.4, 0.52, 9.2, bYaw, deckWeathered, 0, ink);
+      mb.addBox(bCx, bY - 0.24, bCz, 5.4, 0.52, 9.2, bYaw, [0.50, 0.45, 0.39, 1.0], 28, ink);
       // Embedded Square Hammock-Net Lounge Pit in the SW Bay of the Deck (rede horizontal esticada em quadro de madeira — IMG_6704.MOV #13..#17!)
       var netPitPos = bmPt(-1.05, 0.28, 2.35);
       mb.addBox(netPitPos[0], bY + 0.05, netPitPos[2], 1.96, 0.22, 2.24, bYaw, [0.14, 0.12, 0.11, 1.0], 0); // recessed dark shadow pit
@@ -7725,10 +8397,10 @@
         }
         var e00 = rPt(-hx, 0, -hz), e10 = rPt(hx, 0, -hz), e11 = rPt(hx, 0, hz), e01 = rPt(-hx, 0, hz);
         var p0 = rPt(-hx * 0.45, ridgeH, 0), p1 = rPt(hx * 0.45, ridgeH, 0);
-        mb.addQuad(e00, e10, p1, p0, roofCol, 0); // North slope
-        mb.addQuad(e11, e01, p0, p1, roofCol, 0); // South slope
-        mb.addTri(e10, e11, p1, roofCol, 0);      // East hip
-        mb.addTri(e01, e00, p0, roofCol, 0);      // West hip
+        mb.addQuad(e00, e10, p1, p0, roofCol, 25); // North slope
+        mb.addQuad(e11, e01, p0, p1, roofCol, 25); // South slope
+        mb.addTri(e10, e11, p1, roofCol, 25);      // East hip
+        mb.addTri(e01, e00, p0, roofCol, 25);      // West hip
         mb.addLine(p0, p1, ink);
         mb.addLine(e00, p0, ink); mb.addLine(e01, p0, ink);
         mb.addLine(e10, p1, ink); mb.addLine(e11, p1, ink);
@@ -8030,13 +8702,13 @@
       }
 
       // 7) 5.00 m High Corrugated Fiber-Cement Gabled Roof + Warm Exposed Pine Rafter Underside Soffit!
-      var rAtTop = [0.33, 0.35, 0.37, 1.0];
+      var rAtTop = [0.44, 0.45, 0.44, 1.0];
       var rAtSoffit = [0.58, 0.43, 0.27, 1.0];
       var rLx0 = -4.25, rLx1 = 5.18, rLz = 4.42, yAtEave = 3.88, yAtRidge = 5.00;
-      mb.addQuad(aPt(rLx0, yAtEave, -rLz), aPt(rLx1, yAtEave, -rLz), aPt(rLx1, yAtRidge, 0), aPt(rLx0, yAtRidge, 0), rAtTop, 0);
-      mb.addQuad(aPt(rLx1, yAtEave - 0.04, -rLz), aPt(rLx0, yAtEave - 0.04, -rLz), aPt(rLx0, yAtRidge - 0.05, 0), aPt(rLx1, yAtRidge - 0.05, 0), rAtSoffit, 0);
-      mb.addQuad(aPt(rLx1, yAtEave, rLz), aPt(rLx0, yAtEave, rLz), aPt(rLx0, yAtRidge, 0), aPt(rLx1, yAtRidge, 0), rAtTop, 0);
-      mb.addQuad(aPt(rLx0, yAtEave - 0.04, rLz), aPt(rLx1, yAtEave - 0.04, rLz), aPt(rLx1, yAtRidge - 0.05, 0), aPt(rLx0, yAtRidge - 0.05, 0), rAtSoffit, 0);
+      mb.addQuad(aPt(rLx0, yAtEave, -rLz), aPt(rLx1, yAtEave, -rLz), aPt(rLx1, yAtRidge, 0), aPt(rLx0, yAtRidge, 0), rAtTop, 25);
+      mb.addQuad(aPt(rLx1, yAtEave - 0.04, -rLz), aPt(rLx0, yAtEave - 0.04, -rLz), aPt(rLx0, yAtRidge - 0.05, 0), aPt(rLx1, yAtRidge - 0.05, 0), rAtSoffit, 28);
+      mb.addQuad(aPt(rLx1, yAtEave, rLz), aPt(rLx0, yAtEave, rLz), aPt(rLx0, yAtRidge, 0), aPt(rLx1, yAtRidge, 0), rAtTop, 25);
+      mb.addQuad(aPt(rLx0, yAtEave - 0.04, rLz), aPt(rLx1, yAtEave - 0.04, rLz), aPt(rLx1, yAtRidge - 0.05, 0), aPt(rLx0, yAtRidge - 0.05, 0), rAtSoffit, 28);
       mb.addLine(aPt(rLx0, yAtRidge + 0.01, 0), aPt(rLx1, yAtRidge + 0.01, 0), ink);
       for (var pur = -3; pur <= 3; pur++) {
         if (pur === 0) continue;
@@ -8414,6 +9086,90 @@
         [61.6, 2.365, 16.56], [61.6, 2.365, 16.24],
         [0.54, 0.36, 0.22, 0.78], 1.0
       );
+
+      // 5) Optional Paradise Explorer Tabletop Diorama Challenge: 4-Stage Geodesic Roof Coverage on Old-Tile Dome 5m!
+      var tdRoofStage = Math.max(0, Math.min(4, Math.floor(Number(state.tileDomeRoofStage) || 0)));
+      if (tdRoofStage > 0) {
+        var gSides = 10;
+        var gTimber = [0.76, 0.54, 0.28, 1.0];
+        var gTimberHi = [0.90, 0.68, 0.36, 1.0];
+        var gHub = [0.94, 0.78, 0.34, 1.0];
+        var gFilm = sun.isNight ? [1.0, 0.84, 0.44, 0.44] : [0.76, 0.93, 0.96, 0.32];
+        var gFilmFlag = sun.isNight ? 2.0 : 1.0;
+
+        var r0 = tdR - 0.12; // 2.42 m collar ring
+        var y0 = tdY + tdH - 0.04;
+        var r1 = 1.72;
+        var y1 = tdY + tdH + 0.96;
+        var r2 = 0.78;
+        var y2 = tdY + tdH + 1.66;
+        var yApex = tdY + tdH + 1.98;
+
+        function ringPt(rad, yy, idx, offsetRad) {
+          var a = (idx / gSides) * Math.PI * 2 + (offsetRad || 0);
+          return [tdCx + Math.cos(a) * rad, yy, tdCz + Math.sin(a) * rad];
+        }
+
+        // Stage 1: Base Cedar Collar Ring + Brass Nodes
+        for (var gs0 = 0; gs0 < gSides; gs0++) {
+          var pA = ringPt(r0, y0, gs0, 0);
+          var pB = ringPt(r0, y0, gs0 + 1, 0);
+          mb.addBranch(pA, pB, 0.075, 0.075, 6, gTimber);
+          mb.addLowPolySphere(pA[0], pA[1], pA[2], 0.095, 0.075, 0.095, 2, 5, gHub, 0);
+        }
+
+        // Stage 2: Lower Geodesic Strut Triangles
+        if (tdRoofStage >= 2) {
+          var halfStep = Math.PI / gSides;
+          for (var gs1 = 0; gs1 < gSides; gs1++) {
+            var b0 = ringPt(r0, y0, gs1, 0);
+            var b1 = ringPt(r0, y0, gs1 + 1, 0);
+            var m0 = ringPt(r1, y1, gs1, halfStep);
+            var m1 = ringPt(r1, y1, gs1 + 1, halfStep);
+            mb.addBranch(b0, m0, 0.052, 0.048, 5, gTimberHi);
+            mb.addBranch(b1, m0, 0.052, 0.048, 5, gTimberHi);
+            mb.addBranch(m0, m1, 0.052, 0.052, 5, gTimber);
+            mb.addLowPolySphere(m0[0], m0[1], m0[2], 0.08, 0.065, 0.08, 2, 5, gHub, 0);
+          }
+        }
+
+        // Stage 3: Upper Geodesic Crown
+        if (tdRoofStage >= 3) {
+          var halfStep2 = Math.PI / gSides;
+          var apex = [tdCx, yApex, tdCz];
+          for (var gs2 = 0; gs2 < gSides; gs2++) {
+            var mm0 = ringPt(r1, y1, gs2, halfStep2);
+            var mm1 = ringPt(r1, y1, gs2 + 1, halfStep2);
+            var u0 = ringPt(r2, y2, gs2, 0);
+            var u1 = ringPt(r2, y2, gs2 + 1, 0);
+            mb.addBranch(mm0, u1, 0.046, 0.042, 5, gTimberHi);
+            mb.addBranch(mm1, u1, 0.046, 0.042, 5, gTimberHi);
+            mb.addBranch(u0, u1, 0.046, 0.046, 5, gTimber);
+            mb.addBranch(u0, apex, 0.040, 0.036, 5, gTimberHi);
+            mb.addLowPolySphere(u0[0], u0[1], u0[2], 0.068, 0.056, 0.068, 2, 5, gHub, 0);
+          }
+          mb.addLowPolySphere(apex[0], apex[1], apex[2], 0.12, 0.09, 0.12, 2, 6, gHub, sun.isNight ? 2.0 : 0);
+        }
+
+        // Stage 4: Translucent Greenhouse Film & Glowing Night Skylight Cap
+        if (tdRoofStage >= 4) {
+          var hS = Math.PI / gSides;
+          var apexTop = [tdCx, yApex, tdCz];
+          for (var gf = 0; gf < gSides; gf++) {
+            var lb0 = ringPt(r0, y0, gf, 0);
+            var lb1 = ringPt(r0, y0, gf + 1, 0);
+            var lm0 = ringPt(r1, y1, gf, hS);
+            var lm1 = ringPt(r1, y1, gf + 1, hS);
+            var lu0 = ringPt(r2, y2, gf, 0);
+            var lu1 = ringPt(r2, y2, gf + 1, 0);
+            deferredDomeFilmTris.push([lb0, lb1, lm0, gFilm, gFilmFlag]);
+            deferredDomeFilmTris.push([lb1, lm1, lm0, gFilm, gFilmFlag]);
+            deferredDomeFilmTris.push([lm0, lm1, lu1, gFilm, gFilmFlag]);
+            deferredDomeFilmTris.push([lm0, lu1, lu0, gFilm, gFilmFlag]);
+            deferredDomeFilmTris.push([lu0, lu1, apexTop, gFilm, gFilmFlag]);
+          }
+        }
+      }
       var frostX = 63.35, frostZ = 18.85;
       var frostY = computeTerrainElevation(frostX, frostZ);
       for (var fsP = 0; fsP < 4; fsP++) {
@@ -8449,16 +9205,16 @@
       var rZN = -3.62, rZR = 0.38, rZS = 3.68;
       var yRN = 2.12, yRR = 2.50, yRS = 2.11;
       // South Roof Slope (full width rX0..rX1, ridge rZR -> South eave rZS)
-      mb.addQuad(casPt(rX1, yRS, rZS), casPt(rX0, yRS, rZS), casPt(rX0, yRR, rZR), casPt(rX1, yRR, rZR), casRoofMain, 0);
-      mb.addQuad(casPt(rX0, yRS - 0.04, rZS), casPt(rX1, yRS - 0.04, rZS), casPt(rX1, yRR - 0.04, rZR), casPt(rX0, yRR - 0.04, rZR), casRoofSoffit, 0);
+      mb.addQuad(casPt(rX1, yRS, rZS), casPt(rX0, yRS, rZS), casPt(rX0, yRR, rZR), casPt(rX1, yRR, rZR), [0.58, 0.59, 0.57, 1.0], 25);
+      mb.addQuad(casPt(rX0, yRS - 0.04, rZS), casPt(rX1, yRS - 0.04, rZS), casPt(rX1, yRR - 0.04, rZR), casPt(rX0, yRR - 0.04, rZR), casRoofSoffit, 28);
       // North-West Main Roof Slope (rX0..rXM, North eave rZN -> ridge rZR) + soffit
-      mb.addQuad(casPt(rX0, yRN, rZN), casPt(rXM, yRN, rZN), casPt(rXM, yRR, rZR), casPt(rX0, yRR, rZR), casRoofMain, 0);
-      mb.addQuad(casPt(rXM, yRN - 0.04, rZN), casPt(rX0, yRN - 0.04, rZN), casPt(rX0, yRR - 0.04, rZR), casPt(rXM, yRR - 0.04, rZR), casRoofSoffit, 0);
+      mb.addQuad(casPt(rX0, yRN, rZN), casPt(rXM, yRN, rZN), casPt(rXM, yRR, rZR), casPt(rX0, yRR, rZR), [0.58, 0.59, 0.57, 1.0], 25);
+      mb.addQuad(casPt(rXM, yRN - 0.04, rZN), casPt(rX0, yRN - 0.04, rZN), casPt(rX0, yRR - 0.04, rZR), casPt(rXM, yRR - 0.04, rZR), casRoofSoffit, 28);
       // Golden-Tan North-East Corner Hip Veranda Roof (rXM..rX1,lz=rZN..rZR — iconic bright golden hip in verified_zoom_c_casinha.jpg!)
       var hipPeak = casPt(rXM + 0.55, yRR, rZR);
-      mb.addTri(casPt(rXM, yRN, rZN), casPt(rX1, yRN, rZN), hipPeak, casRoofGold, 0);
-      mb.addTri(casPt(rX1, yRN, rZN), casPt(rX1, yRR, rZR), hipPeak, casRoofGold, 0);
-      mb.addTri(casPt(rXM, yRN, rZN), hipPeak, casPt(rXM, yRR, rZR), casRoofGold, 0);
+      mb.addTri(casPt(rXM, yRN, rZN), casPt(rX1, yRN, rZN), hipPeak, casRoofGold, 25);
+      mb.addTri(casPt(rX1, yRN, rZN), casPt(rX1, yRR, rZR), hipPeak, casRoofGold, 25);
+      mb.addTri(casPt(rXM, yRN, rZN), hipPeak, casPt(rXM, yRR, rZR), casRoofGold, 25);
       mb.addLine(casPt(rX0, yRR + 0.01, rZR), casPt(rX1, yRR + 0.01, rZR), ink);
       // Iconic Royal-Blue Painted Eave & Gable Fascia Trim around Casinha's South, West & North Roof Perimeter!
       mb.addBox(casPt((rX0 + rX1) * 0.5, yRS - 0.14, rZS)[0], cY + yRS - 0.14, casPt((rX0 + rX1) * 0.5, yRS - 0.14, rZS)[2], rX1 - rX0, 0.16, 0.08, cYaw, royalBlueFascia, 0);
@@ -8597,7 +9353,7 @@
       mb.addBox(lum1[0], dpY - 0.05, lum1[2], 3.2, 1.15, 2.4, dpYaw, woodWarm, 0, ink);
       mb.addBox(lum2[0], dpY - 0.05, lum2[2], 2.6, 0.95, 2.2, dpYaw + 0.08, [0.64, 0.48, 0.32, 1.0], 0, ink);
       // Sloped Silver-White Tarpaulin / Sheet Canopy Roof + Golden Bedrock Slab + Antique Two-Wheeled Wooden Ox-Cart (IMG_8864.MOV t=0.0..2.0s!)
-      mb.addQuad(dpPt(-4.6, 2.65, -5.2), dpPt(-4.6, 3.08, 2.7), dpPt(4.6, 3.08, 2.7), dpPt(4.6, 2.65, -5.2), [0.84, 0.87, 0.88, 1.0], 0);
+      mb.addQuad(dpPt(-4.6, 2.65, -5.2), dpPt(-4.6, 3.08, 2.7), dpPt(4.6, 3.08, 2.7), dpPt(4.6, 2.65, -5.2), [0.80, 0.83, 0.84, 1.0], 25);
       mb.addLine(dpPt(-4.6, 2.66, -5.2), dpPt(4.6, 2.66, -5.2), ink);
       var cartX = 52.8, cartZ = 15.85, cartY = computeTerrainElevation(cartX, cartZ);
       mb.addBox(cartX - 0.1, cartY - 0.02, cartZ + 0.15, 0.95, 0.14, 0.78, 0.25, [0.76, 0.56, 0.28, 1.0], 0); // flat golden bedrock slab!
@@ -8741,10 +9497,12 @@
           mb.addBranch([jp.x, jpBy + jp.heightM - 0.06, jp.z], [jpNext.x, jnBy + jpNext.heightM - 0.06, jpNext.z], 0.026, 0.026, 4, smallPostTimberCol);
           mb.addLine([jp.x, jpBy + 1.45, jp.z], [jpNext.x, jnBy + 1.45, jpNext.z], steelWireCol);
 
-          // Cantilevered Jasmine Car-Shade Canopy projecting perpendicularly along inward normal (-0.2396, +0.9709) ~0.80m & ~1.55m into the garage car bay
+          // Cantilevered Jasmine Car-Shade Canopy projecting perpendicularly inward from the curved white curb boundary into the garage bay
           var midJx = (jp.x + jpNext.x) * 0.5, midJz = (jp.z + jpNext.z) * 0.5;
           var shadeY = (jpTopY + jnBy + jpNext.heightM) * 0.5 + 0.10;
-          var garInNx = -0.2396, garInNz = 0.9709;
+          var segDx = jpNext.x - jp.x, segDz = jpNext.z - jp.z;
+          var segLen = Math.hypot(segDx, segDz) || 1;
+          var garInNx = -segDz / segLen, garInNz = segDx / segLen;
           var carShadeX1 = midJx + garInNx * 0.80, carShadeZ1 = midJz + garInNz * 0.80;
           var carShadeX2 = midJx + garInNx * 1.55, carShadeZ2 = midJz + garInNz * 1.55;
           mb.addLine([midJx, shadeY - 0.08, midJz], [carShadeX2, shadeY + 0.12, carShadeZ2], steelWireCol);
@@ -9092,6 +9850,309 @@
     if (layerState.structures !== false) drawReserve(mb);
     var reserveEnd = (groundMesh.triangles.length + mb.triData.length) / 11;
 
+    // 4b. Paradise Explorer companions (3D ants, soil earthworms, giant kale umbrella canopy & kid-planted seeds)
+    if (state.companionCritters) {
+      var domeBedY = computeTerrainElevation(101.4, 17.5);
+      // Giant purple-stem kale umbrella canopy + ripe 3D strawberries right on the Dome raised bed (2.8 cm ant world!)
+      var domeBedBaseY = computeTerrainElevation(100.15, 18.85) + 0.39;
+      var kaleSpots = [
+        { x: 101.28, z: 17.42, s: 1.05, y: computeTerrainElevation(101.28, 17.42) },
+        { x: 101.56, z: 17.64, s: 0.92, y: computeTerrainElevation(101.56, 17.64) },
+        { x: 100.92, z: 17.58, s: 0.85, y: computeTerrainElevation(100.92, 17.58) },
+        // Elevated Dome bed kale forest umbrella right on the 0.40 m raised compost ring!
+        { x: 102.28, z: 18.18, s: 1.25, y: domeBedBaseY },
+        { x: 102.05, z: 17.62, s: 1.15, y: domeBedBaseY },
+        { x: 102.42, z: 18.85, s: 1.20, y: domeBedBaseY }
+      ];
+      kaleSpots.forEach(function (ks, kIdx) {
+        var ky = ks.y;
+        var stemH = 0.28 * ks.s;
+        mb.addCylinder(ks.x, ky, ks.z, 0.024 * ks.s, 0.017 * ks.s, stemH, 6, [0.46, 0.19, 0.44, 1.0], 0);
+        for (var lf = 0; lf < 6; lf++) {
+          var ang = (lf / 6) * Math.PI * 2 + kIdx * 0.5;
+          var lx = ks.x + Math.cos(ang) * 0.15 * ks.s;
+          var lz = ks.z + Math.sin(ang) * 0.15 * ks.s;
+          mb.addLeafCluster(lx, ky + stemH + 0.05 * ks.s, lz, 0.16 * ks.s, 0.055 * ks.s, 0.12 * ks.s, ang, -0.22, [0.15, 0.56, 0.26, 1.0], [0.30, 0.76, 0.34, 1.0]);
+          mb.addBox(ks.x + Math.cos(ang) * 0.08 * ks.s, ky + stemH * 0.90, ks.z + Math.sin(ang) * 0.08 * ks.s, 0.14 * ks.s, 0.013 * ks.s, 0.017 * ks.s, -ang, [0.54, 0.22, 0.48, 1.0], 0);
+        }
+      });
+
+      // Juicy ripe 3D strawberries nestled directly under the kale umbrella for ants & caterpillars!
+      var berrySpots = [
+        { x: 102.20, z: 18.32, y: domeBedBaseY },
+        { x: 101.96, z: 17.78, y: domeBedBaseY },
+        { x: 102.45, z: 18.62, y: domeBedBaseY },
+        { x: 101.32, z: 17.56, y: computeTerrainElevation(101.32, 17.56) }
+      ];
+      berrySpots.forEach(function (bs) {
+        mb.addLowPolySphere(bs.x, bs.y + 0.042, bs.z, 0.042, 0.050, 0.042, 3, 6, [0.92, 0.14, 0.20, 1.0], 0);
+        mb.addLowPolySphere(bs.x + 0.018, bs.y + 0.052, bs.z + 0.022, 0.008, 0.008, 0.008, 2, 4, [0.98, 0.88, 0.24, 1.0], 0);
+        mb.addLowPolySphere(bs.x - 0.020, bs.y + 0.048, bs.z + 0.018, 0.008, 0.008, 0.008, 2, 4, [0.98, 0.88, 0.24, 1.0], 0);
+        mb.addLowPolySphere(bs.x, bs.y + 0.088, bs.z, 0.032, 0.012, 0.032, 2, 5, [0.18, 0.62, 0.22, 1.0], 0);
+      });
+
+      // Giant glistening dew drops perched on purple-stem kale canopies & purple cabbages (macro ant world!)
+      var dewDrops = [
+        { x: 102.18, y: domeBedBaseY + 0.42, z: 18.14, r: 0.028 },
+        { x: 102.38, y: domeBedBaseY + 0.44, z: 18.24, r: 0.024 },
+        { x: 101.96, y: domeBedBaseY + 0.40, z: 17.64, r: 0.026 },
+        { x: 102.14, y: domeBedBaseY + 0.41, z: 17.54, r: 0.021 },
+        { x: 102.38, y: domeBedBaseY + 0.42, z: 18.92, r: 0.026 },
+        { x: 102.52, y: domeBedBaseY + 0.40, z: 18.78, r: 0.022 },
+        // Dew jewels perched on the 3 South purple cabbages
+        { x: 100.77, y: domeBedBaseY + 0.145, z: 21.00, r: 0.026 },
+        { x: 100.07, y: domeBedBaseY + 0.150, z: 21.09, r: 0.028 },
+        { x: 99.46, y: domeBedBaseY + 0.142, z: 20.98, r: 0.024 }
+      ];
+      dewDrops.forEach(function (dd) {
+        mb.addLowPolySphere(dd.x, dd.y, dd.z, dd.r, dd.r * 0.86, dd.r, 3, 6, [0.48, 0.88, 0.99, 0.90], 0);
+        mb.addLowPolySphere(dd.x - dd.r * 0.28, dd.y + dd.r * 0.36, dd.z - dd.r * 0.28, dd.r * 0.34, dd.r * 0.26, dd.r * 0.34, 2, 4, [0.97, 0.99, 1.0, 1.0], 0);
+      });
+
+      // Golden pheromone scent trail guiding ants from the brick mandala up the mosaic wall to the ripe strawberry!
+      var domeBaseY = computeTerrainElevation(100.15, 18.85);
+      var trailPts = [
+        [98.60, domeBaseY + 0.072, 19.06],
+        [99.02, domeBaseY + 0.072, 19.02],
+        [99.45, domeBaseY + 0.072, 18.92],
+        [99.88, domeBaseY + 0.072, 18.78],
+        [100.34, domeBaseY + 0.072, 18.66],
+        [100.78, domeBaseY + 0.072, 18.56],
+        [101.20, domeBaseY + 0.072, 18.48],
+        [101.58, domeBaseY + 0.072, 18.42],
+        [101.86, domeBaseY + 0.095, 18.36], // base of white mosaic wall
+        [101.87, domeBaseY + 0.205, 18.35], // climbing up the mosaic!
+        [101.87, domeBaseY + 0.315, 18.35],
+        [101.90, domeBaseY + 0.422, 18.34], // over the colorful coping rim!
+        [102.04, domeBedBaseY + 0.025, 18.33],
+        [102.14, domeBedBaseY + 0.025, 18.32]
+      ];
+      trailPts.forEach(function (tp, tIdx) {
+        var tr = (tIdx >= 8 && tIdx <= 11) ? 0.017 : 0.015;
+        mb.addLowPolySphere(tp[0], tp[1], tp[2], tr, tr * 0.72, tr, 2, 5, [0.99, 0.82, 0.26, 1.0], 0);
+      });
+
+      // Subtle golden treasure-hunt pearl markers directly beneath the 5 Mosaic Hunt motifs
+      var huntAnglesDeg = [136, 54, 94, 34, 74];
+      huntAnglesDeg.forEach(function (hDeg) {
+        var hRad = (hDeg * Math.PI) / 180;
+        var hR = 1.775;
+        mb.addLowPolySphere(
+          100.15 + Math.cos(hRad) * hR,
+          domeBaseY + 0.090,
+          18.85 + Math.sin(hRad) * hR,
+          0.026, 0.018, 0.026, 2, 6, [0.98, 0.82, 0.22, 1.0], 0
+        );
+      });
+
+      // Tiny companion ants scurrying along the kale/strawberry soil loop
+      var antCount = 6;
+      for (var ai = 0; ai < antCount; ai++) {
+        var aPhase = (ai / antCount) * Math.PI * 2;
+        var ax = 101.25 + Math.cos(aPhase) * 0.42;
+        var az = 17.52 + Math.sin(aPhase) * 0.32;
+        var ay = computeTerrainElevation(ax, az) + 0.012;
+        var aTri0 = (groundMesh.triangles.length + mb.triData.length) / 11;
+        var aLine0 = (groundMesh.lines.length + mb.lineData.length) / 7;
+        var antCol = ai % 2 === 0 ? [0.16, 0.08, 0.05, 1.0] : [0.32, 0.12, 0.06, 1.0];
+        // Segmented body: gaster + thorax + head (sized ~4.5 cm hero-scale so clearly readable at ant eye level)
+        mb.addLowPolySphere(ax, ay, az - 0.022, 0.013, 0.010, 0.016, 2, 4, antCol, 0);
+        mb.addLowPolySphere(ax, ay, az, 0.008, 0.007, 0.011, 2, 4, antCol, 0);
+        mb.addLowPolySphere(ax, ay + 0.002, az + 0.018, 0.009, 0.008, 0.009, 2, 4, antCol, 0);
+        var antObj = wildlife.plan('beetle', 'companion-ant-' + ai, ax, ay, az, (ai + 1) * 0.17, [], wildlifeFloor, [], 1.0);
+        if (antObj) {
+          antObj.legs = [0, 1, 2, 3].map(function (seg) {
+            var p0 = aPhase + seg * (Math.PI / 2);
+            var p1 = p0 + Math.PI / 2;
+            var fx = 101.25 + Math.cos(p0) * 0.42, fz = 17.52 + Math.sin(p0) * 0.32;
+            var tx = 101.25 + Math.cos(p1) * 0.42, tz = 17.52 + Math.sin(p1) * 0.32;
+            var fy = computeTerrainElevation(fx, fz) + 0.012;
+            var ty = computeTerrainElevation(tx, tz) + 0.012;
+            return {
+              from: { x: fx, y: fy, z: fz, type: '' },
+              to: { x: tx, y: ty, z: tz, type: '' },
+              start: seg * 2.2,
+              travel: 1.9,
+              pause: 0.3,
+              heading: Math.atan2(tx - fx, tz - fz),
+              heights: [fy, (fy + ty) * 0.5, ty],
+              fast: false,
+              bend: 0
+            };
+          });
+          antObj.duration = 8.8;
+          antObj.elapsed = (ai * 1.45) % 8.8;
+          antObj.leg = Math.floor(antObj.elapsed / 2.2) % 4;
+          antObj.target = pickTargets.length;
+          antObj.labelOffset = 0.08;
+          antObj.tri = aTri0;
+          antObj.triEnd = (groundMesh.triangles.length + mb.triData.length) / 11;
+          antObj.line = aLine0;
+          antObj.lineEnd = (groundMesh.lines.length + mb.lineData.length) / 7;
+          animals.push(antObj);
+          pickTargets.push({
+            type: 'bio',
+            id: 'companion-ant-' + ai,
+            label: 'Formiga da Horta / Garden Ant',
+            x: ax, y: ay + 0.08, bodyY: ay, z: az,
+            color: '#f59e0b'
+          });
+        }
+      }
+
+      // Vertical wall-climbing ants marching up the purple-stem kale stalk!
+      for (var ca = 0; ca < 3; ca++) {
+        var cStemX = 101.28, cStemZ = 17.44;
+        var cBaseY = computeTerrainElevation(cStemX, cStemZ);
+        var cTri0 = (groundMesh.triangles.length + mb.triData.length) / 11;
+        var cLine0 = (groundMesh.lines.length + mb.lineData.length) / 7;
+        var cCol = [0.22, 0.09, 0.05, 1.0];
+        mb.addLowPolySphere(cStemX, cBaseY + 0.06, cStemZ - 0.015, 0.011, 0.014, 0.010, 2, 4, cCol, 0);
+        mb.addLowPolySphere(cStemX, cBaseY + 0.08, cStemZ, 0.008, 0.010, 0.008, 2, 4, cCol, 0);
+        mb.addLowPolySphere(cStemX, cBaseY + 0.098, cStemZ + 0.006, 0.009, 0.009, 0.009, 2, 4, cCol, 0);
+        var climbAnt = wildlife.plan('beetle', 'climbing-ant-' + ca, cStemX, cBaseY + 0.08, cStemZ, (ca + 5) * 0.19, [], wildlifeFloor, [], 1.0);
+        if (climbAnt) {
+          climbAnt.legs = [
+            {
+              from: { x: cStemX, y: cBaseY + 0.02, z: cStemZ, type: '' },
+              to: { x: cStemX, y: cBaseY + 0.28, z: cStemZ, type: '' },
+              start: 0, travel: 2.8, pause: 0.2, heading: 0,
+              heights: [cBaseY + 0.02, cBaseY + 0.15, cBaseY + 0.28], fast: false, bend: 0
+            },
+            {
+              from: { x: cStemX, y: cBaseY + 0.28, z: cStemZ, type: '' },
+              to: { x: cStemX, y: cBaseY + 0.02, z: cStemZ, type: '' },
+              start: 3.0, travel: 2.6, pause: 0.2, heading: Math.PI,
+              heights: [cBaseY + 0.28, cBaseY + 0.15, cBaseY + 0.02], fast: false, bend: 0
+            }
+          ];
+          climbAnt.duration = 5.8;
+          climbAnt.elapsed = (ca * 1.9) % 5.8;
+          climbAnt.leg = climbAnt.elapsed < 3.0 ? 0 : 1;
+          climbAnt.target = pickTargets.length;
+          climbAnt.labelOffset = 0.07;
+          climbAnt.tri = cTri0;
+          climbAnt.triEnd = (groundMesh.triangles.length + mb.triData.length) / 11;
+          climbAnt.line = cLine0;
+          climbAnt.lineEnd = (groundMesh.lines.length + mb.lineData.length) / 7;
+          animals.push(climbAnt);
+          pickTargets.push({
+            type: 'bio',
+            id: 'climbing-ant-' + ca,
+            label: 'Formiga Escaladora / Climbing Ant',
+            x: cStemX, y: cBaseY + 0.16, bodyY: cBaseY + 0.08, z: cStemZ,
+            color: '#fbbf24'
+          });
+        }
+      }
+
+      // Gentle pinkish earthworms wriggling near the moist strawberry & kale soil
+      for (var wi = 0; wi < 3; wi++) {
+        var wx = 100.95 + wi * 0.32;
+        var wz = 17.38 + (wi % 2) * 0.24;
+        var wy = computeTerrainElevation(wx, wz) + 0.011;
+        var wCol = [0.84, 0.46, 0.44, 1.0];
+        var wTri0 = (groundMesh.triangles.length + mb.triData.length) / 11;
+        var wLine0 = (groundMesh.lines.length + mb.lineData.length) / 7;
+        for (var ws = 0; ws < 5; ws++) {
+          mb.addLowPolySphere(wx + Math.sin(ws * 0.9) * 0.016, wy, wz + (ws - 2) * 0.022, 0.010, 0.008, 0.014, 2, 4, wCol, 0);
+        }
+        var wormObj = wildlife.plan('caterpillar', 'companion-worm-' + wi, wx, wy, wz, (wi + 3) * 0.21, [], wildlifeFloor, [], 1.0);
+        if (wormObj) {
+          wormObj.legs = [0, 1].map(function (seg) {
+            var dirS = seg === 0 ? 1 : -1;
+            var fx = wx, fz = wz - dirS * 0.14;
+            var tx = wx + dirS * 0.04, tz = wz + dirS * 0.14;
+            return {
+              from: { x: fx, y: wy, z: fz, type: '' },
+              to: { x: tx, y: wy, z: tz, type: '' },
+              start: seg * 4.5,
+              travel: 3.8,
+              pause: 0.7,
+              heading: Math.atan2(tx - fx, tz - fz),
+              heights: [wy, wy],
+              fast: false,
+              bend: 0.04
+            };
+          });
+          wormObj.duration = 9.0;
+          wormObj.elapsed = wi * 2.1;
+          wormObj.leg = Math.floor(wormObj.elapsed / 4.5) % 2;
+          wormObj.target = pickTargets.length;
+          wormObj.labelOffset = 0.08;
+          wormObj.tri = wTri0;
+          wormObj.triEnd = (groundMesh.triangles.length + mb.triData.length) / 11;
+          wormObj.line = wLine0;
+          wormObj.lineEnd = (groundMesh.lines.length + mb.lineData.length) / 7;
+          animals.push(wormObj);
+          pickTargets.push({
+            type: 'bio',
+            id: 'companion-worm-' + wi,
+            label: 'Minhoca Amiga / Garden Worm',
+            x: wx, y: wy + 0.08, bodyY: wy, z: wz,
+            color: '#fb7185'
+          });
+        }
+      }
+      void domeBedY;
+    }
+
+    // Kid-planted custom seeds that grow dynamically with state.growthYear (2020 -> 2035)
+    var customSeeds = Array.isArray(state.customSeeds) ? state.customSeeds : [];
+    var curYear = Number(state.growthYear) || 2026;
+    for (var si = 0; si < customSeeds.length; si++) {
+      var sd = customSeeds[si];
+      if (!sd || !Number.isFinite(Number(sd.x)) || !Number.isFinite(Number(sd.z))) continue;
+      var sx = Number(sd.x), sz = Number(sd.z);
+      var sy = computeTerrainElevation(sx, sz);
+      var age = curYear - (Number(sd.plantedYear) || 2026);
+      // Soil mound + tiny planting marker
+      mb.addLowPolySphere(sx, sy + 0.02, sz, 0.24, 0.09, 0.24, 2, 6, [0.34, 0.22, 0.14, 1.0], 0);
+      mb.addBox(sx + 0.18, sy, sz + 0.14, 0.03, 0.28, 0.015, 0.2, [0.92, 0.80, 0.52, 1.0], 0);
+      if (age >= 0) {
+        var g = Math.min(1.0, (age + 0.45) / 6.0);
+        if (sd.kind === 'sunflower') {
+          var sfH = 0.28 + g * 1.45;
+          mb.addCylinder(sx, sy, sz, 0.03 + g * 0.02, 0.02, sfH, 5, [0.22, 0.58, 0.20, 1.0], 0);
+          mb.addLowPolySphere(sx, sy + sfH, sz, 0.12 + g * 0.18, 0.06 + g * 0.06, 0.12 + g * 0.18, 2, 6, [0.98, 0.82, 0.14, 1.0], 2.0);
+          mb.addLowPolySphere(sx, sy + sfH + 0.02, sz, 0.06 + g * 0.08, 0.04, 0.06 + g * 0.08, 2, 5, [0.32, 0.18, 0.09, 1.0], 0);
+        } else if (sd.kind === 'strawberry') {
+          var sbS = 0.18 + g * 0.34;
+          mb.addLeafCluster(sx, sy + 0.06, sz, sbS, sbS * 0.65, sbS, 0.4, 0.0, [0.16, 0.56, 0.24, 1.0], [0.26, 0.72, 0.32, 1.0]);
+          if (age >= 1) {
+            mb.addLowPolySphere(sx + sbS * 0.45, sy + 0.09, sz + sbS * 0.25, 0.045, 0.055, 0.045, 2, 5, [0.94, 0.16, 0.24, 1.0], 0);
+            mb.addLowPolySphere(sx - sbS * 0.35, sy + 0.08, sz - sbS * 0.3, 0.042, 0.052, 0.042, 2, 5, [0.94, 0.16, 0.24, 1.0], 0);
+          }
+        } else if (sd.kind === 'kale') {
+          var klS = 0.20 + g * 0.46;
+          mb.addCylinder(sx, sy, sz, 0.025, 0.018, klS * 0.55, 5, [0.48, 0.20, 0.44, 1.0], 0);
+          mb.addLeafCluster(sx, sy + klS * 0.55, sz, klS * 0.68, klS * 0.36, klS * 0.68, si * 0.7, 0.0, [0.15, 0.56, 0.28, 1.0], [0.30, 0.76, 0.36, 1.0]);
+        } else if (sd.kind === 'araucaria') {
+          var arH = 0.45 + g * 4.4;
+          mb.addCylinder(sx, sy, sz, 0.05 + g * 0.11, 0.03 + g * 0.05, arH, 6, [0.36, 0.24, 0.16, 1.0], 0);
+          var arR = 0.30 + g * 1.45;
+          mb.addLeafCluster(sx, sy + arH, sz, arR, 0.18 + g * 0.28, arR, 0.2, 0.0, [0.12, 0.40, 0.22, 1.0], [0.20, 0.56, 0.28, 1.0]);
+        } else {
+          // Orange / citrus tree
+          var orH = 0.38 + g * 2.25;
+          var orR = 0.24 + g * 0.95;
+          mb.addCylinder(sx, sy, sz, 0.04 + g * 0.07, 0.025 + g * 0.04, orH * 0.68, 6, [0.40, 0.28, 0.18, 1.0], 0);
+          mb.addLeafCluster(sx, sy + orH * 0.78, sz, orR, orR * 0.72, orR, si * 0.9, 0.0, [0.16, 0.50, 0.20, 1.0], [0.28, 0.68, 0.26, 1.0]);
+          if (age >= 2) {
+            mb.addLowPolySphere(sx + orR * 0.55, sy + orH * 0.72, sz, 0.08, 0.08, 0.08, 2, 5, [0.98, 0.54, 0.08, 1.0], 0);
+            mb.addLowPolySphere(sx - orR * 0.48, sy + orH * 0.85, sz + orR * 0.32, 0.075, 0.075, 0.075, 2, 5, [0.98, 0.54, 0.08, 1.0], 0);
+          }
+        }
+      }
+      pickTargets.push({
+        type: 'bio',
+        id: 'kid-seed-' + sd.id,
+        label: sd.label || 'Minha Muda',
+        x: sx, y: sy + 0.55, bodyY: sy + 0.3, z: sz,
+        color: '#34d399'
+      });
+    }
+
     // 5. Flush deferred terrain-hugging ground shadows (AFTER all opaque patios, pavements & curbs!), then see-through window glass & Dome film!
     mb.flushGroundShadows();
     for (var dwq = 0; dwq < deferredWindowQuads.length; dwq++) {
@@ -9404,6 +10465,10 @@
     'uniform vec3 uEye;',
     'uniform vec4 uInspect;',
     'uniform vec3 uSkyBg;',
+    'uniform vec3 uSkyMid;',
+    'uniform vec3 uSkyHorizon;',
+    'uniform vec3 uSunGlow;',
+    'uniform float uTwilightGlow;',
     'uniform float uNightBlend;',
     'uniform float uTime;',
     'void main() {',
@@ -9425,7 +10490,8 @@
     '      diffuse = mix(diffuse, vec3(0.76, 0.38, 0.075) * (0.5 + diffuse.g), vColor.a);',
     '      light = vColor.b;',
     '    }',
-    '    vec3 sky = mix(vec3(0.66,0.71,0.74), vec3(0.12,0.17,0.29), uNightBlend);',
+    '    vec3 daySky = mix(vec3(0.66,0.71,0.74), uSkyMid * 0.90 + vec3(0.12,0.04,0.03), uTwilightGlow * 0.44);',
+    '    vec3 sky = mix(daySky, vec3(0.12,0.17,0.29), uNightBlend * (1.0 - uTwilightGlow * 0.45));',
     '    gl_FragColor = vec4(diffuse * light * (sky + (0.16 + exposure * 0.57) * uSunColor), 1.0);',
     '    return;',
     '  }',
@@ -9455,9 +10521,107 @@
     '    float detail = texture2D(uStone, uv / 2.3).a - 0.5;',
     '    float grain = 0.22*mottling + 0.32*grit + 0.34*detail;',
     '    vec3 rock = vColor.rgb;',
-    // Reuse the mipmapped stone noise for the measured earth courses (21),
-    // vertical boards (22) and workshop hardwood (23). No scan textures.
-    '    if (vMatFlag > 20.5) {',
+    // Extended real-world procedural materials (24..33) calibrated to Dec-21 4K low-hover frames
+    // using the single mipmapped uStone noise/Voronoi texture (zero external image loads!).
+    '    if (vMatFlag > 23.5) {',
+    '      if (vMatFlag < 24.5) {',
+    // 24: Living sunlit Paraíso lawn & orchard turf (multi-scale chlorophyll patches + micro-blade grain)
+    '        float macroG = texture2D(uStone, vWorldPos.xz / 44.0).a - 0.5;',
+    '        float tuftG = texture2D(uStone, vWorldPos.xz / 7.5).a - 0.5;',
+    '        float bladeG = texture2D(uStone, vWorldPos.xz / 1.35 + vec2(mottling, grit) * 0.04).a - 0.5;',
+    '        vec3 lushTone = mix(rock * vec3(0.84, 0.94, 0.80), rock * vec3(1.22, 1.15, 0.86), clamp(0.5 + macroG * 1.15 + tuftG * 0.55, 0.0, 1.0));',
+    '        rock = mix(lushTone, vec3(0.32, 0.25, 0.16), smoothstep(0.30, 0.48, -tuftG - macroG * 0.5) * 0.22);',
+    '        grain = 0.24 * tuftG + 0.30 * bladeG + 0.14 * detail;',
+    '      } else if (vMatFlag < 25.5) {',
+    // 25: Corrugated galvanized metal / weathered fiber-cement roof (14cm sinusoidal ribs + rainwater streaks)
+    '        vec2 rTan = normalize(vec2(-n.z, n.x) + vec2(0.0001, 0.0));',
+    '        float uRib = dot(vWorldPos.xz, rTan);',
+    '        float rib = sin(uRib * 44.0);',
+    '        float streak = texture2D(uStone, vec2(uRib * 0.42, vWorldPos.y * 0.08)).a - 0.5;',
+    '        float spec = pow(max(dot(reflect(-uSunDir, n), normalize(uEye - vWorldPos)), 0.0), 14.0) * 0.22;',
+    '        rock = rock * (1.0 + 0.11 * rib + 0.18 * streak) + vec3(spec) * (0.6 + 0.4 * rib) * (1.0 - uNightBlend);',
+    '        grain = 0.22 * detail + 0.16 * grit;',
+    '      } else if (vMatFlag < 26.5) {',
+    // 26: Monocrystalline photovoltaic solar panel cells (6x12 silver busbar grid + grazing sky glint)
+    '        vec2 pH = mat2(0.9964, 0.0849, -0.0849, 0.9964) * (vWorldPos.xz - vec2(91.85, 22.75));',
+    '        float cellU = abs(fract(pH.y * 5.8) - 0.5);',
+    '        float cellV = abs(fract(vWorldPos.y * 6.4) - 0.5);',
+    '        float bus = max(smoothstep(0.455, 0.495, cellU), smoothstep(0.465, 0.495, cellV));',
+    '        float fres = pow(1.0 - max(dot(n, normalize(uEye - vWorldPos)), 0.0), 2.6);',
+    '        rock = mix(rock, vec3(0.74, 0.80, 0.88), bus * 0.58) + mix(vec3(0.16, 0.24, 0.34), vec3(0.03, 0.05, 0.10), uNightBlend) * fres;',
+    '        grain = 0.08 * grit;',
+    '      } else if (vMatFlag < 27.5) {',
+    // 27: Horizontal stained timber lap-siding (~18cm boards + recessed shadow bevel + horizontal grain)
+    '        float uWall = dot(vWorldPos.xz, normalize(vec2(-n.z, n.x) + vec2(0.0001, 0.0)));',
+    '        float course = vWorldPos.y * 5.65;',
+    '        float bId = floor(course);',
+    '        float seam = 1.0 - smoothstep(0.0, 0.10, fract(course));',
+    '        float bTone = texture2D(uStone, vec2(bId * 0.137, uWall * 0.025)).a - 0.5;',
+    '        float woodF = texture2D(uStone, vec2(uWall / 14.0, vWorldPos.y * 3.8 + mottling * 0.04)).a - 0.5;',
+    '        rock = rock * (1.0 + 0.18 * bTone - 0.34 * seam);',
+    '        grain = 0.22 * woodF + 0.12 * detail;',
+    '      } else if (vMatFlag < 28.5) {',
+    // 28: Weathered wooden plank decking & soffit boards (~16cm parallel planks)
+    '        vec2 dP = vWorldPos.xz;',
+    '        float pCoord = dP.y * 6.1;',
+    '        float pId = floor(pCoord);',
+    '        float pGap = 1.0 - smoothstep(0.0, 0.09, fract(pCoord));',
+    '        float pVar = texture2D(uStone, vec2(pId * 0.19, dP.x * 0.05)).a - 0.5;',
+    '        float pGrain = texture2D(uStone, vec2(dP.x / 9.0, dP.y * 2.8)).a - 0.5;',
+    '        rock = rock * (1.0 + 0.17 * pVar - 0.36 * pGap);',
+    '        grain = 0.24 * pGrain + 0.15 * detail;',
+    '      } else if (vMatFlag < 29.5) {',
+    // 29: Sparkling crushed-glass mosaic curb border (South Terrace front rim!)
+    '        vec2 mCell = floor(vWorldPos.xz * 26.0);',
+    '        float h1 = fract(sin(dot(mCell, vec2(12.9898, 78.233))) * 43758.5453);',
+    '        float h2 = fract(sin(dot(mCell, vec2(39.346, 11.135))) * 24634.6345);',
+    '        vec3 chip = h1 < 0.25 ? vec3(0.14, 0.58, 0.78) : (h1 < 0.50 ? vec3(0.86, 0.89, 0.92) : (h1 < 0.75 ? vec3(0.24, 0.66, 0.52) : vec3(0.76, 0.56, 0.24)));',
+    '        rock = mix(vec3(0.46, 0.44, 0.42), chip, smoothstep(0.22, 0.55, h2));',
+    '        grain = 0.25 * detail;',
+    '      } else if (vMatFlag < 30.5) {',
+    // 30: Rustic river-stone & basalt masonry in pale mortar (West Subsolo wall!)
+    '        vec2 wUV = vec2(dot(vWorldPos.xz, normalize(vec2(-n.z, n.x) + vec2(0.0001, 0.0))), vWorldPos.y);',
+    '        vec3 pat = texture2D(uStone, (wUV + vec2(mottling, grit) * 0.015) * 0.38).rgb;',
+    '        rock = mix(vec3(0.72, 0.70, 0.65), rock * (0.68 + 0.62 * pat.g), smoothstep(0.12, 0.42, pat.r + 0.18));',
+    '        grain = 0.32 * grit + 0.26 * detail;',
+    '      } else if (vMatFlag < 31.5) {',
+    // 31: Compacted red-clay & gravel dirt road (Estrada Leste!)
+    '        float dust = texture2D(uStone, vWorldPos.xz / 24.0).a - 0.5;',
+    '        float grav = texture2D(uStone, vWorldPos.xz / 1.4).a - 0.5;',
+    '        rock = mix(rock * 0.86, rock * vec3(1.18, 1.12, 1.02), clamp(0.5 + dust * 1.1, 0.0, 1.0));',
+    '        grain = 0.28 * grit + 0.34 * grav;',
+    '      } else if (vMatFlag < 32.5) {',
+    // 32: Flowing ochre-brown River / Reservoir water with animated capillary ripples & sunset sky Fresnel
+    '        vec3 vDir = normalize(uEye - vWorldPos);',
+    '        float w1 = sin(vWorldPos.x * 0.42 + vWorldPos.z * 0.18 + uTime * 1.15);',
+    '        float w2 = sin(vWorldPos.x * 0.95 - vWorldPos.z * 0.68 - uTime * 0.85);',
+    '        float rip = texture2D(uStone, vWorldPos.xz / 28.0 + vec2(uTime * 0.006, 0.0)).a - 0.5;',
+    '        float fres = pow(1.0 - max(dot(n, vDir), 0.0), 2.5);',
+    '        vec3 reflDir = reflect(-vDir, n);',
+    '        vec2 rh = normalize(reflDir.xz + vec2(0.0001, 0.0));',
+    '        vec2 sh = normalize(uSunDir.xz + vec2(0.0001, 0.0));',
+    '        float reflSun = pow(clamp(dot(rh, sh) * 0.5 + 0.5, 0.0, 1.0), 2.2);',
+    '        vec3 baseSkyRefl = mix(vec3(0.68, 0.74, 0.80), vec3(0.10, 0.14, 0.24), uNightBlend);',
+    '        vec3 sunsetRefl = mix(mix(uSkyBg, uSkyMid, 0.65), mix(uSkyHorizon, uSunGlow, 0.35), reflSun * 0.78 + 0.18 * (0.5 + 0.5 * w1));',
+    '        vec3 skyRefl = mix(baseSkyRefl, sunsetRefl * (0.94 + 0.10 * w2), uTwilightGlow * 0.88);',
+    '        float reflGlint = pow(max(0.0, dot(rh, sh)), 18.0) * (0.28 + 0.22 * w1) * uTwilightGlow;',
+    '        rock = mix(rock * (1.0 + 0.05 * w1 + 0.03 * w2 + 0.12 * rip), skyRefl, clamp(fres * 0.62 + 0.12 + uTwilightGlow * 0.18, 0.0, 0.86)) + uSunGlow * reflGlint;',
+    '        grain = 0.06 * rip;',
+    '      } else {',
+    // 33: Surrounding Atlantic Forest canopy & rolling hillside pastures
+    '        float hillsM = texture2D(uStone, vWorldPos.xz / 72.0).a - 0.5;',
+    '        float crownN = texture2D(uStone, vWorldPos.xz / 11.5).a - 0.5;',
+    '        float leafN = texture2D(uStone, vWorldPos.xz / 3.2).a - 0.5;',
+    '        if (vColor.g < 0.31) {',
+    '          rock = mix(rock * 0.55, rock * vec3(1.42, 1.38, 0.98), clamp(0.5 + crownN * 1.25 + hillsM * 0.6, 0.0, 1.0));',
+    '          grain = 0.32 * leafN + 0.22 * crownN;',
+    '        } else {',
+    '          float contourRow = sin((vWorldPos.x * 0.35 + vWorldPos.z * 0.92) * 1.4) * 0.014;',
+    '          rock = rock * (1.0 + 0.24 * hillsM + contourRow);',
+    '          grain = 0.24 * leafN + 0.16 * crownN;',
+    '        }',
+    '      }',
+    '    } else if (vMatFlag > 20.5) {',
     '      vec2 p = vec2(dot(vWorldPos.xz, vec2(-n.z,n.x)), vWorldPos.y);',
     '      if (abs(n.y) > 0.8) p = vWorldPos.xz;',
     '      if (vMatFlag < 21.5) {',
@@ -9474,8 +10638,13 @@
     '      vec2 ground = vWorldPos.xz + vec2(mottling,grit)*0.009;',
     '      vec2 tile = vMatFlag < 12.5 ? ground : mat2(0.71,0.71,-0.71,0.71)*ground;',
     '      vec3 pattern = texture2D(uStone, tile*0.25).rgb;',
-    '      rock = vMatFlag < 12.5 ? mix(vec3(0.39,0.36,0.34), rock, pattern.r) * pattern.g * 1.51',
-    '                             : rock * pattern.b * 1.27;',
+    '      if (vMatFlag < 12.5) {',
+    '        float jointMoss = smoothstep(0.45, 0.26, pattern.g) * smoothstep(-0.08, 0.25, mottling);',
+    '        vec3 jointCol = mix(vec3(0.44, 0.41, 0.37), vec3(0.26, 0.37, 0.20), jointMoss * 0.55);',
+    '        rock = mix(jointCol, rock, pattern.r) * pattern.g * 1.54;',
+    '      } else {',
+    '        rock = rock * pattern.b * 1.29;',
+    '      }',
     '    } else if (vMatFlag > 17.5) {',
     // Square drive setts follow the wall tangent in both the bay and the ramp.
     '      vec2 p = mat2(0.9709,-0.2397,0.2397,0.9709)*(vWorldPos.xz-vec2(88.0,41.30));',
@@ -9514,7 +10683,13 @@
     '    }',
     '    float sky = (0.69 + 0.15*n.y) * (1.0 - 0.79*uNightBlend);',
     '    vec3 light = vec3(sky) + max(dot(n,uSunDir),0.0) * 0.51*uSunColor;',
-    '    gl_FragColor = vec4(rock * (1.0 + grain) * light, 1.0);',
+    '    vec3 shaded = rock * (1.0 + grain) * light;',
+    // Subtle Santa Catarina valley aerial perspective mist for distant River & mountain ridges (>130m)
+    '    float camDist = distance(uEye, vWorldPos);',
+    '    float mist = smoothstep(135.0, 360.0, camDist) * 0.42;',
+    '    vec3 mistCol = mix(uSkyBg * 1.08 + vec3(0.05, 0.07, 0.09), uSkyHorizon * 0.88, uTwilightGlow * 0.72);',
+    '    mistCol = mix(mistCol, uSkyBg, uNightBlend * (1.0 - uTwilightGlow * 0.65));',
+    '    gl_FragColor = vec4(mix(shaded, mistCol, mist), vColor.a);',
     '    return;',
     '  }',
     '  if (vMatFlag > 2.5) {',
@@ -9534,9 +10709,11 @@
     '  vec3 baseCol = vColor.rgb;',
     '  if (vMatFlag > 0.5 && vMatFlag < 1.5) {',
     '    float shimmer = 0.08 * sin(vWorldPos.x * 4.0 + vWorldPos.z * 3.5 + uTime * 3.2);',
-    '    baseCol += vec3(shimmer * 0.5, shimmer, shimmer * 1.1);',
+    '    vec3 pondTint = mix(vec3(0.5, 1.0, 1.1), uSkyHorizon * 1.35, uTwilightGlow * 0.68);',
+    '    baseCol = mix(baseCol, baseCol * 0.65 + uSkyMid * 0.42, uTwilightGlow * 0.34) + pondTint * shimmer;',
     '  }',
-    '  vec3 lit = baseCol * (hemi * mix(vec3(0.88, 0.93, 1.0), vec3(0.32, 0.38, 0.58), uNightBlend) + stepped * uSunColor);',
+    '  vec3 dayHemi = mix(vec3(0.88, 0.93, 1.0), mix(uSkyMid, uSkyHorizon, 0.35), uTwilightGlow * 0.42);',
+    '  vec3 lit = baseCol * (hemi * mix(dayHemi, vec3(0.32, 0.38, 0.58), uNightBlend * (1.0 - uTwilightGlow * 0.42)) + stepped * uSunColor);',
     '  gl_FragColor = vec4(lit, vColor.a);',
     '}'
   ].join('\n');
@@ -9593,19 +10770,44 @@
   var SKY_FRAG_SRC = [
     'precision highp float;',
     'varying vec2 vSky;',
-    'uniform vec3 uForward, uRight, uUp, uSunDir, uSkyBg;',
-    'uniform float uAspect, uDaylight;',
+    'uniform vec3 uForward, uRight, uUp, uSunDir, uSkyBg, uSkyMid, uSkyHorizon, uSunGlow;',
+    'uniform float uAspect, uDaylight, uTwilightGlow, uAfterglow, uTime;',
     'void main(){',
     ' vec3 ray=normalize(uForward + 0.554309*(vSky.x*uAspect*uRight + vSky.y*uUp));',
-    ' float horizon=pow(1.0-clamp(abs(ray.y),0.0,1.0),3.0);',
-    ' vec3 color=mix(uSkyBg, uSkyBg*1.25+vec3(0.08,0.055,0.01)*uDaylight, horizon*0.65);',
+    ' float elev=clamp(ray.y,0.0,1.0);',
+    ' vec3 horizRay=normalize(vec3(ray.x,0.0,ray.z)+vec3(0.0001,0.0,0.0));',
+    ' vec3 horizSun=normalize(vec3(uSunDir.x,0.0,uSunDir.z)+vec3(0.0001,0.0,0.0));',
+    ' float sunAz=clamp(dot(horizRay,horizSun)*0.5+0.5,0.0,1.0);',
+    ' float midBand=smoothstep(0.0,0.18,elev)*(1.0-smoothstep(0.24,0.62,elev));',
+    ' float horizonBand=pow(1.0-elev,2.8);',
+    ' vec3 grad=mix(uSkyBg,uSkyMid,midBand*(0.55+0.40*uTwilightGlow));',
+    ' vec3 color=mix(grad,uSkyHorizon,horizonBand*(0.62+0.34*uTwilightGlow));',
+    ' float warmFan=pow(sunAz,2.2)*pow(1.0-elev,1.55);',
+    ' color=mix(color,mix(uSkyHorizon,uSunGlow,0.42),warmFan*uTwilightGlow*0.62);',
+    ' float antiGlow=pow(1.0-sunAz,1.8)*(1.0-smoothstep(0.0,0.45,elev));',
+    ' color=mix(color,uSkyMid*vec3(0.86,0.78,1.08),antiGlow*uAfterglow*0.26);',
+    ' if(ray.y>0.012){',
+    '  vec2 cUv=ray.xz/(ray.y+0.16);',
+    '  vec2 drift=vec2(uTime*0.008,-uTime*0.004);',
+    '  float w1=sin(cUv.x*1.35+cUv.y*2.4+drift.x)*0.5+0.5;',
+    '  float w2=sin(cUv.x*3.1-cUv.y*5.2+drift.y+w1*1.4)*0.5+0.5;',
+    '  float w3=sin(cUv.x*0.75-cUv.y*9.5+w2*1.1+drift.x*0.5)*0.5+0.5;',
+    '  float streaks=smoothstep(0.46,0.88,w1*0.42+w2*0.33+w3*0.25);',
+    '  float cloudMask=streaks*smoothstep(0.012,0.11,ray.y)*(1.0-smoothstep(0.48,0.92,ray.y));',
+    '  vec3 litCloud=mix(uSkyMid*1.08,mix(uSkyHorizon,uSunGlow,0.38)*1.06,pow(sunAz,1.4));',
+    '  vec3 cloudCol=mix(vec3(0.95,0.96,0.99),litCloud,clamp(uTwilightGlow*1.15,0.0,1.0));',
+    '  float cloudAlpha=cloudMask*mix(0.18*uDaylight,0.68,uTwilightGlow);',
+    '  color=mix(color,cloudCol,cloudAlpha);',
+    ' }',
     ' float facing=dot(ray,uSunDir);',
     // Slightly enlarged disc (1.2° radius) stays legible on a phone; its center is astronomical.
     ' float disc=smoothstep(0.99970,0.99986,facing);',
-    ' float glow=pow(max(0.0,facing),180.0)*0.3;',
+    ' float glow=pow(max(0.0,facing),160.0)*0.34;',
+    ' float afterFan=pow(max(0.0,dot(ray,normalize(vec3(uSunDir.x,max(uSunDir.y,-0.02),uSunDir.z)))),14.0)*0.24;',
     ' float above=smoothstep(-0.0145,0.006,uSunDir.y);',
-    ' color+=vec3(1.0,0.70,0.26)*(disc*1.7+glow)*above;',
-    ' gl_FragColor=vec4(color,1.0);',
+    ' color+=uSunGlow*(disc*1.65+glow)*above;',
+    ' color+=mix(uSkyHorizon,uSunGlow,0.45)*afterFan*uTwilightGlow*(1.0-elev*0.65);',
+    ' gl_FragColor=vec4(clamp(color,0.0,1.0),1.0);',
     '}'
   ].join('\n');
 
@@ -9652,7 +10854,7 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
       skyPosition = gl.getAttribLocation(skyProg, 'aSkyPosition');
-      ['uForward', 'uRight', 'uUp', 'uSunDir', 'uSkyBg', 'uAspect', 'uDaylight'].forEach(function (name) {
+      ['uForward', 'uRight', 'uUp', 'uSunDir', 'uSkyBg', 'uSkyMid', 'uSkyHorizon', 'uSunGlow', 'uAspect', 'uDaylight', 'uTwilightGlow', 'uAfterglow', 'uTime'].forEach(function (name) {
         skyUniforms[name] = gl.getUniformLocation(skyProg, name);
       });
       triProg = createProgram(gl, VERT_SRC, FRAG_SRC);
@@ -9676,7 +10878,7 @@
       gl.uniform1i(gl.getUniformLocation(triProg, 'uStone'), 1);
       gl.activeTexture(gl.TEXTURE0);
       lineProg = createProgram(gl, LINE_VERT_SRC, LINE_FRAG_SRC);
-      triLoc = locations(triProg, 'aPos aNormal aColor aMatFlag uViewProj uEye uInspect uSunDir uSunColor uSkyBg uNightBlend uTime uHeartbeat uOrigin uPose uAction');
+      triLoc = locations(triProg, 'aPos aNormal aColor aMatFlag uViewProj uEye uInspect uSunDir uSunColor uSkyBg uSkyMid uSkyHorizon uSunGlow uTwilightGlow uNightBlend uTime uHeartbeat uOrigin uPose uAction');
       lineLoc = locations(lineProg, 'aPos aColor uViewProj uOrigin uPose uAction');
       triBuf = gl.createBuffer();
       lineBuf = gl.createBuffer();
@@ -9718,6 +10920,29 @@
       floorLevel: 0,
       yawRad: (WALK_PRESETS[0].yawDeg * Math.PI) / 180,
       pitchRad: (WALK_PRESETS[0].pitchDeg * Math.PI) / 180
+    };
+
+    // Optional organism-perspective override for Paradise Explorer shapeshifting
+    var creatureProfile = null;
+    var creatureEyeY = null;
+    var creatureWalkPhase = 0;
+    var creatureJumpY = 0;
+    var creatureJumpVy = 0;
+    var creatureClimbY = 0;
+    var creatureIsClimbing = false;
+    var creatureVertInput = 0; // +1 hold Space/Up (fly high), -1 hold Shift/Down (descend)
+    // Playful "Ride on Maya's Head" escort state (hitch a ride to discover insects, flowers & landmarks!)
+    var mayaRide = {
+      active: false,
+      startX: 76.15,
+      startZ: 10.65,
+      destX: 84.5,
+      destZ: 25.0,
+      progress: 0,
+      durationSec: 5.5,
+      lookOffsetRad: 0,
+      headingRad: 0,
+      arrived: false
     };
 
     var worldConfig = {
@@ -10248,6 +11473,19 @@
       if (start < meshCache.lineVertexCount) gl.drawArrays(gl.LINES, start, meshCache.lineVertexCount - start);
     }
 
+    function computeDomeBedSupportY(wx, wz) {
+      // Raised 40 cm circular garden bed inside the Ø 6.0 m Geodesic Dome (100.15, 18.85)
+      var dx = wx - 100.15, dz = wz - 18.85;
+      var dist = Math.hypot(dx, dz);
+      if (dist < 1.78 || dist > 2.94) return 0;
+      var ang = Math.atan2(dz, dx);
+      if (ang < 0) ang += Math.PI * 2;
+      // Leave West doorway gap (segments 13 & 14 of 28) at ground level
+      var seg = (ang / (Math.PI * 2)) * 28;
+      if (seg >= 12.8 && seg <= 15.2) return 0;
+      return 0.40;
+    }
+
     function resolveWalkerFloorY(wx, wz) {
       var surf = resolveWalkerSurface({ x: wx, z: wz, floorLevel: walkState.floorLevel });
       walkState.eyeOffset = surf.eyeOffset;
@@ -10273,8 +11511,60 @@
 
     function computeViewProj(aspect) {
       if (cameraMode === 'walk') {
+        if (mayaRide.active) {
+          var rideT = clamp(mayaRide.progress, 0, 1);
+          var rideSmooth = rideT * rideT * (3 - 2 * rideT);
+          var rX = mayaRide.startX + (mayaRide.destX - mayaRide.startX) * rideSmooth;
+          var rZ = mayaRide.startZ + (mayaRide.destZ - mayaRide.startZ) * rideSmooth;
+          var rY = computeTerrainElevation(rX, rZ);
+          var trotBob = (!worldConfig.reducedMotion && !mayaRide.arrived)
+            ? Math.abs(Math.sin(animationTime * 11.5)) * 0.055
+            : 0;
+          var rYaw = mayaRide.headingRad + mayaRide.lookOffsetRad;
+          var rPitch = clamp(walkState.pitchRad, -0.45, 0.45);
+          var rCosP = Math.cos(rPitch);
+          // Ride cleanly above & slightly ahead of Maya's neck so her head frames the view without clipping!
+          var rEye = [rX + Math.sin(rYaw) * 0.28, rY + 0.74 + trotBob, rZ - Math.cos(rYaw) * 0.28];
+          var rTarget = [
+            rEye[0] + Math.sin(rYaw) * rCosP,
+            rEye[1] + Math.sin(rPitch),
+            rEye[2] - Math.cos(rYaw) * rCosP
+          ];
+          var rProj = mat4Perspective(2 * Math.atan(WALK_TAN / 0.96), aspect, 0.12, 560.0);
+          var rView = mat4LookAt(rEye, rTarget, [0, 1, 0]);
+          return { viewProj: mat4Multiply(rProj, rView), eye: rEye };
+        }
         var groundY = resolveWalkerFloorY(walkState.x, walkState.z);
-        var eye = [walkState.x, groundY + walkState.eyeOffset, walkState.z];
+        var activeEyeOffset = walkState.eyeOffset;
+        var fovZoom = 1;
+        var nearPlane = 0.25;
+        if (creatureProfile) {
+          var targetEye = Math.max(0.018, Number(creatureProfile.eyeHeightM) || walkState.eyeOffset);
+          if (creatureEyeY === null) creatureEyeY = targetEye;
+          else if (Math.abs(targetEye - creatureEyeY) > 0.002) {
+            creatureEyeY += (targetEye - creatureEyeY) * 0.14;
+            sceneChanged = true;
+          } else {
+            creatureEyeY = targetEye;
+          }
+          var bob = 0;
+          if (!worldConfig.reducedMotion) {
+            var bobAmp = Number(creatureProfile.bobAmp) || 0;
+            var bobFreq = Number(creatureProfile.bobFreq) || 6.0;
+            if (creatureProfile.hoverFloat) {
+              bob = Math.sin(animationTime * bobFreq) * bobAmp;
+              sceneChanged = true;
+            } else if (walking) {
+              bob = Math.abs(Math.sin(creatureWalkPhase * bobFreq)) * bobAmp;
+            }
+          }
+          var bedFloor = creatureProfile.canClimb ? computeDomeBedSupportY(walkState.x, walkState.z) : 0;
+          if (bedFloor > 0 && creatureClimbY < bedFloor) creatureClimbY = bedFloor;
+          activeEyeOffset = Math.max(0.015, creatureEyeY + creatureClimbY + creatureJumpY + bob);
+          fovZoom = Number(creatureProfile.fovZoom) || 1;
+          nearPlane = Math.max(0.01, Math.min(0.25, Number(creatureProfile.near) || 0.25));
+        }
+        var eye = [walkState.x, groundY + activeEyeOffset, walkState.z];
         var cosP = Math.cos(walkState.pitchRad);
         var dir = [
           Math.sin(walkState.yawRad) * cosP,
@@ -10287,7 +11577,7 @@
           // Looking vertically down needs a nonzero horizontal camera axis.
           if (target[0] === eye[0] && target[2] === eye[2]) target[2] -= 0.00001;
         }
-        var projP = mat4Perspective(2 * Math.atan(WALK_TAN / (lens ? lens.zoom : 1)), aspect, 0.25, 220.0);
+        var projP = mat4Perspective(2 * Math.atan(WALK_TAN / (lens ? lens.zoom : fovZoom)), aspect, nearPlane, 560.0);
         var viewP = mat4LookAt(eye, target, [0, 1, 0]);
         return { viewProj: mat4Multiply(projP, viewP), eye: eye };
       }
@@ -10303,7 +11593,7 @@
       ];
       var halfH = isoState.orthoHalfH;
       var halfW = halfH * aspect;
-      var projO = mat4Ortho(-halfW, halfW, -halfH, halfH, -160.0, 260.0);
+      var projO = mat4Ortho(-halfW, halfW, -halfH, halfH, -380.0, 520.0);
       var viewO = mat4LookAt(eyeIso, [isoState.targetX, tY + 1.0, isoState.targetZ], [0, 1, 0]);
       return { viewProj: mat4Multiply(projO, viewO), eye: eyeIso };
     }
@@ -10336,6 +11626,25 @@
       }
 
       if (cameraMode !== 'walk') return;
+      if (mayaRide.active) {
+        var peekTurn = (pressedKeys.ArrowRight ? 1 : 0) - (pressedKeys.ArrowLeft ? 1 : 0) + virtualMove.turn;
+        if (peekTurn !== 0) {
+          mayaRide.lookOffsetRad = clamp(mayaRide.lookOffsetRad + peekTurn * 1.4 * dtSec, -1.2, 1.2);
+          sceneChanged = true;
+        }
+        if (!mayaRide.arrived) {
+          mayaRide.progress = Math.min(1, mayaRide.progress + dtSec / Math.max(1.5, mayaRide.durationSec));
+          var rt = mayaRide.progress * mayaRide.progress * (3 - 2 * mayaRide.progress);
+          walkState.x = mayaRide.startX + (mayaRide.destX - mayaRide.startX) * rt;
+          walkState.z = mayaRide.startZ + (mayaRide.destZ - mayaRide.startZ) * rt;
+          walkState.yawRad = mayaRide.headingRad + mayaRide.lookOffsetRad;
+          sceneChanged = true;
+          if (mayaRide.progress >= 1) {
+            mayaRide.arrived = true;
+          }
+        }
+        return;
+      }
       var fwd = (pressedKeys.KeyW || pressedKeys.ArrowUp ? 1 : 0) - (pressedKeys.KeyS || pressedKeys.ArrowDown ? 1 : 0) + virtualMove.forward;
       var str = (pressedKeys.KeyD ? 1 : 0) - (pressedKeys.KeyA ? 1 : 0) + virtualMove.strafe;
       var turn = (pressedKeys.ArrowRight ? 1 : 0) - (pressedKeys.ArrowLeft ? 1 : 0) + virtualMove.turn;
@@ -10350,16 +11659,101 @@
         inspectedId = '';
       }
       walking = moving;
-      walkState.yawRad += turn * 1.65 * dtSec;
+      var turnRate = (creatureProfile && Number(creatureProfile.turnSpeed)) || 1.65;
+      walkState.yawRad += turn * turnRate * dtSec;
+      if (moving && creatureProfile) {
+        creatureWalkPhase += dtSec;
+        sceneChanged = true;
+      }
+
+      // Flight / Jump / Descend physics for Paradise Explorer creatures
+      var holdingSpace = Boolean(pressedKeys.Space || creatureVertInput > 0);
+      var holdingShift = Boolean(pressedKeys.ShiftLeft || pressedKeys.ShiftRight || creatureVertInput < 0);
+      if (creatureProfile && creatureProfile.canFly) {
+        // Creative flight: Space rises high smoothly, Shift descends smoothly, releasing hovers serenely!
+        if (holdingSpace && !holdingShift) {
+          creatureJumpY = Math.min(14.0, creatureJumpY + 4.2 * dtSec);
+          creatureJumpVy = 0;
+          sceneChanged = true;
+        } else if (holdingShift && !holdingSpace) {
+          creatureJumpY = Math.max(0, creatureJumpY - 4.4 * dtSec);
+          creatureJumpVy = 0;
+          sceneChanged = true;
+        } else if (creatureJumpVy !== 0) {
+          creatureJumpY = Math.max(0, Math.min(14.0, creatureJumpY + creatureJumpVy * dtSec));
+          creatureJumpVy *= Math.pow(0.05, dtSec);
+          if (Math.abs(creatureJumpVy) < 0.05) creatureJumpVy = 0;
+          sceneChanged = true;
+        }
+      } else if (creatureProfile && (creatureJumpY > 0 || creatureJumpVy !== 0)) {
+        var grav = Number(creatureProfile.gravity) || 11.5;
+        creatureJumpVy -= grav * dtSec;
+        creatureJumpY += creatureJumpVy * dtSec;
+        if (creatureJumpY <= 0) {
+          creatureJumpY = 0;
+          creatureJumpVy = 0;
+        }
+        sceneChanged = true;
+      }
+
+      // Climbing insect wall-scaling (Ant & Caterpillar): auto-climbs onto raised Dome garden beds (0.40 m)!
+      var bedSupport = (creatureProfile && creatureProfile.canClimb) ? computeDomeBedSupportY(walkState.x, walkState.z) : 0;
+      if (creatureProfile && creatureProfile.canClimb) {
+        if (bedSupport > 0 && creatureClimbY < bedSupport) {
+          creatureClimbY = Math.min(bedSupport, creatureClimbY + 2.4 * dtSec);
+          creatureIsClimbing = true;
+          sceneChanged = true;
+        }
+        if (holdingShift && creatureClimbY > bedSupport) {
+          creatureClimbY = Math.max(bedSupport, creatureClimbY - 1.8 * dtSec);
+          creatureIsClimbing = creatureClimbY > bedSupport + 0.03;
+          sceneChanged = true;
+        } else if (fwd > 0 && walkState.pitchRad > 0.30) {
+          creatureClimbY = Math.min(4.8, creatureClimbY + ((Number(creatureProfile.speed) || 0.5) * 1.9 + 0.45) * dtSec);
+          creatureIsClimbing = creatureClimbY > bedSupport + 0.03;
+          sceneChanged = true;
+        } else if (fwd > 0 && walkState.pitchRad < -0.22 && creatureClimbY > bedSupport) {
+          creatureClimbY = Math.max(bedSupport, creatureClimbY - ((Number(creatureProfile.speed) || 0.5) * 2.1 + 0.65) * dtSec);
+          creatureIsClimbing = creatureClimbY > bedSupport + 0.03;
+          sceneChanged = true;
+        }
+      } else if (creatureClimbY > 0) {
+        creatureClimbY = Math.max(0, creatureClimbY - 4.5 * dtSec);
+        creatureIsClimbing = false;
+        sceneChanged = true;
+      }
+
       if (!fwd && !str) return;
       var magnitude = Math.max(1, Math.hypot(fwd, str));
       fwd /= magnitude;
       str /= magnitude;
-      var speed = (pressedKeys.ShiftLeft || pressedKeys.ShiftRight) ? 11.0 : 5.8;
+      // For flying or climbing creatures, Shift descends instead of sprinting
+      var isSprint = Boolean(holdingShift && !(creatureProfile && (creatureProfile.canFly || creatureProfile.canClimb)));
+      var baseSpeed = (creatureProfile && Number(creatureProfile.speed)) || 5.8;
+      var sprintSpeed = (creatureProfile && Number(creatureProfile.sprintSpeed)) || (baseSpeed * 1.9);
+      var speed = isSprint ? sprintSpeed : baseSpeed;
       var sinY = Math.sin(walkState.yawRad), cosY = Math.cos(walkState.yawRad);
+      var prevWx = walkState.x, prevWz = walkState.z;
       var dx = (sinY * fwd + cosY * str) * speed * dtSec;
       var dz = (-cosY * fwd + sinY * str) * speed * dtSec;
       applyWalkerMove(walkState.x + dx, walkState.z + dz);
+
+      // Auto-climb vertical walls/sides when an Ant or Caterpillar walks into a solid structure wall!
+      if (creatureProfile && creatureProfile.canClimb && Math.hypot(dx, dz) > 1e-4) {
+        var movedDist = Math.hypot(walkState.x - prevWx, walkState.z - prevWz);
+        var blockedByWall = movedDist < Math.hypot(dx, dz) * 0.35;
+        var nextBed = computeDomeBedSupportY(walkState.x, walkState.z);
+        if (blockedByWall && fwd > 0) {
+          creatureClimbY = Math.min(4.8, creatureClimbY + (speed * 2.4 + 0.45) * dtSec);
+          creatureIsClimbing = true;
+          sceneChanged = true;
+        } else if (!blockedByWall && walkState.pitchRad <= 0.30 && creatureClimbY > nextBed && creatureJumpY === 0) {
+          // Gently descend back toward ground/raised bed once walking off the wall edge
+          creatureClimbY = Math.max(nextBed, creatureClimbY - 0.85 * dtSec);
+          creatureIsClimbing = creatureClimbY > nextBed + 0.03;
+          sceneChanged = true;
+        }
+      }
     }
 
     // Project a native link over the lanyards. Keep it out of the tab order
@@ -10930,14 +12324,20 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
       gl.enableVertexAttribArray(skyPosition);
       gl.vertexAttribPointer(skyPosition, 2, gl.FLOAT, false, 0, 0);
-      var zoom = lens ? lens.zoom : 1;
+      var zoom = lens ? lens.zoom : (creatureProfile ? (Number(creatureProfile.fovZoom) || 1) : 1);
       gl.uniform3fv(skyUniforms.uForward, [sy * cp * zoom, sp * zoom, -cy * cp * zoom]);
       gl.uniform3fv(skyUniforms.uRight, [cy, 0, sy]);
       gl.uniform3fv(skyUniforms.uUp, [-sy * sp, cp, cy * sp]);
       gl.uniform3fv(skyUniforms.uSunDir, sun.dir);
-      gl.uniform3fv(skyUniforms.uSkyBg, sun.skyBg);
+      gl.uniform3fv(skyUniforms.uSkyBg, sun.skyZenith || sun.skyBg);
+      gl.uniform3fv(skyUniforms.uSkyMid, sun.skyMid || sun.skyBg);
+      gl.uniform3fv(skyUniforms.uSkyHorizon, sun.skyHorizon || sun.skyBg);
+      gl.uniform3fv(skyUniforms.uSunGlow, sun.sunGlowColor || [1.0, 0.70, 0.26]);
       gl.uniform1f(skyUniforms.uAspect, aspect);
       gl.uniform1f(skyUniforms.uDaylight, 1 - sun.nightBlend);
+      gl.uniform1f(skyUniforms.uTwilightGlow, sun.twilightGlow || 0);
+      gl.uniform1f(skyUniforms.uAfterglow, sun.afterglowBlend || 0);
+      gl.uniform1f(skyUniforms.uTime, animationTime);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
       gl.depthMask(true);
       gl.enable(gl.DEPTH_TEST);
@@ -11004,6 +12404,10 @@
         gl.uniform3fv(triLoc.uSunDir, sun.dir);
         gl.uniform3fv(triLoc.uSunColor, sun.sunColor);
         gl.uniform3fv(triLoc.uSkyBg, sun.skyBg);
+        gl.uniform3fv(triLoc.uSkyMid, sun.skyMid || sun.skyBg);
+        gl.uniform3fv(triLoc.uSkyHorizon, sun.skyHorizon || sun.skyBg);
+        gl.uniform3fv(triLoc.uSunGlow, sun.sunGlowColor || [1.0, 0.70, 0.26]);
+        gl.uniform1f(triLoc.uTwilightGlow, sun.twilightGlow || 0);
         gl.uniform1f(triLoc.uNightBlend, sun.nightBlend);
         gl.uniform1f(triLoc.uTime, animationTime);
         // The overview's filled selection discs can bury a seedling at eye level.
@@ -11596,6 +13000,141 @@
         virtualMove.strafe = str || 0;
         virtualMove.turn = trn || 0;
       },
+      setCreatureProfile: function (profile) {
+        if (!profile) {
+          creatureProfile = null;
+          creatureEyeY = null;
+          creatureJumpY = 0;
+          creatureJumpVy = 0;
+          creatureClimbY = 0;
+          creatureIsClimbing = false;
+          creatureVertInput = 0;
+          mayaRide.active = false;
+          mayaRide.arrived = false;
+        } else {
+          if (creatureEyeY === null) creatureEyeY = walkState.eyeOffset;
+          if (!profile.canClimb) {
+            creatureClimbY = 0;
+            creatureIsClimbing = false;
+          }
+          if (!profile.canFly && creatureJumpY > 0 && creatureJumpVy === 0) {
+            creatureJumpVy = -1.5;
+          }
+          creatureProfile = Object.assign({}, profile);
+        }
+        sceneChanged = true;
+      },
+      setVerticalInput: function (dir) {
+        creatureVertInput = dir > 0 ? 1 : (dir < 0 ? -1 : 0);
+        if (creatureVertInput !== 0) sceneChanged = true;
+      },
+      jump: function () {
+        if (cameraMode !== 'walk') return false;
+        var prof = creatureProfile;
+        var vy = (prof && Number(prof.jumpVelocity)) || 4.8;
+        if (prof && prof.canFly) {
+          // Tap Space for an airy upward boost; hold Space to soar smoothly up to 14 m!
+          creatureJumpVy = Math.min(4.2, Math.max(2.6, vy));
+          sceneChanged = true;
+          return true;
+        }
+        if (creatureJumpY <= 0.04 || creatureIsClimbing) {
+          creatureJumpVy = vy;
+          if (creatureIsClimbing) {
+            creatureClimbY = Math.max(0, creatureClimbY - 0.05);
+            creatureIsClimbing = false;
+          }
+          sceneChanged = true;
+          return true;
+        }
+        return false;
+      },
+      getVerticalState: function () {
+        return { jumpY: creatureJumpY, climbY: creatureClimbY, isClimbing: creatureIsClimbing };
+      },
+      getMayaWorldPose: function () {
+        if (meshCache && Array.isArray(meshCache.animals)) {
+          for (var mi = 0; mi < meshCache.animals.length; mi++) {
+            var ma = meshCache.animals[mi];
+            if (ma && ma.mode === 'dog') {
+              return {
+                found: true,
+                x: ma.x,
+                y: ma.y,
+                z: ma.z,
+                yawRad: ma.yaw || 0,
+                headX: ma.x + Math.sin(ma.yaw || 0) * 0.22,
+                headY: ma.y + 0.56,
+                headZ: ma.z - Math.cos(ma.yaw || 0) * 0.22,
+                activity: ma.activity || ''
+              };
+            }
+          }
+        }
+        return { found: false, x: 76.15, y: computeTerrainElevation(76.15, 10.65), z: 10.65, yawRad: 0, headX: 76.15, headY: computeTerrainElevation(76.15, 10.65) + 0.56, headZ: 10.65, activity: '' };
+      },
+      startMayaRide: function (destX, destZ) {
+        var mp = null;
+        if (meshCache && Array.isArray(meshCache.animals)) {
+          for (var mi = 0; mi < meshCache.animals.length; mi++) {
+            if (meshCache.animals[mi] && meshCache.animals[mi].mode === 'dog') {
+              mp = meshCache.animals[mi];
+              break;
+            }
+          }
+        }
+        var sx = mp ? mp.x : walkState.x;
+        var sz = mp ? mp.z : walkState.z;
+        var tx = clamp(Number(destX) || 84.5, 4, 116.8);
+        var tz = clamp(Number(destZ) || 25.0, 2.5, 57.6);
+        var dist = Math.hypot(tx - sx, tz - sz);
+        // Stop Maya right beside the destination so the player lands facing it cleanly
+        var standDist = Math.min(1.6, dist * 0.25);
+        var stopX = dist > 0.4 ? tx - ((tx - sx) / dist) * standDist : tx;
+        var stopZ = dist > 0.4 ? tz - ((tz - sz) / dist) * standDist : tz;
+        mayaRide.active = true;
+        mayaRide.startX = sx;
+        mayaRide.startZ = sz;
+        mayaRide.destX = stopX;
+        mayaRide.destZ = stopZ;
+        mayaRide.progress = 0;
+        mayaRide.durationSec = clamp(dist / 5.2, 2.6, 6.2);
+        mayaRide.lookOffsetRad = 0;
+        mayaRide.headingRad = Math.atan2(tx - sx, -(tz - sz));
+        mayaRide.arrived = false;
+        cameraMode = 'walk';
+        walkState.floorLevel = 0;
+        walkState.x = sx;
+        walkState.z = sz;
+        walkState.yawRad = mayaRide.headingRad;
+        walkState.pitchRad = -0.06;
+        creatureJumpY = 0;
+        creatureJumpVy = 0;
+        creatureClimbY = 0;
+        creatureIsClimbing = false;
+        sceneChanged = true;
+        return { active: true, durationSec: mayaRide.durationSec };
+      },
+      stopMayaRide: function () {
+        if (!mayaRide.active) return false;
+        mayaRide.active = false;
+        mayaRide.arrived = false;
+        walkState.yawRad = mayaRide.headingRad + mayaRide.lookOffsetRad;
+        sceneChanged = true;
+        return true;
+      },
+      getMayaRideState: function () {
+        return {
+          active: mayaRide.active,
+          progress: mayaRide.progress,
+          arrived: mayaRide.arrived,
+          destX: mayaRide.destX,
+          destZ: mayaRide.destZ
+        };
+      },
+      getCreatureProfile: function () {
+        return creatureProfile ? Object.assign({}, creatureProfile) : null;
+      },
       updateWorldState: function (partial) {
         var next = partial || {};
         if (next.triggerHeartbeat || (next.heartbeatToken && next.heartbeatToken !== worldConfig.heartbeatToken)) {
@@ -11673,6 +13212,7 @@
     computeRetainingWallRampProfile: computeRetainingWallRampProfile,
     evaluateStoneCarRampSurfaceY: evaluateStoneCarRampSurfaceY,
     DRONE_DTM_TOPOLOGY: DRONE_DTM_TOPOLOGY,
+    SURROUNDINGS_TOPOLOGY: SURROUNDINGS_TOPOLOGY,
     sampleDroneDtmResidual: sampleDroneDtmResidual,
     computeTerrainElevation: computeTerrainElevation,
     computeHeartbeatScale: computeHeartbeatScale,

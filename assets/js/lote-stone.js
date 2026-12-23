@@ -467,5 +467,27 @@
     }
   }
 
-  return { addWalls, addGarageWall, pavingTexture, partition, paintMapPattern };
+  function addRampNorthTaipa(mb, profile, elevation, startX, endX) {
+    const sx = Math.min(startX, endX);
+    const ex = Math.max(startX, endX);
+    const span = Math.max(0.5, ex - sx);
+    const cols = Math.max(10, Math.round(span * 3.8));
+    const taipa = buildWall(cols, 3, 731, (u, v, depth) => {
+      const wx = sx + span * u;
+      const p = profile(wx);
+      const wz = p.rampNorthZ;
+      const crest = p.rampY + 0.05;
+      const groundAtFoot = elevation(wx, wz - 0.38) - 0.08;
+      const base = Math.min(crest - 0.22, groundAtFoot);
+      const off = depth - 0.08 * v;
+      // Outward normal faces North (-Z) toward the Jenipapo island and house
+      return [wx, base + (crest - base) * v, wz - off];
+    }, true);
+    for (const face of taipa) {
+      if (face.length === 4) mb.addTri(...face, 11);
+      else mb.addQuad(...face, 11);
+    }
+  }
+
+  return { addWalls, addGarageWall, addRampNorthTaipa, pavingTexture, partition, paintMapPattern };
 });
