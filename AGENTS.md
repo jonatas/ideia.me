@@ -80,6 +80,12 @@ Cache DOM NodeList results (e.g., from `querySelectorAll`) outside of event list
   - Interactive learning features are distributed across `js/semantic-learn.js` (navigation, vocabulary transformation maps, word insights) and `js/semantic-games.js` (chapter-specific mini-games like Word Web Builder and Emotion Need Matcher).
 - **Mandala Playground (`js/mandala-playground.js`)**:
   - Supports a `debug=ios` URL query parameter to force/simulate iOS-specific audio initialization logic on desktop browsers.
+- **Paraíso 3D Diorama & Game Mode (`/lote/`, `assets/js/lote-3d-diorama.js`, `assets/js/lote-game.js`)**:
+  - **Fullscreen 3D-First (No Modal-Trapped Apps or Explorer Mini-App Tabs):** Apps, instruments, and mini-games (Yoga Stickman on the Bambu & Redes sheet, Breathing, Slit Drum, Giant Ateliê Wall Mandala Portal & 3D Turntable Island Jump) MUST exist directly as **interactive 3D objects/portals inside the world** — NEVER inside HTML modals or Explorer menu tabs.
+  - **Spatial, Emotional, Child-Friendly Design:** Design interactions around physical 3D cues (spinning, stepping through portals, sprouting ground arenas, sound, light, reactions) rather than clicking text menus. Always keep Diorama overhead view readable as a secondary camera angle.
+  - **Translucent Menus & Quick Modals Only:** Modals are strictly for quick popups/reveals; Explorer menus must remain translucent so the live 3D background stays visible.
+  - **Reuse Existing Engines:** Always import `/js/yoga-poses.js` (all 69 poses/flows) and `/js/breathe-configs.js` (all breathing patterns) and real `images/mandalas/` assets rather than hardcoding reduced duplicates.
+  - **Isolated Game Mode (`?view=game` / `?game=1`):** Hide all outer `/lote/` bottom widgets, CSV metadata, missing-plant panels, and site diagnostics in game mode.
 
 ### Environment & Build Guidelines
 - **CLAUDE.md**: The repository contains a `CLAUDE.md` file providing project overview, stack details, and local development instructions (e.g., `bundle exec jekyll serve`).

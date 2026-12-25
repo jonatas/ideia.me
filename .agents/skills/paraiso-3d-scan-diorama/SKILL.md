@@ -92,3 +92,13 @@ In `assets/js/lote-3d-diorama.js`, world coordinates are in meters (`1.0 m = 10.
    - Start a short-lived Python HTTP server in `_site` (`python3 -m http.server 8000`) with an `EXIT` trap, launch headless Chrome via Playwright (`--use-gl=angle --use-angle=swiftshader`), teleport to the target `WALK_PRESETS` button, capture a screenshot to `scratch/verify_view.png`, and compare it against the orthographic scan elevation via `read_file` (confirming zero `pageerror`s, crisp silhouettes, and zero window/prop overlaps).
 4. **Mandatory Cleanup:**
    - Run `rm -rf <scratch_dir>/*` and check `git status --short` to confirm zero temporary scripts, `.obj` scans, or screenshots remain before staging specific files.
+
+---
+
+## 6. Interactive Apps & Game Mode Architecture (Mandatory)
+
+- **Fullscreen 3D-First (Never Modal-Trapped or Explorer Tabs):** Experiences, instruments, and mini-games (e.g., Yoga Stickman & Breathing projected onto `telao-yoga-bambu`, Ateliê Slit Drum played via in-world tongue dock, giant **Ateliê Wall Mandala Portal** opening the spinning **3D Mandala Turntable Arena**) MUST exist directly inside the **3D world as interactive diegetic objects & portals** — NEVER inside HTML modals or Explorer menu tabs.
+- **Intuitive Child-Friendly 3D Space:** Prioritize spatial intuition over text menus: objects should sprout, spin, glow, react, and emit musical/emotional feedback when players approach, spin, jump, or step through portals. Support both 3rd/1st-person and overhead Diorama readability.
+- **Quick Modals & Translucent Menu:** Modals are strictly for fast cards/details/reveals. The Explorer menu/hub MUST stay **translucent** so the live 3D scene shows through.
+- **Reuse Existing Site Engines:** Import `/js/yoga-poses.js` (all 69 poses & flows), `/js/breathe-configs.js` (all breathing configs), and real `images/mandalas/` assets instead of duplicating stripped-down arrays.
+- **Isolated Game Mode (`?view=game` / `?game=1`):** Hide all outer `/lote/` bottom widgets, CSV info, missing-plant lists, and dashboard diagnostics when Game Mode is active.

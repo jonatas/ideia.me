@@ -372,7 +372,11 @@ test('real-time clock (10s = 15min), tighter discovery radius, achievements, win
   assert.equal(Game.formatGameClock(10.5), '10:30');
   assert.equal(Game.formatGameClock(19.25), '19:15');
   assert.ok(Game.DISCOVERY_RADIUS_M <= 3.5);
-  assert.equal(Game.STAGE_LINKS.length, 6);
+  assert.equal(Game.STAGE_LINKS.length, 9);
+  assert.ok(Game.STAGE_LINKS.some((s) => s.id === 'mandalas'));
+  assert.ok(Game.STAGE_LINKS.some((s) => s.id === 'mandala-3d'));
+  assert.ok(!Game.STAGE_LINKS.some((s) => s.id === 'mandala-islands'), 'Removed modal-trapped 2D island link');
+  assert.ok(Game.STAGE_LINKS.some((s) => s.id === 'yoga-bambu'));
   assert.ok(Game.STAGE_LINKS.some((s) => s.id === 'winter-stars'));
   assert.ok(Game.ACHIEVEMENTS.length >= 8);
 
@@ -393,4 +397,54 @@ test('real-time clock (10s = 15min), tighter discovery radius, achievements, win
   assert.ok(Game.computeUnlockedAchievements(advanced).length >= 5);
   assert.equal(Game.isWinterStarsUnlocked(advanced), true);
   assert.equal(Game.getCreatureLockReason('toucan', advanced, 12.0), null);
+});
+
+test('3D Mandala turntable gallery exists on disk and starts in survival then alternates to island jump', () => {
+  assert.ok(Game.MANDALA_GALLERY.length >= 10);
+  for (const file of Game.MANDALA_GALLERY) {
+    const p = path.join(__dirname, '../../images/mandalas/mini', file);
+    assert.ok(fs.existsSync(p), `Missing real mandala PNG: ${p}`);
+  }
+  const st0 = Game.createMandalaChallengeState({ bestScore: 120, rng: () => 0.2 });
+  assert.equal(st0.mode, 'survival');
+  assert.equal(st0.autoAlternate, true);
+  assert.equal(st0.lives, 3);
+  assert.equal(st0.bestScore, 120);
+
+  // Turntable rotates & sprouts forward over time
+  const px = Game.MANDALA_ARENA.x + 2.0;
+  const pz = Game.MANDALA_ARENA.z;
+  let st = Object.assign({}, st0, { waveAngleRad: Math.PI * 2 - 0.08 });
+  const hitRes = Game.stepMandalaChallenge(st, { x: px, z: pz, jumpY: 0 }, 0.08);
+  assert.equal(hitRes.state.lives, 2, 'Grounded player hit by wave loses 1 life');
+  assert.ok(hitRes.state.turntableAngleRad > 0, 'Turntable must spin continuously');
+  assert.ok(hitRes.state.sproutProgress > 0, 'Mandala must sprout out of ground');
+
+  // Jumping cleanly over the sweeping wave scores points & builds combo
+  const dodgeStart = Object.assign({}, st0, { waveAngleRad: Math.PI * 2 - 0.08 });
+  const dodgeRes = Game.stepMandalaChallenge(dodgeStart, { x: px, z: pz, jumpY: 0.45 }, 0.08);
+  assert.equal(dodgeRes.state.lives, 3, 'Jumping player dodges wave safely');
+  assert.ok(dodgeRes.state.score > 0 && dodgeRes.state.combo === 1);
+
+  // Completing survival round automatically alternates to trail (island jump) mode
+  const almostClear = Object.assign({}, st0, { roundElapsedSec: st0.roundDurationSec - 0.02 });
+  const altRes = Game.stepMandalaChallenge(almostClear, { x: Game.MANDALA_ARENA.x, z: Game.MANDALA_ARENA.z, jumpY: 0, rng: () => 0.3 }, 0.05);
+  assert.equal(altRes.state.mode, 'trail');
+  assert.equal(altRes.state.round, 2);
+
+  // Completing trail goal automatically alternates back to faster survival round
+  const trailNearEnd = Object.assign({}, altRes.state, { trailHits: altRes.state.trailGoal - 1, turntableAngleRad: 0 });
+  const tAng = ((trailNearEnd.targetPetalIdx + 0.5) / Game.MANDALA_ARENA.petalCount) * Math.PI * 2;
+  const tx = Game.MANDALA_ARENA.x + Math.cos(tAng) * 2.0;
+  const tz = Game.MANDALA_ARENA.z + Math.sin(tAng) * 2.0;
+  const backRes = Game.stepMandalaChallenge(trailNearEnd, { x: tx, z: tz, jumpY: 0 }, 0.01);
+  assert.equal(backRes.state.mode, 'survival');
+  assert.equal(backRes.state.round, 3);
+  assert.ok(backRes.state.waveSpeedRadPerSec > st0.waveSpeedRadPerSec, 'Survival wave gets faster each cycle');
+
+  // Best score persists in localStorage state
+  const mem = createMemoryStorage();
+  const saved = Object.assign({}, Game.createInitialState('pt'), { mandalaBestScore: 245 });
+  assert.equal(Game.saveGameState(mem, saved), true);
+  assert.equal(Game.loadGameState(mem, 'pt').mandalaBestScore, 245);
 });

@@ -185,6 +185,52 @@
       drumTitle: 'Ateliê Wooden Slit Drum',
       drumSubtitle: 'Handcrafted in the Paraíso workshop! Tap the wooden bars or press keys 1–6 to make forest music.',
       drumMelodyBtn: 'Play Melody for Maya',
+      mandalaTab: 'Mandalas',
+      mandalaTitle: 'Mandala Drawer Synth',
+      mandalaSubtitle: 'Pick a real Paraíso mandala! Tap colored petals to play pentatonic tones, spin the spiral, or hop across color islands!',
+      mandalaSpinBtn: 'Spin & Play Spiral',
+      mandalaStopBtn: 'Stop',
+      mandalaIslandBtn: 'Island Jump Game',
+      mandalaIslandPrompt: 'Hop to island: {color}',
+      mandalaIslandWin: 'Harmony complete! Score: {score}',
+      mandala3dBtn: 'Mandala 3D',
+      mandala3dTitle: 'Mandala 3D Arena',
+      mandala3dSurvival: 'Sound Wave · Survival',
+      mandala3dTrail: 'Color Trail · Combo',
+      mandala3dAuto: 'Auto-Switch',
+      mandala3dModeSurvival: 'Survival',
+      mandala3dModeTrail: 'Trail',
+      mandala3dRound: 'Round {n}',
+      mandala3dScore: '{score} pts',
+      mandala3dBest: 'Best {best}',
+      mandala3dCombo: 'x{combo}',
+      mandala3dJumpHint: 'Jump [Space] over the sweeping wave!',
+      mandala3dTrailHint: 'Step on the glowing {color} petal! ({done}/{goal})',
+      mandala3dNextTrail: 'Wave cleared! Switching to Color Trail!',
+      mandala3dNextSurvival: 'Trail complete! Faster Sound Wave!',
+      mandala3dHit: 'Hit by the wave! Jump on the beat!',
+      mandala3dDodge: 'Clean jump! +{pts}',
+      mandala3dPetalHit: 'Harmony! +{pts}',
+      mandala3dTimeout: 'Too slow! Next glowing petal!',
+      mandala3dGameOver: 'Mandala Rest Complete',
+      mandala3dRestart: 'Play Again',
+      mandala3dExit: 'Exit Arena',
+      mandala3dCam3p: '3rd',
+      mandala3dCam1p: '1st',
+      mandala3dCamDiorama: 'Top',
+      mandala3dOpenBtn: 'Play in Fullscreen 3D',
+      mandala3dStayInside: 'Step onto the glowing mandala ring!',
+      mandala3dNewBest: 'New Record!',
+      yogaTab: 'Yoga',
+      yogaTitle: 'Bambu & Redes Yoga Stickman',
+      yogaSubtitle: 'Follow our projected stickman teacher from beginner to advanced poses! Breathe deeply for 6 seconds each.',
+      yogaPrev: 'Prev',
+      yogaNext: 'Next',
+      yogaAutoPlay: 'Auto Flow',
+      yogaStop: 'Pause',
+      yogaVisitBambu: 'Go to Bambu & Redes',
+      yogaBreathIn: 'Inhale gently…',
+      yogaBreathOut: 'Exhale slowly…',
       timelineTitle: 'Life on This Land (2020 → 2035)',
       timelineSubtitle: 'Slide through time to watch every tree grow from the very first sapling planted in Paraíso!',
       timelineYearLabel: 'Year:',
@@ -354,6 +400,52 @@
       drumTitle: 'Tambor de Língua do Ateliê',
       drumSubtitle: 'Feito à mão na oficina de Paraíso! Toque nas teclas de madeira ou aperte 1–6 para criar músicas da floresta.',
       drumMelodyBtn: 'Tocar Melodia p/ Maya',
+      mandalaTab: 'Mandalas',
+      mandalaTitle: 'Gaveta das Mandalas',
+      mandalaSubtitle: 'Escolha uma mandala real de Paraíso! Toque nas pétalas coloridas para ouvir notas pentatônicas, gire a espiral ou jogue Pulo nas Ilhas!',
+      mandalaSpinBtn: 'Girar & Tocar Espiral',
+      mandalaStopBtn: 'Parar',
+      mandalaIslandBtn: 'Jogo Pulo nas Ilhas',
+      mandalaIslandPrompt: 'Pule na ilha: {color}',
+      mandalaIslandWin: 'Harmonia completa! Pontos: {score}',
+      mandala3dBtn: 'Mandala 3D',
+      mandala3dTitle: 'Arena Mandala 3D',
+      mandala3dSurvival: 'Onda Sonora · Sobrevivência',
+      mandala3dTrail: 'Trilha de Cores · Combo',
+      mandala3dAuto: 'Alternar Auto',
+      mandala3dModeSurvival: 'Sobrevivência',
+      mandala3dModeTrail: 'Trilha',
+      mandala3dRound: 'Rodada {n}',
+      mandala3dScore: '{score} pts',
+      mandala3dBest: 'Recorde {best}',
+      mandala3dCombo: 'x{combo}',
+      mandala3dJumpHint: 'Pule [Espaço] quando a onda passar!',
+      mandala3dTrailHint: 'Pise na pétala {color}! ({done}/{goal})',
+      mandala3dNextTrail: 'Onda vencida! Indo para Trilha de Cores!',
+      mandala3dNextSurvival: 'Trilha completa! Onda mais rápida!',
+      mandala3dHit: 'A onda te pegou! Pule no ritmo!',
+      mandala3dDodge: 'Pulo perfeito! +{pts}',
+      mandala3dPetalHit: 'Harmonia! +{pts}',
+      mandala3dTimeout: 'Acabou o tempo! Próxima pétala!',
+      mandala3dGameOver: 'Fim do Desafio da Mandala',
+      mandala3dRestart: 'Jogar de Novo',
+      mandala3dExit: 'Sair da Arena',
+      mandala3dCam3p: '3ª',
+      mandala3dCam1p: '1ª',
+      mandala3dCamDiorama: 'Topo',
+      mandala3dOpenBtn: 'Jogar em 3D (Tela Cheia)',
+      mandala3dStayInside: 'Volte para dentro do anel da mandala!',
+      mandala3dNewBest: 'Novo Recorde!',
+      yogaTab: 'Yoga',
+      yogaTitle: 'Yoga Stickman · Bambu & Redes',
+      yogaSubtitle: 'Siga o instrutor stickman projetado no lençol do Bambu & Redes! Respire suavemente por 6 segundos em cada postura.',
+      yogaPrev: 'Anterior',
+      yogaNext: 'Próxima',
+      yogaAutoPlay: 'Fluxo Auto',
+      yogaStop: 'Pausar',
+      yogaVisitBambu: 'Ir ao Bambu & Redes',
+      yogaBreathIn: 'Inspire devagar…',
+      yogaBreathOut: 'Expire suavemente…',
       timelineTitle: 'Vida nesta Terra (2020 → 2035)',
       timelineSubtitle: 'Deslize o tempo para ver cada árvore crescer desde a primeira muda plantada em Paraíso!',
       timelineYearLabel: 'Ano:',
@@ -623,7 +715,10 @@
     { id: 'night-patrol', emoji: '🐸', en: 'Night Patrol', pt: 'Patrulha Noturna', desc: { en: 'Jump to nightfall when toads & giant moths wake up.', pt: 'Vá direto à noite com sapos e mariposas gigantes.' } },
     { id: 'winter-stars', emoji: '🌌', en: 'Winter Stars & Moon', pt: 'Inverno, Lua & Constelações', desc: { en: 'Special night sky with Moon phases & Southern Cross!', pt: 'Céu especial de inverno com fases da Lua e Cruzeiro do Sul!' } },
     { id: 'tile-dome-build', emoji: '🏛', en: 'Tile Dome Builder', pt: 'Construir Domo de Telhas', desc: { en: 'Open the isometric geodesic roof builder challenge.', pt: 'Abra o desafio isométrico de montar o teto do domo.' } },
-    { id: 'fire-pit', emoji: '🔥', en: 'Campfire Circle', pt: 'Fogueira & Meia-Lua', desc: { en: 'Visit the stone fire pit ring and amphitheater bench.', pt: 'Visite o círculo de pedras da fogueira e a meia-lua.' } }
+    { id: 'fire-pit', emoji: '🔥', en: 'Campfire Circle', pt: 'Fogueira & Meia-Lua', desc: { en: 'Visit the stone fire pit ring and amphitheater bench.', pt: 'Visite o círculo de pedras da fogueira e a meia-lua.' } },
+    { id: 'mandalas', emoji: '🌀', en: 'Ateliê Mandala Wall Portal', pt: 'Portal da Mandala · Ateliê', desc: { en: 'Spin the giant mandala on the Ateliê wall and step through the portal!', pt: 'Gire a mandala gigante na parede do Ateliê e atravesse o portal!' } },
+    { id: 'mandala-3d', emoji: '🎵', en: 'Mandala 3D Turntable (Survival ↔ Islands)', pt: 'Toca-Disco Mandala 3D (Sobrevivência ↔ Ilhas)', desc: { en: 'Sprouting 3D turntable! Jump over sound waves, then hop across rotating islands.', pt: 'Mandala 3D brotando no chão! Pule a onda sonora e salte nas ilhas girando.' } },
+    { id: 'yoga-bambu', emoji: '🧘', en: 'Yoga Sheet · Bambu & Redes', pt: 'Yoga no Lençol · Bambu & Redes', desc: { en: 'Practice guided poses projected directly onto the hanging sheet in 3D.', pt: 'Pratique posturas guiadas projetadas direto no lençol do Bambu & Redes.' } }
   ];
 
   var ACHIEVEMENTS = [
@@ -1336,6 +1431,231 @@
     };
   }
 
+  var MANDALA_GALLERY = [
+    '01.png', '04.png', '07.png', '12.png', '19.png', '24.png',
+    '31.png', '201.png', '212.png', '305.png', '408.png', '501.png'
+  ];
+
+  // Clear 360° sunlit meadow plateau (4.4m+ clear of every tree & roof from any camera angle!)
+  var MANDALA_ARENA = {
+    x: 106.5,
+    z: 42.0,
+    radiusM: 3.0,
+    centerEyeM: 0.68,
+    petalCount: 8,
+    jumpClearM: 0.20,
+    survivalRoundSec: 16,
+    trailGoal: 5
+  };
+
+  function normalizeAngleDiff(a, b) {
+    var d = (a - b) % (Math.PI * 2);
+    if (d > Math.PI) d -= Math.PI * 2;
+    if (d < -Math.PI) d += Math.PI * 2;
+    return d;
+  }
+
+  function petalIndexFromAngle(angleRad, petalCount) {
+    var count = Math.max(1, Math.floor(Number(petalCount) || MANDALA_ARENA.petalCount));
+    var norm = ((angleRad % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    return Math.floor((norm / (Math.PI * 2)) * count) % count;
+  }
+
+  function buildFallbackMandalaPalette(petalCount) {
+    var count = Math.max(1, Math.floor(Number(petalCount) || MANDALA_ARENA.petalCount));
+    var namesPt = ['Norte', 'Nordeste', 'Leste', 'Sudeste', 'Sul', 'Sudoeste', 'Oeste', 'Noroeste'];
+    var namesEn = ['North', 'NE', 'East', 'SE', 'South', 'SW', 'West', 'NW'];
+    var list = [];
+    for (var i = 0; i < count; i++) {
+      var hue = Math.round((i / count) * 360);
+      list.push({
+        idx: i,
+        r: Math.round(128 + 100 * Math.cos((i / count) * Math.PI * 2)),
+        g: Math.round(128 + 100 * Math.cos((i / count) * Math.PI * 2 - 2.094)),
+        b: Math.round(128 + 100 * Math.cos((i / count) * Math.PI * 2 + 2.094)),
+        color: 'hsl(' + hue + ', 82%, 58%)',
+        hz: 261.63 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16][i % 8] / 12),
+        name: { pt: namesPt[i % namesPt.length], en: namesEn[i % namesEn.length] }
+      });
+    }
+    return list;
+  }
+
+  function pickNextTrailPetal(prevIdx, petalCount, rng) {
+    var count = Math.max(2, Math.floor(Number(petalCount) || MANDALA_ARENA.petalCount));
+    var r = typeof rng === 'function' ? rng() : Math.random();
+    var step = 2 + Math.floor(r * Math.max(1, count - 3));
+    return (Math.max(0, prevIdx) + step) % count;
+  }
+
+  function createMandalaChallengeState(opts) {
+    var o = opts || {};
+    var startMode = o.mode === 'trail' ? 'trail' : 'survival';
+    var best = Math.max(0, Math.floor(Number(o.bestScore) || 0));
+    var startPetal = pickNextTrailPetal(0, MANDALA_ARENA.petalCount, o.rng);
+    return {
+      phase: 'playing',
+      mode: startMode,
+      autoAlternate: o.autoAlternate !== false,
+      round: 1,
+      score: 0,
+      bestScore: best,
+      combo: 0,
+      lives: 3,
+      maxLives: 3,
+      waveAngleRad: 0,
+      lastWavePetal: -1,
+      waveSpeedRadPerSec: 1.45,
+      roundElapsedSec: 0,
+      roundDurationSec: MANDALA_ARENA.survivalRoundSec,
+      turntableAngleRad: 0,
+      turntableSpeedRadPerSec: 0.42,
+      sproutProgress: 0,
+      dodgeCooldownSec: 0,
+      invulnSec: 0,
+      targetPetalIdx: startPetal,
+      prevPetalIdx: -1,
+      targetTimeLimit: 5.4,
+      targetTimeLeft: 5.4,
+      trailHits: 0,
+      trailGoal: MANDALA_ARENA.trailGoal,
+      roundsCleared: 0,
+      insideArena: true,
+      bannerTimerSec: 0,
+      lastEvent: ''
+    };
+  }
+
+  function stepMandalaChallenge(ms, input, dtSec) {
+    if (!ms || ms.phase !== 'playing') return { state: ms, events: [] };
+    var dt = Math.max(0, Math.min(0.12, Number(dtSec) || 0));
+    var events = [];
+    var s = Object.assign({}, ms);
+    var inp = input || {};
+    var arena = inp.arena || MANDALA_ARENA;
+    var px = Number.isFinite(Number(inp.x)) ? Number(inp.x) : arena.x;
+    var pz = Number.isFinite(Number(inp.z)) ? Number(inp.z) : arena.z + arena.radiusM * 0.62;
+    var jumpY = Math.max(0, Number(inp.jumpY) || 0);
+    var dx = px - arena.x;
+    var dz = pz - arena.z;
+    var dist = Math.hypot(dx, dz);
+    s.turntableAngleRad = ((Number(s.turntableAngleRad) || 0) + (Number(s.turntableSpeedRadPerSec) || 0.42) * dt) % (Math.PI * 2);
+    s.sproutProgress = Math.min(1, (Number(s.sproutProgress) || 0) + dt / 0.85);
+    var playerWorldAngle = Math.atan2(dz, dx);
+    // Player angle relative to the rotating turntable disc & its 8 orbiting 3D islands
+    var playerAngle = ((playerWorldAngle - s.turntableAngleRad) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+    s.insideArena = dist <= arena.radiusM + 0.65;
+    s.invulnSec = Math.max(0, s.invulnSec - dt);
+    s.dodgeCooldownSec = Math.max(0, s.dodgeCooldownSec - dt);
+    s.bannerTimerSec = Math.max(0, s.bannerTimerSec - dt);
+    s.roundElapsedSec += dt;
+
+    function finishRound() {
+      s.roundsCleared += 1;
+      s.round += 1;
+      s.roundElapsedSec = 0;
+      s.trailHits = 0;
+      s.dodgeCooldownSec = 0;
+      s.bannerTimerSec = 2.4;
+      if (s.autoAlternate) {
+        s.mode = s.mode === 'survival' ? 'trail' : 'survival';
+      }
+      if (s.mode === 'survival') {
+        s.waveSpeedRadPerSec = Math.min(3.35, 1.45 + (s.round - 1) * 0.22);
+        s.turntableSpeedRadPerSec = Math.min(0.95, 0.42 + (s.round - 1) * 0.06);
+        s.roundDurationSec = Math.min(24, MANDALA_ARENA.survivalRoundSec + Math.floor((s.round - 1) / 2) * 2);
+        events.push({ type: 'round_clear', nextMode: 'survival', round: s.round });
+      } else {
+        s.turntableSpeedRadPerSec = Math.min(0.85, 0.34 + (s.round - 1) * 0.05);
+        s.targetTimeLimit = Math.max(2.9, 5.4 - (s.round - 1) * 0.35);
+        s.targetTimeLeft = s.targetTimeLimit;
+        s.prevPetalIdx = s.targetPetalIdx;
+        s.targetPetalIdx = pickNextTrailPetal(s.targetPetalIdx, arena.petalCount, inp.rng);
+        events.push({ type: 'round_clear', nextMode: 'trail', round: s.round });
+      }
+      s.lastEvent = 'round_clear';
+    }
+
+    function applyHit(eventType) {
+      if (s.invulnSec > 0) return;
+      s.lives = Math.max(0, s.lives - 1);
+      s.combo = 0;
+      s.invulnSec = 1.25;
+      s.lastEvent = eventType;
+      events.push({ type: eventType, lives: s.lives });
+      if (s.lives <= 0) {
+        s.phase = 'gameover';
+        if (s.score > s.bestScore) s.bestScore = s.score;
+        events.push({ type: 'gameover', score: s.score, bestScore: s.bestScore });
+      }
+    }
+
+    if (s.mode === 'survival') {
+      var prevAngle = s.waveAngleRad;
+      s.waveAngleRad = (s.waveAngleRad + s.waveSpeedRadPerSec * dt) % (Math.PI * 2);
+      var wavePetal = petalIndexFromAngle(s.waveAngleRad, arena.petalCount);
+      if (wavePetal !== s.lastWavePetal) {
+        s.lastWavePetal = wavePetal;
+        events.push({ type: 'wave_note', petalIdx: wavePetal });
+      }
+
+      // Detect wave sweeping past the player's world angular position while inside the outer ring
+      if (s.insideArena && dist >= arena.centerEyeM * 0.85 && s.dodgeCooldownSec <= 0) {
+        var dPrev = normalizeAngleDiff(prevAngle, playerWorldAngle);
+        var dCurr = normalizeAngleDiff(s.waveAngleRad, playerWorldAngle);
+        var crossed = (dPrev < 0 && dCurr >= 0 && Math.abs(dCurr - dPrev) < Math.PI) || Math.abs(dCurr) < 0.14;
+        if (crossed) {
+          s.dodgeCooldownSec = 0.45;
+          if (jumpY >= arena.jumpClearM) {
+            s.combo += 1;
+            var pts = 15 * Math.min(6, s.combo);
+            s.score += pts;
+            if (s.score > s.bestScore) s.bestScore = s.score;
+            s.lastEvent = 'dodge';
+            events.push({ type: 'dodge', pts: pts, combo: s.combo, petalIdx: wavePetal, x: px, z: pz });
+          } else {
+            applyHit('hit');
+          }
+        }
+      }
+
+      if (s.phase === 'playing' && s.roundElapsedSec >= s.roundDurationSec) {
+        s.score += 40;
+        if (s.score > s.bestScore) s.bestScore = s.score;
+        finishRound();
+      }
+    } else {
+      // Color Trail mode: race to step onto the lit glowing petal before timer runs out
+      s.targetTimeLeft -= dt;
+      var playerPetal = petalIndexFromAngle(playerAngle, arena.petalCount);
+      var onTarget = s.insideArena && dist >= arena.centerEyeM * 0.5 && playerPetal === s.targetPetalIdx;
+      if (onTarget) {
+        var hitIdx = s.targetPetalIdx;
+        s.combo += 1;
+        var tPts = 20 * Math.min(6, s.combo) + Math.round(Math.max(0, s.targetTimeLeft) * 3);
+        s.score += tPts;
+        if (s.score > s.bestScore) s.bestScore = s.score;
+        s.trailHits += 1;
+        s.lastEvent = 'petal_hit';
+        events.push({ type: 'petal_hit', pts: tPts, combo: s.combo, petalIdx: hitIdx, x: px, z: pz });
+        if (s.trailHits >= s.trailGoal) {
+          finishRound();
+        } else {
+          s.prevPetalIdx = hitIdx;
+          s.targetPetalIdx = pickNextTrailPetal(hitIdx, arena.petalCount, inp.rng);
+          s.targetTimeLeft = s.targetTimeLimit;
+        }
+      } else if (s.targetTimeLeft <= 0) {
+        s.prevPetalIdx = s.targetPetalIdx;
+        s.targetPetalIdx = pickNextTrailPetal(s.targetPetalIdx, arena.petalCount, inp.rng);
+        s.targetTimeLeft = s.targetTimeLimit;
+        applyHit('timeout');
+      }
+    }
+
+    return { state: s, events: events };
+  }
+
   function createInitialState(defaultLang) {
     return {
       version: 1,
@@ -1353,6 +1673,7 @@
       constellationsUnlocked: false,
       observationPhotos: [],
       thirdPerson: false,
+      mandalaBestScore: 0,
       soundEnabled: true,
       seenWelcome: false
     };
@@ -1439,6 +1760,7 @@
         constellationsUnlocked: Boolean(parsed.constellationsUnlocked),
         observationPhotos: sanitizePhotos(parsed.observationPhotos),
         thirdPerson: Boolean(parsed.thirdPerson),
+        mandalaBestScore: Math.max(0, Math.floor(Number(parsed.mandalaBestScore) || 0)),
         soundEnabled: parsed.soundEnabled !== false,
         seenWelcome: Boolean(parsed.seenWelcome)
       };
@@ -1466,6 +1788,7 @@
         constellationsUnlocked: Boolean(state.constellationsUnlocked),
         observationPhotos: sanitizePhotos(state.observationPhotos),
         thirdPerson: Boolean(state.thirdPerson),
+        mandalaBestScore: Math.max(0, Math.floor(Number(state.mandalaBestScore) || 0)),
         soundEnabled: state.soundEnabled !== false,
         seenWelcome: Boolean(state.seenWelcome)
       }));
@@ -1753,6 +2076,7 @@
       isEnabled: function () { return enabled; },
       playMorph: playMorph,
       playJump: playJump,
+      playTone: playTone,
       playDrumNote: playDrumNote,
       playDrumMelody: playDrumMelody,
       playDiscovery: playDiscovery,
@@ -1935,6 +2259,11 @@
     topLeft.appendChild(btnExit);
     topLeft.appendChild(questChip);
 
+    var btnMandala3d = el('button', { type: 'button', className: 'pg-pill pg-pill-mandala', 'aria-pressed': 'false' });
+    btnMandala3d.appendChild(el('span', { 'aria-hidden': 'true' }, '🌀'));
+    var mandala3dBtnLabel = el('span', null, '');
+    btnMandala3d.appendChild(mandala3dBtnLabel);
+
     var btnMenu = el('button', { type: 'button', className: 'pg-pill pg-pill-album', 'aria-pressed': 'false', 'aria-haspopup': 'dialog' });
     btnMenu.appendChild(el('span', { 'aria-hidden': 'true' }, '🎒'));
     var menuLabel = el('span', null, '');
@@ -1954,6 +2283,7 @@
     var langLabel = el('span', null, '');
     btnLang.appendChild(langLabel);
 
+    topRight.appendChild(btnMandala3d);
     topRight.appendChild(btnMenu);
     topRight.appendChild(btnTime);
     topRight.appendChild(btnSound);
@@ -2110,6 +2440,10 @@
     }
 
     function toggleOptics(forcedKind) {
+      if (!forcedKind && activeModal) {
+        showShortMayaToast(state.lang === 'pt' ? 'Aperte [E] para fechar os detalhes antes do binóculo.' : 'Press [E] to close details before binoculars.');
+        return;
+      }
       if (forcedKind) {
         opticsMode = forcedKind;
         opticsZoomLevel = forcedKind === 'loupe' ? 2.4 : 3.2;
@@ -2204,6 +2538,14 @@
         setViewMode('diorama');
         if (typeof v.focusWorldPoint === 'function') v.focusWorldPoint(70.65, 13.85, 5.5, { syncBothModes: true });
         showShortMayaToast('🔥 ' + (state.lang === 'pt' ? 'Fogueira & Meia-Lua com o círculo completo de pedras!' : 'Campfire & Half-Moon with complete closed stone ring!'));
+      } else if (stageId === 'mandalas') {
+        gotoAtelieMandalaPortal();
+      } else if (stageId === 'mandala-islands') {
+        openMandalaModal(true);
+      } else if (stageId === 'mandala-3d') {
+        openMandala3dArena('survival', true);
+      } else if (stageId === 'yoga-bambu') {
+        openInWorldYoga('yoga');
       }
       syncStaticLabels();
     }
@@ -2495,6 +2837,554 @@
     var buildOpen = false;
     root.appendChild(buildPanel);
 
+    // Floating 3D-tracked Guidance Arrow above Maya / active target
+    var worldArrowEl = el('div', { className: 'pg-world-arrow', hidden: true });
+    var worldArrowPill = el('span', { className: 'pg-world-arrow-pill' }, '');
+    var worldArrowTip = el('span', { className: 'pg-world-arrow-tip', 'aria-hidden': 'true' }, '▾');
+    worldArrowEl.appendChild(worldArrowPill);
+    worldArrowEl.appendChild(worldArrowTip);
+    root.appendChild(worldArrowEl);
+
+    // Butterfly Catcher / Specimen Alignment Reticle
+    var catcherReticle = el('div', { className: 'pg-catcher-reticle', hidden: true });
+    var catcherLabel = el('span', { className: 'pg-catcher-label' }, '');
+    catcherReticle.appendChild(catcherLabel);
+    root.appendChild(catcherReticle);
+
+    // LIVE 3D-Projected Yoga Stickman & Breathing Sheet Overlay (NO modal! Directly on Bambu & Redes sheet!)
+    var yogaSheetOverlay = el('div', { className: 'pg-yoga-sheet-overlay', hidden: true });
+    root.appendChild(yogaSheetOverlay);
+
+    // Compact Translucent Floating In-World Docks (Yoga/Breathing, Ateliê Drum, House Blinds)
+    var yogaDock = el('div', { className: 'pg-world-dock', role: 'region', 'aria-label': 'Yoga & Respiração', hidden: true });
+    root.appendChild(yogaDock);
+
+    var drumDock = el('div', { className: 'pg-world-dock', role: 'region', 'aria-label': 'Tambor de Língua', hidden: true });
+    root.appendChild(drumDock);
+
+    var blindsDock = el('div', { className: 'pg-world-dock', role: 'region', 'aria-label': 'Persianas da Casa', hidden: true });
+    root.appendChild(blindsDock);
+
+    var worldOverlayRaf = 0;
+    var activeWorldDockMode = ''; // '', 'yoga', 'drum', 'blinds'
+    var yogaSheetMode = 'yoga'; // 'yoga' | 'breathe'
+    var yogaPoseIdx = 0;
+    var yogaAutoTimer = null;
+    var breatheCfgIdx = 0;
+    var breathePhaseIdx = 0;
+    var breatheTimer = null;
+    var breatheRunning = false;
+    var blindsState = { forest: 0, dome: 0, atelie: 0 };
+
+    function getRealYogaPoses() {
+      try {
+        if (typeof POSES !== 'undefined' && Array.isArray(POSES) && POSES.length > 0) return POSES;
+      } catch (_e) {}
+      if (typeof window !== 'undefined' && Array.isArray(window.POSES) && window.POSES.length > 0) return window.POSES;
+      return YOGA_FLOW;
+    }
+
+    function getRealBreatheConfigs() {
+      try {
+        if (typeof PREDEFINED_CONFIGS !== 'undefined' && Array.isArray(PREDEFINED_CONFIGS) && PREDEFINED_CONFIGS.length > 0) return PREDEFINED_CONFIGS;
+      } catch (_e) {}
+      if (typeof window !== 'undefined' && Array.isArray(window.PREDEFINED_CONFIGS) && window.PREDEFINED_CONFIGS.length > 0) return window.PREDEFINED_CONFIGS;
+      return [];
+    }
+
+    function resolveYogaPoseVars(poseObj, seen) {
+      if (!poseObj) return {};
+      var map = seen || {};
+      var base = {};
+      if (poseObj.inherit && !map[poseObj.inherit]) {
+        map[poseObj.inherit] = true;
+        var allP = getRealYogaPoses();
+        var parent = allP.find(function (x) { return x.id === poseObj.inherit; });
+        if (parent) Object.assign(base, resolveYogaPoseVars(parent, map));
+      }
+      if (poseObj.vars) Object.assign(base, poseObj.vars);
+      return base;
+    }
+
+    var sheetSvgBuilt = false;
+    var sheetStickFig = null;
+    var sheetCaptionEl = null;
+    var sheetBreatheWrap = null;
+    var sheetBreatheOrb = null;
+    var sheetBreatheLabel = null;
+    var sheetBreatheHint = null;
+    var sheetSvgEl = null;
+
+    function ensureYogaSheetDom() {
+      if (sheetSvgBuilt) return;
+      sheetSvgBuilt = true;
+      var ns = 'http://www.w3.org/2000/svg';
+      var svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', '-40 -10 280 395');
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      sheetSvgEl = svg;
+
+      function mkG(origin) {
+        var g = document.createElementNS(ns, 'g');
+        g.setAttribute('class', 'joint-group');
+        g.style.transformOrigin = origin;
+        return g;
+      }
+      function mkLine(x1, y1, x2, y2, w, col) {
+        var ln = document.createElementNS(ns, 'line');
+        ln.setAttribute('x1', String(x1)); ln.setAttribute('y1', String(y1));
+        ln.setAttribute('x2', String(x2)); ln.setAttribute('y2', String(y2));
+        ln.setAttribute('stroke', col); ln.setAttribute('stroke-width', String(w));
+        ln.setAttribute('stroke-linecap', 'round');
+        return ln;
+      }
+
+      var fig = mkG('100px 200px');
+      sheetStickFig = fig;
+      var ll = mkG('100px 200px'); ll.appendChild(mkLine(100, 200, 100, 280, 13, '#64748b'));
+      var lk = mkG('100px 280px'); lk.appendChild(mkLine(100, 280, 100, 360, 11, '#64748b'));
+      ll.appendChild(lk);
+
+      var rl = mkG('100px 200px'); rl.appendChild(mkLine(100, 200, 100, 280, 13, '#0d9488'));
+      var rk = mkG('100px 280px'); rk.appendChild(mkLine(100, 280, 100, 360, 11, '#0d9488'));
+      rl.appendChild(rk);
+
+      var ub = mkG('100px 200px');
+      var la = mkG('100px 100px'); la.appendChild(mkLine(100, 100, 100, 160, 11, '#64748b'));
+      var le = mkG('100px 160px'); le.appendChild(mkLine(100, 160, 100, 220, 9, '#64748b'));
+      la.appendChild(le);
+
+      var torso = mkLine(100, 200, 100, 100, 16, '#0f766e');
+      var hg = mkG('100px 100px');
+      hg.appendChild(mkLine(100, 100, 100, 80, 10, '#0f766e'));
+      var head = document.createElementNS(ns, 'circle');
+      head.setAttribute('cx', '100'); head.setAttribute('cy', '62'); head.setAttribute('r', '20');
+      head.setAttribute('fill', '#0d9488');
+      hg.appendChild(head);
+
+      var ra = mkG('100px 100px'); ra.appendChild(mkLine(100, 100, 100, 160, 11, '#0d9488'));
+      var re = mkG('100px 160px'); re.appendChild(mkLine(100, 160, 100, 220, 9, '#0d9488'));
+      ra.appendChild(re);
+
+      ub.appendChild(la); ub.appendChild(torso); ub.appendChild(hg); ub.appendChild(ra);
+      fig.appendChild(ll); fig.appendChild(rl); fig.appendChild(ub);
+
+      var matLn = mkLine(-10, 366, 210, 366, 8, '#14b8a6');
+      svg.appendChild(matLn);
+      svg.appendChild(fig);
+
+      fig._parts = { ll: ll, lk: lk, rl: rl, rk: rk, ub: ub, la: la, le: le, ra: ra, re: re, hg: hg };
+
+      sheetBreatheWrap = el('div', { className: 'pg-breathe-orb-wrap', hidden: true });
+      sheetBreatheOrb = el('div', { className: 'pg-breathe-orb' });
+      sheetBreatheLabel = el('div', { className: 'pg-breathe-label' }, 'INHALE');
+      sheetBreatheHint = el('div', { className: 'pg-yoga-sheet-caption' }, '');
+      sheetBreatheWrap.appendChild(sheetBreatheOrb);
+      sheetBreatheWrap.appendChild(sheetBreatheLabel);
+      sheetBreatheWrap.appendChild(sheetBreatheHint);
+
+      sheetCaptionEl = el('div', { className: 'pg-yoga-sheet-caption' }, '');
+      yogaSheetOverlay.appendChild(svg);
+      yogaSheetOverlay.appendChild(sheetBreatheWrap);
+      yogaSheetOverlay.appendChild(sheetCaptionEl);
+    }
+
+    function applyYogaPoseToSheet(poseObj, playChime) {
+      ensureYogaSheetDom();
+      if (!poseObj || !sheetStickFig) return;
+      var v = resolveYogaPoseVars(poseObj);
+      var num = function (k) { return Number(v[k]) || 0; };
+      sheetStickFig.style.transform = 'translate(' + num('--fig-x') + 'px,' + num('--fig-y') + 'px) rotate(' + num('--fig-rot') + 'deg)';
+      var p = sheetStickFig._parts;
+      p.ub.style.transform = 'rotate(' + num('--ub-rot') + 'deg)';
+      p.hg.style.transform = 'rotate(' + num('--head-rot') + 'deg)';
+      p.la.style.transform = 'rotate(' + num('--la-rot') + 'deg)';
+      p.le.style.transform = 'rotate(' + num('--le-rot') + 'deg)';
+      p.ra.style.transform = 'rotate(' + num('--ra-rot') + 'deg)';
+      p.re.style.transform = 'rotate(' + num('--re-rot') + 'deg)';
+      p.ll.style.transform = 'rotate(' + num('--ll-rot') + 'deg)';
+      p.lk.style.transform = 'rotate(' + num('--lk-rot') + 'deg)';
+      p.rl.style.transform = 'rotate(' + num('--rl-rot') + 'deg)';
+      p.rk.style.transform = 'rotate(' + num('--rk-rot') + 'deg)';
+      sheetCaptionEl.textContent = (yogaPoseIdx + 1) + '/' + getRealYogaPoses().length + ' · ' + (poseObj.name || poseObj.en || '');
+      if (playChime && typeof toyAudio.playTone === 'function') {
+        ensureSoundActiveForInstrument();
+        toyAudio.playTone(261.63 + ((yogaPoseIdx % 7) * 32), 0.55, 0.10, 'sine', 0);
+      }
+    }
+
+    function stopBreatheLoop() {
+      breatheRunning = false;
+      if (breatheTimer) { window.clearTimeout(breatheTimer); breatheTimer = null; }
+    }
+
+    function stepBreathePhase() {
+      if (!breatheRunning || yogaSheetMode !== 'breathe') return;
+      var cfgs = getRealBreatheConfigs();
+      var cfg = cfgs[breatheCfgIdx];
+      if (!cfg || !Array.isArray(cfg.phases) || !cfg.phases.length) return;
+      ensureYogaSheetDom();
+      var ph = cfg.phases[breathePhaseIdx % cfg.phases.length];
+      sheetBreatheLabel.textContent = ph.label || '';
+      sheetBreatheHint.textContent = (cfg.name || '') + ' · ' + (ph.hint || '');
+      var s0 = Number(ph.s0) || 0.54;
+      var s1 = Number(ph.s1) || 1.0;
+      var ms = Math.max(600, Number(ph.ms) || 4000);
+      sheetBreatheOrb.style.transition = 'none';
+      sheetBreatheOrb.style.transform = 'scale(' + s0 + ')';
+      sheetBreatheOrb.style.background = 'radial-gradient(circle at 35% 32%, #ffffff 0%, ' + (ph.color || '#14b8a6') + ' 62%, #0f172a 100%)';
+      void sheetBreatheOrb.offsetWidth;
+      sheetBreatheOrb.style.transition = 'transform ' + (ms / 1000).toFixed(2) + 's ease-in-out';
+      sheetBreatheOrb.style.transform = 'scale(' + s1 + ')';
+      if (typeof toyAudio.playTone === 'function') {
+        toyAudio.playTone(s1 > s0 ? 329.6 : (s1 < s0 ? 220.0 : 261.6), 0.65, 0.08, 'sine', 0);
+      }
+      breathePhaseIdx = (breathePhaseIdx + 1) % cfg.phases.length;
+      breatheTimer = window.setTimeout(stepBreathePhase, ms);
+    }
+
+    function renderYogaDock() {
+      while (yogaDock.firstChild) yogaDock.removeChild(yogaDock.firstChild);
+      var allPoses = getRealYogaPoses();
+      var allBreaths = getRealBreatheConfigs();
+
+      var modeYogaBtn = el('button', { type: 'button', className: 'pg-world-dock-btn', 'aria-pressed': String(yogaSheetMode === 'yoga') }, '🧘 Yoga (' + allPoses.length + ')');
+      var modeBreathBtn = el('button', { type: 'button', className: 'pg-world-dock-btn', 'aria-pressed': String(yogaSheetMode === 'breathe') }, '🌬️ ' + (state.lang === 'pt' ? 'Respiração' : 'Breathing') + ' (' + allBreaths.length + ')');
+
+      modeYogaBtn.addEventListener('click', function () {
+        stopBreatheLoop();
+        yogaSheetMode = 'yoga';
+        ensureYogaSheetDom();
+        sheetSvgEl.hidden = false;
+        sheetCaptionEl.hidden = false;
+        sheetBreatheWrap.hidden = true;
+        applyYogaPoseToSheet(allPoses[yogaPoseIdx], true);
+        renderYogaDock();
+      });
+      modeBreathBtn.addEventListener('click', function () {
+        stopYogaTimer();
+        yogaSheetMode = 'breathe';
+        ensureYogaSheetDom();
+        sheetSvgEl.hidden = true;
+        sheetCaptionEl.hidden = true;
+        sheetBreatheWrap.hidden = false;
+        breathePhaseIdx = 0;
+        breatheRunning = true;
+        stepBreathePhase();
+        renderYogaDock();
+      });
+
+      yogaDock.appendChild(modeYogaBtn);
+      yogaDock.appendChild(modeBreathBtn);
+
+      if (yogaSheetMode === 'yoga') {
+        var prevBtn = el('button', { type: 'button', className: 'pg-world-dock-btn', 'aria-label': tr('yogaPrev') }, '←');
+        var sel = document.createElement('select');
+        sel.setAttribute('aria-label', 'Postura de Yoga');
+        allPoses.forEach(function (po, idx) {
+          var opt = document.createElement('option');
+          opt.value = String(idx);
+          opt.textContent = (idx + 1) + '. ' + (po.name || po.en || po.id);
+          if (idx === yogaPoseIdx) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        var playBtn = el('button', { type: 'button', className: 'pg-world-dock-btn', 'aria-pressed': String(Boolean(yogaAutoTimer)) }, yogaAutoTimer ? '⏸' : '▶ Flow');
+        var nextBtn = el('button', { type: 'button', className: 'pg-world-dock-btn', 'aria-label': tr('yogaNext') }, '→');
+        prevBtn.addEventListener('click', function () {
+          yogaPoseIdx = (yogaPoseIdx + allPoses.length - 1) % allPoses.length;
+          applyYogaPoseToSheet(allPoses[yogaPoseIdx], true);
+          renderYogaDock();
+        });
+        nextBtn.addEventListener('click', function () {
+          yogaPoseIdx = (yogaPoseIdx + 1) % allPoses.length;
+          applyYogaPoseToSheet(allPoses[yogaPoseIdx], true);
+          renderYogaDock();
+        });
+        sel.addEventListener('change', function () {
+          yogaPoseIdx = Math.max(0, Math.min(allPoses.length - 1, Number(sel.value) || 0));
+          applyYogaPoseToSheet(allPoses[yogaPoseIdx], true);
+        });
+        playBtn.addEventListener('click', function () {
+          if (yogaAutoTimer) {
+            window.clearInterval(yogaAutoTimer);
+            yogaAutoTimer = null;
+          } else {
+            ensureSoundActiveForInstrument();
+            applyYogaPoseToSheet(allPoses[yogaPoseIdx], true);
+            yogaAutoTimer = window.setInterval(function () {
+              if (activeWorldDockMode !== 'yoga' || yogaSheetMode !== 'yoga') {
+                window.clearInterval(yogaAutoTimer); yogaAutoTimer = null; return;
+              }
+              var cur = allPoses[yogaPoseIdx];
+              if (cur && Array.isArray(cur.flow) && cur.flow.length > 0) {
+                var nxtIdx = allPoses.findIndex(function (x) { return x.id === cur.flow[0]; });
+                yogaPoseIdx = nxtIdx >= 0 ? nxtIdx : (yogaPoseIdx + 1) % allPoses.length;
+              } else {
+                yogaPoseIdx = (yogaPoseIdx + 1) % allPoses.length;
+              }
+              applyYogaPoseToSheet(allPoses[yogaPoseIdx], true);
+              renderYogaDock();
+            }, 4200);
+          }
+          renderYogaDock();
+        });
+        yogaDock.appendChild(prevBtn);
+        yogaDock.appendChild(sel);
+        yogaDock.appendChild(playBtn);
+        yogaDock.appendChild(nextBtn);
+      } else {
+        var bSel = document.createElement('select');
+        bSel.setAttribute('aria-label', 'Exercício de respiração');
+        allBreaths.forEach(function (bc, idx) {
+          var opt = document.createElement('option');
+          opt.value = String(idx);
+          opt.textContent = bc.name;
+          if (idx === breatheCfgIdx) opt.selected = true;
+          bSel.appendChild(opt);
+        });
+        bSel.addEventListener('change', function () {
+          stopBreatheLoop();
+          breatheCfgIdx = Math.max(0, Math.min(allBreaths.length - 1, Number(bSel.value) || 0));
+          breathePhaseIdx = 0;
+          breatheRunning = true;
+          stepBreathePhase();
+        });
+        var bToggle = el('button', { type: 'button', className: 'pg-world-dock-btn', 'aria-pressed': String(breatheRunning) }, breatheRunning ? '⏸' : '▶');
+        bToggle.addEventListener('click', function () {
+          if (breatheRunning) stopBreatheLoop();
+          else { breatheRunning = true; stepBreathePhase(); }
+          renderYogaDock();
+        });
+        yogaDock.appendChild(bSel);
+        yogaDock.appendChild(bToggle);
+      }
+
+      var closeD = el('button', { type: 'button', className: 'pg-world-dock-btn', 'aria-label': 'Fechar' }, '✕');
+      closeD.addEventListener('click', function () {
+        stopBreatheLoop();
+        if (yogaAutoTimer) { window.clearInterval(yogaAutoTimer); yogaAutoTimer = null; }
+        activeWorldDockMode = '';
+        yogaDock.hidden = true;
+        yogaSheetOverlay.hidden = true;
+      });
+      yogaDock.appendChild(closeD);
+    }
+
+    function openInWorldYoga(mode) {
+      closeModal();
+      closeBuildPanel();
+      stopMandalaSpin();
+      stopBreatheLoop();
+      if (yogaAutoTimer) { window.clearInterval(yogaAutoTimer); yogaAutoTimer = null; }
+      activeWorldDockMode = 'yoga';
+      drumDock.hidden = true;
+      blindsDock.hidden = true;
+      yogaSheetMode = mode === 'breathe' ? 'breathe' : 'yoga';
+      var v = getViewer();
+      if (v) {
+        enterWalkMode();
+        if (typeof v.teleportWalkPreset === 'function') v.teleportWalkPreset('yoga-bambu');
+      }
+      ensureYogaSheetDom();
+      sheetSvgEl.hidden = yogaSheetMode !== 'yoga';
+      sheetCaptionEl.hidden = yogaSheetMode !== 'yoga';
+      sheetBreatheWrap.hidden = yogaSheetMode !== 'breathe';
+      yogaDock.hidden = false;
+      if (yogaSheetMode === 'yoga') applyYogaPoseToSheet(getRealYogaPoses()[yogaPoseIdx], true);
+      else { breathePhaseIdx = 0; breatheRunning = true; stepBreathePhase(); }
+      renderYogaDock();
+      startWorldOverlayLoop();
+    }
+
+    function renderDrumDock() {
+      while (drumDock.firstChild) drumDock.removeChild(drumDock.firstChild);
+      drumDock.appendChild(el('span', { style: 'font-size:0.78rem;font-weight:800;color:#fde68a;' }, '🥁 Tambor (Ateliê)'));
+      var tongueCols = ['#dc7a33', '#eab308', '#34d399', '#38bdf8'];
+      for (var ti = 0; ti < 4; ti++) {
+        (function (idx) {
+          var note = DRUM_NOTES[idx];
+          var tb = el('button', { type: 'button', className: 'pg-drum-tongue-btn', 'aria-label': note.label + ' (' + (idx + 1) + ')' }, note.label + ' [' + (idx + 1) + ']');
+          tb.style.background = tongueCols[idx];
+          function hit() {
+            ensureSoundActiveForInstrument();
+            toyAudio.playDrumNote(idx, 0);
+            tb.classList.add('is-hit');
+            window.setTimeout(function () { tb.classList.remove('is-hit'); }, 160);
+          }
+          tb.addEventListener('pointerdown', hit);
+          tb.addEventListener('click', hit);
+          drumDock.appendChild(tb);
+        })(ti);
+      }
+      var melBtn = el('button', { type: 'button', className: 'pg-world-dock-btn' }, '🎵 Melodia');
+      melBtn.addEventListener('click', function () {
+        ensureSoundActiveForInstrument();
+        if (typeof toyAudio.playDrumMelody === 'function') toyAudio.playDrumMelody([0, 2, 1, 3, 2, 0], 0.25);
+      });
+      var closeD = el('button', { type: 'button', className: 'pg-world-dock-btn', 'aria-label': 'Fechar' }, '✕');
+      closeD.addEventListener('click', function () {
+        activeWorldDockMode = '';
+        drumDock.hidden = true;
+      });
+      drumDock.appendChild(melBtn);
+      drumDock.appendChild(closeD);
+    }
+
+    function openInWorldDrum() {
+      closeModal();
+      closeBuildPanel();
+      closeMandala3dArena();
+      stopBreatheLoop();
+      if (yogaAutoTimer) { window.clearInterval(yogaAutoTimer); yogaAutoTimer = null; }
+      activeWorldDockMode = 'drum';
+      yogaDock.hidden = true;
+      blindsDock.hidden = true;
+      var v = getViewer();
+      if (v) {
+        enterWalkMode();
+        if (typeof v.teleportWalkPreset === 'function') v.teleportWalkPreset('atelie-drum');
+      }
+      drumDock.hidden = false;
+      renderDrumDock();
+      startWorldOverlayLoop();
+    }
+
+    function renderBlindsDock() {
+      while (blindsDock.firstChild) blindsDock.removeChild(blindsDock.firstChild);
+      blindsDock.appendChild(el('span', { style: 'font-size:0.78rem;font-weight:800;color:#bae6fd;' }, '🪟 Persianas'));
+      var zones = [
+        { k: 'forest', label: state.lang === 'pt' ? 'Reserva (Fundos)' : 'Forest (North)' },
+        { k: 'dome', label: state.lang === 'pt' ? 'Domo (Leste)' : 'Dome (East)' },
+        { k: 'atelie', label: state.lang === 'pt' ? 'Ateliê (Oeste)' : 'Ateliê (West)' }
+      ];
+      zones.forEach(function (z) {
+        var wrap = el('label', { style: 'display:inline-flex;align-items:center;gap:0.28rem;font-size:0.75rem;font-weight:700;color:#e2e8f0;' });
+        wrap.appendChild(document.createTextNode(z.label));
+        var rng = document.createElement('input');
+        rng.type = 'range'; rng.min = '0'; rng.max = '100'; rng.step = '10';
+        rng.value = String(Math.round((blindsState[z.k] || 0) * 100));
+        rng.style.width = '70px';
+        rng.addEventListener('input', function () {
+          blindsState[z.k] = Number(rng.value) / 100;
+          var vw = getViewer();
+          if (vw && typeof vw.updateWorldState === 'function') {
+            vw.updateWorldState({ houseBlinds: Object.assign({}, blindsState) });
+          }
+        });
+        wrap.appendChild(rng);
+        blindsDock.appendChild(wrap);
+      });
+      var closeD = el('button', { type: 'button', className: 'pg-world-dock-btn', 'aria-label': 'Fechar' }, '✕');
+      closeD.addEventListener('click', function () {
+        activeWorldDockMode = '';
+        blindsDock.hidden = true;
+      });
+      blindsDock.appendChild(closeD);
+    }
+
+    function openBlindsDock() {
+      closeModal();
+      closeBuildPanel();
+      activeWorldDockMode = 'blinds';
+      yogaDock.hidden = true;
+      drumDock.hidden = true;
+      blindsDock.hidden = false;
+      renderBlindsDock();
+    }
+
+    function startWorldOverlayLoop() {
+      if (worldOverlayRaf) return;
+      lastM3dFrameMs = 0;
+      function tick(nowMs) {
+        if (!active) {
+          worldOverlayRaf = 0;
+          yogaSheetOverlay.hidden = true;
+          worldArrowEl.hidden = true;
+          catcherReticle.hidden = true;
+          clearMandala3dCanvas();
+          mandalaPortalDock.hidden = true;
+          mandala3dHud.hidden = true;
+          mandala3dDock.hidden = true;
+          mandala3dGameOver.hidden = true;
+          return;
+        }
+        var dtSec = lastM3dFrameMs ? Math.min(0.08, Math.max(0.001, (nowMs - lastM3dFrameMs) / 1000)) : 0.016;
+        lastM3dFrameMs = nowMs;
+        var v = getViewer();
+        var rectW = root.clientWidth || window.innerWidth || 1280;
+        var rectH = root.clientHeight || window.innerHeight || 720;
+
+        renderMandalaWorldAndArena(v, rectW, rectH, dtSec);
+
+        if (v && typeof v.getYogaSheetScreenRect === 'function' && !activeModal) {
+          var sRect = v.getYogaSheetScreenRect(rectW, rectH);
+          if (sRect) {
+            ensureYogaSheetDom();
+            yogaSheetOverlay.hidden = false;
+            yogaSheetOverlay.classList.toggle('is-night', Boolean(sRect.isNight));
+            yogaSheetOverlay.style.left = Math.round(sRect.x) + 'px';
+            yogaSheetOverlay.style.top = Math.round(sRect.y) + 'px';
+            yogaSheetOverlay.style.width = Math.round(sRect.width) + 'px';
+            yogaSheetOverlay.style.height = Math.round(sRect.height) + 'px';
+            if (activeWorldDockMode === '' && sRect.distM < 5.5) {
+              activeWorldDockMode = 'yoga';
+              yogaDock.hidden = false;
+              applyYogaPoseToSheet(getRealYogaPoses()[yogaPoseIdx], false);
+              renderYogaDock();
+            }
+          } else {
+            yogaSheetOverlay.hidden = true;
+          }
+        } else {
+          yogaSheetOverlay.hidden = true;
+        }
+
+        if (v && typeof v.projectWorldPoint === 'function' && !activeModal) {
+          var arrowPos = null;
+          var arrowTxt = '';
+          if (!mayaBubble.hidden && typeof v.getMayaWorldPose === 'function') {
+            var mp = v.getMayaWorldPose();
+            if (mp && mp.found) {
+              arrowPos = v.projectWorldPoint(mp.x, mp.y + 0.92, mp.z, rectW, rectH);
+              arrowTxt = '🐾 Maya';
+            }
+          } else if (currentNearby && currentNearby.sticker) {
+            var sLive = typeof v.getLiveSpecimenPositions === 'function' ? (v.getLiveSpecimenPositions()[currentNearby.sticker.csvId] || currentNearby.sticker) : currentNearby.sticker;
+            if (sLive && Number.isFinite(sLive.x)) {
+              arrowPos = v.projectWorldPoint(sLive.x, (sLive.y || 3.0) + 0.55, sLive.z, rectW, rectH);
+              arrowTxt = currentNearby.sticker.emoji + ' [E]';
+            }
+          }
+          if (arrowPos && arrowPos.x > 30 && arrowPos.x < rectW - 30 && arrowPos.y > 40 && arrowPos.y < rectH - 40) {
+            worldArrowEl.hidden = false;
+            worldArrowEl.style.left = Math.round(arrowPos.x) + 'px';
+            worldArrowEl.style.top = Math.round(arrowPos.y) + 'px';
+            worldArrowPill.textContent = arrowTxt;
+          } else {
+            worldArrowEl.hidden = true;
+          }
+        } else {
+          worldArrowEl.hidden = true;
+        }
+
+        if (v && typeof v.projectWorldPoint === 'function' && currentNearby && !activeModal && !opticsMode && currentNearby.sticker.category === 'insect') {
+          var lp = typeof v.getLiveSpecimenPositions === 'function' ? (v.getLiveSpecimenPositions()[currentNearby.sticker.csvId] || currentNearby.sticker) : currentNearby.sticker;
+          var sp = lp && Number.isFinite(lp.x) ? v.projectWorldPoint(lp.x, (lp.y || 2.8) + 0.15, lp.z, rectW, rectH) : null;
+          var locked = Boolean(sp && Math.hypot(sp.x - rectW * 0.5, sp.y - rectH * 0.48) < 72);
+          catcherReticle.hidden = false;
+          catcherReticle.classList.toggle('is-locked', locked);
+          catcherLabel.textContent = locked
+            ? (state.lang === 'pt' ? '✨ ENCAIXOU! [E]' : '✨ LOCKED! [E]')
+            : (currentNearby.sticker.emoji + ' ' + (state.lang === 'pt' ? 'Alinhe no círculo' : 'Align in ring'));
+        } else {
+          catcherReticle.hidden = true;
+        }
+
+        worldOverlayRaf = window.requestAnimationFrame(tick);
+      }
+      worldOverlayRaf = window.requestAnimationFrame(tick);
+    }
+
     // Shared modal container
     var modalBackdrop = el('div', { className: 'pg-modal-backdrop', hidden: true });
     var modalCard = el('div', { className: 'pg-card', role: 'dialog', 'aria-modal': 'true', tabindex: '-1' });
@@ -2569,6 +3459,8 @@
       else if (activeModal === 'guide') openGuideModal(guideFilterRole);
       else if (activeModal === 'biofact' && activeBioFactEntry) openBioFactModal(activeBioFactEntry);
       else if (activeModal === 'drum') openDrumModal();
+      else if (activeModal === 'mandalas') openMandalaModal();
+      else if (activeModal === 'yoga') openYogaModal();
       else if (activeModal === 'plant') openPlantModal();
       else if (activeModal === 'timeline') openTimelineModal();
       else if (activeModal === 'build-tab') openBuildTabModal();
@@ -2585,9 +3477,12 @@
 
       exitLabel.textContent = tr('exitGame');
       btnExit.setAttribute('aria-label', tr('exitGame'));
+      mandala3dBtnLabel.textContent = tr('mandala3dBtn');
+      btnMandala3d.setAttribute('aria-label', tr('mandala3dTitle'));
+      btnMandala3d.setAttribute('aria-pressed', String(Boolean(mandala3dActive)));
       menuLabel.textContent = tr('menuBtn') + ' ' + state.foundIds.length + '/' + STICKERS.length;
       btnMenu.setAttribute('aria-label', tr('menuTitle') + ' (' + state.foundIds.length + '/' + STICKERS.length + ')');
-      btnMenu.setAttribute('aria-pressed', String(activeModal === 'album' || activeModal === 'guide' || activeModal === 'plant' || activeModal === 'timeline' || activeModal === 'drum' || activeModal === 'build-tab' || buildOpen));
+      btnMenu.setAttribute('aria-pressed', String(activeModal === 'album' || activeModal === 'guide' || activeModal === 'plant' || activeModal === 'timeline' || activeModal === 'drum' || activeModal === 'mandalas' || activeModal === 'yoga' || activeModal === 'build-tab' || buildOpen));
 
       var night = isNightHour(getSunHour());
       var atSunset = isSunsetHour(getSunHour(), getSunsetHour());
@@ -3032,7 +3927,7 @@
       modalCard.appendChild(modeRow);
 
       var stageQuick = el('div', { className: 'pg-controls-legend mt-2' });
-      ['sunset-butterfly', 'ant-dome', 'winter-stars', 'fire-pit'].forEach(function (sid) {
+      ['sunset-butterfly', 'ant-dome', 'winter-stars', 'fire-pit', 'mandalas', 'mandala-3d', 'yoga-bambu'].forEach(function (sid) {
         var st = STAGE_LINKS.find(function (x) { return x.id === sid; });
         if (!st) return;
         var b = el('button', { type: 'button', className: 'pg-btn-mini justify-content-start' }, st.emoji + ' ' + st[state.lang]);
@@ -3229,9 +4124,17 @@
         });
         extraRow.appendChild(morphBtn);
       }
+      var loupeActBtn = el('button', { type: 'button', className: 'pg-secondary-btn' },
+        (sticker.category === 'insect' ? '🔍 ' : '🔭 ') + (state.lang === 'pt' ? 'Observar de perto' : 'Inspect closer'));
+      loupeActBtn.addEventListener('click', function () {
+        closeModal();
+        focusStickerInWorld(sticker, 2.2);
+        toggleOptics(sticker.category === 'insect' ? 'loupe' : 'binoculars');
+      });
+      extraRow.appendChild(loupeActBtn);
       if (sticker.opensDrum) {
         var drumBtn = el('button', { type: 'button', className: 'pg-secondary-btn' }, '🥁 ' + tr('drumTitle'));
-        drumBtn.addEventListener('click', openDrumModal);
+        drumBtn.addEventListener('click', openInWorldDrum);
         extraRow.appendChild(drumBtn);
       }
       if (!isNew) {
@@ -3260,7 +4163,8 @@
         { key: 'plant', icon: '🪴', label: tr('plantBtn'), open: openPlantModal },
         { key: 'build-tab', icon: '🔨', label: tr('buildBtn'), open: openBuildTabModal },
         { key: 'timeline', icon: '🌱', label: tr('timeline'), open: openTimelineModal },
-        { key: 'drum', icon: '🥁', label: tr('drum'), open: openDrumModal }
+        { key: 'drum', icon: '🥁', label: tr('drum'), open: openInWorldDrum },
+        { key: 'blinds', icon: '🪟', label: state.lang === 'pt' ? 'Persianas' : 'Blinds', open: openBlindsDock }
       ];
       var bar = el('div', { className: 'pg-hub-tabs', role: 'tablist', 'aria-label': tr('menuTitle') });
       var btns = [];
@@ -4028,61 +4932,1057 @@
     }
 
     function openDrumModal() {
-      openModal('drum', true);
-      modalCard.appendChild(makeModalHeader('🎒 ' + tr('menuTitle'), true));
-      modalCard.appendChild(makeHubTabs('drum'));
-      modalCard.appendChild(el('p', { className: 'pg-welcome-copy' }, tr('drumSubtitle')));
+      openInWorldDrum();
+    }
 
-      var barsWrap = el('div', { className: 'pg-drum-bars', role: 'group', 'aria-label': tr('drumTitle') });
-      var barEls = [];
-      DRUM_NOTES.forEach(function (note, idx) {
-        var bar = el('button', {
-          type: 'button',
-          className: 'pg-drum-bar',
-          'aria-label': note.label + ' (' + note.key + ')'
-        });
-        bar.appendChild(el('span', { className: 'pg-drum-note' }, note.label));
-        bar.appendChild(el('span', { className: 'pg-drum-key' }, '[' + note.key + ']'));
-        function triggerBar() {
-          var nowMs = Date.now();
-          if (lastDrumStrikeMs[idx] && nowMs - lastDrumStrikeMs[idx] < 90) return;
-          lastDrumStrikeMs[idx] = nowMs;
-          strikeDrumBar(idx, bar, false);
+    // --- Gaveta das Mandalas (Real Mandala PNG Synth + Island Jump Mini-Game, zero external deps!) ---
+    var PENTATONIC_SEMIS = [0, 2, 4, 7, 9];
+    var selectedMandalaFile = MANDALA_GALLERY[0];
+    var mandalaSpinTimer = null;
+
+    function rgbToHsv(r, g, b) {
+      var rf = r / 255, gf = g / 255, bf = b / 255;
+      var mx = Math.max(rf, gf, bf), mn = Math.min(rf, gf, bf), d = mx - mn;
+      var h = 0;
+      if (d > 1e-4) {
+        if (mx === rf) h = ((gf - bf) / d + (gf < bf ? 6 : 0)) / 6;
+        else if (mx === gf) h = ((bf - rf) / d + 2) / 6;
+        else h = ((rf - gf) / d + 4) / 6;
+      }
+      return { h: h, s: mx > 0 ? d / mx : 0, v: mx };
+    }
+
+    function rgbToPentatonicHz(r, g, b) {
+      var hsv = rgbToHsv(r, g, b);
+      var oct = Math.floor(hsv.v * 2.2);
+      var idx = Math.floor(hsv.h * PENTATONIC_SEMIS.length) % PENTATONIC_SEMIS.length;
+      var semis = PENTATONIC_SEMIS[idx] + oct * 12;
+      return 261.63 * Math.pow(2, semis / 12);
+    }
+
+    function stopMandalaSpin() {
+      if (mandalaSpinTimer) {
+        window.clearInterval(mandalaSpinTimer);
+        mandalaSpinTimer = null;
+      }
+    }
+
+    // =========================================================================
+    // GIANT ATELIÊ WALL MANDALA PORTAL + 3D SPROUTING TURNTABLE ("TOCA-DISCO")
+    // Zero modals! Everything lives directly inside the fullscreen 3D world.
+    // =========================================================================
+    var mandala3dCanvas = document.createElement('canvas');
+    mandala3dCanvas.className = 'pg-mandala-3d-canvas';
+    mandala3dCanvas.setAttribute('aria-hidden', 'true');
+    root.appendChild(mandala3dCanvas);
+
+    var mandalaPortalFlash = el('div', { className: 'pg-portal-flash', 'aria-hidden': 'true', hidden: true });
+    root.appendChild(mandalaPortalFlash);
+
+    // Subtle floating dock when standing in front of the Ateliê wall Mandala portal
+    var mandalaPortalDock = el('div', { className: 'pg-portal-dock', role: 'region', 'aria-label': tr('mandala3dTitle'), hidden: true });
+    var portalSpinBtn = el('button', { type: 'button', className: 'pg-pill' }, '🌀 Girar [R]');
+    var portalEnterBtn = el('button', { type: 'button', className: 'pg-primary-cta pg-portal-enter-btn' }, '✨ Entrar no Portal [E]');
+    var portalStrip = el('div', { className: 'pg-m3d-strip pg-m3d-strip-sm', role: 'list', 'aria-label': 'Mandalas' });
+    mandalaPortalDock.appendChild(portalSpinBtn);
+    mandalaPortalDock.appendChild(portalEnterBtn);
+    mandalaPortalDock.appendChild(portalStrip);
+    root.appendChild(mandalaPortalDock);
+
+    // Translucent Top HUD for the active 3D Mandala Turntable Arena
+    var mandala3dHud = el('div', { className: 'pg-m3d-hud', role: 'region', 'aria-label': tr('mandala3dTitle'), hidden: true });
+    var m3dRowTop = el('div', { className: 'pg-m3d-row' });
+    var m3dModeBadge = el('span', { className: 'pg-m3d-mode-badge' }, '');
+    var m3dRoundEl = el('span', { className: 'pg-m3d-stat' }, '');
+    var m3dScoreEl = el('span', { className: 'pg-m3d-stat pg-m3d-score' }, '');
+    var m3dComboEl = el('span', { className: 'pg-m3d-combo', hidden: true }, '');
+    var m3dLivesEl = el('span', { className: 'pg-m3d-lives', 'aria-label': 'Lives' }, '');
+    var m3dBestEl = el('span', { className: 'pg-m3d-stat pg-m3d-best' }, '');
+    m3dRowTop.appendChild(m3dModeBadge);
+    m3dRowTop.appendChild(m3dRoundEl);
+    m3dRowTop.appendChild(m3dScoreEl);
+    m3dRowTop.appendChild(m3dComboEl);
+    m3dRowTop.appendChild(m3dLivesEl);
+    m3dRowTop.appendChild(m3dBestEl);
+    var m3dProgTrack = el('div', { className: 'pg-m3d-prog-track' });
+    var m3dProgFill = el('div', { className: 'pg-m3d-prog-fill' });
+    m3dProgTrack.appendChild(m3dProgFill);
+    var m3dHintEl = el('div', { className: 'pg-m3d-hint', 'aria-live': 'polite' }, '');
+    mandala3dHud.appendChild(m3dRowTop);
+    mandala3dHud.appendChild(m3dProgTrack);
+    mandala3dHud.appendChild(m3dHintEl);
+    root.appendChild(mandala3dHud);
+
+    // Translucent Bottom Dock inside the 3D Mandala Turntable Arena
+    var mandala3dDock = el('div', { className: 'pg-m3d-dock', role: 'region', 'aria-label': tr('mandala3dTitle'), hidden: true });
+    var m3dStrip = el('div', { className: 'pg-m3d-strip', role: 'list', 'aria-label': tr('mandalaTitle') });
+    var m3dCtrlRow = el('div', { className: 'pg-m3d-ctrl-row' });
+    var m3dJumpBtn = el('button', { type: 'button', className: 'pg-primary-cta pg-m3d-jump-btn' }, '🐸 Pular [Espaço]');
+    var m3dAutoBtn = el('button', { type: 'button', className: 'pg-pill', 'aria-pressed': 'true' }, '');
+    var m3dModeBtn = el('button', { type: 'button', className: 'pg-pill' }, '');
+    var m3dCamBtn = el('button', { type: 'button', className: 'pg-pill' }, '');
+    var m3dExitBtn = el('button', { type: 'button', className: 'pg-pill pg-pill-exit' }, '');
+    m3dCtrlRow.appendChild(m3dJumpBtn);
+    m3dCtrlRow.appendChild(m3dAutoBtn);
+    m3dCtrlRow.appendChild(m3dModeBtn);
+    m3dCtrlRow.appendChild(m3dCamBtn);
+    m3dCtrlRow.appendChild(m3dExitBtn);
+    mandala3dDock.appendChild(m3dStrip);
+    mandala3dDock.appendChild(m3dCtrlRow);
+    root.appendChild(mandala3dDock);
+
+    // Compact translucent Game Over card floating over live spinning turntable
+    var mandala3dGameOver = el('div', { className: 'pg-m3d-gameover', role: 'dialog', 'aria-modal': 'false', hidden: true });
+    var m3dGoTitle = el('h3', { className: 'pg-m3d-go-title' }, '');
+    var m3dGoStats = el('div', { className: 'pg-m3d-go-stats' }, '');
+    var m3dGoRow = el('div', { className: 'pg-m3d-ctrl-row' });
+    var m3dGoRestartBtn = el('button', { type: 'button', className: 'pg-primary-cta' }, '');
+    var m3dGoExitBtn = el('button', { type: 'button', className: 'pg-pill pg-pill-exit' }, '');
+    m3dGoRow.appendChild(m3dGoRestartBtn);
+    m3dGoRow.appendChild(m3dGoExitBtn);
+    mandala3dGameOver.appendChild(m3dGoTitle);
+    mandala3dGameOver.appendChild(m3dGoStats);
+    mandala3dGameOver.appendChild(m3dGoRow);
+    root.appendChild(mandala3dGameOver);
+
+    var mandala3dActive = false;
+    var mandala3dState = null;
+    var mandala3dCamMode = '3p'; // '3p' | 'top' | '1p'
+    var mandala3dRipples = [];
+    var mandala3dPops = [];
+    var wallMandalaAngle = 0;
+    var wallMandalaSpinVel = 0.22;
+    var wallPortalLastNoteIdx = -1;
+    var wallPortalCooldownUntil = 0;
+    var lastM3dFrameMs = 0;
+    var prevMandalaReturnCreature = 'ghost';
+    var mandalaSamplerCanvas = document.createElement('canvas');
+    mandalaSamplerCanvas.width = 128;
+    mandalaSamplerCanvas.height = 128;
+    var mandalaSamplerCtx = mandalaSamplerCanvas.getContext('2d');
+    var mandalaTextureImg = null;
+    var mandalaTextureReady = false;
+    var mandalaPalette = buildFallbackMandalaPalette(MANDALA_ARENA.petalCount);
+    var mandalaCenterColor = '#fbbf24';
+
+    function sampleMandalaPaletteFromImage(img) {
+      mandalaPalette = buildFallbackMandalaPalette(MANDALA_ARENA.petalCount);
+      if (!mandalaSamplerCtx || !img || !img.complete || img.naturalWidth <= 0) return;
+      try {
+        mandalaSamplerCtx.clearRect(0, 0, 128, 128);
+        mandalaSamplerCtx.save();
+        mandalaSamplerCtx.beginPath();
+        mandalaSamplerCtx.arc(64, 64, 63, 0, Math.PI * 2);
+        mandalaSamplerCtx.clip();
+        mandalaSamplerCtx.drawImage(img, 0, 0, 128, 128);
+        mandalaSamplerCtx.restore();
+        var cPx = mandalaSamplerCtx.getImageData(64, 64, 1, 1).data;
+        mandalaCenterColor = 'rgb(' + cPx[0] + ',' + cPx[1] + ',' + cPx[2] + ')';
+        var namesPt = ['Leste', 'Sudeste', 'Sul', 'Sudoeste', 'Oeste', 'Noroeste', 'Norte', 'Nordeste'];
+        var namesEn = ['East', 'SE', 'South', 'SW', 'West', 'NW', 'North', 'NE'];
+        for (var i = 0; i < MANDALA_ARENA.petalCount; i++) {
+          var a = ((i + 0.5) / MANDALA_ARENA.petalCount) * Math.PI * 2;
+          var sx = Math.max(4, Math.min(123, Math.round(64 + Math.cos(a) * 40)));
+          var sy = Math.max(4, Math.min(123, Math.round(64 + Math.sin(a) * 40)));
+          var px = mandalaSamplerCtx.getImageData(sx, sy, 1, 1).data;
+          // Boost slightly if dark pixel so 3D islands glow vibrantly on grass
+          var lum = (px[0] + px[1] + px[2]) / 3;
+          var boost = lum < 85 ? 1.55 : 1.05;
+          var rr = Math.min(255, Math.round(px[0] * boost + (lum < 40 ? 60 : 0)));
+          var gg = Math.min(255, Math.round(px[1] * boost + (lum < 40 ? 45 : 0)));
+          var bb = Math.min(255, Math.round(px[2] * boost + (lum < 40 ? 80 : 0)));
+          mandalaPalette[i] = {
+            idx: i, r: rr, g: gg, b: bb,
+            color: 'rgb(' + rr + ',' + gg + ',' + bb + ')',
+            hz: rgbToPentatonicHz(rr, gg, bb),
+            name: { pt: namesPt[i % namesPt.length], en: namesEn[i % namesEn.length] }
+          };
         }
-        bar.addEventListener('pointerdown', triggerBar);
-        bar.addEventListener('click', triggerBar);
-        bar.addEventListener('keydown', function (ev) {
-          if (ev.key === 'Enter' || ev.key === ' ') {
-            ev.preventDefault();
-            triggerBar();
+      } catch (_e) {}
+    }
+
+    function loadMandalaRecord(file, playChime) {
+      selectedMandalaFile = file || MANDALA_GALLERY[0];
+      mandalaTextureReady = false;
+      var img = new Image();
+      img.onload = function () {
+        mandalaTextureImg = img;
+        mandalaTextureReady = true;
+        sampleMandalaPaletteFromImage(img);
+        if (playChime) {
+          ensureSoundActiveForInstrument();
+          if (typeof toyAudio.playTone === 'function') {
+            toyAudio.playTone(mandalaPalette[0].hz, 0.22, 0.14, 'triangle', 0);
+            toyAudio.playTone(mandalaPalette[2].hz, 0.26, 0.12, 'triangle', 0.08);
+          }
+        }
+      };
+      img.onerror = function () {
+        mandalaTextureReady = false;
+        mandalaPalette = buildFallbackMandalaPalette(MANDALA_ARENA.petalCount);
+      };
+      img.src = '/images/mandalas/mini/' + selectedMandalaFile;
+      [portalStrip, m3dStrip].forEach(function (stripEl) {
+        stripEl.querySelectorAll('.pg-mandala-thumb').forEach(function (b) {
+          var isSel = b.dataset.file === selectedMandalaFile;
+          b.classList.toggle('is-selected', isSel);
+          b.setAttribute('aria-pressed', String(isSel));
+        });
+      });
+    }
+
+    function populateMandalaStrip(stripEl) {
+      clearNode(stripEl);
+      MANDALA_GALLERY.forEach(function (file) {
+        var tb = el('button', {
+          type: 'button',
+          className: 'pg-mandala-thumb' + (file === selectedMandalaFile ? ' is-selected' : ''),
+          'aria-label': 'Mandala ' + file.replace('.png', ''),
+          'aria-pressed': String(file === selectedMandalaFile)
+        });
+        tb.dataset.file = file;
+        var ti = document.createElement('img');
+        ti.src = '/images/mandalas/mini/' + file;
+        ti.alt = 'Mandala ' + file.replace('.png', '');
+        ti.loading = 'lazy';
+        tb.appendChild(ti);
+        tb.addEventListener('click', function () {
+          loadMandalaRecord(file, true);
+          wallMandalaSpinVel = Math.max(wallMandalaSpinVel, 2.8);
+          if (mandala3dActive) {
+            mandala3dRipples.push({ x: MANDALA_ARENA.x, z: MANDALA_ARENA.z, r: 0.4, maxR: MANDALA_ARENA.radiusM + 0.9, life: 0.65, maxLife: 0.65, color: mandalaCenterColor });
           }
         });
-        barsWrap.appendChild(bar);
-        barEls.push(bar);
+        stripEl.appendChild(tb);
       });
-      modalCard.appendChild(barsWrap);
+    }
+    populateMandalaStrip(portalStrip);
+    populateMandalaStrip(m3dStrip);
+    loadMandalaRecord(selectedMandalaFile, false);
 
-      var melodyBtn = el('button', { type: 'button', className: 'pg-primary-cta' }, '🎵 ' + tr('drumMelodyBtn'));
-      melodyBtn.addEventListener('click', function () {
-        ensureSoundActiveForInstrument();
-        var pattern = [0, 2, 3, 4, 5, 4, 2, 0];
-        var stepSec = 0.24;
-        // Schedule all audio notes synchronously on AudioContext.currentTime inside the click gesture!
-        if (typeof toyAudio.playDrumMelody === 'function') {
-          toyAudio.playDrumMelody(pattern, stepSec);
+    function clearMandala3dCanvas() {
+      var ctx = mandala3dCanvas.getContext('2d');
+      if (ctx) ctx.clearRect(0, 0, mandala3dCanvas.width, mandala3dCanvas.height);
+    }
+
+    // Projects a textured circular Mandala disc onto ANY 3D plane using 24 affine-mapped radial wedges!
+    function drawWarpedMandalaDisc(ctx, centerPt, getRingPt, angleOffsetRad, radiusScale, alpha) {
+      if (!centerPt) return;
+      var segs = 24;
+      var imgReady = mandalaTextureReady && mandalaTextureImg && mandalaTextureImg.naturalWidth > 0;
+      var srcR = imgReady ? Math.min(mandalaTextureImg.naturalWidth, mandalaTextureImg.naturalHeight) * 0.49 : 64;
+      var srcCx = imgReady ? mandalaTextureImg.naturalWidth * 0.5 : 64;
+      var srcCy = imgReady ? mandalaTextureImg.naturalHeight * 0.5 : 64;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      for (var i = 0; i < segs; i++) {
+        var a0 = (i / segs) * Math.PI * 2;
+        var a1 = ((i + 1) / segs) * Math.PI * 2;
+        var p1 = getRingPt(a0, radiusScale);
+        var p2 = getRingPt(a1, radiusScale);
+        if (!p1 || !p2) continue;
+        if (imgReady) {
+          var ua0 = a0 - angleOffsetRad;
+          var ua1 = a1 - angleOffsetRad;
+          var u0 = srcCx, v0 = srcCy;
+          var u1 = srcCx + Math.cos(ua0) * srcR, v1 = srcCy + Math.sin(ua0) * srcR;
+          var u2 = srcCx + Math.cos(ua1) * srcR, v2 = srcCy + Math.sin(ua1) * srcR;
+          var det = (u1 - u0) * (v2 - v0) - (u2 - u0) * (v1 - v0);
+          if (Math.abs(det) < 1e-3) continue;
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(centerPt.x, centerPt.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.closePath();
+          ctx.clip();
+          var mA = ((p1.x - centerPt.x) * (v2 - v0) - (p2.x - centerPt.x) * (v1 - v0)) / det;
+          var mB = ((p1.y - centerPt.y) * (v2 - v0) - (p2.y - centerPt.y) * (v1 - v0)) / det;
+          var mC = ((u1 - u0) * (p2.x - centerPt.x) - (u2 - u0) * (p1.x - centerPt.x)) / det;
+          var mD = ((u1 - u0) * (p2.y - centerPt.y) - (u2 - u0) * (p1.y - centerPt.y)) / det;
+          var mE = centerPt.x - mA * u0 - mC * v0;
+          var mF = centerPt.y - mB * u0 - mD * v0;
+          ctx.setTransform(mA, mB, mC, mD, mE, mF);
+          ctx.drawImage(mandalaTextureImg, 0, 0);
+          ctx.restore();
         } else {
-          pattern.forEach(function (noteIdx, step) { toyAudio.playDrumNote(noteIdx, step * stepSec); });
+          ctx.fillStyle = mandalaPalette[Math.floor((i / segs) * mandalaPalette.length)].color;
+          ctx.beginPath();
+          ctx.moveTo(centerPt.x, centerPt.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.closePath();
+          ctx.fill();
         }
-        pattern.forEach(function (noteIdx, step) {
-          window.setTimeout(function () {
-            if (activeModal === 'drum' && barEls[noteIdx]) {
-              barEls[noteIdx].classList.add('is-struck');
-              window.setTimeout(function () { barEls[noteIdx].classList.remove('is-struck'); }, 180);
-            }
-          }, step * stepSec * 1000);
+      }
+      ctx.restore();
+    }
+
+    function spinWallMandala() {
+      ensureSoundActiveForInstrument();
+      wallMandalaSpinVel = Math.min(8.5, Math.max(wallMandalaSpinVel + 3.2, 4.4));
+      if (typeof toyAudio.playTone === 'function') {
+        toyAudio.playTone(mandalaPalette[0].hz, 0.2, 0.14, 'triangle', 0);
+      }
+      showShortMayaToast(state.lang === 'pt'
+        ? '🌀 Mandala girando! Ande para dentro dela para entrar no Portal 3D!'
+        : '🌀 Spinning! Walk straight into the Mandala to enter the 3D Portal!');
+    }
+
+    function triggerPortalFlash() {
+      mandalaPortalFlash.hidden = false;
+      mandalaPortalFlash.classList.remove('is-active');
+      void mandalaPortalFlash.offsetWidth;
+      mandalaPortalFlash.classList.add('is-active');
+      window.setTimeout(function () {
+        mandalaPortalFlash.hidden = true;
+        mandalaPortalFlash.classList.remove('is-active');
+      }, 520);
+    }
+
+    function gotoAtelieMandalaPortal() {
+      var v = getViewer();
+      if (!v) return;
+      closeModal();
+      closeBuildPanel();
+      if (mandala3dActive) closeMandala3dArena(true);
+      enterWalkMode();
+      // Drop from floating Ghost (3.6m ceiling) to grounded human/Maya eye height so the wall portal is centered!
+      var curC = getCreature(state.creatureId);
+      if (curC.id === 'ghost') {
+        applyCreature('maya', false);
+      }
+      if (typeof v.setThirdPersonMode === 'function') v.setThirdPersonMode(false);
+      var portal = typeof v.getAtelieMandalaPortalWorldPos === 'function' ? v.getAtelieMandalaPortalWorldPos() : null;
+      if (portal && typeof v.focusWorldPoint === 'function') {
+        var standDist = 3.25;
+        var sX = portal.x + portal.normalX * standDist;
+        var sZ = portal.z + portal.normalZ * standDist;
+        var yaw = Math.atan2(portal.x - sX, -(portal.z - sZ));
+        var activeEye = getCreature(state.creatureId).eyeHeightM || 1.2;
+        var pitch = Math.max(-0.55, Math.min(0.45, Math.atan2(portal.y - (portal.floorY + activeEye), standDist)));
+        v.focusWorldPoint(portal.x, portal.z, 6.8, {
+          syncBothModes: true,
+          walkPose: {
+            x: sX,
+            z: sZ,
+            floorLevel: 0,
+            yawRad: yaw,
+            pitchRad: pitch
+          }
         });
+      }
+      wallMandalaSpinVel = Math.max(wallMandalaSpinVel, 1.8);
+      showShortMayaToast(state.lang === 'pt'
+        ? '🌀 Portal da Mandala no Ateliê! Gire [R] ou ande para dentro dela [E]!'
+        : '🌀 Ateliê Mandala Portal! Spin [R] or walk straight inside [E]!');
+    }
+
+    function syncMandala3dHud() {
+      if (!mandala3dActive || !mandala3dState) return;
+      var s = mandala3dState;
+      var isPt = state.lang === 'pt';
+      var isSurv = s.mode === 'survival';
+      m3dModeBadge.textContent = isSurv ? ('🌊 ' + tr('mandala3dSurvival')) : ('🐸 ' + (isPt ? 'Pulo nas Ilhas · Ritmo' : 'Island Jump · Rhythm'));
+      m3dModeBadge.classList.toggle('is-trail', !isSurv);
+      m3dRoundEl.textContent = tr('mandala3dRound', { n: s.round });
+      m3dScoreEl.textContent = tr('mandala3dScore', { score: s.score });
+      m3dBestEl.textContent = tr('mandala3dBest', { best: s.bestScore });
+      if (s.combo >= 2) {
+        m3dComboEl.hidden = false;
+        m3dComboEl.textContent = tr('mandala3dCombo', { combo: s.combo });
+      } else {
+        m3dComboEl.hidden = true;
+      }
+      var hearts = '';
+      for (var i = 0; i < s.maxLives; i++) hearts += i < s.lives ? '❤️' : '🖤';
+      m3dLivesEl.textContent = hearts;
+      var pct = isSurv
+        ? Math.min(100, Math.round((s.roundElapsedSec / Math.max(1, s.roundDurationSec)) * 100))
+        : Math.min(100, Math.round((s.trailHits / Math.max(1, s.trailGoal)) * 100));
+      m3dProgFill.style.width = pct + '%';
+      m3dProgFill.classList.toggle('is-trail', !isSurv);
+      var targetPal = mandalaPalette[s.targetPetalIdx] || mandalaPalette[0];
+      if (s.phase === 'gameover') {
+        m3dHintEl.textContent = tr('mandala3dGameOver');
+      } else if (!s.insideArena) {
+        m3dHintEl.textContent = tr('mandala3dStayInside');
+      } else if (isSurv) {
+        m3dHintEl.textContent = tr('mandala3dJumpHint');
+      } else {
+        m3dHintEl.textContent = tr('mandala3dTrailHint', {
+          color: targetPal.name[isPt ? 'pt' : 'en'],
+          done: s.trailHits,
+          goal: s.trailGoal
+        });
+      }
+      m3dJumpBtn.textContent = '🐸 ' + (isPt ? 'Pular [Espaço]' : 'Jump [Space]');
+      m3dAutoBtn.textContent = '🔁 ' + tr('mandala3dAuto');
+      m3dAutoBtn.setAttribute('aria-pressed', String(s.autoAlternate));
+      m3dModeBtn.textContent = isSurv ? ('→ 🐸 ' + (isPt ? 'Pulo nas Ilhas' : 'Islands')) : ('→ 🌊 ' + tr('mandala3dModeSurvival'));
+      m3dCamBtn.textContent = '🎥 ' + (mandala3dCamMode === 'top' ? tr('mandala3dCamDiorama') : (mandala3dCamMode === '1p' ? tr('mandala3dCam1p') : tr('mandala3dCam3p')));
+      m3dExitBtn.textContent = '↩ ' + (isPt ? 'Voltar ao Ateliê' : 'Ateliê');
+      m3dGoTitle.textContent = '🌀 ' + tr('mandala3dGameOver') + (s.score > 0 && s.score >= s.bestScore ? ' · ' + tr('mandala3dNewBest') : '');
+      m3dGoStats.textContent = tr('mandala3dScore', { score: s.score }) + ' · ' + tr('mandala3dBest', { best: s.bestScore }) + ' · ' + tr('mandala3dRound', { n: s.round });
+      m3dGoRestartBtn.textContent = '↻ ' + tr('mandala3dRestart');
+      m3dGoExitBtn.textContent = '↩ ' + (isPt ? 'Voltar ao Ateliê' : 'Ateliê');
+      mandala3dGameOver.hidden = s.phase !== 'gameover';
+    }
+
+    function applyMandalaArenaCamera(mode) {
+      mandala3dCamMode = mode;
+      var v = getViewer();
+      if (!v) return;
+      var ax = MANDALA_ARENA.x, az = MANDALA_ARENA.z, r = MANDALA_ARENA.radiusM;
+      var standPose = {
+        x: ax,
+        z: az + r * 0.45,
+        floorLevel: 0,
+        yawRad: 0,
+        pitchRad: mode === '3p' ? -0.36 : -0.22
+      };
+      if (mode === 'top') {
+        setViewMode('diorama');
+        if (typeof v.focusWorldPoint === 'function') {
+          v.focusWorldPoint(ax, az, 5.4, { syncBothModes: true, walkPose: standPose });
+        }
+      } else {
+        setViewMode('walk');
+        if (typeof v.setThirdPersonMode === 'function') v.setThirdPersonMode(mode === '3p');
+        if (typeof v.focusWorldPoint === 'function') {
+          v.focusWorldPoint(ax, az, 6.2, { syncBothModes: true, walkPose: standPose });
+        }
+      }
+      syncMandala3dHud();
+    }
+
+    function openMandala3dArena(startMode, autoAlt) {
+      closeModal();
+      closeBuildPanel();
+      if (!mandala3dActive) {
+        prevMandalaReturnCreature = state.creatureId || 'ghost';
+      }
+      mandala3dActive = true;
+      root.classList.add('is-mandala-arena');
+      mandalaPortalDock.hidden = true;
+      triggerPortalFlash();
+      // Pick Toad for crisp hopping feel if current creature can't jump or flies freely
+      var curC = getCreature(state.creatureId);
+      if (curC.canJump === false || curC.canFly) {
+        applyCreature('toad', false);
+      }
+      mandala3dState = createMandalaChallengeState({
+        mode: startMode === 'trail' ? 'trail' : 'survival',
+        autoAlternate: autoAlt !== false,
+        bestScore: state.mandalaBestScore || 0
       });
-      modalCard.appendChild(melodyBtn);
+      mandala3dRipples = [{ x: MANDALA_ARENA.x, z: MANDALA_ARENA.z, r: 0.25, maxR: MANDALA_ARENA.radiusM + 1.2, life: 0.9, maxLife: 0.9, color: mandalaCenterColor }];
+      mandala3dPops = [];
+      // Default to crisp elevated Diorama overhead turntable view so 100% of the vinyl record & all 8 islands shine!
+      applyMandalaArenaCamera('top');
+      mandala3dHud.hidden = false;
+      mandala3dDock.hidden = false;
+      mandala3dGameOver.hidden = true;
+      ensureSoundActiveForInstrument();
+      if (typeof toyAudio.playTone === 'function') {
+        toyAudio.playTone(mandalaPalette[0].hz, 0.22, 0.14, 'triangle', 0);
+        toyAudio.playTone(mandalaPalette[2].hz, 0.25, 0.14, 'triangle', 0.10);
+        toyAudio.playTone(mandalaPalette[4].hz, 0.32, 0.16, 'triangle', 0.20);
+      }
+      syncMandala3dHud();
+      syncStaticLabels();
+    }
+
+    function closeMandala3dArena(skipReturnToPortal) {
+      if (!mandala3dActive) return;
+      mandala3dActive = false;
+      root.classList.remove('is-mandala-arena');
+      mandala3dHud.hidden = true;
+      mandala3dDock.hidden = true;
+      mandala3dGameOver.hidden = true;
+      wallPortalCooldownUntil = Date.now() + 2600;
+      clearMandala3dCanvas();
+      if (mandala3dState && mandala3dState.bestScore > (state.mandalaBestScore || 0)) {
+        state = Object.assign({}, state, { mandalaBestScore: mandala3dState.bestScore });
+        persist();
+      }
+      if (!skipReturnToPortal) {
+        triggerPortalFlash();
+        applyCreature(prevMandalaReturnCreature || 'ghost', false);
+        var v = getViewer();
+        var portal = v && typeof v.getAtelieMandalaPortalWorldPos === 'function' ? v.getAtelieMandalaPortalWorldPos() : null;
+        if (portal && typeof v.focusWorldPoint === 'function') {
+          setViewMode('walk');
+          if (typeof v.setThirdPersonMode === 'function') v.setThirdPersonMode(false);
+          v.focusWorldPoint(portal.x, portal.z, 6.8, {
+            syncBothModes: true,
+            walkPose: {
+              x: portal.standX,
+              z: portal.standZ,
+              floorLevel: 0,
+              yawRad: portal.standYawRad,
+              pitchRad: 0.02
+            }
+          });
+        }
+      }
+      syncStaticLabels();
+    }
+
+    portalSpinBtn.addEventListener('click', spinWallMandala);
+    portalEnterBtn.addEventListener('click', function () { openMandala3dArena('survival', true); });
+    m3dJumpBtn.addEventListener('click', function () { performJump(); });
+    m3dAutoBtn.addEventListener('click', function () {
+      if (!mandala3dState) return;
+      mandala3dState.autoAlternate = !mandala3dState.autoAlternate;
+      syncMandala3dHud();
+    });
+    m3dModeBtn.addEventListener('click', function () {
+      if (!mandala3dState) return;
+      mandala3dState.mode = mandala3dState.mode === 'survival' ? 'trail' : 'survival';
+      mandala3dState.roundElapsedSec = 0;
+      mandala3dState.trailHits = 0;
+      mandala3dState.targetTimeLeft = mandala3dState.targetTimeLimit;
+      syncMandala3dHud();
+    });
+    m3dCamBtn.addEventListener('click', function () {
+      var order = ['3p', 'top', '1p'];
+      var next = order[(order.indexOf(mandala3dCamMode) + 1) % order.length];
+      applyMandalaArenaCamera(next);
+    });
+    m3dExitBtn.addEventListener('click', function () { closeMandala3dArena(false); });
+    m3dGoExitBtn.addEventListener('click', function () { closeMandala3dArena(false); });
+    m3dGoRestartBtn.addEventListener('click', function () { openMandala3dArena('survival', true); });
+
+    function renderMandalaWorldAndArena(v, rectW, rectH, dtSec) {
+      if (!v || typeof v.projectWorldPoint !== 'function') return;
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      var targetW = Math.round(rectW * dpr);
+      var targetH = Math.round(rectH * dpr);
+      if (mandala3dCanvas.width !== targetW || mandala3dCanvas.height !== targetH) {
+        mandala3dCanvas.width = targetW;
+        mandala3dCanvas.height = targetH;
+      }
+      var ctx = mandala3dCanvas.getContext('2d');
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, rectW, rectH);
+
+      // MODE 1: Exploring near the Ateliê -> Giant spinning Mandala on the SW interior wall!
+      if (!mandala3dActive) {
+        var portal = typeof v.getAtelieMandalaPortalWorldPos === 'function' ? v.getAtelieMandalaPortalWorldPos() : null;
+        if (!portal || portal.distM > 14 || activeModal || buildOpen) {
+          mandalaPortalDock.hidden = true;
+          return;
+        }
+        // Smooth turntable spin decay (gentle idle spin, faster when spun!)
+        wallMandalaSpinVel = Math.max(0.24, wallMandalaSpinVel - dtSec * 0.85);
+        var prevA = wallMandalaAngle;
+        wallMandalaAngle = (wallMandalaAngle + wallMandalaSpinVel * dtSec) % (Math.PI * 2);
+        if (wallMandalaSpinVel > 1.2) {
+          var pIdx = petalIndexFromAngle(wallMandalaAngle, MANDALA_ARENA.petalCount);
+          if (pIdx !== wallPortalLastNoteIdx) {
+            wallPortalLastNoteIdx = pIdx;
+            if (state.soundEnabled && typeof toyAudio.playTone === 'function') {
+              toyAudio.playTone(mandalaPalette[pIdx].hz, 0.16, 0.06, 'sine', 0);
+            }
+          }
+        }
+        var pC = v.projectWorldPoint(portal.x + portal.normalX * 0.05, portal.y, portal.z + portal.normalZ * 0.05, rectW, rectH);
+        if (!pC) {
+          mandalaPortalDock.hidden = true;
+          return;
+        }
+        var glowPulse = 0.72 + 0.28 * Math.sin(performance.now() * 0.004);
+        // Project circular rim glow behind the spinning mandala
+        var edgePts = [];
+        for (var ei = 0; ei < 24; ei++) {
+          var ea = (ei / 24) * Math.PI * 2;
+          var ep = v.projectWorldPoint(
+            portal.x + portal.normalX * 0.04 + portal.rightX * Math.cos(ea) * portal.radiusM * 1.07,
+            portal.y + Math.sin(ea) * portal.radiusM * 1.07,
+            portal.z + portal.normalZ * 0.04 + portal.rightZ * Math.cos(ea) * portal.radiusM * 1.07,
+            rectW, rectH
+          );
+          if (ep) edgePts.push(ep);
+        }
+        if (edgePts.length >= 12) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(edgePts[0].x, edgePts[0].y);
+          for (var ej = 1; ej < edgePts.length; ej++) ctx.lineTo(edgePts[ej].x, edgePts[ej].y);
+          ctx.closePath();
+          ctx.strokeStyle = 'rgba(253, 224, 71, ' + (0.45 + glowPulse * 0.45).toFixed(2) + ')';
+          ctx.lineWidth = 4;
+          ctx.shadowColor = mandalaCenterColor;
+          ctx.shadowBlur = 18;
+          ctx.stroke();
+          ctx.restore();
+        }
+        drawWarpedMandalaDisc(ctx, pC, function (a, scale) {
+          return v.projectWorldPoint(
+            portal.x + portal.normalX * 0.05 + portal.rightX * Math.cos(a) * portal.radiusM * scale,
+            portal.y + Math.sin(a) * portal.radiusM * scale,
+            portal.z + portal.normalZ * 0.05 + portal.rightZ * Math.cos(a) * portal.radiusM * scale,
+            rectW, rectH
+          );
+        }, wallMandalaAngle, 0.96, 0.94);
+        // Subtle glowing vortex eye inside the wall portal
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.14 + 0.14 * glowPulse).toFixed(2) + ')';
+        ctx.beginPath();
+        ctx.arc(pC.x, pC.y, 12 + glowPulse * 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Show compact dock when close; auto-enter if player walks right through the portal!
+        mandalaPortalDock.hidden = portal.distM > 4.6;
+        if (!mandalaPortalDock.hidden) {
+          portalSpinBtn.textContent = state.lang === 'pt' ? '🌀 Girar [R]' : '🌀 Spin [R]';
+          portalEnterBtn.textContent = state.lang === 'pt' ? '✨ Entrar no Portal [E]' : '✨ Enter Portal [E]';
+        }
+        if (portal.distM < 1.38 && Date.now() > wallPortalCooldownUntil) {
+          openMandala3dArena('survival', true);
+        }
+        return;
+      }
+
+      // MODE 2: Inside the Fullscreen 3D Sprouting Mandala Turntable ("Toca-Disco") Arena!
+      mandalaPortalDock.hidden = true;
+      var pose = typeof v.getWalkPosition === 'function' ? v.getWalkPosition() : { x: MANDALA_ARENA.x, z: MANDALA_ARENA.z };
+      var vert = typeof v.getVerticalState === 'function' ? v.getVerticalState() : { jumpY: 0 };
+      var res = stepMandalaChallenge(mandala3dState, { x: pose.x, z: pose.z, jumpY: vert.jumpY || 0, arena: MANDALA_ARENA }, dtSec);
+      mandala3dState = res.state;
+
+      res.events.forEach(function (ev) {
+        if (ev.type === 'wave_note') {
+          var np = mandalaPalette[ev.petalIdx] || mandalaPalette[0];
+          if (state.soundEnabled && typeof toyAudio.playTone === 'function') {
+            toyAudio.playTone(np.hz, 0.14, 0.055, 'triangle', 0);
+          }
+        } else if (ev.type === 'dodge' || ev.type === 'petal_hit') {
+          var hp = mandalaPalette[ev.petalIdx] || mandalaPalette[0];
+          ensureSoundActiveForInstrument();
+          if (typeof toyAudio.playTone === 'function') {
+            toyAudio.playTone(hp.hz, 0.28, 0.16, 'triangle', 0);
+            toyAudio.playTone(hp.hz * 1.5, 0.24, 0.09, 'sine', 0.05);
+          }
+          mandala3dRipples.push({ x: ev.x, z: ev.z, r: 0.2, maxR: 2.0, life: 0.6, maxLife: 0.6, color: hp.color });
+          mandala3dPops.push({ x: ev.x, z: ev.z, yOff: 0.65, text: '+' + ev.pts + (ev.combo >= 2 ? ' x' + ev.combo : ''), life: 0.9, maxLife: 0.9, color: '#fef08a' });
+        } else if (ev.type === 'hit' || ev.type === 'timeout') {
+          ensureSoundActiveForInstrument();
+          if (typeof toyAudio.playTone === 'function') toyAudio.playTone(155, 0.3, 0.18, 'sawtooth', 0);
+          mandala3dRipples.push({ x: pose.x, z: pose.z, r: 0.2, maxR: 1.8, life: 0.55, maxLife: 0.55, color: '#f87171' });
+          mandala3dPops.push({ x: pose.x, z: pose.z, yOff: 0.85, text: ev.type === 'hit' ? '💥' : '⏱', life: 0.85, maxLife: 0.85, color: '#fca5a5' });
+        } else if (ev.type === 'round_clear') {
+          ensureSoundActiveForInstrument();
+          if (typeof toyAudio.playFanfare === 'function') toyAudio.playFanfare();
+          mandala3dRipples.push({ x: MANDALA_ARENA.x, z: MANDALA_ARENA.z, r: 0.3, maxR: MANDALA_ARENA.radiusM + 1.4, life: 0.95, maxLife: 0.95, color: '#34d399' });
+          showShortMayaToast(ev.nextMode === 'trail' ? tr('mandala3dNextTrail') : tr('mandala3dNextSurvival'));
+        } else if (ev.type === 'gameover') {
+          if (ev.bestScore > (state.mandalaBestScore || 0)) {
+            state = Object.assign({}, state, { mandalaBestScore: ev.bestScore });
+            persist();
+          }
+        }
+      });
+
+      var s = mandala3dState;
+      var ax = MANDALA_ARENA.x, az = MANDALA_ARENA.z, baseR = MANDALA_ARENA.radiusM;
+      var groundY = (pose.elevation || 2.44) + 0.04;
+      // Smooth spring-out sprouting scale animation when entering the portal!
+      var spT = Math.max(0.05, Math.min(1, s.sproutProgress || 1));
+      var sproutScale = spT < 1 ? (1 - Math.pow(1 - spT, 3)) * (1 + 0.08 * Math.sin(spT * Math.PI)) : 1;
+      var r = baseR * sproutScale;
+      var spinA = s.turntableAngleRad || 0;
+      var pCenter = v.projectWorldPoint(ax, groundY, az, rectW, rectH);
+      if (!pCenter) return;
+
+      // 1) Textured real Mandala PNG rotating flat on the grass like a vinyl toca-disco!
+      //    Draw an opaque warm vinyl backing disc first so near-plane gaps never poke through in close 3P!
+      var backPts = [];
+      for (var bk = 0; bk < 28; bk++) {
+        var ba = (bk / 28) * Math.PI * 2;
+        var bp0 = v.projectWorldPoint(ax + Math.cos(ba) * r * 1.03, groundY - 0.01, az + Math.sin(ba) * r * 1.03, rectW, rectH);
+        if (bp0) backPts.push(bp0);
+      }
+      if (backPts.length >= 12) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(backPts[0].x, backPts[0].y);
+        for (var bj = 1; bj < backPts.length; bj++) ctx.lineTo(backPts[bj].x, backPts[bj].y);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+        ctx.fill();
+        ctx.restore();
+      }
+      drawWarpedMandalaDisc(ctx, pCenter, function (a, sc) {
+        return v.projectWorldPoint(ax + Math.cos(a) * r * sc, groundY, az + Math.sin(a) * r * sc, rectW, rectH);
+      }, spinA, 1.0, 0.94);
+
+      // 2) Concentric turntable vinyl grooves & outer wooden rim
+      [0.36, 0.62, 0.84, 1.02].forEach(function (gr, gi) {
+        ctx.save();
+        ctx.beginPath();
+        var started = false;
+        for (var k = 0; k <= 32; k++) {
+          var ka = (k / 32) * Math.PI * 2;
+          var kp = v.projectWorldPoint(ax + Math.cos(ka) * r * gr, groundY + (gi === 3 ? 0.05 : 0.01), az + Math.sin(ka) * r * gr, rectW, rectH);
+          if (!kp) continue;
+          if (!started) { ctx.moveTo(kp.x, kp.y); started = true; } else ctx.lineTo(kp.x, kp.y);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = gi === 3 ? 'rgba(253, 224, 71, 0.88)' : 'rgba(255, 255, 255, 0.24)';
+        ctx.lineWidth = gi === 3 ? 3.5 : 1.25;
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 3) 8 extruded 3D color islands orbiting WITH the spinning turntable!
+      var islandOrbitR = r * 0.68;
+      var islandPadR = 0.56 * sproutScale;
+      var nowPulse = performance.now() * 0.006;
+      var islandsDraw = [];
+      for (var ii = 0; ii < MANDALA_ARENA.petalCount; ii++) {
+        var iAng = ((ii + 0.5) / MANDALA_ARENA.petalCount) * Math.PI * 2 + spinA;
+        var ix = ax + Math.cos(iAng) * islandOrbitR;
+        var iz = az + Math.sin(iAng) * islandOrbitR;
+        var isTarget = s.mode === 'trail' && ii === s.targetPetalIdx;
+        var padH = (isTarget ? (0.34 + 0.08 * Math.sin(nowPulse * 2.1)) : 0.14) * sproutScale;
+        var projBase = v.projectWorldPoint(ix, groundY, iz, rectW, rectH);
+        var projTop = v.projectWorldPoint(ix, groundY + padH, iz, rectW, rectH);
+        if (!projBase || !projTop) continue;
+        islandsDraw.push({ idx: ii, ix: ix, iz: iz, padH: padH, isTarget: isTarget, projBase: projBase, projTop: projTop, pal: mandalaPalette[ii] });
+      }
+      // Sort back-to-front by screen Y so 3D islands overlap naturally
+      islandsDraw.sort(function (a, b) { return a.projBase.y - b.projBase.y; });
+      islandsDraw.forEach(function (isl) {
+        var basePts = [], topPts = [];
+        for (var seg = 0; seg < 10; seg++) {
+          var sa = (seg / 10) * Math.PI * 2;
+          var bp = v.projectWorldPoint(isl.ix + Math.cos(sa) * islandPadR, groundY, isl.iz + Math.sin(sa) * islandPadR, rectW, rectH);
+          var tp = v.projectWorldPoint(isl.ix + Math.cos(sa) * islandPadR, groundY + isl.padH, isl.iz + Math.sin(sa) * islandPadR, rectW, rectH);
+          if (bp && tp) { basePts.push(bp); topPts.push(tp); }
+        }
+        if (basePts.length < 6) return;
+        // Side extrusion wall
+        ctx.save();
+        ctx.fillStyle = isl.isTarget ? '#fef08a' : 'rgba(15, 23, 42, 0.72)';
+        for (var si = 0; si < basePts.length; si++) {
+          var sn = (si + 1) % basePts.length;
+          ctx.beginPath();
+          ctx.moveTo(basePts[si].x, basePts[si].y);
+          ctx.lineTo(basePts[sn].x, basePts[sn].y);
+          ctx.lineTo(topPts[sn].x, topPts[sn].y);
+          ctx.lineTo(topPts[si].x, topPts[si].y);
+          ctx.closePath();
+          ctx.fill();
+        }
+        // Glowing top island pad
+        ctx.beginPath();
+        ctx.moveTo(topPts[0].x, topPts[0].y);
+        for (var ti = 1; ti < topPts.length; ti++) ctx.lineTo(topPts[ti].x, topPts[ti].y);
+        ctx.closePath();
+        ctx.fillStyle = isl.pal.color;
+        ctx.globalAlpha = isl.isTarget ? 0.98 : 0.78;
+        ctx.fill();
+        ctx.strokeStyle = isl.isTarget ? '#fef08a' : 'rgba(255,255,255,0.65)';
+        ctx.lineWidth = isl.isTarget ? 3.5 : 1.5;
+        ctx.stroke();
+        ctx.restore();
+
+        // In Island Jump mode, project a luminous vertical beacon pillar on the target island!
+        if (isl.isTarget) {
+          var beamTop = v.projectWorldPoint(isl.ix, groundY + isl.padH + 2.6, isl.iz, rectW, rectH);
+          if (beamTop) {
+            var grad = ctx.createLinearGradient(isl.projTop.x, isl.projTop.y, beamTop.x, beamTop.y);
+            grad.addColorStop(0, 'rgba(254, 240, 138, 0.65)');
+            grad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+            ctx.save();
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 22;
+            ctx.beginPath();
+            ctx.moveTo(isl.projTop.x, isl.projTop.y);
+            ctx.lineTo(beamTop.x, beamTop.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+          // Shrinking countdown ring on top of target island
+          var ratio = Math.max(0.05, Math.min(1, s.targetTimeLeft / Math.max(0.5, s.targetTimeLimit)));
+          ctx.save();
+          ctx.strokeStyle = ratio < 0.3 ? '#f87171' : '#fef08a';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(isl.projTop.x, isl.projTop.y, 14 + ratio * 22, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      });
+
+      // 4) Survival Mode: Glowing vinyl tonearm / sound-wave needle sweeping across the grooves!
+      if (s.mode === 'survival') {
+        var wa = s.waveAngleRad;
+        var wTip = v.projectWorldPoint(ax + Math.cos(wa) * r * 1.04, groundY + 0.14, az + Math.sin(wa) * r * 1.04, rectW, rectH);
+        var wTrailA = wa - 0.36;
+        var wTrail = v.projectWorldPoint(ax + Math.cos(wTrailA) * r * 1.02, groundY + 0.06, az + Math.sin(wTrailA) * r * 1.02, rectW, rectH);
+        if (wTip) {
+          if (wTrail) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(pCenter.x, pCenter.y);
+            ctx.lineTo(wTrail.x, wTrail.y);
+            ctx.lineTo(wTip.x, wTip.y);
+            ctx.closePath();
+            ctx.fillStyle = (vert.jumpY || 0) >= MANDALA_ARENA.jumpClearM ? 'rgba(52, 211, 153, 0.35)' : 'rgba(251, 113, 133, 0.42)';
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.save();
+          ctx.strokeStyle = (vert.jumpY || 0) >= MANDALA_ARENA.jumpClearM ? '#6ee7b7' : '#fef08a';
+          ctx.lineWidth = 5;
+          ctx.shadowColor = (vert.jumpY || 0) >= MANDALA_ARENA.jumpClearM ? '#34d399' : '#f43f5e';
+          ctx.shadowBlur = 16;
+          ctx.beginPath();
+          ctx.moveTo(pCenter.x, pCenter.y);
+          ctx.lineTo(wTip.x, wTip.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // 4b) Crisp glowing Toad/Avatar marker on top of the spinning turntable in overhead Top view!
+      if (mandala3dCamMode === 'top') {
+        var avPt = v.projectWorldPoint(pose.x, groundY + (vert.jumpY || 0) + 0.30, pose.z, rectW, rectH);
+        var shPt = v.projectWorldPoint(pose.x, groundY + 0.05, pose.z, rectW, rectH);
+        if (shPt) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(0,0,0,0.48)';
+          ctx.beginPath();
+          ctx.ellipse(shPt.x, shPt.y, 17, 10, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        if (avPt) {
+          ctx.save();
+          ctx.font = '34px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(getCreature(state.creatureId).emoji || '🐸', avPt.x, avPt.y);
+          ctx.restore();
+        }
+      }
+
+      // 5) Shockwave ripples & floating score pops in 3D space
+      for (var ri = mandala3dRipples.length - 1; ri >= 0; ri--) {
+        var rp = mandala3dRipples[ri];
+        rp.life -= dtSec;
+        if (rp.life <= 0) { mandala3dRipples.splice(ri, 1); continue; }
+        var rFrac = 1 - rp.life / rp.maxLife;
+        var curR = rp.r + (rp.maxR - rp.r) * rFrac;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - rFrac);
+        ctx.strokeStyle = rp.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        var rStart = false;
+        for (var rk = 0; rk <= 18; rk++) {
+          var rka = (rk / 18) * Math.PI * 2;
+          var rkp = v.projectWorldPoint(rp.x + Math.cos(rka) * curR, groundY + 0.08, rp.z + Math.sin(rka) * curR, rectW, rectH);
+          if (!rkp) continue;
+          if (!rStart) { ctx.moveTo(rkp.x, rkp.y); rStart = true; } else ctx.lineTo(rkp.x, rkp.y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+      }
+      for (var pi = mandala3dPops.length - 1; pi >= 0; pi--) {
+        var pop = mandala3dPops[pi];
+        pop.life -= dtSec;
+        pop.yOff += dtSec * 0.9;
+        if (pop.life <= 0) { mandala3dPops.splice(pi, 1); continue; }
+        var pp = v.projectWorldPoint(pop.x, groundY + pop.yOff, pop.z, rectW, rectH);
+        if (!pp) continue;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
+        ctx.font = '800 20px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(pop.text, pp.x + 1, pp.y + 1);
+        ctx.fillStyle = pop.color;
+        ctx.fillText(pop.text, pp.x, pp.y);
+        ctx.restore();
+      }
+
+      syncMandala3dHud();
+    }
+
+    function openMandalaModal() {
+      // Zero modal trap! Redirects straight to the giant spinning Mandala portal in the Ateliê!
+      gotoAtelieMandalaPortal();
+    }
+
+    // --- Yoga Stickman Instructor (8 curated poses from js/yoga-poses.js, strict SVG DOM!) ---
+    var YOGA_FLOW = [
+      { id: 'tadasana', en: 'Mountain Pose', pt: 'Postura da Montanha', sk: 'Tadasana', hz: 261.6,
+        desc: { en: 'Stand tall, feet rooted like cedar trees, shoulders soft.', pt: 'Fique firme como um cedro, ombros soltos e peito aberto.' },
+        j: { h: [100, 38], sh: [100, 62], hip: [100, 108], el: [92, 86], er: [108, 86], hl: [90, 114], hr: [110, 114], kl: [94, 138], kr: [106, 138], fl: [94, 168], fr: [106, 168] } },
+      { id: 'urdhva-hastasana', en: 'Upward Salute', pt: 'Saudação ao Alto', sk: 'Urdhva Hastasana', hz: 293.7,
+        desc: { en: 'Reach both arms toward the sky and inhale the forest air.', pt: 'Estique os braços para o céu e inspire o ar da mata.' },
+        j: { h: [100, 42], sh: [100, 66], hip: [100, 112], el: [90, 38], er: [110, 38], hl: [94, 14], hr: [106, 14], kl: [95, 140], kr: [105, 140], fl: [95, 168], fr: [105, 168] } },
+      { id: 'balasana', en: "Child's Pose", pt: 'Postura da Criança', sk: 'Balasana', hz: 329.6,
+        desc: { en: 'Fold gently forward and rest like a peaceful seed.', pt: 'Dobre suavemente para frente e descanse como uma semente.' },
+        j: { h: [130, 142], sh: [116, 140], hip: [72, 148], el: [138, 158], er: [138, 162], hl: [160, 166], hr: [158, 166], kl: [94, 166], kr: [98, 166], fl: [60, 166], fr: [64, 166] } },
+      { id: 'adho-mukha-svanasana', en: 'Downward Dog', pt: 'Cachorro Olhando p/ Baixo', sk: 'Adho Mukha Svanasana', hz: 349.2,
+        desc: { en: 'Maya’s favorite stretch! Hips high, heels grounding down.', pt: 'O alongamento favorito da Maya! Quadril alto e calcanhares firmes.' },
+        j: { h: [122, 128], sh: [128, 116], hip: [96, 74], el: [144, 142], er: [142, 144], hl: [158, 168], hr: [156, 168], kl: [72, 122], kr: [76, 122], fl: [50, 168], fr: [56, 168] } },
+      { id: 'virabhadrasana-ii', en: 'Warrior II', pt: 'Guerreiro II', sk: 'Virabhadrasana II', hz: 392.0,
+        desc: { en: 'Strong wide legs, arms level like dragonflies over the pond.', pt: 'Pernas firmes, braços abertos como libélulas sobre o lago.' },
+        j: { h: [100, 48], sh: [100, 72], hip: [100, 114], el: [68, 72], er: [132, 72], hl: [36, 72], hr: [164, 72], kl: [64, 128], kr: [128, 142], fl: [64, 168], fr: [152, 168] } },
+      { id: 'navasana', en: 'Boat Pose', pt: 'Postura do Barco', sk: 'Navasana', hz: 440.0,
+        desc: { en: 'Balance on your sit-bones like a wooden canoe on calm water.', pt: 'Equilibre-se como uma canoa de madeira em água calma.' },
+        j: { h: [64, 96], sh: [78, 118], hip: [100, 156], el: [104, 116], er: [108, 118], hl: [134, 116], hr: [138, 118], kl: [130, 126], kr: [134, 128], fl: [156, 98], fr: [160, 102] } },
+      { id: 'bakasana', en: 'Crow Pose', pt: 'Postura do Corvo', sk: 'Bakasana', hz: 493.9,
+        desc: { en: 'Lift your feet gently with steady breath and bright curiosity.', pt: 'Eleve os pés devagar com respiração firme e equilíbrio.' },
+        j: { h: [142, 92], sh: [120, 104], hip: [78, 86], el: [124, 134], er: [128, 134], hl: [124, 166], hr: [128, 166], kl: [106, 120], kr: [110, 122], fl: [72, 126], fr: [76, 128] } },
+      { id: 'savasana', en: 'Corpse Pose', pt: 'Descanso Final', sk: 'Savasana', hz: 220.0,
+        desc: { en: 'Listen to the birds of Paraíso and let every muscle soften.', pt: 'Ouça os passarinhos de Paraíso e relaxe cada músculo.' },
+        j: { h: [42, 154], sh: [64, 160], hip: [112, 162], el: [86, 166], er: [88, 166], hl: [106, 166], hr: [108, 166], kl: [140, 164], kr: [144, 164], fl: [168, 162], fr: [170, 164] } }
+    ];
+    var yogaIdx = 0;
+    var yogaTimer = null;
+
+    function stopYogaTimer() {
+      if (yogaTimer) {
+        window.clearInterval(yogaTimer);
+        yogaTimer = null;
+      }
+    }
+
+    function openYogaModal() {
+      openInWorldYoga('yoga');
+    }
+
+    function openYogaModalLegacy() {
+      stopMandalaSpin();
+      stopYogaTimer();
+      openModal('yoga', true);
+      modalCard.appendChild(makeModalHeader('🎒 ' + tr('menuTitle'), true));
+      modalCard.appendChild(makeHubTabs('yoga'));
+      modalCard.appendChild(el('p', { className: 'pg-welcome-copy' }, tr('yogaSubtitle')));
+
+      var ns = 'http://www.w3.org/2000/svg';
+      var svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', '0 0 200 185');
+      svg.setAttribute('class', 'pg-yoga-svg');
+      svg.setAttribute('role', 'img');
+
+      var mat = document.createElementNS(ns, 'line');
+      mat.setAttribute('x1', '20'); mat.setAttribute('y1', '172');
+      mat.setAttribute('x2', '180'); mat.setAttribute('y2', '172');
+      mat.setAttribute('stroke', '#14b8a6'); mat.setAttribute('stroke-width', '5');
+      mat.setAttribute('stroke-linecap', 'round');
+      svg.appendChild(mat);
+
+      function mkBone(col, w) {
+        var ln = document.createElementNS(ns, 'line');
+        ln.setAttribute('stroke', col); ln.setAttribute('stroke-width', String(w));
+        ln.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(ln);
+        return ln;
+      }
+      var bones = {
+        ll: mkBone('#94a3b8', 7), lr: mkBone('#f8fafc', 7),
+        sl: mkBone('#94a3b8', 6), sr: mkBone('#f8fafc', 6),
+        torso: mkBone('#f8fafc', 9),
+        al: mkBone('#94a3b8', 6), ar: mkBone('#f8fafc', 6),
+        fal: mkBone('#94a3b8', 5), far: mkBone('#f8fafc', 5)
+      };
+      var head = document.createElementNS(ns, 'circle');
+      head.setAttribute('r', '10'); head.setAttribute('fill', '#f8fafc');
+      svg.appendChild(head);
+
+      var titleEl = el('h3', { className: 'pg-yoga-pose-title' }, '');
+      var descEl = el('p', { className: 'pg-yoga-pose-desc', 'aria-live': 'polite' }, '');
+      var breathEl = el('div', { className: 'pg-yoga-breath' }, tr('yogaBreathIn'));
+
+      function setLine(ln, p0, p1) {
+        ln.setAttribute('x1', String(p0[0])); ln.setAttribute('y1', String(p0[1]));
+        ln.setAttribute('x2', String(p1[0])); ln.setAttribute('y2', String(p1[1]));
+      }
+
+      function renderPose(playChime) {
+        var p = YOGA_FLOW[yogaIdx];
+        var j = p.j;
+        head.setAttribute('cx', String(j.h[0]));
+        head.setAttribute('cy', String(j.h[1]));
+        setLine(bones.torso, j.hip, j.sh);
+        setLine(bones.al, j.sh, j.el); setLine(bones.fal, j.el, j.hl);
+        setLine(bones.ar, j.sh, j.er); setLine(bones.far, j.er, j.hr);
+        setLine(bones.ll, j.hip, j.kl); setLine(bones.sl, j.kl, j.fl);
+        setLine(bones.lr, j.hip, j.kr); setLine(bones.sr, j.kr, j.fr);
+        var nm = state.lang === 'pt' ? p.pt : p.en;
+        titleEl.textContent = (yogaIdx + 1) + '/' + YOGA_FLOW.length + ' · ' + nm + ' (' + p.sk + ')';
+        descEl.textContent = state.lang === 'pt' ? p.desc.pt : p.desc.en;
+        svg.setAttribute('aria-label', nm);
+        if (playChime && typeof toyAudio.playTone === 'function') {
+          ensureSoundActiveForInstrument();
+          toyAudio.playTone(p.hz, 0.9, 0.14, 'sine', 0);
+        }
+      }
+
+      var stage = el('div', { className: 'pg-yoga-stage' });
+      stage.appendChild(svg);
+      var info = el('div', { className: 'pg-yoga-info' });
+      info.appendChild(titleEl);
+      info.appendChild(descEl);
+      info.appendChild(breathEl);
+
+      var btns = el('div', { className: 'pg-yoga-controls' });
+      var prevB = el('button', { type: 'button', className: 'pg-secondary-btn' }, '← ' + tr('yogaPrev'));
+      prevB.addEventListener('click', function () {
+        yogaIdx = (yogaIdx + YOGA_FLOW.length - 1) % YOGA_FLOW.length;
+        renderPose(true);
+      });
+      var autoB = el('button', { type: 'button', className: 'pg-primary-cta' }, '▶ ' + tr('yogaAutoPlay'));
+      autoB.addEventListener('click', function () {
+        if (yogaTimer) {
+          stopYogaTimer();
+          autoB.textContent = '▶ ' + tr('yogaAutoPlay');
+          return;
+        }
+        autoB.textContent = '⏸ ' + tr('yogaStop');
+        var breathIn = true;
+        renderPose(true);
+        yogaTimer = window.setInterval(function () {
+          if (activeModal !== 'yoga') { stopYogaTimer(); return; }
+          breathIn = !breathIn;
+          breathEl.textContent = breathIn ? tr('yogaBreathIn') : tr('yogaBreathOut');
+          if (breathIn) {
+            yogaIdx = (yogaIdx + 1) % YOGA_FLOW.length;
+            renderPose(true);
+          }
+        }, 3000);
+      });
+      var nextB = el('button', { type: 'button', className: 'pg-secondary-btn' }, tr('yogaNext') + ' →');
+      nextB.addEventListener('click', function () {
+        yogaIdx = (yogaIdx + 1) % YOGA_FLOW.length;
+        renderPose(true);
+      });
+      var visitB = el('button', { type: 'button', className: 'pg-secondary-btn' }, '📍 ' + tr('yogaVisitBambu'));
+      visitB.addEventListener('click', function () {
+        stopYogaTimer();
+        closeModal();
+        var v = getViewer();
+        if (v && typeof v.teleportWalkPreset === 'function') v.teleportWalkPreset('yoga-bambu');
+      });
+      btns.appendChild(prevB);
+      btns.appendChild(autoB);
+      btns.appendChild(nextB);
+      btns.appendChild(visitB);
+      info.appendChild(btns);
+      stage.appendChild(info);
+      modalCard.appendChild(stage);
+      renderPose(false);
     }
 
     function focusStickerInWorld(sticker, customDistM) {
@@ -4408,8 +6308,10 @@
     function start(requestedStage) {
       if (active) return;
       active = true;
+      document.body.classList.add('is-game-mode');
       panelEl.classList.add('is-game-mode');
       root.hidden = false;
+      startWorldOverlayLoop();
       if (toggleBtn) toggleBtn.setAttribute('aria-pressed', 'true');
       enterWalkMode();
       onCompanionCrittersChange(true);
@@ -4463,6 +6365,16 @@
       }
       closeModal();
       closeBuildPanel();
+      closeMandala3dArena();
+      stopBreatheLoop();
+      if (yogaAutoTimer) { window.clearInterval(yogaAutoTimer); yogaAutoTimer = null; }
+      activeWorldDockMode = '';
+      yogaDock.hidden = true;
+      drumDock.hidden = true;
+      blindsDock.hidden = true;
+      yogaSheetOverlay.hidden = true;
+      worldArrowEl.hidden = true;
+      catcherReticle.hidden = true;
       if (pollTimer) { window.clearInterval(pollTimer); pollTimer = 0; }
       if (mayaTimer) { window.clearTimeout(mayaTimer); mayaTimer = 0; }
       mayaBubble.hidden = true;
@@ -4471,6 +6383,7 @@
       rideArrivedAnnounced = false;
       discoverPrompt.hidden = true;
       root.hidden = true;
+      document.body.classList.remove('is-game-mode');
       panelEl.classList.remove('is-game-mode');
       if (toggleBtn) toggleBtn.setAttribute('aria-pressed', 'false');
       var viewer = getViewer();
@@ -4486,8 +6399,12 @@
     }
 
     btnExit.addEventListener('click', stop);
+    btnMandala3d.addEventListener('click', function () {
+      if (mandala3dActive) closeMandala3dArena(false);
+      else gotoAtelieMandalaPortal();
+    });
     btnMenu.addEventListener('click', function () {
-      if (activeModal === 'album' || activeModal === 'guide' || activeModal === 'photos' || activeModal === 'help' || activeModal === 'biofact' || activeModal === 'plant' || activeModal === 'build-tab' || activeModal === 'timeline' || activeModal === 'drum') {
+      if (activeModal === 'album' || activeModal === 'guide' || activeModal === 'photos' || activeModal === 'help' || activeModal === 'biofact' || activeModal === 'plant' || activeModal === 'build-tab' || activeModal === 'timeline' || activeModal === 'drum' || activeModal === 'mandalas' || activeModal === 'yoga') {
         closeModal();
       } else {
         openAlbumModal();
@@ -4547,22 +6464,33 @@
         ev.stopPropagation();
         if (activeModal) closeModal();
         else if (buildOpen) closeBuildPanel();
+        else if (mandala3dActive) closeMandala3dArena();
         return;
       }
-      if (activeModal === 'drum' && /^[1-6]$/.test(ev.key)) {
+      if (activeWorldDockMode === 'drum' && /^[1-4]$/.test(ev.key)) {
         ev.preventDefault();
         ev.stopPropagation();
-        var idx = Number(ev.key) - 1;
-        var bars = modalCard.querySelectorAll('.pg-drum-bar');
-        strikeDrumBar(idx, bars[idx]);
+        var dIdx = Number(ev.key) - 1;
+        ensureSoundActiveForInstrument();
+        toyAudio.playDrumNote(dIdx, 0);
+        var tBtns = drumDock.querySelectorAll('.pg-drum-tongue-btn');
+        if (tBtns[dIdx]) {
+          tBtns[dIdx].classList.add('is-hit');
+          window.setTimeout(function () { tBtns[dIdx].classList.remove('is-hit'); }, 160);
+        }
         return;
       }
       if (activeModal) {
-        if (String(ev.key || '').toLowerCase() === 'e' &&
+        var mk = String(ev.key || '').toLowerCase();
+        if (mk === 'e' &&
           (activeModal === 'reveal' || activeModal === 'biofact' || activeModal === 'sunset')) {
           ev.preventDefault();
           ev.stopPropagation();
           closeModal();
+        } else if (mk === 'b') {
+          ev.preventDefault();
+          ev.stopPropagation();
+          showShortMayaToast(state.lang === 'pt' ? 'Aperte [E] para fechar os detalhes antes do binóculo.' : 'Press [E] to close details before binoculars.');
         }
         return;
       }
@@ -4603,7 +6531,17 @@
       } else if (ev.key === 'Shift') {
         var curCs = getCreature(state.creatureId);
         if (curCs.canFly || curCs.canClimb) setVertHold(-1);
+      } else if (lower === 'r') {
+        if (!mandala3dActive && !mandalaPortalDock.hidden) {
+          ev.preventDefault(); ev.stopPropagation();
+          spinWallMandala();
+        }
       } else if (lower === 'e') {
+        if (!mandala3dActive && !mandalaPortalDock.hidden) {
+          ev.preventDefault(); ev.stopPropagation();
+          openMandala3dArena('survival', true);
+          return;
+        }
         if (!mayaBubble.hidden) {
           ev.preventDefault(); ev.stopPropagation();
           mayaBubble.hidden = true;
@@ -4653,6 +6591,13 @@
     HOURS_PER_REAL_SEC: HOURS_PER_REAL_SEC,
     STAGE_LINKS: STAGE_LINKS,
     ACHIEVEMENTS: ACHIEVEMENTS,
+    MANDALA_GALLERY: MANDALA_GALLERY,
+    MANDALA_ARENA: MANDALA_ARENA,
+    normalizeAngleDiff: normalizeAngleDiff,
+    petalIndexFromAngle: petalIndexFromAngle,
+    buildFallbackMandalaPalette: buildFallbackMandalaPalette,
+    createMandalaChallengeState: createMandalaChallengeState,
+    stepMandalaChallenge: stepMandalaChallenge,
     advanceClockHour: advanceClockHour,
     formatGameClock: formatGameClock,
     getCreatureLockReason: getCreatureLockReason,

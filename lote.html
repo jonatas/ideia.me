@@ -7,7 +7,7 @@ permalink: /lote/
 ---
 
 <link rel="stylesheet" href="/assets/css/lote-catalog.css?v=5">
-<link rel="stylesheet" href="/assets/css/lote-game.css?v=17">
+<link rel="stylesheet" href="/assets/css/lote-game.css?v=20">
 <style>
   :root {
     --lote-card-bg: rgba(22, 27, 38, 0.88);
@@ -3639,6 +3639,9 @@ permalink: /lote/
             <button type="button" id="btn-hud-move-3d" class="hud-icon-btn lote-pressable" aria-pressed="false" aria-keyshortcuts="M" aria-label="Mover ou girar árvore, flor ou objeto 3D (atalho M)" title="Mover / Girar [M]">
               <i class="bi bi-arrows-move" aria-hidden="true"></i>
             </button>
+            <button type="button" id="btn-hud-binoculars" class="hud-icon-btn lote-pressable" aria-pressed="false" aria-keyshortcuts="B" aria-label="Binóculo de observação no modo 3D (atalho B)" title="Binóculo [B]">
+              <i class="bi bi-binoculars" aria-hidden="true"></i>
+            </button>
             <button type="button" id="btn-hud-catalog" class="hud-icon-btn lote-pressable"
                     aria-haspopup="dialog" aria-controls="lote-catalog" aria-label="Catálogo 3D" title="Catálogo 3D">
               <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="1.8"
@@ -5986,11 +5989,13 @@ permalink: /lote/
 <script src="/assets/js/lote-wildlife.js?v=3"></script>
 <script src="/assets/js/lote-nature.js?v=7"></script>
 <script src="/assets/js/lote-stone.js?v=10"></script>
-<script src="/assets/js/lote-3d-diorama.js?v=92"></script>
+<script src="/assets/js/lote-3d-diorama.js?v=99"></script>
+<script src="/js/yoga-poses.js?v=1"></script>
+<script src="/js/breathe-configs.js?v=1"></script>
 <script src="/assets/js/lote-manager.js?v=53"></script>
 <script src="/assets/js/lote-catalog.js?v=5"></script>
 <script src="/assets/js/lote-bio-edu.js?v=2"></script>
-<script src="/assets/js/lote-game.js?v=25"></script>
+<script src="/assets/js/lote-game.js?v=30"></script>
 {% if site.data.lote_soundscape.stems %}<script src="/assets/js/lote-soundscape.js?v=1"></script>{% endif %}
 <script>
   (function () {
@@ -13976,12 +13981,33 @@ permalink: /lote/
 
       var bootQs = new URLSearchParams(window.location.search);
       var bootStage = bootQs.get('stage') || '';
-      var bootPlayGame = bootQs.get('play') === '1' || bootQs.get('game') === '1' || bootQs.get('paradise-explorer') === '1' || Boolean(bootStage);
+      var bootPlayGame = bootQs.get('view') === 'game' || bootQs.get('play') === '1' || bootQs.get('game') === '1' || bootQs.get('paradise-explorer') === '1' || Boolean(bootStage);
 
       restoreStateFromUrlOnBoot();
 
       // Paradise Explorer (paradise-explorer) — Cozy EN/PT organism shapeshifting & nature card game
       var btnHudPlayGame = document.getElementById('btn-hud-play-game');
+      var btnHudBinoculars = document.getElementById('btn-hud-binoculars');
+      var stdBinocOn = false;
+      function toggleStdBinoculars() {
+        if (!dioramaViewer || typeof dioramaViewer.setOpticalZoom !== 'function') return;
+        if (paraisoGameController && typeof paraisoGameController.isActive === 'function' && paraisoGameController.isActive()) return;
+        stdBinocOn = !stdBinocOn;
+        dioramaViewer.setOpticalZoom(stdBinocOn ? 3.2 : 1.0);
+        if (btnHudBinoculars) btnHudBinoculars.setAttribute('aria-pressed', String(stdBinocOn));
+        if (dioramaStageEl) dioramaStageEl.classList.toggle('is-std-binoculars', stdBinocOn);
+      }
+      if (btnHudBinoculars) {
+        btnHudBinoculars.addEventListener('click', toggleStdBinoculars);
+        document.addEventListener('keydown', function (ev) {
+          var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : '';
+          if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+          if (String(ev.key || '').toLowerCase() === 'b' && !(paraisoGameController && paraisoGameController.isActive && paraisoGameController.isActive())) {
+            ev.preventDefault();
+            toggleStdBinoculars();
+          }
+        });
+      }
       var paraisoGameController = null;
       if (window.LoteGame && dioramaStageEl && mapStudioPanel) {
         var preGameViewMode = 'diorama';
