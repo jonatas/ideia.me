@@ -660,10 +660,32 @@
       var stepMix = 1.0 - smoothstep(20.25, 20.72, wz);
       baseY = lerp(Math.max(baseY, 2.44), 2.64, stepMix);
     }
-    // 5) Bambu & Redes Wooden Plank Deck (102.2..107.8, 5.3..14.75 -> 2.68 m deck + NW stairs down to Lake!)
-    if (wx >= 101.55 && wx <= 107.82 && wz >= 5.30 && wz <= 14.75) {
-      var nwStairMix = smoothstep(101.55, 102.35, wx);
-      baseY = lerp(2.42, 2.68, nwStairMix);
+    // 5) Bambu & Redes Rotated Wooden Plank Deck + Hammock-Net Pit + Waterfront Boardwalk + NW Stairs (bCx=105.0, bCz=10.0, bYaw=0.05)
+    var bLoc = toBambooLocal(wx, wz);
+    if (bLoc.lx >= -3.68 && bLoc.lx <= 2.74 && bLoc.lz >= -4.64 && bLoc.lz <= 4.64) {
+      if (bLoc.lx >= -2.52) {
+        // Main wooden deck top is 2.40 + 0.28 = 2.68 m
+        baseY = 2.68;
+        // Embedded Square Hammock-Net Lounge Pit (frame rim top 2.84 m, taut net surface 2.76 m!)
+        if (bLoc.lx >= -2.14 && bLoc.lx <= 0.04 && bLoc.lz >= 1.10 && bLoc.lz <= 3.60) {
+          var insideNet = (bLoc.lx > -1.96 && bLoc.lx < -0.14 && bLoc.lz > 1.28 && bLoc.lz < 3.42);
+          if (insideNet) {
+            var nU = (bLoc.lx - (-1.05)) / 0.91;
+            var nV = (bLoc.lz - 2.35) / 1.07;
+            var netSag = Math.max(0, 1 - (nU * nU * 0.45 + nV * nV * 0.45)) * 0.045;
+            baseY = 2.76 - netSag;
+          } else {
+            baseY = 2.84;
+          }
+        }
+      } else if (bLoc.lz >= -2.02 && bLoc.lz <= 1.62 && bLoc.lx >= -3.40) {
+        // Low waterfront boardwalk dock (2.43 m)
+        baseY = 2.43;
+      } else if (bLoc.lz >= -4.08 && bLoc.lz <= -3.02) {
+        // NW sloped wooden stairs descending cleanly from 2.68 m deck down to 2.42 m lakeside path
+        var stMix = smoothstep(-3.60, -2.52, bLoc.lx);
+        baseY = lerp(2.42, 2.68, stMix);
+      }
     }
     // 6) 5,0 m-Tall Ateliê Concrete Workshop Floor, Connected Walk-In NW Alcove & Covered Front Apron (63.75, 10.9, yaw 0.475 -> flat 2.44 m!)
     var shop = buildingLocal(SCANNED_ATELIE, wx, wz);
@@ -697,6 +719,245 @@
       floorLevel: 0,
       floorLabel: HOUSE_FLOOR_LABELS[0]
     };
+  }
+
+  // Exact rotated local coordinate helper for Bambu & Redes pavilion (bCx=105.0, bCz=10.0, bYaw=0.05)
+  function toBambooLocal(wx, wz) {
+    var dx = wx - 105.0, dz = wz - 10.0;
+    var c = Math.cos(0.05), s = Math.sin(0.05);
+    return { lx: dx * c + dz * s, lz: -dx * s + dz * c };
+  }
+
+  function fromBambooLocal(lx, lz) {
+    var c = Math.cos(0.05), s = Math.sin(0.05);
+    return { x: 105.0 + lx * c - lz * s, z: 10.0 + lx * s + lz * c };
+  }
+
+  /**
+   * Exact overhead/ceiling height detector for anthropodes (Kid, Maya, Ant, Flyers).
+   * Returns { ceilingY, clearanceM, kind } so jumps, flight, and tall poses never clip roofs/beams/boxes.
+   */
+  function resolveCeilingHeight(wx, wz, floorLevel, floorY) {
+    var fl = Number(floorLevel) || 0;
+    var fY = Number.isFinite(Number(floorY)) ? Number(floorY) : resolveWalkerSurface({ x: wx, z: wz, floorLevel: fl }).y;
+    var bestY = Infinity;
+    var bestKind = 'open-sky';
+    function take(yVal, kind) {
+      if (Number.isFinite(yVal) && yVal > fY + 0.08 && yVal < bestY) {
+        bestY = yVal;
+        bestKind = kind;
+      }
+    }
+
+    var hl = toHouseLocal(wx, wz);
+    if (fl === 1 && Math.abs(hl.lx) <= 3.50 && hl.lz >= -6.82 && hl.lz <= 0.32) {
+      var inPoraoStair = (hl.lx >= -3.02 && hl.lx <= -2.10 && hl.lz >= -4.60 && hl.lz <= -1.30);
+      if (!inPoraoStair) take(5.24, 'house-porao-slab');
+      else take(7.76, 'house-stairwell');
+    } else if (fl === 2 && Math.abs(hl.lx) <= 3.50 && hl.lz >= -6.82 && hl.lz <= 6.50) {
+      var inTansuStair = (hl.lz >= -1.25 && hl.lz <= -0.15 && hl.lx >= -2.72 && hl.lx <= 0.25);
+      if (hl.lz < 0.38 && !inTansuStair) take(7.76, 'house-loft-slab');
+      else {
+        var r2H = Math.max(2.15, 4.95 - Math.abs(hl.lx) * 0.72);
+        take(5.42 + r2H, 'house-aframe-roof');
+      }
+    } else if (fl === 3 && Math.abs(hl.lx) <= 3.50 && hl.lz >= -6.82 && hl.lz <= 6.50) {
+      var r3H = Math.max(1.35, 3.10 - Math.abs(hl.lx) * 0.56);
+      take(7.94 + r3H, 'house-loft-rafters');
+    }
+
+    if (fl === 0) {
+      // Bambu & Redes woven vault, hanging projector box & catenary suspended hammock
+      var bLoc = toBambooLocal(wx, wz);
+      if (Math.abs(bLoc.lx) <= 2.58 && Math.abs(bLoc.lz) <= 4.25) {
+        var bY = computeTerrainElevation(105.0, 10.0);
+        var uN = clamp(bLoc.lx / 2.55, -1, 1);
+        take(bY + 3.86 - uN * uN * 0.98 + Math.cos(bLoc.lz * 0.42) * 0.12, 'bamboo-vault');
+        if (Math.abs(bLoc.lx) <= 0.26 && Math.abs(bLoc.lz - (-0.75)) <= 0.24) {
+          take(bY + 2.525, 'bamboo-projector');
+        }
+        if (Math.abs(bLoc.lx - 1.35) <= 0.42 && bLoc.lz >= -1.85 && bLoc.lz <= 0.95) {
+          var ht = clamp((bLoc.lz - (-1.85)) / 2.80, 0, 1);
+          take(bY + 1.48 - Math.sin(ht * Math.PI) * 0.48, 'bamboo-hammock');
+        }
+      }
+      // Ø 6.0 m Geodesic Dome canopy
+      var dDm = Math.hypot(wx - 100.15, wz - 18.85);
+      if (dDm <= 2.95) {
+        var dBase = computeTerrainElevation(100.15, 18.85);
+        take(dBase + 0.40 + Math.sqrt(Math.max(0, 3.0 * 3.0 - dDm * dDm)), 'geodesic-dome');
+      }
+      // Ø 5.04 m Tile Dome canopy
+      var dTd = Math.hypot(wx - 66.00, wz - 22.55);
+      if (dTd <= 2.45) {
+        take(3.35 + Math.sqrt(Math.max(0, 2.52 * 2.52 - dTd * dTd)), 'tile-dome');
+      }
+      // Ateliê ceiling & NW alcove
+      var shop = buildingLocal(SCANNED_ATELIE, wx, wz);
+      if (shop.x >= -6.28 && shop.x <= -3.72 && shop.z >= -3.62 && shop.z <= 0.12) {
+        take(2.44 + 2.82, 'atelie-alcove');
+      } else if (shop.x >= -3.72 && shop.x <= 4.88 && Math.abs(shop.z) <= 3.88) {
+        take(2.44 + 3.65, 'atelie-roof');
+      }
+      // Casinha porch / hall ceiling
+      var cot = buildingLocal(SCANNED_EXTERIOR_ZONES.casinha, wx, wz);
+      if (insideCasinha(cot)) {
+        take(2.44 + 2.58, 'casinha-ceiling');
+      }
+    }
+
+    return {
+      ceilingY: bestY,
+      clearanceM: Number.isFinite(bestY) ? Math.max(0, Math.round((bestY - fY) * 1000) / 1000) : Infinity,
+      kind: bestKind
+    };
+  }
+
+  /**
+   * 4-way edge/drop-off detector for grounded anthropodes (decks, stairs, balconies, pond bank).
+   */
+  function detectDropEdge(wx, wz, floorLevel, bodyRadius) {
+    var fl = Number(floorLevel) || 0;
+    var r = Math.max(0.04, Number(bodyRadius) || 0.22);
+    var probe = r + 0.20;
+    var curY = resolveWalkerSurface({ x: wx, z: wz, floorLevel: fl }).y;
+    var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    var maxDrop = 0, edgeX = 0, edgeZ = 0;
+    for (var i = 0; i < dirs.length; i++) {
+      var px = wx + dirs[i][0] * probe;
+      var pz = wz + dirs[i][1] * probe;
+      var py = resolveWalkerSurface({ x: px, z: pz, floorLevel: fl }).y;
+      var drop = curY - py;
+      if (drop > maxDrop) {
+        maxDrop = drop;
+        edgeX = dirs[i][0];
+        edgeZ = dirs[i][1];
+      }
+    }
+    return {
+      nearEdge: maxDrop > 0.20,
+      steepEdge: maxDrop > 0.42,
+      dropM: Math.round(Math.max(0, maxDrop) * 1000) / 1000,
+      edgeDirX: edgeX,
+      edgeDirZ: edgeZ
+    };
+  }
+
+  /**
+   * Shared solid collision + edge-guard resolver for Kid, Maya, and Ant.
+   * Slides smoothly along Bambu & Redes bar, projector sheet, chairs, glass table,
+   * balustrades, bamboo columns, campfire pit, tree trunks, and actor-to-actor separation.
+   */
+  function resolveAnthropodeCollisions(nx, nz, prevX, prevZ, fl, opts) {
+    var o = opts || {};
+    var r = Math.max(0.025, Number(o.radius) || 0.22);
+    var x = clamp(Number(nx), 4.0, 116.8);
+    var z = clamp(Number(nz), 2.5, 57.6);
+    var hitWall = false;
+    var hitEdge = false;
+
+    function pushCircle(cx, cz, cr) {
+      var dx = x - cx, dz = z - cz;
+      var minD = cr + r;
+      var d = Math.hypot(dx, dz);
+      if (d < minD) {
+        if (d < 1e-4) { dx = prevX - cx; dz = prevZ - cz; d = Math.hypot(dx, dz) || 1; }
+        x = cx + (dx / d) * minD;
+        z = cz + (dz / d) * minD;
+        hitWall = true;
+      }
+    }
+
+    if ((fl || 0) === 0) {
+      // Campfire pit
+      pushCircle(70.0, 13.55, 0.72);
+
+      // Bambu & Redes solid props & barriers in exact rotated local space
+      var bL = toBambooLocal(x, z);
+      var bPrev = toBambooLocal(prevX, prevZ);
+      var bChanged = false;
+      function pushLocalBox(x0, x1, z0, z1) {
+        var ex0 = x0 - r, ex1 = x1 + r, ez0 = z0 - r, ez1 = z1 + r;
+        if (bL.lx > ex0 && bL.lx < ex1 && bL.lz > ez0 && bL.lz < ez1) {
+          var dLeft = bL.lx - ex0, dRight = ex1 - bL.lx;
+          var dFront = bL.lz - ez0, dBack = ez1 - bL.lz;
+          var m = Math.min(dLeft, dRight, dFront, dBack);
+          if (m === dLeft) bL.lx = ex0;
+          else if (m === dRight) bL.lx = ex1;
+          else if (m === dFront) bL.lz = ez0;
+          else bL.lz = ez1;
+          bChanged = true; hitWall = true;
+        }
+      }
+      function pushLocalCircle(cx, cz, cr) {
+        var dx = bL.lx - cx, dz = bL.lz - cz;
+        var minD = cr + r;
+        var d = Math.hypot(dx, dz);
+        if (d < minD) {
+          if (d < 1e-4) { dx = bPrev.lx - cx; dz = bPrev.lz - cz; d = Math.hypot(dx, dz) || 1; }
+          bL.lx = cx + (dx / d) * minD;
+          bL.lz = cz + (dz / d) * minD;
+          bChanged = true; hitWall = true;
+        }
+      }
+      if (Math.abs(bL.lx) < 3.6 && Math.abs(bL.lz) < 5.2) {
+        // East wooden bar counter
+        pushLocalBox(2.13, 2.57, 0.125, 2.075);
+        // Hanging Yoga projector sheet barrier (cloth wall at bLz = -3.85)
+        pushLocalBox(-1.32, 1.32, -3.93, -3.77);
+        // Two dark woven café chairs & round glass table
+        pushLocalCircle(0.35, -3.15, 0.44);
+        pushLocalCircle(1.10, -3.10, 0.25);
+        pushLocalCircle(-0.38, -3.20, 0.25);
+        // West 3-rail balustrades flanking the open waterfront dock
+        pushLocalBox(-2.60, -2.44, -3.96, -1.94);
+        pushLocalBox(-2.60, -2.44, 1.54, 4.06);
+        // 6 bundled bamboo culm columns
+        var cols = [[-2.48, -4.15], [2.48, -4.15], [-2.48, 0.0], [2.48, 0.0], [-2.48, 4.15], [2.48, 4.15]];
+        for (var ci = 0; ci < cols.length; ci++) pushLocalCircle(cols[ci][0], cols[ci][1], 0.12);
+        if (bChanged) {
+          var backW = fromBambooLocal(bL.lx, bL.lz);
+          x = backW.x; z = backW.z;
+        }
+      }
+
+      // Planted tree trunks
+      if (Array.isArray(o.pickTargets)) {
+        var trunkR = o.species === 'ant' ? 0.06 : 0.16;
+        for (var ti = 0; ti < o.pickTargets.length; ti++) {
+          var ot = o.pickTargets[ti];
+          if (!ot || ot.type !== 'plant') continue;
+          pushCircle(ot.x, ot.z, trunkR);
+        }
+      }
+    }
+
+    // Soft actor separation (e.g. Player Kid vs autonomous Maya standing side-by-side mirroring yoga)
+    if (o.otherActors && Array.isArray(o.otherActors)) {
+      for (var oi = 0; oi < o.otherActors.length; oi++) {
+        var oa = o.otherActors[oi];
+        if (!oa || !Number.isFinite(oa.x) || !Number.isFinite(oa.z)) continue;
+        pushCircle(oa.x, oa.z, Number(oa.r) || 0.34);
+      }
+    }
+
+    // Edge-drop safety clamp (prevents accidental walking/circling straight off elevated deck rims or balconies when not airborne)
+    if (!o.allowDrop && !o.canClimb) {
+      var prevSurfY = resolveWalkerSurface({ x: prevX, z: prevZ, floorLevel: fl || 0 }).y;
+      var nextSurfY = resolveWalkerSurface({ x: x, z: z, floorLevel: fl || 0 }).y;
+      var maxDropAllowed = Number.isFinite(o.maxDropM) ? o.maxDropM : 0.44;
+      if (prevSurfY - nextSurfY > maxDropAllowed) {
+        // Allow sliding along either axis that stays safely on the surface
+        var tryX = resolveWalkerSurface({ x: x, z: prevZ, floorLevel: fl || 0 }).y;
+        var tryZ = resolveWalkerSurface({ x: prevX, z: z, floorLevel: fl || 0 }).y;
+        if (prevSurfY - tryX <= maxDropAllowed) { z = prevZ; }
+        else if (prevSurfY - tryZ <= maxDropAllowed) { x = prevX; }
+        else { x = prevX; z = prevZ; }
+        hitEdge = true;
+      }
+    }
+
+    return { x: x, z: z, hitWall: hitWall, hitEdge: hitEdge };
   }
 
   /**
@@ -5385,14 +5646,14 @@
       mb.addGroundShadowDisc(91.5, 27.6, 4.8, sun.dir);
       mb.addGroundShadowDisc(92.2, 18.2, 5.4, sun.dir);
 
-      var concreteGrey = [0.56, 0.57, 0.55, 1.0];
-      var whiteFrame = [0.92, 0.94, 0.96, 1.0];
-      var silverTrim = [0.80, 0.84, 0.88, 0.95];
-      var forestGreenDoor = [0.12, 0.24, 0.17, 1.0];
-      var woodDark = [0.37, 0.21, 0.11, 1.0];
-      var woodWarm = [0.46, 0.27, 0.14, 1.0];
-      var pineSoffit = [0.68, 0.45, 0.23, 1.0];
-      var terracottaBrick = [0.56, 0.40, 0.32, 1.0];
+      var concreteGrey = [0.62, 0.61, 0.58, 1.0];
+      var whiteFrame = [0.93, 0.95, 0.96, 1.0];
+      var silverTrim = [0.79, 0.82, 0.85, 0.96];
+      var forestGreenDoor = [0.13, 0.21, 0.16, 1.0];
+      var woodDark = [0.45, 0.28, 0.16, 1.0];
+      var woodWarm = [0.55, 0.35, 0.20, 1.0];
+      var pineSoffit = [0.72, 0.49, 0.26, 1.0];
+      var terracottaBrick = [0.58, 0.41, 0.31, 1.0];
       var roofMetal = [0.65, 0.69, 0.72, 1.0];
       var roofNorthWeathered = [0.52, 0.53, 0.51, 1.0];
       var glassDay = [0.18, 0.38, 0.52, 0.96];
@@ -5747,7 +6008,7 @@
       var zNW = zN0 - 0.04;
       var f2L0 = hPt(-hw2, yF2Bot, zNW), f2R0 = hPt(hw2, yF2Bot, zNW);
       var f2Lt0 = hPt(-hw2, yF2Top, zNW), f2Rt0 = hPt(hw2, yF2Top, zNW);
-      var pineInterior = [0.66, 0.43, 0.23, 1.0];
+      var pineInterior = [0.70, 0.47, 0.25, 1.0];
       var seeThroughGlassCol = sun.isNight ? [1.0, 0.82, 0.40, 0.88] : [0.20, 0.44, 0.58, 0.32];
 
       // Double-sided West & East side walls WITH TRUE CUTOUT OPENINGS matching the 3D LiDAR scan!
@@ -5911,27 +6172,28 @@
           }
         }
 
-        // Bold white 3D perimeter frame trim on Twin Chamfered Hexagonal Panoramic Windows (s01_north_facade_near!)
+        // Brushed anodized-aluminum 3D perimeter frame trim on Twin Chamfered Hexagonal Panoramic Windows (construcao-casa-aframe-fachada.jpg!)
+        var silverAlum = [0.79, 0.81, 0.83, 1.0];
         var fMidX = (cBay.x0 + cBay.x1) * 0.5;
-        mb.addBox(hPt(fMidX, yTopWin, zWin - 0.01)[0], hY + yTopWin - 0.03, hPt(fMidX, yTopWin, zWin - 0.01)[2], cBay.x1 - cBay.x0 + 0.06, 0.07, 0.06, houseYaw, whiteFrame, 0);
-        mb.addBox(hPt(fMidX, yMidBar, zWin - 0.01)[0], hY + yMidBar - 0.025, hPt(fMidX, yMidBar, zWin - 0.01)[2], cBay.x1 - cBay.x0 + 0.06, 0.06, 0.06, houseYaw, whiteFrame, 0);
-        mb.addBox(hPt(fMidX, yBotWin, zWin - 0.01)[0], hY + yBotWin - 0.02, hPt(fMidX, yBotWin, zWin - 0.01)[2], (cBay.x1 - cBay.x0) - chCut * 2 + 0.06, 0.06, 0.06, houseYaw, whiteFrame, 0);
-        mb.addBranch(t01, t00, 0.032, 0.032, 4, whiteFrame);
-        mb.addBranch(t10, t11, 0.032, 0.032, 4, whiteFrame);
-        mb.addBranch(u00, u01, 0.032, 0.032, 4, whiteFrame);
-        mb.addBranch(u10, u11, 0.032, 0.032, 4, whiteFrame);
+        mb.addBox(hPt(fMidX, yTopWin, zWin - 0.01)[0], hY + yTopWin - 0.03, hPt(fMidX, yTopWin, zWin - 0.01)[2], cBay.x1 - cBay.x0 + 0.06, 0.07, 0.06, houseYaw, silverAlum, 0);
+        mb.addBox(hPt(fMidX, yMidBar, zWin - 0.01)[0], hY + yMidBar - 0.025, hPt(fMidX, yMidBar, zWin - 0.01)[2], cBay.x1 - cBay.x0 + 0.06, 0.06, 0.06, houseYaw, silverAlum, 0);
+        mb.addBox(hPt(fMidX, yBotWin, zWin - 0.01)[0], hY + yBotWin - 0.02, hPt(fMidX, yBotWin, zWin - 0.01)[2], (cBay.x1 - cBay.x0) - chCut * 2 + 0.06, 0.06, 0.06, houseYaw, silverAlum, 0);
+        mb.addBranch(t01, t00, 0.032, 0.032, 4, silverAlum);
+        mb.addBranch(t10, t11, 0.032, 0.032, 4, silverAlum);
+        mb.addBranch(u00, u01, 0.032, 0.032, 4, silverAlum);
+        mb.addBranch(u10, u11, 0.032, 0.032, 4, silverAlum);
 
-        mb.addLine(u01, u11, whiteFrame);
-        mb.addLine(u01, u00, whiteFrame);
-        mb.addLine(u11, u10, whiteFrame);
-        mb.addLine(u00, u10, whiteFrame);
-        mb.addLine(t01, t00, whiteFrame);
-        mb.addLine(t00, t10, whiteFrame);
-        mb.addLine(t10, t11, whiteFrame);
+        mb.addLine(u01, u11, silverAlum);
+        mb.addLine(u01, u00, silverAlum);
+        mb.addLine(u11, u10, silverAlum);
+        mb.addLine(u00, u10, silverAlum);
+        mb.addLine(t01, t00, silverAlum);
+        mb.addLine(t00, t10, silverAlum);
+        mb.addLine(t10, t11, silverAlum);
         var m1x = lerp(cBay.x0, cBay.x1, 0.333), m2x = lerp(cBay.x0, cBay.x1, 0.667);
-        mb.addLine(hPt(m1x, yMidBar, zWin), hPt(m1x, yTopWin, zWin), whiteFrame);
-        mb.addLine(hPt(m2x, yMidBar, zWin), hPt(m2x, yTopWin, zWin), whiteFrame);
-        mb.addLine(hPt((cBay.x0 + cBay.x1) * 0.5, yBotWin, zWin), hPt((cBay.x0 + cBay.x1) * 0.5, yMidBar, zWin), whiteFrame);
+        mb.addLine(hPt(m1x, yMidBar, zWin), hPt(m1x, yTopWin, zWin), silverAlum);
+        mb.addLine(hPt(m2x, yMidBar, zWin), hPt(m2x, yTopWin, zWin), silverAlum);
+        mb.addLine(hPt((cBay.x0 + cBay.x1) * 0.5, yBotWin, zWin), hPt((cBay.x0 + cBay.x1) * 0.5, yMidBar, zWin), silverAlum);
       }
 
       // Seal ONLY the 43cm exterior step-in return shoulders (|lx| = 3.22..3.65) beveled strictly along Roof 2 slope (9cm below roofMetal)!
@@ -11014,7 +11276,7 @@
         );
       });
 
-      // Tiny companion ants scurrying along the kale/strawberry soil loop
+      // Articulated companion ants (6 legs + 2 antennae + segmented body, forward = -Z) scurrying along the kale/strawberry soil loop
       var antCount = 6;
       for (var ai = 0; ai < antCount; ai++) {
         var aPhase = (ai / antCount) * Math.PI * 2;
@@ -11023,13 +11285,36 @@
         var ay = computeTerrainElevation(ax, az) + 0.012;
         var aTri0 = (groundMesh.triangles.length + mb.triData.length) / 11;
         var aLine0 = (groundMesh.lines.length + mb.lineData.length) / 7;
-        var antCol = ai % 2 === 0 ? [0.16, 0.08, 0.05, 1.0] : [0.32, 0.12, 0.06, 1.0];
-        // Segmented body: gaster + thorax + head (sized ~4.5 cm hero-scale so clearly readable at ant eye level)
-        mb.addLowPolySphere(ax, ay, az - 0.022, 0.013, 0.010, 0.016, 2, 4, antCol, 0);
-        mb.addLowPolySphere(ax, ay, az, 0.008, 0.007, 0.011, 2, 4, antCol, 0);
-        mb.addLowPolySphere(ax, ay + 0.002, az + 0.018, 0.009, 0.008, 0.009, 2, 4, antCol, 0);
+        var antCol = ai % 2 === 0 ? [0.42, 0.16, 0.07, 1.0] : [0.56, 0.23, 0.09, 1.0];
+        var antAccent = [0.76, 0.36, 0.12, 1.0];
+        // Segmented ant body oriented forward = -Z (gaster +Z, petiole, thorax, head -Z)
+        mb.addLowPolySphere(ax, ay + 0.002, az + 0.021, 0.012, 0.010, 0.015, 2, 5, antCol, 0);
+        mb.addLowPolySphere(ax, ay + 0.001, az + 0.008, 0.005, 0.005, 0.005, 2, 4, antAccent, 0);
+        mb.addLowPolySphere(ax, ay + 0.001, az - 0.001, 0.008, 0.007, 0.010, 2, 5, antCol, 0);
+        mb.addLowPolySphere(ax, ay + 0.004, az - 0.017, 0.009, 0.008, 0.009, 2, 5, antCol, 0);
+        // 6 jointed legs & 2 curved antennae (lines + tiny joints so hexapod yoga & dance read clearly!)
+        for (var aSide = -1; aSide <= 1; aSide += 2) {
+          var zPairs = [-0.008, 0.0, 0.008];
+          for (var lp = 0; lp < 3; lp++) {
+            var pz0 = zPairs[lp];
+            var pzTip = lp === 0 ? -0.018 : (lp === 2 ? 0.018 : 0.001);
+            var kneePt = [ax + aSide * 0.015, ay + 0.006, az + pz0];
+            var footPt = [ax + aSide * 0.024, ay - 0.009, az + pzTip];
+            mb.addCylinder(kneePt[0], kneePt[1] - 0.002, kneePt[2], 0.0022, 0.0020, 0.004, 4, antAccent, 0);
+            mb.addLine([ax + aSide * 0.006, ay, az + pz0], kneePt, antAccent);
+            mb.addLine(kneePt, footPt, antCol);
+          }
+          // Curved feeler antenna on head (-Z)
+          var antBase = [ax + aSide * 0.004, ay + 0.008, az - 0.022];
+          var antElbow = [ax + aSide * 0.011, ay + 0.016, az - 0.032];
+          var antTip = [ax + aSide * 0.015, ay + 0.013, az - 0.042];
+          mb.addLine(antBase, antElbow, antAccent);
+          mb.addLine(antElbow, antTip, antAccent);
+        }
         var antObj = wildlife.plan('beetle', 'companion-ant-' + ai, ax, ay, az, (ai + 1) * 0.17, [], wildlifeFloor, [], 1.0);
         if (antObj) {
+          antObj.mode = 'ant';
+          antObj.kind = 'ant';
           antObj.legs = [0, 1, 2, 3].map(function (seg) {
             var p0 = aPhase + seg * (Math.PI / 2);
             var p1 = p0 + Math.PI / 2;
@@ -11043,7 +11328,7 @@
               start: seg * 2.2,
               travel: 1.9,
               pause: 0.3,
-              heading: Math.atan2(tx - fx, tz - fz),
+              heading: Math.atan2(tx - fx, -(tz - fz)),
               heights: [fy, (fy + ty) * 0.5, ty],
               fast: false,
               bend: 0
@@ -11076,11 +11361,17 @@
         var cTri0 = (groundMesh.triangles.length + mb.triData.length) / 11;
         var cLine0 = (groundMesh.lines.length + mb.lineData.length) / 7;
         var cCol = [0.22, 0.09, 0.05, 1.0];
-        mb.addLowPolySphere(cStemX, cBaseY + 0.06, cStemZ - 0.015, 0.011, 0.014, 0.010, 2, 4, cCol, 0);
+        mb.addLowPolySphere(cStemX, cBaseY + 0.06, cStemZ + 0.015, 0.011, 0.014, 0.010, 2, 4, cCol, 0);
         mb.addLowPolySphere(cStemX, cBaseY + 0.08, cStemZ, 0.008, 0.010, 0.008, 2, 4, cCol, 0);
-        mb.addLowPolySphere(cStemX, cBaseY + 0.098, cStemZ + 0.006, 0.009, 0.009, 0.009, 2, 4, cCol, 0);
+        mb.addLowPolySphere(cStemX, cBaseY + 0.098, cStemZ - 0.006, 0.009, 0.009, 0.009, 2, 4, cCol, 0);
+        for (var cSide = -1; cSide <= 1; cSide += 2) {
+          mb.addLine([cStemX + cSide * 0.005, cBaseY + 0.08, cStemZ], [cStemX + cSide * 0.018, cBaseY + 0.085, cStemZ - 0.006], cCol);
+          mb.addLine([cStemX + cSide * 0.004, cBaseY + 0.104, cStemZ - 0.009], [cStemX + cSide * 0.012, cBaseY + 0.118, cStemZ - 0.018], cCol);
+        }
         var climbAnt = wildlife.plan('beetle', 'climbing-ant-' + ca, cStemX, cBaseY + 0.08, cStemZ, (ca + 5) * 0.19, [], wildlifeFloor, [], 1.0);
         if (climbAnt) {
+          climbAnt.mode = 'ant';
+          climbAnt.kind = 'ant';
           climbAnt.legs = [
             {
               from: { x: cStemX, y: cBaseY + 0.02, z: cStemZ, type: '' },
@@ -11206,11 +11497,12 @@
         return [x, y, z];
       }
 
+      var curBoneFlag = -1.0; // Exact rigid skeletal bone ID encoded in aMatFlag (restored to -1.0 / 2.0 in VERT_SRC!)
       // High-density smooth-shaded orientable ellipsoid (default 16x26 = 832 smooth triangles, mat=-1.0 subsurface wrap)
       function smoothEllipsoid(cx, cy, cz, rx, ry, rz, col, nLat, nLon, yaw, pitch, roll, mat) {
         var lat = nLat || 14;
         var lon = nLon || 24;
-        var mFlag = mat !== undefined ? mat : -1.0;
+        var mFlag = mat !== undefined ? mat : curBoneFlag;
         var last = null;
         for (var i = 0; i <= lat; i++) {
           var th = (i / lat) * Math.PI;
@@ -11239,7 +11531,7 @@
       function smoothTube(rawRings, nSeg, capStart, capEnd, mat) {
         if (!rawRings || rawRings.length < 2) return;
         var segs = nSeg || 22;
-        var mFlag = mat !== undefined ? mat : -1.0;
+        var mFlag = mat !== undefined ? mat : curBoneFlag;
         var rings = [];
         function tangentAt(arr, idx) {
           var a = arr[Math.max(0, idx - 1)];
@@ -11251,15 +11543,15 @@
         if (capStart) {
           var r0 = rawRings[0], t0 = tangentAt(rawRings, 0);
           var cLen0 = Math.min(r0.rx, r0.rz) * 0.52;
-          rings.push({ x: r0.x - t0[0] * cLen0, y: r0.y - t0[1] * cLen0, z: r0.z - t0[2] * cLen0, rx: r0.rx * 0.16, rz: r0.rz * 0.16, col: r0.col });
-          rings.push({ x: r0.x - t0[0] * cLen0 * 0.55, y: r0.y - t0[1] * cLen0 * 0.55, z: r0.z - t0[2] * cLen0 * 0.55, rx: r0.rx * 0.74, rz: r0.rz * 0.74, col: r0.col });
+          rings.push({ x: r0.x - t0[0] * cLen0, y: r0.y - t0[1] * cLen0, z: r0.z - t0[2] * cLen0, rx: r0.rx * 0.16, rz: r0.rz * 0.16, col: r0.col, mat: r0.mat });
+          rings.push({ x: r0.x - t0[0] * cLen0 * 0.55, y: r0.y - t0[1] * cLen0 * 0.55, z: r0.z - t0[2] * cLen0 * 0.55, rx: r0.rx * 0.74, rz: r0.rz * 0.74, col: r0.col, mat: r0.mat });
         }
         for (var k = 0; k < rawRings.length; k++) rings.push(rawRings[k]);
         if (capEnd) {
           var rE = rawRings[rawRings.length - 1], tE = tangentAt(rawRings, rawRings.length - 1);
           var cLenE = Math.min(rE.rx, rE.rz) * 0.52;
-          rings.push({ x: rE.x + tE[0] * cLenE * 0.55, y: rE.y + tE[1] * cLenE * 0.55, z: rE.z + tE[2] * cLenE * 0.55, rx: rE.rx * 0.74, rz: rE.rz * 0.74, col: rE.col });
-          rings.push({ x: rE.x + tE[0] * cLenE, y: rE.y + tE[1] * cLenE, z: rE.z + tE[2] * cLenE, rx: rE.rx * 0.16, rz: rE.rz * 0.16, col: rE.col });
+          rings.push({ x: rE.x + tE[0] * cLenE * 0.55, y: rE.y + tE[1] * cLenE * 0.55, z: rE.z + tE[2] * cLenE * 0.55, rx: rE.rx * 0.74, rz: rE.rz * 0.74, col: rE.col, mat: rE.mat });
+          rings.push({ x: rE.x + tE[0] * cLenE, y: rE.y + tE[1] * cLenE, z: rE.z + tE[2] * cLenE, rx: rE.rx * 0.16, rz: rE.rz * 0.16, col: rE.col, mat: rE.mat });
         }
 
         var M = rings.length;
@@ -11327,28 +11619,31 @@
 
         for (var qi = 0; qi < M - 1; qi++) {
           var cRing = rings[qi + 1].col || rings[qi].col;
+          var qFlag = rings[qi + 1].mat !== undefined ? rings[qi + 1].mat : (rings[qi].mat !== undefined ? rings[qi].mat : mFlag);
           for (var qj = 0; qj < segs; qj++) {
             var v00 = grid[qi][qj], v10 = grid[qi][qj + 1];
             var v11 = grid[qi + 1][qj + 1], v01 = grid[qi + 1][qj];
-            mb.addTri(v00.p, v10.p, v11.p, cRing, mFlag, v00.n, v10.n, v11.n);
-            mb.addTri(v00.p, v11.p, v01.p, cRing, mFlag, v00.n, v11.n, v01.n);
+            mb.addTri(v00.p, v10.p, v11.p, cRing, qFlag, v00.n, v10.n, v11.n);
+            mb.addTri(v00.p, v11.p, v01.p, cRing, qFlag, v00.n, v11.n, v01.n);
           }
         }
 
         if (capStart) {
           var f0 = frames[0], rg0 = rings[0];
+          var cf0 = rg0.mat !== undefined ? rg0.mat : mFlag;
           var nStart = [-f0.T[0], -f0.T[1], -f0.T[2]];
           var pC0 = [rg0.x, rg0.y, rg0.z];
           for (var cs = 0; cs < segs; cs++) {
-            mb.addTri(pC0, grid[0][cs + 1].p, grid[0][cs].p, rg0.col, mFlag, nStart, grid[0][cs + 1].n, grid[0][cs].n);
+            mb.addTri(pC0, grid[0][cs + 1].p, grid[0][cs].p, rg0.col, cf0, nStart, grid[0][cs + 1].n, grid[0][cs].n);
           }
         }
         if (capEnd) {
           var fE = frames[M - 1], rgE = rings[M - 1];
+          var cfE = rgE.mat !== undefined ? rgE.mat : mFlag;
           var nEnd = [fE.T[0], fE.T[1], fE.T[2]];
           var pCE = [rgE.x, rgE.y, rgE.z];
           for (var ce = 0; ce < segs; ce++) {
-            mb.addTri(pCE, grid[M - 1][ce].p, grid[M - 1][ce + 1].p, rgE.col, mFlag, nEnd, grid[M - 1][ce].n, grid[M - 1][ce + 1].n);
+            mb.addTri(pCE, grid[M - 1][ce].p, grid[M - 1][ce + 1].p, rgE.col, cfE, nEnd, grid[M - 1][ce].n, grid[M - 1][ce + 1].n);
           }
         }
       }
@@ -11427,9 +11722,12 @@
         hasDrapedBearHood = true;
       }
 
-      // 1. Multi-Ring Sculpted Sneakers / Trail Boots & Anatomically Curved Child Legs (22 segments x 9 rings!)
+      // 1. Multi-Ring Sculpted Sneakers / Trail Boots & Anatomically Curved Child Legs (exact bone IDs: L thigh -17/shin -18, R thigh -19/shin -20!)
       for (var side = -1; side <= 1; side += 2) {
         var lx = side * 0.055;
+        var thighBone = side < 0 ? -17.0 : -19.0;
+        var shinBone = side < 0 ? -18.0 : -20.0;
+        curBoneFlag = shinBone;
         // Cushioned rubber outsole + colored sneaker vamp (clearly visible on top!) + low subtle rubber toe bumper
         smoothTube([
           { x: lx, y: 0.009, z: 0.036, rx: 0.034, rz: 0.009, col: soleCol },
@@ -11458,26 +11756,27 @@
             { x: lx, y: 0.178, z: 0.001, rx: 0.042, rz: 0.042, col: trimCol }
           ], 20, false, false);
           smoothTube([
-            { x: lx, y: 0.176, z: 0.001, rx: 0.039, rz: 0.040, col: pantsCol },
-            { x: lx, y: 0.212, z: -0.006, rx: 0.040, rz: 0.041, col: pantsCol },
-            { x: lx * 0.96, y: 0.278, z: -0.002, rx: 0.044, rz: 0.045, col: pantsCol },
-            { x: lx * 0.88, y: 0.348, z: 0.004, rx: 0.049, rz: 0.049, col: pantsCol }
+            { x: lx, y: 0.176, z: 0.001, rx: 0.039, rz: 0.040, col: pantsCol, mat: shinBone },
+            { x: lx, y: 0.212, z: -0.006, rx: 0.040, rz: 0.041, col: pantsCol, mat: thighBone },
+            { x: lx * 0.96, y: 0.278, z: -0.002, rx: 0.044, rz: 0.045, col: pantsCol, mat: thighBone },
+            { x: lx * 0.88, y: 0.348, z: 0.004, rx: 0.049, rz: 0.049, col: pantsCol, mat: thighBone }
           ], 20, false, true);
         } else if (isShorts) {
           var hasCrewSocks = (outfitId === 'scout' || outfitId === 'crochet-bear' || outfitId === 'helmet-stripes');
           // Anatomically contoured ankle -> gastrocnemius calf -> rounded child knee!
           smoothTube([
-            { x: lx, y: 0.048, z: 0.002, rx: 0.026, rz: 0.028, col: hasCrewSocks ? sockCol : skin },
-            { x: lx, y: 0.088, z: 0.003, rx: 0.028, rz: 0.030, col: hasCrewSocks ? sockCol : skin },
-            { x: lx, y: 0.102, z: 0.004, rx: 0.029, rz: 0.031, col: skin },
-            { x: lx, y: 0.144, z: 0.007, rx: 0.033, rz: 0.036, col: skin },
-            { x: lx, y: 0.194, z: -0.007, rx: 0.032, rz: 0.034, col: skin },
-            { x: lx * 0.98, y: 0.228, z: -0.005, rx: 0.034, rz: 0.035, col: skin }
+            { x: lx, y: 0.048, z: 0.002, rx: 0.026, rz: 0.028, col: hasCrewSocks ? sockCol : skin, mat: shinBone },
+            { x: lx, y: 0.088, z: 0.003, rx: 0.028, rz: 0.030, col: hasCrewSocks ? sockCol : skin, mat: shinBone },
+            { x: lx, y: 0.102, z: 0.004, rx: 0.029, rz: 0.031, col: skin, mat: shinBone },
+            { x: lx, y: 0.144, z: 0.007, rx: 0.033, rz: 0.036, col: skin, mat: shinBone },
+            { x: lx, y: 0.194, z: -0.007, rx: 0.032, rz: 0.034, col: skin, mat: thighBone },
+            { x: lx * 0.98, y: 0.228, z: -0.005, rx: 0.034, rz: 0.035, col: skin, mat: thighBone }
           ], 20, false, true);
           if (hasCrewSocks) {
-            smoothEllipsoid(lx, 0.098, 0.003, 0.031, 0.009, 0.032, sockCol, 8, 16);
+            smoothEllipsoid(lx, 0.098, 0.003, 0.031, 0.009, 0.032, sockCol, 8, 16, 0, 0, 0, shinBone);
           }
           // Relaxed-fit tailored shorts leg w/ soft hem fold
+          curBoneFlag = thighBone;
           smoothTube([
             { x: lx * 0.98, y: 0.218, z: -0.004, rx: 0.044, rz: 0.045, col: pantsCol },
             { x: lx * 0.97, y: 0.232, z: -0.003, rx: 0.045, rz: 0.046, col: pantsCol },
@@ -11487,23 +11786,25 @@
         } else {
           // Smooth tapered joggers/trousers w/ ribbed ankle cuff & subtle knee articulation
           smoothTube([
-            { x: lx, y: 0.052, z: 0.002, rx: 0.031, rz: 0.032, col: trimCol },
-            { x: lx, y: 0.072, z: 0.002, rx: 0.035, rz: 0.036, col: pantsCol },
-            { x: lx, y: 0.138, z: 0.005, rx: 0.039, rz: 0.041, col: pantsCol },
-            { x: lx, y: 0.196, z: -0.006, rx: 0.039, rz: 0.040, col: pantsCol },
-            { x: lx * 0.95, y: 0.274, z: -0.002, rx: 0.044, rz: 0.045, col: pantsCol },
-            { x: lx * 0.88, y: 0.350, z: 0.005, rx: 0.050, rz: 0.050, col: pantsCol }
+            { x: lx, y: 0.052, z: 0.002, rx: 0.031, rz: 0.032, col: trimCol, mat: shinBone },
+            { x: lx, y: 0.072, z: 0.002, rx: 0.035, rz: 0.036, col: pantsCol, mat: shinBone },
+            { x: lx, y: 0.138, z: 0.005, rx: 0.039, rz: 0.041, col: pantsCol, mat: shinBone },
+            { x: lx, y: 0.196, z: -0.006, rx: 0.039, rz: 0.040, col: pantsCol, mat: thighBone },
+            { x: lx * 0.95, y: 0.274, z: -0.002, rx: 0.044, rz: 0.045, col: pantsCol, mat: thighBone },
+            { x: lx * 0.88, y: 0.350, z: 0.005, rx: 0.050, rz: 0.050, col: pantsCol, mat: thighBone }
           ], 20, false, true);
         }
       }
 
-      // 2. Continuous Sculpted Pelvis, Waist, Ribcage, Sloping Child Shoulders & Collar (26 segments x 10 rings!)
+      // 2. Continuous Sculpted Pelvis (bone 0 = -1.0), Waist, Ribcage, Sloping Child Shoulders & Collar (bone 1 = -11.0!)
+      curBoneFlag = -1.0;
       smoothTube([
         { x: 0, y: 0.308, z: 0.007, rx: 0.088, rz: 0.064, col: pantsCol },
         { x: 0, y: 0.336, z: 0.008, rx: 0.101, rz: 0.075, col: pantsCol },
         { x: 0, y: 0.362, z: 0.005, rx: 0.103, rz: 0.076, col: pantsCol }
       ], 24, true, true);
 
+      curBoneFlag = -11.0;
       smoothTube([
         { x: 0, y: 0.358, z: 0.004, rx: 0.106, rz: 0.078, col: trimCol },
         { x: 0, y: 0.376, z: 0.003, rx: 0.108, rz: 0.079, col: topCol },
@@ -11590,37 +11891,41 @@
           { x: -0.056, y: 0.576, z: 0.072, rx: 0.020, rz: 0.012, col: amber },
           { x: -0.064, y: 0.450, z: 0.084, rx: 0.022, rz: 0.010, col: amber }
         ], 12, true, true);
-        smoothEllipsoid(0.0, 0.494, -0.079, 0.030, 0.030, 0.010, glowStar, 10, 16, 0, 0, 0, 2.0);
-        smoothEllipsoid(0.0, 0.474, 0.079, 0.032, 0.032, 0.010, glowStar, 10, 16, 0, 0, 0, 2.0);
+        smoothEllipsoid(0.0, 0.494, -0.079, 0.030, 0.030, 0.010, glowStar, 10, 16, 0, 0, 0, -111.0);
+        smoothEllipsoid(0.0, 0.474, 0.079, 0.032, 0.032, 0.010, glowStar, 10, 16, 0, 0, 0, -111.0);
       }
 
-      // 3. Articulated Curved Child Arms, Forearms, Rounded Palms & Thumbs (20 segments x 8 rings, natural relaxed posture!)
+      // 3. Articulated Curved Child Arms, Forearms, Rounded Palms & Thumbs (EXACT bone IDs: L -13/-14, R -15/-16 — zero tearing!)
       for (var armS = -1; armS <= 1; armS += 2) {
+        var upperArmBone = armS < 0 ? -13.0 : -15.0;
+        var foreArmBone = armS < 0 ? -14.0 : -16.0;
         var wrZ = hasCrochetedBear ? -0.074 : -0.020;
         var wrX = hasCrochetedBear ? armS * 0.124 : armS * 0.142;
         if (isShortSleeves) {
+          curBoneFlag = upperArmBone;
           smoothTube([
             { x: armS * 0.084, y: 0.556, z: 0.002, rx: 0.036, rz: 0.036, col: sleeveCol },
             { x: armS * 0.114, y: 0.530, z: 0.003, rx: 0.035, rz: 0.035, col: sleeveCol },
             { x: armS * 0.128, y: 0.494, z: 0.004, rx: 0.033, rz: 0.033, col: sleeveCol }
           ], 20, true, false);
           smoothTube([
-            { x: armS * 0.127, y: 0.498, z: 0.004, rx: 0.025, rz: 0.025, col: skin },
-            { x: armS * 0.136, y: 0.450, z: 0.005, rx: 0.024, rz: 0.024, col: skin },
-            { x: armS * 0.140, y: 0.404, z: (wrZ * 0.45), rx: 0.022, rz: 0.022, col: skin },
-            { x: wrX, y: 0.362, z: wrZ, rx: 0.018, rz: 0.019, col: skin }
+            { x: armS * 0.127, y: 0.498, z: 0.004, rx: 0.025, rz: 0.025, col: skin, mat: upperArmBone },
+            { x: armS * 0.136, y: 0.450, z: 0.005, rx: 0.024, rz: 0.024, col: skin, mat: foreArmBone },
+            { x: armS * 0.140, y: 0.404, z: (wrZ * 0.45), rx: 0.022, rz: 0.022, col: skin, mat: foreArmBone },
+            { x: wrX, y: 0.362, z: wrZ, rx: 0.018, rz: 0.019, col: skin, mat: foreArmBone }
           ], 20, false, true);
         } else {
           smoothTube([
-            { x: armS * 0.084, y: 0.556, z: 0.002, rx: 0.037, rz: 0.037, col: sleeveCol },
-            { x: armS * 0.116, y: 0.520, z: 0.004, rx: 0.035, rz: 0.035, col: sleeveCol },
-            { x: armS * 0.133, y: 0.460, z: 0.006, rx: 0.032, rz: 0.033, col: sleeveCol },
-            { x: armS * 0.140, y: 0.406, z: (wrZ * 0.45), rx: 0.029, rz: 0.030, col: sleeveCol },
-            { x: wrX, y: 0.372, z: wrZ * 0.88, rx: 0.026, rz: 0.027, col: sleeveCol },
-            { x: wrX, y: 0.358, z: wrZ, rx: 0.024, rz: 0.025, col: trimCol }
+            { x: armS * 0.084, y: 0.556, z: 0.002, rx: 0.037, rz: 0.037, col: sleeveCol, mat: upperArmBone },
+            { x: armS * 0.116, y: 0.520, z: 0.004, rx: 0.035, rz: 0.035, col: sleeveCol, mat: upperArmBone },
+            { x: armS * 0.133, y: 0.460, z: 0.006, rx: 0.032, rz: 0.033, col: sleeveCol, mat: foreArmBone },
+            { x: armS * 0.140, y: 0.406, z: (wrZ * 0.45), rx: 0.029, rz: 0.030, col: sleeveCol, mat: foreArmBone },
+            { x: wrX, y: 0.372, z: wrZ * 0.88, rx: 0.026, rz: 0.027, col: sleeveCol, mat: foreArmBone },
+            { x: wrX, y: 0.358, z: wrZ, rx: 0.024, rz: 0.025, col: trimCol, mat: foreArmBone }
           ], 20, true, true);
         }
         // Cohesive sculpted child hand: smooth palm curving into soft curled fingers + distinct thumb (zero spiky prongs!)
+        curBoneFlag = foreArmBone;
         var hx = wrX + armS * 0.001, hy = 0.340, hz = wrZ - 0.005;
         smoothTube([
           { x: hx, y: hy + 0.014, z: hz + 0.002, rx: 0.015, rz: 0.017, col: skin },
@@ -11631,16 +11936,18 @@
         smoothEllipsoid(hx - armS * 0.012, hy + 0.001, hz - 0.014, 0.0065, 0.011, 0.007, skin, 10, 14, 0, -0.35, armS * 0.42);
       }
 
-      // Cozy handheld props (100% smooth high-poly geometry — zero addBox!)
+      // Cozy handheld props bound cleanly to their holding hand bone (zero floating props!)
       if (outfitId === 'stargazer') {
+        curBoneFlag = -14.0;
         smoothTube([
           { x: -0.160, y: 0.346, z: -0.030, rx: 0.005, rz: 0.005, col: [0.22, 0.24, 0.30, 1.0] },
           { x: -0.194, y: 0.346, z: -0.036, rx: 0.005, rz: 0.005, col: [0.22, 0.24, 0.30, 1.0] }
         ], 8, true, true);
-        smoothEllipsoid(-0.198, 0.302, -0.038, 0.028, 0.036, 0.028, [1.0, 0.90, 0.44, 1.0], 12, 18, 0, 0, 0, 2.0);
+        smoothEllipsoid(-0.198, 0.302, -0.038, 0.028, 0.036, 0.028, [1.0, 0.90, 0.44, 1.0], 12, 18, 0, 0, 0, -114.0);
         smoothEllipsoid(-0.198, 0.340, -0.038, 0.032, 0.009, 0.032, [0.22, 0.24, 0.30, 1.0], 8, 16);
         smoothEllipsoid(-0.198, 0.264, -0.038, 0.032, 0.009, 0.032, [0.22, 0.24, 0.30, 1.0], 8, 16);
       } else if (outfitId === 'builder') {
+        curBoneFlag = -14.0;
         // Smooth rounded-edge craft timber block carried under left arm
         smoothTube([
           { x: -0.184, y: 0.324, z: -0.112, rx: 0.030, rz: 0.017, col: [0.78, 0.58, 0.35, 1.0] },
@@ -11648,6 +11955,7 @@
           { x: -0.184, y: 0.324, z: 0.004, rx: 0.030, rz: 0.017, col: [0.78, 0.58, 0.35, 1.0] }
         ], 14, true, true);
       } else if (hasCrochetedBear) {
+        curBoneFlag = -11.0;
         var cbX = 0.008, cbZ = -0.106;
         var cbFur = [0.77, 0.50, 0.17, 1.0];
         var cbScarf = [0.96, 0.45, 0.14, 1.0];
@@ -11660,6 +11968,7 @@
         smoothEllipsoid(cbX + 0.014, 0.532, cbZ - 0.032, 0.005, 0.005, 0.004, eyeDark, 8, 10);
         smoothEllipsoid(cbX, 0.520, cbZ - 0.034, 0.006, 0.005, 0.004, eyeDark, 8, 10);
       } else if (outfitId === 'helmet-stripes') {
+        curBoneFlag = -16.0;
         smoothTube([
           { x: 0.166, y: 0.022, z: -0.040, rx: 0.010, rz: 0.010, col: [0.80, 0.82, 0.85, 1.0] },
           { x: 0.166, y: 0.420, z: -0.036, rx: 0.011, rz: 0.011, col: [0.80, 0.82, 0.85, 1.0] },
@@ -11668,7 +11977,8 @@
         smoothEllipsoid(0.156, 0.022, -0.044, 0.024, 0.017, 0.038, [0.75, 0.64, 0.48, 1.0], 10, 16);
       }
 
-      // 4. Sculpted Slender Child Neck & Single Seamless 12-Ring x 32-Segment Organic 7-Year-Old Head (zero protruding cheek lumps!)
+      // 4. Sculpted Slender Child Neck & Single Seamless Organic Head (bone 2 = -12.0!)
+      curBoneFlag = -12.0;
       smoothTube([
         { x: 0, y: 0.586, z: 0.004, rx: 0.038, rz: 0.037, col: skinShade },
         { x: 0, y: 0.624, z: 0.002, rx: 0.033, rz: 0.033, col: skin },
@@ -11702,7 +12012,7 @@
         smoothEllipsoid(ex, 0.770, -0.093, 0.018, 0.016, 0.011, eyeWhite, 12, 18, es * 0.16, 0, 0);
         smoothEllipsoid(ex, 0.770, -0.100, 0.0118, 0.0128, 0.006, eyeIris, 10, 16, es * 0.16, 0, 0);
         smoothEllipsoid(ex, 0.771, -0.104, 0.0065, 0.0075, 0.0045, eyeDark, 8, 14, es * 0.16, 0, 0);
-        smoothEllipsoid(ex + 0.004, 0.776, -0.107, 0.0030, 0.0030, 0.0028, eyeWhite, 6, 10, 0, 0, 0, 2.0);
+        smoothEllipsoid(ex + 0.004, 0.776, -0.107, 0.0030, 0.0030, 0.0028, eyeWhite, 6, 10, 0, 0, 0, -112.0);
         smoothTube([
           { x: ex - es * 0.014, y: 0.778, z: -0.096, rx: 0.0020, rz: 0.0020, col: hairDark },
           { x: ex, y: 0.784, z: -0.101, rx: 0.0024, rz: 0.0024, col: hairDark },
@@ -11757,8 +12067,9 @@
       smoothEllipsoid(0.038, 0.836, -0.066, 0.048, 0.026, 0.032, hairLight, 14, 22, -0.20, 0.35, 0.18);
       smoothEllipsoid(-0.064, 0.822, -0.052, 0.028, 0.024, 0.028, hair, 12, 18, 0.35, 0.25, -0.22);
 
-      // 6. Clean Tailored Outfit Collar, Soft Back-Draped Hoodie Pouch & Headgear (zero shoulder spheres!)
+      // 6. Clean Tailored Outfit Collar, Soft Back-Draped Hoodie Pouch (bone 1 = torso!) & Headgear (bone 2 = head!)
       if (hasDrapedBearHood) {
+        curBoneFlag = -11.0;
         // Single smooth soft hoodie collar ring + seamless teardrop hood pouch resting against the upper back!
         smoothEllipsoid(0, 0.588, 0.008, 0.068, 0.019, 0.064, topCol, 12, 24, 0, -0.14, 0);
         smoothTube([
@@ -11773,6 +12084,7 @@
           smoothEllipsoid(be * 0.054, 0.568, 0.094, 0.015, 0.015, 0.008, trimCol, 10, 14, be * 0.2, 0.25, 0);
         }
       } else if (outfitId === 'scout') {
+        curBoneFlag = -12.0;
         // Smooth lofted wide-brim ranger hat + terracotta band + emerald feather
         smoothTube([
           { x: 0, y: 0.852, z: 0.006, rx: 0.206, rz: 0.212, col: [0.64, 0.52, 0.34, 1.0] },
@@ -12149,13 +12461,20 @@
     'uniform vec4 uAction;', // exertion, gait phase, pollen, model scale
     'uniform vec4 uJump;',   // x=jumpY, y=jumpVy, z=airBlend(0..1), w=squash(-1 crouch .. +1 stretch)
     'uniform vec4 uTopo;',   // x=slopePitch(rad), y=slopeRoll(rad), z=stepKneeLift(0..1), w=onPath(0..1)
+    'uniform vec4 uMotion;', // x=actionCode, y=blend(0..1), z=phase(rad), w=energy(0..1)
+    'uniform vec4 uYogaA;',  // x=bodyPitch, y=bodyRoll, z=pelvisY, w=ubPitch
+    'uniform vec4 uYogaB;',  // x=headPitch, y=laRot, z=leRot, w=raRot
+    'uniform vec4 uYogaC;',  // x=reRot, y=llRot, z=lkRot, w=rlRot
+    'uniform vec4 uYogaD;',  // x=rkRot, y=yogaBlend(0..1), z=hipsYaw, w=tailBoost
+    'vec2 rot2D(vec2 v, float a) { float c = cos(a), s = sin(a); return vec2(v.x * c - v.y * s, v.x * s + v.y * c); }',
+    'vec2 rotYZ(vec2 yz, vec2 piv, float a) { vec2 d = yz - piv; float c = cos(a), s = sin(a); return piv + vec2(d.x * c + d.y * s, -d.x * s + d.y * c); }',
     'vec3 orient(vec3 p) {',
     '  if (uOrigin.w == 3.0) p.yz = vec2(-p.z, -p.y);',
     '  float c = cos(uPose.w), s = sin(uPose.w);',
     '  p.xz = mat2(c,s,-s,c)*p.xz;',
     '  return p;',
     '}',
-    'vec3 moveBody(vec3 pos) {',
+    'vec3 moveBodyBone(vec3 pos, float boneId) {',
     '  if (uOrigin.w == 7.0) {',
     '    vec3 rel = pos - uOrigin.xyz;',
     '    vec3 nW = normalize(vec3(uJump.x, 0.0, uJump.z));',
@@ -12177,21 +12496,122 @@
     '    float stride = uAction.x*sin(uAction.y + 23.0*p.z)*sign(p.x)*smoothstep(0.06,0.17,abs(p.x));',
     '    p.zy += vec2(0.025*stride,0.021*max(0.0,stride));',
     '  } else if (uOrigin.w == 5.0) {',
+    '    // === Maya (Border Collie) Quadruped Gait + Explicit Behaviors + Anthropode Yoga/Dance ===',
+    '    float mb = clamp(uMotion.y, 0.0, 1.0);',
+    '    float yb = clamp(uYogaD.y, 0.0, 1.0);',
+    '    float mAct = uMotion.x;',
+    '    float mPh = uMotion.z;',
+    '    float gaitK = max(0.0, 1.0 - max(mb * 0.92, yb * 0.96));',
     '    float legMask = 1.0 - smoothstep(0.06, 0.30, p.y);',
+    '    float frontMask = smoothstep(-0.02, -0.26, p.z);',
+    '    float hindMask = smoothstep(0.02, 0.26, p.z);',
+    '    float headMask = smoothstep(0.41, 0.56, p.y) * smoothstep(-0.20, -0.40, p.z);',
     '    float diag = sign(p.x) * (p.z < 0.0 ? -1.0 : 1.0);',
-    '    float gait = uAction.x * sin(uAction.y + diag * 1.5708);',
+    '    float gait = uAction.x * gaitK * sin(uAction.y + diag * 1.5708);',
     '    p.z -= 0.095 * gait * legMask;',
-    '    p.y += 0.048 * max(0.0, gait) * legMask + 0.014 * uAction.x * abs(sin(uAction.y));',
-    '    float headNod = smoothstep(0.42, 0.58, p.y) * smoothstep(-0.22, -0.44, p.z);',
-    '    p.y += 0.010 * uAction.x * sin(uAction.y * 2.0) * headNod;',
+    '    p.y += 0.048 * max(0.0, gait) * legMask + 0.014 * uAction.x * gaitK * abs(sin(uAction.y));',
+    '    p.y += 0.010 * uAction.x * gaitK * sin(uAction.y * 2.0) * headMask;',
+    '    if (mb > 0.001) {',
+    '      if (mAct > 0.5 && mAct < 1.5) {',
+    '        // 1: Roll happily on back (legs tucked & paddling upward toward sky!)',
+    '        float rAng = sin(mPh * 1.45) * 2.38 * mb;',
+    '        p.y += 0.06 * mb;',
+    '        p.xy = rot2D(p.xy - vec2(0.0, 0.28), rAng) + vec2(0.0, 0.28);',
+    '        p.z -= 0.03 * sin(mPh * 7.5 + diag * 1.5) * legMask * mb;',
+    '        p.y += 0.035 * abs(sin(mPh * 5.0)) * legMask * mb;',
+    '        p.y = max(0.025, p.y);',
+    '      } else if (mAct > 1.5 && mAct < 2.5) {',
+    '        // 2: Bark (playful double-woof chest pump, head snap, ear perk & front hop!)',
+    '        float bPulse = pow(max(0.0, sin(mPh * 3.1)), 2.2) * (0.65 + 0.35 * step(0.0, sin(mPh * 1.55)));',
+    '        float bowDip = -0.04 * (1.0 - bPulse) * frontMask * mb;',
+    '        p.y += bowDip + 0.048 * bPulse * frontMask * mb;',
+    '        p.yz = rotYZ(p.yz, vec2(0.44, -0.25), -0.34 * bPulse * headMask * mb);',
+    '        // Subtle jaw bounce on muzzle (-Z < -0.40)',
+    '        float muzzleMask = smoothstep(-0.40, -0.49, p.z) * (1.0 - smoothstep(0.51, 0.56, p.y));',
+    '        p.y -= 0.022 * bPulse * muzzleMask * mb;',
+    '        p.y += 0.028 * bPulse * (1.0 - smoothstep(0.08, 0.25, p.y)) * frontMask * mb;',
+    '      } else if (mAct > 2.5 && mAct < 3.5) {',
+    '        // 3: Tail Swing / Happy Border Collie Butt Wiggle!',
+    '        float wSw = sin(mPh * 4.4);',
+    '        p.x += wSw * 0.072 * smoothstep(-0.08, 0.32, p.z) * mb;',
+    '        p.x -= wSw * 0.028 * headMask * mb;',
+    '        p.y += 0.026 * abs(wSw) * hindMask * mb;',
+    '        p.y += 0.018 * max(0.0, sin(mPh * 8.8 + diag * 1.5708)) * legMask * mb;',
+    '      } else if (mAct > 3.5 && mAct < 4.5) {',
+    '        // 4: Circle around herself (playful C-curve spine + prancing zoomie paws!)',
+    '        float cBend = (p.z * p.z) * 0.45 * mb;',
+    '        p.x += cBend;',
+    '        p.x += 0.05 * headMask * mb;',
+    '        float zGait = sin(mPh * 9.5 + diag * 1.5708);',
+    '        p.z -= 0.068 * zGait * legMask * mb;',
+    '        p.y += 0.044 * max(0.0, zGait) * legMask * mb + 0.022 * abs(sin(mPh * 9.5)) * mb;',
+    '      } else if (mAct > 4.5 && mAct < 5.5) {',
+    '        // 5: Scratch ear (tilt body, dip ear down, raise RIGHT hind leg rigidly & rapid thump!)',
+    '        float rHind = step(0.02, p.x) * step(0.14, p.z) * step(p.y, 0.36);',
+    '        float mHeadBin = step(0.42, p.y) * step(p.z, -0.24);',
+    '        p.xy = rot2D(p.xy - vec2(0.0, 0.30), -0.22 * mb) + vec2(0.0, 0.30);',
+    '        p.yz = rotYZ(p.yz, vec2(0.42, -0.24), 0.36 * mHeadBin * mb);',
+    '        p.x += 0.055 * mHeadBin * mb;',
+    '        if (rHind > 0.5) {',
+    '          float thump = sin(mPh * 16.0) * 0.048;',
+    '          vec2 sLimb = rotYZ(p.yz, vec2(0.30, 0.24), (-1.45 + thump * 6.0) * mb);',
+    '          p.yz = sLimb + vec2(-0.02 + thump * 0.4, -0.10) * mb;',
+    '        }',
+    '      } else if (mAct > 5.5 && mAct < 6.5) {',
+    '        // 6: Sniff ground (nose dips to grass & sweeps side to side)',
+    '        p.y -= 0.22 * frontMask * mb;',
+    '        p.x += sin(mPh * 2.6) * 0.055 * frontMask * mb;',
+    '        p.y = max(0.015, p.y);',
+    '      } else if (mAct > 6.5 && mAct < 7.5) {',
+    '        // 7: Cozy rest down on grass with slow breathing',
+    '        p.y -= 0.16 * mb * smoothstep(0.08, 0.34, p.y);',
+    '        p.y += 0.010 * sin(mPh * 1.4) * smoothstep(0.24, 0.46, p.y) * mb;',
+    '        p.y -= 0.09 * headMask * mb;',
+    '      } else if (mAct > 7.5 && mAct < 8.5) {',
+    '        // 8: Downward dog play-bow stretch',
+    '        p.y -= 0.16 * frontMask * mb;',
+    '        p.y += 0.06 * hindMask * mb;',
+    '        p.z -= 0.13 * frontMask * legMask * mb;',
+    '        p.y = max(0.015, p.y);',
+    '      } else if (mAct > 8.5 && mAct < 9.5) {',
+    '        // 9: Upward dog proud chest stretch',
+    '        p.yz = rotYZ(p.yz, vec2(0.32, 0.02), -0.34 * frontMask * mb);',
+    '        p.z += 0.12 * hindMask * mb;',
+    '        p.y -= 0.08 * hindMask * mb;',
+    '        p.y = max(0.015, p.y);',
+    '      }',
+    '    }',
+    '    if (yb > 0.001) {',
+    '      float dogLeg = step(p.y, 0.32);',
+    '      float fLegL = step(p.x, 0.0) * step(p.z, -0.14) * dogLeg;',
+    '      float fLegR = step(0.0, p.x) * step(p.z, -0.14) * dogLeg;',
+    '      float hLegL = step(p.x, 0.0) * step(0.14, p.z) * dogLeg;',
+    '      float hLegR = step(0.0, p.x) * step(0.14, p.z) * dogLeg;',
+    '      float dHeadBin = step(0.42, p.y) * step(p.z, -0.24);',
+    '      p.yz = rotYZ(p.yz, vec2(0.305, -0.210), uYogaB.y * fLegL * yb);',
+    '      p.yz = rotYZ(p.yz, vec2(0.305, -0.210), uYogaB.w * fLegR * yb);',
+    '      p.yz = rotYZ(p.yz, vec2(0.295, 0.235), uYogaC.y * hLegL * yb);',
+    '      p.yz = rotYZ(p.yz, vec2(0.295, 0.235), uYogaC.w * hLegR * yb);',
+    '      p.yz = rotYZ(p.yz, vec2(0.440, -0.260), uYogaB.x * dHeadBin * yb);',
+    '      p.yz = rotYZ(p.yz, vec2(0.360, 0.040), uYogaA.w * frontMask * yb);',
+    '      p.xz = rot2D(p.xz, uYogaD.z * smoothstep(-0.15, 0.28, p.z) * yb);',
+    '      p.yz = rotYZ(p.yz, vec2(0.300, 0.000), uYogaA.x * yb);',
+    '      p.xy = rot2D(p.xy - vec2(0.0, 0.260), uYogaA.y * yb) + vec2(0.0, 0.260);',
+    '      p.y += uYogaA.z * yb;',
+    '    }',
     '  } else if (uOrigin.w == 6.0) {',
     '    float air = clamp(uJump.z, 0.0, 1.0);',
     '    float vy = uJump.y;',
     '    float sq = clamp(uJump.w, -1.0, 1.0);',
-    '    float walkAmt = uAction.x * (1.0 - air * 0.85);',
+    '    float mb = clamp(uMotion.y, 0.0, 1.0) * (1.0 - air);',
+    '    float yb = clamp(uYogaD.y, 0.0, 1.0) * (1.0 - air);',
+    '    float mAct = uMotion.x;',
+    '    float mPh = uMotion.z;',
+    '    float poseLock = max(mb, yb);',
+    '    float walkAmt = uAction.x * (1.0 - air * 0.85) * (1.0 - poseLock * 0.92);',
     '    float sideSign = p.x < 0.0 ? -1.0 : 1.0;',
     '    // Gentle idle breathing + subtle torso sway',
-    '    float breath = (1.0 - uAction.x) * (1.0 - air) * sin(uAction.y * 0.24) * 0.005;',
+    '    float breath = (1.0 - uAction.x) * (1.0 - air) * (1.0 - poseLock * 0.6) * sin(uAction.y * 0.24) * 0.005;',
     '    float upper = smoothstep(0.30, 0.42, p.y);',
     '    p.y += breath * upper;',
     '    // Natural humanoid walk cycle with real knee bend, terrain awareness & elbow swing',
@@ -12223,7 +12643,7 @@
     '    p.z -= (0.082 + max(0.0, slopeP) * 0.06) * walkAmt * armSw * armMask;',
     '    p.y += 0.024 * walkAmt * max(0.0, armSw) * forearmMask;',
     '    // Arms widen slightly for balance when descending steep slopes or stepping onto curbs',
-    '    float balanceFlare = (max(0.0, -slopeP) * 0.38 + stepLift * 0.24 + abs(slopeR) * 0.32) * (1.0 - air);',
+    '    float balanceFlare = (max(0.0, -slopeP) * 0.38 + stepLift * 0.24 + abs(slopeR) * 0.32) * (1.0 - air) * (1.0 - poseLock);',
     '    if (balanceFlare > 0.005 && armMask > 0.001) {',
     '      vec2 bSh = vec2(sideSign * 0.104, 0.558);',
     '      vec2 bRel = p.xy - bSh;',
@@ -12236,10 +12656,93 @@
     '    float tc = cos(twist), ts = sin(twist);',
     '    p.xz = mat2(tc, ts, -ts, tc) * p.xz;',
     '    // Terrain slope torso lean (lean forward going uphill, lean back slightly going downhill)',
-    '    p.z -= (slopeP * 0.22 + stepLift * 0.045) * upper;',
-    '    p.x += slopeR * 0.08 * upper;',
+    '    p.z -= (slopeP * 0.22 + stepLift * 0.045) * upper * (1.0 - poseLock);',
+    '    p.x += slopeR * 0.08 * upper * (1.0 - poseLock);',
     '    // Joyful walk bounce',
     '    p.y += 0.022 * walkAmt * abs(sin(uAction.y)) * smoothstep(0.24, 0.36, p.y);',
+    '    // === Kid Idle Repertoire (10..16, EXACT rigid boneId hierarchy — zero sleeve shear or wings!) ===',
+    '    float bTorso = (boneId > 0.5 && boneId < 1.5) ? 1.0 : 0.0;',
+    '    float bHead  = (boneId > 1.5 && boneId < 2.5) ? 1.0 : 0.0;',
+    '    float bUpArmL = (boneId > 2.5 && boneId < 3.5) ? 1.0 : 0.0;',
+    '    float bForeL  = (boneId > 3.5 && boneId < 4.5) ? 1.0 : 0.0;',
+    '    float bUpArmR = (boneId > 4.5 && boneId < 5.5) ? 1.0 : 0.0;',
+    '    float bForeR  = (boneId > 5.5 && boneId < 6.5) ? 1.0 : 0.0;',
+    '    float bThighL = (boneId > 6.5 && boneId < 7.5) ? 1.0 : 0.0;',
+    '    float bShinL  = (boneId > 7.5 && boneId < 8.5) ? 1.0 : 0.0;',
+    '    float bThighR = (boneId > 8.5 && boneId < 9.5) ? 1.0 : 0.0;',
+    '    float bShinR  = (boneId > 9.5 && boneId < 10.5) ? 1.0 : 0.0;',
+    '    float bArmL = bUpArmL + bForeL;',
+    '    float bArmR = bUpArmR + bForeR;',
+    '    float bArmAny = bArmL + bArmR;',
+    '    float bUpper = bTorso + bHead + bArmAny;',
+    '    float bLegL = bThighL + bShinL;',
+    '    float bLegR = bThighR + bShinR;',
+    '    if (mb > 0.001) {',
+    '      if (mAct > 9.5 && mAct < 10.5) {',
+    '        // 10: Look around curiously',
+    '        p.xz = rot2D(p.xz, sin(mPh * 1.4) * 0.58 * bHead * mb);',
+    '        p.xz = rot2D(p.xz, sin(mPh * 1.4 - 0.3) * 0.18 * bUpper * mb);',
+    '      } else if (mAct > 10.5 && mAct < 11.5) {',
+    '        // 11: Friendly overhead wave with right arm (rigid elbow first, then rigid shoulder!)',
+    '        vec2 rElb = vec2(0.132, 0.460);',
+    '        p.xy = rElb + rot2D(p.xy - rElb, sin(mPh * 6.0) * 0.42 * bForeR * mb);',
+    '        vec2 rSh = vec2(0.104, 0.558);',
+    '        p.xy = rSh + rot2D(p.xy - rSh, (2.42 + sin(mPh * 6.0) * 0.24) * bArmR * mb);',
+    '        p.xy = rot2D(p.xy - vec2(0.0, 0.64), sin(mPh * 2.5) * 0.14 * bHead * mb) + vec2(0.0, 0.64);',
+    '      } else if (mAct > 11.5 && mAct < 12.5) {',
+    '        // 12: Playful toe bounce',
+    '        float bnc = abs(sin(mPh * 3.8));',
+    '        p.y += 0.048 * bnc * mb;',
+    '        p.z -= 0.032 * (1.0 - bnc) * (bLegL + bLegR) * mb;',
+    '        p.yz = rotYZ(p.yz, vec2(0.558, 0.0), (0.35 + 0.3 * bnc) * bArmAny * mb);',
+    '      } else if (mAct > 12.5 && mAct < 13.5) {',
+    '        // 13: Big sky stretch!',
+    '        float sway = sin(mPh * 1.4) * 0.14 * mb;',
+    '        p.yz = rotYZ(p.yz, vec2(0.558, 0.0), 2.88 * bArmAny * mb);',
+    '        p.xy = rot2D(p.xy - vec2(0.0, 0.35), sway * bUpper) + vec2(0.0, 0.35);',
+    '        p.yz = rotYZ(p.yz, vec2(0.60, 0.0), -0.26 * bHead * mb);',
+    '        p.y += 0.025 * (0.5 + 0.5 * sin(mPh * 1.4)) * mb;',
+    '      } else if (mAct > 13.5 && mAct < 14.5) {',
+    '        // 14: Kick imaginary pebble playfully',
+    '        float kAng = sin(mPh * 3.2) * 0.56 * mb;',
+    '        p.yz = rotYZ(p.yz, vec2(0.34, 0.0), (-max(0.0, kAng) * 1.25 + max(0.0, -kAng) * 0.45) * bLegR);',
+    '        p.yz = rotYZ(p.yz, vec2(0.60, 0.0), 0.32 * bHead * mb);',
+    '        p.xy = rot2D(p.xy - vec2(0.0, 0.558), (bArmR - bArmL) * 0.32 * mb) + vec2(0.0, 0.558);',
+    '      } else if (mAct > 14.5 && mAct < 15.5) {',
+    '        // 15: Happy airplane twirl!',
+    '        vec2 shP = vec2((bArmR - bArmL) * 0.104, 0.558);',
+    '        p.xy = shP + rot2D(p.xy - shP, (bArmR - bArmL) * 1.38 * mb);',
+    '        p.xz = rot2D(p.xz, mPh * 2.8 * mb);',
+    '        p.y += 0.032 * abs(sin(mPh * 5.6)) * mb;',
+    '      } else if (mAct > 15.5 && mAct < 16.5) {',
+    '        // 16: Restless arm swings & shoulder twist',
+    '        float swA = sin(mPh * 3.4);',
+    '        p.yz = rotYZ(p.yz, vec2(0.558, 0.0), swA * (bArmR - bArmL) * 0.72 * mb);',
+    '        p.xz = rot2D(p.xz, swA * 0.22 * bUpper * mb);',
+    '        p.y += 0.015 * abs(swA) * mb;',
+    '      }',
+    '    }',
+    '    // === Unified Anthropode Yoga & Dance Retarget (100% rigid boneId hierarchy for ALL 76 poses!) ===',
+    '    if (yb > 0.001) {',
+    '      // 1) Distal knees & elbows first (rigid bones: zero tearing!)',
+    '      p.yz = rotYZ(p.yz, vec2(0.195, 0.0), uYogaC.z * bShinL * yb);',
+    '      p.yz = rotYZ(p.yz, vec2(0.195, 0.0), uYogaD.x * bShinR * yb);',
+    '      p.yz = rotYZ(p.yz, vec2(0.460, 0.0), uYogaB.z * bForeL * yb);',
+    '      p.yz = rotYZ(p.yz, vec2(0.460, 0.0), uYogaC.x * bForeR * yb);',
+    '      // 2) Proximal hips & shoulders (moves thigh+shin and upperArm+foreArm+hand+prop rigidly!)',
+    '      p.yz = rotYZ(p.yz, vec2(0.340, 0.0), uYogaC.y * bLegL * yb);',
+    '      p.yz = rotYZ(p.yz, vec2(0.340, 0.0), uYogaC.w * bLegR * yb);',
+    '      p.yz = rotYZ(p.yz, vec2(0.558, 0.0), uYogaB.y * bArmL * yb);',
+    '      p.yz = rotYZ(p.yz, vec2(0.558, 0.0), uYogaB.w * bArmR * yb);',
+    '      // 3) Head & FULL upper body hierarchy (torso + head + BOTH arms + hands + props move together!)',
+    '      p.yz = rotYZ(p.yz, vec2(0.600, 0.0), uYogaB.x * bHead * yb);',
+    '      p.yz = rotYZ(p.yz, vec2(0.360, 0.0), uYogaA.w * bUpper * yb);',
+    '      // 4) Waist twist, whole-body pitch/roll & exact contact grounding shift',
+    '      p.xz = rot2D(p.xz, uYogaD.z * bUpper * yb);',
+    '      p.yz = rotYZ(p.yz, vec2(0.340, 0.0), uYogaA.x * yb);',
+    '      p.xy = rot2D(p.xy - vec2(0.0, 0.340), uYogaA.y * yb) + vec2(0.0, 0.340);',
+    '      p.y += uYogaA.z * yb;',
+    '    }',
     '    // === 5-Phase Real Humanoid Jump (Rigid Joint Rotations: Zero Limb Distortion!) ===',
     '    float launch = air * smoothstep(0.2, 2.8, vy);',
     '    float apex = air * (1.0 - smoothstep(0.0, 2.6, abs(vy)));',
@@ -12270,7 +12773,7 @@
     '      p.yz = vec2(0.195 + kp * kc - p.z * ks, kp * ks + p.z * kc);',
     '    }',
     '    // 4) Rigid shoulder rotation so arms NEVER flatten or shrink in mid-air!',
-    '    if (armMask > 0.001) {',
+    '    if (armMask > 0.001 && poseLock < 0.1) {',
     '      vec2 sh = vec2(sideSign * 0.104, 0.558);',
     '      vec2 rXY = p.xy - sh;',
     '      float flareAng = sideSign * (crouch * 0.28 + launch * 0.72 + apex * 1.12 + fall * 0.96) * armMask;',
@@ -12284,9 +12787,64 @@
     '    // Subtle joyful forward pitch on launch & tuck',
     '    float airLean = (launch * 0.048 + apex * 0.032 - fall * 0.022);',
     '    p.z -= airLean * smoothstep(0.32, 0.88, p.y);',
+    '  } else if (uOrigin.w == 8.0) {',
+    '    // === Ant (Hexapod) Tripod Gait + Idles (18..22) + Anthropode Yoga/Dance Mirror ===',
+    '    float mb = clamp(uMotion.y, 0.0, 1.0);',
+    '    float yb = clamp(uYogaD.y, 0.0, 1.0);',
+    '    float mAct = uMotion.x;',
+    '    float mPh = uMotion.z;',
+    '    float gaitK = max(0.0, 1.0 - max(mb * 0.9, yb * 0.95));',
+    '    float aLeg = smoothstep(0.006, 0.015, abs(p.x));',
+    '    float aFront = smoothstep(-0.004, -0.018, p.z);',
+    '    float aHind = smoothstep(0.004, 0.018, p.z);',
+    '    float tripod = sign(p.x) * (p.z < -0.004 ? 1.0 : (p.z > 0.004 ? 1.0 : -1.0));',
+    '    float scurry = uAction.x * gaitK * sin(uAction.y * 1.9 + tripod * 1.5708);',
+    '    p.z -= 0.009 * scurry * aLeg;',
+    '    p.y += 0.005 * max(0.0, scurry) * aLeg;',
+    '    if (mb > 0.001) {',
+    '      if (mAct > 17.5 && mAct < 18.5) {',
+    '        // 18: Antenna & head scan',
+    '        p.x += sin(mPh * 4.5) * 0.009 * aFront * mb;',
+    '        p.y += abs(cos(mPh * 3.0)) * 0.005 * aFront * mb;',
+    '      } else if (mAct > 18.5 && mAct < 19.5) {',
+    '        // 19: Rear up on hind legs & wave front pair!',
+    '        p.yz = rotYZ(p.yz, vec2(0.0, 0.008), -0.68 * aFront * mb);',
+    '        p.x += sin(mPh * 6.5) * 0.006 * aFront * aLeg * mb;',
+    '      } else if (mAct > 19.5 && mAct < 20.5) {',
+    '        // 20: Gaster bob',
+    '        p.y += sin(mPh * 4.0) * 0.010 * aHind * mb;',
+    '      } else if (mAct > 20.5 && mAct < 21.5) {',
+    '        // 21: Groom front legs & antennae',
+    '        p.y -= 0.004 * aFront * mb;',
+    '        p.x *= mix(1.0, 0.65, aFront * aLeg * mb * (0.5 + 0.5 * sin(mPh * 8.0)));',
+    '      } else if (mAct > 21.5 && mAct < 22.5) {',
+    '        // 22: Tiny joyful ant hop!',
+    '        p.y += abs(sin(mPh * 5.0)) * 0.022 * mb;',
+    '      }',
+    '    }',
+    '    if (yb > 0.001) {',
+    '      float aBinLeg = step(0.007, abs(p.x));',
+    '      float aBinFront = step(p.z, -0.005);',
+    '      float aBinHind = step(0.005, p.z);',
+    '      float aFL = aBinFront * aBinLeg * step(p.x, 0.0);',
+    '      float aFR = aBinFront * aBinLeg * step(0.0, p.x);',
+    '      float aHL = aBinHind * aBinLeg * step(p.x, 0.0);',
+    '      float aHR = aBinHind * aBinLeg * step(0.0, p.x);',
+    '      p.yz = rotYZ(p.yz, vec2(0.0, -0.008), uYogaB.y * aFL * yb);',
+    '      p.yz = rotYZ(p.yz, vec2(0.0, -0.008), uYogaB.w * aFR * yb);',
+    '      p.yz = rotYZ(p.yz, vec2(0.0, 0.008), uYogaC.y * aHL * yb);',
+    '      p.yz = rotYZ(p.yz, vec2(0.0, 0.008), uYogaC.w * aHR * yb);',
+    '      p.yz = rotYZ(p.yz, vec2(0.0, -0.009), uYogaB.x * aBinFront * yb);',
+    '      p.yz = rotYZ(p.yz, vec2(0.0, 0.0), uYogaA.w * aBinFront * yb);',
+    '      p.xz = rot2D(p.xz, uYogaD.z * yb);',
+    '      p.yz = rotYZ(p.yz, vec2(0.0, 0.0), uYogaA.x * yb);',
+    '      p.xy = rot2D(p.xy, uYogaA.y * yb);',
+    '      p.y += uYogaA.z * yb;',
+    '    }',
     '  }',
     '  return uPose.xyz + orient(p) * uAction.w;',
-    '}'
+    '}',
+    'vec3 moveBody(vec3 pos) { return moveBodyBone(pos, 0.0); }'
   ].join('\n');
   var VERT_SRC = [
     'precision highp float;',
@@ -12317,6 +12875,14 @@
     '  if (aMatFlag == 8.0) pos.y += 0.055 * sin(6.5 * uTime + 4.0 * aPos.x);',
     '  vColor = aColor;',
     '  vMatFlag = aMatFlag;',
+    '  float boneId = 0.0;',
+    '  if (aMatFlag <= -10.5 && aMatFlag >= -20.5) {',
+    '    boneId = floor(-aMatFlag - 9.5);',
+    '    vMatFlag = -1.0;',
+    '  } else if (aMatFlag <= -100.5 && aMatFlag >= -120.5) {',
+    '    boneId = floor(-aMatFlag - 109.5);',
+    '    vMatFlag = 2.0;',
+    '  }',
     '  if (uOrigin.w > 0.0) {',
     '    if (aMatFlag == 20.0) {',
     '      float span = pos.z-uOrigin.z;',
@@ -12328,13 +12894,37 @@
     '      vMatFlag = 0.0;',
     '    } else if (aMatFlag == 21.0) {',
     '      float tailDist = max(0.0, pos.z - uOrigin.z - 0.30);',
-    '      pos.x += tailDist * (0.08 + 0.24 * uAction.x) * sin(uAction.y * (0.55 + 0.35 * uAction.x));',
-    '      pos.y += tailDist * 0.10 * uAction.x;',
+    '      float tBoost = clamp(uYogaD.w, 0.0, 1.5);',
+    '      float isWag = (uMotion.x > 2.5 && uMotion.x < 3.5) ? clamp(uMotion.y, 0.0, 1.0) : 0.0;',
+    '      float isHappy = (uMotion.x > 1.5 && uMotion.x < 4.5) ? clamp(uMotion.y, 0.0, 1.0) : 0.0;',
+    '      float wagRate = 1.0 + isWag * 2.2 + isHappy * 0.8 + tBoost * 0.9;',
+    '      float wagAmp = 0.08 + 0.24 * uAction.x + isWag * 0.56 + isHappy * 0.26 + tBoost * 0.32;',
+    '      float wagPh = (uMotion.y > 0.01 ? uMotion.z : uAction.y) * (0.65 * wagRate);',
+    '      pos.x += tailDist * wagAmp * sin(wagPh * 3.8);',
+    '      pos.y += tailDist * (0.10 * uAction.x + (isWag + tBoost * 0.5) * 0.28 + 0.16 * abs(cos(wagPh * 3.8)) * (isWag + tBoost * 0.4));',
     '      vMatFlag = 0.0;',
     '    } else if (aMatFlag == 0.0 && uAction.z > 0.5 && pos.y < uOrigin.y && abs(pos.z-uOrigin.z)<0.05) {',
     '      vColor.rgb = mix(vColor.rgb,vec3(1.0,0.69,0.09),0.78);',
     '    }',
-    '    pos = moveBody(pos);',
+    '    pos = moveBodyBone(pos, boneId);',
+    '    // Rotate Explorer bone normals cleanly in yoga poses so sunlight matches inverted/bent poses!',
+    '    if (uOrigin.w == 6.0 && uYogaD.y > 0.001) {',
+    '      float ybN = clamp(uYogaD.y, 0.0, 1.0);',
+    '      vec3 n = vNormal;',
+    '      if (boneId > 7.5 && boneId < 8.5) n.yz = rotYZ(n.yz, vec2(0.0), uYogaC.z * ybN);',
+    '      else if (boneId > 9.5 && boneId < 10.5) n.yz = rotYZ(n.yz, vec2(0.0), uYogaD.x * ybN);',
+    '      else if (boneId > 3.5 && boneId < 4.5) n.yz = rotYZ(n.yz, vec2(0.0), uYogaB.z * ybN);',
+    '      else if (boneId > 5.5 && boneId < 6.5) n.yz = rotYZ(n.yz, vec2(0.0), uYogaC.x * ybN);',
+    '      if (boneId > 6.5 && boneId < 8.5) n.yz = rotYZ(n.yz, vec2(0.0), uYogaC.y * ybN);',
+    '      else if (boneId > 8.5 && boneId < 10.5) n.yz = rotYZ(n.yz, vec2(0.0), uYogaC.w * ybN);',
+    '      else if (boneId > 2.5 && boneId < 4.5) n.yz = rotYZ(n.yz, vec2(0.0), uYogaB.y * ybN);',
+    '      else if (boneId > 4.5 && boneId < 6.5) n.yz = rotYZ(n.yz, vec2(0.0), uYogaB.w * ybN);',
+    '      if (boneId > 1.5 && boneId < 2.5) n.yz = rotYZ(n.yz, vec2(0.0), uYogaB.x * ybN);',
+    '      if (boneId > 0.5 && boneId < 6.5) { n.yz = rotYZ(n.yz, vec2(0.0), uYogaA.w * ybN); n.xz = rot2D(n.xz, uYogaD.z * ybN); }',
+    '      n.yz = rotYZ(n.yz, vec2(0.0), uYogaA.x * ybN);',
+    '      n.xy = rot2D(n.xy, uYogaA.y * ybN);',
+    '      vNormal = n;',
+    '    }',
     '    vNormal = orient(vNormal);',
     '  }',
     '  if (aMatFlag == 9.0 || aMatFlag == 10.0) {',
@@ -12444,8 +13034,10 @@
     '        float uRib = dot(vWorldPos.xz, rTan);',
     '        float rib = sin(uRib * 44.0);',
     '        float streak = texture2D(uStone, vec2(uRib * 0.42, vWorldPos.y * 0.08)).a - 0.5;',
-    '        float spec = pow(max(dot(reflect(-uSunDir, n), normalize(uEye - vWorldPos)), 0.0), 14.0) * 0.22;',
-    '        rock = rock * (1.0 + 0.11 * rib + 0.18 * streak) + vec3(spec) * (0.6 + 0.4 * rib) * (1.0 - uNightBlend);',
+    '        float weathered = 1.0 - smoothstep(0.01, 0.05, vColor.b - vColor.r);',
+    '        float spec = pow(max(dot(reflect(-uSunDir, n), normalize(uEye - vWorldPos)), 0.0), 14.0) * mix(0.24, 0.07, weathered);',
+    '        vec3 patina = mix(rock, rock * vec3(1.04, 0.99, 0.90), weathered * clamp(0.5 + streak * 1.4, 0.0, 1.0));',
+    '        rock = patina * (1.0 + 0.11 * rib + 0.20 * streak) + vec3(spec) * (0.6 + 0.4 * rib) * (1.0 - uNightBlend);',
     '        grain = 0.22 * detail + 0.16 * grit;',
     '      } else if (vMatFlag < 26.5) {',
     // 26: Monocrystalline photovoltaic solar panel cells (6x12 silver busbar grid + grazing sky glint)
@@ -12457,15 +13049,16 @@
     '        rock = mix(rock, vec3(0.74, 0.80, 0.88), bus * 0.58) + mix(vec3(0.16, 0.24, 0.34), vec3(0.03, 0.05, 0.10), uNightBlend) * fres;',
     '        grain = 0.08 * grit;',
     '      } else if (vMatFlag < 27.5) {',
-    // 27: Horizontal stained timber lap-siding (~18cm boards + recessed shadow bevel + horizontal grain)
+    // 27: Horizontal stained timber lap-siding (~18cm boards + warm honey/imbuia plank variation + horizontal grain)
     '        float uWall = dot(vWorldPos.xz, normalize(vec2(-n.z, n.x) + vec2(0.0001, 0.0)));',
     '        float course = vWorldPos.y * 5.65;',
     '        float bId = floor(course);',
     '        float seam = 1.0 - smoothstep(0.0, 0.10, fract(course));',
     '        float bTone = texture2D(uStone, vec2(bId * 0.137, uWall * 0.025)).a - 0.5;',
     '        float woodF = texture2D(uStone, vec2(uWall / 14.0, vWorldPos.y * 3.8 + mottling * 0.04)).a - 0.5;',
-    '        rock = rock * (1.0 + 0.18 * bTone - 0.34 * seam);',
-    '        grain = 0.22 * woodF + 0.12 * detail;',
+    '        vec3 boardTint = mix(rock * vec3(0.86, 0.80, 0.74), rock * vec3(1.18, 1.12, 1.02), clamp(0.5 + bTone * 1.45, 0.0, 1.0));',
+    '        rock = boardTint * (1.0 - 0.33 * seam);',
+    '        grain = 0.23 * woodF + 0.12 * detail;',
     '      } else if (vMatFlag < 28.5) {',
     // 28: Weathered wooden plank decking & soffit boards (~16cm parallel planks)
     '        vec2 dP = vWorldPos.xz;',
@@ -12485,11 +13078,17 @@
     '        rock = mix(vec3(0.46, 0.44, 0.42), chip, smoothstep(0.22, 0.55, h2));',
     '        grain = 0.25 * detail;',
     '      } else if (vMatFlag < 30.5) {',
-    // 30: Rustic river-stone & basalt masonry in pale mortar (West Subsolo wall!)
+    // 30: Photo-calibrated charcoal-basalt + warm iron-ochre + umber river-stone in pale cement mortar (parede-pedras-porao.jpg!)
     '        vec2 wUV = vec2(dot(vWorldPos.xz, normalize(vec2(-n.z, n.x) + vec2(0.0001, 0.0))), vWorldPos.y);',
-    '        vec3 pat = texture2D(uStone, (wUV + vec2(mottling, grit) * 0.015) * 0.38).rgb;',
-    '        rock = mix(vec3(0.72, 0.70, 0.65), rock * (0.68 + 0.62 * pat.g), smoothstep(0.12, 0.42, pat.r + 0.18));',
-    '        grain = 0.32 * grit + 0.26 * detail;',
+    '        vec3 pat = texture2D(uStone, (wUV + vec2(mottling, grit) * 0.014) * 0.38).rgb;',
+    '        float stoneMask = smoothstep(0.352, 0.425, pat.g);',
+    '        vec3 basaltDark = vec3(0.21, 0.22, 0.23);',
+    '        vec3 ironOchre = vec3(0.73, 0.49, 0.23);',
+    '        vec3 umberStone = rock * vec3(1.00, 0.88, 0.75);',
+    '        vec3 stoneCol = mix(mix(basaltDark, umberStone, smoothstep(0.49, 0.60, pat.g)), ironOchre, smoothstep(0.18, 0.46, pat.r));',
+    '        stoneCol *= 0.84 + 0.34 * clamp((pat.g - 0.42) * 3.6, 0.0, 1.0);',
+    '        rock = mix(vec3(0.76, 0.74, 0.70), stoneCol, stoneMask);',
+    '        grain = 0.30 * grit + 0.26 * detail;',
     '      } else if (vMatFlag < 31.5) {',
     // 31: Compacted red-clay & gravel dirt road (Estrada Leste!)
     '        float dust = texture2D(uStone, vWorldPos.xz / 24.0).a - 0.5;',
@@ -12846,8 +13445,8 @@
       gl.uniform1i(gl.getUniformLocation(triProg, 'uStone'), 1);
       gl.activeTexture(gl.TEXTURE0);
       lineProg = createProgram(gl, LINE_VERT_SRC, LINE_FRAG_SRC);
-      triLoc = locations(triProg, 'aPos aNormal aColor aMatFlag uViewProj uEye uInspect uCutaway uCutawayShape uSunDir uSunColor uSkyBg uSkyMid uSkyHorizon uSunGlow uTwilightGlow uNightBlend uTime uHeartbeat uOrigin uPose uAction uJump uTopo');
-      lineLoc = locations(lineProg, 'aPos aColor uViewProj uCutaway uCutawayShape uOrigin uPose uAction uJump uTopo');
+      triLoc = locations(triProg, 'aPos aNormal aColor aMatFlag uViewProj uEye uInspect uCutaway uCutawayShape uSunDir uSunColor uSkyBg uSkyMid uSkyHorizon uSunGlow uTwilightGlow uNightBlend uTime uHeartbeat uOrigin uPose uAction uJump uTopo uMotion uYogaA uYogaB uYogaC uYogaD');
+      lineLoc = locations(lineProg, 'aPos aColor uViewProj uCutaway uCutawayShape uOrigin uPose uAction uJump uTopo uMotion uYogaA uYogaB uYogaC uYogaD');
       triBuf = gl.createBuffer();
       lineBuf = gl.createBuffer();
       gl.enable(gl.DEPTH_TEST);
@@ -12903,7 +13502,14 @@
       slopePitch: 0,
       slopeRoll: 0,
       stepKneeLift: 0,
-      lastStepDelta: 0
+      lastStepDelta: 0,
+      ceilingY: Infinity,
+      clearanceM: Infinity,
+      ceilingKind: 'open-sky',
+      ceilingBlocked: false,
+      nearEdge: false,
+      steepEdge: false,
+      dropM: 0
     };
 
     function isNearStoneWalkway(wx, wz, padM) {
@@ -12966,6 +13572,15 @@
       var surfInfo = classifyTopologySurface(wx, wz, fl, Math.max(Math.abs(targetPitch), Math.abs(targetRoll)));
       explorerTopo.surface = surfInfo.kind;
       explorerTopo.onPath = surfInfo.onPath;
+      var fHere = resolveWalkerFloorY(wx, wz);
+      var cHere = resolveCeilingHeight(wx, wz, fl, fHere);
+      var eHere = detectDropEdge(wx, wz, fl, 0.22);
+      explorerTopo.ceilingY = cHere.ceilingY;
+      explorerTopo.clearanceM = cHere.clearanceM;
+      explorerTopo.ceilingKind = cHere.kind;
+      explorerTopo.nearEdge = eHere.nearEdge;
+      explorerTopo.steepEdge = eHere.steepEdge;
+      explorerTopo.dropM = eHere.dropM;
     }
     var creatureClimbY = 0;
     var creatureIsClimbing = false;
@@ -12984,10 +13599,46 @@
       arrived: false
     };
     var mayaSummon = { active: false, arrived: false, headNodSec: 0 };
-    var mayaIdleModes = ['downdog', 'updog', 'sniff', 'roll', 'scratch', 'rest'];
+    var mayaIdleModes = ['downdog', 'sniff', 'wag', 'roll', 'bark', 'circle', 'scratch', 'updog', 'rest'];
     var mayaIdleIdx = 0;
     var mayaIdleTimer = 0;
     var mayaLastActivity = '';
+    var motionState = {
+      maya: { actionId: 'downdog', overrideId: '', overrideSec: 0, blend: 0, phase: 0, circleAnchorX: null, circleAnchorZ: null, circleBaseYaw: 0, circleAngle: 0, barkEventCount: 0, barkPulseTimer: 0 },
+      kid: { actionId: 'look-around', overrideId: '', overrideSec: 0, idleIdx: 0, idleTimer: 0, blend: 0, phase: 0 },
+      ant: { actionId: 'antenna-scan', overrideId: '', overrideSec: 0, idleIdx: 0, idleTimer: 0, blend: 0, phase: 0 },
+      mirror: { active: false, species: 'all', poseObj: null, allPoses: null, blend: 0, frames: { explorer: null, dog: null, ant: null } },
+      dance: { active: false, id: '', timeSec: 0, blend: 0 }
+    };
+    function getMotionLib() {
+      return (typeof window !== 'undefined' && window.LoteMotion) ? window.LoteMotion : null;
+    }
+    function zeroYogaFrame(sp) {
+      return {
+        species: sp || 'explorer',
+        bodyPitch: 0, bodyRoll: 0, pelvisY: 0, ubPitch: 0, headPitch: 0,
+        laRot: 0, leRot: 0, raRot: 0, reRot: 0, llRot: 0, lkRot: 0, rlRot: 0, rkRot: 0,
+        hipsYaw: 0, tailBoost: 0, spinYaw: 0, circleOffsetX: 0, circleOffsetZ: 0, bounceY: 0
+      };
+    }
+    function refreshMirrorFrames() {
+      var mLib = getMotionLib();
+      if (!motionState.mirror.poseObj || !mLib) {
+        motionState.mirror.frames.explorer = null;
+        motionState.mirror.frames.dog = null;
+        motionState.mirror.frames.ant = null;
+        return;
+      }
+      var pObj = motionState.mirror.poseObj;
+      var allP = motionState.mirror.allPoses;
+      motionState.mirror.frames.explorer = mLib.retargetYogaToAnthropode(pObj, 'explorer', allP);
+      motionState.mirror.frames.dog = mLib.retargetYogaToAnthropode(pObj, 'dog', allP);
+      motionState.mirror.frames.ant = mLib.retargetYogaToAnthropode(pObj, 'ant', allP);
+    }
+    function isSpeciesMirrored(sp) {
+      var ms = motionState.mirror.species || 'all';
+      return ms === 'all' || ms === sp || (ms === 'maya' && sp === 'dog');
+    }
     var thirdPersonMode = false;
     var explorerOutfit = 'bear-jacket';
     var playerBodyYaw = null;
@@ -13568,7 +14219,7 @@
       if (!workerFailed && window.Worker && optLm === window.LoteManager) {
         try {
           if (!worker) {
-            worker = new Worker('/lote/mesh-worker.js?v=80');
+            worker = new Worker('/lote/mesh-worker.js?v=81');
             worker.onmessage = function (e) {
               building = false;
               if (!meshDirty && !contextLost) acceptWorld(e.data);
@@ -13603,6 +14254,10 @@
       if (!a || !cid) return false;
       if (cid === 'explorer') return a.mode === 'explorer' && a.outfit === explorerOutfit;
       if (cid === 'maya') return a.mode === 'dog';
+      if (cid === 'ant') {
+        var tg = meshCache && meshCache.pickTargets && meshCache.pickTargets[a.target];
+        return a.mode === 'ant' && (!tg || String(tg.id || '').indexOf('companion-ant') === 0);
+      }
       if (cid === 'butterfly') return a.kind === 'butterfly';
       if (cid === 'bee') return a.kind === 'bee';
       if (cid === 'toucan') return a.kind === 'bird';
@@ -13682,14 +14337,23 @@
           if (mayaSummon.headNodSec > 0) mayaSummon.headNodSec = Math.max(0, mayaSummon.headNodSec - dt);
           if (dM > 1.85) {
             var stepM = Math.min(dM - 1.75, 4.8 * dt);
-            a.x += (dxM / Math.max(0.001, dM)) * stepM;
-            a.z += (dzM / Math.max(0.001, dM)) * stepM;
-            a.y = computeTerrainElevation(a.x, a.z);
+            var rawMx = a.x + (dxM / Math.max(0.001, dM)) * stepM;
+            var rawMz = a.z + (dzM / Math.max(0.001, dM)) * stepM;
+            var mCol = resolveAnthropodeCollisions(rawMx, rawMz, a.x, a.z, walkState.floorLevel || 0, {
+              radius: 0.24,
+              species: 'dog',
+              pickTargets: meshCache ? meshCache.pickTargets : null,
+              otherActors: [{ x: walkState.x, z: walkState.z, r: 0.36 }],
+              allowDrop: true
+            });
+            a.x = mCol.x;
+            a.z = mCol.z;
+            a.y = resolveWalkerFloorY(a.x, a.z);
             a.effort = 1.0;
             a.activity = 'correndo até você!';
             mayaSummon.arrived = false;
           } else {
-            a.y = computeTerrainElevation(a.x, a.z);
+            a.y = resolveWalkerFloorY(a.x, a.z);
             a.effort = mayaSummon.headNodSec > 0 ? 0.55 : 0.18;
             a.activity = 'chegou e está abanando o rabo!';
             if (!mayaSummon.arrived) {
@@ -13699,25 +14363,207 @@
           }
           mayaLastActivity = a.activity;
         } else {
-          wildlife.advance(a, (examining || a.sleeping) ? 0 : dt);
+          var holdMayaOverride = a.mode === 'dog' && Boolean(motionState.maya.overrideId);
+          wildlife.advance(a, (examining || a.sleeping || holdMayaOverride || motionState.dance.active || (motionState.mirror.active && isSpeciesMirrored('dog'))) ? 0 : dt);
           if (a.sleeping) {
             a.effort = 0;
             a.activity = 'em repouso';
           }
-          if (a.mode === 'dog' && a.effort < 0.12) {
-            mayaIdleTimer += dt;
-            if (mayaIdleTimer > 6.0) {
-              mayaIdleTimer = 0;
-              mayaIdleIdx = (mayaIdleIdx + 1) % mayaIdleModes.length;
+        }
+
+        // === Unified Anthropode Motion, Idle Repertoire, Mirror Yoga & Dance ===
+        var mLib = getMotionLib();
+        var rm = Boolean(worldConfig.reducedMotion);
+        var fadeRate = rm ? 1.0 : Math.min(1, dt * 4.5);
+        a.motionCode = 0;
+        a.motionBlend = 0;
+        a.motionPhase = 0;
+        a.yogaFrame = null;
+        a.yogaBlend = 0;
+        a.tailBoost = 0;
+
+        if (a.mode === 'dog') {
+          var mSt = motionState.maya;
+          if (!rm && dt > 0) mSt.phase += dt;
+          if (mSt.overrideSec > 0 && !rm) {
+            mSt.overrideSec = Math.max(0, mSt.overrideSec - dt);
+            if (mSt.overrideSec === 0) {
+              mSt.overrideId = '';
+              mSt.circleAnchorX = null;
+              mSt.circleAnchorZ = null;
             }
-            var modeNow = mayaIdleModes[mayaIdleIdx];
-            a.activity = modeNow === 'downdog' ? 'alongando (cachorro p/ baixo)'
-              : modeNow === 'updog' ? 'alongando (cachorro p/ cima)'
-              : modeNow === 'sniff' ? 'farejando bichinhos no chão'
-              : modeNow === 'roll' ? 'rolando na grama!'
-              : modeNow === 'scratch' ? 'se coçando contente'
-              : 'descansando atenta';
+          }
+          var mDance = motionState.dance.active && !mayaRide.active;
+          var mMirror = !mDance && motionState.mirror.active && isSpeciesMirrored('dog') && Boolean(motionState.mirror.frames.dog) && !mayaRide.active;
+          var mIsIdle = !mDance && !mMirror && !mayaRide.active && (Boolean(mSt.overrideId) || (a.effort < 0.14 && !(mayaSummon.active && !mayaSummon.arrived)));
+          var activeMayaAct = '';
+          if (mSt.overrideId) {
+            activeMayaAct = mSt.overrideId;
+          } else if (mIsIdle) {
+            if (!rm) {
+              mayaIdleTimer += dt;
+              if (mayaIdleTimer > 5.8) {
+                mayaIdleTimer = 0;
+                mayaIdleIdx = (mayaIdleIdx + 1) % mayaIdleModes.length;
+              }
+            }
+            activeMayaAct = mayaIdleModes[mayaIdleIdx] || 'downdog';
+          }
+          if (activeMayaAct && !mDance && !mMirror) {
+            mSt.actionId = activeMayaAct;
+            mSt.blend += (1.0 - mSt.blend) * fadeRate;
+            if (activeMayaAct === 'circle' && !rm) {
+              if (mSt.circleAnchorX === null) {
+                mSt.circleAnchorX = a.x;
+                mSt.circleAnchorZ = a.z;
+                mSt.circleBaseYaw = a.yaw || 0;
+                mSt.circleAngle = 0;
+              }
+              mSt.circleAngle += dt * 5.2;
+              var cR = isPlayerAvatar ? 0.28 : 0.44;
+              var nextCx = mSt.circleAnchorX + Math.cos(mSt.circleAngle) * cR;
+              var nextCz = mSt.circleAnchorZ + Math.sin(mSt.circleAngle) * cR;
+              var cCol = resolveAnthropodeCollisions(nextCx, nextCz, a.x, a.z, walkState.floorLevel || 0, {
+                radius: 0.24,
+                species: 'dog',
+                pickTargets: meshCache ? meshCache.pickTargets : null,
+                otherActors: isPlayerAvatar ? [] : [{ x: walkState.x, z: walkState.z, r: 0.36 }],
+                maxDropM: 0.38
+              });
+              a.x = cCol.x;
+              a.z = cCol.z;
+              a.y = isPlayerAvatar && walkGroundYSmoothed !== null ? walkGroundYSmoothed : resolveWalkerFloorY(a.x, a.z);
+              a.yaw = -mSt.circleAngle + Math.PI * 0.5;
+              if (!isPlayerAvatar) a.effort = 0.85;
+            } else {
+              mSt.circleAnchorX = null;
+              mSt.circleAnchorZ = null;
+            }
+            if (activeMayaAct === 'wag') a.tailBoost = 1.15;
+            else if (activeMayaAct === 'bark') a.tailBoost = 0.72;
+            else if (activeMayaAct === 'circle') a.tailBoost = 0.95;
+            a.motionCode = mLib ? mLib.getActionCode(activeMayaAct) : (
+              activeMayaAct === 'roll' ? 1 : activeMayaAct === 'bark' ? 2 : activeMayaAct === 'wag' ? 3 :
+              activeMayaAct === 'circle' ? 4 : activeMayaAct === 'scratch' ? 5 : activeMayaAct === 'sniff' ? 6 :
+              activeMayaAct === 'rest' ? 7 : activeMayaAct === 'downdog' ? 8 : activeMayaAct === 'updog' ? 9 : 0
+            );
+            a.motionBlend = mSt.blend;
+            a.motionPhase = mSt.phase;
+            var mMeta = mLib && mLib.getActionMeta(activeMayaAct);
+            a.activity = mMeta ? mMeta.activity.pt : (
+              activeMayaAct === 'downdog' ? 'alongando (cachorro p/ baixo)' :
+              activeMayaAct === 'updog' ? 'alongando (cachorro p/ cima)' :
+              activeMayaAct === 'sniff' ? 'farejando bichinhos no chão' :
+              activeMayaAct === 'roll' ? 'rolando alegre na grama!' :
+              activeMayaAct === 'bark' ? 'latindo feliz: Au! Au!' :
+              activeMayaAct === 'wag' ? 'abanando o rabo com vontade!' :
+              activeMayaAct === 'circle' ? 'dando voltas em si mesma!' :
+              activeMayaAct === 'scratch' ? 'se coçando contente!' :
+              'descansando atenta'
+            );
             mayaLastActivity = a.activity;
+            if (!rm) sceneChanged = true;
+          } else {
+            mSt.circleAnchorX = null;
+            mSt.circleAnchorZ = null;
+            mSt.blend = rm ? 0 : Math.max(0, mSt.blend - dt * 5.0);
+            if (mSt.blend > 0.01 && !mDance && !mMirror) {
+              a.motionCode = mLib ? mLib.getActionCode(mSt.actionId) : 0;
+              a.motionBlend = mSt.blend;
+              a.motionPhase = mSt.phase;
+            }
+          }
+          if (mDance && mLib) {
+            var dDog = mLib.sampleDanceFrame(motionState.dance.id, motionState.dance.timeSec, 'dog', motionState.mirror.poseObj, motionState.mirror.allPoses);
+            a.yogaFrame = dDog;
+            a.yogaBlend = motionState.dance.blend;
+            a.tailBoost = dDog.tailBoost || 1.0;
+            a.y += dDog.bounceY || 0;
+            if (dDog.spinYaw) a.yaw = (a.yaw || 0) + dDog.spinYaw;
+            if (dDog.circleOffsetX || dDog.circleOffsetZ) {
+              a.x += dDog.circleOffsetX;
+              a.z += dDog.circleOffsetZ;
+            }
+            var dMeta = mLib.getDanceMeta(motionState.dance.id);
+            a.activity = 'dançando ' + (dMeta ? dMeta.label.pt : 'no ritmo') + '!';
+            mayaLastActivity = a.activity;
+            if (!rm) sceneChanged = true;
+          } else if (mMirror) {
+            a.yogaFrame = motionState.mirror.frames.dog;
+            a.yogaBlend = motionState.mirror.blend;
+            a.tailBoost = Math.max(a.tailBoost, (a.yogaFrame.tailBoost || 0) * a.yogaBlend);
+            a.activity = 'espelhando ' + ((motionState.mirror.poseObj && motionState.mirror.poseObj.name) || 'yoga') + '!';
+            mayaLastActivity = a.activity;
+          }
+        } else if (a.mode === 'explorer' && isPlayerAvatar) {
+          var kSt = motionState.kid;
+          if (!rm && dt > 0) kSt.phase += dt;
+          if (kSt.overrideSec > 0 && !rm) {
+            kSt.overrideSec = Math.max(0, kSt.overrideSec - dt);
+            if (kSt.overrideSec === 0) kSt.overrideId = '';
+          }
+          var kAir = creatureJumpY > 0.04;
+          var kDance = motionState.dance.active && !walking && !kAir;
+          var kMirror = !kDance && motionState.mirror.active && isSpeciesMirrored('explorer') && Boolean(motionState.mirror.frames.explorer) && !walking && !kAir;
+          var kIdleOk = !kDance && !kMirror && !walking && !kAir;
+          if (kIdleOk) {
+            if (kSt.overrideId) {
+              kSt.actionId = kSt.overrideId;
+            } else if (!rm && mLib) {
+              kSt.idleTimer += dt;
+              if (kSt.idleTimer > 5.4) {
+                kSt.idleTimer = 0;
+                kSt.idleIdx = (kSt.idleIdx + 1) % mLib.KID_IDLE_CYCLE.length;
+              }
+              kSt.actionId = mLib.KID_IDLE_CYCLE[kSt.idleIdx];
+            }
+            kSt.blend += (1.0 - kSt.blend) * fadeRate;
+            a.motionCode = mLib ? mLib.getActionCode(kSt.actionId) : 10;
+            a.motionBlend = kSt.blend;
+            a.motionPhase = kSt.phase;
+            if (!rm) sceneChanged = true;
+          } else {
+            kSt.blend = rm ? 0 : Math.max(0, kSt.blend - dt * 7.5);
+            if (kSt.blend > 0.01 && !kDance && !kMirror) {
+              a.motionCode = mLib ? mLib.getActionCode(kSt.actionId) : 0;
+              a.motionBlend = kSt.blend;
+              a.motionPhase = kSt.phase;
+            }
+          }
+          if (kDance && mLib) {
+            var dKid = mLib.sampleDanceFrame(motionState.dance.id, motionState.dance.timeSec, 'explorer', motionState.mirror.poseObj, motionState.mirror.allPoses);
+            a.yogaFrame = dKid;
+            a.yogaBlend = motionState.dance.blend;
+            a.y += dKid.bounceY || 0;
+            if (dKid.spinYaw) a.yaw = (a.yaw || 0) + dKid.spinYaw;
+            if (!rm) sceneChanged = true;
+          } else if (kMirror) {
+            a.yogaFrame = motionState.mirror.frames.explorer;
+            a.yogaBlend = motionState.mirror.blend;
+          }
+        } else if (a.mode === 'ant') {
+          var aSt = motionState.ant;
+          var aDance = motionState.dance.active && !mayaRide.active;
+          var aMirror = !aDance && motionState.mirror.active && isSpeciesMirrored('ant') && Boolean(motionState.mirror.frames.ant);
+          var isHeroAnt = Boolean(isPlayerAvatar) || (String(target.id || '').indexOf('companion-ant') === 0);
+          if (isHeroAnt) {
+            if (!aDance && !aMirror && (Boolean(aSt.overrideId) || a.effort < 0.14)) {
+              a.motionCode = mLib ? mLib.getActionCode(aSt.overrideId || aSt.actionId) : 18;
+              a.motionBlend = aSt.blend;
+              a.motionPhase = aSt.phase + (a.seed || 0) * 6.28;
+              if (!rm) sceneChanged = true;
+            }
+            if (aDance && mLib) {
+              var dAnt = mLib.sampleDanceFrame(motionState.dance.id, motionState.dance.timeSec, 'ant', motionState.mirror.poseObj, motionState.mirror.allPoses);
+              a.yogaFrame = dAnt;
+              a.yogaBlend = motionState.dance.blend;
+              a.y += dAnt.bounceY || 0;
+              if (dAnt.spinYaw) a.yaw = (a.yaw || 0) + dAnt.spinYaw;
+              if (!rm) sceneChanged = true;
+            } else if (aMirror) {
+              a.yogaFrame = motionState.mirror.frames.ant;
+              a.yogaBlend = motionState.mirror.blend;
+            }
           }
         }
         // Move the real sculpted 3D Border Collie Maya along the active ride spline!
@@ -13740,6 +14586,35 @@
         target.activity = a.activity;
         target.pollinations = a.visits;
       }
+      // Advance global ant idle & dance/mirror crossfades once per frame
+      var mLibTick = getMotionLib();
+      var rmTick = Boolean(worldConfig.reducedMotion);
+      if (motionState.ant.overrideSec > 0 && !rmTick) {
+        motionState.ant.overrideSec = Math.max(0, motionState.ant.overrideSec - dt);
+        if (motionState.ant.overrideSec === 0) motionState.ant.overrideId = '';
+      }
+      if (!rmTick && dt > 0) {
+        motionState.ant.phase += dt;
+        motionState.ant.idleTimer += dt;
+        if (mLibTick && motionState.ant.idleTimer > 5.0) {
+          motionState.ant.idleTimer = 0;
+          motionState.ant.idleIdx = (motionState.ant.idleIdx + 1) % mLibTick.ANT_IDLE_CYCLE.length;
+          motionState.ant.actionId = mLibTick.ANT_IDLE_CYCLE[motionState.ant.idleIdx];
+        }
+        motionState.ant.blend += (1.0 - motionState.ant.blend) * Math.min(1, dt * 4.0);
+      }
+      if (motionState.dance.active) {
+        if (!rmTick && dt > 0) motionState.dance.timeSec += dt;
+        motionState.dance.blend = rmTick ? 1.0 : Math.min(1.0, motionState.dance.blend + dt * 4.5);
+      } else {
+        motionState.dance.blend = rmTick ? 0.0 : Math.max(0.0, motionState.dance.blend - dt * 5.0);
+      }
+      if (motionState.mirror.active) {
+        motionState.mirror.blend = rmTick ? 1.0 : Math.min(1.0, motionState.mirror.blend + dt * 4.2);
+      } else {
+        motionState.mirror.blend = rmTick ? 0.0 : Math.max(0.0, motionState.mirror.blend - dt * 5.0);
+      }
+
       // Smooth Binoculars Bird/Fauna Target-Lock tracking: gently keeps locked fauna centered as you approach slowly!
       if (opticsTargetLockId && opticalZoom > 1.05 && meshCache && Array.isArray(meshCache.pickTargets)) {
         var lockTg = null;
@@ -13781,14 +14656,36 @@
         gl.uniform4f(loc.uOrigin, 0, 0, 0, 0);
         if (loc.uJump) gl.uniform4f(loc.uJump, 0, 0, 0, 0);
         if (loc.uTopo) gl.uniform4f(loc.uTopo, 0, 0, 0, 1);
+        if (loc.uMotion) gl.uniform4f(loc.uMotion, 0, 0, 0, 0);
+        if (loc.uYogaA) gl.uniform4f(loc.uYogaA, 0, 0, 0, 0);
+        if (loc.uYogaB) gl.uniform4f(loc.uYogaB, 0, 0, 0, 0);
+        if (loc.uYogaC) gl.uniform4f(loc.uYogaC, 0, 0, 0, 0);
+        if (loc.uYogaD) gl.uniform4f(loc.uYogaD, 0, 0, 0, 0);
         return;
       }
-      var type = a.mode === 'explorer' ? 6 : a.mode === 'dog' ? 5 : a.mode === 'crawl' ? 2 : a.mode === 'web' ? 3 : a.mode === 'walk' ? 4 : 1;
-      var rate = a.mode === 'explorer' ? 9.5 : a.mode === 'bird' ? 16 : a.mode === 'dog' ? 13 : a.mode === 'crawl' ? 7.5 : a.kind === 'bee' ? 31 : 11;
+      var type = a.mode === 'explorer' ? 6 : a.mode === 'dog' ? 5 : a.mode === 'ant' ? 8 : a.mode === 'crawl' ? 2 : a.mode === 'web' ? 3 : a.mode === 'walk' ? 4 : 1;
+      var rate = a.mode === 'explorer' ? 9.5 : a.mode === 'bird' ? 16 : a.mode === 'dog' ? 13 : a.mode === 'ant' ? 14 : a.mode === 'crawl' ? 7.5 : a.kind === 'bee' ? 31 : 11;
       gl.uniform4f(loc.uOrigin, a.home.x, a.home.y, a.home.z, type);
       gl.uniform4f(loc.uPose, a.x, a.y, a.z, a.yaw);
       var clock = lens && meshCache.pickTargets[a.target] === lens.target ? lens.time : animationTime;
       gl.uniform4f(loc.uAction, a.effort, clock * rate + a.seed * 6.28, a.pollen ? 1 : 0, a.scale);
+      if (loc.uMotion) {
+        gl.uniform4f(loc.uMotion, Number(a.motionCode) || 0, Number(a.motionBlend) || 0, Number(a.motionPhase) || 0, 1.0);
+      }
+      var yf = a.yogaFrame;
+      var yb = (yf && Number(a.yogaBlend)) || 0;
+      if (loc.uYogaA) {
+        gl.uniform4f(loc.uYogaA, yf ? yf.bodyPitch : 0, yf ? yf.bodyRoll : 0, yf ? yf.pelvisY : 0, yf ? yf.ubPitch : 0);
+      }
+      if (loc.uYogaB) {
+        gl.uniform4f(loc.uYogaB, yf ? yf.headPitch : 0, yf ? yf.laRot : 0, yf ? yf.leRot : 0, yf ? yf.raRot : 0);
+      }
+      if (loc.uYogaC) {
+        gl.uniform4f(loc.uYogaC, yf ? yf.reRot : 0, yf ? yf.llRot : 0, yf ? yf.lkRot : 0, yf ? yf.rlRot : 0);
+      }
+      if (loc.uYogaD) {
+        gl.uniform4f(loc.uYogaD, yf ? yf.rkRot : 0, yb, yf ? yf.hipsYaw : 0, Number(a.tailBoost) || (yf ? yf.tailBoost : 0));
+      }
       if (loc.uJump) {
         if (a.mode === 'explorer') {
           var sqNow = 0;
@@ -13928,12 +14825,11 @@
     }
 
     function computeMicroSurfaceLiftY(wx, wz, fl) {
-      if (!creatureProfile || creatureProfile.canFly || creatureProfile.id === 'maya') return 0;
+      if (creatureProfile && creatureProfile.canFly) return 0;
       var lift = 0;
-      // 1) Bambu & Redes 3 Yoga Mats (bCx=105.0, bCz=10.0, bYaw=0.05 -> mats sit up to +0.034 m above 2.68 m deck!)
-      var bDx = wx - 105.0, bDz = wz - 10.0;
-      var bLx = bDx * 0.99875 + bDz * 0.04998;
-      var bLz = -bDx * 0.04998 + bDz * 0.99875;
+      // 1) Bambu & Redes 3 Yoga Mats in exact rotated local space (mats sit +0.033 m above 2.68 m deck!)
+      var bM = toBambooLocal(wx, wz);
+      var bLx = bM.lx, bLz = bM.lz;
       if (Math.abs(bLz - (-1.55)) < 0.92) {
         var matCenters = [-1.05, 0.0, 1.05];
         for (var mi = 0; mi < 3; mi++) {
@@ -13941,7 +14837,7 @@
           var mdz = Math.abs(bLz - (-1.55));
           if (mdx < 0.35 && mdz < 0.90) {
             var edgeRamp = Math.min(clamp((0.35 - mdx) / 0.05, 0, 1), clamp((0.90 - mdz) / 0.05, 0, 1));
-            lift = Math.max(lift, 0.035 * edgeRamp);
+            lift = Math.max(lift, 0.033 * edgeRamp);
           }
         }
       }
@@ -13993,26 +14889,31 @@
       var moveState = Object.assign({}, walkState, { allowRimHop: Boolean(creatureProfile && creatureProfile.id === 'explorer' && creatureJumpY > 0.20) });
       var stepped = stepWalkerState(moveState, clampedX, clampedZ);
       var tx = stepped.x, tz = stepped.z;
-      if (creatureProfile && creatureProfile.id === 'explorer' && stepped.floorLevel === 0) {
-        var fpDx = tx - 70.0, fpDz = tz - 13.55;
-        var fpDist = Math.hypot(fpDx, fpDz);
-        if (fpDist < 0.92 && fpDist > 1e-4) {
-          tx = 70.0 + (fpDx / fpDist) * 0.92;
-          tz = 13.55 + (fpDz / fpDist) * 0.92;
-        }
-        if (meshCache && Array.isArray(meshCache.pickTargets)) {
-          for (var oti = 0; oti < meshCache.pickTargets.length; oti++) {
-            var ot = meshCache.pickTargets[oti];
-            if (!ot || ot.type !== 'plant') continue;
-            var tDx = tx - ot.x, tDz = tz - ot.z;
-            var tDist = Math.hypot(tDx, tDz);
-            var minR = 0.24;
-            if (tDist < minR && tDist > 1e-4) {
-              tx = ot.x + (tDx / tDist) * minR;
-              tz = ot.z + (tDz / tDist) * minR;
+      var actCid = (creatureProfile && creatureProfile.id) || 'ghost';
+      var isFlyer = Boolean(creatureProfile && creatureProfile.canFly);
+      if (!isFlyer) {
+        var others = [];
+        if (actCid !== 'maya' && meshCache && Array.isArray(meshCache.animals)) {
+          for (var aiSep = 0; aiSep < meshCache.animals.length; aiSep++) {
+            var dogA = meshCache.animals[aiSep];
+            if (dogA && dogA.mode === 'dog' && !dogA.hidden && !mayaRide.active) {
+              others.push({ x: dogA.x, z: dogA.z, r: 0.34 });
+              break;
             }
           }
         }
+        var colRes = resolveAnthropodeCollisions(tx, tz, walkState.x, walkState.z, stepped.floorLevel, {
+          radius: actCid === 'ant' || actCid === 'caterpillar' ? 0.03 : (actCid === 'maya' ? 0.24 : 0.22),
+          species: actCid,
+          pickTargets: meshCache ? meshCache.pickTargets : null,
+          otherActors: others,
+          allowDrop: creatureJumpY > 0.05 || arenaConfinement !== null,
+          canClimb: Boolean(creatureProfile && creatureProfile.canClimb),
+          maxDropM: actCid === 'maya' ? 0.50 : 0.44
+        });
+        tx = colRes.x;
+        tz = colRes.z;
+        explorerTopo.nearEdge = explorerTopo.nearEdge || colRes.hitEdge;
       }
       walkState.x = tx;
       walkState.z = tz;
@@ -14370,6 +15271,24 @@
             explorerJumpAnim.stretchPulse = 0;
           }
         }
+        sceneChanged = true;
+      }
+
+      // Overhead ceiling collision clamp for ALL anthropodes (jumps & creative flight!)
+      var ceilGroundY = resolveWalkerFloorY(walkState.x, walkState.z);
+      var ceilInfo = resolveCeilingHeight(walkState.x, walkState.z, walkState.floorLevel || 0, ceilGroundY);
+      var cCid = (creatureProfile && creatureProfile.id) || 'ghost';
+      var mScCeil = clamp(Number(creatureProfile && creatureProfile.modelScale) || 1.0, 0.5, 16.0);
+      var actorH = (cCid === 'explorer' ? 0.94 : (cCid === 'maya' ? 0.65 : (cCid === 'ant' ? 0.05 : Math.max(0.20, Number(creatureEyeY) || 1.65)))) * mScCeil;
+      var maxHeadJump = Number.isFinite(ceilInfo.ceilingY) ? Math.max(0, ceilInfo.ceilingY - ceilGroundY - actorH - 0.06) : Infinity;
+      explorerTopo.ceilingY = ceilInfo.ceilingY;
+      explorerTopo.clearanceM = ceilInfo.clearanceM;
+      explorerTopo.ceilingKind = ceilInfo.kind;
+      explorerTopo.ceilingBlocked = false;
+      if (Number.isFinite(maxHeadJump) && creatureJumpY > maxHeadJump) {
+        creatureJumpY = maxHeadJump;
+        if (creatureJumpVy > 0) creatureJumpVy = 0;
+        explorerTopo.ceilingBlocked = true;
         sceneChanged = true;
       }
 
@@ -15965,7 +16884,7 @@
           if (profile.outfit) {
             explorerOutfit = String(profile.outfit);
           }
-          if (profile.id === 'explorer' && !worldConfig.companionCritters) {
+          if ((profile.id === 'explorer' || profile.id === 'ant') && !worldConfig.companionCritters) {
             worldConfig.companionCritters = true;
             meshDirty = true;
           }
@@ -15992,6 +16911,17 @@
       },
       getExplorerOutfit: function () { return explorerOutfit; },
       getExplorerTopology: function () { return Object.assign({}, explorerTopo); },
+      getSpatialState: function () {
+        var fY = resolveWalkerFloorY(walkState.x, walkState.z);
+        var ce = resolveCeilingHeight(walkState.x, walkState.z, walkState.floorLevel || 0, fY);
+        var ed = detectDropEdge(walkState.x, walkState.z, walkState.floorLevel || 0, (creatureProfile && creatureProfile.id === 'ant') ? 0.03 : 0.22);
+        return {
+          x: walkState.x, z: walkState.z, floorLevel: walkState.floorLevel || 0,
+          floorY: fY, ceilingY: ce.ceilingY, clearanceM: ce.clearanceM, ceilingKind: ce.kind,
+          ceilingBlocked: Boolean(explorerTopo.ceilingBlocked),
+          nearEdge: ed.nearEdge, steepEdge: ed.steepEdge, dropM: ed.dropM
+        };
+      },
       setVerticalInput: function (dir) {
         creatureVertInput = dir > 0 ? 1 : (dir < 0 ? -1 : 0);
         if (creatureVertInput !== 0) sceneChanged = true;
@@ -16255,6 +17185,130 @@
           destZ: mayaRide.destZ
         };
       },
+      triggerMayaAction: function (actionId, durationSec) {
+        var id = String(actionId || '');
+        if (!id || id === 'stop' || id === 'auto') {
+          motionState.maya.overrideId = '';
+          motionState.maya.overrideSec = 0;
+          motionState.maya.circleAnchorX = null;
+          motionState.maya.circleAnchorZ = null;
+          sceneChanged = true;
+          return true;
+        }
+        motionState.dance.active = false;
+        motionState.mirror.active = false;
+        if (worldConfig.reducedMotion) motionState.mirror.blend = 0;
+        motionState.maya.overrideId = id;
+        motionState.maya.actionId = id;
+        motionState.maya.overrideSec = clamp(Number(durationSec) || 4.5, 1.0, 20.0);
+        motionState.maya.phase = 0;
+        motionState.maya.blend = worldConfig.reducedMotion ? 1.0 : Math.max(0.25, motionState.maya.blend);
+        if (id === 'circle') {
+          motionState.maya.circleAnchorX = null;
+          motionState.maya.circleAnchorZ = null;
+        }
+        if (id === 'bark') motionState.maya.barkEventCount += 1;
+        sceneChanged = true;
+        return true;
+      },
+      triggerKidAction: function (actionId, durationSec) {
+        var id = String(actionId || '');
+        if (!id || id === 'stop' || id === 'auto') {
+          motionState.kid.overrideId = '';
+          motionState.kid.overrideSec = 0;
+          sceneChanged = true;
+          return true;
+        }
+        motionState.dance.active = false;
+        motionState.mirror.active = false;
+        if (worldConfig.reducedMotion) motionState.mirror.blend = 0;
+        motionState.kid.overrideId = id;
+        motionState.kid.actionId = id;
+        motionState.kid.overrideSec = clamp(Number(durationSec) || 4.5, 1.0, 20.0);
+        motionState.kid.phase = 0;
+        motionState.kid.blend = worldConfig.reducedMotion ? 1.0 : Math.max(0.25, motionState.kid.blend);
+        sceneChanged = true;
+        return true;
+      },
+      triggerAntAction: function (actionId, durationSec) {
+        var id = String(actionId || '');
+        if (!id || id === 'stop' || id === 'auto') {
+          motionState.ant.overrideId = '';
+          motionState.ant.overrideSec = 0;
+          sceneChanged = true;
+          return true;
+        }
+        motionState.dance.active = false;
+        motionState.mirror.active = false;
+        if (worldConfig.reducedMotion) motionState.mirror.blend = 0;
+        motionState.ant.overrideId = id;
+        motionState.ant.actionId = id;
+        motionState.ant.overrideSec = clamp(Number(durationSec) || 4.5, 1.0, 20.0);
+        motionState.ant.phase = 0;
+        motionState.ant.blend = worldConfig.reducedMotion ? 1.0 : Math.max(0.25, motionState.ant.blend);
+        sceneChanged = true;
+        return true;
+      },
+      setMirrorYogaPose: function (poseObj, opts) {
+        var o = opts || {};
+        if (o.active === false || !poseObj) {
+          motionState.mirror.active = false;
+          motionState.mirror.poseObj = null;
+          if (worldConfig.reducedMotion) motionState.mirror.blend = 0;
+          refreshMirrorFrames();
+          sceneChanged = true;
+          return false;
+        }
+        motionState.mirror.active = true;
+        motionState.mirror.species = o.species || 'all';
+        motionState.mirror.poseObj = poseObj;
+        if (Array.isArray(o.allPoses)) motionState.mirror.allPoses = o.allPoses;
+        refreshMirrorFrames();
+        motionState.mirror.blend = worldConfig.reducedMotion ? 1.0 : Math.max(0.2, motionState.mirror.blend);
+        if (!worldConfig.companionCritters && isSpeciesMirrored('ant')) {
+          worldConfig.companionCritters = true;
+          meshDirty = true;
+        }
+        sceneChanged = true;
+        return true;
+      },
+      setDanceMode: function (danceId, active) {
+        var on = active !== undefined ? Boolean(active) : Boolean(danceId);
+        if (!on || !danceId) {
+          motionState.dance.active = false;
+          motionState.dance.id = '';
+          if (worldConfig.reducedMotion) motionState.dance.blend = 0;
+          sceneChanged = true;
+          return false;
+        }
+        motionState.maya.overrideId = '';
+        motionState.kid.overrideId = '';
+        motionState.ant.overrideId = '';
+        motionState.dance.active = true;
+        motionState.dance.id = String(danceId);
+        motionState.dance.timeSec = 0;
+        motionState.dance.blend = worldConfig.reducedMotion ? 1.0 : Math.max(0.25, motionState.dance.blend);
+        if (!worldConfig.companionCritters) {
+          worldConfig.companionCritters = true;
+          meshDirty = true;
+        }
+        sceneChanged = true;
+        return true;
+      },
+      getMotionState: function () {
+        return {
+          mayaAction: motionState.maya.overrideId || motionState.maya.actionId,
+          mayaOverride: motionState.maya.overrideId,
+          mayaBarkCount: motionState.maya.barkEventCount,
+          kidAction: motionState.kid.overrideId || motionState.kid.actionId,
+          antAction: motionState.ant.overrideId || motionState.ant.actionId,
+          mirrorActive: motionState.mirror.active,
+          mirrorSpecies: motionState.mirror.species,
+          mirrorPoseId: motionState.mirror.poseObj ? motionState.mirror.poseObj.id : '',
+          danceActive: motionState.dance.active,
+          danceId: motionState.dance.id
+        };
+      },
       getCreatureProfile: function () {
         return creatureProfile ? Object.assign({}, creatureProfile) : null;
       },
@@ -16438,7 +17492,12 @@
     BOTANICAL_ARCHETYPES: BOTANICAL_ARCHETYPES,
     toHouseLocal: toHouseLocal,
     fromHouseLocal: fromHouseLocal,
+    toBambooLocal: toBambooLocal,
+    fromBambooLocal: fromBambooLocal,
     resolveWalkerSurface: resolveWalkerSurface,
+    resolveCeilingHeight: resolveCeilingHeight,
+    detectDropEdge: detectDropEdge,
+    resolveAnthropodeCollisions: resolveAnthropodeCollisions,
     stepWalkerState: stepWalkerState,
     changeHouseFloor: changeHouseFloor,
     classifyPlantArchitecture: classifyPlantArchitecture,

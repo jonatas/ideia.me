@@ -7,11 +7,11 @@
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
-    module.exports = factory(require('./lote-bio-edu.js'));
+    module.exports = factory(require('./lote-bio-edu.js'), require('./lote-motion.js'));
   } else {
-    root.LoteGame = factory(root.LoteBioEdu || null);
+    root.LoteGame = factory(root.LoteBioEdu || null, root.LoteMotion || null);
   }
-})(typeof self !== 'undefined' ? self : this, function (BioEdu) {
+})(typeof self !== 'undefined' ? self : this, function (BioEdu, MotionLib) {
   'use strict';
 
   var STORAGE_KEY = 'paradise_explorer_state_v1';
@@ -1852,8 +1852,64 @@
       thirdPerson: false,
       mandalaBestScore: 0,
       soundEnabled: true,
-      seenWelcome: false
+      seenWelcome: false,
+      motionMastery: { tricksDone: [], posesDone: [], dancesDone: [], allUnlocked: false }
     };
+  }
+
+  function sanitizeMotionMastery(raw) {
+    var m = raw && typeof raw === 'object' ? raw : {};
+    var cleanList = function (arr) {
+      if (!Array.isArray(arr)) return [];
+      return Array.from(new Set(arr.filter(function (x) { return typeof x === 'string' && x.length > 0; }).map(function (x) { return x.slice(0, 40); }))).slice(0, 80);
+    };
+    return {
+      tricksDone: cleanList(m.tricksDone),
+      posesDone: cleanList(m.posesDone),
+      dancesDone: cleanList(m.dancesDone),
+      allUnlocked: Boolean(m.allUnlocked)
+    };
+  }
+
+  function recordMayaTrick(state, trickId) {
+    if (!state || !trickId) return { state: state, isNew: false, unlockedNow: [] };
+    var id = String(trickId).slice(0, 40);
+    var prev = sanitizeMotionMastery(state.motionMastery);
+    var prevUnlocked = MotionLib ? MotionLib.computeMotionMastery({ motionMastery: prev }).unlockedDances : [];
+    if (prev.tricksDone.indexOf(id) >= 0) return { state: state, isNew: false, unlockedNow: [] };
+    var nextMastery = Object.assign({}, prev, { tricksDone: prev.tricksDone.concat([id]) });
+    var nextUnlocked = MotionLib ? MotionLib.computeMotionMastery({ motionMastery: nextMastery }).unlockedDances : [];
+    var unlockedNow = nextUnlocked.filter(function (d) { return prevUnlocked.indexOf(d) < 0; });
+    var nextState = Object.assign({}, state, {
+      motionMastery: nextMastery,
+      natureStars: Math.max(0, (Number(state.natureStars) || 0) + 1)
+    });
+    return { state: nextState, isNew: true, unlockedNow: unlockedNow };
+  }
+
+  function recordMirroredPose(state, poseId) {
+    if (!state || !poseId) return { state: state, isNew: false, unlockedNow: [] };
+    var id = String(poseId).slice(0, 40);
+    var prev = sanitizeMotionMastery(state.motionMastery);
+    var prevUnlocked = MotionLib ? MotionLib.computeMotionMastery({ motionMastery: prev }).unlockedDances : [];
+    if (prev.posesDone.indexOf(id) >= 0) return { state: state, isNew: false, unlockedNow: [] };
+    var nextMastery = Object.assign({}, prev, { posesDone: prev.posesDone.concat([id]) });
+    var nextUnlocked = MotionLib ? MotionLib.computeMotionMastery({ motionMastery: nextMastery }).unlockedDances : [];
+    var unlockedNow = nextUnlocked.filter(function (d) { return prevUnlocked.indexOf(d) < 0; });
+    var nextState = Object.assign({}, state, {
+      motionMastery: nextMastery,
+      natureStars: Math.max(0, (Number(state.natureStars) || 0) + 1)
+    });
+    return { state: nextState, isNew: true, unlockedNow: unlockedNow };
+  }
+
+  function recordDanceTried(state, danceId) {
+    if (!state || !danceId) return { state: state, isNew: false };
+    var id = String(danceId).slice(0, 40);
+    var prev = sanitizeMotionMastery(state.motionMastery);
+    if (prev.dancesDone.indexOf(id) >= 0) return { state: state, isNew: false };
+    var nextMastery = Object.assign({}, prev, { dancesDone: prev.dancesDone.concat([id]) });
+    return { state: Object.assign({}, state, { motionMastery: nextMastery }), isNew: true };
   }
 
   function sanitizePhotos(raw) {
@@ -1942,7 +1998,8 @@
         thirdPerson: Boolean(parsed.thirdPerson),
         mandalaBestScore: Math.max(0, Math.floor(Number(parsed.mandalaBestScore) || 0)),
         soundEnabled: parsed.soundEnabled !== false,
-        seenWelcome: Boolean(parsed.seenWelcome)
+        seenWelcome: Boolean(parsed.seenWelcome),
+        motionMastery: sanitizeMotionMastery(parsed.motionMastery)
       };
     } catch (_) {
       return fallback;
@@ -1971,7 +2028,8 @@
         thirdPerson: Boolean(state.thirdPerson),
         mandalaBestScore: Math.max(0, Math.floor(Number(state.mandalaBestScore) || 0)),
         soundEnabled: state.soundEnabled !== false,
-        seenWelcome: Boolean(state.seenWelcome)
+        seenWelcome: Boolean(state.seenWelcome),
+        motionMastery: sanitizeMotionMastery(state.motionMastery)
       }));
       return true;
     } catch (_) {
@@ -2257,6 +2315,69 @@
       osc.stop(now + 0.18);
     }
 
+    function playMayaBark() {
+      var c = ensureContext();
+      if (!c) return;
+      [0, 0.21].forEach(function (offset, idx) {
+        var now = c.currentTime + offset;
+        var osc = c.createOscillator();
+        var sub = c.createOscillator();
+        var filter = c.createBiquadFilter();
+        var gain = c.createGain();
+        osc.type = 'sawtooth';
+        sub.type = 'triangle';
+        var baseF = idx === 0 ? 310 : 345;
+        osc.frequency.setValueAtTime(baseF * 0.86, now);
+        osc.frequency.exponentialRampToValueAtTime(baseF * 1.48, now + 0.035);
+        osc.frequency.exponentialRampToValueAtTime(baseF * 0.62, now + 0.14);
+        sub.frequency.setValueAtTime(baseF * 0.45, now);
+        sub.frequency.exponentialRampToValueAtTime(baseF * 0.34, now + 0.14);
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(idx === 0 ? 640 : 720, now);
+        filter.Q.setValueAtTime(2.6, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.16, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+        osc.connect(filter);
+        sub.connect(filter);
+        filter.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        sub.start(now);
+        osc.stop(now + 0.17);
+        sub.stop(now + 0.17);
+      });
+    }
+
+    function playDanceBeatStep(danceId, stepIdx) {
+      var c = ensureContext();
+      if (!c) return;
+      var i = Math.abs(Math.floor(Number(stepIdx) || 0));
+      var now = c.currentTime;
+      var scale = danceId === 'flow' ? [261.63, 293.66, 329.63, 392.00, 440.00]
+        : danceId === 'wave' ? [220.00, 261.63, 329.63, 392.00, 523.25]
+        : danceId === 'twirl' ? [329.63, 392.00, 440.00, 523.25, 659.25]
+        : [196.00, 261.63, 293.66, 329.63, 392.00];
+      // Warm rhythmic bass/woodblock pulse on beat 0/2 + gentle pentatonic chime
+      if (i % 2 === 0) {
+        var kick = c.createOscillator();
+        var kGain = c.createGain();
+        kick.type = 'sine';
+        kick.frequency.setValueAtTime(danceId === 'bounce' ? 148 : 118, now);
+        kick.frequency.exponentialRampToValueAtTime(52, now + 0.09);
+        kGain.gain.setValueAtTime(0.0001, now);
+        kGain.gain.exponentialRampToValueAtTime(danceId === 'flow' ? 0.06 : 0.12, now + 0.008);
+        kGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+        kick.connect(kGain);
+        kGain.connect(c.destination);
+        kick.start(now);
+        kick.stop(now + 0.12);
+      }
+      var noteF = scale[i % scale.length];
+      var wave = danceId === 'flow' || danceId === 'mirror' ? 'sine' : 'triangle';
+      scheduleTone(c, noteF, danceId === 'flow' ? 0.42 : 0.19, danceId === 'flow' ? 0.055 : 0.075, wave, 0);
+    }
+
     return {
       setEnabled: function (flag) { enabled = Boolean(flag); },
       isEnabled: function () { return enabled; },
@@ -2267,7 +2388,9 @@
       playDrumMelody: playDrumMelody,
       playDiscovery: playDiscovery,
       playFanfare: playFanfare,
-      playMayaYip: playMayaYip
+      playMayaYip: playMayaYip,
+      playMayaBark: playMayaBark,
+      playDanceBeatStep: playDanceBeatStep
     };
   }
 
@@ -3221,9 +3344,16 @@
     btnMaya.appendChild(mayaLabel);
     btnMaya.appendChild(el('kbd', { className: 'pg-discover-kbd', 'aria-hidden': 'true' }, 'F'));
 
+    var btnMoves = el('button', { type: 'button', className: 'pg-pill pg-pill-moves', 'aria-pressed': 'false' });
+    btnMoves.appendChild(el('span', { 'aria-hidden': 'true' }, '🎭'));
+    var movesLabel = el('span', null, state.lang === 'pt' ? 'Movimentos' : 'Moves');
+    btnMoves.appendChild(movesLabel);
+    btnMoves.appendChild(el('kbd', { className: 'pg-discover-kbd', 'aria-hidden': 'true' }, 'X'));
+
     var dockRow = el('div', { className: 'pg-maya-row' });
     dockRow.appendChild(btnDown);
     dockRow.appendChild(btnJump);
+    dockRow.appendChild(btnMoves);
     dockRow.appendChild(btnMaya);
     actionDock.appendChild(mayaBubble);
     actionDock.appendChild(dockRow);
@@ -3262,6 +3392,20 @@
     var blindsDock = el('div', { className: 'pg-world-dock', role: 'region', 'aria-label': 'Persianas da Casa', hidden: true });
     root.appendChild(blindsDock);
 
+    var motionDock = el('div', { className: 'pg-world-dock pg-motion-dock', role: 'region', 'aria-label': 'Movimentos, Yoga & Dança', hidden: true });
+    root.appendChild(motionDock);
+
+    var motionTab = 'maya'; // 'maya' | 'kid' | 'mirror' | 'dance'
+    var yogaMirrorEnabled = true;
+    var yogaMirrorSpecies = 'all'; // 'all' | 'explorer' | 'dog' | 'ant'
+    var activeDanceId = '';
+    var danceBeatTimer = null;
+    var danceBeatStep = 0;
+    var dancePaused = false;
+    var reducedMotionQuery = (typeof window !== 'undefined' && window.matchMedia)
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      : null;
+
     var worldOverlayRaf = 0;
     var activeWorldDockMode = ''; // '', 'yoga', 'drum', 'blinds'
     var playgroundPeekActive = false; // Allows Drum & Wall Mandala Playground in standard 3D mode outside Game Mode!
@@ -3293,10 +3437,15 @@
       }
       var vwSupp = getViewer();
       if (vwSupp && typeof vwSupp.setSuppressedHudTargetId === 'function') {
-        vwSupp.setSuppressedHudTargetId(exceptDock === 'yoga' ? 'bamboo-structure' : '');
+        vwSupp.setSuppressedHudTargetId((exceptDock === 'yoga' || exceptDock === 'motion') ? 'bamboo-structure' : '');
       }
       if (exceptDock !== 'blinds') {
         blindsDock.hidden = true;
+      }
+      if (exceptDock !== 'motion') {
+        motionDock.hidden = true;
+        root.classList.remove('is-motion-open');
+        if (typeof btnMoves !== 'undefined' && btnMoves) btnMoves.setAttribute('aria-pressed', 'false');
       }
       if (exceptDock !== 'portal') {
         mandalaPortalDock.hidden = true;
@@ -3566,10 +3715,309 @@
       p.rl.style.transform = 'rotate(' + num('--rl-rot') + 'deg)';
       p.rk.style.transform = 'rotate(' + num('--rk-rot') + 'deg)';
       sheetCaptionEl.textContent = (yogaPoseIdx + 1) + '/' + getRealYogaPoses().length + ' · ' + (poseObj.name || poseObj.en || '');
+      if (yogaMirrorEnabled) {
+        var vm = getViewer();
+        if (vm && typeof vm.setMirrorYogaPose === 'function') {
+          vm.setMirrorYogaPose(poseObj, { allPoses: getRealYogaPoses(), species: yogaMirrorSpecies, active: true });
+        }
+        var resP = recordMirroredPose(state, poseObj.id || poseObj.name || 'pose');
+        if (resP.isNew) {
+          state = resP.state;
+          persist();
+          if (resP.unlockedNow && resP.unlockedNow.length) {
+            var dNew = MotionLib && MotionLib.getDanceMeta(resP.unlockedNow[0]);
+            var uLabel = dNew ? dNew.label[state.lang] : resP.unlockedNow[0];
+            showShortMayaToast('🎉 ' + (state.lang === 'pt' ? 'Nova dança desbloqueada: ' : 'New dance unlocked: ') + uLabel + '!');
+            if (typeof toyAudio.playFanfare === 'function') toyAudio.playFanfare();
+            announce(uLabel);
+          }
+        }
+      }
       if (playChime && typeof toyAudio.playTone === 'function') {
         ensureSoundActiveForInstrument();
         toyAudio.playTone(261.63 + ((yogaPoseIdx % 7) * 32), 0.55, 0.10, 'sine', 0);
       }
+    }
+
+    function stopDanceLoop() {
+      if (danceBeatTimer) { window.clearInterval(danceBeatTimer); danceBeatTimer = null; }
+      danceBeatStep = 0;
+    }
+
+    function startDanceLoop(danceId) {
+      stopDanceLoop();
+      var meta = MotionLib && MotionLib.getDanceMeta(danceId);
+      if (!meta || dancePaused) return;
+      var stepMs = Math.max(220, Math.round(60000 / Math.max(60, meta.bpm)));
+      ensureSoundActiveForInstrument();
+      if (typeof toyAudio.playDanceBeatStep === 'function') toyAudio.playDanceBeatStep(danceId, danceBeatStep++);
+      danceBeatTimer = window.setInterval(function () {
+        if (!active || !activeDanceId || dancePaused) {
+          stopDanceLoop();
+          return;
+        }
+        if (typeof toyAudio.playDanceBeatStep === 'function') toyAudio.playDanceBeatStep(danceId, danceBeatStep++);
+      }, stepMs);
+    }
+
+    function toggleDance(danceId) {
+      var v = getViewer();
+      if (!danceId || activeDanceId === danceId) {
+        stopDanceLoop();
+        activeDanceId = '';
+        dancePaused = false;
+        if (v && typeof v.setDanceMode === 'function') v.setDanceMode('', false);
+        announce(state.lang === 'pt' ? 'Dança pausada.' : 'Dance stopped.');
+        if (!motionDock.hidden) renderMotionDock();
+        return;
+      }
+      activeDanceId = danceId;
+      dancePaused = false;
+      var rd = recordDanceTried(state, danceId);
+      if (rd.isNew) { state = rd.state; persist(); }
+      if (v && typeof v.setDanceMode === 'function') v.setDanceMode(danceId, true);
+      if (v && typeof v.summonMaya === 'function') v.summonMaya();
+      if (!reducedMotionQuery || !reducedMotionQuery.matches) startDanceLoop(danceId);
+      var dm = MotionLib && MotionLib.getDanceMeta(danceId);
+      var dMsg = (dm ? dm.emoji + ' ' + dm.label[state.lang] : danceId) + ' (' + (dm ? dm.bpm : 100) + ' BPM)';
+      showShortMayaToast(dMsg);
+      announce(dMsg);
+      if (!motionDock.hidden) renderMotionDock();
+    }
+
+    function triggerMayaTrickUi(actionId) {
+      var v = getViewer();
+      if (!v || typeof v.triggerMayaAction !== 'function') return;
+      if (activeDanceId) {
+        stopDanceLoop();
+        activeDanceId = '';
+        if (typeof v.setDanceMode === 'function') v.setDanceMode('', false);
+      }
+      if (typeof v.setMirrorYogaPose === 'function') v.setMirrorYogaPose(null, { active: false });
+      v.triggerMayaAction(actionId, 4.8);
+      if (actionId === 'bark') {
+        ensureSoundActiveForInstrument();
+        if (typeof toyAudio.playMayaBark === 'function') toyAudio.playMayaBark();
+      } else if (actionId === 'wag' || actionId === 'circle' || actionId === 'roll') {
+        ensureSoundActiveForInstrument();
+        if (typeof toyAudio.playMayaYip === 'function') toyAudio.playMayaYip();
+      }
+      var res = recordMayaTrick(state, actionId);
+      if (res.isNew) {
+        state = res.state;
+        persist();
+        syncStaticLabels();
+        if (res.unlockedNow && res.unlockedNow.length) {
+          var dm = MotionLib && MotionLib.getDanceMeta(res.unlockedNow[0]);
+          showShortMayaToast('🎉 ' + (state.lang === 'pt' ? 'Dança desbloqueada: ' : 'Dance unlocked: ') + (dm ? dm.label[state.lang] : res.unlockedNow[0]) + '!');
+          if (typeof toyAudio.playFanfare === 'function') toyAudio.playFanfare();
+        }
+      }
+      var meta = MotionLib && MotionLib.getActionMeta(actionId);
+      var msg = '🐕 Maya: ' + (meta ? meta.activity[state.lang] : actionId);
+      showShortMayaToast(msg);
+      announce(msg);
+    }
+
+    function renderMotionDock() {
+      while (motionDock.firstChild) motionDock.removeChild(motionDock.firstChild);
+      var lang = state.lang === 'pt' ? 'pt' : 'en';
+      var mLib = MotionLib;
+      var mastery = mLib ? mLib.computeMotionMastery(state) : { points: 0, unlockedDances: ['flow', 'bounce', 'mirror'], allUnlocked: false, nextUnlock: null };
+
+      var tabRow = el('div', { className: 'pg-motion-row' });
+      [
+        { id: 'maya', label: '🐕 Maya' },
+        { id: 'kid', label: lang === 'pt' ? '🧒 Criança' : '🧒 Kid' },
+        { id: 'mirror', label: lang === 'pt' ? '🪞 Yoga Espelho' : '🪞 Yoga Mirror' },
+        { id: 'dance', label: lang === 'pt' ? '💃 Dança' : '💃 Dance' }
+      ].forEach(function (tb) {
+        var b = el('button', { type: 'button', className: 'pg-world-dock-btn', 'aria-pressed': String(motionTab === tb.id) }, tb.label);
+        b.addEventListener('click', function () {
+          motionTab = tb.id;
+          renderMotionDock();
+        });
+        tabRow.appendChild(b);
+      });
+      tabRow.appendChild(el('span', { className: 'pg-motion-mastery', 'aria-live': 'polite' }, '★ ' + mastery.points + (mastery.nextUnlock ? ' · +' + mastery.nextUnlock.remaining + '→' + mastery.nextUnlock.label[lang] : ' · MAX')));
+      var closeM = el('button', { type: 'button', className: 'pg-world-dock-btn', 'aria-label': lang === 'pt' ? 'Fechar movimentos' : 'Close moves' }, '✕');
+      closeM.addEventListener('click', function () {
+        closeAllWorldDocks('');
+      });
+      tabRow.appendChild(closeM);
+      motionDock.appendChild(tabRow);
+
+      var actRow = el('div', { className: 'pg-motion-row' });
+      var v = getViewer();
+
+      if (motionTab === 'maya') {
+        var callM = el('button', { type: 'button', className: 'pg-world-dock-btn' }, lang === 'pt' ? '📍 Chamar Maya' : '📍 Call Maya');
+        callM.addEventListener('click', function () {
+          if (v && typeof v.summonMaya === 'function') v.summonMaya();
+          ensureSoundActiveForInstrument();
+          if (typeof toyAudio.playMayaYip === 'function') toyAudio.playMayaYip();
+          announce(lang === 'pt' ? 'Maya está vindo!' : 'Maya is coming!');
+        });
+        actRow.appendChild(callM);
+        var mActs = mLib ? mLib.MAYA_ACTIONS : [];
+        mActs.forEach(function (act, idx) {
+          var ab = el('button', { type: 'button', className: 'pg-world-dock-btn', title: idx < 5 ? ('Tecla ' + (idx + 1)) : '' }, act.emoji + ' ' + act.label[lang]);
+          ab.addEventListener('click', function () { triggerMayaTrickUi(act.id); });
+          actRow.appendChild(ab);
+        });
+      } else if (motionTab === 'kid') {
+        if (state.creatureId !== 'explorer') {
+          var morphK = el('button', { type: 'button', className: 'pg-world-dock-btn' }, lang === 'pt' ? '🧒 Virar Criança (3ª pessoa)' : '🧒 Play as Kid (3rd person)');
+          morphK.addEventListener('click', function () {
+            state = Object.assign({}, state, { thirdPerson: true });
+            persist();
+            applyCreature('explorer', true);
+            if (v && typeof v.setThirdPersonMode === 'function') v.setThirdPersonMode(true);
+            renderMotionDock();
+          });
+          actRow.appendChild(morphK);
+        }
+        var kActs = mLib ? mLib.KID_IDLE_ACTIONS : [];
+        kActs.forEach(function (act) {
+          var kb = el('button', { type: 'button', className: 'pg-world-dock-btn' }, act.emoji + ' ' + act.label[lang]);
+          kb.addEventListener('click', function () {
+            if (state.creatureId !== 'explorer') {
+              state = Object.assign({}, state, { thirdPerson: true });
+              applyCreature('explorer', false);
+              if (v && typeof v.setThirdPersonMode === 'function') v.setThirdPersonMode(true);
+            }
+            if (v && typeof v.triggerKidAction === 'function') v.triggerKidAction(act.id, 4.8);
+            showShortMayaToast(act.emoji + ' ' + act.activity[lang]);
+            announce(act.activity[lang]);
+          });
+          actRow.appendChild(kb);
+        });
+      } else if (motionTab === 'mirror') {
+        var spOpts = [
+          { id: 'all', label: lang === 'pt' ? 'Todos' : 'All' },
+          { id: 'explorer', label: lang === 'pt' ? '🧒 Criança' : '🧒 Kid' },
+          { id: 'dog', label: '🐕 Maya' },
+          { id: 'ant', label: lang === 'pt' ? '🐜 Formiga' : '🐜 Ant' }
+        ];
+        spOpts.forEach(function (so) {
+          var sb = el('button', { type: 'button', className: 'pg-world-dock-btn', 'aria-pressed': String(yogaMirrorSpecies === so.id) }, so.label);
+          sb.addEventListener('click', function () {
+            yogaMirrorSpecies = so.id;
+            if (so.id === 'explorer' || so.id === 'dog' || so.id === 'ant') {
+              var cid = so.id === 'dog' ? 'maya' : so.id;
+              state = Object.assign({}, state, { thirdPerson: true });
+              applyCreature(cid, false);
+              if (v && typeof v.setThirdPersonMode === 'function') v.setThirdPersonMode(true);
+            }
+            if (v && typeof v.setMirrorYogaPose === 'function') {
+              var stepNow = getActiveYogaStepPoseObj();
+              v.setMirrorYogaPose(stepNow.pose, { allPoses: getRealYogaPoses(), species: yogaMirrorSpecies, active: true });
+            }
+            renderMotionDock();
+          });
+          actRow.appendChild(sb);
+        });
+        var allP = getRealYogaPoses();
+        ['tadasana', 'urdhva-hastasana', 'vrksasana', 'adho-mukha-svanasana', 'urdhva-mukha-svanasana', 'virabhadrasana-i', 'balasana', 'savasana'].forEach(function (pid) {
+          var pObj = allP.find(function (x) { return x && x.id === pid; });
+          if (!pObj) return;
+          var shortName = String(pObj.name || pid).split('(')[0].trim();
+          var pb = el('button', { type: 'button', className: 'pg-world-dock-btn' }, shortName);
+          pb.addEventListener('click', function () {
+            yogaMirrorEnabled = true;
+            if (activeDanceId) { stopDanceLoop(); activeDanceId = ''; if (v && typeof v.setDanceMode === 'function') v.setDanceMode('', false); }
+            if (v && typeof v.setMirrorYogaPose === 'function') {
+              v.setMirrorYogaPose(pObj, { allPoses: allP, species: yogaMirrorSpecies, active: true });
+            }
+            if (v && typeof v.summonMaya === 'function' && (yogaMirrorSpecies === 'all' || yogaMirrorSpecies === 'dog')) v.summonMaya();
+            var pr = recordMirroredPose(state, pObj.id);
+            if (pr.isNew) {
+              state = pr.state;
+              persist();
+              syncStaticLabels();
+              if (pr.unlockedNow && pr.unlockedNow.length) {
+                var dm = mLib && mLib.getDanceMeta(pr.unlockedNow[0]);
+                showShortMayaToast('🎉 ' + (lang === 'pt' ? 'Dança desbloqueada: ' : 'Dance unlocked: ') + (dm ? dm.label[lang] : pr.unlockedNow[0]) + '!');
+                if (typeof toyAudio.playFanfare === 'function') toyAudio.playFanfare();
+              }
+            }
+            showShortMayaToast('🪞 ' + shortName);
+            announce(shortName);
+            renderMotionDock();
+          });
+          actRow.appendChild(pb);
+        });
+        var goYogaBtn = el('button', { type: 'button', className: 'pg-world-dock-btn is-active' }, lang === 'pt' ? '🧘 Lençol (76)' : '🧘 Sheet (76)');
+        goYogaBtn.addEventListener('click', function () { openInWorldYoga('yoga'); });
+        actRow.appendChild(goYogaBtn);
+        var clearMir = el('button', { type: 'button', className: 'pg-world-dock-btn' }, lang === 'pt' ? 'Livre' : 'Free');
+        clearMir.addEventListener('click', function () {
+          if (v && typeof v.setMirrorYogaPose === 'function') v.setMirrorYogaPose(null, { active: false });
+          announce(lang === 'pt' ? 'Posturas livres.' : 'Free movement.');
+        });
+        actRow.appendChild(clearMir);
+      } else if (motionTab === 'dance') {
+        var dModes = mLib ? mLib.DANCE_MODES : [];
+        dModes.forEach(function (dm) {
+          var isUnlocked = mastery.unlockedDances.indexOf(dm.id) >= 0;
+          var lbl = (isUnlocked ? dm.emoji + ' ' : '🔒 ') + dm.label[lang];
+          var db = el('button', {
+            type: 'button',
+            className: 'pg-world-dock-btn' + (activeDanceId === dm.id ? ' is-active' : ''),
+            'aria-pressed': String(activeDanceId === dm.id),
+            title: isUnlocked ? dm.desc[lang] : (lang === 'pt' ? 'Desbloqueie com ' + dm.unlockAt + ' truques/posturas!' : 'Unlock at ' + dm.unlockAt + ' tricks/poses!')
+          }, lbl);
+          db.addEventListener('click', function () {
+            if (!isUnlocked) {
+              showShortMayaToast(lang === 'pt' ? 'Pratique mais ' + (dm.unlockAt - mastery.points) + ' truques/posturas para desbloquear ' + dm.label.pt + '!' : 'Try ' + (dm.unlockAt - mastery.points) + ' more tricks/poses to unlock ' + dm.label.en + '!');
+              return;
+            }
+            toggleDance(dm.id);
+          });
+          actRow.appendChild(db);
+        });
+        if (activeDanceId) {
+          var pauseBtn = el('button', { type: 'button', className: 'pg-world-dock-btn' }, dancePaused ? (lang === 'pt' ? '▶ Retomar Som' : '▶ Resume Beat') : (lang === 'pt' ? '⏸ Pausar Som' : '⏸ Mute Beat'));
+          pauseBtn.addEventListener('click', function () {
+            dancePaused = !dancePaused;
+            if (dancePaused) stopDanceLoop();
+            else startDanceLoop(activeDanceId);
+            renderMotionDock();
+          });
+          actRow.appendChild(pauseBtn);
+          var stopBtn = el('button', { type: 'button', className: 'pg-world-dock-btn' }, lang === 'pt' ? '⏹ Parar' : '⏹ Stop');
+          stopBtn.addEventListener('click', function () { toggleDance(''); });
+          actRow.appendChild(stopBtn);
+        } else if (!mastery.allUnlocked) {
+          var unlockAll = el('button', { type: 'button', className: 'pg-world-dock-btn' }, lang === 'pt' ? '✨ Liberar Tudo' : '✨ Unlock All');
+          unlockAll.addEventListener('click', function () {
+            state = Object.assign({}, state, { motionMastery: Object.assign({}, sanitizeMotionMastery(state.motionMastery), { allUnlocked: true }) });
+            persist();
+            if (typeof toyAudio.playFanfare === 'function') toyAudio.playFanfare();
+            showShortMayaToast(lang === 'pt' ? '🎉 Todas as danças liberadas!' : '🎉 All dances unlocked!');
+            renderMotionDock();
+          });
+          actRow.appendChild(unlockAll);
+        }
+      }
+      motionDock.appendChild(actRow);
+    }
+
+    function toggleMotionDock(tab) {
+      if (!motionDock.hidden && (!tab || motionTab === tab)) {
+        closeAllWorldDocks('');
+        return;
+      }
+      if (tab) motionTab = tab;
+      closeModal();
+      closeBuildPanel();
+      closeAllWorldDocks('motion');
+      activeWorldDockMode = 'motion';
+      motionDock.hidden = false;
+      root.classList.add('is-motion-open');
+      btnMoves.setAttribute('aria-pressed', 'true');
+      renderMotionDock();
+      startWorldOverlayLoop();
     }
 
     function stopBreatheLoop() {
@@ -3706,6 +4154,24 @@
         yogaDock.appendChild(seqSel);
         yogaDock.appendChild(playBtn);
         yogaDock.appendChild(nextBtn);
+        var mirBtn = el('button', { type: 'button', className: 'pg-world-dock-btn', 'aria-pressed': String(yogaMirrorEnabled) }, state.lang === 'pt' ? '🪞 Espelhar' : '🪞 Mirror');
+        mirBtn.addEventListener('click', function () {
+          yogaMirrorEnabled = !yogaMirrorEnabled;
+          var vm = getViewer();
+          if (yogaMirrorEnabled) {
+            var curS = getActiveYogaStepPoseObj();
+            if (vm && typeof vm.setMirrorYogaPose === 'function') vm.setMirrorYogaPose(curS.pose, { allPoses: allPoses, species: yogaMirrorSpecies, active: true });
+            if (vm && typeof vm.summonMaya === 'function') vm.summonMaya();
+          } else if (vm && typeof vm.setMirrorYogaPose === 'function') {
+            vm.setMirrorYogaPose(null, { active: false });
+          }
+          renderYogaDock();
+        });
+        var danceLinkBtn = el('button', { type: 'button', className: 'pg-world-dock-btn' }, '💃');
+        danceLinkBtn.setAttribute('aria-label', state.lang === 'pt' ? 'Abrir danças e truques' : 'Open dances and tricks');
+        danceLinkBtn.addEventListener('click', function () { toggleMotionDock('dance'); });
+        yogaDock.appendChild(mirBtn);
+        yogaDock.appendChild(danceLinkBtn);
       } else {
         var bSel = document.createElement('select');
         bSel.setAttribute('aria-label', 'Exercício de respiração');
@@ -4250,6 +4716,13 @@
       soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
       langLabel.textContent = tr('langToggle');
       btnLang.setAttribute('aria-label', tr('langToggle'));
+      if (typeof movesLabel !== 'undefined' && movesLabel) {
+        movesLabel.textContent = state.lang === 'pt' ? 'Movimentos' : 'Moves';
+        btnMoves.setAttribute('aria-label', movesLabel.textContent + ' (X)');
+      }
+      if (typeof motionDock !== 'undefined' && motionDock && !motionDock.hidden) {
+        renderMotionDock();
+      }
 
       CREATURES.forEach(function (c) {
         var entry = morphBtns[c.id];
@@ -7624,9 +8097,12 @@
       closeBuildPanel();
       closeMandala3dArena();
       stopBreatheLoop();
+      stopDanceLoop();
+      activeDanceId = '';
       if (yogaAutoTimer) { window.clearInterval(yogaAutoTimer); yogaAutoTimer = null; }
       activeWorldDockMode = '';
       yogaDock.hidden = true;
+      motionDock.hidden = true;
       drumDock.hidden = true;
       blindsDock.hidden = true;
       yogaSheetOverlay.hidden = true;
@@ -7647,6 +8123,8 @@
       if (viewer && typeof viewer.setCreatureProfile === 'function') viewer.setCreatureProfile(null);
       if (viewer && typeof viewer.setSuppressedHudTargetId === 'function') viewer.setSuppressedHudTargetId('');
       if (viewer && typeof viewer.clearOpticsTargetLock === 'function') viewer.clearOpticsTargetLock();
+      if (viewer && typeof viewer.setDanceMode === 'function') viewer.setDanceMode('', false);
+      if (viewer && typeof viewer.setMirrorYogaPose === 'function') viewer.setMirrorYogaPose(null, { active: false });
       onCompanionCrittersChange(false);
       exitWalkMode();
       announce(tr('gameExitedStatus'));
@@ -7707,6 +8185,7 @@
     btnDown.addEventListener('pointercancel', function () { setVertHold(0); });
     btnDown.addEventListener('pointerleave', function () { setVertHold(0); });
     btnMaya.addEventListener('click', function () { showMayaHint(true); });
+    btnMoves.addEventListener('click', function () { toggleMotionDock(); });
     modalBackdrop.addEventListener('click', function (ev) {
       if (ev.target === modalBackdrop) closeModal();
     });
@@ -7732,6 +8211,13 @@
         ev.preventDefault();
         ev.stopPropagation();
         handleDrumTongueHit(Number(ev.key) - 1);
+        return;
+      }
+      if (activeWorldDockMode === 'motion' && motionTab === 'maya' && /^[1-5]$/.test(ev.key) && MotionLib) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        var trickItem = MotionLib.MAYA_ACTIONS[Number(ev.key) - 1];
+        if (trickItem) triggerMayaTrickUi(trickItem.id);
         return;
       }
       var peekLower = String(ev.key || '').toLowerCase();
@@ -7775,6 +8261,10 @@
         if (mandala3dActive) return;
         ev.preventDefault(); ev.stopPropagation();
         showMayaHint(true);
+      } else if (lower === 'x') {
+        if (mandala3dActive) return;
+        ev.preventDefault(); ev.stopPropagation();
+        toggleMotionDock();
       } else if (lower === 'b') {
         ev.preventDefault(); ev.stopPropagation();
         toggleOptics();
@@ -7941,6 +8431,9 @@
     markQuizSolved: markQuizSolved,
     setLang: setLang,
     setCreatureState: setCreatureState,
+    recordMayaTrick: recordMayaTrick,
+    recordMirroredPose: recordMirroredPose,
+    recordDanceTried: recordDanceTried,
     resetProgress: resetProgress,
     createToyAudio: createToyAudio,
     mount: mount

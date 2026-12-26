@@ -2605,6 +2605,54 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
   color: #ffffff;
 }
 
+.pg-motion-dock {
+  flex-direction: column;
+  gap: 0.24rem;
+  max-width: min(96vw, 1140px);
+  padding: 0.32rem 0.50rem;
+}
+
+.pg-motion-dock .pg-world-dock-btn {
+  padding: 0.22rem 0.44rem;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.paraiso-game-root.is-motion-open .pg-maya-bubble {
+  margin-bottom: 5.4rem;
+}
+
+.pg-motion-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28rem;
+}
+
+.pg-motion-mastery {
+  padding: 0.2rem 0.56rem;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  background: rgba(120, 53, 15, 0.42);
+  color: #fde68a;
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.pg-pill-moves[aria-pressed="true"] {
+  border-color: #5eead4;
+  background: linear-gradient(135deg, rgba(13, 148, 136, 0.85), rgba(2, 132, 199, 0.82));
+  color: #ffffff;
+}
+
+.pg-world-dock-btn:focus-visible,
+.pg-pill-moves:focus-visible {
+  outline: 2px solid #fde047;
+  outline-offset: 2px;
+}
+
 .pg-drum-tongue-btn {
   min-width: 54px;
   padding: 0.44rem 0.7rem;
