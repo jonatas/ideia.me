@@ -88,7 +88,7 @@
     { id: 'inside-atelie', label: 'Dentro do Ateliê', x: 67.35, z: 11.45, yawDeg: -75, pitchDeg: -4, floorLevel: 0 },
     { id: 'atelie-bench', label: 'Bancada do Ateliê', icon: 'bi-tools', x: 64.54, z: 11.06, yawDeg: 28, pitchDeg: -10, floorLevel: 0 },
     { id: 'atelie-drum', label: 'Tambor de Língua · Ateliê', icon: 'bi-music-note-beamed', x: 63.30, z: 9.75, yawDeg: -135, pitchDeg: -18, floorLevel: 0 },
-    { id: 'atelie-mandala', label: 'Portal da Mandala · Ateliê', icon: 'bi-disc', x: 63.65, z: 12.15, yawDeg: 152, pitchDeg: -2, floorLevel: 0 },
+    { id: 'atelie-mandala', label: 'Mandala Mãe & Portal · Ateliê', icon: 'bi-disc', x: 62.62, z: 11.42, yawDeg: 153, pitchDeg: -3, floorLevel: 0 },
     { id: 'atelie-saw', label: 'Serra e ferramentas', icon: 'bi-wrench', x: 65.20, z: 12.84, yawDeg: -120, pitchDeg: -6, floorLevel: 0 },
     { id: 'atelie-sander', label: 'Lixadeira do Ateliê', icon: 'bi-disc', x: 65.47, z: 11.65, yawDeg: -83, pitchDeg: -17, floorLevel: 0 },
     { id: 'atelie-stone', label: 'Muro de pedra do Ateliê', x: 59.35, z: 14.55, yawDeg: 166, pitchDeg: -21, floorLevel: 0 },
@@ -751,11 +751,12 @@
         nx = slidPlinth.x; nz = slidPlinth.z;
       }
 
-      // C) Ø 6,0 m Geodesic Dome 40 cm inner/outer stacked-tile bed curb guidance (enter cleanly via West doorway Z=18.30..19.40!)
+      // C) Ø 6,0 m Geodesic Dome 40 cm inner/outer stacked-tile bed curb guidance (enter cleanly via West doorway Z=18.30..19.40, OR Explorer can hop over 40cm rim!)
       var dDomeNext = Math.hypot(nx - 100.15, nz - 18.85);
       var dDomePrev = Math.hypot(prevX - 100.15, prevZ - 18.85);
       var inWestDomePortal = (nz >= 18.30 && nz <= 19.40 && nx <= 100.15);
-      if (!inWestDomePortal && dDomeNext > 1.80 && dDomeNext < 3.12) {
+      var isExplorerAirborne = Boolean(prevState && prevState.allowRimHop);
+      if (!inWestDomePortal && !isExplorerAirborne && dDomeNext > 1.80 && dDomeNext < 3.12) {
         var pushR = (dDomePrev <= 1.85) ? 1.79 : 3.13;
         var angD = Math.atan2(nz - 18.85, nx - 100.15);
         nx = 100.15 + Math.cos(angD) * pushR;
@@ -1625,7 +1626,7 @@
       measuredCopaD === null ? null : measuredCopaD / 2, crownProgress(refHeight));
 
     var stage = 'sapling';
-    var stageLabel = heightM < 0.50 ? 'Muda (<50cm)' : 'Muda jovem';
+    var stageLabel = heightM < 0.22 ? 'Broto recém-nascido' : (heightM < 0.50 ? 'Muda (<50cm)' : 'Muda jovem');
     if (isPrePlanting) {
       stage = 'seedling';
       stageLabel = 'Antes do plantio';
@@ -1635,7 +1636,7 @@
     } else if (growthFrac >= 0.38) {
       stage = 'sub-adult';
       stageLabel = 'Em formação';
-    } else if (ageYears >= 1.65 || growthFrac >= 0.22) {
+    } else if (ageYears >= 1.65 || growthFrac >= 0.22 || heightM >= 1.15) {
       stage = 'juvenile';
       stageLabel = 'Juvenil';
     }
@@ -1647,7 +1648,7 @@
           : (arch.archetype === 'araucaria-candelabra' ? 0.35
             : (arch.subType === 'caneleira-tall' ? 0.26
               : clamp(0.035 + adultH * 0.024, 0.025, 0.28)))));
-    var minTrunkR = isPrePlanting ? 0 : 0.006;
+    var minTrunkR = isPrePlanting ? 0 : (heightM <= 0.16 ? 0.0026 : 0.0055);
     var trunkRadiusM = lerp(minTrunkR, maxTrunkR, Math.pow(growthFrac, palm ? 0.56 : 1.22));
 
     var maxClearBole = arch.clearBole || (araucaria ? 0.78 : (emergent ? 0.70 : 0.42));
@@ -1658,7 +1659,7 @@
     var fruitingIntensity = (isPrePlanting || ageYears < arch.firstBearingAge)
       ? 0
       : clamp((ageYears - arch.firstBearingAge + 0.6) / 3.5, 0.18, 1.0);
-    var hasNurseryStake = !isPrePlanting && ageYears < 1.55 &&
+    var hasNurseryStake = !isPrePlanting && ageYears < 1.55 && heightM > 0.15 && heightM < 1.50 &&
       arch.archetype !== 'rosette-herb' &&
       arch.archetype !== 'zingiber-heliconia-clump' &&
       arch.archetype !== 'musa-banana-clump' &&
@@ -2350,18 +2351,39 @@
     }
 
     if (onto.stage === 'seedling' || onto.stage === 'sapling') {
-      var apexSap = [forkPt[0] + leanX * H * 0.08, ty + H * 0.86, forkPt[2] + leanZ * H * 0.08];
-      mb.addBranch(forkPt, apexSap, trkR * 0.82, Math.max(0.005, trkR * 0.36), 4, arch.barkColor, barkMaterial);
-      for (var spB = 0; spB < 3; spB++) {
-        var spAng = baseRot + (spB / 3) * Math.PI * 2;
-        var spY = ty + H * (0.42 + spB * 0.14);
-        var spTip = [tx + Math.cos(spAng) * R * 0.76, spY + H * 0.09, tz + Math.sin(spAng) * R * 0.76];
-        mb.addBranch([tx, spY - H * 0.04, tz], spTip, Math.max(0.006, trkR * 0.45), Math.max(0.004, trkR * 0.24), 4, arch.barkColor, barkMaterial);
-        addSeasonalFoliage(spTip[0], spTip[1] + H * 0.03, spTip[2], R * 0.56, H * 0.14, R * 0.52, spAng, 0.15, arch.foliageColor, arch.flushColor);
+      // Delicate seed-grown sprout (<= 16 cm, ~0.5 cm stem, e.g. Cajá-Mirim emerging from seed!)
+      if (H <= 0.16) {
+        var tenderCol = [0.34, 0.50, 0.20, 1.0];
+        var apexSeedling = [tx + leanX * H * 0.35, ty + H * 0.94, tz + leanZ * H * 0.35];
+        mb.addBranch([tx, ty, tz], apexSeedling, 0.0028, 0.0018, 4, tenderCol, 0);
+        for (var cot = 0; cot < 2; cot++) {
+          var cotA = baseRot + cot * Math.PI + (seed - 0.5) * 0.45;
+          var cotY = ty + H * (0.58 + cot * 0.22);
+          var cotTip = [tx + Math.cos(cotA) * Math.max(0.028, R * 0.65), cotY + H * 0.10, tz + Math.sin(cotA) * Math.max(0.028, R * 0.65)];
+          mb.addBranch([tx, cotY, tz], cotTip, 0.0020, 0.0012, 3, tenderCol, 0);
+          addSeasonalFoliage(cotTip[0], cotTip[1], cotTip[2], Math.max(0.028, R * 0.48), Math.max(0.016, H * 0.16), Math.max(0.024, R * 0.42), cotA, 0.18, arch.flushColor, arch.flushColor);
+          crown.flowerSlots.push({ x: cotTip[0], y: cotTip[1] + 0.02, z: cotTip[2], angle: cotA, branchPt: cotTip, arch: arch });
+          crown.fruitSlots.push({ x: cotTip[0], y: cotTip[1] - 0.01, z: cotTip[2], angle: cotA, branchPt: cotTip, arch: arch });
+        }
+        return ty + H + 0.14;
+      }
+      // Varied young sapling (21 cm .. 1.14 m, e.g. Manga Palmer at 50 cm): species- & seed-unique branching so neighbors never look cloned!
+      var sapSeed2 = hashString01(seedKey + '/sapling');
+      var nSapLimbs = 2 + Math.floor(sapSeed2 * 3); // 2, 3, or 4 asymmetric lateral shoots
+      var apexSap = [forkPt[0] + leanX * H * (0.10 + sapSeed2 * 0.12), ty + H * (0.84 + sapSeed2 * 0.08), forkPt[2] + leanZ * H * (0.10 + (1 - sapSeed2) * 0.12)];
+      mb.addBranch(forkPt, apexSap, trkR * 0.82, Math.max(0.004, trkR * 0.34), 5, arch.barkColor, barkMaterial);
+      for (var spB = 0; spB < nSapLimbs; spB++) {
+        var spJit = hashString01(seedKey + '/sp/' + spB);
+        var spAng = baseRot + spB * 2.399963 + (spJit - 0.5) * 0.55;
+        var spY = ty + H * (0.36 + (spB / Math.max(1, nSapLimbs)) * 0.38 + (spJit - 0.5) * 0.06);
+        var spReach = R * (0.62 + spJit * 0.32);
+        var spTip = [tx + Math.cos(spAng) * spReach, spY + H * (0.07 + spJit * 0.08), tz + Math.sin(spAng) * spReach];
+        mb.addBranch([tx, spY - H * 0.04, tz], spTip, Math.max(0.0045, trkR * 0.45), Math.max(0.003, trkR * 0.24), 4, arch.barkColor, barkMaterial);
+        addSeasonalFoliage(spTip[0], spTip[1] + H * 0.03, spTip[2], R * (0.48 + spJit * 0.16), H * 0.15, R * (0.44 + (1 - spJit) * 0.14), spAng, 0.12 + (spJit - 0.5) * 0.2, arch.foliageColor, arch.flushColor);
         crown.flowerSlots.push({ x: spTip[0], y: spTip[1] + 0.03, z: spTip[2], angle: spAng, branchPt: spTip, arch: arch });
         crown.fruitSlots.push({ x: spTip[0], y: spTip[1] - 0.02, z: spTip[2], angle: spAng, branchPt: spTip, arch: arch });
       }
-      addSeasonalFoliage(apexSap[0], ty + H * 0.90, apexSap[2], R * 0.52, H * 0.14, R * 0.52, baseRot, 0, arch.flushColor, arch.flushColor);
+      addSeasonalFoliage(apexSap[0], ty + H * 0.90, apexSap[2], R * 0.54, H * 0.15, R * 0.50, baseRot + sapSeed2, 0, arch.flushColor, arch.flushColor);
       return ty + H + 0.20;
     }
 
@@ -3651,20 +3673,23 @@
     }
 
     // Smooth ellipsoid with outward normals. Skip the degenerate polar faces.
-    function addOrganicOval(cx, cy, cz, rx, ry, rz, col, material) {
+    // Pass hiRes=true for close-up indoor/specimen fruits (6x12 smooth rings) while keeping orchard canopy copies within the 1,000-triangle per-tree budget.
+    function addOrganicOval(cx, cy, cz, rx, ry, rz, col, material, hiRes) {
+      var nLat = hiRes ? 6 : 4;
+      var nLon = hiRes ? 12 : 6;
       function vertex(t, phi) {
         var dx = Math.sin(t) * Math.cos(phi), dy = Math.cos(t), dz = Math.sin(t) * Math.sin(phi);
-        var len = Math.hypot(dx / rx, dy / ry, dz / rz);
+        var len = Math.hypot(dx / rx, dy / ry, dz / rz) || 1;
         return [[cx + dx * rx, cy + dy * ry, cz + dz * rz], [dx / rx / len, dy / ry / len, dz / rz / len]];
       }
       function emit(v) { pushVert(v[0], v[1], col, material || 0); }
       var last = [];
-      for (var i = 0; i <= 4; i++) {
+      for (var i = 0; i <= nLat; i++) {
         var row = [];
-        for (var j = 0; j <= 6; j++) {
-          row.push(vertex(i * Math.PI / 4, j * Math.PI / 3));
+        for (var j = 0; j <= nLon; j++) {
+          row.push(vertex(i * Math.PI / nLat, j * 2 * Math.PI / nLon));
           if (!i || !j) continue;
-          if (i < 4) { emit(last[j - 1]); emit(row[j]); emit(row[j - 1]); }
+          if (i < nLat) { emit(last[j - 1]); emit(row[j]); emit(row[j - 1]); }
           if (i > 1) { emit(last[j - 1]); emit(last[j]); emit(row[j]); }
         }
         last = row;
@@ -5297,6 +5322,11 @@
     // Deferred translucent window glass panes & Geodesic Dome film (drawn at the very end so looking OUT from inside Home Office or Dome sees all trees, Pergolado & Lake!)
     var deferredWindowQuads = [];
     var deferredDomeFilmTris = [];
+    var groundTriVertOff = state.catalog ? 0 : (groundMesh.triangles.length / 11);
+    var groundLineVertOff = state.catalog ? 0 : (groundMesh.lines.length / 7);
+    var loftStairTriSpan = null;
+    var loftStairLineSpan = null;
+    var mandalaWheelSpec = null;
     if (state.catalog) mb.catalog = catalogRanges(mb, deferredWindowQuads, deferredDomeFilmTris);
 
     // User-applied 3D Move/Rotate transforms for drawn structures ({ [structId]: { dx, dz, rotDeg } })
@@ -6380,8 +6410,8 @@
       // 7. Ribbed Orange Squash (moranga)
       if (mb.catalog) mb.catalog.begin('moranga-mesa');
       var sqP = hPt(0.94 + dX, tbH + 0.075, -1.96 + dZ);
-      mb.addLowPolySphere(sqP[0], hY + tbH + 0.075, sqP[2], 0.135, 0.080, 0.130, 4, 8, [0.88, 0.42, 0.16, 1.0], 0);
-      mb.addBranch(hPt(0.94 + dX, tbH + 0.145, -1.96 + dZ), hPt(0.96 + dX, tbH + 0.195, -1.94 + dZ), 0.016, 0.011, 4, [0.30, 0.42, 0.18, 1.0]);
+      mb.addOrganicOval(sqP[0], hY + tbH + 0.075, sqP[2], 0.135, 0.080, 0.130, [0.88, 0.42, 0.16, 1.0], 0, true);
+      mb.addBranch(hPt(0.94 + dX, tbH + 0.145, -1.96 + dZ), hPt(0.96 + dX, tbH + 0.195, -1.94 + dZ), 0.016, 0.011, 5, [0.30, 0.42, 0.18, 1.0]);
       if (mb.catalog) mb.catalog.end('moranga-mesa');
 
       // 8. Clear Pastry Box with Golden Cake (boleira)
@@ -6394,20 +6424,20 @@
       // 9. Woven Egg Basket with 10 individual brown farm eggs (cesta de ovos)
       if (mb.catalog) mb.catalog.begin('cesta-ovos');
       var eggBP = hPt(0.96 + dX, tbH, -1.62 + dZ);
-      mb.addCylinder(eggBP[0], hY + tbH, eggBP[2], 0.125, 0.105, 0.088, 8, [0.58, 0.44, 0.28, 1.0], 0);
+      mb.addCylinder(eggBP[0], hY + tbH, eggBP[2], 0.125, 0.105, 0.088, 10, [0.58, 0.44, 0.28, 1.0], 0);
       for (var egi = 0; egi < 10; egi++) {
         var egR = (egi < 3) ? 0.028 : 0.068;
         var egA = (egi < 3) ? (egi / 3) * Math.PI * 2 : ((egi - 3) / 7) * Math.PI * 2;
         var egPos = hPt(0.96 + dX + Math.cos(egA) * egR, tbH + (egi < 3 ? 0.085 : 0.068), -1.62 + dZ + Math.sin(egA) * egR);
-        mb.addLowPolySphere(egPos[0], hY + tbH + (egi < 3 ? 0.085 : 0.068), egPos[2], 0.022, 0.028, 0.022, 3, 5, [0.82, 0.64, 0.48, 1.0], 0);
+        mb.addOrganicOval(egPos[0], hY + tbH + (egi < 3 ? 0.085 : 0.068), egPos[2], 0.022, 0.028, 0.022, [0.82, 0.64, 0.48, 1.0], 0, true);
       }
       if (mb.catalog) mb.catalog.end('cesta-ovos');
 
       // 10. Small Woven Nut/Spice Bowl (cesta de castanhas)
       if (mb.catalog) mb.catalog.begin('cesta-castanhas');
       var nutBP = hPt(1.26 + dX, tbH, -1.58 + dZ);
-      mb.addCylinder(nutBP[0], hY + tbH, nutBP[2], 0.095, 0.075, 0.068, 7, [0.52, 0.34, 0.20, 1.0], 0);
-      mb.addLowPolySphere(nutBP[0], hY + tbH + 0.065, nutBP[2], 0.065, 0.026, 0.065, 3, 6, [0.46, 0.26, 0.16, 1.0], 0);
+      mb.addCylinder(nutBP[0], hY + tbH, nutBP[2], 0.095, 0.075, 0.068, 8, [0.52, 0.34, 0.20, 1.0], 0);
+      mb.addOrganicOval(nutBP[0], hY + tbH + 0.065, nutBP[2], 0.065, 0.026, 0.065, [0.46, 0.26, 0.16, 1.0], 0, true);
       if (mb.catalog) mb.catalog.end('cesta-castanhas');
 
       // 11. Wooden Fruit Crate / Tray (fruteira de madeira)
@@ -6423,20 +6453,20 @@
       // 12. Bright Golden Yellow Melon (melão)
       if (mb.catalog) mb.catalog.begin('melao-mesa');
       var melP = hPt(0.98 + dX, tbH + 0.105, -1.20 + dZ);
-      mb.addLowPolySphere(melP[0], hY + tbH + 0.105, melP[2], 0.088, 0.082, 0.112, 4, 7, [0.95, 0.78, 0.14, 1.0], 0);
+      mb.addOrganicOval(melP[0], hY + tbH + 0.105, melP[2], 0.088, 0.082, 0.112, [0.95, 0.78, 0.14, 1.0], 0, true);
       if (mb.catalog) mb.catalog.end('melao-mesa');
 
       // 13 & 14. Two Spiky-Crowned Pineapples (abacaxis)
       function addPineappleProp(catId, lxP, lzP, scaleH) {
         if (mb.catalog) mb.catalog.begin(catId);
         var pB = hPt(lxP + dX, tbH + 0.022, lzP + dZ);
-        mb.addLowPolySphere(pB[0], hY + tbH + 0.022 + 0.095 * scaleH, pB[2], 0.065 * scaleH, 0.095 * scaleH, 0.065 * scaleH, 4, 7, [0.76, 0.48, 0.18, 1.0], 0);
-        for (var pLf = 0; pLf < 6; pLf++) {
-          var pla = (pLf / 6) * Math.PI * 2;
+        mb.addOrganicOval(pB[0], hY + tbH + 0.022 + 0.095 * scaleH, pB[2], 0.065 * scaleH, 0.095 * scaleH, 0.065 * scaleH, [0.76, 0.48, 0.18, 1.0], 0, true);
+        for (var pLf = 0; pLf < 8; pLf++) {
+          var pla = (pLf / 8) * Math.PI * 2;
           mb.addBranch(
             hPt(lxP + dX, tbH + 0.022 + 0.165 * scaleH, lzP + dZ),
             hPt(lxP + dX + Math.cos(pla) * 0.065, tbH + 0.022 + 0.285 * scaleH, lzP + dZ + Math.sin(pla) * 0.065),
-            0.016, 0.004, 3, [0.18, 0.48, 0.28, 1.0]
+            0.016, 0.004, 4, [0.18, 0.48, 0.28, 1.0]
           );
         }
         if (mb.catalog) mb.catalog.end(catId);
@@ -6448,21 +6478,21 @@
       if (mb.catalog) mb.catalog.begin('abacate-mesa');
       [[1.02, -1.36], [1.14, -1.30]].forEach(function (av) {
         var avP = hPt(av[0] + dX, tbH + 0.068, av[1] + dZ);
-        mb.addLowPolySphere(avP[0], hY + tbH + 0.068, avP[2], 0.044, 0.042, 0.058, 3, 6, [0.22, 0.38, 0.18, 1.0], 0);
+        mb.addOrganicOval(avP[0], hY + tbH + 0.068, avP[2], 0.044, 0.042, 0.058, [0.22, 0.38, 0.18, 1.0], 0, true);
       });
       if (mb.catalog) mb.catalog.end('abacate-mesa');
 
       // 16. Blushed Red-Gold Mango (manga)
       if (mb.catalog) mb.catalog.begin('manga-mesa');
       var manP = hPt(0.96 + dX, tbH + 0.064, -1.04 + dZ);
-      mb.addLowPolySphere(manP[0], hY + tbH + 0.064, manP[2], 0.044, 0.040, 0.062, 3, 6, [0.84, 0.40, 0.28, 1.0], 0);
+      mb.addOrganicOval(manP[0], hY + tbH + 0.064, manP[2], 0.044, 0.040, 0.062, [0.84, 0.40, 0.28, 1.0], 0, true);
       if (mb.catalog) mb.catalog.end('manga-mesa');
 
       // 17. Bright Green Limes / Lemons (limões)
       if (mb.catalog) mb.catalog.begin('limao-mesa');
       [[1.14, -1.08], [1.08, -1.03], [1.22, -1.06]].forEach(function (lm) {
         var lmP = hPt(lm[0] + dX, tbH + 0.052, lm[1] + dZ);
-        mb.addLowPolySphere(lmP[0], hY + tbH + 0.052, lmP[2], 0.028, 0.026, 0.032, 3, 5, [0.32, 0.66, 0.18, 1.0], 0);
+        mb.addOrganicOval(lmP[0], hY + tbH + 0.052, lmP[2], 0.028, 0.026, 0.032, [0.32, 0.66, 0.18, 1.0], 0, true);
       });
       if (mb.catalog) mb.catalog.end('limao-mesa');
 
@@ -6493,6 +6523,8 @@
       if (mb.catalog) mb.catalog.end('poltrona-madeira');
 
       // D) WALKABLE SPLIT ALTERNATING-TREAD "TANSU" BOOKSHELF STAIRS (mov_f06.jpg: divided left/right cubby treads + steel tension cables & turnbuckles on BOTH outer sides!)
+      var tansuTri0 = groundTriVertOff + (mb.triData.length / 11);
+      var tansuLine0 = groundLineVertOff + (mb.lineData.length / 7);
       if (mb.catalog) mb.catalog.begin('escada-tansu-quarto');
       var tCos = Math.cos(stair95Yaw - houseYaw), tSin = Math.sin(stair95Yaw - houseYaw);
       for (var tst = 0; tst < 8; tst++) {
@@ -6528,6 +6560,8 @@
         });
       }
       if (mb.catalog) mb.catalog.end('escada-tansu-quarto');
+      loftStairTriSpan = [tansuTri0, groundTriVertOff + (mb.triData.length / 11)];
+      loftStairLineSpan = [tansuLine0, groundLineVertOff + (mb.lineData.length / 7)];
 
       // E) WALL OF INSTRUMENTS & MUSIC CORNER ON WEST PINE WALL (Calibrated 1:1 to parede_dos_instrumentos_15_08_30.zip 10cm orthographic grid!)
       // Built-in simplified ~20-triangle waisted/pear/bamboo contour builder — crisp iconic silhouettes with <0.15% of raw photogrammetry polygon weight!
@@ -7093,14 +7127,23 @@
       var hwS = southRoof.wallHalfWidth, hwSRoof = southRoof.halfWidth, yEaveS = southRoof.eaveY, yApexS = southRoof.ridgeY;
       var ySouthWallTop = southRoof.wallTopY - 0.06;
 
-      // Basalt/masonry foundation plinth under 6x6m cabin (deepened to -1.75m so it seats cleanly into the smooth hillside curve from Z=29.8m to Z=23.2m!)
-      var spL0 = hPt(-hwS, -1.75, zS0), spR0 = hPt(hwS, -1.75, zS0);
-      var spL1 = hPt(-hwS, -0.55, zS1), spR1 = hPt(hwS, -0.55, zS1);
-      var stL0 = hPt(-hwS, 0.0, zS0),   stR0 = hPt(hwS, 0.0, zS0);
-      var stL1 = hPt(-hwS, 0.0, zS1),   stR1 = hPt(hwS, 0.0, zS1);
-      mb.addQuad(spL0, spL1, stL1, stL0, [0.30, 0.27, 0.25, 1.0], 0);
-      mb.addQuad(spR1, spR0, stR0, stR1, [0.30, 0.27, 0.25, 1.0], 0);
-      mb.addQuad(spR1, spL1, stL1, stR1, [0.30, 0.27, 0.25, 1.0], 0);
+      // Rustic river-stone & basalt masonry foundation plinth under 6x6m South Cabin:
+      // extends flush down to -subsoloDrop (-3.00m) and closes the 20cm step-in return (-3.42..-3.22) at zS0=0.38 so zero dark shadow wall appears beside the white arched Porão window!
+      var spL0 = hPt(-hwS, -subsoloDrop, zS0), spR0 = hPt(hwS, -subsoloDrop, zS0);
+      var spL1 = hPt(-hwS, -0.85, zS1),        spR1 = hPt(hwS, -0.85, zS1);
+      var stL0 = hPt(-hwS, 0.0, zS0),          stR0 = hPt(hwS, 0.0, zS0);
+      var stL1 = hPt(-hwS, 0.0, zS1),          stR1 = hPt(hwS, 0.0, zS1);
+      var southStoneExt = [0.54, 0.47, 0.39, 1.0], southStoneInt = [0.58, 0.51, 0.43, 1.0];
+      mb.addQuad(spL0, spL1, stL1, stL0, southStoneExt, 30);
+      mb.addQuad(spL1, spL0, stL0, stL1, southStoneInt, 30);
+      mb.addQuad(spR1, spR0, stR0, stR1, southStoneExt, 30);
+      mb.addQuad(spR0, spR1, stR1, stR0, southStoneInt, 30);
+      mb.addQuad(spR1, spL1, stL1, stR1, southStoneExt, 30);
+      // 20cm West & East stone step-in returns at zS0 (joining North Subsolo wall hw1=3.42 flush to South foundation hwS=3.22) + upper sill band (-0.18..0.0)
+      mb.addQuad(hPt(-hw1, -subsoloDrop, zS0), hPt(-hwS, -subsoloDrop, zS0), hPt(-hwS, 0.0, zS0), hPt(-hw1, 0.0, zS0), southStoneExt, 30);
+      mb.addQuad(hPt(hwS, -subsoloDrop, zS0), hPt(hw1, -subsoloDrop, zS0), hPt(hw1, 0.0, zS0), hPt(hwS, 0.0, zS0), southStoneExt, 30);
+      mb.addQuad(hPt(-hw1, -0.18, zN0), hPt(-hw1, -0.18, zS0), hPt(-hw1, 0.0, zS0), hPt(-hw1, 0.0, zN0), woodDark, 27);
+      mb.addQuad(hPt(hw1, -0.18, zS0), hPt(hw1, -0.18, zN0), hPt(hw1, 0.0, zN0), hPt(hw1, 0.0, zS0), woodDark, 27);
 
       // Horizontal-plank timber side walls behind Sansevieria planter up to ySouthWallTop (1.82m) + Double-Sided South Hardwood A-Frame Gable Wall!
       mb.addQuad(stL0, stL1, hPt(-hwS, ySouthWallTop, zS1), hPt(-hwS, ySouthWallTop, zS0), woodDark, 27);
@@ -8570,87 +8613,226 @@
       deferredDomeFilmTris.push([[96.55, dY + 2.15, 18.25], [96.55, dY + 2.15, 19.45], [97.42, dY + 2.15, 19.45], vestScreenCol, sun.isNight ? 2.0 : 0]);
       deferredDomeFilmTris.push([[96.55, dY + 2.15, 18.25], [97.42, dY + 2.15, 19.45], [97.42, dY + 2.15, 18.25], vestScreenCol, sun.isNight ? 2.0 : 0]);
 
-      // 4) Geodesic V3 Good Karma Wooden Strut Frame (solid 3D timber beams & hub connectors!)
-      //    + Raised Pentagonal Apex Ventilation Cupola + Propped-Open Triangular Vent!
-      var domeRings = 5, domeSectors = 15;
-      var domeFilmCol = sun.isNight ? [0.88, 0.82, 0.52, 0.36] : [0.82, 0.94, 0.88, 0.24];
+      // 4) Authentic 3V Kruschke Icosahedron Geodesic Wooden Strut Frame (ported 1:1 from /js/dome-simulator.js!)
+      //    Replaces the old spiraling lat/lon sectors with true geodesic pentagon & hexagon triangles + raised pentagonal apex cupola!
+      var domeFilmCol = sun.isNight ? [0.88, 0.82, 0.52, 0.34] : [0.82, 0.94, 0.88, 0.22];
       var domeFilmFlag = sun.isNight ? 2.0 : 0.0;
       var strutWoodCol = [0.68, 0.45, 0.22, 1.0];
       var strutWoodLight = [0.78, 0.55, 0.29, 1.0];
       var hubWoodCol = [0.54, 0.34, 0.17, 1.0];
-      var strutR = 0.036;
-      function dPt(phi, th) {
-        return [
-          dCx + Math.sin(phi) * Math.cos(th) * dR,
-          dY + domeStemH + Math.cos(phi) * dR * 0.96,
-          dCz + Math.sin(phi) * Math.sin(th) * dR
+      var strutR = 0.033;
+      (function buildKruschke3VDome() {
+        var phiG = (1 + Math.sqrt(5)) * 0.5;
+        var tG = 1 / Math.hypot(1, phiG);
+        var rawIco = [
+          [-tG, phiG * tG, 0], [tG, phiG * tG, 0], [-tG, -phiG * tG, 0], [tG, -phiG * tG, 0],
+          [0, -tG, phiG * tG], [0, tG, phiG * tG], [0, -tG, -phiG * tG], [0, tG, -phiG * tG],
+          [phiG * tG, 0, -tG], [phiG * tG, 0, tG], [-phiG * tG, 0, -tG], [-phiG * tG, 0, tG]
         ];
-      }
-      // Solid cedar base timber sill ring bolted onto the 40 cm stacked-tile outer wall
-      for (var dsBase = 0; dsBase < domeSectors; dsBase++) {
-        if (dsBase === 7 || dsBase === 8) continue;
-        var ba0S = (dsBase / domeSectors) * Math.PI * 2;
-        var ba1S = ((dsBase + 1) / domeSectors) * Math.PI * 2;
-        mb.addBranch(dPt(Math.PI * 0.50, ba0S), dPt(Math.PI * 0.50, ba1S), 0.048, 0.048, 5, hubWoodCol);
-      }
-      // Rings dr = 1..4 form the main Good Karma wooden geodesic triangulation below the apex cupola
-      for (var dr = 1; dr < domeRings; dr++) {
-        var phi0 = (dr / domeRings) * (Math.PI * 0.50);
-        var phi1 = ((dr + 1) / domeRings) * (Math.PI * 0.50);
-        for (var ds = 0; ds < domeSectors; ds++) {
-          var isWestPortalCut = (dr === domeRings - 1 && (ds === 7 || ds === 8));
-          var thA0 = ((ds + (dr % 2) * 0.5) / domeSectors) * Math.PI * 2;
-          var thA1 = ((ds + 1 + (dr % 2) * 0.5) / domeSectors) * Math.PI * 2;
-          var thB0 = ((ds + ((dr + 1) % 2) * 0.5) / domeSectors) * Math.PI * 2;
-          var thB1 = ((ds + 1 + ((dr + 1) % 2) * 0.5) / domeSectors) * Math.PI * 2;
-
-          var vA0 = dPt(phi0, thA0), vA1 = dPt(phi0, thA1);
-          var vB0 = dPt(phi1, thB0), vB1 = dPt(phi1, thB1);
-          var isProppedVent = (dr === 1 && (ds === 1 || ds === 13));
-          if (!isWestPortalCut) {
-            if (isProppedVent) {
-              var ventTip = [
-                vB0[0] + (vB0[0] - dCx) * 0.14,
-                vB0[1] + 0.22,
-                vB0[2] + (vB0[2] - dCz) * 0.14
-              ];
-              deferredDomeFilmTris.push([vA0, ventTip, vA1, domeFilmCol, domeFilmFlag]);
-              mb.addBranch(vA0, ventTip, 0.028, 0.026, 4, strutWoodLight);
-              mb.addBranch(vA1, ventTip, 0.028, 0.026, 4, strutWoodLight);
-              mb.addBranch(vB0, ventTip, 0.018, 0.018, 4, [0.84, 0.65, 0.36, 1.0]);
-            } else {
-              deferredDomeFilmTris.push([vA0, vB0, vA1, domeFilmCol, domeFilmFlag]);
-            }
-            deferredDomeFilmTris.push([vA1, vB0, vB1, domeFilmCol, domeFilmFlag]);
-          }
-          // Solid 3D Good Karma wood ribs & timber vertex hubs
-          mb.addBranch(vA0, vA1, strutR, strutR, 4, strutWoodLight);
-          mb.addLowPolySphere(vA0[0], vA0[1], vA0[2], 0.056, 0.052, 0.056, 2, 5, hubWoodCol, 0);
-          if (!isWestPortalCut) {
-            mb.addBranch(vB0, vB1, strutR, strutR, 4, strutWoodCol);
-            mb.addBranch(vA1, vB0, strutR * 0.92, strutR * 0.92, 4, strutWoodCol);
-            mb.addBranch(vA1, vB1, strutR * 0.92, strutR * 0.92, 4, strutWoodLight);
-          }
+        // Rotate around Z so vertex 0 sits at zenith (0, 1, 0) and v10/v11 midpoint faces straight West (-X)
+        var cZ = phiG * tG, sZ = -tG;
+        var baseVerts = rawIco.map(function (v) {
+          return [v[0] * cZ - v[1] * sZ, v[0] * sZ + v[1] * cZ, v[2]];
+        });
+        var baseFaces = [
+          [0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11],
+          [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
+          [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9],
+          [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]
+        ];
+        var freq = 3;
+        var vMap = new Map();
+        function vKey(p) {
+          return Math.round(p[0] * 100000) + ',' + Math.round(p[1] * 100000) + ',' + Math.round(p[2] * 100000);
         }
-      }
-      // Raised Pentagonal Geodesic Apex Ventilation Cupola (solid timber frame)
-      var phiCollar = (1 / domeRings) * (Math.PI * 0.50);
-      var cupolaLift = 0.22;
-      var cupolaApex = [dCx, dY + domeStemH + dR * 0.96 + cupolaLift + 0.12, dCz];
-      for (var cp = 0; cp < 5; cp++) {
-        var cAng0 = ((cp * 3 + 0.5) / domeSectors) * Math.PI * 2;
-        var cAng1 = (((cp + 1) * 3 + 0.5) / domeSectors) * Math.PI * 2;
-        var baseP0 = dPt(phiCollar, cAng0);
-        var liftP0 = [baseP0[0] + (baseP0[0] - dCx) * 0.06, baseP0[1] + cupolaLift, baseP0[2] + (baseP0[2] - dCz) * 0.06];
-        var baseP1 = dPt(phiCollar, cAng1);
-        var liftP1 = [baseP1[0] + (baseP1[0] - dCx) * 0.06, baseP1[1] + cupolaLift, baseP1[2] + (baseP1[2] - dCz) * 0.06];
-        mb.addBranch(baseP0, liftP0, 0.032, 0.028, 4, strutWoodCol);
-        mb.addBranch(liftP0, liftP1, 0.032, 0.032, 4, strutWoodLight);
-        mb.addBranch(liftP0, cupolaApex, 0.028, 0.024, 4, strutWoodLight);
-        mb.addLowPolySphere(liftP0[0], liftP0[1], liftP0[2], 0.048, 0.044, 0.048, 2, 5, hubWoodCol, 0);
-        deferredDomeFilmTris.push([liftP0, liftP1, cupolaApex, domeFilmCol, domeFilmFlag]);
-      }
-      mb.addLowPolySphere(cupolaApex[0], cupolaApex[1], cupolaApex[2], 0.085, 0.055, 0.085, 2, 5, hubWoodCol, 0);
+        function normUnit(p) {
+          var l = Math.hypot(p[0], p[1], p[2]) || 1;
+          return [p[0] / l, p[1] / l, p[2] / l];
+        }
+        function getVert(p, isPPT) {
+          var k = vKey(p);
+          var hit = vMap.get(k);
+          if (!hit) {
+            hit = { id: vMap.size, v: [p[0], p[1], p[2]], isPPT: Boolean(isPPT), adj: new Set() };
+            vMap.set(k, hit);
+          } else if (isPPT) {
+            hit.isPPT = true;
+          }
+          return hit;
+        }
+        baseVerts.forEach(function (bv) { getVert(bv, true); });
+
+        var subTris = [];
+        baseFaces.forEach(function (f) {
+          var a = baseVerts[f[0]], b = baseVerts[f[1]], c = baseVerts[f[2]];
+          var grid = [];
+          for (var c1 = 0; c1 <= freq; c1++) {
+            grid[c1] = [];
+            for (var c2 = 0; c2 <= freq - c1; c2++) {
+              var c3 = freq - c1 - c2;
+              var u = normUnit([
+                (a[0] * c1 + b[0] * c2 + c[0] * c3) / freq,
+                (a[1] * c1 + b[1] * c2 + c[1] * c3) / freq,
+                (a[2] * c1 + b[2] * c2 + c[2] * c3) / freq
+              ]);
+              grid[c1][c2] = getVert(u, false);
+            }
+          }
+          for (var i1 = 0; i1 < freq; i1++) {
+            for (var i2 = 0; i2 < freq - i1; i2++) {
+              var t0 = grid[i1][i2], t1 = grid[i1 + 1][i2], t2 = grid[i1][i2 + 1];
+              subTris.push([t0, t1, t2]);
+              if (i1 + i2 < freq - 1) {
+                var t3 = grid[i1 + 1][i2 + 1];
+                subTris.push([t1, t3, t2]);
+              }
+            }
+          }
+        });
+
+        subTris.forEach(function (tr) {
+          for (var ei = 0; ei < 3; ei++) {
+            var nA = tr[ei], nB = tr[(ei + 1) % 3];
+            nA.adj.add(nB);
+            nB.adj.add(nA);
+          }
+        });
+
+        // Kruschke flat-base magic ratio for 3V icosahedron (exact constant from js/dome-simulator.js!)
+        var MAGIC_FIX_RATIO = 0.9442890204731844;
+        vMap.forEach(function (node) {
+          if (node.isPPT) return;
+          var pptNeighbor = null;
+          node.adj.forEach(function (nb) { if (!pptNeighbor && nb.isPPT) pptNeighbor = nb; });
+          if (pptNeighbor) {
+            var E = pptNeighbor.v, S = node.v;
+            node.v = normUnit([
+              E[0] * (1 - MAGIC_FIX_RATIO) + S[0] * MAGIC_FIX_RATIO,
+              E[1] * (1 - MAGIC_FIX_RATIO) + S[1] * MAGIC_FIX_RATIO,
+              E[2] * (1 - MAGIC_FIX_RATIO) + S[2] * MAGIC_FIX_RATIO
+            ]);
+          }
+        });
+
+        // Keep 3V 5/8 dome above flat Kruschke base plane (minY >= -0.25)
+        var domeTris = subTris.filter(function (tr) {
+          return Math.min(tr[0].v[1], tr[1].v[1], tr[2].v[1]) >= -0.25;
+        });
+        var minY = Infinity, maxY = -Infinity;
+        var baseRadSum = 0, baseRadN = 0;
+        domeTris.forEach(function (tr) {
+          tr.forEach(function (n) {
+            if (n.v[1] < minY) minY = n.v[1];
+            if (n.v[1] > maxY) maxY = n.v[1];
+          });
+        });
+        var usedNodes = new Set();
+        domeTris.forEach(function (tr) {
+          tr.forEach(function (n) {
+            usedNodes.add(n);
+            if (n.v[1] < minY + 0.04) {
+              baseRadSum += Math.hypot(n.v[0], n.v[2]);
+              baseRadN++;
+            }
+          });
+        });
+        var baseUnitR = baseRadN > 0 ? (baseRadSum / baseRadN) : 0.98;
+        var xzScale = dR / baseUnitR;
+        var ySpan = Math.max(0.1, maxY - minY);
+        var domeClearH = dR * 0.96;
+        usedNodes.forEach(function (n) {
+          n.world = [
+            dCx + n.v[0] * xzScale,
+            dY + domeStemH + ((n.v[1] - minY) / ySpan) * domeClearH,
+            dCz + n.v[2] * xzScale
+          ];
+        });
+
+        var zenithNode = null;
+        usedNodes.forEach(function (n) {
+          if (!zenithNode || n.world[1] > zenithNode.world[1]) zenithNode = n;
+        });
+
+        var drawnEdges = new Set();
+        var drawnNodes = new Set();
+        var cupolaCollarNodes = [];
+        var ventIdx = 0;
+
+        function emitEdge(nA, nB, rad, col) {
+          var k = nA.id < nB.id ? (nA.id + ':' + nB.id) : (nB.id + ':' + nA.id);
+          if (drawnEdges.has(k)) return;
+          drawnEdges.add(k);
+          mb.addBranch(nA.world, nB.world, rad, rad, 4, col);
+        }
+
+        domeTris.forEach(function (tr) {
+          var p0 = tr[0].world, p1 = tr[1].world, p2 = tr[2].world;
+          var cxT = (p0[0] + p1[0] + p2[0]) / 3;
+          var cyT = (p0[1] + p1[1] + p2[1]) / 3;
+          var czT = (p0[2] + p1[2] + p2[2]) / 3;
+          // Open the top 5 zenith triangles underneath the raised pentagonal apex ventilation cupola
+          if (zenithNode && (tr[0] === zenithNode || tr[1] === zenithNode || tr[2] === zenithNode)) {
+            var cA = tr[0] === zenithNode ? tr[1] : tr[0];
+            var cB = tr[2] === zenithNode ? tr[1] : tr[2];
+            emitEdge(cA, cB, strutR, strutWoodLight);
+            if (cupolaCollarNodes.indexOf(cA) < 0) cupolaCollarNodes.push(cA);
+            if (cupolaCollarNodes.indexOf(cB) < 0) cupolaCollarNodes.push(cB);
+            drawnNodes.add(cA); drawnNodes.add(cB);
+            return;
+          }
+          // West vestibule doorway cutout (facing X = 97.15, Z = 18.85, height <= 1.80m above stem wall)
+          if (cxT < dCx - 2.15 && Math.abs(czT - dCz) < 0.72 && cyT < dY + domeStemH + 1.48) {
+            return;
+          }
+          var isBaseEdge01 = Math.abs(p0[1] - (dY + domeStemH)) < 0.05 && Math.abs(p1[1] - (dY + domeStemH)) < 0.05;
+          var isBaseEdge12 = Math.abs(p1[1] - (dY + domeStemH)) < 0.05 && Math.abs(p2[1] - (dY + domeStemH)) < 0.05;
+          var isBaseEdge20 = Math.abs(p2[1] - (dY + domeStemH)) < 0.05 && Math.abs(p0[1] - (dY + domeStemH)) < 0.05;
+          emitEdge(tr[0], tr[1], isBaseEdge01 ? 0.046 : strutR, isBaseEdge01 ? hubWoodCol : strutWoodCol);
+          emitEdge(tr[1], tr[2], isBaseEdge12 ? 0.046 : strutR, isBaseEdge12 ? hubWoodCol : strutWoodLight);
+          emitEdge(tr[2], tr[0], isBaseEdge20 ? 0.046 : strutR, isBaseEdge20 ? hubWoodCol : strutWoodCol);
+          drawnNodes.add(tr[0]); drawnNodes.add(tr[1]); drawnNodes.add(tr[2]);
+
+          // Prop open 2 upper ventilation triangles on NE & SE shoulders (matching real greenhouse vents!)
+          var isUpperShoulder = cyT > dY + domeStemH + domeClearH * 0.58 && cyT < dY + domeStemH + domeClearH * 0.78 && cxT > dCx + 0.4;
+          if (isUpperShoulder && ventIdx < 2 && Math.abs(czT - dCz) > 0.85) {
+            ventIdx++;
+            var lowNode = p0[1] <= p1[1] && p0[1] <= p2[1] ? p0 : (p1[1] <= p2[1] ? p1 : p2);
+            var hiA = lowNode === p0 ? p1 : p0;
+            var hiB = lowNode === p2 ? p1 : p2;
+            var ventTip = [lowNode[0] + (lowNode[0] - dCx) * 0.13, lowNode[1] + 0.20, lowNode[2] + (lowNode[2] - dCz) * 0.13];
+            deferredDomeFilmTris.push([hiA, ventTip, hiB, domeFilmCol, domeFilmFlag]);
+            mb.addBranch(hiA, ventTip, 0.026, 0.024, 4, strutWoodLight);
+            mb.addBranch(hiB, ventTip, 0.026, 0.024, 4, strutWoodLight);
+            mb.addBranch(lowNode, ventTip, 0.016, 0.016, 4, [0.84, 0.65, 0.36, 1.0]);
+          } else {
+            deferredDomeFilmTris.push([p0, p1, p2, domeFilmCol, domeFilmFlag]);
+          }
+        });
+
+        drawnNodes.forEach(function (n) {
+          var hR = n.isPPT ? 0.060 : 0.052;
+          mb.addLowPolySphere(n.world[0], n.world[1], n.world[2], hR, hR * 0.88, hR, 2, 5, hubWoodCol, 0);
+        });
+
+        // Raised Pentagonal Geodesic Apex Ventilation Cupola (domo-geodesico-exterior.jpg top cap!)
+        cupolaCollarNodes.sort(function (a, b) {
+          return Math.atan2(a.world[2] - dCz, a.world[0] - dCx) - Math.atan2(b.world[2] - dCz, b.world[0] - dCx);
+        });
+        var cupolaLift = 0.18;
+        var cupolaApex = [dCx, dY + domeStemH + domeClearH + cupolaLift + 0.08, dCz];
+        for (var cp = 0; cp < cupolaCollarNodes.length; cp++) {
+          var baseP0 = cupolaCollarNodes[cp].world;
+          var baseP1 = cupolaCollarNodes[(cp + 1) % cupolaCollarNodes.length].world;
+          var liftP0 = [baseP0[0] + (baseP0[0] - dCx) * 0.08, baseP0[1] + cupolaLift, baseP0[2] + (baseP0[2] - dCz) * 0.08];
+          var liftP1 = [baseP1[0] + (baseP1[0] - dCx) * 0.08, baseP1[1] + cupolaLift, baseP1[2] + (baseP1[2] - dCz) * 0.08];
+          mb.addBranch(baseP0, liftP0, 0.030, 0.026, 4, strutWoodCol);
+          mb.addBranch(liftP0, liftP1, 0.030, 0.030, 4, strutWoodLight);
+          mb.addBranch(liftP0, cupolaApex, 0.028, 0.024, 4, strutWoodLight);
+          mb.addLowPolySphere(liftP0[0], liftP0[1], liftP0[2], 0.046, 0.042, 0.046, 2, 5, hubWoodCol, 0);
+          deferredDomeFilmTris.push([liftP0, liftP1, cupolaApex, domeFilmCol, domeFilmFlag]);
+        }
+        mb.addLowPolySphere(cupolaApex[0], cupolaApex[1], cupolaApex[2], 0.078, 0.050, 0.078, 2, 5, hubWoodCol, 0);
+      })();
 
       // --- C. LiDAR-Calibrated D-Shaped / Stadium-Curved 3-Tier Stepped Basalt Lake + Ø 2.0m East Stone Peninsula Alcove + NW Water Spout! ---
       beginStruct('wip-pond', 98.1, 10.1);
@@ -8994,16 +9176,49 @@
       mb.addBranch(bmPt(-1.42, 2.62, ySheetZ), bmPt(1.42, 2.62, ySheetZ), 0.036, 0.036, 4, culmGold);
       mb.addLine(bmPt(-1.28, 2.62, ySheetZ), bmPt(-1.28, 3.05, ySheetZ), ripaDark);
       mb.addLine(bmPt(1.28, 2.62, ySheetZ), bmPt(1.28, 3.05, ySheetZ), ripaDark);
-      var sheetMatCol = sun.isNight ? [0.06, 0.11, 0.18, 0.96] : [0.96, 0.98, 0.99, 0.96];
+      var tw = clamp(Number(sun.twilightGlow) || 0, 0, 1);
+      var nb = clamp(Number(sun.nightBlend) || 0, 0, 1);
+      var sp = clamp(Number(sun.sunsetPeak) || 0, 0, 1);
+      var ag = clamp(Number(sun.afterglowBlend) || 0, 0, 1);
+      var sHor = sun.skyHorizon || [0.86, 0.60, 0.46];
+      var sMid = sun.skyMid || [0.78, 0.52, 0.48];
+      // Circadian fabric palette: soft warm unbleached linen by day -> warm dusky sunset coral-rose-amber at golden hour/sunset -> deep indigo at night (zero harsh white!)
+      var dayCloth = [0.83, 0.79, 0.72];
+      var sunsetCloth = [
+        clamp(0.19 + sHor[0] * 0.27 + sMid[0] * 0.15 - ag * 0.05, 0.18, 0.56),
+        clamp(0.10 + sHor[1] * 0.22 + sMid[1] * 0.14 - sp * 0.02, 0.10, 0.39),
+        clamp(0.13 + sHor[2] * 0.21 + sMid[2] * 0.19 + ag * 0.04, 0.13, 0.42)
+      ];
+      var nightCloth = [0.06, 0.10, 0.18];
+      var sunsetWeight = clamp(tw * 1.12, 0, 1);
+      var deepNightWeight = clamp((nb - tw * 0.68) / 0.55, 0, 1);
+      var shR = lerp(lerp(dayCloth[0], sunsetCloth[0], sunsetWeight), nightCloth[0], deepNightWeight);
+      var shG = lerp(lerp(dayCloth[1], sunsetCloth[1], sunsetWeight), nightCloth[1], deepNightWeight);
+      var shB = lerp(lerp(dayCloth[2], sunsetCloth[2], sunsetWeight), nightCloth[2], deepNightWeight);
+      var sheetMatCol = [shR, shG, shB, 0.94];
+      var sheetBackCol = [shR * 0.85, shG * 0.83, shB * 0.83, 0.94];
+      var sunsetTrimMix = sunsetWeight * (1 - deepNightWeight);
+      var sheetTrimCol = [
+        lerp(0.12, 0.94, sunsetTrimMix),
+        lerp(0.58, 0.55, sunsetTrimMix),
+        lerp(0.52, 0.34, sunsetTrimMix),
+        0.82
+      ];
+      var sheetBeamCol = [
+        0.98,
+        lerp(0.88, 0.62, sunsetWeight),
+        lerp(0.68, 0.38, sunsetWeight),
+        lerp(0.20, 0.28, clamp(sunsetWeight + deepNightWeight, 0, 1))
+      ];
       mb.addQuad(bmPt(-1.26, 0.86, ySheetZ), bmPt(1.26, 0.86, ySheetZ), bmPt(1.26, 2.56, ySheetZ), bmPt(-1.26, 2.56, ySheetZ), sheetMatCol, 2.0);
-      mb.addQuad(bmPt(1.26, 0.86, ySheetZ - 0.02), bmPt(-1.26, 0.86, ySheetZ - 0.02), bmPt(-1.26, 2.56, ySheetZ - 0.02), bmPt(1.26, 2.56, ySheetZ - 0.02), [0.88, 0.90, 0.92, 0.95], 0);
-      mb.addLine(bmPt(-1.26, 0.86, ySheetZ + 0.01), bmPt(1.26, 0.86, ySheetZ + 0.01), [0.08, 0.62, 0.56, 0.85]);
-      mb.addLine(bmPt(-1.26, 2.56, ySheetZ + 0.01), bmPt(1.26, 2.56, ySheetZ + 0.01), [0.08, 0.62, 0.56, 0.85]);
+      mb.addQuad(bmPt(1.26, 0.86, ySheetZ - 0.02), bmPt(-1.26, 0.86, ySheetZ - 0.02), bmPt(-1.26, 2.56, ySheetZ - 0.02), bmPt(1.26, 2.56, ySheetZ - 0.02), sheetBackCol, 0);
+      mb.addLine(bmPt(-1.26, 0.86, ySheetZ + 0.01), bmPt(1.26, 0.86, ySheetZ + 0.01), sheetTrimCol);
+      mb.addLine(bmPt(-1.26, 2.56, ySheetZ + 0.01), bmPt(1.26, 2.56, ySheetZ + 0.01), sheetTrimCol);
       // Overhead compact projector hanging from central bamboo vault arch + soft beam lines
       mb.addLine(bmPt(0.0, 2.68, -0.75), bmPt(0.0, 3.65, -0.75), [0.22, 0.24, 0.28, 0.9]);
       mb.addBox(bmPt(0.0, 2.58, -0.75)[0], bY + 2.58, bmPt(0.0, 2.58, -0.75)[2], 0.26, 0.11, 0.22, bYaw, [0.18, 0.20, 0.24, 1.0], 0);
-      mb.addLine(bmPt(0.0, 2.62, -0.86), bmPt(-1.26, 2.56, ySheetZ), [0.98, 0.94, 0.72, 0.32]);
-      mb.addLine(bmPt(0.0, 2.62, -0.86), bmPt(1.26, 2.56, ySheetZ), [0.98, 0.94, 0.72, 0.32]);
+      mb.addLine(bmPt(0.0, 2.62, -0.86), bmPt(-1.26, 2.56, ySheetZ), sheetBeamCol);
+      mb.addLine(bmPt(0.0, 2.62, -0.86), bmPt(1.26, 2.56, ySheetZ), sheetBeamCol);
       // 3 colorful Yoga Mats laid cleanly on the bamboo deck facing the hanging sheet!
       var matDefs = [
         { x: -1.05, col: [0.08, 0.58, 0.56, 1.0] },
@@ -9178,24 +9393,72 @@
       var swShutterA = aPt(-2.05, 0.45, 3.96), swShutterB = aPt(0.55, 0.45, 3.96), driftLog = aPt(-0.5, 0.14, 4.32);
       mb.addBox(swShutterA[0], aY + 0.44, swShutterA[2], 1.48, 1.32, 0.09, aYaw, [0.68, 0.52, 0.50, 1.0], 0, woodWarm);
       mb.addBox(swShutterB[0], aY + 0.44, swShutterB[2], 1.56, 1.32, 0.09, aYaw, [0.68, 0.52, 0.50, 1.0], 0, woodWarm);
-      // Giant Spinning Mandala Portal frame mounted on SW interior wall (lx=0.65, ly=1.62, lz=3.66, r=1.28m)
-      var mpCx = 0.65, mpCy = 1.62, mpCz = 3.66, mpR = 1.28, mpSegs = 20;
+      // Glowing 3D Mother Mandala ("Mandala Mãe" — sculpted multi-ring 3D sacred lotus wheel!) hung in the open SW interior wall bay (lx=-0.85, ly=1.56, lz=3.68, r=0.88m)
+      // Stationary outer carved wooden bezel + live-rotating 60-FPS 3D sacred lotus wheel (`uOrigin.w == 7.0`) spinnable with [R] even outside Game Mode!
+      var mpCx = -0.85, mpCy = 1.56, mpCz = 3.68, mpR = 0.88, mpSegs = 24;
       var mpWoodCol = [0.46, 0.28, 0.14, 1.0];
-      var mpGlowCol = sun.isNight ? [0.22, 0.94, 0.78, 1.0] : [0.98, 0.76, 0.28, 1.0];
-      var mpBackCol = sun.isNight ? [0.06, 0.09, 0.18, 1.0] : [0.10, 0.12, 0.20, 1.0];
-      var mpCenter = aPt(mpCx, mpCy, mpCz + 0.02);
+      var mpGoldGlow = [0.99, 0.82, 0.30, 1.0];
+      var mpTealGlow = [0.18, 0.86, 0.78, 1.0];
+      var mpRubyGlow = [0.92, 0.32, 0.48, 1.0];
+      var mpVioletGlow = [0.66, 0.38, 0.94, 1.0];
+      var mpDeepCore = [0.11, 0.14, 0.26, 1.0];
+      var mpCenter = aPt(mpCx, mpCy, mpCz - 0.035);
+      var mpHubApex = aPt(mpCx, mpCy, mpCz - 0.072);
+      // 1) Stationary carved hardwood outer wall bezel with golden inlays
+      for (var mpb = 0; mpb < mpSegs; mpb++) {
+        var ba0 = (mpb / mpSegs) * Math.PI * 2;
+        var ba1 = ((mpb + 1) / mpSegs) * Math.PI * 2;
+        var bIn0 = aPt(mpCx + Math.cos(ba0) * mpR * 0.94, mpCy + Math.sin(ba0) * mpR * 0.94, mpCz - 0.030);
+        var bIn1 = aPt(mpCx + Math.cos(ba1) * mpR * 0.94, mpCy + Math.sin(ba1) * mpR * 0.94, mpCz - 0.030);
+        var bOut0 = aPt(mpCx + Math.cos(ba0) * (mpR + 0.09), mpCy + Math.sin(ba0) * (mpR + 0.09), mpCz - 0.064);
+        var bOut1 = aPt(mpCx + Math.cos(ba1) * (mpR + 0.09), mpCy + Math.sin(ba1) * (mpR + 0.09), mpCz - 0.064);
+        mb.addQuad(bIn0, bIn1, bOut1, bOut0, mpb % 2 === 0 ? mpWoodCol : mpGoldGlow, mpb % 2 === 0 ? 0 : 2.0);
+        mb.addQuad(bIn1, bIn0, bOut0, bOut1, mpb % 2 === 0 ? mpWoodCol : mpGoldGlow, mpb % 2 === 0 ? 0 : 2.0);
+      }
+      // 2) Live-Rotating Sculpted 3D Inner Sacred-Geometry Mandala Wheel (recorded in mandalaWheelSpec!)
+      var mwTri0 = groundTriVertOff + (mb.triData.length / 11);
       for (var mps = 0; mps < mpSegs; mps++) {
         var ma0 = (mps / mpSegs) * Math.PI * 2;
         var ma1 = ((mps + 1) / mpSegs) * Math.PI * 2;
-        var pIn0 = aPt(mpCx + Math.cos(ma0) * mpR * 0.94, mpCy + Math.sin(ma0) * mpR * 0.94, mpCz - 0.03);
-        var pIn1 = aPt(mpCx + Math.cos(ma1) * mpR * 0.94, mpCy + Math.sin(ma1) * mpR * 0.94, mpCz - 0.03);
-        var pOut0 = aPt(mpCx + Math.cos(ma0) * (mpR + 0.12), mpCy + Math.sin(ma0) * (mpR + 0.12), mpCz - 0.07);
-        var pOut1 = aPt(mpCx + Math.cos(ma1) * (mpR + 0.12), mpCy + Math.sin(ma1) * (mpR + 0.12), mpCz - 0.07);
-        // Inner dark portal disc (drawn facing inward -lz so live Mandala projection pops brightly!)
-        mb.addTri(mpCenter, pIn1, pIn0, mpBackCol, sun.isNight ? 0.5 : 0);
-        // Carved wooden turntable ring bezel
-        mb.addQuad(pIn0, pIn1, pOut1, pOut0, mps % 2 === 0 ? mpWoodCol : mpGlowCol, mps % 2 === 0 ? 0 : (sun.isNight ? 1.5 : 0.45));
+        var maMid = (ma0 + ma1) * 0.5;
+        var pJewel0 = aPt(mpCx + Math.cos(ma0) * mpR * 0.13, mpCy + Math.sin(ma0) * mpR * 0.13, mpCz - 0.056);
+        var pJewel1 = aPt(mpCx + Math.cos(ma1) * mpR * 0.13, mpCy + Math.sin(ma1) * mpR * 0.13, mpCz - 0.056);
+        var pCore0 = aPt(mpCx + Math.cos(ma0) * mpR * 0.28, mpCy + Math.sin(ma0) * mpR * 0.28, mpCz - 0.048);
+        var pCore1 = aPt(mpCx + Math.cos(ma1) * mpR * 0.28, mpCy + Math.sin(ma1) * mpR * 0.28, mpCz - 0.048);
+        var pStarTip = aPt(mpCx + Math.cos(maMid) * mpR * 0.44, mpCy + Math.sin(maMid) * mpR * 0.44, mpCz - 0.060);
+        var pMid0 = aPt(mpCx + Math.cos(ma0) * mpR * 0.58, mpCy + Math.sin(ma0) * mpR * 0.58, mpCz - 0.042);
+        var pMid1 = aPt(mpCx + Math.cos(ma1) * mpR * 0.58, mpCy + Math.sin(ma1) * mpR * 0.58, mpCz - 0.042);
+        var pTip = aPt(mpCx + Math.cos(maMid) * mpR * 0.91, mpCy + Math.sin(maMid) * mpR * 0.91, mpCz - 0.054);
+        var pIn0 = aPt(mpCx + Math.cos(ma0) * mpR * 0.935, mpCy + Math.sin(ma0) * mpR * 0.935, mpCz - 0.033);
+        var pIn1 = aPt(mpCx + Math.cos(ma1) * mpR * 0.935, mpCy + Math.sin(ma1) * mpR * 0.935, mpCz - 0.033);
+        // Deep indigo backing disc
+        mb.addTri(mpCenter, pIn1, pIn0, mpDeepCore, 0);
+        mb.addTri(mpCenter, pIn0, pIn1, mpDeepCore, 0);
+        // Raised central 3D gem cone + 12-star sunburst core
+        mb.addTri(mpHubApex, pJewel1, pJewel0, (mps % 2 === 0) ? mpGoldGlow : [1.0, 0.96, 0.80, 1.0], 2.0);
+        mb.addTri(mpHubApex, pJewel0, pJewel1, (mps % 2 === 0) ? mpGoldGlow : [1.0, 0.96, 0.80, 1.0], 2.0);
+        mb.addQuad(pJewel0, pJewel1, pCore1, pCore0, (mps % 2 === 0) ? mpRubyGlow : mpVioletGlow, 2.0);
+        mb.addQuad(pJewel1, pJewel0, pCore0, pCore1, (mps % 2 === 0) ? mpRubyGlow : mpVioletGlow, 2.0);
+        // Sculpted middle Sri-Yantra star points + color-alternating filigree ring
+        mb.addQuad(pCore0, pCore1, pMid1, pMid0, (mps % 3 === 0) ? mpTealGlow : ((mps % 3 === 1) ? mpRubyGlow : mpVioletGlow), 2.0);
+        mb.addQuad(pCore1, pCore0, pMid0, pMid1, (mps % 3 === 0) ? mpTealGlow : ((mps % 3 === 1) ? mpRubyGlow : mpVioletGlow), 2.0);
+        mb.addTri(pCore0, pCore1, pStarTip, mpGoldGlow, 2.0);
+        mb.addTri(pCore1, pCore0, pStarTip, mpGoldGlow, 2.0);
+        // Outer 24 sculpted pointed lotus petals
+        var outerPetalCol = (mps % 4 === 0) ? mpGoldGlow : ((mps % 4 === 1) ? mpTealGlow : ((mps % 4 === 2) ? mpRubyGlow : mpVioletGlow));
+        mb.addTri(pMid0, pMid1, pTip, outerPetalCol, 2.0);
+        mb.addTri(pMid1, pMid0, pTip, outerPetalCol, 2.0);
       }
+      mandalaWheelSpec = {
+        start: mwTri0,
+        end: groundTriVertOff + (mb.triData.length / 11),
+        x: mpCenter[0],
+        y: mpCenter[1],
+        z: mpCenter[2],
+        nx: Math.sin(aYaw),
+        nz: -Math.cos(aYaw),
+        r: mpR + 0.25
+      };
       mb.addBranch(aPt(-1.9, 0.16, 4.35), aPt(1.2, 0.22, 4.25), 0.15, 0.11, 5, [0.60, 0.52, 0.44, 1.0]);
       mb.addBranch(driftLog, [driftLog[0], aY + 0.90, driftLog[2]], 0.11, 0.06, 4, [0.60, 0.52, 0.44, 1.0]);
 
@@ -9298,9 +9561,17 @@
       mb.addBox(swRearLean[0], aY + 2.24, swRearLean[2], 1.72, 0.42, 2.82, aYaw, emeraldWall, sun.isNight ? 2.0 : 0.0, ink);
       mb.addQuad(aPt(-5.65, 2.68, 0.25), aPt(-3.72, 3.05, 0.25), aPt(-3.72, 3.05, 3.25), aPt(-5.65, 2.68, 3.25), [0.33, 0.35, 0.37, 1.0], 0);
 
-      // Huge White Projection Screen hung high on the back truss above the NW alcove portal + 10cm-scanned Ateliê workstations!
+      // Warm Linen / Sunset-Tinted Projection Screen hung high on the back truss above the NW alcove portal + 10cm-scanned Ateliê workstations!
       var projScreen = aPt(-3.52, 2.86, -1.55);
-      mb.addBox(projScreen[0], aY + 2.86, projScreen[2], 0.08, 1.18, 2.65, aYaw, [0.92, 0.92, 0.89, 1.0], 0, ink);
+      var atTw = clamp(Number(sun.twilightGlow) || 0, 0, 1);
+      var atDeepN = clamp(((Number(sun.nightBlend) || 0) - atTw * 0.65) / 0.55, 0, 1);
+      var atProjCol = [
+        lerp(lerp(0.84, 0.66, atTw), 0.16, atDeepN),
+        lerp(lerp(0.80, 0.43, atTw), 0.20, atDeepN),
+        lerp(lerp(0.74, 0.38, atTw), 0.28, atDeepN),
+        1.0
+      ];
+      mb.addBox(projScreen[0], aY + 2.86, projScreen[2], 0.08, 1.18, 2.65, aYaw, atProjCol, 0, ink);
       drawAtelieWorkshop(mb, aPt, aYaw);
 
       // Sculpted Ateliê Wooden Slit Drum (Tambor de Língua — 4 tonal wooden tongues!) right on the workshop side bench
@@ -10895,6 +11166,687 @@
       void domeBedY;
     }
 
+    // Playable Unisex 7-Year-Old Humanoid Explorer ("Explorador Mirim", ~0.94m tall)
+    // High-density smooth-normal anatomical lofting (24-28 segments, multi-ring joints, layered 3D hair locks, subsurface wrap lighting mat=-1.0).
+    function buildExplorerOutfitActor(outfitId) {
+      var eTri0 = groundTriVertOff + (mb.triData.length / 11);
+      var eLine0 = groundLineVertOff + (mb.lineData.length / 7);
+      var skin = [0.96, 0.81, 0.71, 1.0];
+      var skinShade = [0.90, 0.73, 0.63, 1.0];
+      var cheek = [0.95, 0.69, 0.64, 1.0];
+      var hairDark = [0.29, 0.20, 0.14, 1.0];
+      var hair = [0.40, 0.28, 0.19, 1.0];
+      var hairLight = [0.53, 0.39, 0.26, 1.0];
+      var eyeDark = [0.10, 0.11, 0.14, 1.0];
+      var eyeIris = [0.38, 0.48, 0.39, 1.0];
+      var eyeWhite = [0.98, 0.98, 0.99, 1.0];
+      var lipCol = [0.84, 0.45, 0.46, 1.0];
+      var cream = [0.96, 0.93, 0.87, 1.0];
+
+      function rot3(vx, vy, vz, yaw, pitch, roll) {
+        var x = vx, y = vy, z = vz;
+        if (roll) {
+          var cR = Math.cos(roll), sR = Math.sin(roll);
+          var xr = x * cR - y * sR;
+          y = x * sR + y * cR;
+          x = xr;
+        }
+        if (pitch) {
+          var cP = Math.cos(pitch), sP = Math.sin(pitch);
+          var yp = y * cP - z * sP;
+          z = y * sP + z * cP;
+          y = yp;
+        }
+        if (yaw) {
+          var cY = Math.cos(yaw), sY = Math.sin(yaw);
+          var xy = x * cY - z * sY;
+          z = x * sY + z * cY;
+          x = xy;
+        }
+        return [x, y, z];
+      }
+
+      // High-density smooth-shaded orientable ellipsoid (default 16x26 = 832 smooth triangles, mat=-1.0 subsurface wrap)
+      function smoothEllipsoid(cx, cy, cz, rx, ry, rz, col, nLat, nLon, yaw, pitch, roll, mat) {
+        var lat = nLat || 14;
+        var lon = nLon || 24;
+        var mFlag = mat !== undefined ? mat : -1.0;
+        var last = null;
+        for (var i = 0; i <= lat; i++) {
+          var th = (i / lat) * Math.PI;
+          var sT = Math.sin(th), cT = Math.cos(th);
+          var row = [];
+          for (var j = 0; j <= lon; j++) {
+            var ph = (j / lon) * Math.PI * 2;
+            var dx = sT * Math.cos(ph), dy = cT, dz = sT * Math.sin(ph);
+            var lp = rot3(dx * rx, dy * ry, dz * rz, yaw, pitch, roll);
+            var gx = dx / Math.max(1e-4, rx), gy = dy / Math.max(1e-4, ry), gz = dz / Math.max(1e-4, rz);
+            var gl = Math.hypot(gx, gy, gz) || 1;
+            var ln = rot3(gx / gl, gy / gl, gz / gl, yaw, pitch, roll);
+            row.push({ p: [cx + lp[0], cy + lp[1], cz + lp[2]], n: ln });
+            if (i > 0 && j > 0) {
+              var a = last[j - 1], b = row[j], c = row[j - 1], d = last[j];
+              if (i < lat) mb.addTri(a.p, b.p, c.p, col, mFlag, a.n, b.n, c.n);
+              if (i > 1) mb.addTri(a.p, d.p, b.p, col, mFlag, a.n, d.n, b.n);
+            }
+          }
+          last = row;
+        }
+      }
+
+      // Continuous multi-ring curved 3D anatomical loft with parallel-transported elliptical cross-sections,
+      // rounded hemispherical end-caps, and exact analytical smooth per-vertex normals!
+      function smoothTube(rawRings, nSeg, capStart, capEnd, mat) {
+        if (!rawRings || rawRings.length < 2) return;
+        var segs = nSeg || 22;
+        var mFlag = mat !== undefined ? mat : -1.0;
+        var rings = [];
+        function tangentAt(arr, idx) {
+          var a = arr[Math.max(0, idx - 1)];
+          var b = arr[Math.min(arr.length - 1, idx + 1)];
+          var tx = b.x - a.x, ty = b.y - a.y, tz = b.z - a.z;
+          var tl = Math.hypot(tx, ty, tz);
+          return tl > 1e-5 ? [tx / tl, ty / tl, tz / tl] : [0, 1, 0];
+        }
+        if (capStart) {
+          var r0 = rawRings[0], t0 = tangentAt(rawRings, 0);
+          var cLen0 = Math.min(r0.rx, r0.rz) * 0.52;
+          rings.push({ x: r0.x - t0[0] * cLen0, y: r0.y - t0[1] * cLen0, z: r0.z - t0[2] * cLen0, rx: r0.rx * 0.16, rz: r0.rz * 0.16, col: r0.col });
+          rings.push({ x: r0.x - t0[0] * cLen0 * 0.55, y: r0.y - t0[1] * cLen0 * 0.55, z: r0.z - t0[2] * cLen0 * 0.55, rx: r0.rx * 0.74, rz: r0.rz * 0.74, col: r0.col });
+        }
+        for (var k = 0; k < rawRings.length; k++) rings.push(rawRings[k]);
+        if (capEnd) {
+          var rE = rawRings[rawRings.length - 1], tE = tangentAt(rawRings, rawRings.length - 1);
+          var cLenE = Math.min(rE.rx, rE.rz) * 0.52;
+          rings.push({ x: rE.x + tE[0] * cLenE * 0.55, y: rE.y + tE[1] * cLenE * 0.55, z: rE.z + tE[2] * cLenE * 0.55, rx: rE.rx * 0.74, rz: rE.rz * 0.74, col: rE.col });
+          rings.push({ x: rE.x + tE[0] * cLenE, y: rE.y + tE[1] * cLenE, z: rE.z + tE[2] * cLenE, rx: rE.rx * 0.16, rz: rE.rz * 0.16, col: rE.col });
+        }
+
+        var M = rings.length;
+        var frames = [];
+        var prevU = null;
+        for (var i = 0; i < M; i++) {
+          var T = tangentAt(rings, i);
+          var ux, uy, uz;
+          if (!prevU) {
+            // Anchor U along Left-Right (+X) whenever spine isn't purely lateral so rx=width, rz=depth/thickness
+            var ref = Math.abs(T[0]) < 0.90 ? [1, 0, 0] : [0, 0, 1];
+            var dRef = ref[0] * T[0] + ref[1] * T[1] + ref[2] * T[2];
+            ux = ref[0] - T[0] * dRef;
+            uy = ref[1] - T[1] * dRef;
+            uz = ref[2] - T[2] * dRef;
+          } else {
+            var dPrev = prevU[0] * T[0] + prevU[1] * T[1] + prevU[2] * T[2];
+            ux = prevU[0] - T[0] * dPrev;
+            uy = prevU[1] - T[1] * dPrev;
+            uz = prevU[2] - T[2] * dPrev;
+          }
+          var uL = Math.hypot(ux, uy, uz) || 1;
+          var U = [ux / uL, uy / uL, uz / uL];
+          // V = normalize(T x U) guarantees right-handed basis (U x V = +T, V x T = +U)
+          var vx = T[1] * U[2] - T[2] * U[1];
+          var vy = T[2] * U[0] - T[0] * U[2];
+          var vz = T[0] * U[1] - T[1] * U[0];
+          var vL = Math.hypot(vx, vy, vz) || 1;
+          var V = [vx / vL, vy / vL, vz / vL];
+          prevU = U;
+          frames.push({ T: T, U: U, V: V });
+        }
+
+        var grid = [];
+        for (var ri = 0; ri < M; ri++) {
+          var rg = rings[ri], fr = frames[ri];
+          var pts = [];
+          for (var j = 0; j <= segs; j++) {
+            var ang = (j / segs) * Math.PI * 2;
+            var ca = Math.cos(ang), sa = Math.sin(ang);
+            var px = rg.x + fr.U[0] * (ca * rg.rx) + fr.V[0] * (sa * rg.rz);
+            var py = rg.y + fr.U[1] * (ca * rg.rx) + fr.V[1] * (sa * rg.rz);
+            var pz = rg.z + fr.U[2] * (ca * rg.rx) + fr.V[2] * (sa * rg.rz);
+            var dTx = fr.U[0] * (-sa * rg.rx) + fr.V[0] * (ca * rg.rz);
+            var dTy = fr.U[1] * (-sa * rg.rx) + fr.V[1] * (ca * rg.rz);
+            var dTz = fr.U[2] * (-sa * rg.rx) + fr.V[2] * (ca * rg.rz);
+            pts.push({ p: [px, py, pz], dTheta: [dTx, dTy, dTz], n: [0, 1, 0] });
+          }
+          grid.push(pts);
+        }
+
+        for (var ni = 0; ni < M; ni++) {
+          for (var nj = 0; nj <= segs; nj++) {
+            var pPrev = grid[Math.max(0, ni - 1)][nj].p;
+            var pNext = grid[Math.min(M - 1, ni + 1)][nj].p;
+            var dSx = pNext[0] - pPrev[0], dSy = pNext[1] - pPrev[1], dSz = pNext[2] - pPrev[2];
+            var dt = grid[ni][nj].dTheta;
+            var nx = dt[1] * dSz - dt[2] * dSy;
+            var ny = dt[2] * dSx - dt[0] * dSz;
+            var nz = dt[0] * dSy - dt[1] * dSx;
+            var nl = Math.hypot(nx, ny, nz) || 1;
+            grid[ni][nj].n = [nx / nl, ny / nl, nz / nl];
+          }
+        }
+
+        for (var qi = 0; qi < M - 1; qi++) {
+          var cRing = rings[qi + 1].col || rings[qi].col;
+          for (var qj = 0; qj < segs; qj++) {
+            var v00 = grid[qi][qj], v10 = grid[qi][qj + 1];
+            var v11 = grid[qi + 1][qj + 1], v01 = grid[qi + 1][qj];
+            mb.addTri(v00.p, v10.p, v11.p, cRing, mFlag, v00.n, v10.n, v11.n);
+            mb.addTri(v00.p, v11.p, v01.p, cRing, mFlag, v00.n, v11.n, v01.n);
+          }
+        }
+
+        if (capStart) {
+          var f0 = frames[0], rg0 = rings[0];
+          var nStart = [-f0.T[0], -f0.T[1], -f0.T[2]];
+          var pC0 = [rg0.x, rg0.y, rg0.z];
+          for (var cs = 0; cs < segs; cs++) {
+            mb.addTri(pC0, grid[0][cs + 1].p, grid[0][cs].p, rg0.col, mFlag, nStart, grid[0][cs + 1].n, grid[0][cs].n);
+          }
+        }
+        if (capEnd) {
+          var fE = frames[M - 1], rgE = rings[M - 1];
+          var nEnd = [fE.T[0], fE.T[1], fE.T[2]];
+          var pCE = [rgE.x, rgE.y, rgE.z];
+          for (var ce = 0; ce < segs; ce++) {
+            mb.addTri(pCE, grid[M - 1][ce].p, grid[M - 1][ce + 1].p, rgE.col, mFlag, nEnd, grid[M - 1][ce].n, grid[M - 1][ce + 1].n);
+          }
+        }
+      }
+
+      var topCol, trimCol, sleeveCol, pantsCol, shoeCol, soleCol, sockCol;
+      var isShortSleeves = false;
+      var isShorts = false;
+      var hasDrapedBearHood = false;
+      var hasCrochetedBear = false;
+
+      if (outfitId === 'scout') {
+        topCol = [0.77, 0.67, 0.49, 1.0];
+        trimCol = [0.58, 0.47, 0.30, 1.0];
+        sleeveCol = [0.75, 0.65, 0.47, 1.0];
+        pantsCol = [0.35, 0.43, 0.27, 1.0];
+        shoeCol = [0.45, 0.30, 0.18, 1.0];
+        soleCol = [0.25, 0.19, 0.14, 1.0];
+        sockCol = [0.93, 0.89, 0.78, 1.0];
+        isShorts = true;
+        isShortSleeves = true;
+      } else if (outfitId === 'crochet-bear') {
+        topCol = [0.83, 0.21, 0.25, 1.0];
+        trimCol = [0.70, 0.15, 0.20, 1.0];
+        sleeveCol = topCol;
+        pantsCol = [0.19, 0.31, 0.50, 1.0];
+        shoeCol = [0.16, 0.45, 0.56, 1.0];
+        soleCol = [0.94, 0.94, 0.91, 1.0];
+        sockCol = [0.93, 0.94, 0.96, 1.0];
+        isShortSleeves = true;
+        isShorts = true;
+        hasCrochetedBear = true;
+      } else if (outfitId === 'red-jacket') {
+        topCol = [0.80, 0.16, 0.20, 1.0];
+        trimCol = [0.64, 0.12, 0.15, 1.0];
+        sleeveCol = topCol;
+        pantsCol = [0.17, 0.18, 0.22, 1.0];
+        shoeCol = [0.20, 0.21, 0.26, 1.0];
+        soleCol = [0.74, 0.18, 0.20, 1.0];
+        sockCol = skin;
+        isShorts = true;
+      } else if (outfitId === 'builder') {
+        topCol = [0.18, 0.20, 0.24, 1.0];
+        trimCol = [0.26, 0.28, 0.33, 1.0];
+        sleeveCol = topCol;
+        pantsCol = [0.24, 0.31, 0.44, 1.0];
+        shoeCol = [0.38, 0.24, 0.15, 1.0];
+        soleCol = [0.58, 0.39, 0.21, 1.0];
+        sockCol = pantsCol;
+      } else if (outfitId === 'helmet-stripes') {
+        topCol = [0.19, 0.38, 0.76, 1.0];
+        trimCol = [0.96, 0.96, 0.98, 1.0];
+        sleeveCol = topCol;
+        pantsCol = [0.26, 0.34, 0.46, 1.0];
+        shoeCol = [0.16, 0.17, 0.21, 1.0];
+        soleCol = [0.92, 0.90, 0.85, 1.0];
+        sockCol = [0.93, 0.94, 0.96, 1.0];
+        isShortSleeves = true;
+        isShorts = true;
+      } else if (outfitId === 'stargazer') {
+        topCol = [0.19, 0.25, 0.50, 1.0];
+        trimCol = [0.96, 0.76, 0.24, 1.0];
+        sleeveCol = [0.21, 0.28, 0.54, 1.0];
+        pantsCol = [0.17, 0.22, 0.36, 1.0];
+        shoeCol = [0.84, 0.39, 0.24, 1.0];
+        soleCol = cream;
+        sockCol = pantsCol;
+      } else {
+        // Signature 'bear-jacket': heather-grey zip hoodie w/ draped bear-ear hood on back (exposing sculpted chestnut hair!), lime teddy & royal-blue joggers
+        topCol = [0.53, 0.55, 0.59, 1.0];
+        trimCol = [0.43, 0.45, 0.49, 1.0];
+        sleeveCol = [0.54, 0.56, 0.60, 1.0];
+        pantsCol = [0.22, 0.39, 0.69, 1.0];
+        shoeCol = [0.19, 0.23, 0.31, 1.0];
+        soleCol = [0.94, 0.94, 0.91, 1.0];
+        sockCol = [0.93, 0.95, 0.97, 1.0];
+        hasDrapedBearHood = true;
+      }
+
+      // 1. Multi-Ring Sculpted Sneakers / Trail Boots & Anatomically Curved Child Legs (22 segments x 9 rings!)
+      for (var side = -1; side <= 1; side += 2) {
+        var lx = side * 0.055;
+        // Cushioned rubber outsole + colored sneaker vamp (clearly visible on top!) + low subtle rubber toe bumper
+        smoothTube([
+          { x: lx, y: 0.009, z: 0.036, rx: 0.034, rz: 0.009, col: soleCol },
+          { x: lx, y: 0.009, z: -0.004, rx: 0.036, rz: 0.009, col: soleCol },
+          { x: lx, y: 0.009, z: -0.048, rx: 0.038, rz: 0.009, col: soleCol },
+          { x: lx, y: 0.011, z: -0.082, rx: 0.033, rz: 0.010, col: soleCol }
+        ], 20, true, true);
+        smoothTube([
+          { x: lx, y: 0.033, z: 0.030, rx: 0.031, rz: 0.021, col: shoeCol },
+          { x: lx, y: 0.037, z: -0.006, rx: 0.034, rz: 0.024, col: shoeCol },
+          { x: lx, y: 0.030, z: -0.046, rx: 0.035, rz: 0.019, col: shoeCol },
+          { x: lx, y: 0.022, z: -0.076, rx: 0.030, rz: 0.014, col: shoeCol }
+        ], 20, true, true);
+        // Subtle front rubber toe-bumper trim + tongue & 2 neat laces
+        smoothEllipsoid(lx, 0.015, -0.078, 0.029, 0.008, 0.015, soleCol, 8, 16);
+        smoothEllipsoid(lx, 0.048, 0.002, 0.029, 0.011, 0.031, shoeCol, 8, 16);
+        smoothEllipsoid(lx, 0.041, -0.032, 0.018, 0.004, 0.005, soleCol, 6, 12);
+        smoothEllipsoid(lx, 0.036, -0.047, 0.017, 0.004, 0.005, soleCol, 6, 12);
+
+        if (outfitId === 'builder') {
+          // Smooth calf-high muddy farm boots + rolled cuff + tapered denim jeans
+          smoothTube([
+            { x: lx, y: 0.048, z: 0.002, rx: 0.034, rz: 0.035, col: shoeCol },
+            { x: lx, y: 0.108, z: 0.004, rx: 0.037, rz: 0.038, col: shoeCol },
+            { x: lx, y: 0.168, z: 0.002, rx: 0.040, rz: 0.041, col: shoeCol },
+            { x: lx, y: 0.178, z: 0.001, rx: 0.042, rz: 0.042, col: trimCol }
+          ], 20, false, false);
+          smoothTube([
+            { x: lx, y: 0.176, z: 0.001, rx: 0.039, rz: 0.040, col: pantsCol },
+            { x: lx, y: 0.212, z: -0.006, rx: 0.040, rz: 0.041, col: pantsCol },
+            { x: lx * 0.96, y: 0.278, z: -0.002, rx: 0.044, rz: 0.045, col: pantsCol },
+            { x: lx * 0.88, y: 0.348, z: 0.004, rx: 0.049, rz: 0.049, col: pantsCol }
+          ], 20, false, true);
+        } else if (isShorts) {
+          var hasCrewSocks = (outfitId === 'scout' || outfitId === 'crochet-bear' || outfitId === 'helmet-stripes');
+          // Anatomically contoured ankle -> gastrocnemius calf -> rounded child knee!
+          smoothTube([
+            { x: lx, y: 0.048, z: 0.002, rx: 0.026, rz: 0.028, col: hasCrewSocks ? sockCol : skin },
+            { x: lx, y: 0.088, z: 0.003, rx: 0.028, rz: 0.030, col: hasCrewSocks ? sockCol : skin },
+            { x: lx, y: 0.102, z: 0.004, rx: 0.029, rz: 0.031, col: skin },
+            { x: lx, y: 0.144, z: 0.007, rx: 0.033, rz: 0.036, col: skin },
+            { x: lx, y: 0.194, z: -0.007, rx: 0.032, rz: 0.034, col: skin },
+            { x: lx * 0.98, y: 0.228, z: -0.005, rx: 0.034, rz: 0.035, col: skin }
+          ], 20, false, true);
+          if (hasCrewSocks) {
+            smoothEllipsoid(lx, 0.098, 0.003, 0.031, 0.009, 0.032, sockCol, 8, 16);
+          }
+          // Relaxed-fit tailored shorts leg w/ soft hem fold
+          smoothTube([
+            { x: lx * 0.98, y: 0.218, z: -0.004, rx: 0.044, rz: 0.045, col: pantsCol },
+            { x: lx * 0.97, y: 0.232, z: -0.003, rx: 0.045, rz: 0.046, col: pantsCol },
+            { x: lx * 0.94, y: 0.286, z: 0.000, rx: 0.047, rz: 0.048, col: pantsCol },
+            { x: lx * 0.88, y: 0.350, z: 0.005, rx: 0.051, rz: 0.051, col: pantsCol }
+          ], 20, false, true);
+        } else {
+          // Smooth tapered joggers/trousers w/ ribbed ankle cuff & subtle knee articulation
+          smoothTube([
+            { x: lx, y: 0.052, z: 0.002, rx: 0.031, rz: 0.032, col: trimCol },
+            { x: lx, y: 0.072, z: 0.002, rx: 0.035, rz: 0.036, col: pantsCol },
+            { x: lx, y: 0.138, z: 0.005, rx: 0.039, rz: 0.041, col: pantsCol },
+            { x: lx, y: 0.196, z: -0.006, rx: 0.039, rz: 0.040, col: pantsCol },
+            { x: lx * 0.95, y: 0.274, z: -0.002, rx: 0.044, rz: 0.045, col: pantsCol },
+            { x: lx * 0.88, y: 0.350, z: 0.005, rx: 0.050, rz: 0.050, col: pantsCol }
+          ], 20, false, true);
+        }
+      }
+
+      // 2. Continuous Sculpted Pelvis, Waist, Ribcage, Sloping Child Shoulders & Collar (26 segments x 10 rings!)
+      smoothTube([
+        { x: 0, y: 0.308, z: 0.007, rx: 0.088, rz: 0.064, col: pantsCol },
+        { x: 0, y: 0.336, z: 0.008, rx: 0.101, rz: 0.075, col: pantsCol },
+        { x: 0, y: 0.362, z: 0.005, rx: 0.103, rz: 0.076, col: pantsCol }
+      ], 24, true, true);
+
+      smoothTube([
+        { x: 0, y: 0.358, z: 0.004, rx: 0.106, rz: 0.078, col: trimCol },
+        { x: 0, y: 0.376, z: 0.003, rx: 0.108, rz: 0.079, col: topCol },
+        { x: 0, y: 0.418, z: 0.002, rx: 0.100, rz: 0.073, col: topCol },
+        { x: 0, y: 0.474, z: 0.000, rx: 0.106, rz: 0.077, col: topCol },
+        { x: 0, y: 0.526, z: 0.000, rx: 0.112, rz: 0.076, col: topCol },
+        { x: 0, y: 0.562, z: 0.001, rx: 0.104, rz: 0.070, col: topCol },
+        { x: 0, y: 0.588, z: 0.002, rx: 0.068, rz: 0.056, col: trimCol },
+        { x: 0, y: 0.600, z: 0.002, rx: 0.050, rz: 0.046, col: trimCol }
+      ], 26, false, true);
+
+      // Outfit torso details (100% smooth curves — zero sharp boxes!)
+      if (outfitId === 'bear-jacket') {
+        // Front center zipper track + sky-blue pull tab + warm inner tee V-neck
+        smoothTube([
+          { x: 0, y: 0.362, z: -0.079, rx: 0.005, rz: 0.004, col: [0.15, 0.16, 0.19, 1.0] },
+          { x: 0, y: 0.505, z: -0.077, rx: 0.005, rz: 0.004, col: [0.15, 0.16, 0.19, 1.0] }
+        ], 10, true, true);
+        smoothEllipsoid(0, 0.488, -0.084, 0.009, 0.012, 0.006, [0.68, 0.82, 0.95, 1.0], 8, 12);
+        smoothEllipsoid(0, 0.548, -0.056, 0.048, 0.046, 0.028, [0.36, 0.43, 0.50, 1.0], 10, 16);
+        // Adorable high-poly LIME-GREEN plush teddy bear peeking out of the half-zipped hoodie chest!
+        var limeBear = [0.58, 0.79, 0.25, 1.0];
+        var limeDark = [0.45, 0.65, 0.18, 1.0];
+        smoothEllipsoid(0.0, 0.542, -0.092, 0.038, 0.036, 0.030, limeBear, 12, 18);
+        smoothEllipsoid(-0.028, 0.572, -0.088, 0.014, 0.014, 0.011, limeDark, 10, 14);
+        smoothEllipsoid(0.028, 0.572, -0.088, 0.014, 0.014, 0.011, limeDark, 10, 14);
+        smoothEllipsoid(0.0, 0.533, -0.118, 0.016, 0.013, 0.011, [0.83, 0.91, 0.48, 1.0], 10, 14);
+        smoothEllipsoid(0.0, 0.538, -0.127, 0.005, 0.004, 0.004, eyeDark, 8, 10);
+        smoothEllipsoid(-0.014, 0.550, -0.118, 0.005, 0.005, 0.004, eyeDark, 8, 10);
+        smoothEllipsoid(0.014, 0.550, -0.118, 0.005, 0.005, 0.004, eyeDark, 8, 10);
+        // Soft curved kangaroo pockets
+        smoothEllipsoid(-0.060, 0.412, -0.070, 0.026, 0.030, 0.012, trimCol, 10, 14, 0, 0, 0.25);
+        smoothEllipsoid(0.060, 0.412, -0.070, 0.026, 0.030, 0.012, trimCol, 10, 14, 0, 0, -0.25);
+      } else if (outfitId === 'scout') {
+        var scarfCol = [0.89, 0.36, 0.20, 1.0];
+        var gold = [0.95, 0.78, 0.22, 1.0];
+        smoothEllipsoid(0, 0.584, -0.004, 0.078, 0.020, 0.072, scarfCol, 10, 18);
+        smoothTube([
+          { x: 0, y: 0.576, z: -0.068, rx: 0.044, rz: 0.012, col: scarfCol },
+          { x: 0, y: 0.535, z: -0.082, rx: 0.022, rz: 0.010, col: scarfCol },
+          { x: 0, y: 0.490, z: -0.088, rx: 0.007, rz: 0.006, col: scarfCol }
+        ], 14, false, true);
+        smoothEllipsoid(0, 0.552, -0.082, 0.015, 0.013, 0.012, gold, 10, 14);
+        smoothEllipsoid(-0.052, 0.498, -0.076, 0.017, 0.017, 0.007, gold, 10, 14);
+        // Ergonomic rounded canvas daypack + rolled sleeping mat + shoulder straps
+        smoothTube([
+          { x: 0, y: 0.396, z: 0.104, rx: 0.088, rz: 0.044, col: [0.54, 0.41, 0.24, 1.0] },
+          { x: 0, y: 0.468, z: 0.110, rx: 0.094, rz: 0.050, col: [0.56, 0.43, 0.25, 1.0] },
+          { x: 0, y: 0.536, z: 0.102, rx: 0.080, rz: 0.042, col: [0.52, 0.39, 0.23, 1.0] }
+        ], 20, true, true);
+        smoothTube([
+          { x: -0.098, y: 0.558, z: 0.112, rx: 0.028, rz: 0.028, col: [0.88, 0.68, 0.22, 1.0] },
+          { x: 0.0, y: 0.560, z: 0.114, rx: 0.030, rz: 0.030, col: [0.88, 0.68, 0.22, 1.0] },
+          { x: 0.098, y: 0.558, z: 0.112, rx: 0.028, rz: 0.028, col: [0.88, 0.68, 0.22, 1.0] }
+        ], 16, true, true);
+      } else if (outfitId === 'crochet-bear') {
+        smoothEllipsoid(0, 0.478, -0.074, 0.058, 0.034, 0.012, [0.16, 0.60, 0.62, 1.0], 10, 16);
+        smoothEllipsoid(0, 0.482, 0.074, 0.048, 0.026, 0.010, [0.16, 0.60, 0.62, 1.0], 10, 16);
+      } else if (outfitId === 'red-jacket') {
+        smoothEllipsoid(0, 0.474, -0.062, 0.052, 0.100, 0.024, [0.96, 0.96, 0.98, 1.0], 12, 18);
+        for (var rjx = -0.030; rjx <= 0.031; rjx += 0.030) {
+          smoothTube([
+            { x: rjx, y: 0.376, z: -0.081, rx: 0.008, rz: 0.005, col: [0.17, 0.36, 0.74, 1.0] },
+            { x: rjx, y: 0.566, z: -0.077, rx: 0.008, rz: 0.005, col: [0.17, 0.36, 0.74, 1.0] }
+          ], 10, true, true);
+        }
+      } else if (outfitId === 'helmet-stripes') {
+        for (var stx = -0.056; stx <= 0.057; stx += 0.056) {
+          var stZ = Math.sqrt(Math.max(0.01, 0.077 * 0.077 - stx * stx * 0.48));
+          smoothTube([
+            { x: stx, y: 0.376, z: -stZ, rx: 0.012, rz: 0.006, col: [0.96, 0.96, 0.98, 1.0] },
+            { x: stx, y: 0.566, z: -stZ * 0.94, rx: 0.011, rz: 0.006, col: [0.96, 0.96, 0.98, 1.0] }
+          ], 10, true, true);
+          smoothTube([
+            { x: stx, y: 0.376, z: stZ, rx: 0.012, rz: 0.006, col: [0.96, 0.96, 0.98, 1.0] },
+            { x: stx, y: 0.566, z: stZ * 0.94, rx: 0.011, rz: 0.006, col: [0.96, 0.96, 0.98, 1.0] }
+          ], 10, true, true);
+        }
+      } else if (outfitId === 'stargazer') {
+        var amber = [0.95, 0.68, 0.20, 1.0];
+        var glowStar = [1.0, 0.92, 0.45, 1.0];
+        smoothEllipsoid(0, 0.588, 0.0, 0.084, 0.024, 0.076, amber, 12, 20);
+        smoothTube([
+          { x: -0.056, y: 0.576, z: 0.072, rx: 0.020, rz: 0.012, col: amber },
+          { x: -0.064, y: 0.450, z: 0.084, rx: 0.022, rz: 0.010, col: amber }
+        ], 12, true, true);
+        smoothEllipsoid(0.0, 0.494, -0.079, 0.030, 0.030, 0.010, glowStar, 10, 16, 0, 0, 0, 2.0);
+        smoothEllipsoid(0.0, 0.474, 0.079, 0.032, 0.032, 0.010, glowStar, 10, 16, 0, 0, 0, 2.0);
+      }
+
+      // 3. Articulated Curved Child Arms, Forearms, Rounded Palms & Thumbs (20 segments x 8 rings, natural relaxed posture!)
+      for (var armS = -1; armS <= 1; armS += 2) {
+        var wrZ = hasCrochetedBear ? -0.074 : -0.020;
+        var wrX = hasCrochetedBear ? armS * 0.124 : armS * 0.142;
+        if (isShortSleeves) {
+          smoothTube([
+            { x: armS * 0.084, y: 0.556, z: 0.002, rx: 0.036, rz: 0.036, col: sleeveCol },
+            { x: armS * 0.114, y: 0.530, z: 0.003, rx: 0.035, rz: 0.035, col: sleeveCol },
+            { x: armS * 0.128, y: 0.494, z: 0.004, rx: 0.033, rz: 0.033, col: sleeveCol }
+          ], 20, true, false);
+          smoothTube([
+            { x: armS * 0.127, y: 0.498, z: 0.004, rx: 0.025, rz: 0.025, col: skin },
+            { x: armS * 0.136, y: 0.450, z: 0.005, rx: 0.024, rz: 0.024, col: skin },
+            { x: armS * 0.140, y: 0.404, z: (wrZ * 0.45), rx: 0.022, rz: 0.022, col: skin },
+            { x: wrX, y: 0.362, z: wrZ, rx: 0.018, rz: 0.019, col: skin }
+          ], 20, false, true);
+        } else {
+          smoothTube([
+            { x: armS * 0.084, y: 0.556, z: 0.002, rx: 0.037, rz: 0.037, col: sleeveCol },
+            { x: armS * 0.116, y: 0.520, z: 0.004, rx: 0.035, rz: 0.035, col: sleeveCol },
+            { x: armS * 0.133, y: 0.460, z: 0.006, rx: 0.032, rz: 0.033, col: sleeveCol },
+            { x: armS * 0.140, y: 0.406, z: (wrZ * 0.45), rx: 0.029, rz: 0.030, col: sleeveCol },
+            { x: wrX, y: 0.372, z: wrZ * 0.88, rx: 0.026, rz: 0.027, col: sleeveCol },
+            { x: wrX, y: 0.358, z: wrZ, rx: 0.024, rz: 0.025, col: trimCol }
+          ], 20, true, true);
+        }
+        // Cohesive sculpted child hand: smooth palm curving into soft curled fingers + distinct thumb (zero spiky prongs!)
+        var hx = wrX + armS * 0.001, hy = 0.340, hz = wrZ - 0.005;
+        smoothTube([
+          { x: hx, y: hy + 0.014, z: hz + 0.002, rx: 0.015, rz: 0.017, col: skin },
+          { x: hx + armS * 0.002, y: hy - 0.002, z: hz, rx: 0.016, rz: 0.019, col: skin },
+          { x: hx, y: hy - 0.016, z: hz - 0.003, rx: 0.013, rz: 0.016, col: skin },
+          { x: hx - armS * 0.004, y: hy - 0.025, z: hz - 0.006, rx: 0.009, rz: 0.012, col: skin }
+        ], 16, true, true);
+        smoothEllipsoid(hx - armS * 0.012, hy + 0.001, hz - 0.014, 0.0065, 0.011, 0.007, skin, 10, 14, 0, -0.35, armS * 0.42);
+      }
+
+      // Cozy handheld props (100% smooth high-poly geometry — zero addBox!)
+      if (outfitId === 'stargazer') {
+        smoothTube([
+          { x: -0.160, y: 0.346, z: -0.030, rx: 0.005, rz: 0.005, col: [0.22, 0.24, 0.30, 1.0] },
+          { x: -0.194, y: 0.346, z: -0.036, rx: 0.005, rz: 0.005, col: [0.22, 0.24, 0.30, 1.0] }
+        ], 8, true, true);
+        smoothEllipsoid(-0.198, 0.302, -0.038, 0.028, 0.036, 0.028, [1.0, 0.90, 0.44, 1.0], 12, 18, 0, 0, 0, 2.0);
+        smoothEllipsoid(-0.198, 0.340, -0.038, 0.032, 0.009, 0.032, [0.22, 0.24, 0.30, 1.0], 8, 16);
+        smoothEllipsoid(-0.198, 0.264, -0.038, 0.032, 0.009, 0.032, [0.22, 0.24, 0.30, 1.0], 8, 16);
+      } else if (outfitId === 'builder') {
+        // Smooth rounded-edge craft timber block carried under left arm
+        smoothTube([
+          { x: -0.184, y: 0.324, z: -0.112, rx: 0.030, rz: 0.017, col: [0.78, 0.58, 0.35, 1.0] },
+          { x: -0.184, y: 0.324, z: -0.056, rx: 0.031, rz: 0.018, col: [0.78, 0.58, 0.35, 1.0] },
+          { x: -0.184, y: 0.324, z: 0.004, rx: 0.030, rz: 0.017, col: [0.78, 0.58, 0.35, 1.0] }
+        ], 14, true, true);
+      } else if (hasCrochetedBear) {
+        var cbX = 0.008, cbZ = -0.106;
+        var cbFur = [0.77, 0.50, 0.17, 1.0];
+        var cbScarf = [0.96, 0.45, 0.14, 1.0];
+        smoothEllipsoid(cbX, 0.432, cbZ, 0.044, 0.054, 0.038, cbFur, 14, 20);
+        smoothEllipsoid(cbX, 0.480, cbZ, 0.042, 0.014, 0.038, cbScarf, 10, 16);
+        smoothEllipsoid(cbX, 0.526, cbZ, 0.038, 0.037, 0.034, cbFur, 14, 20);
+        smoothEllipsoid(cbX - 0.030, 0.558, cbZ, 0.014, 0.014, 0.011, cbFur, 10, 14);
+        smoothEllipsoid(cbX + 0.030, 0.558, cbZ, 0.014, 0.014, 0.011, cbFur, 10, 14);
+        smoothEllipsoid(cbX - 0.014, 0.532, cbZ - 0.032, 0.005, 0.005, 0.004, eyeDark, 8, 10);
+        smoothEllipsoid(cbX + 0.014, 0.532, cbZ - 0.032, 0.005, 0.005, 0.004, eyeDark, 8, 10);
+        smoothEllipsoid(cbX, 0.520, cbZ - 0.034, 0.006, 0.005, 0.004, eyeDark, 8, 10);
+      } else if (outfitId === 'helmet-stripes') {
+        smoothTube([
+          { x: 0.166, y: 0.022, z: -0.040, rx: 0.010, rz: 0.010, col: [0.80, 0.82, 0.85, 1.0] },
+          { x: 0.166, y: 0.420, z: -0.036, rx: 0.011, rz: 0.011, col: [0.80, 0.82, 0.85, 1.0] },
+          { x: 0.166, y: 0.640, z: -0.032, rx: 0.016, rz: 0.016, col: [0.16, 0.17, 0.20, 1.0] }
+        ], 14, true, true);
+        smoothEllipsoid(0.156, 0.022, -0.044, 0.024, 0.017, 0.038, [0.75, 0.64, 0.48, 1.0], 10, 16);
+      }
+
+      // 4. Sculpted Slender Child Neck & Single Seamless 12-Ring x 32-Segment Organic 7-Year-Old Head (zero protruding cheek lumps!)
+      smoothTube([
+        { x: 0, y: 0.586, z: 0.004, rx: 0.038, rz: 0.037, col: skinShade },
+        { x: 0, y: 0.624, z: 0.002, rx: 0.033, rz: 0.033, col: skin },
+        { x: 0, y: 0.664, z: -0.002, rx: 0.035, rz: 0.035, col: skin },
+        { x: 0, y: 0.688, z: -0.004, rx: 0.046, rz: 0.046, col: skin }
+      ], 22, false, true);
+
+      // One continuous velvety-smooth 32-segment facial & cranial loft: delicate chin -> soft child cheeks -> temples -> forehead -> cranium!
+      smoothTube([
+        { x: 0, y: 0.666, z: -0.010, rx: 0.036, rz: 0.040, col: skin },
+        { x: 0, y: 0.682, z: -0.016, rx: 0.058, rz: 0.068, col: skin },
+        { x: 0, y: 0.706, z: -0.012, rx: 0.081, rz: 0.090, col: skin },
+        { x: 0, y: 0.732, z: -0.006, rx: 0.094, rz: 0.100, col: skin },
+        { x: 0, y: 0.758, z: -0.002, rx: 0.097, rz: 0.103, col: skin },
+        { x: 0, y: 0.784, z: 0.001, rx: 0.098, rz: 0.105, col: skin },
+        { x: 0, y: 0.812, z: 0.004, rx: 0.095, rz: 0.102, col: skin },
+        { x: 0, y: 0.838, z: 0.006, rx: 0.084, rz: 0.091, col: skin },
+        { x: 0, y: 0.862, z: 0.008, rx: 0.062, rz: 0.067, col: skin },
+        { x: 0, y: 0.876, z: 0.009, rx: 0.036, rz: 0.039, col: skin }
+      ], 32, true, true);
+
+      // Sculpted C-cupped child ears with warm inner ear concha
+      for (var fs = -1; fs <= 1; fs += 2) {
+        smoothEllipsoid(fs * 0.098, 0.760, -0.002, 0.014, 0.025, 0.017, skin, 12, 16, -fs * 0.22, 0.08, -fs * 0.10);
+        smoothEllipsoid(fs * 0.101, 0.759, -0.005, 0.007, 0.014, 0.009, skinShade, 8, 12, -fs * 0.22, 0.08, 0);
+      }
+
+      // Expressive layered child eyes (sclera + hazel-olive iris + pupil + catchlight + curved upper lash + arched brows)
+      for (var es = -1; es <= 1; es += 2) {
+        var ex = es * 0.037;
+        smoothEllipsoid(ex, 0.770, -0.093, 0.018, 0.016, 0.011, eyeWhite, 12, 18, es * 0.16, 0, 0);
+        smoothEllipsoid(ex, 0.770, -0.100, 0.0118, 0.0128, 0.006, eyeIris, 10, 16, es * 0.16, 0, 0);
+        smoothEllipsoid(ex, 0.771, -0.104, 0.0065, 0.0075, 0.0045, eyeDark, 8, 14, es * 0.16, 0, 0);
+        smoothEllipsoid(ex + 0.004, 0.776, -0.107, 0.0030, 0.0030, 0.0028, eyeWhite, 6, 10, 0, 0, 0, 2.0);
+        smoothTube([
+          { x: ex - es * 0.014, y: 0.778, z: -0.096, rx: 0.0020, rz: 0.0020, col: hairDark },
+          { x: ex, y: 0.784, z: -0.101, rx: 0.0024, rz: 0.0024, col: hairDark },
+          { x: ex + es * 0.015, y: 0.777, z: -0.094, rx: 0.0020, rz: 0.0020, col: hairDark }
+        ], 8, true, true);
+        smoothTube([
+          { x: es * 0.020, y: 0.799, z: -0.096, rx: 0.0034, rz: 0.0028, col: hair },
+          { x: es * 0.039, y: 0.804, z: -0.094, rx: 0.0036, rz: 0.0028, col: hair },
+          { x: es * 0.056, y: 0.798, z: -0.086, rx: 0.0028, rz: 0.0024, col: hairLight }
+        ], 8, true, true);
+        // Subtle rosy cheek blush flush with the smooth cheek curve
+        smoothEllipsoid(es * 0.052, 0.736, -0.081, 0.016, 0.009, 0.006, cheek, 8, 14, es * 0.36, 0, 0);
+      }
+
+      // Soft sculpted child nose bridge & upturned button nose
+      smoothTube([
+        { x: 0, y: 0.766, z: -0.097, rx: 0.0055, rz: 0.0055, col: skin },
+        { x: 0, y: 0.743, z: -0.108, rx: 0.010, rz: 0.009, col: skin }
+      ], 12, true, true);
+      smoothEllipsoid(0, 0.741, -0.109, 0.011, 0.0095, 0.011, [0.95, 0.76, 0.67, 1.0], 10, 16);
+
+      // Warm curved happy child smile
+      smoothTube([
+        { x: -0.022, y: 0.713, z: -0.092, rx: 0.0032, rz: 0.0032, col: lipCol },
+        { x: -0.011, y: 0.707, z: -0.098, rx: 0.0044, rz: 0.0038, col: lipCol },
+        { x: 0.0, y: 0.705, z: -0.100, rx: 0.0048, rz: 0.0040, col: lipCol },
+        { x: 0.011, y: 0.707, z: -0.098, rx: 0.0044, rz: 0.0038, col: lipCol },
+        { x: 0.022, y: 0.713, z: -0.092, rx: 0.0032, rz: 0.0032, col: lipCol }
+      ], 10, true, true);
+      smoothEllipsoid(0, 0.708, -0.101, 0.012, 0.0034, 0.0032, eyeWhite, 6, 12);
+
+      // 5. Cohesive Plush Chestnut Haircut (seamless 32-segment tapered nape-to-crown shell + soft forehead bangs & sideburns — zero vertical stripes!)
+      smoothTube([
+        { x: 0, y: 0.692, z: 0.052, rx: 0.064, rz: 0.044, col: hairDark },
+        { x: 0, y: 0.722, z: 0.042, rx: 0.088, rz: 0.066, col: hair },
+        { x: 0, y: 0.760, z: 0.028, rx: 0.102, rz: 0.088, col: hair },
+        { x: 0, y: 0.802, z: 0.014, rx: 0.106, rz: 0.104, col: hair },
+        { x: 0, y: 0.840, z: 0.008, rx: 0.098, rz: 0.100, col: hair },
+        { x: 0, y: 0.872, z: 0.006, rx: 0.074, rz: 0.078, col: hairLight },
+        { x: 0, y: 0.892, z: 0.006, rx: 0.042, rz: 0.045, col: hairLight }
+      ], 32, true, true);
+      // Soft temple & sideburn locks framing the ears naturally
+      for (var ts = -1; ts <= 1; ts += 2) {
+        smoothTube([
+          { x: ts * 0.082, y: 0.838, z: -0.028, rx: 0.018, rz: 0.024, col: hair },
+          { x: ts * 0.096, y: 0.798, z: -0.030, rx: 0.014, rz: 0.022, col: hair },
+          { x: ts * 0.093, y: 0.762, z: -0.026, rx: 0.008, rz: 0.013, col: hairDark }
+        ], 12, true, true);
+      }
+      // Smooth wide side-parted bangs hugging the forehead contour softly (no spiky gaps!)
+      smoothEllipsoid(-0.024, 0.838, -0.068, 0.056, 0.028, 0.034, hair, 14, 22, 0.18, 0.35, -0.16);
+      smoothEllipsoid(0.038, 0.836, -0.066, 0.048, 0.026, 0.032, hairLight, 14, 22, -0.20, 0.35, 0.18);
+      smoothEllipsoid(-0.064, 0.822, -0.052, 0.028, 0.024, 0.028, hair, 12, 18, 0.35, 0.25, -0.22);
+
+      // 6. Clean Tailored Outfit Collar, Soft Back-Draped Hoodie Pouch & Headgear (zero shoulder spheres!)
+      if (hasDrapedBearHood) {
+        // Single smooth soft hoodie collar ring + seamless teardrop hood pouch resting against the upper back!
+        smoothEllipsoid(0, 0.588, 0.008, 0.068, 0.019, 0.064, topCol, 12, 24, 0, -0.14, 0);
+        smoothTube([
+          { x: 0, y: 0.590, z: 0.046, rx: 0.064, rz: 0.026, col: topCol },
+          { x: 0, y: 0.562, z: 0.074, rx: 0.072, rz: 0.032, col: topCol },
+          { x: 0, y: 0.526, z: 0.084, rx: 0.056, rz: 0.026, col: topCol },
+          { x: 0, y: 0.496, z: 0.078, rx: 0.030, rz: 0.016, col: trimCol }
+        ], 22, true, true);
+        // Subtle dark plaid lining visible inside the top hollow of the back hood + tiny flat-folded bear ears on the back pouch
+        smoothEllipsoid(0, 0.588, 0.052, 0.052, 0.014, 0.022, [0.22, 0.24, 0.28, 1.0], 10, 18, 0, -0.25, 0);
+        for (var be = -1; be <= 1; be += 2) {
+          smoothEllipsoid(be * 0.054, 0.568, 0.094, 0.015, 0.015, 0.008, trimCol, 10, 14, be * 0.2, 0.25, 0);
+        }
+      } else if (outfitId === 'scout') {
+        // Smooth lofted wide-brim ranger hat + terracotta band + emerald feather
+        smoothTube([
+          { x: 0, y: 0.852, z: 0.006, rx: 0.206, rz: 0.212, col: [0.64, 0.52, 0.34, 1.0] },
+          { x: 0, y: 0.864, z: 0.006, rx: 0.172, rz: 0.178, col: [0.66, 0.54, 0.35, 1.0] },
+          { x: 0, y: 0.868, z: 0.006, rx: 0.120, rz: 0.124, col: [0.89, 0.36, 0.20, 1.0] },
+          { x: 0, y: 0.890, z: 0.006, rx: 0.116, rz: 0.120, col: [0.89, 0.36, 0.20, 1.0] },
+          { x: 0, y: 0.894, z: 0.008, rx: 0.112, rz: 0.116, col: [0.62, 0.50, 0.32, 1.0] },
+          { x: 0, y: 0.946, z: 0.010, rx: 0.082, rz: 0.088, col: [0.64, 0.52, 0.34, 1.0] }
+        ], 26, true, true);
+        smoothEllipsoid(0.112, 0.916, 0.018, 0.010, 0.036, 0.020, [0.24, 0.68, 0.34, 1.0], 10, 14, 0, 0.2, -0.25);
+      } else if (outfitId === 'helmet-stripes') {
+        // Sleek rounded skate/bike dome perched naturally above ears & nape hair + soft chinstrap
+        smoothEllipsoid(0, 0.844, 0.006, 0.122, 0.088, 0.126, [0.16, 0.17, 0.21, 1.0], 18, 28, 0, -0.08, 0);
+        for (var hs = -1; hs <= 1; hs += 2) {
+          smoothTube([
+            { x: hs * 0.094, y: 0.784, z: -0.022, rx: 0.0045, rz: 0.0045, col: [0.12, 0.12, 0.15, 1.0] },
+            { x: hs * 0.038, y: 0.674, z: -0.056, rx: 0.0045, rz: 0.0045, col: [0.12, 0.12, 0.15, 1.0] }
+          ], 8, true, true);
+        }
+      } else if (outfitId === 'stargazer') {
+        // Soft ribbed cream knit beanie + warm amber pom-pom (letting bangs & nape hair peek underneath!)
+        smoothTube([
+          { x: 0, y: 0.818, z: 0.010, rx: 0.116, rz: 0.120, col: [0.89, 0.83, 0.70, 1.0] },
+          { x: 0, y: 0.848, z: 0.012, rx: 0.118, rz: 0.122, col: [0.89, 0.83, 0.70, 1.0] },
+          { x: 0, y: 0.854, z: 0.014, rx: 0.112, rz: 0.116, col: cream },
+          { x: 0, y: 0.916, z: 0.024, rx: 0.088, rz: 0.092, col: cream },
+          { x: 0, y: 0.952, z: 0.032, rx: 0.036, rz: 0.036, col: cream }
+        ], 26, false, true);
+        smoothEllipsoid(0, 0.972, 0.036, 0.032, 0.032, 0.032, [0.95, 0.68, 0.20, 1.0], 14, 20);
+      }
+
+      var eActor = {
+        id: 'explorer-avatar-' + outfitId,
+        kind: 'explorer',
+        mode: 'explorer',
+        outfit: outfitId,
+        home: { x: 0, y: 0, z: 0 },
+        x: 64.0,
+        y: 0,
+        z: 14.0,
+        yaw: 0,
+        effort: 0,
+        seed: 0,
+        pollen: false,
+        scale: 1.0,
+        sleeping: false,
+        hidden: true,
+        hideForOptics: false,
+        activity: 'explorando o sítio!',
+        visits: 0,
+        target: pickTargets.length,
+        labelOffset: 1.12,
+        tri: eTri0,
+        triEnd: groundTriVertOff + (mb.triData.length / 11),
+        line: eLine0,
+        lineEnd: groundLineVertOff + (mb.lineData.length / 7)
+      };
+      animals.push(eActor);
+      pickTargets.push({
+        type: 'avatar',
+        id: eActor.id,
+        label: 'Explorador Mirim',
+        x: 64.0, y: 1.12, bodyY: 0, z: 14.0,
+        color: '#38bdf8'
+      });
+    }
+
+    if (state.companionCritters) {
+      var EXPLORER_OUTFIT_IDS = ['bear-jacket', 'scout', 'crochet-bear', 'red-jacket', 'builder', 'helmet-stripes', 'stargazer'];
+      for (var eo = 0; eo < EXPLORER_OUTFIT_IDS.length; eo++) {
+        buildExplorerOutfitActor(EXPLORER_OUTFIT_IDS[eo]);
+      }
+    }
+
     // Kid-planted custom seeds that grow dynamically with state.growthYear (2020 -> 2035)
     var customSeeds = Array.isArray(state.customSeeds) ? state.customSeeds : [];
     var curYear = Number(state.growthYear) || 2026;
@@ -10981,7 +11933,8 @@
       blockers: blockers,
       sightGroups: buildSightGroups(blockers),
       animals: animals,
-      batches: state.cull ? buildBatches(triangles, animals, reserveStart, reserveEnd) : null,
+      batches: state.cull ? buildBatches(triangles, animals, reserveStart, reserveEnd, loftStairTriSpan, mandalaWheelSpec) : null,
+      loftStairsLine: loftStairLineSpan,
       triangles: triangles,
       triVertexCount: (groundMesh.triangles.length + mb.triData.length) / 11,
       lines: combineBuffers(groundMesh.lines, mb.lineData),
@@ -11126,9 +12079,9 @@
 
   // Preserve draw order for glass, shadows and leaf cutouts. Bound contiguous
   // chunks once on the worker, then merge adjacent visible chunks per frame.
-  function buildBatches(data, animals, reserveStart, reserveEnd) {
+  function buildBatches(data, animals, reserveStart, reserveEnd, loftStairTriSpan, mandalaWheelSpec) {
     var result = [], start = 0;
-    function staticUntil(end) {
+    function staticUntil(end, extraProps) {
       while (start < end) {
         var stop = Math.min(end, start + 384);
         var x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
@@ -11139,23 +12092,52 @@
           z0 = Math.min(z0, data[i + 2]); z1 = Math.max(z1, data[i + 2]);
           if (data[i + 10] === 9 || data[i + 10] === 10) pad = 1;
         }
-        result.push({ start: start, end: stop, x: (x0+x1)/2, y: (y0+y1)/2, z: (z0+z1)/2,
-          r: Math.hypot(x1-x0,y1-y0,z1-z0)/2 + pad });
+        var bObj = { start: start, end: stop, x: (x0+x1)/2, y: (y0+y1)/2, z: (z0+z1)/2,
+          r: Math.hypot(x1-x0,y1-y0,z1-z0)/2 + pad };
+        if (extraProps) Object.assign(bObj, extraProps);
+        result.push(bObj);
         start = stop;
       }
     }
+    var specialStatic = [];
+    if (loftStairTriSpan && loftStairTriSpan[1] > loftStairTriSpan[0]) {
+      specialStatic.push({ start: loftStairTriSpan[0], end: loftStairTriSpan[1], props: { loftStairs: true } });
+    }
+    if (mandalaWheelSpec && mandalaWheelSpec.end > mandalaWheelSpec.start) {
+      specialStatic.push({ start: mandalaWheelSpec.start, end: mandalaWheelSpec.end, single: true, wheel: mandalaWheelSpec });
+    }
+    specialStatic.sort(function (a, b) { return a.start - b.start; });
+    var spIdx = 0;
+    function flushStaticWithSpecials(limitEnd) {
+      while (spIdx < specialStatic.length && specialStatic[spIdx].end <= limitEnd) {
+        var sp = specialStatic[spIdx++];
+        if (sp.start > start) staticUntil(sp.start);
+        if (sp.single && sp.wheel) {
+          result.push({
+            start: sp.start, end: sp.end,
+            x: sp.wheel.x, y: sp.wheel.y, z: sp.wheel.z,
+            r: sp.wheel.r || 1.2,
+            mandalaWheel: sp.wheel
+          });
+          start = sp.end;
+        } else {
+          staticUntil(sp.end, sp.props);
+        }
+      }
+      if (start < limitEnd) staticUntil(limitEnd);
+    }
     for (var a of animals) {
-      staticUntil(a.tri);
-      result.push({ start: a.tri, end: a.triEnd, animal: a, r: a.mode === 'dog' ? 1.15 : 0.8 });
+      flushStaticWithSpecials(a.tri);
+      result.push({ start: a.tri, end: a.triEnd, animal: a, r: (a.mode === 'dog' || a.mode === 'explorer') ? 1.15 : 0.8 });
       start = a.triEnd;
     }
     if (reserveEnd > reserveStart) {
-      staticUntil(reserveStart);
+      flushStaticWithSpecials(reserveStart);
       var first = result.length;
       staticUntil(reserveEnd);
       for (var j = first; j < result.length; j++) result[j].walkOnly = true;
     }
-    staticUntil(data.length / 11);
+    flushStaticWithSpecials(data.length / 11);
     return result;
   }
 
@@ -11165,6 +12147,8 @@
     'uniform vec4 uOrigin;', // xyz pivot, w body type or zero for static geometry
     'uniform vec4 uPose;',   // xyz destination, w yaw
     'uniform vec4 uAction;', // exertion, gait phase, pollen, model scale
+    'uniform vec4 uJump;',   // x=jumpY, y=jumpVy, z=airBlend(0..1), w=squash(-1 crouch .. +1 stretch)
+    'uniform vec4 uTopo;',   // x=slopePitch(rad), y=slopeRoll(rad), z=stepKneeLift(0..1), w=onPath(0..1)
     'vec3 orient(vec3 p) {',
     '  if (uOrigin.w == 3.0) p.yz = vec2(-p.z, -p.y);',
     '  float c = cos(uPose.w), s = sin(uPose.w);',
@@ -11172,10 +12156,23 @@
     '  return p;',
     '}',
     'vec3 moveBody(vec3 pos) {',
+    '  if (uOrigin.w == 7.0) {',
+    '    vec3 rel = pos - uOrigin.xyz;',
+    '    vec3 nW = normalize(vec3(uJump.x, 0.0, uJump.z));',
+    '    vec3 rW = vec3(-nW.z, 0.0, nW.x);',
+    '    float u = dot(rel, rW), v = rel.y, w = dot(rel, nW);',
+    '    float cA = cos(uPose.w), sA = sin(uPose.w);',
+    '    return uOrigin.xyz + rW * (u * cA - v * sA) + vec3(0.0, u * sA + v * cA, 0.0) + nW * w;',
+    '  }',
     '  vec3 p = (pos - uOrigin.xyz) / uAction.w;',
     '  if (uOrigin.w == 2.0) {',
-    '    float wave = uAction.x*sin(p.x*19.0 + uAction.y);',
-    '    p.xy += vec2(0.009,0.012)*wave;',
+    '    float phase = p.x * 115.0 + uAction.y * 1.85;',
+    '    float arch = max(0.0, sin(phase));',
+    '    float sway = sin(p.x * 72.0 + uAction.y * 0.95);',
+    '    p.z *= mix(1.0, 0.24, clamp(uAction.x, 0.0, 1.0));',
+    '    p.z += 0.0045 * uAction.x * sway;',
+    '    p.x -= 0.0085 * cos(phase) * uAction.x;',
+    '    p.y += 0.0185 * arch * arch * uAction.x;',
     '  } else if (uOrigin.w == 3.0 || uOrigin.w == 4.0) {',
     '    float stride = uAction.x*sin(uAction.y + 23.0*p.z)*sign(p.x)*smoothstep(0.06,0.17,abs(p.x));',
     '    p.zy += vec2(0.025*stride,0.021*max(0.0,stride));',
@@ -11187,6 +12184,106 @@
     '    p.y += 0.048 * max(0.0, gait) * legMask + 0.014 * uAction.x * abs(sin(uAction.y));',
     '    float headNod = smoothstep(0.42, 0.58, p.y) * smoothstep(-0.22, -0.44, p.z);',
     '    p.y += 0.010 * uAction.x * sin(uAction.y * 2.0) * headNod;',
+    '  } else if (uOrigin.w == 6.0) {',
+    '    float air = clamp(uJump.z, 0.0, 1.0);',
+    '    float vy = uJump.y;',
+    '    float sq = clamp(uJump.w, -1.0, 1.0);',
+    '    float walkAmt = uAction.x * (1.0 - air * 0.85);',
+    '    float sideSign = p.x < 0.0 ? -1.0 : 1.0;',
+    '    // Gentle idle breathing + subtle torso sway',
+    '    float breath = (1.0 - uAction.x) * (1.0 - air) * sin(uAction.y * 0.24) * 0.005;',
+    '    float upper = smoothstep(0.30, 0.42, p.y);',
+    '    p.y += breath * upper;',
+    '    // Natural humanoid walk cycle with real knee bend, terrain awareness & elbow swing',
+    '    float slopeP = clamp(uTopo.x, -0.55, 0.55);',
+    '    float slopeR = clamp(uTopo.y, -0.40, 0.40);',
+    '    float stepLift = clamp(uTopo.z, 0.0, 1.0);',
+    '    float offPath = 1.0 - clamp(uTopo.w, 0.0, 1.0);',
+    '    float climbBoost = max(0.0, slopeP) * 1.4 + offPath * 0.28 + stepLift * 1.35;',
+    '    float legHip = 1.0 - smoothstep(0.18, 0.35, p.y);',
+    '    float shinMask = 1.0 - smoothstep(0.05, 0.20, p.y);',
+    '    float ph = sin(uAction.y) * sideSign;',
+    '    float lift = max(0.0, ph);',
+    '    float liftScale = 1.0 + climbBoost * 0.55;',
+    '    p.z -= 0.088 * walkAmt * ph * legHip;',
+    '    p.z += (0.044 * walkAmt * lift + 0.058 * stepLift * (lift + 0.25)) * shinMask;',
+    '    p.y += (0.038 * walkAmt * lift * liftScale + 0.082 * stepLift * max(0.15, lift)) * legHip;',
+    '    // Distinct knee-up articulation when climbing curbs, stairs & raised edges',
+    '    if (stepLift > 0.01 && legHip > 0.001) {',
+    '      float leadStep = sideSign * sign(sin(uAction.y) + 0.001) >= 0.0 ? 1.0 : 0.22;',
+    '      float stAng = stepLift * 0.62 * leadStep * legHip;',
+    '      float stHp = p.y - 0.34;',
+    '      float stC = cos(stAng), stS = sin(stAng);',
+    '      p.yz = vec2(0.34 + stHp * stC - p.z * stS, stHp * stS + p.z * stC);',
+    '    }',
+    '    // Free arms swinging naturally in opposition with subtle elbow curl & slope balance',
+    '    float armMask = smoothstep(0.098, 0.138, abs(p.x)) * (1.0 - smoothstep(0.55, 0.61, p.y));',
+    '    float forearmMask = armMask * (1.0 - smoothstep(0.38, 0.48, p.y));',
+    '    float armSw = sin(uAction.y) * (-sideSign);',
+    '    p.z -= (0.082 + max(0.0, slopeP) * 0.06) * walkAmt * armSw * armMask;',
+    '    p.y += 0.024 * walkAmt * max(0.0, armSw) * forearmMask;',
+    '    // Arms widen slightly for balance when descending steep slopes or stepping onto curbs',
+    '    float balanceFlare = (max(0.0, -slopeP) * 0.38 + stepLift * 0.24 + abs(slopeR) * 0.32) * (1.0 - air);',
+    '    if (balanceFlare > 0.005 && armMask > 0.001) {',
+    '      vec2 bSh = vec2(sideSign * 0.104, 0.558);',
+    '      vec2 bRel = p.xy - bSh;',
+    '      float bAng = sideSign * balanceFlare * armMask;',
+    '      float bC = cos(bAng), bS = sin(bAng);',
+    '      p.xy = bSh + vec2(bRel.x * bC - bRel.y * bS, bRel.x * bS + bRel.y * bC);',
+    '    }',
+    '    // Subtle contralateral hip/shoulder counter-rotation while walking',
+    '    float twist = 0.095 * walkAmt * sin(uAction.y) * smoothstep(0.32, 0.60, p.y);',
+    '    float tc = cos(twist), ts = sin(twist);',
+    '    p.xz = mat2(tc, ts, -ts, tc) * p.xz;',
+    '    // Terrain slope torso lean (lean forward going uphill, lean back slightly going downhill)',
+    '    p.z -= (slopeP * 0.22 + stepLift * 0.045) * upper;',
+    '    p.x += slopeR * 0.08 * upper;',
+    '    // Joyful walk bounce',
+    '    p.y += 0.022 * walkAmt * abs(sin(uAction.y)) * smoothstep(0.24, 0.36, p.y);',
+    '    // === 5-Phase Real Humanoid Jump (Rigid Joint Rotations: Zero Limb Distortion!) ===',
+    '    float launch = air * smoothstep(0.2, 2.8, vy);',
+    '    float apex = air * (1.0 - smoothstep(0.0, 2.6, abs(vy)));',
+    '    float fall = air * smoothstep(0.2, 2.8, -vy);',
+    '    float crouch = max(0.0, -sq);',
+    '    float stretch = max(0.0, sq);',
+    '    // 1) Volume-preserving squash & stretch around center of mass',
+    '    float yScale = 1.0 - 0.14 * crouch + 0.08 * stretch + 0.03 * launch;',
+    '    float xzScale = 1.0 / sqrt(max(0.78, yScale));',
+    '    p.y *= yScale;',
+    '    p.xz *= xzScale;',
+    '    // 2) Anticipation & elastic landing knee bend + gentle forward torso lean',
+    '    float kneeBendZ = crouch * (smoothstep(0.04, 0.21, p.y) - smoothstep(0.21, 0.35, p.y));',
+    '    p.z -= 0.082 * kneeBendZ;',
+    '    p.z -= 0.062 * crouch * smoothstep(0.34, 0.88, p.y);',
+    '    // 3) Mid-air rigid hip/knee articulation (preserves shin/thigh length cleanly!)',
+    '    float legLead = sideSign > 0.0 ? 1.0 : 0.45;',
+    '    float thighAng = (launch * 0.46 + apex * 0.62 - fall * 0.16) * legLead;',
+    '    if (legHip > 0.001 && abs(thighAng) > 0.001) {',
+    '      float hp = p.y - 0.33;',
+    '      float ca = cos(thighAng * legHip), sa = sin(thighAng * legHip);',
+    '      p.yz = vec2(0.33 + hp * ca - p.z * sa, hp * sa + p.z * ca);',
+    '    }',
+    '    float kneeAng = (launch * 0.52 + apex * 0.85 + fall * 0.18) * legLead;',
+    '    if (shinMask > 0.001 && abs(kneeAng) > 0.001) {',
+    '      float kp = p.y - 0.195;',
+    '      float kc = cos(-kneeAng * shinMask), ks = sin(-kneeAng * shinMask);',
+    '      p.yz = vec2(0.195 + kp * kc - p.z * ks, kp * ks + p.z * kc);',
+    '    }',
+    '    // 4) Rigid shoulder rotation so arms NEVER flatten or shrink in mid-air!',
+    '    if (armMask > 0.001) {',
+    '      vec2 sh = vec2(sideSign * 0.104, 0.558);',
+    '      vec2 rXY = p.xy - sh;',
+    '      float flareAng = sideSign * (crouch * 0.28 + launch * 0.72 + apex * 1.12 + fall * 0.96) * armMask;',
+    '      float fc = cos(flareAng), fs = sin(flareAng);',
+    '      p.xy = sh + vec2(rXY.x * fc - rXY.y * fs, rXY.x * fs + rXY.y * fc);',
+    '      vec2 rYZ = vec2(p.y - sh.y, p.z);',
+    '      float pitchAng = (crouch * -0.45 + launch * 0.65 + apex * 0.25 - fall * 0.18) * armMask;',
+    '      float pc = cos(pitchAng), ps = sin(pitchAng);',
+    '      p.yz = vec2(sh.y + rYZ.x * pc - rYZ.y * ps, rYZ.x * ps + rYZ.y * pc);',
+    '    }',
+    '    // Subtle joyful forward pitch on launch & tuck',
+    '    float airLean = (launch * 0.048 + apex * 0.032 - fall * 0.022);',
+    '    p.z -= airLean * smoothstep(0.32, 0.88, p.y);',
     '  }',
     '  return uPose.xyz + orient(p) * uAction.w;',
     '}'
@@ -11262,6 +12359,8 @@
     'uniform sampler2D uStone;',
     'uniform vec3 uEye;',
     'uniform vec4 uInspect;',
+    'uniform vec4 uCutaway;',
+    'uniform vec4 uCutawayShape;',
     'uniform vec3 uSkyBg;',
     'uniform vec3 uSkyMid;',
     'uniform vec3 uSkyHorizon;',
@@ -11270,6 +12369,15 @@
     'uniform float uNightBlend;',
     'uniform float uTime;',
     'void main() {',
+    '  if (uCutaway.w > 0.5 && vWorldPos.y > uCutaway.z) {',
+    '    vec2 dCut = vWorldPos.xz - uCutaway.xy;',
+    '    if (uCutaway.w > 1.5) {',
+    '      if (length(dCut) < uCutawayShape.z) discard;',
+    '    } else {',
+    '      vec2 pLoc = mat2(uCutawayShape.x, -uCutawayShape.y, uCutawayShape.y, uCutawayShape.x) * dCut;',
+    '      if (abs(pLoc.x) < uCutawayShape.z && abs(pLoc.y) < uCutawayShape.w) discard;',
+    '    }',
+    '  }',
     '  if (abs(vMatFlag - 4.0) < 0.5 || abs(vMatFlag - 7.0) < 0.5) {',
     // Briefly part foliage on the sight line when inspecting an animal.
     '    if (uInspect.w > 0.0 && vMatFlag < 4.5) {',
@@ -11501,9 +12609,20 @@
     '  }',
     '  vec3 n = normalize(vNormal);',
     '  float ndl = max(dot(n, normalize(uSunDir)), 0.0);',
-    '  // Stylized isomap.app crisp 3-tone architectural shading + soft hemisphere fill',
-    '  float stepped = smoothstep(0.05, 0.25, ndl) * 0.45 + smoothstep(0.45, 0.75, ndl) * 0.40;',
-    '  float hemi = 0.42 + 0.20 * clamp(n.y, -1.0, 1.0);',
+    '  // Smooth organic character subsurface & soft fabric wrap-lighting (vMatFlag < -0.5) vs crisp 3-tone architectural shading',
+    '  float stepped;',
+    '  float hemi;',
+    '  vec3 rimAdd = vec3(0.0);',
+    '  if (vMatFlag < -0.5) {',
+    '    float wrapDiff = clamp((dot(n, normalize(uSunDir)) + 0.42) / 1.42, 0.0, 1.0);',
+    '    stepped = smoothstep(0.0, 1.0, wrapDiff) * 0.68;',
+    '    hemi = 0.58 + 0.15 * clamp(n.y, -0.42, 1.0);',
+    '    float rim = pow(1.0 - max(dot(n, normalize(uEye - vWorldPos)), 0.0), 2.5);',
+    '    rimAdd = mix(vec3(0.09, 0.11, 0.14), uSkyHorizon * 0.22, uTwilightGlow * 0.78) * rim * (1.0 - uNightBlend * 0.65);',
+    '  } else {',
+    '    stepped = smoothstep(0.05, 0.25, ndl) * 0.45 + smoothstep(0.45, 0.75, ndl) * 0.40;',
+    '    hemi = 0.42 + 0.20 * clamp(n.y, -1.0, 1.0);',
+    '  }',
     '  vec3 baseCol = vColor.rgb;',
     '  if (vMatFlag > 0.5 && vMatFlag < 1.5) {',
     '    float shimmer = 0.08 * sin(vWorldPos.x * 4.0 + vWorldPos.z * 3.5 + uTime * 3.2);',
@@ -11511,7 +12630,7 @@
     '    baseCol = mix(baseCol, baseCol * 0.65 + uSkyMid * 0.42, uTwilightGlow * 0.34) + pondTint * shimmer;',
     '  }',
     '  vec3 dayHemi = mix(vec3(0.88, 0.93, 1.0), mix(uSkyMid, uSkyHorizon, 0.35), uTwilightGlow * 0.42);',
-    '  vec3 lit = baseCol * (hemi * mix(dayHemi, vec3(0.32, 0.38, 0.58), uNightBlend * (1.0 - uTwilightGlow * 0.42)) + stepped * uSunColor);',
+    '  vec3 lit = baseCol * (hemi * mix(dayHemi, vec3(0.32, 0.38, 0.58), uNightBlend * (1.0 - uTwilightGlow * 0.42)) + stepped * uSunColor) + rimAdd;',
     '  gl_FragColor = vec4(lit, vColor.a);',
     '}'
   ].join('\n');
@@ -11523,16 +12642,31 @@
     'attribute vec4 aColor;',
     'uniform mat4 uViewProj;',
     'varying vec4 vColor;',
+    'varying highp vec3 vWorldPos;',
     'void main() {',
     '  vColor = aColor;',
-    '  gl_Position = uViewProj * vec4(uOrigin.w > 0.0 ? moveBody(aPos) : aPos, 1.0);',
+    '  vec3 wp = uOrigin.w > 0.0 ? moveBody(aPos) : aPos;',
+    '  vWorldPos = wp;',
+    '  gl_Position = uViewProj * vec4(wp, 1.0);',
     '}'
   ].join('\n');
 
   var LINE_FRAG_SRC = [
-    'precision mediump float;',
+    'precision highp float;',
     'varying vec4 vColor;',
+    'varying highp vec3 vWorldPos;',
+    'uniform vec4 uCutaway;',
+    'uniform vec4 uCutawayShape;',
     'void main() {',
+    '  if (uCutaway.w > 0.5 && vWorldPos.y > uCutaway.z) {',
+    '    vec2 dCut = vWorldPos.xz - uCutaway.xy;',
+    '    if (uCutaway.w > 1.5) {',
+    '      if (length(dCut) < uCutawayShape.z) discard;',
+    '    } else {',
+    '      vec2 pLoc = mat2(uCutawayShape.x, -uCutawayShape.y, uCutawayShape.y, uCutawayShape.x) * dCut;',
+    '      if (abs(pLoc.x) < uCutawayShape.z && abs(pLoc.y) < uCutawayShape.w) discard;',
+    '    }',
+    '  }',
     '  gl_FragColor = vColor;',
     '}'
   ].join('\n');
@@ -11712,8 +12846,8 @@
       gl.uniform1i(gl.getUniformLocation(triProg, 'uStone'), 1);
       gl.activeTexture(gl.TEXTURE0);
       lineProg = createProgram(gl, LINE_VERT_SRC, LINE_FRAG_SRC);
-      triLoc = locations(triProg, 'aPos aNormal aColor aMatFlag uViewProj uEye uInspect uSunDir uSunColor uSkyBg uSkyMid uSkyHorizon uSunGlow uTwilightGlow uNightBlend uTime uHeartbeat uOrigin uPose uAction');
-      lineLoc = locations(lineProg, 'aPos aColor uViewProj uOrigin uPose uAction');
+      triLoc = locations(triProg, 'aPos aNormal aColor aMatFlag uViewProj uEye uInspect uCutaway uCutawayShape uSunDir uSunColor uSkyBg uSkyMid uSkyHorizon uSunGlow uTwilightGlow uNightBlend uTime uHeartbeat uOrigin uPose uAction uJump uTopo');
+      lineLoc = locations(lineProg, 'aPos aColor uViewProj uCutaway uCutawayShape uOrigin uPose uAction uJump uTopo');
       triBuf = gl.createBuffer();
       lineBuf = gl.createBuffer();
       gl.enable(gl.DEPTH_TEST);
@@ -11762,6 +12896,77 @@
     var creatureWalkPhase = 0;
     var creatureJumpY = 0;
     var creatureJumpVy = 0;
+    var explorerJumpAnim = { airBlend: 0, windupSec: 0, windupVy: 0, landPulse: 0, stretchPulse: 0, hopCooldown: 0 };
+    var explorerTopo = {
+      surface: 'grass', // 'path' | 'deck' | 'stairs' | 'grass' | 'slope'
+      onPath: 0,
+      slopePitch: 0,
+      slopeRoll: 0,
+      stepKneeLift: 0,
+      lastStepDelta: 0
+    };
+
+    function isNearStoneWalkway(wx, wz, padM) {
+      var thrSq = padM * padM;
+      for (var pi = 0; pi < STONE_WALKWAY_POLYLINES.length; pi++) {
+        var poly = STONE_WALKWAY_POLYLINES[pi];
+        for (var si = 0; si < poly.length - 1; si++) {
+          if (distToSegmentSq(wx, wz, poly[si][0], poly[si][1], poly[si + 1][0], poly[si + 1][1]) <= thrSq) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function classifyTopologySurface(wx, wz, fl, slopeAbs) {
+      if (fl > 0) return { kind: 'deck', onPath: 1 };
+      if (evaluateStoneCarRampSurfaceY(wx, wz) !== null) return { kind: 'stairs', onPath: 1 };
+      if (isNearStoneWalkway(wx, wz, 0.78)) return { kind: 'path', onPath: 1 };
+      if ((wx >= 101.6 && wx <= 107.85 && wz >= 5.3 && wz <= 20.75) ||
+          Math.hypot(wx - 100.15, wz - 18.85) <= 1.92 ||
+          Math.hypot(wx - 66.00, wz - 22.55) <= 2.30) {
+        return { kind: 'deck', onPath: 1 };
+      }
+      var shopT = buildingLocal(SCANNED_ATELIE, wx, wz);
+      if ((shopT.x >= -3.72 && shopT.x <= 4.88 && Math.abs(shopT.z) <= 3.88) ||
+          (shopT.x >= -6.28 && shopT.x < -3.72 && shopT.z >= -3.62 && shopT.z <= 0.12)) {
+        return { kind: 'deck', onPath: 1 };
+      }
+      var cotT = buildingLocal(SCANNED_EXTERIOR_ZONES.casinha, wx, wz);
+      if (insideCasinha(cotT) || (cotT.x >= -5.85 && cotT.x < -4.10 && Math.abs(cotT.z) <= 3.85)) {
+        return { kind: 'deck', onPath: 1 };
+      }
+      if (slopeAbs > 0.14) return { kind: 'slope', onPath: 0 };
+      return { kind: 'grass', onPath: 0 };
+    }
+
+    function updateExplorerTopology(dtSec) {
+      if (!creatureProfile || creatureProfile.id !== 'explorer') {
+        explorerTopo.stepKneeLift = 0;
+        explorerTopo.slopePitch = 0;
+        explorerTopo.slopeRoll = 0;
+        return;
+      }
+      var wx = walkState.x, wz = walkState.z, yaw = walkState.yawRad;
+      var fx = Math.sin(yaw), fz = -Math.cos(yaw);
+      var rx = Math.cos(yaw), rz = Math.sin(yaw);
+      var fl = walkState.floorLevel || 0;
+      var yFwd = resolveWalkerFloorY(wx + fx * 0.34, wz + fz * 0.34);
+      var yBack = resolveWalkerFloorY(wx - fx * 0.34, wz - fz * 0.34);
+      var yRight = resolveWalkerFloorY(wx + rx * 0.26, wz + rz * 0.26);
+      var yLeft = resolveWalkerFloorY(wx - rx * 0.26, wz - rz * 0.26);
+      var targetPitch = clamp(Math.atan2(yFwd - yBack, 0.68), -0.52, 0.52);
+      var targetRoll = clamp(Math.atan2(yRight - yLeft, 0.52), -0.36, 0.36);
+      var blend = Math.min(1, dtSec * 8.5);
+      explorerTopo.slopePitch += (targetPitch - explorerTopo.slopePitch) * blend;
+      explorerTopo.slopeRoll += (targetRoll - explorerTopo.slopeRoll) * blend;
+      explorerTopo.stepKneeLift = Math.max(0, explorerTopo.stepKneeLift - dtSec * 2.8);
+      if (explorerJumpAnim.hopCooldown > 0) explorerJumpAnim.hopCooldown = Math.max(0, explorerJumpAnim.hopCooldown - dtSec);
+      var surfInfo = classifyTopologySurface(wx, wz, fl, Math.max(Math.abs(targetPitch), Math.abs(targetRoll)));
+      explorerTopo.surface = surfInfo.kind;
+      explorerTopo.onPath = surfInfo.onPath;
+    }
     var creatureClimbY = 0;
     var creatureIsClimbing = false;
     var creatureVertInput = 0; // +1 hold Space/Up (fly high), -1 hold Shift/Down (descend)
@@ -11784,10 +12989,105 @@
     var mayaIdleTimer = 0;
     var mayaLastActivity = '';
     var thirdPersonMode = false;
+    var explorerOutfit = 'bear-jacket';
     var playerBodyYaw = null;
+    var droneCamY = null;
     var walkGroundYSmoothed = null;
     var showConstellations = false;
     var opticalZoom = 1.0;
+    var opticsTargetLockId = '';
+    var suppressedHudTargetId = '';
+    var perchRestActive = false;
+    var cutawayFloorMode = 'auto'; // 'auto' | 'roof' | 'loft' | 'main' | 'porao'
+    var arenaConfinement = null;   // { x, z, radiusM, elevatedTop3d } when locked inside Mandala 3D Arena!
+    var wallMandala3dAngle = 0;
+    var wallMandala3dVel = 0.14;
+    var wallMandala3dOverride = null;
+
+    function computeActiveCutaway() {
+      var off = { cut: [HOUSE_ORIGIN_X, HOUSE_ORIGIN_Z, 99.0, 0.0], shape: [1.0, 0.0, 0.0, 0.0], kind: 'none', hideLoftStairs: false };
+      if (cameraMode !== 'isometric' || cutawayFloorMode === 'roof') return off;
+      var tx = isoState.targetX, tz = isoState.targetZ;
+      var effHalfH = isoState.orthoHalfH / Math.max(1.0, opticalZoom);
+      var forced = cutawayFloorMode !== 'auto';
+
+      // Candidate covered structures in Diorama mode: Casa A-Frame, Ateliê, Casinha, Domo 6m, and Domo das Telhas Antigas 5m!
+      var hLoc = toHouseLocal(tx, tz);
+      var dHouse = (Math.abs(hLoc.lx) < 10.5 && hLoc.lz > -12.5 && hLoc.lz < 11.5)
+        ? Math.hypot(Math.max(0, Math.abs(hLoc.lx) - 3.5), Math.max(0, Math.abs(hLoc.lz) - 6.8))
+        : Infinity;
+      var dAtelie = Math.hypot(tx - 63.30, tz - 10.90);
+      var dCasinha = Math.hypot(tx - 79.35, tz - 9.75);
+      var dDome6 = Math.hypot(tx - 100.15, tz - 18.85);
+      var dTileDome = Math.hypot(tx - 66.00, tz - 22.55);
+
+      var bestKind = 'none', bestScore = Infinity;
+      if (dHouse < 8.5 && (forced || effHalfH < 15.5) && dHouse < bestScore) { bestKind = 'house'; bestScore = dHouse; }
+      if (dAtelie < 9.5 && (forced || effHalfH < 14.8) && (dAtelie - 1.0) < bestScore) { bestKind = 'atelie'; bestScore = dAtelie - 1.0; }
+      if (dCasinha < 8.2 && (forced || effHalfH < 13.8) && (dCasinha - 0.8) < bestScore) { bestKind = 'casinha'; bestScore = dCasinha - 0.8; }
+      if (dDome6 < 6.8 && (forced || effHalfH < 12.8) && (dDome6 - 0.6) < bestScore) { bestKind = 'dome6'; bestScore = dDome6 - 0.6; }
+      if (dTileDome < 6.2 && (forced || effHalfH < 12.2) && (dTileDome - 0.6) < bestScore) { bestKind = 'tiledome'; bestScore = dTileDome - 0.6; }
+
+      // If user explicitly clicked 2º / 1º / Porão while looking elsewhere, default to Casa A-Frame cutaway
+      if (bestKind === 'none' && forced) bestKind = 'house';
+      if (bestKind === 'none') return off;
+
+      if (bestKind === 'house') {
+        var hCutY = 9.35;
+        if (cutawayFloorMode === 'porao') hCutY = 4.85;
+        else if (cutawayFloorMode === 'main') hCutY = 7.10;
+        else if (cutawayFloorMode === 'loft') hCutY = 9.35;
+        else {
+          hCutY = effHalfH >= 11.5 ? 9.35 : (effHalfH >= 6.2 ? 7.10 : 4.85);
+        }
+        var hCenter = fromHouseLocal(0, -0.40);
+        return {
+          cut: [hCenter.x, hCenter.z, hCutY, 1.0],
+          shape: [HOUSE_COS, HOUSE_SIN, 4.60, 7.95],
+          kind: 'house',
+          // Remove 1st->2nd floor Tansu staircase & its 16 steel cables whenever 2nd floor is cut away!
+          hideLoftStairs: hCutY < 8.0
+        };
+      }
+      if (bestKind === 'atelie') {
+        var aYaw = 0.475, aCos = Math.cos(aYaw), aSin = Math.sin(aYaw);
+        var aY = computeTerrainElevation(63.75, 10.90);
+        // Center shifted by lx = -0.70m to cover main workshop + NW stained-glass lutherie alcove!
+        return {
+          cut: [63.75 - 0.70 * aCos, 10.90 - 0.70 * aSin, aY + 2.58, 1.0],
+          shape: [aCos, aSin, 6.05, 4.60],
+          kind: 'atelie',
+          hideLoftStairs: false
+        };
+      }
+      if (bestKind === 'casinha') {
+        var cZone = SCANNED_EXTERIOR_ZONES.casinha;
+        var cYaw = cZone.yaw;
+        var cY = computeTerrainElevation(cZone.center.x, cZone.center.z);
+        return {
+          cut: [cZone.center.x, cZone.center.z, cY + 1.96, 1.0],
+          shape: [Math.cos(cYaw), Math.sin(cYaw), 4.55, 3.85],
+          kind: 'casinha',
+          hideLoftStairs: false
+        };
+      }
+      if (bestKind === 'dome6') {
+        var dmY = computeTerrainElevation(100.15, 18.85);
+        return {
+          cut: [100.15, 18.85, dmY + 1.48, 2.0],
+          shape: [1.0, 0.0, 3.35, 3.35],
+          kind: 'dome6',
+          hideLoftStairs: false
+        };
+      }
+      var tdY = computeTerrainElevation(66.00, 22.55);
+      return {
+        cut: [66.00, 22.55, tdY + 1.42, 2.0],
+        shape: [1.0, 0.0, 2.95, 2.95],
+        kind: 'tiledome',
+        hideLoftStairs: false
+      };
+    }
 
     function computeMoonState(sun, dateStr) {
       var d = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) ? new Date(dateStr + 'T00:00:00Z') : new Date('2026-12-23T00:00:00Z');
@@ -11974,6 +13274,7 @@
     }
 
     function enterMoveMode(explicitTarget) {
+      if (typeof document !== 'undefined' && document.body && document.body.classList.contains('is-game-mode')) return false;
       var pick = explicitTarget || hoveredTarget || closestTarget;
       closeLens();
       if (pick && grabMoveTarget(pick)) return true;
@@ -12198,6 +13499,7 @@
         for (var old of meshCache.animals) previous.set(meshCache.pickTargets[old.target].id, old);
       }
       for (var a of mesh.animals) {
+        if (a.mode === 'explorer') continue;
         var id = mesh.pickTargets[a.target].id;
         var prior = previous.get(id);
         if (prior && prior.duration === a.duration && prior.legs.length === a.legs.length) {
@@ -12266,7 +13568,7 @@
       if (!workerFailed && window.Worker && optLm === window.LoteManager) {
         try {
           if (!worker) {
-            worker = new Worker('/lote/mesh-worker.js?v=74');
+            worker = new Worker('/lote/mesh-worker.js?v=80');
             worker.onmessage = function (e) {
               building = false;
               if (!meshDirty && !contextLost) acceptWorld(e.data);
@@ -12299,6 +13601,7 @@
 
     function matchesPlayerCreature(a, cid) {
       if (!a || !cid) return false;
+      if (cid === 'explorer') return a.mode === 'explorer' && a.outfit === explorerOutfit;
       if (cid === 'maya') return a.mode === 'dog';
       if (cid === 'butterfly') return a.kind === 'butterfly';
       if (cid === 'bee') return a.kind === 'bee';
@@ -12316,19 +13619,35 @@
       var activeCid = (thirdPersonMode && cameraMode === 'walk' && creatureProfile && !mayaRide.active) ? creatureProfile.id : null;
       var claimedPlayerMesh = false;
       for (var a of meshCache.animals) {
+        if (!Number.isFinite(a.baseScale)) a.baseScale = a.scale || 1.0;
         var isPlayerAvatar = activeCid && !claimedPlayerMesh && matchesPlayerCreature(a, activeCid);
         a.isPlayerAvatar = Boolean(isPlayerAvatar);
-        a.sleeping = isPlayerAvatar ? false : !isAnimalActiveAtHour(a, curHour);
+        if (!isPlayerAvatar) {
+          a.scale = a.baseScale;
+        }
+        if (a.mode === 'explorer') {
+          a.hidden = !isPlayerAvatar;
+          a.sleeping = false;
+        } else {
+          a.hidden = false;
+          a.sleeping = isPlayerAvatar ? false : !isAnimalActiveAtHour(a, curHour);
+        }
         var target = meshCache.pickTargets[a.target];
         var examining = lens ? target === lens.target : target.id === inspectedId && animationTime < inspectUntil;
         if (examining) inspection = target;
+        if (a.mode === 'explorer' && !isPlayerAvatar) {
+          a.hideForOptics = false;
+          continue;
+        }
         if (isPlayerAvatar) {
           claimedPlayerMesh = true;
+          var mScale = clamp(Number(creatureProfile && creatureProfile.modelScale) || 1.0, 0.5, 16.0);
+          a.scale = a.baseScale * mScale;
           var pGround = walkGroundYSmoothed !== null ? walkGroundYSmoothed : resolveWalkerFloorY(walkState.x, walkState.z);
           var pEyeOff = Math.max(0.02, Number(creatureProfile.eyeHeightM) || 0.25);
           a.x = walkState.x;
           a.z = walkState.z;
-          a.y = pGround + creatureClimbY + creatureJumpY + (a.mode === 'bird' || a.mode === 'pollinator' ? pEyeOff * 0.45 : 0);
+          a.y = pGround + creatureClimbY + creatureJumpY + (a.mode === 'bird' || a.mode === 'pollinator' ? (perchRestActive ? 0.04 : pEyeOff * 0.45) : 0);
           // Only turn player creature body when actively moving — dragging the mouse orbits around Maya freely!
           if (playerBodyYaw === null) {
             playerBodyYaw = walkState.yawRad;
@@ -12339,11 +13658,14 @@
             playerBodyYaw += pDiff * Math.min(1, dt * 8.5);
           }
           a.yaw = playerBodyYaw + (PLAYER_YAW_OFFSET[activeCid] || 0);
-          a.effort = walking ? (activeCid === 'caterpillar' ? 1.15 : 0.72) : (activeCid === 'butterfly' || activeCid === 'bee' || activeCid === 'toucan' ? 0.45 : 0.0);
+          a.effort = perchRestActive ? 0.06 : (walking ? (activeCid === 'caterpillar' ? 1.15 : (activeCid === 'toad' ? 1.0 : 0.72)) : (activeCid === 'butterfly' || activeCid === 'bee' || activeCid === 'toucan' ? 0.45 : 0.0));
           if (activeCid === 'caterpillar') {
             // Add lively caterpillar inching crawl wave even at slow speed!
             a.y += walking ? Math.abs(Math.sin(animationTime * 7.5)) * 0.012 : 0.008;
-          } else if (activeCid === 'butterfly') {
+          } else if (activeCid === 'toad' && walking && creatureJumpY <= 0.01) {
+            // Real synchronized 3D Toad hop arc when walking under steady drone camera!
+            a.y += Math.abs(Math.sin(creatureWalkPhase * 7.5)) * 0.14;
+          } else if (activeCid === 'butterfly' && !perchRestActive) {
             // Keep butterfly centered cleanly in upper-middle third of 3rd-person view!
             a.y += 0.28 + Math.sin(animationTime * 4.2) * 0.06;
           }
@@ -12378,6 +13700,10 @@
           mayaLastActivity = a.activity;
         } else {
           wildlife.advance(a, (examining || a.sleeping) ? 0 : dt);
+          if (a.sleeping) {
+            a.effort = 0;
+            a.activity = 'em repouso';
+          }
           if (a.mode === 'dog' && a.effort < 0.12) {
             mayaIdleTimer += dt;
             if (mayaIdleTimer > 6.0) {
@@ -12414,19 +13740,77 @@
         target.activity = a.activity;
         target.pollinations = a.visits;
       }
+      // Smooth Binoculars Bird/Fauna Target-Lock tracking: gently keeps locked fauna centered as you approach slowly!
+      if (opticsTargetLockId && opticalZoom > 1.05 && meshCache && Array.isArray(meshCache.pickTargets)) {
+        var lockTg = null;
+        for (var lti = 0; lti < meshCache.pickTargets.length; lti++) {
+          var candTg = meshCache.pickTargets[lti];
+          if (candTg && candTg.id === opticsTargetLockId) { lockTg = candTg; break; }
+        }
+        if (lockTg && Number.isFinite(lockTg.x) && Number.isFinite(lockTg.z)) {
+          if (cameraMode === 'walk') {
+            var lDx = lockTg.x - walkState.x;
+            var lDz = lockTg.z - walkState.z;
+            var lHoriz = Math.hypot(lDx, lDz);
+            if (lHoriz > 0.25) {
+              var wantLockYaw = Math.atan2(lDx, -lDz);
+              var dLockYaw = wantLockYaw - walkState.yawRad;
+              while (dLockYaw > Math.PI) dLockYaw -= Math.PI * 2;
+              while (dLockYaw < -Math.PI) dLockYaw += Math.PI * 2;
+              var curGround = walkGroundYSmoothed !== null ? walkGroundYSmoothed : resolveWalkerFloorY(walkState.x, walkState.z);
+              var curEyeH = curGround + (creatureEyeY || walkState.eyeOffset || 1.65) + creatureClimbY + creatureJumpY;
+              var lockY = Number.isFinite(lockTg.bodyY) ? (lockTg.bodyY + 0.08) : (lockTg.y || curEyeH);
+              var wantLockPitch = clamp(Math.atan2(lockY - curEyeH, lHoriz), -1.35, 1.35);
+              var blendLock = Math.min(1, Math.max(0.08, dt * 6.5));
+              walkState.yawRad += dLockYaw * blendLock;
+              walkState.pitchRad += (wantLockPitch - walkState.pitchRad) * blendLock;
+              sceneChanged = true;
+            }
+          } else if (cameraMode === 'isometric') {
+            var bIso = Math.min(1, Math.max(0.08, dt * 5.0));
+            isoState.targetX += (lockTg.x - isoState.targetX) * bIso;
+            isoState.targetZ += (lockTg.z - isoState.targetZ) * bIso;
+            sceneChanged = true;
+          }
+        }
+      }
     }
 
     function pose(loc, a) {
       if (!a) {
         gl.uniform4f(loc.uOrigin, 0, 0, 0, 0);
+        if (loc.uJump) gl.uniform4f(loc.uJump, 0, 0, 0, 0);
+        if (loc.uTopo) gl.uniform4f(loc.uTopo, 0, 0, 0, 1);
         return;
       }
-      var type = a.mode === 'dog' ? 5 : a.mode === 'crawl' ? 2 : a.mode === 'web' ? 3 : a.mode === 'walk' ? 4 : 1;
-      var rate = a.mode === 'bird' ? 16 : a.mode === 'dog' ? 13 : a.mode === 'crawl' ? 5 : a.kind === 'bee' ? 31 : 11;
+      var type = a.mode === 'explorer' ? 6 : a.mode === 'dog' ? 5 : a.mode === 'crawl' ? 2 : a.mode === 'web' ? 3 : a.mode === 'walk' ? 4 : 1;
+      var rate = a.mode === 'explorer' ? 9.5 : a.mode === 'bird' ? 16 : a.mode === 'dog' ? 13 : a.mode === 'crawl' ? 7.5 : a.kind === 'bee' ? 31 : 11;
       gl.uniform4f(loc.uOrigin, a.home.x, a.home.y, a.home.z, type);
       gl.uniform4f(loc.uPose, a.x, a.y, a.z, a.yaw);
       var clock = lens && meshCache.pickTargets[a.target] === lens.target ? lens.time : animationTime;
       gl.uniform4f(loc.uAction, a.effort, clock * rate + a.seed * 6.28, a.pollen ? 1 : 0, a.scale);
+      if (loc.uJump) {
+        if (a.mode === 'explorer') {
+          var sqNow = 0;
+          if (explorerJumpAnim.windupSec > 0) {
+            sqNow = -0.82 * Math.sin((1.0 - explorerJumpAnim.windupSec / 0.085) * Math.PI * 0.5);
+          } else if (explorerJumpAnim.landPulse > 0.01) {
+            sqNow = -0.92 * explorerJumpAnim.landPulse;
+          } else if (explorerJumpAnim.stretchPulse > 0.01) {
+            sqNow = 0.72 * explorerJumpAnim.stretchPulse;
+          }
+          gl.uniform4f(loc.uJump, creatureJumpY, creatureJumpVy, explorerJumpAnim.airBlend, sqNow);
+        } else {
+          gl.uniform4f(loc.uJump, 0, 0, 0, 0);
+        }
+      }
+      if (loc.uTopo) {
+        if (a.mode === 'explorer') {
+          gl.uniform4f(loc.uTopo, explorerTopo.slopePitch, explorerTopo.slopeRoll, explorerTopo.stepKneeLift, explorerTopo.onPath);
+        } else {
+          gl.uniform4f(loc.uTopo, 0, 0, 0, 1);
+        }
+      }
     }
 
     var planes = new Float32Array(24);
@@ -12453,14 +13837,31 @@
       return thirdPersonMode;
     }
 
-    function drawTriangles(matrix) {
+    function drawTriangles(matrix, hideLoftStairs) {
       setPlanes(matrix);
       pose(triLoc, null);
       var start = 0, end = 0;
       for (var batch of meshCache.batches) {
         if (batch.walkOnly && cameraMode !== 'walk') continue;
+        if (batch.loftStairs && hideLoftStairs) continue;
+        var mw = batch.mandalaWheel;
+        if (mw) {
+          if (!inView(batch, batch.r)) continue;
+          if (end > start) gl.drawArrays(gl.TRIANGLES, start, end - start);
+          var mAng = wallMandala3dOverride !== null ? wallMandala3dOverride : wallMandala3dAngle;
+          gl.uniform4f(triLoc.uOrigin, mw.x, mw.y, mw.z, 7.0);
+          gl.uniform4f(triLoc.uPose, 0, 0, 0, mAng);
+          gl.uniform4f(triLoc.uAction, 0, 0, 0, 1.0);
+          if (triLoc.uJump) gl.uniform4f(triLoc.uJump, mw.nx, 0, mw.nz, 0);
+          gl.drawArrays(gl.TRIANGLES, batch.start, batch.end - batch.start);
+          pose(triLoc, null);
+          start = batch.end;
+          end = batch.end;
+          continue;
+        }
         var actor = batch.animal;
-        if (actor && (actor.sleeping || actor.hideForOptics)) {
+        // Keep resting/sleeping organisms (e.g. daytime moths & toads) visible in place instead of vanishing beneath their labels!
+        if (actor && (actor.hidden || actor.hideForOptics)) {
           if (end > start) gl.drawArrays(gl.TRIANGLES, start, end - start);
           start = batch.end;
           end = batch.end;
@@ -12484,18 +13885,32 @@
       if (end > start) gl.drawArrays(gl.TRIANGLES, start, end - start);
     }
 
-    function drawLines() {
+    function drawLines(hideLoftStairs) {
       pose(lineLoc, null);
+      var skipL = hideLoftStairs && meshCache.loftStairsLine && meshCache.loftStairsLine[1] > meshCache.loftStairsLine[0]
+        ? meshCache.loftStairsLine
+        : null;
+      function emitStaticLineSeg(seg0, seg1) {
+        if (seg1 <= seg0) return;
+        if (!skipL || seg1 <= skipL[0] || seg0 >= skipL[1]) {
+          gl.drawArrays(gl.LINES, seg0, seg1 - seg0);
+          return;
+        }
+        if (skipL[0] > seg0) gl.drawArrays(gl.LINES, seg0, skipL[0] - seg0);
+        if (seg1 > skipL[1]) gl.drawArrays(gl.LINES, skipL[1], seg1 - skipL[1]);
+      }
       var start = 0;
       for (var a of meshCache.animals) {
         if (a.line === a.lineEnd) continue;
-        if (a.line > start) gl.drawArrays(gl.LINES, start, a.line - start);
-        pose(lineLoc, a);
-        gl.drawArrays(gl.LINES, a.line, a.lineEnd - a.line);
-        pose(lineLoc, null);
+        if (a.line > start) emitStaticLineSeg(start, a.line);
+        if (!a.hidden && !a.hideForOptics) {
+          pose(lineLoc, a);
+          gl.drawArrays(gl.LINES, a.line, a.lineEnd - a.line);
+          pose(lineLoc, null);
+        }
         start = a.lineEnd;
       }
-      if (start < meshCache.lineVertexCount) gl.drawArrays(gl.LINES, start, meshCache.lineVertexCount - start);
+      if (start < meshCache.lineVertexCount) emitStaticLineSeg(start, meshCache.lineVertexCount);
     }
 
     function computeDomeBedSupportY(wx, wz) {
@@ -12512,19 +13927,95 @@
       return 0.40;
     }
 
+    function computeMicroSurfaceLiftY(wx, wz, fl) {
+      if (!creatureProfile || creatureProfile.canFly || creatureProfile.id === 'maya') return 0;
+      var lift = 0;
+      // 1) Bambu & Redes 3 Yoga Mats (bCx=105.0, bCz=10.0, bYaw=0.05 -> mats sit up to +0.034 m above 2.68 m deck!)
+      var bDx = wx - 105.0, bDz = wz - 10.0;
+      var bLx = bDx * 0.99875 + bDz * 0.04998;
+      var bLz = -bDx * 0.04998 + bDz * 0.99875;
+      if (Math.abs(bLz - (-1.55)) < 0.92) {
+        var matCenters = [-1.05, 0.0, 1.05];
+        for (var mi = 0; mi < 3; mi++) {
+          var mdx = Math.abs(bLx - matCenters[mi]);
+          var mdz = Math.abs(bLz - (-1.55));
+          if (mdx < 0.35 && mdz < 0.90) {
+            var edgeRamp = Math.min(clamp((0.35 - mdx) / 0.05, 0, 1), clamp((0.90 - mdz) / 0.05, 0, 1));
+            lift = Math.max(lift, 0.035 * edgeRamp);
+          }
+        }
+      }
+      // 2) Bambu & Redes Horizontal Hammock Wooden Rim Frame (lx in [-2.13, 0.03], lz in [1.11, 3.59])
+      if (bLx > -2.18 && bLx < 0.08 && bLz > 1.06 && bLz < 3.64) {
+        var onRim = (Math.abs(bLx - (-2.04)) < 0.13 || Math.abs(bLx - (-0.06)) < 0.13 || Math.abs(bLz - 1.20) < 0.13 || Math.abs(bLz - 3.50) < 0.13);
+        if (onRim) lift = Math.max(lift, 0.065);
+      }
+      // 3) Casa A-Frame 1st Floor NW Living Room Woven Rug (hl.lx in [-3.50, -0.85], hl.lz in [-6.28, -3.52] -> +0.015 m)
+      if ((fl || 0) === 2) {
+        var hlM = toHouseLocal(wx, wz);
+        if (hlM.lx > -3.54 && hlM.lx < -0.82 && hlM.lz > -6.30 && hlM.lz < -3.50) {
+          var rugRamp = Math.min(
+            clamp((hlM.lx - (-3.54)) / 0.05, 0, 1),
+            clamp((-0.82 - hlM.lx) / 0.05, 0, 1),
+            clamp((hlM.lz - (-6.30)) / 0.05, 0, 1),
+            clamp((-3.50 - hlM.lz) / 0.05, 0, 1)
+          );
+          lift = Math.max(lift, 0.015 * rugRamp);
+        }
+      }
+      // 4) Geodesic Dome Terracotta-Brick Mandala Rings (+0.018 m above mortar bed)
+      var dDm = Math.hypot(wx - 100.15, wz - 18.85);
+      if (dDm <= 1.79) lift = Math.max(lift, 0.018);
+      return lift;
+    }
+
     function resolveWalkerFloorY(wx, wz) {
       var surf = resolveWalkerSurface({ x: wx, z: wz, floorLevel: walkState.floorLevel });
       walkState.eyeOffset = surf.eyeOffset;
-      return surf.y;
+      return surf.y + computeMicroSurfaceLiftY(wx, wz, walkState.floorLevel);
     }
 
     function applyWalkerMove(rawNextX, rawNextZ) {
       inspectedId = '';
       if (lens) closeLens();
+      var clampedX = rawNextX, clampedZ = rawNextZ;
+      if (arenaConfinement && Number.isFinite(arenaConfinement.x) && Number.isFinite(arenaConfinement.z)) {
+        var cdx = clampedX - arenaConfinement.x;
+        var cdz = clampedZ - arenaConfinement.z;
+        var cDist = Math.hypot(cdx, cdz);
+        var maxR = Math.max(0.8, Number(arenaConfinement.radiusM) || 2.85);
+        if (cDist > maxR) {
+          clampedX = arenaConfinement.x + (cdx / cDist) * maxR;
+          clampedZ = arenaConfinement.z + (cdz / cDist) * maxR;
+        }
+      }
       var prevFl = walkState.floorLevel || 0;
-      var stepped = stepWalkerState(walkState, rawNextX, rawNextZ);
-      walkState.x = stepped.x;
-      walkState.z = stepped.z;
+      var moveState = Object.assign({}, walkState, { allowRimHop: Boolean(creatureProfile && creatureProfile.id === 'explorer' && creatureJumpY > 0.20) });
+      var stepped = stepWalkerState(moveState, clampedX, clampedZ);
+      var tx = stepped.x, tz = stepped.z;
+      if (creatureProfile && creatureProfile.id === 'explorer' && stepped.floorLevel === 0) {
+        var fpDx = tx - 70.0, fpDz = tz - 13.55;
+        var fpDist = Math.hypot(fpDx, fpDz);
+        if (fpDist < 0.92 && fpDist > 1e-4) {
+          tx = 70.0 + (fpDx / fpDist) * 0.92;
+          tz = 13.55 + (fpDz / fpDist) * 0.92;
+        }
+        if (meshCache && Array.isArray(meshCache.pickTargets)) {
+          for (var oti = 0; oti < meshCache.pickTargets.length; oti++) {
+            var ot = meshCache.pickTargets[oti];
+            if (!ot || ot.type !== 'plant') continue;
+            var tDx = tx - ot.x, tDz = tz - ot.z;
+            var tDist = Math.hypot(tDx, tDz);
+            var minR = 0.24;
+            if (tDist < minR && tDist > 1e-4) {
+              tx = ot.x + (tDx / tDist) * minR;
+              tz = ot.z + (tDz / tDist) * minR;
+            }
+          }
+        }
+      }
+      walkState.x = tx;
+      walkState.z = tz;
       walkState.floorLevel = stepped.floorLevel;
       walkState.eyeOffset = stepped.eyeOffset;
       if (stepped.floorLevel !== prevFl) {
@@ -12547,7 +14038,7 @@
             ? Math.abs(Math.sin(animationTime * 11.5)) * 0.055
             : 0;
           var rYaw = mayaRide.headingRad + mayaRide.lookOffsetRad;
-          var rPitch = clamp(walkState.pitchRad, -0.45, 0.45);
+          var rPitch = clamp(walkState.pitchRad, -0.95, 1.10);
           var rCosP = Math.cos(rPitch);
           if (thirdPersonMode) {
             // 3rd-person composite shot: see Maya trotting WITH your butterfly/ant perched on her head!
@@ -12581,7 +14072,9 @@
         if (walkGroundYSmoothed === null || Math.abs(rawGroundY - walkGroundYSmoothed) > 6.0) {
           walkGroundYSmoothed = rawGroundY;
         } else if (Math.abs(rawGroundY - walkGroundYSmoothed) > 0.004) {
-          walkGroundYSmoothed += (rawGroundY - walkGroundYSmoothed) * 0.18;
+          // Track UP steps/curbs tightly (0.58) so feet never sink inside curbs; smooth downward drops (0.28)!
+          var stepBlend = rawGroundY > walkGroundYSmoothed ? 0.58 : 0.28;
+          walkGroundYSmoothed += (rawGroundY - walkGroundYSmoothed) * stepBlend;
           sceneChanged = true;
         } else {
           walkGroundYSmoothed = rawGroundY;
@@ -12612,9 +14105,12 @@
           }
           var bedFloor = creatureProfile.canClimb ? computeDomeBedSupportY(walkState.x, walkState.z) : 0;
           if (bedFloor > 0 && creatureClimbY < bedFloor) creatureClimbY = bedFloor;
-          activeEyeOffset = Math.max(0.015, creatureEyeY + creatureClimbY + creatureJumpY + bob);
+          // In 3rd-person drone chase mode, keep the camera horizon steady while the creature visibly hops & crawls!
+          var camBob = thirdPersonMode ? 0 : bob;
+          var camJump = (thirdPersonMode && creatureProfile && !creatureProfile.canFly) ? (creatureJumpY * 0.18) : creatureJumpY;
+          activeEyeOffset = Math.max(0.015, creatureEyeY + creatureClimbY + camJump + camBob);
           fovZoom = Number(creatureProfile.fovZoom) || 1;
-          nearPlane = Math.max(0.01, Math.min(0.25, Number(creatureProfile.near) || 0.25));
+          nearPlane = Math.max(0.012, Math.min(0.25, Number(creatureProfile.near) || 0.25));
         }
         var eye = [walkState.x, groundY + activeEyeOffset, walkState.z];
         var cosP = Math.cos(walkState.pitchRad);
@@ -12628,31 +14124,67 @@
           eye = [eye[0] + Math.sin(walkState.yawRad) * 0.68, eye[1] + 0.20, eye[2] - Math.cos(walkState.yawRad) * 0.68];
         }
         var target = [eye[0] + dir[0], eye[1] + dir[1], eye[2] + dir[2]];
-        if (thirdPersonMode && !lens && opticalZoom <= 1.05) {
+        if (thirdPersonMode && arenaConfinement && arenaConfinement.elevatedTop3d && !lens) {
+          // Elevated 3rd-Person Top-Down 3D Arena View: frames the ENTIRE 3D Mandala turntable + hopping 3D Sapo Cururu!
+          var arCenterY = computeTerrainElevation(arenaConfinement.x, arenaConfinement.z) + 0.12;
+          target = [arenaConfinement.x, arCenterY, arenaConfinement.z];
+          var arPitch = clamp(walkState.pitchRad, -1.25, -0.38);
+          var arDist = 5.45;
+          var arHoriz = Math.cos(arPitch) * arDist;
+          var arUp = -Math.sin(arPitch) * arDist;
+          var arEyeX = arenaConfinement.x - Math.sin(walkState.yawRad) * arHoriz;
+          var arEyeZ = arenaConfinement.z + Math.cos(walkState.yawRad) * arHoriz;
+          var arGround = computeTerrainElevation(arEyeX, arEyeZ);
+          eye = [arEyeX, Math.max(arGround + 1.2, arCenterY + arUp), arEyeZ];
+          nearPlane = 0.08;
+        } else if (thirdPersonMode && !lens && opticalZoom <= 1.05) {
           var cid = (creatureProfile && creatureProfile.id) || 'ghost';
-          var chaseBack = cid === 'ant' ? 0.30
-            : cid === 'caterpillar' ? 0.36
-            : cid === 'toad' ? 0.62
+          var chaseBack = cid === 'ant' ? 0.34
+            : cid === 'caterpillar' ? 0.40
+            : cid === 'toad' ? 0.92
             : cid === 'bee' ? 0.95
             : cid === 'butterfly' ? 1.35
             : cid === 'maya' ? 2.15
+            : cid === 'explorer' ? 2.35
             : cid === 'toucan' ? 2.95
             : 2.35;
           var chaseUp = cid === 'ant' ? 0.14
             : cid === 'caterpillar' ? 0.18
-            : cid === 'toad' ? 0.26
+            : cid === 'toad' ? 0.46
             : cid === 'bee' ? 0.34
             : cid === 'butterfly' ? 0.16
             : cid === 'maya' ? 0.78
+            : cid === 'explorer' ? 0.56
             : cid === 'toucan' ? 0.92
             : 0.75;
-          target = [eye[0], eye[1] + (cid === 'butterfly' ? 0.26 : 0), eye[2]];
-          eye = [
-            target[0] - Math.sin(walkState.yawRad) * chaseBack,
-            Math.max(groundY + 0.04, target[1] + chaseUp - Math.sin(walkState.pitchRad) * chaseBack * 0.45),
-            target[2] + Math.cos(walkState.yawRad) * chaseBack
-          ];
-          nearPlane = Math.min(nearPlane, cid === 'ant' || cid === 'caterpillar' ? 0.015 : 0.08);
+          var minClearance = cid === 'ant' ? 0.08
+            : cid === 'caterpillar' ? 0.10
+            : cid === 'toad' ? 0.24
+            : 0.32;
+          var scaleChase = Math.pow(clamp(Number(creatureProfile && creatureProfile.modelScale) || 1.0, 0.6, 16.0), 0.52);
+          chaseBack *= scaleChase;
+          chaseUp *= scaleChase;
+          // Smooth drone altitude anchor so Toad hops cleanly inside frame without bouncing the horizon!
+          var wantDroneBaseY = groundY + (cid === 'butterfly' ? 0.26 : 0) + (creatureProfile && creatureProfile.canFly ? creatureJumpY : creatureClimbY + creatureJumpY * 0.16);
+          if (droneCamY === null || Math.abs(wantDroneBaseY - droneCamY) > 6.0) droneCamY = wantDroneBaseY;
+          else droneCamY += (wantDroneBaseY - droneCamY) * (cid === 'toad' ? 0.14 : 0.28);
+          var tBaseY = (cid === 'toad') ? (droneCamY + 0.08) : (eye[1] + (cid === 'butterfly' ? 0.26 : 0));
+          // Lift/lower gaze target freely so flyers (Butterfly, Bee, Toucan, Spirit) can look straight down (~-80°) and straight up (~+80°)!
+          var isFlyerCam = Boolean(creatureProfile && creatureProfile.canFly);
+          var pitchNow = clamp(walkState.pitchRad, isFlyerCam ? -1.42 : -1.15, 1.42);
+          var sinP = Math.sin(pitchNow);
+          var lookVert = isFlyerCam
+            ? sinP * (chaseBack * 1.45 + 0.55)
+            : (sinP > 0 ? sinP * (chaseBack * 1.15 + 0.25) : sinP * 0.55);
+          target = [eye[0], tBaseY + lookVert, eye[2]];
+          var eyeX = target[0] - Math.sin(walkState.yawRad) * chaseBack;
+          var eyeZ = target[2] + Math.cos(walkState.yawRad) * chaseBack;
+          var camGroundY = Math.max(resolveWalkerFloorY(eyeX, eyeZ), computeTerrainElevation(eyeX, eyeZ));
+          var rawEyeY = (cid === 'toad' ? droneCamY : tBaseY) + chaseUp - sinP * chaseBack * (isFlyerCam ? 0.72 : 0.38);
+          // Strict underground-prevention clamp sampled directly BELOW the camera position (never below the terrain slope!)
+          var safeEyeY = Math.max(camGroundY + minClearance, rawEyeY);
+          eye = [eyeX, safeEyeY, eyeZ];
+          nearPlane = Math.max(0.025, Math.min(nearPlane, cid === 'ant' || cid === 'caterpillar' ? 0.025 : 0.08));
         }
         if (lens) {
           target = [lens.target.x, lens.target.bodyY, lens.target.z];
@@ -12675,7 +14207,7 @@
         tY + Math.sin(isoState.pitchRad) * dist,
         isoState.targetZ + Math.cos(isoState.yawRad) * cosEl * dist
       ];
-      var halfH = isoState.orthoHalfH;
+      var halfH = isoState.orthoHalfH / Math.max(1.0, opticalZoom);
       var halfW = halfH * aspect;
       var projO = mat4Ortho(-halfW, halfW, -halfH, halfH, -380.0, 520.0);
       var isoTarget = [isoState.targetX, tY + 1.0, isoState.targetZ];
@@ -12688,11 +14220,22 @@
       if (cameraMode === 'isometric') {
         var isoFwd = (pressedKeys.KeyW || pressedKeys.ArrowUp ? 1 : 0) - (pressedKeys.KeyS || pressedKeys.ArrowDown ? 1 : 0) + virtualMove.forward;
         var isoStr = (pressedKeys.KeyD || pressedKeys.ArrowRight ? 1 : 0) - (pressedKeys.KeyA || pressedKeys.ArrowLeft ? 1 : 0) + virtualMove.strafe;
+        // Also advance jump physics even when stationary in Diorama mode (no WASD pressed)!
         if (virtualMove.turn !== 0) {
           isoState.yawRad += virtualMove.turn * 1.45 * dtSec;
           hoveredTarget = null;
           sceneChanged = true;
           onSceneMotion();
+        }
+        if (creatureJumpY > 0 || creatureJumpVy !== 0) {
+          var isoGravIdle = (creatureProfile && Number(creatureProfile.gravity)) || 11.5;
+          creatureJumpVy -= isoGravIdle * dtSec;
+          creatureJumpY += creatureJumpVy * dtSec;
+          if (creatureJumpY <= 0) {
+            creatureJumpY = 0;
+            creatureJumpVy = 0;
+          }
+          sceneChanged = true;
         }
         if (isoFwd === 0 && isoStr === 0) return;
         hoveredTarget = null;
@@ -12707,6 +14250,17 @@
         var dIsoZ = (-cosIso * isoFwd + sinIso * isoStr) * isoSpeed * dtSec;
         isoState.targetX = clamp(isoState.targetX + dIsoX, 2, 118);
         isoState.targetZ = clamp(isoState.targetZ + dIsoZ, 0, 58);
+        // Also advance jump physics cleanly in Diorama/isometric mode (e.g. Mandala 3D Arena!)
+        if (creatureJumpY > 0 || creatureJumpVy !== 0) {
+          var isoGrav = (creatureProfile && Number(creatureProfile.gravity)) || 11.5;
+          creatureJumpVy -= isoGrav * dtSec;
+          creatureJumpY += creatureJumpVy * dtSec;
+          if (creatureJumpY <= 0) {
+            creatureJumpY = 0;
+            creatureJumpVy = 0;
+          }
+          sceneChanged = true;
+        }
         return;
       }
 
@@ -12754,6 +14308,32 @@
       // Flight / Jump / Descend physics for Paradise Explorer creatures
       var holdingSpace = Boolean(pressedKeys.Space || creatureVertInput > 0);
       var holdingShift = Boolean(pressedKeys.ShiftLeft || pressedKeys.ShiftRight || creatureVertInput < 0);
+      if (perchRestActive && (moving || holdingSpace || holdingShift)) {
+        perchRestActive = false;
+      }
+      // Update fluid 5-phase humanoid jump animation state (windup crouch -> takeoff stretch -> apex tuck -> landing squash)
+      if (explorerJumpAnim.windupSec > 0) {
+        explorerJumpAnim.windupSec = Math.max(0, explorerJumpAnim.windupSec - dtSec);
+        sceneChanged = true;
+        if (explorerJumpAnim.windupSec <= 0 && explorerJumpAnim.windupVy > 0) {
+          creatureJumpVy = explorerJumpAnim.windupVy;
+          explorerJumpAnim.windupVy = 0;
+          explorerJumpAnim.stretchPulse = 1.0;
+        }
+      }
+      if (explorerJumpAnim.stretchPulse > 0) {
+        explorerJumpAnim.stretchPulse = Math.max(0, explorerJumpAnim.stretchPulse - dtSec * 3.8);
+        sceneChanged = true;
+      }
+      if (explorerJumpAnim.landPulse > 0) {
+        explorerJumpAnim.landPulse = Math.max(0, explorerJumpAnim.landPulse - dtSec * 3.4);
+        sceneChanged = true;
+      }
+      var targetAir = (creatureJumpY > 0.02 || creatureJumpVy > 0.25) ? 1.0 : 0.0;
+      explorerJumpAnim.airBlend += (targetAir - explorerJumpAnim.airBlend) * Math.min(1, dtSec * 14.0);
+      if (Math.abs(targetAir - explorerJumpAnim.airBlend) > 0.01) sceneChanged = true;
+      updateExplorerTopology(dtSec);
+
       if (creatureProfile && creatureProfile.canFly) {
         // Creative flight: Space rises high smoothly, Shift descends smoothly, releasing hovers serenely!
         if (holdingSpace && !holdingShift) {
@@ -12782,8 +14362,13 @@
         creatureJumpVy -= grav * dtSec;
         creatureJumpY += creatureJumpVy * dtSec;
         if (creatureJumpY <= 0) {
+          var hitImpact = Math.min(1.0, Math.abs(creatureJumpVy) / 5.5);
           creatureJumpY = 0;
           creatureJumpVy = 0;
+          if (creatureProfile.id === 'explorer' && hitImpact > 0.15) {
+            explorerJumpAnim.landPulse = Math.max(0.55, hitImpact);
+            explorerJumpAnim.stretchPulse = 0;
+          }
         }
         sceneChanged = true;
       }
@@ -12827,10 +14412,37 @@
       var baseSpeed = (creatureProfile && Number(creatureProfile.speed)) || 5.8;
       var sprintSpeed = (creatureProfile && Number(creatureProfile.sprintSpeed)) || (baseSpeed * 1.9);
       var speed = isSprint ? sprintSpeed : baseSpeed;
+      if (creatureProfile && creatureProfile.id === 'explorer') {
+        if (explorerTopo.onPath) speed *= 1.08;
+        else if (explorerTopo.slopePitch > 0.14) speed *= 0.84;
+      }
       var sinY = Math.sin(walkState.yawRad), cosY = Math.cos(walkState.yawRad);
       var prevWx = walkState.x, prevWz = walkState.z;
       var dx = (sinY * fwd + cosY * str) * speed * dtSec;
       var dz = (-cosY * fwd + sinY * str) * speed * dtSec;
+
+      if (creatureProfile && creatureProfile.id === 'explorer' && (walkState.floorLevel || 0) === 0 && creatureJumpY <= 0.04) {
+        var curSurfY = resolveWalkerFloorY(prevWx, prevWz);
+        var nextSurfY = resolveWalkerFloorY(prevWx + dx, prevWz + dz);
+        var stepDelta = nextSurfY - curSurfY;
+        explorerTopo.lastStepDelta = stepDelta;
+        if (stepDelta > 0.44 && Math.hypot(dx, dz) > 1e-4) {
+          var tryX = resolveWalkerFloorY(prevWx + dx, prevWz) - curSurfY;
+          var tryZ = resolveWalkerFloorY(prevWx, prevWz + dz) - curSurfY;
+          if (tryX <= 0.44) dz = 0;
+          else if (tryZ <= 0.44) dx = 0;
+          else { dx = 0; dz = 0; }
+        } else if (stepDelta > 0.22 && stepDelta <= 0.44 && explorerJumpAnim.hopCooldown <= 0 && explorerJumpAnim.windupSec <= 0) {
+          creatureJumpVy = Math.max(2.9, Math.min(3.8, 2.3 + stepDelta * 3.2));
+          explorerJumpAnim.stretchPulse = 0.85;
+          explorerJumpAnim.hopCooldown = 0.48;
+          explorerTopo.stepKneeLift = Math.max(explorerTopo.stepKneeLift, 0.95);
+          sceneChanged = true;
+        } else if (stepDelta > 0.045) {
+          explorerTopo.stepKneeLift = Math.max(explorerTopo.stepKneeLift, clamp(stepDelta / 0.18, 0.45, 1.0));
+          sceneChanged = true;
+        }
+      }
       applyWalkerMove(walkState.x + dx, walkState.z + dz);
 
       if (creatureProfile && creatureProfile.canClimb && Math.hypot(dx, dz) > 1e-4) {
@@ -12924,6 +14536,7 @@
       var isoDY = inWalk ? 0 : eye[1] - computeTerrainElevation(isoState.targetX, isoState.targetZ) - 1;
       for (var i = 0; i < targets.length; i++) {
         var t = targets[i];
+        if (t.type === 'avatar') continue;
         if (inWalk) {
           if (seeking && t.grupo_id !== 'insetos') continue;
           var entry = projectWalkTarget(meshCache, t, eye, walkGroundY, viewProj, cssW, cssH, seeking);
@@ -13018,8 +14631,13 @@
             }
           }
         }
-        var walkPool = playerTargetObj
-          ? projectedItems.filter(function (it) { return it && it.target !== playerTargetObj; })
+        var walkPool = (playerTargetObj || suppressedHudTargetId)
+          ? projectedItems.filter(function (it) {
+            if (!it || !it.target) return false;
+            if (playerTargetObj && it.target === playerTargetObj) return false;
+            if (suppressedHudTargetId && it.target.id === suppressedHudTargetId) return false;
+            return true;
+          })
           : projectedItems;
         var walkSelection = selectWalkProximityHudItems(walkPool, {
           walkX: walkState.x,
@@ -13373,9 +14991,10 @@
         ctx2d.restore();
       }
 
-      // Bottom-center subtle [E] / [M] closest-object action bar on 3D HUD
+      // Bottom-center subtle [E] / [M] closest-object action bar on 3D HUD (omit [M] Mover/Girar in Game Mode!)
+      var inGameBody = typeof document !== 'undefined' && document.body && document.body.classList.contains('is-game-mode');
       if (!moveMode.active && closestTarget && closestTarget !== passes && !touchControls) {
-        var promptText = '[E] Ver detalhes • [M] Mover/Girar: ' + closestTarget.label +
+        var promptText = (inGameBody ? '[E] Ver detalhes: ' : '[E] Ver detalhes • [M] Mover/Girar: ') + closestTarget.label +
           (cameraMode === 'walk' && closestDistM !== null ? ' (' + closestDistM.toFixed(1) + 'm)' : '');
         ctx2d.font = '700 11.5px system-ui, -apple-system, sans-serif';
         var pwBar = Math.min(cssW - 24, ctx2d.measureText(promptText).width + 24);
@@ -13540,6 +15159,11 @@
       var motionDt = worldConfig.reducedMotion || !lastDrawMs ? 0 : Math.min(0.15, (nowMs - lastDrawMs) / 1000);
       lastDrawMs = nowMs;
       animationTime += motionDt;
+      if (!worldConfig.reducedMotion) {
+        wallMandala3dVel = Math.max(0.12, wallMandala3dVel - motionDt * 0.92);
+        wallMandala3dAngle = (wallMandala3dAngle + wallMandala3dVel * motionDt) % (Math.PI * 2);
+        if (wallMandala3dVel > 0.16) sceneChanged = true;
+      }
       updateAnimals(motionDt);
       sceneChanged = false;
       lastPointer = pointerLocal;
@@ -13573,9 +15197,14 @@
 
         gl.uniformMatrix4fv(triLoc.uViewProj, false, cam.viewProj);
         gl.uniform3fv(triLoc.uEye, cam.eye);
+        var cutawayState = computeActiveCutaway();
+        var cutawayVec = cutawayState.cut;
+        var cutawayShape = cutawayState.shape;
         if (inspection && cameraMode === 'walk') {
           gl.uniform4f(triLoc.uInspect, inspection.x, inspection.bodyY, inspection.z, 0.38);
         } else gl.uniform4f(triLoc.uInspect, 0, 0, 0, 0);
+        gl.uniform4f(triLoc.uCutaway, cutawayVec[0], cutawayVec[1], cutawayVec[2], cutawayVec[3]);
+        if (triLoc.uCutawayShape) gl.uniform4f(triLoc.uCutawayShape, cutawayShape[0], cutawayShape[1], cutawayShape[2], cutawayShape[3]);
         gl.uniform3fv(triLoc.uSunDir, sun.dir);
         gl.uniform3fv(triLoc.uSunColor, sun.sunColor);
         gl.uniform3fv(triLoc.uSkyBg, sun.skyBg);
@@ -13587,7 +15216,7 @@
         gl.uniform1f(triLoc.uTime, animationTime);
         // The overview's filled selection discs can bury a seedling at eye level.
         gl.uniform1f(triLoc.uHeartbeat, cameraMode === 'walk' ? 0 : beat);
-        drawTriangles(cam.viewProj);
+        drawTriangles(cam.viewProj, cutawayState.hideLoftStairs);
 
         // 2. Draw crisp architectural ink outlines
         if (meshCache.lineVertexCount > 0) {
@@ -13601,7 +15230,9 @@
           gl.enableVertexAttribArray(lCol);
           gl.vertexAttribPointer(lCol, 4, gl.FLOAT, false, lStride, 12);
           gl.uniformMatrix4fv(lineLoc.uViewProj, false, cam.viewProj);
-          drawLines();
+          gl.uniform4f(lineLoc.uCutaway, cutawayVec[0], cutawayVec[1], cutawayVec[2], cutawayVec[3]);
+          if (lineLoc.uCutawayShape) gl.uniform4f(lineLoc.uCutawayShape, cutawayShape[0], cutawayShape[1], cutawayShape[2], cutawayShape[3]);
+          drawLines(cutawayState.hideLoftStairs);
         }
       }
 
@@ -13723,7 +15354,7 @@
             if (cameraMode === 'isometric') {
               // Dampened 2-finger pinch zoom (exponent 0.52 prevents overshooting across the lot)
               var pinchFactor = Math.pow(lastPinchDist / curPinchDist, 0.52);
-              isoState.orthoHalfH = clamp(isoState.orthoHalfH * pinchFactor, 6.0, 48.0);
+              isoState.orthoHalfH = clamp(isoState.orthoHalfH * pinchFactor, 3.2, 48.0);
             } else {
               var pinchStep = clamp((curPinchDist - lastPinchDist) * 0.028, -0.65, 0.65);
               var sinYP = Math.sin(walkState.yawRad), cosYP = Math.cos(walkState.yawRad);
@@ -13803,6 +15434,85 @@
       }
     }
 
+    var free3dAudioCtx = null;
+    function playFree3dTone(freqHz, durSec, type) {
+      try {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!free3dAudioCtx) free3dAudioCtx = new Ctx();
+        if (free3dAudioCtx.state === 'suspended') free3dAudioCtx.resume();
+        var now = free3dAudioCtx.currentTime;
+        var osc = free3dAudioCtx.createOscillator();
+        var gain = free3dAudioCtx.createGain();
+        osc.type = type || 'triangle';
+        osc.frequency.setValueAtTime(freqHz, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.16, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + (durSec || 0.38));
+        osc.connect(gain);
+        gain.connect(free3dAudioCtx.destination);
+        osc.start(now);
+        osc.stop(now + (durSec || 0.38) + 0.02);
+      } catch (_e) {}
+    }
+
+    function tryAtelieInteractiveClick(clientX, clientY) {
+      if (!lastViewProj || !hudCanvas || moveMode.active) return false;
+      var rect = hudCanvas.getBoundingClientRect();
+      var sx = clientX - rect.left, sy = clientY - rect.top;
+      var w = rect.width || 1280, h = rect.height || 720;
+      var aCx = 63.75, aCz = 10.90, aYaw = 0.475;
+      var aCos = Math.cos(aYaw), aSin = Math.sin(aYaw);
+      var aY = computeTerrainElevation(aCx, aCz);
+      function aWorld(lx, ly, lz) {
+        return [aCx + lx * aCos - lz * aSin, aY + ly, aCz + lx * aSin + lz * aCos];
+      }
+      // 1) 4 colored Ateliê Slit Drum tongues (orange, yellow, green, blue) — clickable in BOTH standard 3D & Game Mode!
+      var drumCenter = aWorld(-1.95, 0.945, -2.55);
+      var drumDist = cameraMode === 'walk' ? Math.hypot(walkState.x - drumCenter[0], walkState.z - drumCenter[2]) : 0;
+      if ((cameraMode === 'walk' && drumDist <= 6.2) || (cameraMode === 'isometric' && isoState.orthoHalfH <= 22)) {
+        var bestTongue = -1, bestD = 32;
+        for (var sdt = 0; sdt < 4; sdt++) {
+          var tp = aWorld(-1.95 + (-0.255 + sdt * 0.17), 0.955, -2.55);
+          var prT = projectWorldToScreen(lastViewProj, tp[0], tp[1], tp[2], w, h);
+          if (prT && prT.visible) {
+            var dPx = Math.hypot(prT.x - sx, prT.y - sy);
+            if (dPx < bestD) { bestD = dPx; bestTongue = sdt; }
+          }
+        }
+        if (bestTongue >= 0) {
+          var drumFreqs = [293.66, 349.23, 440.0, 523.25];
+          playFree3dTone(drumFreqs[bestTongue], 0.42, 'sine');
+          if (typeof window !== 'undefined' && window.dispatchEvent) {
+            window.dispatchEvent(new CustomEvent('paraiso:atelier-drum-hit', { detail: { tongueIndex: bestTongue } }));
+          }
+          return true;
+        }
+      }
+      // 2) Glowing Mother Mandala on Ateliê SW wall — clickable in BOTH standard 3D & Game Mode!
+      var mCenter = aWorld(-0.85, 1.56, 3.64);
+      var mRim = aWorld(-0.85 + 0.88, 1.56, 3.64);
+      var mDist = cameraMode === 'walk' ? Math.hypot(walkState.x - mCenter[0], walkState.z - mCenter[2]) : 0;
+      if ((cameraMode === 'walk' && mDist <= 7.5) || (cameraMode === 'isometric' && isoState.orthoHalfH <= 22)) {
+        var prC = projectWorldToScreen(lastViewProj, mCenter[0], mCenter[1], mCenter[2], w, h);
+        var prR = projectWorldToScreen(lastViewProj, mRim[0], mRim[1], mRim[2], w, h);
+        if (prC && prC.visible && prR && prR.visible) {
+          var radPx = Math.max(24, Math.hypot(prR.x - prC.x, prR.y - prC.y) * 1.08);
+          if (Math.hypot(prC.x - sx, prC.y - sy) <= radPx) {
+            playFree3dTone(392.0, 0.32, 'triangle');
+            if (typeof window !== 'undefined' && window.dispatchEvent) {
+              wallMandala3dOverride = null;
+              wallMandala3dVel = Math.min(9.0, Math.max(wallMandala3dVel + 3.4, 4.8));
+              sceneChanged = true;
+              window.dispatchEvent(new CustomEvent('paraiso:atelier-mandala-touch'));
+            }
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
     hudCanvas.addEventListener('pointerup', function (e) {
       clearTouchPointer(e.pointerId);
       if (!dragInfo || dragInfo.pointerId !== e.pointerId) return;
@@ -13816,6 +15526,7 @@
         return;
       }
       if (!wasMoved) {
+        if (tryAtelieInteractiveClick(e.clientX, e.clientY)) return;
         var picked = pressedTarget || pickAtClientPoint(e.clientX, e.clientY);
         if (picked && !recognizedHudItems.some(function (p) { return p.target === picked; })) return;
         if (moveMode.active && moveMode.phase === 'pick') {
@@ -13865,9 +15576,13 @@
       hoveredTarget = null;
       onHoverTarget(null, null);
       onSceneMotion();
+      if (arenaConfinement) {
+        // Lock mouse wheel so player doesn't accidentally zoom/scroll outside the active Mandala Arena!
+        return;
+      }
       if (cameraMode === 'isometric') {
         var zoomRate = e.ctrlKey ? 0.0032 : 0.0014;
-        isoState.orthoHalfH = clamp(isoState.orthoHalfH * Math.exp(clampedDy * zoomRate), 6.0, 48.0);
+        isoState.orthoHalfH = clamp(isoState.orthoHalfH * Math.exp(clampedDy * zoomRate), 3.2, 48.0);
       } else {
         var sinY = Math.sin(walkState.yawRad), cosY = Math.cos(walkState.yawRad);
         var stepM = -clampedDy * (e.ctrlKey ? 0.020 : 0.011);
@@ -13892,8 +15607,9 @@
         zoomLoupe(e.key === '-' ? -1 : 1);
         return;
       }
-      // [M] shortcut: Move & Rotate any tree, flower, fruit, organism, or drawn 3D structure!
+      // [M] shortcut: Move & Rotate any tree, flower, fruit, organism, or drawn 3D structure! (Disabled in Game Mode)
       if (e.code === 'KeyM') {
+        if (typeof document !== 'undefined' && document.body && document.body.classList.contains('is-game-mode')) return;
         e.preventDefault();
         if (!moveMode.active) {
           enterMoveMode();
@@ -13935,6 +15651,27 @@
           if (e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); nudgeMoveTarget(-fwdX * stepM, -fwdZ * stepM); return; }
           if (e.code === 'ArrowRight' || e.code === 'KeyD') { e.preventDefault(); nudgeMoveTarget(rightX * stepM, rightZ * stepM); return; }
           if (e.code === 'ArrowLeft' || e.code === 'KeyA') { e.preventDefault(); nudgeMoveTarget(-rightX * stepM, -rightZ * stepM); return; }
+        }
+      }
+
+      if (e.code === 'KeyR' && !moveMode.active && !(typeof document !== 'undefined' && document.body && document.body.classList.contains('is-game-mode'))) {
+        // Spin the 3D Sculpted Ateliê Mother Mandala directly with [R] even outside Game Mode!
+        var aCxR = 63.75, aCzR = 10.90, aYawR = 0.475;
+        var aCosR = Math.cos(aYawR), aSinR = Math.sin(aYawR);
+        var mWx = aCxR + (-0.85) * aCosR - 3.68 * aSinR;
+        var mWz = aCzR + (-0.85) * aSinR + 3.68 * aCosR;
+        var dMandala = cameraMode === 'walk'
+          ? Math.hypot(walkState.x - mWx, walkState.z - mWz)
+          : Math.hypot(isoState.targetX - mWx, isoState.targetZ - mWz);
+        if (dMandala <= 6.2) {
+          e.preventDefault();
+          wallMandala3dOverride = null;
+          wallMandala3dVel = Math.min(9.5, Math.max(wallMandala3dVel + 3.4, 4.8));
+          sceneChanged = true;
+          if (typeof window !== 'undefined' && window.dispatchEvent) {
+            window.dispatchEvent(new CustomEvent('paraiso:atelier-mandala-touch'));
+          }
+          return;
         }
       }
 
@@ -14031,7 +15768,26 @@
         isoState.yawRad += deltaRad;
       },
       zoomIsometricBy: function (factor) {
-        isoState.orthoHalfH = clamp(isoState.orthoHalfH * factor, 6.0, 48.0);
+        isoState.orthoHalfH = clamp(isoState.orthoHalfH * factor, 3.2, 48.0);
+        sceneChanged = true;
+      },
+      setCutawayFloor: function (mode) {
+        var allowed = ['auto', 'roof', 'loft', 'main', 'porao'];
+        cutawayFloorMode = allowed.indexOf(mode) >= 0 ? mode : 'auto';
+        if (cameraMode === 'isometric' && (cutawayFloorMode === 'loft' || cutawayFloorMode === 'main' || cutawayFloorMode === 'porao')) {
+          var hDist = Math.hypot(isoState.targetX - HOUSE_ORIGIN_X, isoState.targetZ - HOUSE_ORIGIN_Z);
+          if (hDist > 9.5) {
+            isoState.targetX = HOUSE_ORIGIN_X;
+            isoState.targetZ = HOUSE_ORIGIN_Z;
+          }
+          var wantZoom = cutawayFloorMode === 'porao' ? 5.6 : (cutawayFloorMode === 'main' ? 8.8 : 12.6);
+          if (isoState.orthoHalfH > wantZoom + 2.5) isoState.orthoHalfH = wantZoom;
+        }
+        sceneChanged = true;
+        return cutawayFloorMode;
+      },
+      getCutawayFloor: function () {
+        return cutawayFloorMode;
       },
       getIsometricZoomHalfH: function () {
         return isoState.orthoHalfH;
@@ -14104,7 +15860,7 @@
         isoState.targetX = nx;
         isoState.targetZ = nz;
         if (zoomHalfH) {
-          isoState.orthoHalfH = clamp(zoomHalfH, 6, 48);
+          isoState.orthoHalfH = clamp(zoomHalfH, 3.2, 48);
         } else if (opts.syncBothModes) {
           isoState.orthoHalfH = Math.min(isoState.orthoHalfH, 10.2);
         }
@@ -14185,6 +15941,8 @@
           creatureClimbY = 0;
           creatureIsClimbing = false;
           creatureVertInput = 0;
+          walkState.eyeOffset = 1.70;
+          walkGroundYSmoothed = null;
           mayaRide.active = false;
           mayaRide.arrived = false;
         } else {
@@ -14204,10 +15962,36 @@
             creatureIsClimbing = false;
           }
           walkGroundYSmoothed = null;
+          if (profile.outfit) {
+            explorerOutfit = String(profile.outfit);
+          }
+          if (profile.id === 'explorer' && !worldConfig.companionCritters) {
+            worldConfig.companionCritters = true;
+            meshDirty = true;
+          }
           creatureProfile = Object.assign({}, profile);
         }
         sceneChanged = true;
       },
+      setExplorerOutfit: function (outfitId) {
+        var valid = {
+          'bear-jacket': true,
+          scout: true,
+          'crochet-bear': true,
+          'red-jacket': true,
+          builder: true,
+          'helmet-stripes': true,
+          stargazer: true
+        };
+        explorerOutfit = valid[outfitId] ? outfitId : 'bear-jacket';
+        if (creatureProfile && creatureProfile.id === 'explorer') {
+          creatureProfile.outfit = explorerOutfit;
+        }
+        sceneChanged = true;
+        return explorerOutfit;
+      },
+      getExplorerOutfit: function () { return explorerOutfit; },
+      getExplorerTopology: function () { return Object.assign({}, explorerTopo); },
       setVerticalInput: function (dir) {
         creatureVertInput = dir > 0 ? 1 : (dir < 0 ? -1 : 0);
         if (creatureVertInput !== 0) sceneChanged = true;
@@ -14219,8 +16003,80 @@
       },
       setOpticalZoom: function (z) {
         opticalZoom = clamp(Number(z) || 1.0, 1.0, 6.0);
+        if (opticalZoom <= 1.05) opticsTargetLockId = '';
         sceneChanged = true;
         return opticalZoom;
+      },
+      toggleOpticsTargetLock: function () {
+        if (opticsTargetLockId) {
+          opticsTargetLockId = '';
+          sceneChanged = true;
+          return { locked: false, id: '', label: '' };
+        }
+        if (!meshCache || !Array.isArray(meshCache.animals)) return { locked: false, id: '', label: '' };
+        var w = (hudCanvas && hudCanvas.clientWidth) || 1280;
+        var h = (hudCanvas && hudCanvas.clientHeight) || 720;
+        var best = null, bestScore = Infinity;
+        for (var ai = 0; ai < meshCache.animals.length; ai++) {
+          var an = meshCache.animals[ai];
+          if (!an || an.hidden || an.isPlayerAvatar || an.mode === 'explorer') continue;
+          var tg = meshCache.pickTargets[an.target];
+          if (!tg || !tg.id) continue;
+          var dist3d = cameraMode === 'walk'
+            ? Math.hypot(an.x - walkState.x, an.z - walkState.z)
+            : Math.hypot(an.x - isoState.targetX, an.z - isoState.targetZ);
+          if (dist3d > 65) continue;
+          var pr = lastViewProj ? projectWorldToScreen(lastViewProj, an.x, an.y + 0.12, an.z, w, h) : null;
+          var screenBias = (pr && pr.w > 0 && pr.x >= -80 && pr.x <= w + 80 && pr.y >= -80 && pr.y <= h + 80)
+            ? (Math.hypot(pr.x - w * 0.5, pr.y - h * 0.5) / Math.max(1, w * 0.5))
+            : 2.8;
+          // Strongly prefer birds near screen center when bird-watching through binoculars!
+          var kindFactor = an.kind === 'bird' ? 0.55 : 1.0;
+          var score = (screenBias * 16 + dist3d * 0.35) * kindFactor;
+          if (score < bestScore) {
+            bestScore = score;
+            best = tg;
+          }
+        }
+        if (!best && closestTarget && closestTarget.type === 'bio') {
+          best = closestTarget;
+        }
+        if (!best) return { locked: false, id: '', label: '' };
+        opticsTargetLockId = best.id;
+        sceneChanged = true;
+        return { locked: true, id: best.id, label: best.label || best.id };
+      },
+      clearOpticsTargetLock: function () {
+        opticsTargetLockId = '';
+        sceneChanged = true;
+      },
+      getOpticsTargetLock: function () {
+        if (!opticsTargetLockId || !meshCache || !Array.isArray(meshCache.pickTargets)) {
+          return { locked: false, id: '', label: '' };
+        }
+        var found = meshCache.pickTargets.find(function (t) { return t && t.id === opticsTargetLockId; });
+        return found ? { locked: true, id: found.id, label: found.label || found.id } : { locked: false, id: '', label: '' };
+      },
+      setSuppressedHudTargetId: function (targetId) {
+        suppressedHudTargetId = String(targetId || '');
+        sceneChanged = true;
+      },
+      perchAt: function (wx, liftAboveGroundM, wz) {
+        if (Number.isFinite(Number(wx)) && Number.isFinite(Number(wz))) {
+          walkState.x = clamp(Number(wx), 4, 116.8);
+          walkState.z = clamp(Number(wz), 2.5, 57.6);
+        }
+        walkGroundYSmoothed = null;
+        creatureJumpY = clamp(Number(liftAboveGroundM) || 0.4, 0.02, 12.0);
+        creatureJumpVy = 0;
+        creatureVertInput = 0;
+        perchRestActive = true;
+        thirdPersonMode = true;
+        sceneChanged = true;
+        return true;
+      },
+      isPerched: function () {
+        return Boolean(perchRestActive);
       },
       getSkyInfo: function () {
         var sun = (meshCache && meshCache.sun) || computeSunState(worldConfig.sunHour, worldConfig.solarDate);
@@ -14273,7 +16129,7 @@
         }
       },
       jump: function () {
-        if (cameraMode !== 'walk') return false;
+        if (cameraMode !== 'walk' && cameraMode !== 'isometric') return false;
         var prof = creatureProfile;
         if (prof && prof.canJump === false) return false;
         var vy = (prof && Number(prof.jumpVelocity)) || 4.8;
@@ -14283,6 +16139,14 @@
           return true;
         }
         if (creatureJumpY <= 0.04 || creatureIsClimbing) {
+          if (prof && prof.id === 'explorer' && !creatureIsClimbing && explorerJumpAnim.windupSec <= 0) {
+            // Brief anticipation crouch (~85ms) before springing skyward for organic humanoid jump!
+            explorerJumpAnim.windupSec = 0.085;
+            explorerJumpAnim.windupVy = vy;
+            explorerJumpAnim.landPulse = 0;
+            sceneChanged = true;
+            return true;
+          }
           creatureJumpVy = vy;
           if (creatureIsClimbing) {
             creatureClimbY = Math.max(0, creatureClimbY - 0.05);
@@ -14463,10 +16327,16 @@
         var maxY = Math.max(pTL.y, pTR.y, pBR.y, pBL.y);
         var boxW = maxX - minX, boxH = maxY - minY;
         if (boxW < 40 || boxH < 40 || maxX < 0 || minX > w || maxY < 0 || minY > h) return null;
+        var sSun = (meshCache && meshCache.sun) || null;
         return {
           x: minX, y: minY, width: boxW, height: boxH,
           distM: dSheet,
-          isNight: Boolean(meshCache && meshCache.sun && meshCache.sun.isNight),
+          isNight: Boolean(sSun && sSun.isNight),
+          twilightGlow: Number((sSun && sSun.twilightGlow) || 0),
+          goldenBlend: Number((sSun && sSun.goldenBlend) || 0),
+          sunsetPeak: Number((sSun && sSun.sunsetPeak) || 0),
+          afterglowBlend: Number((sSun && sSun.afterglowBlend) || 0),
+          nightBlend: Number((sSun && sSun.nightBlend) || 0),
           corners: [pTL, pTR, pBR, pBL]
         };
       },
@@ -14478,10 +16348,43 @@
         var wz = aCz + lx * aSin + lz * aCos;
         return { x: wx, y: computeTerrainElevation(wx, wz) + 0.94, z: wz, distM: Math.hypot(walkState.x - wx, walkState.z - wz) };
       },
+      setArenaConfinement: function (cfg) {
+        if (cfg && Number.isFinite(Number(cfg.x)) && Number.isFinite(Number(cfg.z))) {
+          arenaConfinement = {
+            x: Number(cfg.x),
+            z: Number(cfg.z),
+            radiusM: Math.max(0.8, Number(cfg.radiusM) || 2.85),
+            elevatedTop3d: Boolean(cfg.elevatedTop3d)
+          };
+        } else {
+          arenaConfinement = null;
+        }
+        sceneChanged = true;
+        return arenaConfinement;
+      },
+      setWalkCameraAngles: function (yawRad, pitchRad) {
+        if (Number.isFinite(Number(yawRad))) walkState.yawRad = Number(yawRad);
+        if (Number.isFinite(Number(pitchRad))) walkState.pitchRad = clamp(Number(pitchRad), -1.42, 1.42);
+        sceneChanged = true;
+      },
+      spinWallMandala: function () {
+        wallMandala3dOverride = null;
+        wallMandala3dVel = Math.min(9.5, Math.max(wallMandala3dVel + 3.4, 4.8));
+        sceneChanged = true;
+        return wallMandala3dVel;
+      },
+      setWallMandalaAngle: function (rad) {
+        if (rad === null || rad === undefined) {
+          wallMandala3dOverride = null;
+        } else if (Number.isFinite(Number(rad))) {
+          wallMandala3dOverride = Number(rad);
+          sceneChanged = true;
+        }
+      },
       getAtelieMandalaPortalWorldPos: function () {
         var aCx = 63.75, aCz = 10.90, aYaw = 0.475;
         var aCos = Math.cos(aYaw), aSin = Math.sin(aYaw);
-        var lx = 0.65, ly = 1.62, lz = 3.60;
+        var lx = -0.85, ly = 1.56, lz = 3.68;
         var wx = aCx + lx * aCos - lz * aSin;
         var wz = aCz + lx * aSin + lz * aCos;
         var floorY = computeTerrainElevation(aCx, aCz);
@@ -14489,16 +16392,22 @@
         // Inward room normal points along local -lz: (+sin(aYaw), -cos(aYaw))
         var nX = aSin, nZ = -aCos;
         var rX = aCos, rZ = aSin;
+        var toPortalX = wx - walkState.x;
+        var toPortalZ = wz - walkState.z;
+        var distHoriz = Math.hypot(toPortalX, toPortalZ) || 0.001;
+        var fwdX = Math.sin(walkState.yawRad), fwdZ = -Math.cos(walkState.yawRad);
+        var lookDot = (toPortalX / distHoriz) * fwdX + (toPortalZ / distHoriz) * fwdZ;
         return {
           x: wx, y: wy, z: wz, floorY: floorY,
           normalX: nX, normalZ: nZ,
           rightX: rX, rightZ: rZ,
-          radiusM: 1.24,
-          distM: Math.hypot(walkState.x - wx, walkState.z - wz),
+          radiusM: 0.88,
+          distM: distHoriz,
+          lookDot: lookDot,
           isNight: Boolean(meshCache && meshCache.sun && meshCache.sun.isNight),
-          standX: wx + nX * 3.15,
-          standZ: wz + nZ * 3.15,
-          standYawRad: Math.atan2(wx - (wx + nX * 3.15), -(wz - (wz + nZ * 3.15)))
+          standX: wx + nX * 2.85,
+          standZ: wz + nZ * 2.85,
+          standYawRad: Math.atan2(wx - (wx + nX * 2.85), -(wz - (wz + nZ * 2.85)))
         };
       },
       renderOnce: function () {

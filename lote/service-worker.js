@@ -2,16 +2,16 @@
 layout: null
 ---
 // Limited to /lote/. The page embeds the inventory, categories and snapshots.
-const cacheName = 'ideia-lote-v76';
+const cacheName = 'ideia-lote-v85';
 const page = '/lote/index.html';
 const core = [
   '/assets/css/lote-catalog.css?v=5', '/assets/js/lote-catalog.js?v=5',
-  '/assets/css/lote-game.css?v=20', '/assets/js/lote-bio-edu.js?v=2', '/assets/js/lote-game.js?v=30',
+  '/assets/css/lote-game.css?v=30', '/assets/js/lote-bio-edu.js?v=2', '/assets/js/lote-game.js?v=40',
   '/js/yoga-poses.js?v=1', '/js/breathe-configs.js?v=1',
   '/talks.html', '/assets/css/talks.css', '/assets/js/talks.js',
   page, '/lote/mesh-worker.js', '/assets/js/lote-wildlife.js?v=3',
-  '/assets/js/lote-nature.js?v=7', '/assets/js/lote-stone.js?v=10',
-  '/assets/js/lote-3d-diorama.js?v=99', '/assets/js/lote-manager.js?v=53',
+  '/assets/js/lote-nature.js?v=8', '/assets/js/lote-stone.js?v=10',
+  '/assets/js/lote-3d-diorama.js?v=109', '/assets/js/lote-manager.js?v=53',
   {% if site.data.lote_soundscape.stems %}'/assets/js/lote-soundscape.js?v=1',{% endif %}
   '/css/main.css', '/css/callouts.css', '/css/nimbus-pygments.css', '/css/interactive-learning.css',
   '/js/modern-effects.js', '/js/profile.js', '/js/interactive-learning.js', '/js/github-code-blocks.js',

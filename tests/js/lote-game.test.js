@@ -448,3 +448,111 @@ test('3D Mandala turntable gallery exists on disk and starts in survival then al
   assert.equal(Game.saveGameState(mem, saved), true);
   assert.equal(Game.loadGameState(mem, 'pt').mandalaBestScore, 245);
 });
+
+test('Explorador Mirim is a unisex child (<1m), unlocked from start, with 5 persistent outfits', () => {
+  const maya = Game.getCreature('maya');
+  const explorer = Game.getCreature('explorer');
+  const bee = Game.getCreature('bee');
+  assert.equal(explorer.id, 'explorer');
+  assert.ok(explorer.eyeHeightM > maya.eyeHeightM && explorer.eyeHeightM < 1.0, 'Child eye-height must sit between Maya and 1m');
+  assert.ok(explorer.eyeHeightM < bee.eyeHeightM, 'Child eye-height must be below flying bee');
+  assert.equal(explorer.canFly, false);
+  assert.equal(explorer.canClimb, false);
+  assert.equal(Game.getCreatureLockReason('explorer', Game.createInitialState('pt'), 12.0), null);
+
+  assert.ok(Array.isArray(Game.EXPLORER_OUTFITS) && Game.EXPLORER_OUTFITS.length >= 7);
+  const outfitIds = Game.EXPLORER_OUTFITS.map((o) => o.id);
+  assert.ok(outfitIds.includes('bear-jacket'), 'Must include bear-jacket default');
+  assert.ok(outfitIds.includes('scout'), 'Must include scout mode');
+  assert.ok(outfitIds.includes('crochet-bear'), 'Must include crochet-bear outfit');
+  assert.ok(outfitIds.includes('red-jacket'), 'Must include red-jacket homestead outfit');
+  assert.ok(outfitIds.includes('builder'), 'Must include builder outfit');
+  assert.ok(outfitIds.includes('helmet-stripes'), 'Must include helmet-stripes outfit');
+  for (const o of Game.EXPLORER_OUTFITS) {
+    assert.ok(o.name.en && o.name.pt && o.desc.en && o.desc.pt && o.emoji, `Incomplete outfit ${o.id}`);
+  }
+
+  // Fallback & persistence sanitization
+  assert.equal(Game.getExplorerOutfit('nonexistent').id, 'bear-jacket');
+  const mem = createMemoryStorage();
+  const s1 = Game.setExplorerOutfitState(Game.setCreatureState(Game.createInitialState('pt'), 'explorer'), 'scout');
+  assert.equal(Game.saveGameState(mem, s1), true);
+  const reloaded = Game.loadGameState(mem, 'pt');
+  assert.equal(reloaded.creatureId, 'explorer');
+  assert.equal(reloaded.explorerOutfit, 'scout');
+
+  // Corrupt outfit sanitizes back to bear-jacket
+  mem.setItem('paradise_explorer_state_v1', JSON.stringify({ creatureId: 'explorer', explorerOutfit: 'invalid-outfit' }));
+  assert.equal(Game.loadGameState(mem, 'pt').explorerOutfit, 'bear-jacket');
+});
+
+test('Sequential Mandala Phases 1->2->3 enforce lava gaps, cylinder speed time bonuses, and progressive unlock', () => {
+  const st0 = Game.createMandalaChallengeState({ rng: () => 0.25 });
+  assert.equal(st0.stagePhase, 1);
+  assert.equal(st0.tutorialCuesLeft, 3);
+
+  // Standing on a molten lava groove past 0.95s in Phase 1 triggers lava damage when grounded
+  const lavaHit = Game.stepMandalaChallenge(
+    Object.assign({}, st0, { roundElapsedSec: 1.5, lavaExposureSec: 0.92 }),
+    { x: Game.MANDALA_ARENA.x, z: Game.MANDALA_ARENA.z + 1.6, jumpY: 0, onLavaGap: true },
+    0.06
+  );
+  assert.ok(lavaHit.events.some((e) => e.type === 'lava'));
+  assert.equal(lavaHit.state.lives, 2);
+
+  // Clearing Phase 1 unlocks Phase 2 (Timed 3D Cylinder Jump with Speed Bonus)
+  const p1Clear = Game.stepMandalaChallenge(
+    Object.assign({}, st0, { roundElapsedSec: st0.roundDurationSec - 0.01 }),
+    { x: Game.MANDALA_ARENA.x, z: Game.MANDALA_ARENA.z, jumpY: 0.2, rng: () => 0.4 },
+    0.05
+  );
+  assert.equal(p1Clear.state.stagePhase, 2);
+  assert.equal(p1Clear.state.mode, 'trail');
+  assert.ok(p1Clear.state.targetTimeLeft > 4.0);
+
+  // Fast landing on target cylinder awards speed time bonus points
+  const tAng = ((p1Clear.state.targetPetalIdx + 0.5) / Game.MANDALA_ARENA.petalCount) * Math.PI * 2;
+  const tx = Game.MANDALA_ARENA.x + Math.cos(tAng) * 2.0;
+  const tz = Game.MANDALA_ARENA.z + Math.sin(tAng) * 2.0;
+  const fastHit = Game.stepMandalaChallenge(
+    Object.assign({}, p1Clear.state, { turntableAngleRad: 0 }),
+    { x: tx, z: tz, jumpY: 0, rng: () => 0.6 },
+    0.01
+  );
+  const hitEv = fastHit.events.find((e) => e.type === 'petal_hit');
+  assert.ok(hitEv && hitEv.speedBonus > 40, 'Fast cylinder reach must grant speed bonus');
+
+  // Clearing Phase 2 advances to Phase 3 (Faster Laser Parkour)
+  const p2Clear = Game.stepMandalaChallenge(
+    Object.assign({}, p1Clear.state, { trailHits: p1Clear.state.trailGoal - 1, turntableAngleRad: 0 }),
+    { x: tx, z: tz, jumpY: 0, rng: () => 0.1 },
+    0.01
+  );
+  assert.equal(p2Clear.state.stagePhase, 3);
+  assert.equal(p2Clear.state.mode, 'survival');
+  assert.ok(p2Clear.state.waveSpeedRadPerSec > st0.waveSpeedRadPerSec);
+});
+
+test('Ateliê Slit Drum Memory game (Flashlight/Simon) grows sequence progressively and detects mistakes', () => {
+  const seqRng = () => 0.55; // floor(0.55 * 4) = 2
+  let mem = Game.createDrumMemoryState({ bestLevel: 1, rng: seqRng });
+  assert.equal(mem.level, 1);
+  assert.deepEqual(mem.sequence, [2]);
+  mem.phase = 'input';
+
+  // Correct 1st note advances to Level 2 (2 notes)
+  const r1 = Game.advanceDrumMemoryInput(mem, 2, () => 0.8); // floor(0.8 * 4) = 3
+  assert.equal(r1.event, 'level_up');
+  assert.equal(r1.state.level, 2);
+  assert.deepEqual(r1.state.sequence, [2, 3]);
+  assert.equal(r1.state.bestLevel, 2);
+
+  // Level 2 partial input then wrong note flags failure with expected tongue
+  const s2 = Object.assign({}, r1.state, { phase: 'input' });
+  const r2a = Game.advanceDrumMemoryInput(s2, 2);
+  assert.equal(r2a.event, 'step_ok');
+  const r2b = Game.advanceDrumMemoryInput(r2a.state, 0);
+  assert.equal(r2b.event, 'wrong');
+  assert.equal(r2b.expected, 3);
+  assert.equal(r2b.state.phase, 'failed');
+});

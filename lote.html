@@ -7,7 +7,7 @@ permalink: /lote/
 ---
 
 <link rel="stylesheet" href="/assets/css/lote-catalog.css?v=5">
-<link rel="stylesheet" href="/assets/css/lote-game.css?v=20">
+<link rel="stylesheet" href="/assets/css/lote-game.css?v=30">
 <style>
   :root {
     --lote-card-bg: rgba(22, 27, 38, 0.88);
@@ -1371,6 +1371,49 @@ permalink: /lote/
   }
   .diorama-touch-hint { position: absolute; bottom: 7rem; right: 1rem; max-width: 42%; z-index: 5; color: #fff; background: #090d16d9; padding: .5rem .7rem; border-radius: 10px; pointer-events: none; font-size: .8rem; }
   .lote-diorama-stage:not(.is-walk) .diorama-touch-hint { display: none; }
+  .diorama-cutaway-bar {
+    position: absolute;
+    left: max(0.65rem, env(safe-area-inset-left, 0px));
+    bottom: max(0.65rem, env(safe-area-inset-bottom, 0px));
+    z-index: 21;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22rem;
+    padding: 0.24rem 0.38rem;
+    border-radius: 999px;
+    background: rgba(9, 14, 24, 0.76);
+    border: 1px solid rgba(148, 163, 184, 0.32);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+  .lote-diorama-stage.is-walk .diorama-cutaway-bar { display: none !important; }
+  .diorama-cutaway-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #cbd5e1;
+    padding: 0 0.28rem 0 0.18rem;
+    white-space: nowrap;
+  }
+  .diorama-cutaway-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: #e2e8f0;
+    font-size: 0.69rem;
+    font-weight: 700;
+    padding: 0.18rem 0.46rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .diorama-cutaway-btn[aria-pressed="true"] {
+    background: rgba(16, 185, 129, 0.26);
+    border-color: rgba(52, 211, 153, 0.72);
+    color: #ecfdf5;
+  }
+  .diorama-cutaway-btn:focus-visible {
+    outline: 2px solid #34d399;
+    outline-offset: 1px;
+  }
   .lote-map-panel.is-3d.map-fullscreen-active > :not(.map-studio-body),
   .lote-map-panel.is-3d:fullscreen > :not(.map-studio-body),
   .lote-map-panel.is-3d.map-fullscreen-active .map-studio-body > :not(.lote-svg-viewport-wrapper),
@@ -4914,6 +4957,16 @@ permalink: /lote/
           </button>
           <button type="button" id="btn-diorama-touch-inspect" class="diorama-ctrl-btn" aria-label="Ver detalhes do objeto mais próximo">Ver detalhes</button>
         </div>
+
+        <!-- Seletor de Corte do Telhado/Andares no Modo Diorama (estilo Dollhouse / Project Zomboid) -->
+        <div id="diorama-cutaway-bar" class="diorama-cutaway-bar" role="group" aria-label="Corte de telhado no Diorama (Casa, Ateliê, Casinha e Domos)">
+          <span class="diorama-cutaway-label"><i class="bi bi-house-door-fill text-success me-1" aria-hidden="true"></i>Corte</span>
+          <button type="button" class="diorama-cutaway-btn" data-cutaway-floor="auto" aria-pressed="true" title="Corte automático de telhado ao aproximar o zoom na Casa, Ateliê, Casinha ou Domos">Auto</button>
+          <button type="button" class="diorama-cutaway-btn" data-cutaway-floor="roof" aria-pressed="false" title="Mostrar telhado completo e painéis solares">Teto</button>
+          <button type="button" class="diorama-cutaway-btn" data-cutaway-floor="loft" aria-pressed="false" title="Ver interior do 2º Andar (Mezanino)">2º</button>
+          <button type="button" class="diorama-cutaway-btn" data-cutaway-floor="main" aria-pressed="false" title="Ver interior do 1º Andar (Sala, Cozinha, Mesa & Home Office)">1º</button>
+          <button type="button" class="diorama-cutaway-btn" data-cutaway-floor="porao" aria-pressed="false" title="Ver interior do Subsolo / Porão">Porão</button>
+        </div>
         <p class="diorama-touch-hint">Use as setas para andar · Arraste a cena para olhar · [M] Mover/Girar</p>
 
         <!-- Barra Flutuante de Mover & Girar em 3D (Atalho [M]) -->
@@ -5987,15 +6040,15 @@ permalink: /lote/
 </script>
 
 <script src="/assets/js/lote-wildlife.js?v=3"></script>
-<script src="/assets/js/lote-nature.js?v=7"></script>
+<script src="/assets/js/lote-nature.js?v=8"></script>
 <script src="/assets/js/lote-stone.js?v=10"></script>
-<script src="/assets/js/lote-3d-diorama.js?v=99"></script>
+<script src="/assets/js/lote-3d-diorama.js?v=109"></script>
 <script src="/js/yoga-poses.js?v=1"></script>
 <script src="/js/breathe-configs.js?v=1"></script>
 <script src="/assets/js/lote-manager.js?v=53"></script>
 <script src="/assets/js/lote-catalog.js?v=5"></script>
 <script src="/assets/js/lote-bio-edu.js?v=2"></script>
-<script src="/assets/js/lote-game.js?v=30"></script>
+<script src="/assets/js/lote-game.js?v=40"></script>
 {% if site.data.lote_soundscape.stems %}<script src="/assets/js/lote-soundscape.js?v=1"></script>{% endif %}
 <script>
   (function () {
@@ -13987,12 +14040,30 @@ permalink: /lote/
 
       // Paradise Explorer (paradise-explorer) — Cozy EN/PT organism shapeshifting & nature card game
       var btnHudPlayGame = document.getElementById('btn-hud-play-game');
+      var cutawayBarEl = document.getElementById('diorama-cutaway-bar');
+      var cutawayBtns = cutawayBarEl ? Array.prototype.slice.call(cutawayBarEl.querySelectorAll('[data-cutaway-floor]')) : [];
+      if (cutawayBtns.length > 0) {
+        cutawayBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var mode = btn.getAttribute('data-cutaway-floor') || 'auto';
+            if (dioramaViewer && typeof dioramaViewer.setCutawayFloor === 'function') {
+              dioramaViewer.setCutawayFloor(mode);
+            }
+            cutawayBtns.forEach(function (b) {
+              b.setAttribute('aria-pressed', String(b === btn));
+            });
+          });
+        });
+      }
       var btnHudBinoculars = document.getElementById('btn-hud-binoculars');
       var stdBinocOn = false;
       function toggleStdBinoculars() {
         if (!dioramaViewer || typeof dioramaViewer.setOpticalZoom !== 'function') return;
         if (paraisoGameController && typeof paraisoGameController.isActive === 'function' && paraisoGameController.isActive()) return;
         stdBinocOn = !stdBinocOn;
+        if (!stdBinocOn && typeof dioramaViewer.clearOpticsTargetLock === 'function') {
+          dioramaViewer.clearOpticsTargetLock();
+        }
         dioramaViewer.setOpticalZoom(stdBinocOn ? 3.2 : 1.0);
         if (btnHudBinoculars) btnHudBinoculars.setAttribute('aria-pressed', String(stdBinocOn));
         if (dioramaStageEl) dioramaStageEl.classList.toggle('is-std-binoculars', stdBinocOn);
@@ -14002,12 +14073,24 @@ permalink: /lote/
         document.addEventListener('keydown', function (ev) {
           var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : '';
           if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-          if (String(ev.key || '').toLowerCase() === 'b' && !(paraisoGameController && paraisoGameController.isActive && paraisoGameController.isActive())) {
+          var keyLow = String(ev.key || '').toLowerCase();
+          var gameRunning = Boolean(paraisoGameController && paraisoGameController.isActive && paraisoGameController.isActive());
+          if (keyLow === 'b' && !gameRunning) {
             ev.preventDefault();
             toggleStdBinoculars();
+          } else if (keyLow === 'l' && stdBinocOn && !gameRunning && dioramaViewer && typeof dioramaViewer.toggleOpticsTargetLock === 'function') {
+            ev.preventDefault();
+            var lk = dioramaViewer.toggleOpticsTargetLock();
+            announceStatus(lk && lk.locked ? ('🎯 Binóculo fixado em: ' + lk.label) : '🔭 Binóculo livre');
           }
         });
       }
+      window.addEventListener('paraiso:close-outer-popups', function () {
+        hidePointPictureThumbTooltip();
+        var spClose = document.getElementById('btn-spotlight-close');
+        var spActive = document.getElementById('spotlight-active-card');
+        if (spClose && spActive && !spActive.hidden) spClose.click();
+      });
       var paraisoGameController = null;
       if (window.LoteGame && dioramaStageEl && mapStudioPanel) {
         var preGameViewMode = 'diorama';

@@ -728,14 +728,13 @@
   const fruitColor = hex => [(hex >> 16) / 255, (hex >> 8 & 255) / 255, (hex & 255) / 255, 1];
 
   // One continuous skin. Vary the radius along the axis to get a neck,
-  // shoulders or a taper. Seasonal copies use just three rings per fruit.
+  // shoulders or a taper. Smooth per-vertex normals keep fruits organically round instead of boxy.
   function fruitSkin(mb, x, y, z, width, height, color, form, compact) {
     const star = form === 'star';
-    const sides = star ? 10 : form === 'ribbed' ? 8 : compact ? 6 : 12;
-    const bands = compact ? (sides > 6 ? 3 : 4) : 8;
-    // Rounded skin has continuous lighting, but the carambola ridges and
-    // the peach seam retain their edges. Repeated seasonal fruit stays cheap.
-    const smooth = !compact && !star && form !== 'peach';
+    const sides = star ? 10 : form === 'ribbed' ? (compact ? 8 : 16) : compact ? 6 : 20;
+    const bands = compact ? (sides > 6 ? 3 : 4) : 14;
+    // Rounded skin has continuous lighting, while carambola ridges and peach seam retain crisp character.
+    const smooth = !star && form !== 'peach';
     let prev, previousNormals;
     for (let i = 0; i <= bands; i++) {
       const a = i * Math.PI / bands, v = Math.cos(a);
@@ -875,8 +874,20 @@
     }
     const stalk = [x, y + (banana ? 0.17 : grape ? 0.06 : h / 2 + 0.024), z];
     const start = attach && attach.branchPt;
-    if (bush) rod([x - 0.08, oldY, z - 0.06], stalk, 0.009);
-    else if (start) rod(start, stalk, banana ? 0.019 : 0.006);
+    if (bush) {
+      rod([x - 0.08, oldY, z - 0.06], stalk, 0.009);
+      // Add graceful leafy side shoots on unattached fruiting shrubs (e.g. Romãzeira) so it reads as a real bush rather than a bare stick
+      if (!id.includes('morango')) {
+        for (let bS = 0; bS < 3; bS++) {
+          const bA = angle + bS * 2.1 + 0.4;
+          const bY0 = oldY + (y - oldY) * (0.34 + bS * 0.20);
+          const bTip = [x + Math.cos(bA) * 0.16, bY0 + 0.14, z + Math.sin(bA) * 0.16];
+          rod([x - 0.04 * (1 - bS * 0.3), bY0, z - 0.03 * (1 - bS * 0.3)], bTip, 0.0055);
+          fruitLeaf(mb, bTip, bA, 0.075, 0.42, 0.06);
+          fruitLeaf(mb, bTip, bA + 1.8, 0.065, 0.40, 0.08);
+        }
+      }
+    } else if (start) rod(start, stalk, banana ? 0.019 : 0.006);
     if (banana) {
       bananaBunch(mb, x, y, z, stalk, false);
       return y + 0.20;

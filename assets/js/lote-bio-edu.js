@@ -95,6 +95,13 @@
         pt: 'Maya cumpre a ronda e protege o quintal sem assustar os bichos silvestres.'
       }
     },
+    explorer: {
+      role: 'planter',
+      tip: {
+        en: 'Every curious kid can learn, observe gently, and help the forest grow!',
+        pt: 'Toda criança curiosa pode observar com carinho, aprender e ajudar a floresta a crescer!'
+      }
+    },
     ant: {
       role: 'architect',
       tip: {

@@ -39,6 +39,7 @@ body.is-game-mode .diorama-move-controls,
 .lote-map-panel.is-game-mode #plant-spotlight-dock,
 .lote-map-panel.is-game-mode .diorama-touch-hint,
 .lote-map-panel.is-game-mode .diorama-minimap-wrap,
+.lote-map-panel.is-game-mode .diorama-observation,
 .lote-map-panel.is-game-mode .diorama-walk-hud-badge,
 .lote-map-panel.is-game-mode .diorama-move-bar,
 .lote-map-panel.is-game-mode [data-action="move-object"],
@@ -2261,6 +2262,57 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
   justify-content: center;
   overflow: hidden;
   border-radius: 6px;
+  transition: background 0.45s ease;
+}
+
+.pg-yoga-sheet-overlay.is-sunset {
+  background: linear-gradient(
+    180deg,
+    rgba(251, 146, 60, 0.14) 0%,
+    rgba(194, 78, 76, 0.18) 54%,
+    rgba(58, 20, 30, 0.30) 100%
+  );
+  box-shadow: inset 0 0 28px rgba(251, 146, 60, 0.18);
+}
+
+.pg-yoga-sheet-overlay.is-sunset .stick-front {
+  stroke: #fde68a !important;
+}
+
+.pg-yoga-sheet-overlay.is-sunset .stick-torso {
+  stroke: #fed7aa !important;
+}
+
+.pg-yoga-sheet-overlay.is-sunset .stick-head {
+  fill: #fbbf24 !important;
+}
+
+.pg-yoga-sheet-overlay.is-sunset .stick-back {
+  stroke: #e29587 !important;
+}
+
+.pg-yoga-sheet-overlay.is-sunset .stick-mat {
+  stroke: #fb923c !important;
+}
+
+.pg-yoga-sheet-overlay.is-night .stick-front {
+  stroke: #5eead4 !important;
+}
+
+.pg-yoga-sheet-overlay.is-night .stick-torso {
+  stroke: #99f6e4 !important;
+}
+
+.pg-yoga-sheet-overlay.is-night .stick-head {
+  fill: #2dd4bf !important;
+}
+
+.pg-yoga-sheet-overlay.is-night .stick-back {
+  stroke: #64748b !important;
+}
+
+.pg-yoga-sheet-overlay.is-night .stick-mat {
+  stroke: #38bdf8 !important;
 }
 
 .pg-yoga-sheet-overlay[hidden] {
@@ -2279,55 +2331,216 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
 
 .pg-yoga-sheet-caption {
   position: absolute;
-  left: 6%;
-  right: 6%;
-  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 6px;
+  max-width: 92%;
   text-align: center;
-  font-size: clamp(0.6rem, 1.25vw, 0.92rem);
-  font-weight: 800;
-  color: #0f172a;
-  background: rgba(255, 255, 255, 0.72);
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 750;
+  color: #fef3c7;
+  background: rgba(34, 27, 24, 0.72);
+  border: 1px solid rgba(245, 222, 179, 0.28);
   border-radius: 999px;
-  padding: 0.14rem 0.5rem;
+  padding: 3px 10px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+/* Standard 3D / Diorama Binoculars overlay — crisp bright center lenses! */
+.lote-diorama-stage.is-std-binoculars::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  background: radial-gradient(ellipse 38% 58% at center, transparent 68%, rgba(6, 10, 18, 0.72) 100%);
+  box-shadow: inset 0 0 0 2px rgba(94, 234, 212, 0.42);
+}
+
+/* Compact Single-Pill Character Dropdown */
+.pg-morph-dock {
+  position: absolute !important;
+  width: fit-content !important;
+  overflow: visible !important;
+}
+
+.pg-morph-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.pg-morph-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  transform: none;
+  z-index: 65;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 164px;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(94, 234, 212, 0.5);
+  background: rgba(8, 15, 28, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52);
+}
+
+.pg-morph-menu[hidden] {
+  display: none !important;
+}
+
+.pg-morph-item {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 0.34rem 0.65rem;
+  border-radius: 10px;
+}
+
+.pg-yoga-sheet-caption[hidden] {
+  display: none !important;
+}
+
+.pg-yoga-sheet-config-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 3;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 208, 150, 0.42);
+  background: rgba(34, 27, 24, 0.76);
+  color: #fef3c7;
+  font-size: 11px;
+  line-height: 1.15;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+}
+
+.pg-yoga-sheet-config-btn[hidden] {
+  display: none !important;
+}
+
+.pg-yoga-sheet-config-btn:hover {
+  background: #d97706;
+  color: #fffbeb;
+}
+
+.pg-yoga-sheet-overlay.is-sunset .pg-yoga-sheet-config-btn {
+  background: rgba(48, 18, 24, 0.78);
+  color: #fde68a;
+  border-color: rgba(251, 146, 60, 0.50);
+}
+
+.pg-yoga-sheet-overlay.is-night .pg-yoga-sheet-config-btn {
+  background: rgba(15, 23, 42, 0.86);
+  color: #99f6e4;
+  border-color: rgba(94, 234, 212, 0.55);
+}
+
+.pg-breathe-orb-wrap .pg-yoga-sheet-caption {
+  position: static;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  margin-top: 0.12rem;
+  max-width: 88%;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.pg-yoga-sheet-overlay.is-sunset .pg-yoga-sheet-caption {
+  color: #fde68a;
+  background: rgba(48, 18, 26, 0.68);
+  border-color: rgba(251, 146, 60, 0.40);
+  box-shadow: 0 2px 10px rgba(32, 10, 14, 0.36);
+}
+
 .pg-yoga-sheet-overlay.is-night .pg-yoga-sheet-caption {
   color: #ecfeff;
-  background: rgba(15, 23, 42, 0.72);
+  background: rgba(15, 23, 42, 0.76);
+  border-color: rgba(94, 234, 212, 0.32);
 }
 
 /* Breathing Orb inside 3D sheet */
 .pg-breathe-orb-wrap {
   width: 100%;
   height: 100%;
+  padding: 0.28rem 0.4rem 0.36rem;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.35rem;
+  gap: 0.18rem;
 }
 
 .pg-breathe-orb {
-  width: 44%;
+  --orb-mid: #2dd4bf;
+  --orb-sunset-mid: #fb923c;
+  --orb-sunset-glow: rgba(251, 146, 60, 0.52);
+  width: min(37%, 96px);
   aspect-ratio: 1 / 1;
+  flex-shrink: 0;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 32%, #ffffff 0%, #2dd4bf 55%, #0f766e 100%);
-  box-shadow: 0 0 28px rgba(45, 212, 191, 0.65);
-  transition: transform 0.45s linear, background 0.5s ease;
+  background: radial-gradient(circle at 35% 32%, #fef3c7 0%, var(--orb-mid, #2dd4bf) 58%, #134e4a 100%);
+  box-shadow: 0 0 24px rgba(45, 212, 191, 0.46);
+  transition: transform 0.45s linear, background 0.5s ease, box-shadow 0.5s ease;
+}
+
+.pg-yoga-sheet-overlay.is-sunset .pg-breathe-orb {
+  background: radial-gradient(
+    circle at 34% 30%,
+    #fde68a 0%,
+    #fdba74 25%,
+    var(--orb-sunset-mid, #fb923c) 64%,
+    #38131e 100%
+  );
+  box-shadow:
+    0 0 30px var(--orb-sunset-glow, rgba(251, 146, 60, 0.52)),
+    inset 0 -8px 16px rgba(68, 18, 32, 0.52);
+}
+
+.pg-yoga-sheet-overlay.is-night .pg-breathe-orb {
+  background: radial-gradient(
+    circle at 35% 32%,
+    #bae6fd 0%,
+    var(--orb-mid, #2dd4bf) 58%,
+    #090f1d 100%
+  );
+  box-shadow: 0 0 26px rgba(56, 189, 248, 0.45);
 }
 
 .pg-breathe-label {
-  font-size: clamp(0.62rem, 1.4vw, 1.05rem);
+  font-size: clamp(0.62rem, 1.35vw, 1.02rem);
   font-weight: 900;
   letter-spacing: 0.06em;
-  color: #0f172a;
+  color: #292524;
+  text-shadow: 0 1px 4px rgba(254, 243, 199, 0.45);
+}
+
+.pg-yoga-sheet-overlay.is-sunset .pg-breathe-label {
+  color: #fef3c7;
+  text-shadow: 0 2px 10px rgba(42, 12, 18, 0.78);
 }
 
 .pg-yoga-sheet-overlay.is-night .pg-breathe-label {
   color: #e0f2fe;
+  text-shadow: 0 2px 8px rgba(6, 10, 22, 0.8);
 }
 
 /* Compact Translucent In-World Floating Docks (Yoga/Breathing, Ateliê Drum, Blinds) */
@@ -2338,12 +2551,12 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
   transform: translateX(-50%);
   z-index: 48;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  max-width: min(94vw, 760px);
-  padding: 0.5rem 0.7rem;
+  gap: 0.34rem;
+  max-width: min(96vw, 880px);
+  padding: 0.42rem 0.62rem;
   border-radius: 18px;
   border: 1.5px solid rgba(94, 234, 212, 0.55);
   background: rgba(8, 15, 28, 0.68);
@@ -2358,14 +2571,20 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
 }
 
 .pg-world-dock select {
-  max-width: 195px;
-  padding: 0.28rem 0.5rem;
+  max-width: 175px;
+  padding: 0.25rem 0.46rem;
   border-radius: 999px;
   border: 1px solid rgba(148, 163, 184, 0.45);
   background: rgba(15, 23, 42, 0.85);
   color: #f8fafc;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
+}
+
+@media (max-width: 780px) {
+  .pg-world-dock {
+    flex-wrap: wrap;
+  }
 }
 
 .pg-world-dock-btn {
@@ -2740,52 +2959,150 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
   color: #f8fafc;
 }
 
+.pg-drum-tongue-btn.is-flash {
+  transform: translateY(-4px) scale(1.12);
+  box-shadow: 0 0 18px 4px rgba(254, 240, 138, 0.92), inset 0 0 10px rgba(255, 255, 255, 0.85);
+  filter: brightness(1.38);
+  outline: 2px solid #ffffff;
+}
+
+/* Lightweight standard-3D Playground Peek: hides Game HUD while keeping Drum & Wall Mandala interactive outside Game Mode! */
+.paraiso-game-root.is-playground-peek .pg-top-bar,
+.paraiso-game-root.is-playground-peek .pg-morph-dock,
+.paraiso-game-root.is-playground-peek .pg-bottom-bar,
+.paraiso-game-root.is-playground-peek .pg-vignette,
+.paraiso-game-root.is-playground-peek .pg-maya-bubble,
+.paraiso-game-root.is-playground-peek .pg-discover-prompt,
+.paraiso-game-root.is-playground-peek .pg-outfit-dock {
+  display: none !important;
+}
+
 .pg-m3d-dock {
   position: absolute;
-  bottom: max(0.85rem, env(safe-area-inset-bottom, 0px));
-  left: 50%;
-  transform: translateX(-50%);
+  right: max(0.75rem, env(safe-area-inset-right, 0px));
+  top: 50%;
+  transform: translateY(-50%);
   z-index: 48;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.42rem;
-  max-width: min(96vw, 760px);
-  padding: 0.5rem 0.7rem;
+  align-items: stretch;
+  gap: 0.48rem;
+  width: min(210px, 44vw);
+  padding: 0.62rem;
   border-radius: 18px;
-  border: 1px solid rgba(148, 163, 184, 0.32);
-  background: rgba(11, 18, 30, 0.7);
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  background: rgba(11, 18, 30, 0.66);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
   pointer-events: auto;
 }
 
+.pg-m3d-side-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.38rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.pg-m3d-preview-img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #fbbf24;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
+  flex-shrink: 0;
+}
+
+.pg-m3d-phase-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pg-m3d-phase-title {
+  font-size: 0.80rem;
+  color: #fef08a;
+  line-height: 1.15;
+}
+
+.pg-m3d-phase-sub {
+  font-size: 0.68rem;
+  color: #cbd5e1;
+  line-height: 1.2;
+}
+
 .pg-m3d-ctrl-row {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.32rem;
 }
 
 .pg-m3d-jump-btn {
-  width: auto !important;
+  width: 100% !important;
   display: inline-flex !important;
   align-items: center;
-  min-height: 40px;
-  padding: 0.4rem 1.0rem !important;
-  font-size: 0.9rem !important;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 38px;
+  padding: 0.38rem 0.75rem !important;
+  font-size: 0.84rem !important;
   white-space: nowrap;
 }
 
 .pg-m3d-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.28rem;
+  max-height: 104px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.pg-mandala-thumb.is-locked {
+  opacity: 0.32;
+  filter: grayscale(0.85);
+}
+
+.pg-morph-scale-row {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin-top: 0.32rem;
+  padding: 0.42rem 0.55rem 0.28rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 0.26rem;
+}
+
+.pg-morph-scale-head {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
-  overflow-x: auto;
-  max-width: min(90vw, 640px);
-  padding: 2px 4px;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.pg-morph-scale-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fde68a;
+  white-space: nowrap;
+}
+
+.pg-morph-scale-slider {
+  width: 100%;
+  accent-color: #34d399;
+  cursor: pointer;
+}
+
+.pg-btn-mini.is-locked-target {
+  background: rgba(16, 185, 129, 0.36);
+  border-color: #6ee7b7;
+  color: #ecfdf5;
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.45);
 }
 
 .pg-m3d-strip .pg-mandala-thumb {
@@ -2850,6 +3167,156 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
 .pg-m3d-hud[hidden],
 .pg-m3d-dock[hidden],
 .pg-m3d-gameover[hidden],
-.pg-portal-flash[hidden] {
+.pg-portal-flash[hidden],
+.pg-outfit-dock[hidden],
+.pg-mandala-hd-panel[hidden] {
   display: none !important;
+}
+
+.pg-mandala-hd-panel {
+  position: absolute;
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 49;
+  width: min(360px, 88vw);
+  padding: 0.85rem 0.95rem;
+  border-radius: 22px;
+  border: 1.5px solid rgba(251, 191, 36, 0.55);
+  background: rgba(10, 16, 28, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  pointer-events: auto;
+}
+
+.pg-mandala-hd-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.pg-mandala-hd-title {
+  font-size: 0.86rem;
+  color: #fef08a;
+}
+
+.pg-mandala-hd-disc-wrap {
+  width: min(296px, 72vw);
+  height: min(296px, 72vw);
+  border-radius: 50%;
+  padding: 6px;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.24) 0%, rgba(15, 23, 42, 0.92) 72%);
+  border: 2px solid rgba(253, 224, 71, 0.62);
+  box-shadow: 0 0 26px rgba(251, 191, 36, 0.28);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.pg-mandala-hd-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  will-change: transform;
+}
+
+.pg-mandala-hd-strip {
+  width: 100%;
+  grid-template-columns: repeat(6, 1fr);
+  justify-items: center;
+}
+
+.pg-mandala-hd-actions {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+/* Translucent outfit switcher for Explorador Mirim (7-year-old unisex playable child) */
+.pg-outfit-dock {
+  position: absolute;
+  top: max(6.35rem, calc(env(safe-area-inset-top, 0px) + 5.75rem));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.24rem;
+  max-width: calc(100% - 1.2rem);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0.22rem 0.30rem;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.30);
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 22px rgba(9, 13, 22, 0.35);
+  z-index: 26;
+  pointer-events: auto;
+}
+
+.pg-outfit-dock::-webkit-scrollbar {
+  display: none;
+}
+
+.pg-outfit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.24rem;
+  min-height: 30px;
+  padding: 0.18rem 0.56rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.pg-outfit-btn:hover {
+  background: rgba(148, 163, 184, 0.22);
+  color: #ffffff;
+}
+
+.pg-outfit-btn[aria-pressed="true"] {
+  background: linear-gradient(135deg, rgba(45, 212, 191, 0.44), rgba(251, 191, 36, 0.36));
+  border-color: #fde047;
+  color: #fefce8;
+  box-shadow: 0 0 0 1px rgba(253, 224, 71, 0.32);
+}
+
+.pg-outfit-btn:focus-visible {
+  outline: 2px solid #fde047;
+  outline-offset: 2px;
+}
+
+.paraiso-game-root[data-creature="explorer"] .pg-sense-badge {
+  top: max(9.05rem, calc(env(safe-area-inset-top, 0px) + 8.45rem));
+}
+
+.paraiso-game-root.is-build-open .pg-outfit-dock {
+  display: none !important;
+}
+
+@media (max-width: 640px) {
+  .pg-outfit-dock {
+    top: max(9.05rem, calc(env(safe-area-inset-top, 0px) + 8.45rem));
+  }
+  .paraiso-game-root[data-creature="explorer"] .pg-sense-badge {
+    top: max(11.7rem, calc(env(safe-area-inset-top, 0px) + 11.1rem));
+  }
 }

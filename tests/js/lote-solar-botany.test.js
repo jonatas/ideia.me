@@ -35,6 +35,35 @@ test('Sunrise bearings and map-space vectors follow the actual rotated survey', 
   }
 });
 
+test('Paraíso sunset sky palette tracks golden hour, fiery horizon, rose-magenta afterglow and dark night', () => {
+  const summer = Diorama.computeSunState(12, '2026-12-23');
+  const golden = Diorama.computeSunState(summer.sunsetHour - 0.35, '2026-12-23');
+  const sunset = Diorama.computeSunState(summer.sunsetHour, '2026-12-23');
+  const afterglow = Diorama.computeSunState(summer.sunsetHour + 0.2, '2026-12-23');
+  const noon = Diorama.computeSunState(summer.solarNoonHour, '2026-12-23');
+  const night = Diorama.computeSunState(21, '2026-12-23');
+
+  for (const state of [noon, golden, sunset, afterglow, night]) {
+    for (const key of ['skyBg', 'skyZenith', 'skyMid', 'skyHorizon', 'sunGlowColor', 'sunColor']) {
+      assert.equal(state[key].length, 3, key);
+      assert.ok(state[key].every(v => Number.isFinite(v) && v >= 0 && v <= 1), `${key}: ${state[key]}`);
+    }
+    assert.ok(state.twilightGlow >= 0 && state.twilightGlow <= 1);
+    assert.ok(state.sunsetPeak >= 0 && state.sunsetPeak <= 1);
+    assert.ok(state.afterglowBlend >= 0 && state.afterglowBlend <= 1);
+  }
+  assert.ok(noon.skyZenith[2] > noon.skyZenith[0], 'Midday zenith remains blue');
+  assert.ok(noon.twilightGlow < 0.01, 'Midday has no twilight tint');
+  assert.ok(golden.skyHorizon[0] > golden.skyHorizon[2], 'Golden hour horizon is warm apricot');
+  assert.ok(golden.skyZenith[2] > golden.skyZenith[1], 'Golden hour zenith retains periwinkle-violet');
+  assert.ok(sunset.skyHorizon[0] > 0.8 && sunset.skyHorizon[2] < 0.35, 'Sunset peak horizon is fiery tangerine');
+  assert.ok(sunset.sunsetPeak > 0.85, 'Sunset hour hits fiery peak');
+  assert.ok(afterglow.afterglowBlend > 0.75, 'Civil twilight triggers rose-magenta afterglow');
+  assert.ok(afterglow.skyMid[0] > afterglow.skyMid[1] && afterglow.skyMid[2] > afterglow.skyMid[1], 'Afterglow mid-sky shifts rose-magenta');
+  assert.ok(night.twilightGlow < 0.05 && night.skyZenith[0] < 0.05, 'Late night stays dark');
+  assert.deepEqual(night.sunColor, [0, 0, 0], 'No direct sun below horizon at night');
+});
+
 test('Midnight, leap days, invalid dates and all four seasonal paths stay finite', () => {
   const midnight = Diorama.computeSunState(0, '2026-06-21');
   assert.equal(midnight.hour, 0);

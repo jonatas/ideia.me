@@ -679,6 +679,16 @@ test('Species-accurate 3D botanical architecture, young-to-adult ontogeny (2022.
         Math.abs(onto26.heightM - 1.40) <= 0.02,
         `Jequitibá-Branco must stand at ~140cm (1.40m) in 2026, got ${onto26.heightM}m`
       );
+    } else if (p26.id === 'manga-haden') {
+      assert.ok(
+        Math.abs(onto26.heightM - 1.80) <= 0.02 && onto26.stage === 'juvenile',
+        `Manga Haden must honor its field-measured 1.80m juvenile crown in 2026, got ${onto26.heightM}m (${onto26.stage})`
+      );
+    } else if (p26.id === 'manga-palmer') {
+      assert.ok(
+        Math.abs(onto26.heightM - 0.50) <= 0.02,
+        `Manga Palmer must honor its field-measured 0.50m sapling height in 2026, got ${onto26.heightM}m`
+      );
     } else {
       assert.ok(
         onto26.mudaHeightM <= 0.25 && onto26.heightM < 0.50,

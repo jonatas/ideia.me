@@ -134,6 +134,11 @@
       flapBtn: 'Fly Up',
       downBtn: 'Down',
       climbingBadge: '🧗 Climbing!',
+      topoPath: '🧱 Path',
+      topoDeck: '🪵 Deck',
+      topoStairs: '🪜 Ramp/Stairs',
+      topoSlope: '⛰️ Slope',
+      topoGrass: '🌿 Grass',
       legendDrum: 'Slit Drum: [1–6] when open',
       legendSunset: 'Sunset Quest: Fly high as Butterfly/Toucan!',
       sunsetBtn: 'Sunset',
@@ -236,7 +241,9 @@
       timelineYearLabel: 'Year:',
       close: 'Close',
       senseFormat: '{emoji} {name} · Eye {height} · Pace {pace}',
-      gameStartedStatus: 'Paradise Explorer started in Ghost mode. Press C to transform into Maya, an Ant, or a Butterfly.',
+      outfitDockLabel: 'Explorer outfits',
+      outfitChangedToast: 'Outfit changed to {name}!',
+      gameStartedStatus: 'Paradise Explorer started in Ghost mode. Press C to transform into Maya, Explorer, Ant, or Butterfly.',
       gameExitedStatus: 'Exited Paradise Explorer back to map view.'
     },
     pt: {
@@ -349,6 +356,11 @@
       flapBtn: 'Subir',
       downBtn: 'Descer',
       climbingBadge: '🧗 Escalando!',
+      topoPath: '🧱 Caminho',
+      topoDeck: '🪵 Deck',
+      topoStairs: '🪜 Rampa/Degrau',
+      topoSlope: '⛰️ Subida',
+      topoGrass: '🌿 Grama',
       legendDrum: 'Tambor: [1–6] quando aberto',
       legendSunset: 'Missão Pôr do Sol: Voe alto de Borboleta/Tucano!',
       sunsetBtn: 'Pôr do sol',
@@ -451,7 +463,9 @@
       timelineYearLabel: 'Ano:',
       close: 'Fechar',
       senseFormat: '{emoji} {name} · Olhos {height} · Ritmo {pace}',
-      gameStartedStatus: 'Explorador de Paraíso iniciado no modo Espírito. Aperte C para virar Maya, Formiga ou Borboleta.',
+      outfitDockLabel: 'Roupas do Explorador',
+      outfitChangedToast: 'Roupa trocada para {name}!',
+      gameStartedStatus: 'Explorador de Paraíso iniciado no modo Espírito. Aperte C para virar Maya, Explorador, Formiga ou Borboleta.',
       gameExitedStatus: 'Voltou ao mapa do lote.'
     }
   };
@@ -507,6 +521,31 @@
       jumpVelocity: 5.2,
       gravity: 12.5,
       soundPitch: 480
+    },
+    {
+      id: 'explorer',
+      emoji: '🧒',
+      name: { en: 'Explorer', pt: 'Explorador' },
+      heightLabel: { en: '94 cm', pt: '94 cm' },
+      paceLabel: { en: 'Happy Walk', pt: 'Caminhada' },
+      note: {
+        en: 'A happy 7-year-old explorer under 1m with a grey bear hoodie and 7 fun sculpted outfits!',
+        pt: 'Criança exploradora feliz de 7 anos (< 1 m) com jaqueta cinza, ursinho verde e 7 roupas!'
+      },
+      eyeHeightM: 0.86,
+      speed: 4.4,
+      sprintSpeed: 7.4,
+      turnSpeed: 1.95,
+      fovZoom: 1.0,
+      near: 0.08,
+      bobAmp: 0.032,
+      bobFreq: 7.8,
+      hoverFloat: false,
+      canFly: false,
+      canClimb: false,
+      jumpVelocity: 4.7,
+      gravity: 11.8,
+      soundPitch: 590
     },
     {
       id: 'ant',
@@ -762,7 +801,7 @@
     var cards = (state && Array.isArray(state.foundIds)) ? state.foundIds.length : 0;
     var polls = (state && Number(state.pollinations)) || 0;
     var night = isNightHour(sunHour);
-    if (creatureId === 'ghost' || creatureId === 'maya' || creatureId === 'ant' || creatureId === 'butterfly') return null;
+    if (creatureId === 'ghost' || creatureId === 'maya' || creatureId === 'explorer' || creatureId === 'ant' || creatureId === 'butterfly') return null;
     if (creatureId === 'caterpillar' && cards < 1) return { en: 'Find 1 card first to unlock Caterpillar!', pt: 'Ache 1 carta primeiro para liberar a Lagarta!' };
     if (creatureId === 'bee' && cards < 2 && polls < 1) return { en: 'Find 2 cards (or pollinate 1 flower) to unlock Bee!', pt: 'Ache 2 cartas (ou polinize 1 flor) p/ liberar a Abelha!' };
     if (creatureId === 'toad' && cards < 3 && !night) return { en: 'Find 3 cards (or visit at Night) to unlock Toad!', pt: 'Ache 3 cartas (ou visite à Noite) p/ liberar o Sapo!' };
@@ -1303,6 +1342,79 @@
     });
   }
 
+  var EXPLORER_OUTFITS = [
+    {
+      id: 'bear-jacket',
+      emoji: '🧸',
+      name: { en: 'Bear Hoodie', pt: 'Jaqueta Ursinho' },
+      desc: {
+        en: 'Grey zip hoodie with plaid lining, lime-green teddy peeking inside & royal-blue pants!',
+        pt: 'Moletom cinza com capuz xadrez, ursinho verde espiando no peito e calça azul!'
+      }
+    },
+    {
+      id: 'scout',
+      emoji: '🧭',
+      name: { en: 'Scout', pt: 'Escoteiro' },
+      desc: {
+        en: 'Khaki scout uniform, scarf, wide-brim hat & rolled backpack!',
+        pt: 'Uniforme escoteiro com lenço, chapéu de aba larga e mochila!'
+      }
+    },
+    {
+      id: 'crochet-bear',
+      emoji: '🧶',
+      name: { en: 'Crochet Bear', pt: 'Ursinho Crochê' },
+      desc: {
+        en: 'Red graphic tee, navy shorts, teal sneakers & caramel crochet bear with orange scarf!',
+        pt: 'Camiseta vermelha estampada, bermuda jeans e o ursinho de crochê com cachecol laranja!'
+      }
+    },
+    {
+      id: 'red-jacket',
+      emoji: '🧥',
+      name: { en: 'Homestead', pt: 'Sítio' },
+      desc: {
+        en: 'Open red windbreaker over royal-blue & white striped shirt with sporty sandals!',
+        pt: 'Jaqueta vermelha aberta sobre camisa listrada azul e branca com sandália!'
+      }
+    },
+    {
+      id: 'builder',
+      emoji: '🪵',
+      name: { en: 'Builder', pt: 'Construtor' },
+      desc: {
+        en: 'Black long-sleeve tee, muddy brown farm boots & wood blocks!',
+        pt: 'Camiseta preta, botinhas marrons do sítio e bloquinho de madeira!'
+      }
+    },
+    {
+      id: 'helmet-stripes',
+      emoji: '⛑️',
+      name: { en: 'Helmet & Club', pt: 'Capacete & Taco' },
+      desc: {
+        en: 'Blue-and-white striped jersey, dark helmet, denim shorts & silver stick!',
+        pt: 'Camisa listrada azul e branca, capacete escuro, bermuda jeans e bastão prateado!'
+      }
+    },
+    {
+      id: 'stargazer',
+      emoji: '🌟',
+      name: { en: 'Stargazer', pt: 'Astrônomo' },
+      desc: {
+        en: 'Indigo star hoodie, cream beanie & glowing pocket lantern!',
+        pt: 'Moletom azul-noite com estrela brilhante, gorro creme e lanterna acesa!'
+      }
+    }
+  ];
+
+  function getExplorerOutfit(outfitId) {
+    for (var i = 0; i < EXPLORER_OUTFITS.length; i++) {
+      if (EXPLORER_OUTFITS[i].id === outfitId) return EXPLORER_OUTFITS[i];
+    }
+    return EXPLORER_OUTFITS[0];
+  }
+
   function getCreature(creatureId) {
     for (var i = 0; i < CREATURES.length; i++) {
       if (CREATURES[i].id === creatureId) return CREATURES[i];
@@ -1436,6 +1548,47 @@
     '31.png', '201.png', '212.png', '305.png', '408.png', '501.png'
   ];
 
+  // Pure state machine for the Ateliê Slit Drum "Flashlight / Simon" Musical Memory Game (1 -> 2 -> 3 -> N progressive sequence!)
+  function createDrumMemoryState(opts) {
+    var o = opts || {};
+    var rng = typeof o.rng === 'function' ? o.rng : Math.random;
+    var firstTongue = Math.floor(rng() * 4) % 4;
+    return {
+      active: true,
+      phase: 'showing', // 'showing' | 'input' | 'failed'
+      level: 1,
+      bestLevel: Math.max(1, Math.floor(Number(o.bestLevel) || 1)),
+      sequence: [firstTongue],
+      inputIdx: 0,
+      lastCorrect: null
+    };
+  }
+
+  function advanceDrumMemoryInput(memState, tongueIdx, rngFn) {
+    if (!memState || !memState.active || memState.phase !== 'input') {
+      return { state: memState, event: 'ignored' };
+    }
+    var rng = typeof rngFn === 'function' ? rngFn : Math.random;
+    var s = Object.assign({}, memState, { sequence: memState.sequence.slice() });
+    var expected = s.sequence[s.inputIdx];
+    if (Number(tongueIdx) !== expected) {
+      s.phase = 'failed';
+      s.lastCorrect = false;
+      return { state: s, event: 'wrong', expected: expected };
+    }
+    s.inputIdx += 1;
+    s.lastCorrect = true;
+    if (s.inputIdx >= s.sequence.length) {
+      s.level += 1;
+      if (s.level > s.bestLevel) s.bestLevel = s.level;
+      s.sequence.push(Math.floor(rng() * 4) % 4);
+      s.inputIdx = 0;
+      s.phase = 'showing';
+      return { state: s, event: 'level_up', level: s.level, sequence: s.sequence.slice() };
+    }
+    return { state: s, event: 'step_ok', progress: s.inputIdx, total: s.sequence.length };
+  }
+
   // Clear 360° sunlit meadow plateau (4.4m+ clear of every tree & roof from any camera angle!)
   var MANDALA_ARENA = {
     x: 106.5,
@@ -1520,6 +1673,9 @@
       trailHits: 0,
       trailGoal: MANDALA_ARENA.trailGoal,
       roundsCleared: 0,
+      stagePhase: 1,
+      lavaExposureSec: 0,
+      tutorialCuesLeft: 3,
       insideArena: true,
       bannerTimerSec: 0,
       lastEvent: ''
@@ -1553,8 +1709,10 @@
     function finishRound() {
       s.roundsCleared += 1;
       s.round += 1;
+      s.stagePhase = Math.min(3, s.round);
       s.roundElapsedSec = 0;
       s.trailHits = 0;
+      s.lavaExposureSec = 0;
       s.dodgeCooldownSec = 0;
       s.bannerTimerSec = 2.4;
       if (s.autoAlternate) {
@@ -1564,14 +1722,14 @@
         s.waveSpeedRadPerSec = Math.min(3.35, 1.45 + (s.round - 1) * 0.22);
         s.turntableSpeedRadPerSec = Math.min(0.95, 0.42 + (s.round - 1) * 0.06);
         s.roundDurationSec = Math.min(24, MANDALA_ARENA.survivalRoundSec + Math.floor((s.round - 1) / 2) * 2);
-        events.push({ type: 'round_clear', nextMode: 'survival', round: s.round });
+        events.push({ type: 'round_clear', nextMode: 'survival', round: s.round, stagePhase: s.stagePhase });
       } else {
         s.turntableSpeedRadPerSec = Math.min(0.85, 0.34 + (s.round - 1) * 0.05);
         s.targetTimeLimit = Math.max(2.9, 5.4 - (s.round - 1) * 0.35);
         s.targetTimeLeft = s.targetTimeLimit;
         s.prevPetalIdx = s.targetPetalIdx;
         s.targetPetalIdx = pickNextTrailPetal(s.targetPetalIdx, arena.petalCount, inp.rng);
-        events.push({ type: 'round_clear', nextMode: 'trail', round: s.round });
+        events.push({ type: 'round_clear', nextMode: 'trail', round: s.round, stagePhase: s.stagePhase });
       }
       s.lastEvent = 'round_clear';
     }
@@ -1608,8 +1766,12 @@
           s.dodgeCooldownSec = 0.45;
           if (jumpY >= arena.jumpClearM) {
             s.combo += 1;
+            if (s.tutorialCuesLeft > 0) s.tutorialCuesLeft -= 1;
             var pts = 15 * Math.min(6, s.combo);
             s.score += pts;
+            // Progressive speed ramp on every clean jump so gameplay stays thrilling!
+            s.waveSpeedRadPerSec = Math.min(3.45, s.waveSpeedRadPerSec + 0.08);
+            s.turntableSpeedRadPerSec = Math.min(1.18, s.turntableSpeedRadPerSec + 0.025);
             if (s.score > s.bestScore) s.bestScore = s.score;
             s.lastEvent = 'dodge';
             events.push({ type: 'dodge', pts: pts, combo: s.combo, petalIdx: wavePetal, x: px, z: pz });
@@ -1617,6 +1779,17 @@
             applyHit('hit');
           }
         }
+      }
+
+      // Optional "Floor is Lava" check when standing in molten groove gaps between elevated 3D steps!
+      if (inp.onLavaGap && jumpY < 0.05 && s.insideArena) {
+        s.lavaExposureSec = (Number(s.lavaExposureSec) || 0) + dt;
+        if (s.lavaExposureSec >= 0.95) {
+          s.lavaExposureSec = 0;
+          applyHit('lava');
+        }
+      } else {
+        s.lavaExposureSec = Math.max(0, (Number(s.lavaExposureSec) || 0) - dt * 2.0);
       }
 
       if (s.phase === 'playing' && s.roundElapsedSec >= s.roundDurationSec) {
@@ -1632,12 +1805,15 @@
       if (onTarget) {
         var hitIdx = s.targetPetalIdx;
         s.combo += 1;
-        var tPts = 20 * Math.min(6, s.combo) + Math.round(Math.max(0, s.targetTimeLeft) * 3);
+        // Speed Time Bonus in Phase 2 Cylinder Rush: faster hits score up to +80 extra points!
+        var speedBonus = Math.round(Math.max(0, s.targetTimeLeft) * 14);
+        var tPts = 20 * Math.min(6, s.combo) + speedBonus;
         s.score += tPts;
+        s.turntableSpeedRadPerSec = Math.min(1.12, s.turntableSpeedRadPerSec + 0.03);
         if (s.score > s.bestScore) s.bestScore = s.score;
         s.trailHits += 1;
         s.lastEvent = 'petal_hit';
-        events.push({ type: 'petal_hit', pts: tPts, combo: s.combo, petalIdx: hitIdx, x: px, z: pz });
+        events.push({ type: 'petal_hit', pts: tPts, speedBonus: speedBonus, combo: s.combo, petalIdx: hitIdx, x: px, z: pz });
         if (s.trailHits >= s.trailGoal) {
           finishRound();
         } else {
@@ -1661,6 +1837,7 @@
       version: 1,
       lang: defaultLang === 'pt' ? 'pt' : 'en',
       creatureId: 'ghost',
+      explorerOutfit: 'bear-jacket',
       foundIds: [],
       mosaicFoundIds: [],
       pollinations: 0,
@@ -1732,6 +1909,8 @@
       }
       var validCreatures = {};
       CREATURES.forEach(function (c) { validCreatures[c.id] = true; });
+      var validOutfits = {};
+      EXPLORER_OUTFITS.forEach(function (o) { validOutfits[o.id] = true; });
       var cleanFound = Array.isArray(parsed.foundIds)
         ? Array.from(new Set(parsed.foundIds.filter(function (id) { return validIds[id]; })))
         : [];
@@ -1748,6 +1927,7 @@
         version: 1,
         lang: parsed.lang === 'pt' ? 'pt' : (parsed.lang === 'en' ? 'en' : fallback.lang),
         creatureId: validCreatures[parsed.creatureId] ? parsed.creatureId : 'ghost',
+        explorerOutfit: validOutfits[parsed.explorerOutfit] ? parsed.explorerOutfit : 'bear-jacket',
         foundIds: cleanFound,
         mosaicFoundIds: cleanMosaic,
         pollinations: Math.max(0, Math.floor(Number(parsed.pollinations) || 0)),
@@ -1776,6 +1956,7 @@
         version: 1,
         lang: state.lang === 'pt' ? 'pt' : 'en',
         creatureId: state.creatureId || 'ghost',
+        explorerOutfit: getExplorerOutfit(state.explorerOutfit).id,
         foundIds: Array.isArray(state.foundIds) ? state.foundIds : [],
         mosaicFoundIds: Array.isArray(state.mosaicFoundIds) ? state.mosaicFoundIds : [],
         pollinations: Math.max(0, Math.floor(Number(state.pollinations) || 0)),
@@ -1816,6 +1997,11 @@
   function setCreatureState(state, creatureId) {
     var c = getCreature(creatureId);
     return Object.assign({}, state, { creatureId: c.id });
+  }
+
+  function setExplorerOutfitState(state, outfitId) {
+    var o = getExplorerOutfit(outfitId);
+    return Object.assign({}, state, { explorerOutfit: o.id });
   }
 
   function awardStars(state, amount) {
@@ -2259,7 +2445,7 @@
     topLeft.appendChild(btnExit);
     topLeft.appendChild(questChip);
 
-    var btnMandala3d = el('button', { type: 'button', className: 'pg-pill pg-pill-mandala', 'aria-pressed': 'false' });
+    var btnMandala3d = el('button', { type: 'button', className: 'pg-pill pg-pill-mandala', 'aria-pressed': 'false', hidden: true });
     btnMandala3d.appendChild(el('span', { 'aria-hidden': 'true' }, '🌀'));
     var mandala3dBtnLabel = el('span', null, '');
     btnMandala3d.appendChild(mandala3dBtnLabel);
@@ -2283,7 +2469,6 @@
     var langLabel = el('span', null, '');
     btnLang.appendChild(langLabel);
 
-    topRight.appendChild(btnMandala3d);
     topRight.appendChild(btnMenu);
     topRight.appendChild(btnTime);
     topRight.appendChild(btnSound);
@@ -2292,30 +2477,160 @@
     topBar.appendChild(topRight);
     root.appendChild(topBar);
 
-    // Organism Shapeshifter Dock (Ghost → Maya → Ant → Caterpillar → Butterfly → Toad → Toucan)
+    // Compact Single-Pill Character Selector (collapses wide strip & hides in Diorama mode!)
+    function makeCreatureIconNode(cid, fallbackEmoji) {
+      if (cid === 'toucan' || cid === 'toad') {
+        var ns = 'http://www.w3.org/2000/svg';
+        var svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('width', '16');
+        svg.setAttribute('height', '16');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.style.display = 'inline-block';
+        svg.style.verticalAlign = '-3px';
+        if (cid === 'toucan') {
+          var body = document.createElementNS(ns, 'ellipse');
+          body.setAttribute('cx', '9'); body.setAttribute('cy', '14'); body.setAttribute('rx', '5.5'); body.setAttribute('ry', '6.2'); body.setAttribute('fill', '#0f172a');
+          var breast = document.createElementNS(ns, 'ellipse');
+          breast.setAttribute('cx', '11'); breast.setAttribute('cy', '12.5'); breast.setAttribute('rx', '3.0'); breast.setAttribute('ry', '3.8'); breast.setAttribute('fill', '#fbbf24');
+          var beak = document.createElementNS(ns, 'path');
+          beak.setAttribute('d', 'M12 8.5 Q19 8 22 11.5 Q18 13.8 12.5 12.5 Z'); beak.setAttribute('fill', '#f97316');
+          var tip = document.createElementNS(ns, 'circle');
+          tip.setAttribute('cx', '20.5'); tip.setAttribute('cy', '11.2'); tip.setAttribute('r', '1.4'); tip.setAttribute('fill', '#0f172a');
+          var eye = document.createElementNS(ns, 'circle');
+          eye.setAttribute('cx', '10.8'); eye.setAttribute('cy', '9.6'); eye.setAttribute('r', '1.1'); eye.setAttribute('fill', '#ffffff');
+          svg.appendChild(body); svg.appendChild(breast); svg.appendChild(beak); svg.appendChild(tip); svg.appendChild(eye);
+        } else {
+          var tBody = document.createElementNS(ns, 'ellipse');
+          tBody.setAttribute('cx', '12'); tBody.setAttribute('cy', '14.5'); tBody.setAttribute('rx', '7.2'); tBody.setAttribute('ry', '5.0'); tBody.setAttribute('fill', '#785735');
+          var tSpot = document.createElementNS(ns, 'ellipse');
+          tSpot.setAttribute('cx', '11'); tSpot.setAttribute('cy', '13.5'); tSpot.setAttribute('rx', '3.5'); tSpot.setAttribute('ry', '2.0'); tSpot.setAttribute('fill', '#a17c50');
+          var tEyeL = document.createElementNS(ns, 'circle');
+          tEyeL.setAttribute('cx', '16.5'); tEyeL.setAttribute('cy', '10.5'); tEyeL.setAttribute('r', '2.0'); tEyeL.setAttribute('fill', '#eab308');
+          var tPup = document.createElementNS(ns, 'circle');
+          tPup.setAttribute('cx', '17.0'); tPup.setAttribute('cy', '10.5'); tPup.setAttribute('r', '0.9'); tPup.setAttribute('fill', '#0f172a');
+          var tLeg = document.createElementNS(ns, 'path');
+          tLeg.setAttribute('d', 'M7 17.5 Q4 19.5 6.5 20.5 L10 19.5 Z'); tLeg.setAttribute('fill', '#5c4125');
+          svg.appendChild(tLeg); svg.appendChild(tBody); svg.appendChild(tSpot); svg.appendChild(tEyeL); svg.appendChild(tPup);
+        }
+        return svg;
+      }
+      return el('span', { 'aria-hidden': 'true' }, fallbackEmoji);
+    }
+
     var morphDock = el('div', { className: 'pg-morph-dock', role: 'group', 'aria-label': 'Transform organism' });
+    var morphToggleBtn = el('button', { type: 'button', className: 'pg-morph-btn pg-morph-toggle', 'aria-expanded': 'false', 'aria-haspopup': 'listbox' });
+    var morphToggleIcon = el('span', { className: 'pg-morph-toggle-icon' });
+    var morphToggleLabel = el('span', null, '');
+    morphToggleBtn.appendChild(morphToggleIcon);
+    morphToggleBtn.appendChild(morphToggleLabel);
+    morphToggleBtn.appendChild(el('span', { 'aria-hidden': 'true' }, ' ▾'));
+    var morphMenu = el('div', { className: 'pg-morph-menu', role: 'listbox', hidden: true });
+    morphToggleBtn.addEventListener('click', function () {
+      var open = morphMenu.hidden;
+      morphMenu.hidden = !open;
+      morphToggleBtn.setAttribute('aria-expanded', String(open));
+    });
     var morphBtns = {};
     CREATURES.forEach(function (creature) {
       var btn = el('button', {
         type: 'button',
-        className: 'pg-morph-btn',
+        className: 'pg-morph-btn pg-morph-item',
+        role: 'option',
         'data-creature-id': creature.id,
         'aria-pressed': String(state.creatureId === creature.id)
       });
-      btn.appendChild(el('span', { 'aria-hidden': 'true' }, creature.emoji));
+      btn.appendChild(makeCreatureIconNode(creature.id, creature.emoji));
       var nm = el('span', null, creature.name[state.lang]);
       btn.appendChild(nm);
       btn.addEventListener('click', function () {
+        if (mandala3dActive && creature.id !== 'toad' && creature.id !== 'ant' && creature.id !== 'caterpillar') {
+          showShortMayaToast(state.lang === 'pt' ? 'Na Arena Mandala use o Sapo Cururu!' : 'Use the Toad inside Mandala Arena!');
+          return;
+        }
         var lock = getCreatureLockReason(creature.id, state, getSunHour());
         if (lock) {
           showShortMayaToast('🔒 ' + lock[state.lang]);
           return;
         }
+        morphMenu.hidden = true;
+        morphToggleBtn.setAttribute('aria-expanded', 'false');
+        if (creature.id === 'explorer' && !state.thirdPerson) {
+          toggleThirdPerson(true);
+        }
         applyCreature(creature.id, true);
       });
-      morphDock.appendChild(btn);
+      morphMenu.appendChild(btn);
       morphBtns[creature.id] = { btn: btn, label: nm };
     });
+    // Per-creature physical max scales (Butterfly up to 50 cm, Toad up to 1.0 m Maya-sized, enlarged Ant & Caterpillar!)
+    var CREATURE_SIZE_BOUNDS = {
+      ant: { baseCm: 0.8, min: 0.5, max: 12.0 },
+      caterpillar: { baseCm: 5.0, min: 0.6, max: 6.0 },
+      bee: { baseCm: 1.5, min: 0.5, max: 6.0 },
+      butterfly: { baseCm: 11.0, min: 0.6, max: 4.55 },
+      toad: { baseCm: 15.0, min: 0.7, max: 6.67 },
+      toucan: { baseCm: 48.0, min: 0.7, max: 2.1 },
+      maya: { baseCm: 95.0, min: 0.75, max: 1.35 },
+      explorer: { baseCm: 122.0, min: 0.85, max: 1.2 },
+      ghost: { baseCm: 170.0, min: 0.8, max: 1.3 }
+    };
+    var creatureSizeMap = {};
+    function getActiveCreatureScale(cid) {
+      if (mandala3dActive) return 1.0;
+      var bounds = CREATURE_SIZE_BOUNDS[cid] || { baseCm: 25, min: 0.7, max: 2.0 };
+      var raw = Number(creatureSizeMap[cid]);
+      if (!Number.isFinite(raw) || raw <= 0) return 1.0;
+      return Math.max(bounds.min, Math.min(bounds.max, raw));
+    }
+    function formatCreaturePhysicalSize(cid, mult) {
+      var bounds = CREATURE_SIZE_BOUNDS[cid] || { baseCm: 25 };
+      var cm = bounds.baseCm * mult;
+      var sizeStr = cm >= 99.5 ? ((cm / 100).toFixed(2).replace(/\.00$/, '') + ' m')
+        : (cm < 3 ? (cm.toFixed(1) + ' cm') : (Math.round(cm) + ' cm'));
+      return sizeStr + ' (' + mult.toFixed(1) + '×)';
+    }
+    var morphScaleRow = el('div', { className: 'pg-morph-scale-row' });
+    morphScaleRow.addEventListener('click', function (ev) { ev.stopPropagation(); });
+    morphScaleRow.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+    var morphScaleTop = el('div', { className: 'pg-morph-scale-head' });
+    var morphScaleLabel = el('span', { className: 'pg-morph-scale-label' }, '📏 Escala: Natural');
+    var morphScaleReset = el('button', { type: 'button', className: 'pg-btn-mini', title: 'Tamanho natural (1×)' }, '1×');
+    morphScaleTop.appendChild(morphScaleLabel);
+    morphScaleTop.appendChild(morphScaleReset);
+    var morphScaleSlider = document.createElement('input');
+    morphScaleSlider.type = 'range';
+    morphScaleSlider.min = '0.6';
+    morphScaleSlider.max = '6.0';
+    morphScaleSlider.step = '0.1';
+    morphScaleSlider.value = '1.0';
+    morphScaleSlider.className = 'pg-morph-scale-slider';
+    morphScaleSlider.setAttribute('aria-label', 'Tamanho do avatar 3D');
+    function syncMorphScaleUi() {
+      var cid = state.creatureId || 'ghost';
+      var bounds = CREATURE_SIZE_BOUNDS[cid] || { baseCm: 25, min: 0.7, max: 2.0 };
+      var mult = getActiveCreatureScale(cid);
+      morphScaleSlider.min = String(bounds.min);
+      morphScaleSlider.max = String(bounds.max);
+      morphScaleSlider.value = String(mult);
+      morphScaleLabel.textContent = '📏 ' + formatCreaturePhysicalSize(cid, mult);
+    }
+    morphScaleSlider.addEventListener('input', function () {
+      var cid = state.creatureId || 'ghost';
+      creatureSizeMap[cid] = Number(morphScaleSlider.value) || 1.0;
+      syncMorphScaleUi();
+      if (!state.thirdPerson && cid !== 'ghost') toggleThirdPerson(true);
+      applyCreature(cid, false);
+    });
+    morphScaleReset.addEventListener('click', function () {
+      var cid = state.creatureId || 'ghost';
+      creatureSizeMap[cid] = 1.0;
+      syncMorphScaleUi();
+      applyCreature(cid, false);
+    });
+    morphScaleRow.appendChild(morphScaleTop);
+    morphScaleRow.appendChild(morphScaleSlider);
+    morphMenu.appendChild(morphScaleRow);
     var btnOptics = el('button', {
       type: 'button',
       className: 'pg-morph-btn pg-cam-btn',
@@ -2327,7 +2642,6 @@
     btnOptics.appendChild(opticsIcon);
     btnOptics.appendChild(opticsLabel);
     btnOptics.addEventListener('click', function () { toggleOptics(); });
-    morphDock.appendChild(btnOptics);
 
     var btnCamMode = el('button', {
       type: 'button',
@@ -2340,8 +2654,39 @@
     btnCamMode.appendChild(camIcon);
     btnCamMode.appendChild(camLabel);
     btnCamMode.addEventListener('click', function () { toggleThirdPerson(); });
+
+    morphDock.appendChild(morphToggleBtn);
+    morphDock.appendChild(btnOptics);
     morphDock.appendChild(btnCamMode);
+    morphDock.appendChild(morphMenu);
     root.appendChild(morphDock);
+
+    // Translucent outfit switcher for the unisex Explorador Mirim (visible only when playing as Explorer)
+    var outfitDock = el('div', {
+      className: 'pg-outfit-dock',
+      role: 'group',
+      'aria-label': tr('outfitDockLabel'),
+      hidden: state.creatureId !== 'explorer'
+    });
+    var outfitBtns = {};
+    EXPLORER_OUTFITS.forEach(function (outfit) {
+      var oBtn = el('button', {
+        type: 'button',
+        className: 'pg-outfit-btn',
+        'data-outfit-id': outfit.id,
+        'aria-pressed': String(getExplorerOutfit(state.explorerOutfit).id === outfit.id),
+        title: outfit.desc[state.lang]
+      });
+      oBtn.appendChild(el('span', { 'aria-hidden': 'true' }, outfit.emoji));
+      var oNm = el('span', null, outfit.name[state.lang]);
+      oBtn.appendChild(oNm);
+      oBtn.addEventListener('click', function () {
+        applyExplorerOutfit(outfit.id, true);
+      });
+      outfitDock.appendChild(oBtn);
+      outfitBtns[outfit.id] = { btn: oBtn, label: oNm };
+    });
+    root.appendChild(outfitDock);
 
     // Binoculars (double-barrel) & Magnifying Glass (brass macro ring) HUD overlay
     var opticsMode = ''; // '', 'binoculars', 'loupe'
@@ -2406,12 +2751,14 @@
     var opticsSwapBtn = el('button', { type: 'button', className: 'pg-btn-mini' }, '🔍 Lupa');
     var opticsZoomOut = el('button', { type: 'button', className: 'pg-btn-mini' }, '−');
     var opticsZoomIn = el('button', { type: 'button', className: 'pg-btn-mini' }, '+');
+    var opticsLockBtn = el('button', { type: 'button', className: 'pg-btn-mini', 'aria-pressed': 'false' }, '🎯 Fixar [L]');
     var opticsSnapBtn = el('button', { type: 'button', className: 'pg-btn-mini is-ride' }, '📸 Foto [P]');
     var opticsCloseBtn = el('button', { type: 'button', className: 'pg-btn-mini' }, '✕');
     opticsBar.appendChild(opticsTitle);
     opticsBar.appendChild(opticsSwapBtn);
     opticsBar.appendChild(opticsZoomOut);
     opticsBar.appendChild(opticsZoomIn);
+    opticsBar.appendChild(opticsLockBtn);
     opticsBar.appendChild(opticsSnapBtn);
     opticsBar.appendChild(opticsCloseBtn);
     opticsOverlay.appendChild(opticsRing);
@@ -2424,6 +2771,9 @@
         opticsOverlay.hidden = true;
         opticsOverlay.classList.remove('is-binoculars', 'is-loupe');
         btnOptics.setAttribute('aria-pressed', 'false');
+        opticsLockBtn.setAttribute('aria-pressed', 'false');
+        opticsLockBtn.classList.remove('is-locked-target');
+        if (v && typeof v.clearOpticsTargetLock === 'function') v.clearOpticsTargetLock();
         if (v && typeof v.setOpticalZoom === 'function') v.setOpticalZoom(1.0);
         return;
       }
@@ -2433,10 +2783,30 @@
       buildOpticsMask(opticsMode);
       btnOptics.setAttribute('aria-pressed', 'true');
       var isPt = state.lang === 'pt';
+      var lockInfo = (v && typeof v.getOpticsTargetLock === 'function') ? v.getOpticsTargetLock() : { locked: false, label: '' };
       opticsTitle.textContent = (opticsMode === 'binoculars' ? '🔭 ' + (isPt ? 'Binóculo' : 'Binoculars') : '🔍 ' + (isPt ? 'Lupa' : 'Loupe')) + ' ' + opticsZoomLevel.toFixed(1) + '×';
       opticsSwapBtn.textContent = opticsMode === 'binoculars' ? ('🔍 ' + (isPt ? 'Lupa' : 'Loupe')) : ('🔭 ' + (isPt ? 'Binóculo' : 'Binoculars'));
+      opticsLockBtn.setAttribute('aria-pressed', String(Boolean(lockInfo && lockInfo.locked)));
+      opticsLockBtn.classList.toggle('is-locked-target', Boolean(lockInfo && lockInfo.locked));
+      opticsLockBtn.textContent = (lockInfo && lockInfo.locked)
+        ? ('🎯 ' + String(lockInfo.label || '').slice(0, 16) + ' [L]')
+        : ('🎯 ' + (isPt ? 'Observar Ave [L]' : 'Lock Bird [L]'));
       opticsSnapBtn.textContent = '📸 ' + (isPt ? 'Foto [P]' : 'Photo [P]');
       if (v && typeof v.setOpticalZoom === 'function') v.setOpticalZoom(opticsZoomLevel);
+    }
+
+    function toggleOpticsLock() {
+      var v = getViewer();
+      if (!v || typeof v.toggleOpticsTargetLock !== 'function') return;
+      var res = v.toggleOpticsTargetLock();
+      syncOpticsUi();
+      if (res && res.locked) {
+        showShortMayaToast('🎯 ' + (state.lang === 'pt'
+          ? ('Observando ' + res.label + '! Caminhe devagar [W] para se aproximar sem perdê-lo de vista.')
+          : ('Locked onto ' + res.label + '! Walk slowly [W] to get closer while tracking.')));
+      } else {
+        showShortMayaToast(state.lang === 'pt' ? '🔭 Rastreamento livre no binóculo.' : '🔭 Free binoculars aim.');
+      }
     }
 
     function toggleOptics(forcedKind) {
@@ -2499,6 +2869,7 @@
       opticsZoomLevel = Math.min(5.5, Math.round((opticsZoomLevel + 0.5) * 10) / 10);
       syncOpticsUi();
     });
+    opticsLockBtn.addEventListener('click', toggleOpticsLock);
     opticsSnapBtn.addEventListener('click', captureObservationPhoto);
     opticsCloseBtn.addEventListener('click', function () { opticsMode = ''; syncOpticsUi(); });
 
@@ -2540,9 +2911,7 @@
         showShortMayaToast('🔥 ' + (state.lang === 'pt' ? 'Fogueira & Meia-Lua com o círculo completo de pedras!' : 'Campfire & Half-Moon with complete closed stone ring!'));
       } else if (stageId === 'mandalas') {
         gotoAtelieMandalaPortal();
-      } else if (stageId === 'mandala-islands') {
-        openMandalaModal(true);
-      } else if (stageId === 'mandala-3d') {
+      } else if (stageId === 'mandala-3d' || stageId === 'mandala-islands') {
         openMandala3dArena('survival', true);
       } else if (stageId === 'yoga-bambu') {
         openInWorldYoga('yoga');
@@ -2558,6 +2927,7 @@
     var pollenPill = el('span', { className: 'pg-pollen-pill', hidden: true }, '');
     var sunsetAltPill = el('span', { className: 'pg-sunset-alt-pill', hidden: true }, '');
     var flowerBtn = el('button', { type: 'button', className: 'pg-flower-btn', hidden: true }, '');
+    var perchBtn = el('button', { type: 'button', className: 'pg-flower-btn', hidden: true }, '');
     var staminaWrap = el('div', { className: 'pg-stamina-wrap', title: 'Energia / Energy' });
     var staminaFill = el('div', { className: 'pg-stamina-fill' });
     staminaWrap.appendChild(el('span', { 'aria-hidden': 'true' }, '⚡'));
@@ -2726,6 +3096,32 @@
       }
       updateProximityAndQuest();
     });
+    var activePerchCandidate = null;
+    var admiredPerchIds = {};
+    function performPerchAndAdmire() {
+      var v = getViewer();
+      if (!v || !activePerchCandidate || typeof v.perchAt !== 'function') return false;
+      if (!state.thirdPerson) toggleThirdPerson(true);
+      v.perchAt(activePerchCandidate.x, activePerchCandidate.liftM, activePerchCandidate.z);
+      ensureSoundActiveForInstrument();
+      if (typeof toyAudio.playTone === 'function') {
+        toyAudio.playTone(523.25, 0.45, 0.09, 'sine', 0);
+        toyAudio.playTone(659.25, 0.55, 0.08, 'sine', 0.14);
+        toyAudio.playTone(783.99, 0.70, 0.08, 'sine', 0.28);
+      }
+      var isFirstAdmire = !admiredPerchIds[activePerchCandidate.id];
+      if (isFirstAdmire) {
+        admiredPerchIds[activePerchCandidate.id] = true;
+        state = awardStars(state, 1);
+        persist();
+      }
+      showShortMayaToast(activePerchCandidate.icon + ' ' + (state.lang === 'pt'
+        ? ('Pousou em ' + activePerchCandidate.label + (isFirstAdmire ? ' (+1 ★ Admiração!)' : '') + ' — arraste o mouse para contemplar em 360° ou aperte [Espaço] para voar.')
+        : ('Perched on ' + activePerchCandidate.label + (isFirstAdmire ? ' (+1 ★ Admire!)' : '') + ' — drag to admire in 360° or press [Space] to fly.')));
+      updateProximityAndQuest();
+      return true;
+    }
+    perchBtn.addEventListener('click', performPerchAndAdmire);
     senseBadge.appendChild(senseText);
     senseBadge.appendChild(staminaWrap);
     senseBadge.appendChild(kaleBtn);
@@ -2733,6 +3129,7 @@
     senseBadge.appendChild(pollenPill);
     senseBadge.appendChild(sunsetAltPill);
     senseBadge.appendChild(flowerBtn);
+    senseBadge.appendChild(perchBtn);
     root.appendChild(senseBadge);
 
     // Cute Border Collie ear silhouettes & live banner while riding on Maya's head!
@@ -2867,9 +3264,146 @@
 
     var worldOverlayRaf = 0;
     var activeWorldDockMode = ''; // '', 'yoga', 'drum', 'blinds'
+    var playgroundPeekActive = false; // Allows Drum & Wall Mandala Playground in standard 3D mode outside Game Mode!
+    var activeModalAnchor = null;     // { x, z, maxDistM } auto-closes proximity modals when player walks away!
+    var drumMemoryState = null;
+    var drumMemoryTimers = [];
+    var drumBestLevel = 1;
+
+    function clearDrumMemoryTimers() {
+      while (drumMemoryTimers.length) {
+        window.clearTimeout(drumMemoryTimers.pop());
+      }
+    }
+
+    function notifyCloseOuterPopups() {
+      if (typeof window !== 'undefined' && window.dispatchEvent) {
+        window.dispatchEvent(new CustomEvent('paraiso:close-outer-popups'));
+      }
+    }
+
+    function closeAllWorldDocks(exceptDock) {
+      if (exceptDock !== 'drum') {
+        drumDock.hidden = true;
+        clearDrumMemoryTimers();
+        if (drumMemoryState) drumMemoryState.active = false;
+      }
+      if (exceptDock !== 'yoga') {
+        yogaDock.hidden = true;
+      }
+      var vwSupp = getViewer();
+      if (vwSupp && typeof vwSupp.setSuppressedHudTargetId === 'function') {
+        vwSupp.setSuppressedHudTargetId(exceptDock === 'yoga' ? 'bamboo-structure' : '');
+      }
+      if (exceptDock !== 'blinds') {
+        blindsDock.hidden = true;
+      }
+      if (exceptDock !== 'portal') {
+        mandalaPortalDock.hidden = true;
+      }
+      if (exceptDock !== 'mandala-hd' && typeof mandalaHdPanel !== 'undefined') {
+        mandalaHdPanel.hidden = true;
+        mandalaHdOpen = false;
+      }
+      if (!exceptDock) {
+        activeWorldDockMode = '';
+        if (playgroundPeekActive && !active) {
+          playgroundPeekActive = false;
+          root.classList.remove('is-playground-peek');
+          root.hidden = true;
+        }
+      }
+    }
     var yogaSheetMode = 'yoga'; // 'yoga' | 'breathe'
     var yogaPoseIdx = 0;
+    var yogaSeqIdx = 0;
     var yogaAutoTimer = null;
+    var yogaLoadedSequences = null;
+    var activeYogaSeqKey = 'sun-a';
+    var DEFAULT_YOGA_SEQUENCES = [
+      {
+        id: 'sun-a',
+        name: 'Sun Salutation A (Padrão)',
+        poses: ['tadasana', 'urdhva-hastasana', 'uttanasana-a', 'ardha-uttanasana', 'chaturanga-dandasana', 'urdhva-mukha-svanasana', 'adho-mukha-svanasana', 'ardha-uttanasana', 'uttanasana-a', 'urdhva-hastasana', 'tadasana']
+      },
+      {
+        id: 'standing',
+        name: 'Standing Sequence',
+        poses: ['padangusthasana', 'padahastasana', 'trikonasana', 'parivrtta-trikonasana', 'utthita-parsvakonasana', 'parivrtta-parsvakonasana', 'prasarita-padottanasana', 'parsvottanasana']
+      },
+      {
+        id: 'seated',
+        name: 'Seated Sequence',
+        poses: ['dandasana', 'paschimottanasana', 'purvottanasana', 'janu-sirsasana', 'marichyasana-a', 'navasana', 'kurmasana']
+      },
+      {
+        id: 'finishing',
+        name: 'Finishing Sequence',
+        poses: ['urdhva-dhanurasana', 'paschimottanasana', 'salamba-sarvangasana', 'halasana', 'sirsasana', 'balasana', 'padmasana', 'savasana']
+      }
+    ];
+
+    function getYogaSequenceList() {
+      return (Array.isArray(yogaLoadedSequences) && yogaLoadedSequences.length > 0)
+        ? yogaLoadedSequences
+        : DEFAULT_YOGA_SEQUENCES;
+    }
+
+    function getActiveYogaSequence() {
+      var list = getYogaSequenceList();
+      var found = list.find(function (s) { return s.id === activeYogaSeqKey; });
+      return found || list[0];
+    }
+
+    function loadSavedYogaSequencesFromApp() {
+      var savedKey = '';
+      try { savedKey = localStorage.getItem('yoga-session-sequence') || ''; } catch (_e) {}
+      if (typeof indexedDB === 'undefined') return;
+      try {
+        var req = indexedDB.open('YogaSequences', 1);
+        req.onupgradeneeded = function (e) {
+          var db = e.target.result;
+          if (!db.objectStoreNames.contains('sequences')) {
+            db.createObjectStore('sequences', { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = function (e) {
+          var db = e.target.result;
+          if (!db.objectStoreNames.contains('sequences')) return;
+          var tx = db.transaction('sequences', 'readonly');
+          var getAll = tx.objectStore('sequences').getAll();
+          getAll.onsuccess = function () {
+            var rows = Array.isArray(getAll.result)
+              ? getAll.result.filter(function (r) { return r && r.id && Array.isArray(r.poses) && r.poses.length > 0; })
+              : [];
+            if (rows.length > 0) {
+              var merged = rows.slice();
+              DEFAULT_YOGA_SEQUENCES.forEach(function (def) {
+                if (!merged.some(function (m) { return m.id === def.id; })) merged.push(def);
+              });
+              yogaLoadedSequences = merged;
+              activeYogaSeqKey = (savedKey && merged.some(function (m) { return m.id === savedKey; }))
+                ? savedKey
+                : rows[0].id;
+            } else if (savedKey && DEFAULT_YOGA_SEQUENCES.some(function (d) { return d.id === savedKey; })) {
+              activeYogaSeqKey = savedKey;
+            }
+            if (activeWorldDockMode === 'yoga') renderYogaDock();
+          };
+        };
+      } catch (_e) {}
+    }
+
+    function getActiveYogaStepPoseObj() {
+      var allPoses = getRealYogaPoses();
+      var seq = getActiveYogaSequence();
+      if (seq && Array.isArray(seq.poses) && seq.poses.length > 0) {
+        var pid = seq.poses[yogaSeqIdx % seq.poses.length];
+        var match = allPoses.find(function (x) { return x.id === pid; });
+        if (match) return { pose: match, label: (yogaSeqIdx % seq.poses.length + 1) + '/' + seq.poses.length + ' · ' + seq.name };
+      }
+      return { pose: allPoses[yogaPoseIdx % allPoses.length], label: (yogaPoseIdx + 1) + '/' + allPoses.length };
+    }
     var breatheCfgIdx = 0;
     var breathePhaseIdx = 0;
     var breatheTimer = null;
@@ -2914,6 +3448,8 @@
     var sheetBreatheLabel = null;
     var sheetBreatheHint = null;
     var sheetSvgEl = null;
+    var sheetCfgLink = null;
+    var sheetDetailsShown = false;
 
     function ensureYogaSheetDom() {
       if (sheetSvgBuilt) return;
@@ -2930,46 +3466,48 @@
         g.style.transformOrigin = origin;
         return g;
       }
-      function mkLine(x1, y1, x2, y2, w, col) {
+      function mkLine(x1, y1, x2, y2, w, col, cls) {
         var ln = document.createElementNS(ns, 'line');
         ln.setAttribute('x1', String(x1)); ln.setAttribute('y1', String(y1));
         ln.setAttribute('x2', String(x2)); ln.setAttribute('y2', String(y2));
         ln.setAttribute('stroke', col); ln.setAttribute('stroke-width', String(w));
         ln.setAttribute('stroke-linecap', 'round');
+        if (cls) ln.setAttribute('class', cls);
         return ln;
       }
 
       var fig = mkG('100px 200px');
       sheetStickFig = fig;
-      var ll = mkG('100px 200px'); ll.appendChild(mkLine(100, 200, 100, 280, 13, '#64748b'));
-      var lk = mkG('100px 280px'); lk.appendChild(mkLine(100, 280, 100, 360, 11, '#64748b'));
+      var ll = mkG('100px 200px'); ll.appendChild(mkLine(100, 200, 100, 280, 13, '#57534e', 'stick-back'));
+      var lk = mkG('100px 280px'); lk.appendChild(mkLine(100, 280, 100, 360, 11, '#57534e', 'stick-back'));
       ll.appendChild(lk);
 
-      var rl = mkG('100px 200px'); rl.appendChild(mkLine(100, 200, 100, 280, 13, '#0d9488'));
-      var rk = mkG('100px 280px'); rk.appendChild(mkLine(100, 280, 100, 360, 11, '#0d9488'));
+      var rl = mkG('100px 200px'); rl.appendChild(mkLine(100, 200, 100, 280, 13, '#0d9488', 'stick-front'));
+      var rk = mkG('100px 280px'); rk.appendChild(mkLine(100, 280, 100, 360, 11, '#0d9488', 'stick-front'));
       rl.appendChild(rk);
 
       var ub = mkG('100px 200px');
-      var la = mkG('100px 100px'); la.appendChild(mkLine(100, 100, 100, 160, 11, '#64748b'));
-      var le = mkG('100px 160px'); le.appendChild(mkLine(100, 160, 100, 220, 9, '#64748b'));
+      var la = mkG('100px 100px'); la.appendChild(mkLine(100, 100, 100, 160, 11, '#57534e', 'stick-back'));
+      var le = mkG('100px 160px'); le.appendChild(mkLine(100, 160, 100, 220, 9, '#57534e', 'stick-back'));
       la.appendChild(le);
 
-      var torso = mkLine(100, 200, 100, 100, 16, '#0f766e');
+      var torso = mkLine(100, 200, 100, 100, 16, '#0f766e', 'stick-torso');
       var hg = mkG('100px 100px');
-      hg.appendChild(mkLine(100, 100, 100, 80, 10, '#0f766e'));
+      hg.appendChild(mkLine(100, 100, 100, 80, 10, '#0f766e', 'stick-torso'));
       var head = document.createElementNS(ns, 'circle');
       head.setAttribute('cx', '100'); head.setAttribute('cy', '62'); head.setAttribute('r', '20');
       head.setAttribute('fill', '#0d9488');
+      head.setAttribute('class', 'stick-head');
       hg.appendChild(head);
 
-      var ra = mkG('100px 100px'); ra.appendChild(mkLine(100, 100, 100, 160, 11, '#0d9488'));
-      var re = mkG('100px 160px'); re.appendChild(mkLine(100, 160, 100, 220, 9, '#0d9488'));
+      var ra = mkG('100px 100px'); ra.appendChild(mkLine(100, 100, 100, 160, 11, '#0d9488', 'stick-front'));
+      var re = mkG('100px 160px'); re.appendChild(mkLine(100, 160, 100, 220, 9, '#0d9488', 'stick-front'));
       ra.appendChild(re);
 
       ub.appendChild(la); ub.appendChild(torso); ub.appendChild(hg); ub.appendChild(ra);
       fig.appendChild(ll); fig.appendChild(rl); fig.appendChild(ub);
 
-      var matLn = mkLine(-10, 366, 210, 366, 8, '#14b8a6');
+      var matLn = mkLine(-10, 366, 210, 366, 8, '#14b8a6', 'stick-mat');
       svg.appendChild(matLn);
       svg.appendChild(fig);
 
@@ -2983,7 +3521,28 @@
       sheetBreatheWrap.appendChild(sheetBreatheLabel);
       sheetBreatheWrap.appendChild(sheetBreatheHint);
 
-      sheetCaptionEl = el('div', { className: 'pg-yoga-sheet-caption' }, '');
+      sheetCaptionEl = el('div', { className: 'pg-yoga-sheet-caption', hidden: true }, '');
+      var cfgLink = document.createElement('a');
+      cfgLink.href = '/yoga.html';
+      cfgLink.target = '_blank';
+      cfgLink.rel = 'noopener noreferrer';
+      cfgLink.className = 'pg-yoga-sheet-config-btn';
+      cfgLink.setAttribute('aria-label', state.lang === 'pt' ? 'Abrir app de Yoga para configurar série' : 'Open Yoga App to configure sequence');
+      cfgLink.textContent = '⚙ ' + (state.lang === 'pt' ? 'Configurar série' : 'Configure');
+      cfgLink.hidden = true;
+      sheetCfgLink = cfgLink;
+
+      // Tap / hover on the Stickman sheet to toggle pose name + /yoga.html link!
+      yogaSheetOverlay.style.pointerEvents = 'auto';
+      yogaSheetOverlay.style.cursor = 'pointer';
+      yogaSheetOverlay.setAttribute('title', state.lang === 'pt' ? 'Clique para ver nome da postura e configurar série' : 'Click to show pose name & configure sequence');
+      yogaSheetOverlay.addEventListener('click', function (ev) {
+        if (ev.target === cfgLink) return;
+        sheetDetailsShown = !sheetDetailsShown;
+        if (sheetCaptionEl) sheetCaptionEl.hidden = !sheetDetailsShown || yogaSheetMode !== 'yoga';
+        if (sheetCfgLink) sheetCfgLink.hidden = !sheetDetailsShown;
+      });
+      yogaSheetOverlay.appendChild(cfgLink);
       yogaSheetOverlay.appendChild(svg);
       yogaSheetOverlay.appendChild(sheetBreatheWrap);
       yogaSheetOverlay.appendChild(sheetCaptionEl);
@@ -3030,9 +3589,15 @@
       var s0 = Number(ph.s0) || 0.54;
       var s1 = Number(ph.s1) || 1.0;
       var ms = Math.max(600, Number(ph.ms) || 4000);
+      var isInhale = s1 > s0 + 0.03;
+      var isExhale = s1 < s0 - 0.03;
+      var sunsetMid = isInhale ? '#fb923c' : (isExhale ? '#d95d6e' : '#f59e0b');
+      var sunsetGlow = isInhale ? 'rgba(251, 146, 60, 0.55)' : (isExhale ? 'rgba(217, 93, 110, 0.48)' : 'rgba(245, 158, 11, 0.52)');
       sheetBreatheOrb.style.transition = 'none';
       sheetBreatheOrb.style.transform = 'scale(' + s0 + ')';
-      sheetBreatheOrb.style.background = 'radial-gradient(circle at 35% 32%, #ffffff 0%, ' + (ph.color || '#14b8a6') + ' 62%, #0f172a 100%)';
+      sheetBreatheOrb.style.setProperty('--orb-mid', ph.color || '#14b8a6');
+      sheetBreatheOrb.style.setProperty('--orb-sunset-mid', sunsetMid);
+      sheetBreatheOrb.style.setProperty('--orb-sunset-glow', sunsetGlow);
       void sheetBreatheOrb.offsetWidth;
       sheetBreatheOrb.style.transition = 'transform ' + (ms / 1000).toFixed(2) + 's ease-in-out';
       sheetBreatheOrb.style.transform = 'scale(' + s1 + ')';
@@ -3078,31 +3643,45 @@
       yogaDock.appendChild(modeBreathBtn);
 
       if (yogaSheetMode === 'yoga') {
-        var prevBtn = el('button', { type: 'button', className: 'pg-world-dock-btn', 'aria-label': tr('yogaPrev') }, '←');
-        var sel = document.createElement('select');
-        sel.setAttribute('aria-label', 'Postura de Yoga');
-        allPoses.forEach(function (po, idx) {
+        var seqList = getYogaSequenceList();
+        var curSeq = getActiveYogaSequence();
+        var seqSel = document.createElement('select');
+        seqSel.setAttribute('aria-label', state.lang === 'pt' ? 'Sequência de Yoga' : 'Yoga Sequence');
+        seqList.forEach(function (sq) {
           var opt = document.createElement('option');
-          opt.value = String(idx);
-          opt.textContent = (idx + 1) + '. ' + (po.name || po.en || po.id);
-          if (idx === yogaPoseIdx) opt.selected = true;
-          sel.appendChild(opt);
+          opt.value = sq.id;
+          opt.textContent = (sq.name || sq.id) + ' (' + sq.poses.length + ')';
+          if (curSeq && sq.id === curSeq.id) opt.selected = true;
+          seqSel.appendChild(opt);
         });
-        var playBtn = el('button', { type: 'button', className: 'pg-world-dock-btn', 'aria-pressed': String(Boolean(yogaAutoTimer)) }, yogaAutoTimer ? '⏸' : '▶ Flow');
-        var nextBtn = el('button', { type: 'button', className: 'pg-world-dock-btn', 'aria-label': tr('yogaNext') }, '→');
-        prevBtn.addEventListener('click', function () {
-          yogaPoseIdx = (yogaPoseIdx + allPoses.length - 1) % allPoses.length;
-          applyYogaPoseToSheet(allPoses[yogaPoseIdx], true);
+        seqSel.addEventListener('change', function () {
+          activeYogaSeqKey = seqSel.value;
+          yogaSeqIdx = 0;
+          var step = getActiveYogaStepPoseObj();
+          applyYogaPoseToSheet(step.pose, true);
+          sheetCaptionEl.textContent = step.label + ' · ' + (step.pose.name || '');
           renderYogaDock();
+        });
+
+        var prevBtn = el('button', { type: 'button', className: 'pg-world-dock-btn', 'aria-label': tr('yogaPrev') }, '←');
+        var playBtn = el('button', { type: 'button', className: 'pg-world-dock-btn' + (yogaAutoTimer ? ' is-active' : ''), 'aria-pressed': String(Boolean(yogaAutoTimer)) }, yogaAutoTimer ? '⏸ Pausar' : '▶ Play');
+        var nextBtn = el('button', { type: 'button', className: 'pg-world-dock-btn', 'aria-label': tr('yogaNext') }, '→');
+
+        function showCurrentSeqStep(playChime) {
+          var step = getActiveYogaStepPoseObj();
+          applyYogaPoseToSheet(step.pose, playChime);
+          sheetCaptionEl.textContent = step.label + ' · ' + (step.pose.name || '');
+        }
+
+        prevBtn.addEventListener('click', function () {
+          var len = (curSeq && curSeq.poses && curSeq.poses.length) || 1;
+          yogaSeqIdx = (yogaSeqIdx + len - 1) % len;
+          showCurrentSeqStep(true);
         });
         nextBtn.addEventListener('click', function () {
-          yogaPoseIdx = (yogaPoseIdx + 1) % allPoses.length;
-          applyYogaPoseToSheet(allPoses[yogaPoseIdx], true);
-          renderYogaDock();
-        });
-        sel.addEventListener('change', function () {
-          yogaPoseIdx = Math.max(0, Math.min(allPoses.length - 1, Number(sel.value) || 0));
-          applyYogaPoseToSheet(allPoses[yogaPoseIdx], true);
+          var len = (curSeq && curSeq.poses && curSeq.poses.length) || 1;
+          yogaSeqIdx = (yogaSeqIdx + 1) % len;
+          showCurrentSeqStep(true);
         });
         playBtn.addEventListener('click', function () {
           if (yogaAutoTimer) {
@@ -3110,26 +3689,21 @@
             yogaAutoTimer = null;
           } else {
             ensureSoundActiveForInstrument();
-            applyYogaPoseToSheet(allPoses[yogaPoseIdx], true);
+            showCurrentSeqStep(true);
             yogaAutoTimer = window.setInterval(function () {
               if (activeWorldDockMode !== 'yoga' || yogaSheetMode !== 'yoga') {
                 window.clearInterval(yogaAutoTimer); yogaAutoTimer = null; return;
               }
-              var cur = allPoses[yogaPoseIdx];
-              if (cur && Array.isArray(cur.flow) && cur.flow.length > 0) {
-                var nxtIdx = allPoses.findIndex(function (x) { return x.id === cur.flow[0]; });
-                yogaPoseIdx = nxtIdx >= 0 ? nxtIdx : (yogaPoseIdx + 1) % allPoses.length;
-              } else {
-                yogaPoseIdx = (yogaPoseIdx + 1) % allPoses.length;
-              }
-              applyYogaPoseToSheet(allPoses[yogaPoseIdx], true);
-              renderYogaDock();
-            }, 4200);
+              var activeSq = getActiveYogaSequence();
+              var len = (activeSq && activeSq.poses && activeSq.poses.length) || 1;
+              yogaSeqIdx = (yogaSeqIdx + 1) % len;
+              showCurrentSeqStep(true);
+            }, 4500);
           }
           renderYogaDock();
         });
         yogaDock.appendChild(prevBtn);
-        yogaDock.appendChild(sel);
+        yogaDock.appendChild(seqSel);
         yogaDock.appendChild(playBtn);
         yogaDock.appendChild(nextBtn);
       } else {
@@ -3163,8 +3737,7 @@
       closeD.addEventListener('click', function () {
         stopBreatheLoop();
         if (yogaAutoTimer) { window.clearInterval(yogaAutoTimer); yogaAutoTimer = null; }
-        activeWorldDockMode = '';
-        yogaDock.hidden = true;
+        closeAllWorldDocks('');
         yogaSheetOverlay.hidden = true;
       });
       yogaDock.appendChild(closeD);
@@ -3176,9 +3749,9 @@
       stopMandalaSpin();
       stopBreatheLoop();
       if (yogaAutoTimer) { window.clearInterval(yogaAutoTimer); yogaAutoTimer = null; }
+      notifyCloseOuterPopups();
+      closeAllWorldDocks('yoga');
       activeWorldDockMode = 'yoga';
-      drumDock.hidden = true;
-      blindsDock.hidden = true;
       yogaSheetMode = mode === 'breathe' ? 'breathe' : 'yoga';
       var v = getViewer();
       if (v) {
@@ -3187,60 +3760,135 @@
       }
       ensureYogaSheetDom();
       sheetSvgEl.hidden = yogaSheetMode !== 'yoga';
-      sheetCaptionEl.hidden = yogaSheetMode !== 'yoga';
+      if (sheetCaptionEl) sheetCaptionEl.hidden = !(sheetDetailsShown && yogaSheetMode === 'yoga');
       sheetBreatheWrap.hidden = yogaSheetMode !== 'breathe';
       yogaDock.hidden = false;
-      if (yogaSheetMode === 'yoga') applyYogaPoseToSheet(getRealYogaPoses()[yogaPoseIdx], true);
+      loadSavedYogaSequencesFromApp();
+      if (yogaSheetMode === 'yoga') {
+        var initStep = getActiveYogaStepPoseObj();
+        applyYogaPoseToSheet(initStep.pose, true);
+        sheetCaptionEl.textContent = initStep.label + ' · ' + (initStep.pose.name || '');
+      }
       else { breathePhaseIdx = 0; breatheRunning = true; stepBreathePhase(); }
       renderYogaDock();
       startWorldOverlayLoop();
     }
 
+    function flashDrumTongueButton(idx, durMs) {
+      var btns = drumDock.querySelectorAll('.pg-drum-tongue-btn');
+      var b = btns[idx];
+      if (!b) return;
+      b.classList.add('is-hit', 'is-flash');
+      drumMemoryTimers.push(window.setTimeout(function () {
+        b.classList.remove('is-hit', 'is-flash');
+      }, durMs || 280));
+    }
+
+    function playDrumMemorySequence() {
+      clearDrumMemoryTimers();
+      if (!drumMemoryState || !drumMemoryState.active) return;
+      drumMemoryState.phase = 'showing';
+      renderDrumDock();
+      var seq = drumMemoryState.sequence.slice();
+      var stepMs = Math.max(300, 520 - (drumMemoryState.level - 1) * 24);
+      seq.forEach(function (tIdx, i) {
+        drumMemoryTimers.push(window.setTimeout(function () {
+          if (!drumMemoryState || !drumMemoryState.active) return;
+          ensureSoundActiveForInstrument();
+          toyAudio.playDrumNote(tIdx, 0);
+          flashDrumTongueButton(tIdx, Math.round(stepMs * 0.68));
+        }, 280 + i * stepMs));
+      });
+      drumMemoryTimers.push(window.setTimeout(function () {
+        if (!drumMemoryState || !drumMemoryState.active) return;
+        drumMemoryState.phase = 'input';
+        renderDrumDock();
+      }, 320 + seq.length * stepMs));
+    }
+
+    function handleDrumTongueHit(idx) {
+      ensureSoundActiveForInstrument();
+      toyAudio.playDrumNote(idx, 0);
+      flashDrumTongueButton(idx, 180);
+      if (drumMemoryState && drumMemoryState.active) {
+        if (drumMemoryState.phase !== 'input') return;
+        var res = advanceDrumMemoryInput(drumMemoryState, idx);
+        drumMemoryState = res.state;
+        drumBestLevel = Math.max(drumBestLevel, drumMemoryState.bestLevel || 1);
+        if (res.event === 'wrong') {
+          if (typeof toyAudio.playTone === 'function') toyAudio.playTone(145, 0.28, 0.16, 'sawtooth', 0.05);
+          flashDrumTongueButton(res.expected, 460);
+          renderDrumDock();
+        } else if (res.event === 'level_up') {
+          renderDrumDock();
+          drumMemoryTimers.push(window.setTimeout(function () {
+            playDrumMemorySequence();
+          }, 520));
+        } else {
+          renderDrumDock();
+        }
+      }
+    }
+
+    function startDrumMemoryGame() {
+      drumMemoryState = createDrumMemoryState({ bestLevel: drumBestLevel });
+      playDrumMemorySequence();
+    }
+
     function renderDrumDock() {
       while (drumDock.firstChild) drumDock.removeChild(drumDock.firstChild);
-      drumDock.appendChild(el('span', { style: 'font-size:0.78rem;font-weight:800;color:#fde68a;' }, '🥁 Tambor (Ateliê)'));
+      var titleTxt = drumMemoryState && drumMemoryState.active
+        ? (drumMemoryState.phase === 'showing'
+          ? ('🔦 Observe Nível ' + drumMemoryState.level + '…')
+          : (drumMemoryState.phase === 'failed'
+            ? ('❌ Fim! Recorde Nv.' + drumBestLevel)
+            : ('🧠 Repita (' + drumMemoryState.inputIdx + '/' + drumMemoryState.sequence.length + ') · Nv.' + drumMemoryState.level)))
+        : '🥁 Tambor (Ateliê)';
+      drumDock.appendChild(el('span', { style: 'font-size:0.78rem;font-weight:800;color:#fde68a;', 'aria-live': 'polite' }, titleTxt));
       var tongueCols = ['#dc7a33', '#eab308', '#34d399', '#38bdf8'];
       for (var ti = 0; ti < 4; ti++) {
         (function (idx) {
           var note = DRUM_NOTES[idx];
           var tb = el('button', { type: 'button', className: 'pg-drum-tongue-btn', 'aria-label': note.label + ' (' + (idx + 1) + ')' }, note.label + ' [' + (idx + 1) + ']');
           tb.style.background = tongueCols[idx];
-          function hit() {
-            ensureSoundActiveForInstrument();
-            toyAudio.playDrumNote(idx, 0);
-            tb.classList.add('is-hit');
-            window.setTimeout(function () { tb.classList.remove('is-hit'); }, 160);
-          }
-          tb.addEventListener('pointerdown', hit);
-          tb.addEventListener('click', hit);
+          tb.addEventListener('click', function () { handleDrumTongueHit(idx); });
           drumDock.appendChild(tb);
         })(ti);
       }
+      var memBtn = el('button', {
+        type: 'button',
+        className: 'pg-world-dock-btn',
+        'aria-pressed': String(Boolean(drumMemoryState && drumMemoryState.active && drumMemoryState.phase !== 'failed'))
+      }, (drumMemoryState && drumMemoryState.active && drumMemoryState.phase === 'failed') ? '↻ Tentar de Novo' : '🧠 Memória');
+      memBtn.addEventListener('click', startDrumMemoryGame);
       var melBtn = el('button', { type: 'button', className: 'pg-world-dock-btn' }, '🎵 Melodia');
       melBtn.addEventListener('click', function () {
+        clearDrumMemoryTimers();
+        if (drumMemoryState) drumMemoryState.active = false;
+        renderDrumDock();
         ensureSoundActiveForInstrument();
         if (typeof toyAudio.playDrumMelody === 'function') toyAudio.playDrumMelody([0, 2, 1, 3, 2, 0], 0.25);
       });
       var closeD = el('button', { type: 'button', className: 'pg-world-dock-btn', 'aria-label': 'Fechar' }, '✕');
       closeD.addEventListener('click', function () {
-        activeWorldDockMode = '';
-        drumDock.hidden = true;
+        closeAllWorldDocks('');
       });
+      drumDock.appendChild(memBtn);
       drumDock.appendChild(melBtn);
       drumDock.appendChild(closeD);
     }
 
-    function openInWorldDrum() {
+    function openInWorldDrum(skipTeleport) {
       closeModal();
       closeBuildPanel();
-      closeMandala3dArena();
+      if (mandala3dActive) closeMandala3dArena(true);
       stopBreatheLoop();
       if (yogaAutoTimer) { window.clearInterval(yogaAutoTimer); yogaAutoTimer = null; }
+      notifyCloseOuterPopups();
+      closeAllWorldDocks('drum');
       activeWorldDockMode = 'drum';
-      yogaDock.hidden = true;
-      blindsDock.hidden = true;
       var v = getViewer();
-      if (v) {
+      if (v && !skipTeleport) {
         enterWalkMode();
         if (typeof v.teleportWalkPreset === 'function') v.teleportWalkPreset('atelie-drum');
       }
@@ -3285,18 +3933,47 @@
     function openBlindsDock() {
       closeModal();
       closeBuildPanel();
+      notifyCloseOuterPopups();
+      closeAllWorldDocks('blinds');
       activeWorldDockMode = 'blinds';
-      yogaDock.hidden = true;
-      drumDock.hidden = true;
       blindsDock.hidden = false;
       renderBlindsDock();
+    }
+
+    // Direct 3D Ateliê Slit Drum & Wall Mandala Playground interaction (works in BOTH Game Mode & standard 3D mode!)
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('paraiso:atelier-drum-hit', function (ev) {
+        var tIdx = (ev && ev.detail && Number.isFinite(ev.detail.tongueIndex)) ? ev.detail.tongueIndex : 0;
+        if (!active) {
+          playgroundPeekActive = true;
+          root.classList.add('is-playground-peek');
+          root.hidden = false;
+        }
+        if (activeWorldDockMode !== 'drum') {
+          openInWorldDrum(true);
+        }
+        handleDrumTongueHit(tIdx);
+      });
+      window.addEventListener('paraiso:atelier-mandala-touch', function () {
+        if (!active) {
+          playgroundPeekActive = true;
+          root.classList.add('is-playground-peek');
+          root.hidden = false;
+        }
+        closeModal();
+        closeBuildPanel();
+        notifyCloseOuterPopups();
+        closeAllWorldDocks('portal');
+        spinWallMandala();
+        startWorldOverlayLoop();
+      });
     }
 
     function startWorldOverlayLoop() {
       if (worldOverlayRaf) return;
       lastM3dFrameMs = 0;
       function tick(nowMs) {
-        if (!active) {
+        if (!active && !playgroundPeekActive) {
           worldOverlayRaf = 0;
           yogaSheetOverlay.hidden = true;
           worldArrowEl.hidden = true;
@@ -3316,24 +3993,58 @@
 
         renderMandalaWorldAndArena(v, rectW, rectH, dtSec);
 
-        if (v && typeof v.getYogaSheetScreenRect === 'function' && !activeModal) {
+        if (activeWorldDockMode === 'drum' && v && typeof v.getAtelieDrumWorldPos === 'function') {
+          var dPos = v.getAtelieDrumWorldPos();
+          // Tight intelligent proximity invalidation: auto-close drum dock as soon as player walks > 2.8m away!
+          if (dPos && v.getMode && v.getMode() === 'walk' && dPos.distM > 2.85) {
+            closeAllWorldDocks('');
+          }
+        }
+        if (activeWorldDockMode === 'blinds' && v && typeof v.getWalkPosition === 'function' && v.getMode && v.getMode() === 'walk') {
+          var bpNow = v.getWalkPosition();
+          if (Math.hypot(bpNow.x - 91.85, bpNow.z - 22.75) > 8.8) {
+            closeAllWorldDocks('');
+          }
+        }
+        if (activeModal && activeModalAnchor && v && typeof v.getWalkPosition === 'function' && v.getMode && v.getMode() === 'walk') {
+          var mpNow = v.getWalkPosition();
+          if (Math.hypot(mpNow.x - activeModalAnchor.x, mpNow.z - activeModalAnchor.z) > (activeModalAnchor.maxDistM || 2.3)) {
+            closeModal();
+          }
+        }
+        if (active && v && typeof v.getYogaSheetScreenRect === 'function' && !activeModal) {
           var sRect = v.getYogaSheetScreenRect(rectW, rectH);
           if (sRect) {
             ensureYogaSheetDom();
             yogaSheetOverlay.hidden = false;
-            yogaSheetOverlay.classList.toggle('is-night', Boolean(sRect.isNight));
+            var twGlow = Number(sRect.twilightGlow) || 0;
+            var nBlend = Number(sRect.nightBlend) || 0;
+            var isSunsetSheet = twGlow >= 0.28 && !(nBlend > 0.86 && twGlow < 0.55);
+            var isNightSheet = !isSunsetSheet && Boolean(sRect.isNight || nBlend >= 0.65);
+            yogaSheetOverlay.classList.toggle('is-sunset', isSunsetSheet);
+            yogaSheetOverlay.classList.toggle('is-night', isNightSheet);
             yogaSheetOverlay.style.left = Math.round(sRect.x) + 'px';
             yogaSheetOverlay.style.top = Math.round(sRect.y) + 'px';
             yogaSheetOverlay.style.width = Math.round(sRect.width) + 'px';
             yogaSheetOverlay.style.height = Math.round(sRect.height) + 'px';
-            if (activeWorldDockMode === '' && sRect.distM < 5.5) {
+            // Keep pose name & corner config link hidden by default — show ONLY on close interaction!
+            var canShowSheetUi = sRect.distM <= 5.2 && sRect.width >= 150 && sRect.height >= 100;
+            if (!canShowSheetUi) sheetDetailsShown = false;
+            if (sheetCfgLink) sheetCfgLink.hidden = !(canShowSheetUi && sheetDetailsShown);
+            if (sheetCaptionEl && yogaSheetMode === 'yoga') sheetCaptionEl.hidden = !(canShowSheetUi && sheetDetailsShown);
+            if (activeWorldDockMode === '' && sRect.distM < 4.6) {
+              notifyCloseOuterPopups();
+              closeAllWorldDocks('yoga');
               activeWorldDockMode = 'yoga';
               yogaDock.hidden = false;
               applyYogaPoseToSheet(getRealYogaPoses()[yogaPoseIdx], false);
               renderYogaDock();
+            } else if (activeWorldDockMode === 'yoga' && sRect.distM > 5.4) {
+              closeAllWorldDocks('');
             }
           } else {
             yogaSheetOverlay.hidden = true;
+            if (activeWorldDockMode === 'yoga') closeAllWorldDocks('');
           }
         } else {
           yogaSheetOverlay.hidden = true;
@@ -3393,17 +4104,52 @@
 
     stageEl.appendChild(root);
 
+    function applyExplorerOutfit(outfitId, announceIt) {
+      var outfit = getExplorerOutfit(outfitId);
+      state = setExplorerOutfitState(state, outfit.id);
+      persist();
+      if (!state.thirdPerson) {
+        toggleThirdPerson(true);
+      }
+      var vwOut = getViewer();
+      if (vwOut && typeof vwOut.setExplorerOutfit === 'function') {
+        vwOut.setExplorerOutfit(outfit.id);
+      }
+      syncStaticLabels();
+      if (announceIt) {
+        toyAudio.playMorph(640);
+        trackEvent('explorer_outfit_change', { outfit_id: outfit.id });
+        var toastMsg = tr('outfitChangedToast', { name: outfit.emoji + ' ' + outfit.name[state.lang] });
+        showShortMayaToast(toastMsg + ' — ' + outfit.desc[state.lang]);
+        announce(toastMsg);
+      }
+    }
+
     function applyCreature(creatureId, announceIt) {
       var creature = getCreature(creatureId);
       state = setCreatureState(state, creature.id);
       persist();
       root.setAttribute('data-creature', creature.id);
+      if (typeof morphToggleIcon !== 'undefined' && typeof morphToggleLabel !== 'undefined') {
+        while (morphToggleIcon.firstChild) morphToggleIcon.removeChild(morphToggleIcon.firstChild);
+        morphToggleIcon.appendChild(makeCreatureIconNode(creature.id, creature.emoji));
+        morphToggleLabel.textContent = creature.name[state.lang];
+      }
+      var vwCheck = getViewer();
+      if (vwCheck && typeof vwCheck.getMode === 'function') {
+        morphDock.hidden = (vwCheck.getMode() === 'isometric' && !mandala3dActive);
+      }
+      outfitDock.hidden = morphDock.hidden || creature.id !== 'explorer';
 
+      var activeScale = getActiveCreatureScale(creature.id);
+      if (typeof syncMorphScaleUi === 'function') syncMorphScaleUi();
       var viewer = getViewer();
       if (viewer && typeof viewer.setCreatureProfile === 'function') {
         viewer.setCreatureProfile({
           id: creature.id,
-          eyeHeightM: creature.eyeHeightM,
+          outfit: creature.id === 'explorer' ? getExplorerOutfit(state.explorerOutfit).id : undefined,
+          modelScale: activeScale,
+          eyeHeightM: creature.eyeHeightM * Math.pow(activeScale, 0.85),
           speed: creature.speed,
           sprintSpeed: creature.sprintSpeed,
           turnSpeed: creature.turnSpeed,
@@ -3421,7 +4167,7 @@
 
       syncStaticLabels();
 
-      if (announceIt) {
+      if (announceIt && !mandala3dActive) {
         toyAudio.playMorph(creature.soundPitch);
         trackEvent('creature_morph', { creature_id: creature.id, view_mode: state.thirdPerson ? '3p' : '1p' });
         var crRoleInfo = BioEdu && BioEdu.CREATURE_ROLES && BioEdu.CREATURE_ROLES[creature.id];
@@ -3512,6 +4258,16 @@
         entry.btn.setAttribute('aria-pressed', String(c.id === creature.id));
         entry.btn.classList.toggle('is-locked', Boolean(lock));
         entry.label.textContent = (lock ? '🔒 ' : '') + c.name[state.lang];
+      });
+      var activeOutfit = getExplorerOutfit(state.explorerOutfit).id;
+      outfitDock.setAttribute('aria-label', tr('outfitDockLabel'));
+      outfitDock.hidden = morphDock.hidden || creature.id !== 'explorer';
+      EXPLORER_OUTFITS.forEach(function (o) {
+        var oEntry = outfitBtns[o.id];
+        if (!oEntry) return;
+        oEntry.btn.setAttribute('aria-pressed', String(o.id === activeOutfit));
+        oEntry.btn.setAttribute('title', o.desc[state.lang]);
+        oEntry.label.textContent = o.name[state.lang];
       });
       opticsLabel.textContent = state.lang === 'pt' ? 'Lente' : 'Lens';
       var vConst = getViewer();
@@ -3618,7 +4374,7 @@
           if (newPhase !== lastAutoPhase) {
             lastAutoPhase = newPhase;
             trackEvent('time_cycle', { phase: newPhase, trigger: 'auto' });
-            if (newPhase === 'sunset' && !sunsetAutoPrompted && !state.sunsetPhotoUnlocked) {
+            if (newPhase === 'sunset' && !sunsetAutoPrompted && !state.sunsetPhotoUnlocked && !mandala3dActive && !activeWorldDockMode && !mandalaHdOpen) {
               sunsetAutoPrompted = true;
               mayaNameEl.textContent = tr('mayaTitle');
               mayaMsg.textContent = tr('sunsetAutoInvite');
@@ -3671,7 +4427,19 @@
         return;
       }
 
-      senseText.textContent = (vs && vs.isClimbing ? tr('climbingBadge') + ' · ' : '') + tr('senseFormat', {
+      var topoLabel = '';
+      if (cInfo.id === 'explorer' && v && typeof v.getExplorerTopology === 'function') {
+        var tp = v.getExplorerTopology();
+        if (tp && tp.surface) {
+          var tKey = tp.surface === 'path' ? 'topoPath'
+            : tp.surface === 'deck' ? 'topoDeck'
+            : tp.surface === 'stairs' ? 'topoStairs'
+            : tp.surface === 'slope' ? 'topoSlope'
+            : 'topoGrass';
+          topoLabel = tr(tKey) + ' · ';
+        }
+      }
+      senseText.textContent = (vs && vs.isClimbing ? tr('climbingBadge') + ' · ' : '') + topoLabel + tr('senseFormat', {
         emoji: cInfo.emoji,
         name: cInfo.name[state.lang],
         height: cInfo.heightLabel[state.lang],
@@ -3688,6 +4456,65 @@
       pollenPill.textContent = carryingPollen
         ? '🟡 ' + tr('pollenCarryPill', { name: carryingPollen.name[state.lang], count: state.pollinations || 0 })
         : '🌸 ' + tr('pollenEmptyPill', { count: state.pollinations || 0 });
+
+      // Perch & Admire mechanic: Toucan perches on orchard tree branches; Butterfly/Bee perches on flowers!
+      activePerchCandidate = null;
+      if (!mandala3dActive && v) {
+        var ctNow = typeof v.getClosestTarget === 'function' ? v.getClosestTarget() : null;
+        if (cInfo.id === 'toucan' && ctNow && ctNow.type === 'plant' && Number.isFinite(ctNow.x) && Number.isFinite(ctNow.z)) {
+          var dTree = Math.hypot(pose.x - ctNow.x, pose.z - ctNow.z);
+          var treeH = (ctNow.ontogeny && Number(ctNow.ontogeny.heightM)) || 1.8;
+          if (dTree <= 6.2 && treeH >= 0.45) {
+            activePerchCandidate = {
+              id: 'tree:' + (ctNow.id || ctNow.label),
+              icon: '🌿',
+              label: ctNow.label || 'Galho',
+              x: ctNow.x,
+              z: ctNow.z,
+              liftM: Math.max(0.42, treeH * 0.68)
+            };
+          }
+        } else if (cInfo.id === 'butterfly' || cInfo.id === 'bee') {
+          var bestFl = null, bestFlD = 4.6;
+          POLLINATION_FLOWERS.forEach(function (fl) {
+            var df = Math.hypot(pose.x - fl.x, pose.z - fl.z);
+            if (df < bestFlD) { bestFlD = df; bestFl = fl; }
+          });
+          if (bestFl) {
+            activePerchCandidate = {
+              id: 'flower:' + bestFl.id,
+              icon: '🌸',
+              label: bestFl.name[state.lang],
+              x: bestFl.x,
+              z: bestFl.z,
+              liftM: 0.24
+            };
+          } else if (ctNow && ctNow.type === 'bio' && ctNow.bio && ctNow.bio.grupo_elemento === 'flores') {
+            var dBioFl = Math.hypot(pose.x - ctNow.x, pose.z - ctNow.z);
+            if (dBioFl <= 4.6) {
+              activePerchCandidate = {
+                id: 'biofl:' + ctNow.id,
+                icon: '🌸',
+                label: ctNow.label || 'Flor',
+                x: ctNow.x,
+                z: ctNow.z,
+                liftM: 0.28
+              };
+            }
+          }
+        }
+      }
+      var isPerchedNow = Boolean(v && typeof v.isPerched === 'function' && v.isPerched());
+      if (activePerchCandidate && !mandala3dActive) {
+        perchBtn.hidden = false;
+        perchBtn.textContent = isPerchedNow
+          ? ('✨ ' + (state.lang === 'pt' ? 'Admirando ' : 'Admiring ') + activePerchCandidate.label)
+          : (activePerchCandidate.icon + ' ' + (state.lang === 'pt'
+            ? (cInfo.id === 'toucan' ? 'Pousar no Galho [G]' : 'Pousar na Flor [G]')
+            : 'Perch & Admire [G]'));
+      } else {
+        perchBtn.hidden = true;
+      }
 
       var mayaSticker = STICKERS.find(function (s) { return s.id === 'maya'; });
       if (!mayaBubble.hidden && mayaSticker) {
@@ -3854,6 +4681,7 @@
     function closeModal() {
       stopActiveMedia();
       activeModal = '';
+      activeModalAnchor = null;
       revealedSticker = null;
       modalBackdrop.hidden = true;
       modalCard.classList.remove('is-wide');
@@ -3862,7 +4690,18 @@
     }
 
     function openModal(kind, isWide) {
+      // Unified Non-Stacking Modal Manager: opening ANY modal closes all floating docks, build panels & outer cards!
+      closeBuildPanel();
+      closeAllWorldDocks('');
+      notifyCloseOuterPopups();
+      mayaBubble.hidden = true;
       activeModal = kind;
+      if (kind === 'reveal' || kind === 'biofact') {
+        var pAnchor = getPlayerPose();
+        activeModalAnchor = { x: pAnchor.x, z: pAnchor.z, maxDistM: 2.35 };
+      } else {
+        activeModalAnchor = null;
+      }
       modalCard.classList.toggle('is-wide', Boolean(isWide));
       clearNode(modalCard);
       modalBackdrop.hidden = false;
@@ -4982,12 +5821,40 @@
     // Subtle floating dock when standing in front of the Ateliê wall Mandala portal
     var mandalaPortalDock = el('div', { className: 'pg-portal-dock', role: 'region', 'aria-label': tr('mandala3dTitle'), hidden: true });
     var portalSpinBtn = el('button', { type: 'button', className: 'pg-pill' }, '🌀 Girar [R]');
+    var portalHdBtn = el('button', { type: 'button', className: 'pg-pill' }, '🎨 Painel 2D HD [H]');
     var portalEnterBtn = el('button', { type: 'button', className: 'pg-primary-cta pg-portal-enter-btn' }, '✨ Entrar no Portal [E]');
     var portalStrip = el('div', { className: 'pg-m3d-strip pg-m3d-strip-sm', role: 'list', 'aria-label': 'Mandalas' });
     mandalaPortalDock.appendChild(portalSpinBtn);
+    mandalaPortalDock.appendChild(portalHdBtn);
     mandalaPortalDock.appendChild(portalEnterBtn);
     mandalaPortalDock.appendChild(portalStrip);
     root.appendChild(mandalaPortalDock);
+
+    // High-Resolution 2D Spinning Mandala Inspection Panel (loads full 500 KB /images/mandalas/<file> crisp artwork when close!)
+    var mandalaHdOpen = false;
+    var mandalaHdPanel = el('div', { className: 'pg-mandala-hd-panel', role: 'region', 'aria-label': 'Painel 2D HD de Mandalas', hidden: true });
+    var mandalaHdHead = el('div', { className: 'pg-mandala-hd-head' });
+    var mandalaHdTitle = el('strong', { className: 'pg-mandala-hd-title' }, '🎨 Mandala em Alta Resolução');
+    var mandalaHdClose = el('button', { type: 'button', className: 'pg-btn-mini', 'aria-label': 'Fechar' }, '✕');
+    mandalaHdHead.appendChild(mandalaHdTitle);
+    mandalaHdHead.appendChild(mandalaHdClose);
+    var mandalaHdDiscWrap = el('div', { className: 'pg-mandala-hd-disc-wrap' });
+    var mandalaHdImg = document.createElement('img');
+    mandalaHdImg.className = 'pg-mandala-hd-img';
+    mandalaHdImg.src = '/images/mandalas/' + selectedMandalaFile;
+    mandalaHdImg.alt = 'Mandala HD';
+    mandalaHdDiscWrap.appendChild(mandalaHdImg);
+    var mandalaHdStrip = el('div', { className: 'pg-m3d-strip pg-mandala-hd-strip', role: 'list', 'aria-label': 'Galeria de Mandalas HD' });
+    var mandalaHdActions = el('div', { className: 'pg-mandala-hd-actions' });
+    var mandalaHdSpinBtn = el('button', { type: 'button', className: 'pg-pill' }, '🌀 Girar [R]');
+    var mandalaHdArenaBtn = el('button', { type: 'button', className: 'pg-primary-cta' }, '✨ Arena 3D [E]');
+    mandalaHdActions.appendChild(mandalaHdSpinBtn);
+    mandalaHdActions.appendChild(mandalaHdArenaBtn);
+    mandalaHdPanel.appendChild(mandalaHdHead);
+    mandalaHdPanel.appendChild(mandalaHdDiscWrap);
+    mandalaHdPanel.appendChild(mandalaHdStrip);
+    mandalaHdPanel.appendChild(mandalaHdActions);
+    root.appendChild(mandalaHdPanel);
 
     // Translucent Top HUD for the active 3D Mandala Turntable Arena
     var mandala3dHud = el('div', { className: 'pg-m3d-hud', role: 'region', 'aria-label': tr('mandala3dTitle'), hidden: true });
@@ -5013,20 +5880,31 @@
     mandala3dHud.appendChild(m3dHintEl);
     root.appendChild(mandala3dHud);
 
-    // Translucent Bottom Dock inside the 3D Mandala Turntable Arena
+    // Right-Side Floating Mandala Arena Panel (maximizes 3D Diorama/Turntable view + shows Phase 1 -> 2 -> 3 & active Mandala preview!)
     var mandala3dDock = el('div', { className: 'pg-m3d-dock', role: 'region', 'aria-label': tr('mandala3dTitle'), hidden: true });
+    var m3dPreviewHeader = el('div', { className: 'pg-m3d-side-head' });
+    var m3dPreviewImg = document.createElement('img');
+    m3dPreviewImg.className = 'pg-m3d-preview-img';
+    m3dPreviewImg.src = '/images/mandalas/mini/' + selectedMandalaFile;
+    m3dPreviewImg.alt = 'Mandala 01';
+    var m3dPhaseCol = el('div', { className: 'pg-m3d-phase-col' });
+    var m3dPhaseTitle = el('strong', { className: 'pg-m3d-phase-title' }, 'Fase 1 / 3');
+    var m3dPhaseSub = el('span', { className: 'pg-m3d-phase-sub' }, 'Degraus & Lava');
+    m3dPhaseCol.appendChild(m3dPhaseTitle);
+    m3dPhaseCol.appendChild(m3dPhaseSub);
+    m3dPreviewHeader.appendChild(m3dPreviewImg);
+    m3dPreviewHeader.appendChild(m3dPhaseCol);
     var m3dStrip = el('div', { className: 'pg-m3d-strip', role: 'list', 'aria-label': tr('mandalaTitle') });
     var m3dCtrlRow = el('div', { className: 'pg-m3d-ctrl-row' });
-    var m3dJumpBtn = el('button', { type: 'button', className: 'pg-primary-cta pg-m3d-jump-btn' }, '🐸 Pular [Espaço]');
-    var m3dAutoBtn = el('button', { type: 'button', className: 'pg-pill', 'aria-pressed': 'true' }, '');
-    var m3dModeBtn = el('button', { type: 'button', className: 'pg-pill' }, '');
+    var m3dJumpBtn = el('button', { type: 'button', className: 'pg-primary-cta pg-m3d-jump-btn' }, '');
+    var m3dAutoBtn = el('button', { type: 'button', className: 'pg-pill', 'aria-pressed': 'true', hidden: true }, '');
+    var m3dModeBtn = el('button', { type: 'button', className: 'pg-pill', hidden: true }, '');
     var m3dCamBtn = el('button', { type: 'button', className: 'pg-pill' }, '');
     var m3dExitBtn = el('button', { type: 'button', className: 'pg-pill pg-pill-exit' }, '');
     m3dCtrlRow.appendChild(m3dJumpBtn);
-    m3dCtrlRow.appendChild(m3dAutoBtn);
-    m3dCtrlRow.appendChild(m3dModeBtn);
     m3dCtrlRow.appendChild(m3dCamBtn);
     m3dCtrlRow.appendChild(m3dExitBtn);
+    mandala3dDock.appendChild(m3dPreviewHeader);
     mandala3dDock.appendChild(m3dStrip);
     mandala3dDock.appendChild(m3dCtrlRow);
     root.appendChild(mandala3dDock);
@@ -5047,7 +5925,12 @@
 
     var mandala3dActive = false;
     var mandala3dState = null;
-    var mandala3dCamMode = '3p'; // '3p' | 'top' | '1p'
+    var mandala3dCamMode = 'top'; // 'top' (Elevated 3P Top-Down 3D!) | '3p' | '1p'
+    var savedMandalaCamPose = null; // Persists user-adjusted camera yaw/pitch/mode across Play Again restarts!
+    var wallPortalAwakened = false; // Mother Mandala hangs serenely on wall until touched/interacted!
+    var portalPromptShownAtMs = 0;
+    var portalPromptDismissedUntilLookAway = false;
+    var mandalaUnlockedCount = 1; // Starts focused on Flagship Mandala 01.png; unlocks more as phases clear!
     var mandala3dRipples = [];
     var mandala3dPops = [];
     var wallMandalaAngle = 0;
@@ -5085,15 +5968,24 @@
           var sx = Math.max(4, Math.min(123, Math.round(64 + Math.cos(a) * 40)));
           var sy = Math.max(4, Math.min(123, Math.round(64 + Math.sin(a) * 40)));
           var px = mandalaSamplerCtx.getImageData(sx, sy, 1, 1).data;
-          // Boost slightly if dark pixel so 3D islands glow vibrantly on grass
+          // Boost slightly if dark pixel so 3D islands glow vibrantly on grass, and compute real color-driven 3D step height!
           var lum = (px[0] + px[1] + px[2]) / 3;
+          var sat = (Math.max(px[0], px[1], px[2]) - Math.min(px[0], px[1], px[2])) / 255;
           var boost = lum < 85 ? 1.55 : 1.05;
           var rr = Math.min(255, Math.round(px[0] * boost + (lum < 40 ? 60 : 0)));
           var gg = Math.min(255, Math.round(px[1] * boost + (lum < 40 ? 45 : 0)));
           var bb = Math.min(255, Math.round(px[2] * boost + (lum < 40 ? 80 : 0)));
+          // Sample inner & outer ring tones from the actual mandala geometry for 3-tier 3D parkour extrusion!
+          var inPx = mandalaSamplerCtx.getImageData(Math.round(64 + Math.cos(a) * 21), Math.round(64 + Math.sin(a) * 21), 1, 1).data;
+          var outPx = mandalaSamplerCtx.getImageData(Math.round(64 + Math.cos(a + 0.18) * 55), Math.round(64 + Math.sin(a + 0.18) * 55), 1, 1).data;
+          var stepTier = (i % 3 === 0) ? 0.34 : ((i % 2 === 0) ? 0.23 : 0.14);
+          var stepHeightM = Math.round((stepTier + sat * 0.08) * 100) / 100;
           mandalaPalette[i] = {
             idx: i, r: rr, g: gg, b: bb,
             color: 'rgb(' + rr + ',' + gg + ',' + bb + ')',
+            innerColor: 'rgb(' + Math.min(255, inPx[0] + 35) + ',' + Math.min(255, inPx[1] + 25) + ',' + Math.min(255, inPx[2] + 40) + ')',
+            outerColor: 'rgb(' + Math.min(255, outPx[0] + 30) + ',' + Math.min(255, outPx[1] + 25) + ',' + Math.min(255, outPx[2] + 35) + ')',
+            stepHeightM: stepHeightM,
             hz: rgbToPentatonicHz(rr, gg, bb),
             name: { pt: namesPt[i % namesPt.length], en: namesEn[i % namesEn.length] }
           };
@@ -5122,7 +6014,20 @@
         mandalaPalette = buildFallbackMandalaPalette(MANDALA_ARENA.petalCount);
       };
       img.src = '/images/mandalas/mini/' + selectedMandalaFile;
-      [portalStrip, m3dStrip].forEach(function (stripEl) {
+      if (m3dPreviewImg) {
+        m3dPreviewImg.src = '/images/mandalas/mini/' + selectedMandalaFile;
+        m3dPreviewImg.alt = 'Mandala ' + selectedMandalaFile.replace('.png', '');
+      }
+      if (typeof mandalaHdImg !== 'undefined' && mandalaHdImg) {
+        // Load crisp 500 KB FULL-RESOLUTION PNG inside the 2D HD Spinning Panel!
+        mandalaHdImg.src = '/images/mandalas/' + selectedMandalaFile;
+        mandalaHdImg.alt = 'Mandala HD ' + selectedMandalaFile.replace('.png', '');
+      }
+      if (typeof mandalaHdTitle !== 'undefined' && mandalaHdTitle) {
+        mandalaHdTitle.textContent = '🎨 Mandala ' + selectedMandalaFile.replace('.png', '') + ' · 2D HD';
+      }
+      [portalStrip, m3dStrip, mandalaHdStrip].forEach(function (stripEl) {
+        if (!stripEl) return;
         stripEl.querySelectorAll('.pg-mandala-thumb').forEach(function (b) {
           var isSel = b.dataset.file === selectedMandalaFile;
           b.classList.toggle('is-selected', isSel);
@@ -5131,14 +6036,19 @@
       });
     }
 
-    function populateMandalaStrip(stripEl) {
+    function populateMandalaStrip(stripEl, unlockAllForGallery) {
+      if (!stripEl) return;
       clearNode(stripEl);
-      MANDALA_GALLERY.forEach(function (file) {
+      MANDALA_GALLERY.forEach(function (file, mIdx) {
+        var locked = !unlockAllForGallery && (mIdx >= mandalaUnlockedCount);
         var tb = el('button', {
           type: 'button',
-          className: 'pg-mandala-thumb' + (file === selectedMandalaFile ? ' is-selected' : ''),
-          'aria-label': 'Mandala ' + file.replace('.png', ''),
-          'aria-pressed': String(file === selectedMandalaFile)
+          className: 'pg-mandala-thumb' + (file === selectedMandalaFile ? ' is-selected' : '') + (locked ? ' is-locked' : ''),
+          'aria-label': (locked ? '🔒 ' : '') + 'Mandala ' + file.replace('.png', ''),
+          'aria-pressed': String(file === selectedMandalaFile),
+          title: locked
+            ? (state.lang === 'pt' ? 'Passe de fase na Mandala 01 para desbloquear!' : 'Clear a phase on Mandala 01 to unlock!')
+            : ('Mandala ' + file.replace('.png', ''))
         });
         tb.dataset.file = file;
         var ti = document.createElement('img');
@@ -5147,8 +6057,16 @@
         ti.loading = 'lazy';
         tb.appendChild(ti);
         tb.addEventListener('click', function () {
+          if (locked) {
+            showShortMayaToast(state.lang === 'pt'
+              ? '🔒 Vença a Fase atual na Mandala Mãe (01) para liberar novas mandalas na Arena!'
+              : '🔒 Clear the current Phase on Mother Mandala (01) to unlock new Arena mandalas!');
+            return;
+          }
           loadMandalaRecord(file, true);
-          wallMandalaSpinVel = Math.max(wallMandalaSpinVel, 2.8);
+          wallMandalaSpinVel = Math.max(wallMandalaSpinVel, 3.2);
+          var vwSpin = getViewer();
+          if (vwSpin && typeof vwSpin.spinWallMandala === 'function') vwSpin.spinWallMandala();
           if (mandala3dActive) {
             mandala3dRipples.push({ x: MANDALA_ARENA.x, z: MANDALA_ARENA.z, r: 0.4, maxR: MANDALA_ARENA.radiusM + 0.9, life: 0.65, maxLife: 0.65, color: mandalaCenterColor });
           }
@@ -5156,77 +6074,164 @@
         stripEl.appendChild(tb);
       });
     }
-    populateMandalaStrip(portalStrip);
-    populateMandalaStrip(m3dStrip);
+    populateMandalaStrip(portalStrip, false);
+    populateMandalaStrip(m3dStrip, false);
+    populateMandalaStrip(mandalaHdStrip, true);
     loadMandalaRecord(selectedMandalaFile, false);
+
+    function toggleMandalaHdPanel(forceOpen) {
+      var nextOpen = typeof forceOpen === 'boolean' ? forceOpen : !mandalaHdOpen;
+      if (!nextOpen) {
+        mandalaHdOpen = false;
+        mandalaHdPanel.hidden = true;
+        return;
+      }
+      if (!active) {
+        playgroundPeekActive = true;
+        root.classList.add('is-playground-peek');
+        root.hidden = false;
+      }
+      closeModal();
+      closeBuildPanel();
+      notifyCloseOuterPopups();
+      closeAllWorldDocks('mandala-hd');
+      mandalaHdOpen = true;
+      mandalaHdImg.src = '/images/mandalas/' + selectedMandalaFile;
+      mandalaHdPanel.hidden = false;
+      startWorldOverlayLoop();
+    }
+    portalHdBtn.addEventListener('click', function () { toggleMandalaHdPanel(true); });
+    mandalaHdClose.addEventListener('click', function () { toggleMandalaHdPanel(false); });
+    mandalaHdSpinBtn.addEventListener('click', function () { spinWallMandala(); });
+    mandalaHdDiscWrap.addEventListener('click', function () { spinWallMandala(); });
+    mandalaHdArenaBtn.addEventListener('click', function () {
+      toggleMandalaHdPanel(false);
+      if (!active) start('mandala-3d');
+      else openMandala3dArena('survival', true);
+    });
 
     function clearMandala3dCanvas() {
       var ctx = mandala3dCanvas.getContext('2d');
       if (ctx) ctx.clearRect(0, 0, mandala3dCanvas.width, mandala3dCanvas.height);
     }
 
-    // Projects a textured circular Mandala disc onto ANY 3D plane using 24 affine-mapped radial wedges!
+    // Crisp Infinite-Resolution Procedural Sacred-Geometry 3D Mandala Projector (ZERO blurry stretched mini PNGs!)
+    // Generates distinct sculpted lotus/star/filigree archetypes driven by each Mandala's real harmonic color palette!
     function drawWarpedMandalaDisc(ctx, centerPt, getRingPt, angleOffsetRad, radiusScale, alpha) {
       if (!centerPt) return;
-      var segs = 24;
-      var imgReady = mandalaTextureReady && mandalaTextureImg && mandalaTextureImg.naturalWidth > 0;
-      var srcR = imgReady ? Math.min(mandalaTextureImg.naturalWidth, mandalaTextureImg.naturalHeight) * 0.49 : 64;
-      var srcCx = imgReady ? mandalaTextureImg.naturalWidth * 0.5 : 64;
-      var srcCy = imgReady ? mandalaTextureImg.naturalHeight * 0.5 : 64;
+      var mIdx = Math.max(0, MANDALA_GALLERY.indexOf(selectedMandalaFile));
+      var petals = [16, 12, 20, 24, 16, 18, 24, 12, 16, 20, 24, 16][mIdx % 12];
+      var starSkip = [2, 3, 2, 4, 3, 2, 3, 4, 2, 3, 4, 3][mIdx % 12];
       ctx.save();
       ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-      for (var i = 0; i < segs; i++) {
-        var a0 = (i / segs) * Math.PI * 2;
-        var a1 = ((i + 1) / segs) * Math.PI * 2;
-        var p1 = getRingPt(a0, radiusScale);
-        var p2 = getRingPt(a1, radiusScale);
-        if (!p1 || !p2) continue;
-        if (imgReady) {
-          var ua0 = a0 - angleOffsetRad;
-          var ua1 = a1 - angleOffsetRad;
-          var u0 = srcCx, v0 = srcCy;
-          var u1 = srcCx + Math.cos(ua0) * srcR, v1 = srcCy + Math.sin(ua0) * srcR;
-          var u2 = srcCx + Math.cos(ua1) * srcR, v2 = srcCy + Math.sin(ua1) * srcR;
-          var det = (u1 - u0) * (v2 - v0) - (u2 - u0) * (v1 - v0);
-          if (Math.abs(det) < 1e-3) continue;
-          ctx.save();
-          ctx.beginPath();
-          ctx.moveTo(centerPt.x, centerPt.y);
-          ctx.lineTo(p1.x, p1.y);
-          ctx.lineTo(p2.x, p2.y);
-          ctx.closePath();
-          ctx.clip();
-          var mA = ((p1.x - centerPt.x) * (v2 - v0) - (p2.x - centerPt.x) * (v1 - v0)) / det;
-          var mB = ((p1.y - centerPt.y) * (v2 - v0) - (p2.y - centerPt.y) * (v1 - v0)) / det;
-          var mC = ((u1 - u0) * (p2.x - centerPt.x) - (u2 - u0) * (p1.x - centerPt.x)) / det;
-          var mD = ((u1 - u0) * (p2.y - centerPt.y) - (u2 - u0) * (p1.y - centerPt.y)) / det;
-          var mE = centerPt.x - mA * u0 - mC * v0;
-          var mF = centerPt.y - mB * u0 - mD * v0;
-          ctx.setTransform(mA, mB, mC, mD, mE, mF);
-          ctx.drawImage(mandalaTextureImg, 0, 0);
-          ctx.restore();
-        } else {
-          ctx.fillStyle = mandalaPalette[Math.floor((i / segs) * mandalaPalette.length)].color;
-          ctx.beginPath();
-          ctx.moveTo(centerPt.x, centerPt.y);
-          ctx.lineTo(p1.x, p1.y);
-          ctx.lineTo(p2.x, p2.y);
-          ctx.closePath();
-          ctx.fill();
-        }
+
+      // 1) Deep Velvet Indigo Sacred Backing Disc + Golden Beaded Rim
+      var rimPts = [];
+      for (var ri = 0; ri < 36; ri++) {
+        var ra = (ri / 36) * Math.PI * 2;
+        var rp = getRingPt(ra, radiusScale);
+        if (rp) rimPts.push(rp);
+      }
+      if (rimPts.length >= 12) {
+        ctx.beginPath();
+        ctx.moveTo(rimPts[0].x, rimPts[0].y);
+        for (var rj = 1; rj < rimPts.length; rj++) ctx.lineTo(rimPts[rj].x, rimPts[rj].y);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(13, 18, 36, 0.92)';
+        ctx.fill();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3.2;
+        ctx.stroke();
+      }
+
+      // 2) Outer Sculpted Pointed Lotus Petals Ring (0.52 -> 0.96 R)
+      for (var p = 0; p < petals; p++) {
+        var a0 = (p / petals) * Math.PI * 2 + angleOffsetRad;
+        var a1 = ((p + 1) / petals) * Math.PI * 2 + angleOffsetRad;
+        var aMid = (a0 + a1) * 0.5;
+        var palOut = mandalaPalette[p % mandalaPalette.length];
+        var b0 = getRingPt(a0, radiusScale * 0.52);
+        var b1 = getRingPt(a1, radiusScale * 0.52);
+        var sh0 = getRingPt(a0 + (a1 - a0) * 0.18, radiusScale * 0.78);
+        var sh1 = getRingPt(a1 - (a1 - a0) * 0.18, radiusScale * 0.78);
+        var tip = getRingPt(aMid, radiusScale * 0.95);
+        if (!b0 || !b1 || !sh0 || !sh1 || !tip) continue;
+        ctx.beginPath();
+        ctx.moveTo(b0.x, b0.y);
+        ctx.lineTo(sh0.x, sh0.y);
+        ctx.lineTo(tip.x, tip.y);
+        ctx.lineTo(sh1.x, sh1.y);
+        ctx.lineTo(b1.x, b1.y);
+        ctx.closePath();
+        ctx.fillStyle = palOut.outerColor || palOut.color;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(254, 240, 138, 0.78)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+
+      // 3) Interlaced Sacred Sri-Yantra Star Polygon Ring (0.30 -> 0.64 R)
+      for (var s = 0; s < petals; s++) {
+        var sa0 = (s / petals) * Math.PI * 2 - angleOffsetRad * 0.5 + angleOffsetRad * 1.5;
+        var sa1 = (((s + starSkip) % petals) / petals) * Math.PI * 2 + angleOffsetRad;
+        var saMid = (sa0 + sa1) * 0.5;
+        var palMid = mandalaPalette[(s + 2) % mandalaPalette.length];
+        var c0 = getRingPt(sa0, radiusScale * 0.30);
+        var c1 = getRingPt(sa0 + (Math.PI * 2) / petals, radiusScale * 0.30);
+        var sTip = getRingPt(saMid, radiusScale * 0.62);
+        if (!c0 || !c1 || !sTip) continue;
+        ctx.beginPath();
+        ctx.moveTo(c0.x, c0.y);
+        ctx.lineTo(sTip.x, sTip.y);
+        ctx.lineTo(c1.x, c1.y);
+        ctx.closePath();
+        ctx.fillStyle = palMid.color;
+        ctx.fill();
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+
+      // 4) Inner Sunburst Rosette & Central Jewel (0 -> 0.30 R)
+      for (var c = 0; c < 12; c++) {
+        var ca0 = (c / 12) * Math.PI * 2 + angleOffsetRad;
+        var ca1 = ((c + 1) / 12) * Math.PI * 2 + angleOffsetRad;
+        var caMid = (ca0 + ca1) * 0.5;
+        var palIn = mandalaPalette[c % mandalaPalette.length];
+        var ic0 = getRingPt(ca0, radiusScale * 0.14);
+        var ic1 = getRingPt(ca1, radiusScale * 0.14);
+        var iTip = getRingPt(caMid, radiusScale * 0.31);
+        if (!ic0 || !ic1 || !iTip) continue;
+        ctx.beginPath();
+        ctx.moveTo(centerPt.x, centerPt.y);
+        ctx.lineTo(ic0.x, ic0.y);
+        ctx.lineTo(iTip.x, iTip.y);
+        ctx.lineTo(ic1.x, ic1.y);
+        ctx.closePath();
+        ctx.fillStyle = (c % 2 === 0) ? '#fbbf24' : (palIn.innerColor || palIn.color);
+        ctx.fill();
       }
       ctx.restore();
     }
 
     function spinWallMandala() {
       ensureSoundActiveForInstrument();
+      wallPortalAwakened = true;
+      portalPromptShownAtMs = Date.now();
+      portalPromptDismissedUntilLookAway = false;
       wallMandalaSpinVel = Math.min(8.5, Math.max(wallMandalaSpinVel + 3.2, 4.4));
+      var vwSpin = getViewer();
+      if (vwSpin && typeof vwSpin.spinWallMandala === 'function') {
+        vwSpin.spinWallMandala();
+      }
       if (typeof toyAudio.playTone === 'function') {
         toyAudio.playTone(mandalaPalette[0].hz, 0.2, 0.14, 'triangle', 0);
       }
-      showShortMayaToast(state.lang === 'pt'
-        ? '🌀 Mandala girando! Ande para dentro dela para entrar no Portal 3D!'
-        : '🌀 Spinning! Walk straight into the Mandala to enter the 3D Portal!');
+      if (active) {
+        showShortMayaToast(state.lang === 'pt'
+          ? '🌀 Mandala Mãe girando! Pressione [H] para ver o Painel 2D HD ou [E] para o Portal!'
+          : '🌀 Mother Mandala spinning! Press [H] for 2D HD Panel or [E] for the Portal!');
+      }
     }
 
     function triggerPortalFlash() {
@@ -5278,13 +6283,28 @@
         : '🌀 Ateliê Mandala Portal! Spin [R] or walk straight inside [E]!');
     }
 
+    function setJumpBtnToadContent(labelText) {
+      clearNode(m3dJumpBtn);
+      m3dJumpBtn.appendChild(makeCreatureIconNode('toad', ''));
+      m3dJumpBtn.appendChild(document.createTextNode(' ' + labelText));
+    }
+
     function syncMandala3dHud() {
       if (!mandala3dActive || !mandala3dState) return;
       var s = mandala3dState;
       var isPt = state.lang === 'pt';
       var isSurv = s.mode === 'survival';
-      m3dModeBadge.textContent = isSurv ? ('🌊 ' + tr('mandala3dSurvival')) : ('🐸 ' + (isPt ? 'Pulo nas Ilhas · Ritmo' : 'Island Jump · Rhythm'));
+      var phaseNum = Math.min(3, s.round || 1);
+      var phaseNamePt = phaseNum === 1 ? 'Fase 1 · Degraus & Chão é Lava' : (phaseNum === 2 ? 'Fase 2 · Cilindros & Bônus de Tempo' : 'Fase 3 · Laser & Parkour Mestre');
+      var phaseNameEn = phaseNum === 1 ? 'Phase 1 · 3D Steps & Floor is Lava' : (phaseNum === 2 ? 'Phase 2 · Speed-Bonus Cylinders' : 'Phase 3 · Master Laser Parkour');
+      m3dModeBadge.textContent = '🌀 ' + (isPt ? phaseNamePt : phaseNameEn);
       m3dModeBadge.classList.toggle('is-trail', !isSurv);
+      if (m3dPhaseTitle) m3dPhaseTitle.textContent = (isPt ? 'Fase ' : 'Phase ') + phaseNum + ' / 3';
+      if (m3dPhaseSub) {
+        m3dPhaseSub.textContent = phaseNum === 1
+          ? (isPt ? 'Suba nos degraus 3D!' : 'Stay on 3D steps!')
+          : (phaseNum === 2 ? (isPt ? 'Alcance rápido = +Bônus!' : 'Reach fast = +Bonus!') : (isPt ? 'Onda Laser Paganini!' : 'Paganini Laser Wave!'));
+      }
       m3dRoundEl.textContent = tr('mandala3dRound', { n: s.round });
       m3dScoreEl.textContent = tr('mandala3dScore', { score: s.score });
       m3dBestEl.textContent = tr('mandala3dBest', { best: s.bestScore });
@@ -5304,59 +6324,78 @@
       m3dProgFill.classList.toggle('is-trail', !isSurv);
       var targetPal = mandalaPalette[s.targetPetalIdx] || mandalaPalette[0];
       if (s.phase === 'gameover') {
-        m3dHintEl.textContent = tr('mandala3dGameOver');
+        m3dHintEl.textContent = tr('mandala3dGameOver') + (isPt ? ' · [R/Espaço] Jogar de novo · [Esc] Ateliê' : ' · [R/Space] Play again · [Esc] Ateliê');
       } else if (!s.insideArena) {
         m3dHintEl.textContent = tr('mandala3dStayInside');
       } else if (isSurv) {
-        m3dHintEl.textContent = tr('mandala3dJumpHint');
+        m3dHintEl.textContent = isPt
+          ? 'O chão escuro é lava! Pise nos degraus 3D coloridos e pule [Espaço] sobre a onda!'
+          : 'Dark grooves are lava! Step on 3D color blocks & jump [Space] over the wave!';
       } else {
         m3dHintEl.textContent = tr('mandala3dTrailHint', {
           color: targetPal.name[isPt ? 'pt' : 'en'],
           done: s.trailHits,
           goal: s.trailGoal
-        });
+        }) + ' (' + Math.max(0, s.targetTimeLeft).toFixed(1) + 's)';
       }
-      m3dJumpBtn.textContent = '🐸 ' + (isPt ? 'Pular [Espaço]' : 'Jump [Space]');
-      m3dAutoBtn.textContent = '🔁 ' + tr('mandala3dAuto');
-      m3dAutoBtn.setAttribute('aria-pressed', String(s.autoAlternate));
-      m3dModeBtn.textContent = isSurv ? ('→ 🐸 ' + (isPt ? 'Pulo nas Ilhas' : 'Islands')) : ('→ 🌊 ' + tr('mandala3dModeSurvival'));
-      m3dCamBtn.textContent = '🎥 ' + (mandala3dCamMode === 'top' ? tr('mandala3dCamDiorama') : (mandala3dCamMode === '1p' ? tr('mandala3dCam1p') : tr('mandala3dCam3p')));
-      m3dExitBtn.textContent = '↩ ' + (isPt ? 'Voltar ao Ateliê' : 'Ateliê');
+      setJumpBtnToadContent(isPt ? 'Pular [Espaço]' : 'Jump [Space]');
+      m3dCamBtn.textContent = '🎥 ' + (mandala3dCamMode === 'top' ? (isPt ? 'Topo 3D' : 'Top 3D') : (mandala3dCamMode === '1p' ? tr('mandala3dCam1p') : tr('mandala3dCam3p')));
+      m3dExitBtn.textContent = '↩ ' + (isPt ? 'Ateliê [Esc]' : 'Ateliê [Esc]');
       m3dGoTitle.textContent = '🌀 ' + tr('mandala3dGameOver') + (s.score > 0 && s.score >= s.bestScore ? ' · ' + tr('mandala3dNewBest') : '');
-      m3dGoStats.textContent = tr('mandala3dScore', { score: s.score }) + ' · ' + tr('mandala3dBest', { best: s.bestScore }) + ' · ' + tr('mandala3dRound', { n: s.round });
-      m3dGoRestartBtn.textContent = '↻ ' + tr('mandala3dRestart');
-      m3dGoExitBtn.textContent = '↩ ' + (isPt ? 'Voltar ao Ateliê' : 'Ateliê');
+      m3dGoStats.textContent = tr('mandala3dScore', { score: s.score }) + ' · ' + tr('mandala3dBest', { best: s.bestScore }) + ' · ' + (isPt ? 'Fase ' : 'Phase ') + phaseNum;
+      m3dGoRestartBtn.textContent = '↻ ' + tr('mandala3dRestart') + ' [R]';
+      m3dGoExitBtn.textContent = '↩ ' + (isPt ? 'Voltar ao Ateliê [Esc]' : 'Ateliê [Esc]');
       mandala3dGameOver.hidden = s.phase !== 'gameover';
     }
 
-    function applyMandalaArenaCamera(mode) {
+    function applyMandalaArenaCamera(mode, preserveSavedAngles) {
       mandala3dCamMode = mode;
       var v = getViewer();
       if (!v) return;
       var ax = MANDALA_ARENA.x, az = MANDALA_ARENA.z, r = MANDALA_ARENA.radiusM;
+      var useYaw = (preserveSavedAngles && savedMandalaCamPose && Number.isFinite(savedMandalaCamPose.yawRad))
+        ? savedMandalaCamPose.yawRad
+        : 0;
+      var usePitch = (preserveSavedAngles && savedMandalaCamPose && Number.isFinite(savedMandalaCamPose.pitchRad))
+        ? savedMandalaCamPose.pitchRad
+        : (mode === 'top' ? -0.78 : (mode === '3p' ? -0.42 : -0.22));
       var standPose = {
         x: ax,
-        z: az + r * 0.45,
+        z: az + r * 0.68,
         floorLevel: 0,
-        yawRad: 0,
-        pitchRad: mode === '3p' ? -0.36 : -0.22
+        yawRad: useYaw,
+        pitchRad: usePitch
       };
-      if (mode === 'top') {
-        setViewMode('diorama');
-        if (typeof v.focusWorldPoint === 'function') {
-          v.focusWorldPoint(ax, az, 5.4, { syncBothModes: true, walkPose: standPose });
-        }
-      } else {
-        setViewMode('walk');
-        if (typeof v.setThirdPersonMode === 'function') v.setThirdPersonMode(mode === '3p');
-        if (typeof v.focusWorldPoint === 'function') {
-          v.focusWorldPoint(ax, az, 6.2, { syncBothModes: true, walkPose: standPose });
-        }
+      // Launch directly in 3D Walk mode with elevated 3rd-person top-down framing so the real 3D Sapo Cururu & Space jump work immediately!
+      setViewMode('walk');
+      if (typeof v.setThirdPersonMode === 'function') v.setThirdPersonMode(mode !== '1p');
+      if (typeof v.setArenaConfinement === 'function') {
+        v.setArenaConfinement({
+          x: ax,
+          z: az,
+          radiusM: r * 0.96,
+          elevatedTop3d: mode === 'top'
+        });
+      }
+      if (typeof v.focusWorldPoint === 'function') {
+        v.focusWorldPoint(ax, az, 5.4, { syncBothModes: true, walkPose: standPose });
+      }
+      if (typeof v.setWalkCameraAngles === 'function') {
+        v.setWalkCameraAngles(useYaw, usePitch);
       }
       syncMandala3dHud();
     }
 
-    function openMandala3dArena(startMode, autoAlt) {
+    function openMandala3dArena(startMode, autoAlt, isRestart) {
+      var vPre = getViewer();
+      if (isRestart && vPre && typeof vPre.getWalkPosition === 'function') {
+        var curP = vPre.getWalkPosition();
+        savedMandalaCamPose = {
+          mode: mandala3dCamMode || 'top',
+          yawRad: curP.yawRad,
+          pitchRad: curP.pitchRad
+        };
+      }
       closeModal();
       closeBuildPanel();
       if (!mandala3dActive) {
@@ -5365,21 +6404,23 @@
       mandala3dActive = true;
       root.classList.add('is-mandala-arena');
       mandalaPortalDock.hidden = true;
+      mayaBubble.hidden = true;
       triggerPortalFlash();
-      // Pick Toad for crisp hopping feel if current creature can't jump or flies freely
-      var curC = getCreature(state.creatureId);
-      if (curC.canJump === false || curC.canFly) {
-        applyCreature('toad', false);
-      }
+      // Strictly use Sapo Cururu (or grounded jumping creatures, never Toucan/Butterfly flyers!)
+      applyCreature('toad', false);
+      // Sequential Phases 1 -> 2 -> 3 always begin at Phase 1 ('survival' stepped lava) and advance only on clearing!
       mandala3dState = createMandalaChallengeState({
         mode: startMode === 'trail' ? 'trail' : 'survival',
-        autoAlternate: autoAlt !== false,
+        autoAlternate: true,
         bestScore: state.mandalaBestScore || 0
       });
       mandala3dRipples = [{ x: MANDALA_ARENA.x, z: MANDALA_ARENA.z, r: 0.25, maxR: MANDALA_ARENA.radiusM + 1.2, life: 0.9, maxLife: 0.9, color: mandalaCenterColor }];
       mandala3dPops = [];
-      // Default to crisp elevated Diorama overhead turntable view so 100% of the vinyl record & all 8 islands shine!
-      applyMandalaArenaCamera('top');
+      var targetCamMode = (isRestart && savedMandalaCamPose && savedMandalaCamPose.mode) ? savedMandalaCamPose.mode : 'top';
+      applyMandalaArenaCamera(targetCamMode, Boolean(isRestart));
+      window.setTimeout(function () {
+        try { if (mandala3dHud && !mandala3dHud.hidden) document.body.focus(); } catch (_e) {}
+      }, 60);
       mandala3dHud.hidden = false;
       mandala3dDock.hidden = false;
       mandala3dGameOver.hidden = true;
@@ -5391,10 +6432,19 @@
       }
       syncMandala3dHud();
       syncStaticLabels();
+      startWorldOverlayLoop();
     }
 
     function closeMandala3dArena(skipReturnToPortal) {
       if (!mandala3dActive) return;
+      var v = getViewer();
+      if (v && typeof v.getWalkPosition === 'function') {
+        var lastP = v.getWalkPosition();
+        savedMandalaCamPose = { mode: mandala3dCamMode, yawRad: lastP.yawRad, pitchRad: lastP.pitchRad };
+      }
+      if (v && typeof v.setArenaConfinement === 'function') {
+        v.setArenaConfinement(null);
+      }
       mandala3dActive = false;
       root.classList.remove('is-mandala-arena');
       mandala3dHud.hidden = true;
@@ -5409,7 +6459,6 @@
       if (!skipReturnToPortal) {
         triggerPortalFlash();
         applyCreature(prevMandalaReturnCreature || 'ghost', false);
-        var v = getViewer();
         var portal = v && typeof v.getAtelieMandalaPortalWorldPos === 'function' ? v.getAtelieMandalaPortalWorldPos() : null;
         if (portal && typeof v.focusWorldPoint === 'function') {
           setViewMode('walk');
@@ -5446,13 +6495,13 @@
       syncMandala3dHud();
     });
     m3dCamBtn.addEventListener('click', function () {
-      var order = ['3p', 'top', '1p'];
+      var order = ['top', '3p', '1p'];
       var next = order[(order.indexOf(mandala3dCamMode) + 1) % order.length];
-      applyMandalaArenaCamera(next);
+      applyMandalaArenaCamera(next, false);
     });
     m3dExitBtn.addEventListener('click', function () { closeMandala3dArena(false); });
     m3dGoExitBtn.addEventListener('click', function () { closeMandala3dArena(false); });
-    m3dGoRestartBtn.addEventListener('click', function () { openMandala3dArena('survival', true); });
+    m3dGoRestartBtn.addEventListener('click', function () { openMandala3dArena('survival', true, true); });
 
     function renderMandalaWorldAndArena(v, rectW, rectH, dtSec) {
       if (!v || typeof v.projectWorldPoint !== 'function') return;
@@ -5468,17 +6517,33 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, rectW, rectH);
 
-      // MODE 1: Exploring near the Ateliê -> Giant spinning Mandala on the SW interior wall!
+      // MODE 1: Exploring near the Ateliê -> Glowing Mother Mandala ("Mandala Mãe") on the SW interior wall!
       if (!mandala3dActive) {
         var portal = typeof v.getAtelieMandalaPortalWorldPos === 'function' ? v.getAtelieMandalaPortalWorldPos() : null;
         if (!portal || portal.distM > 14 || activeModal || buildOpen) {
           mandalaPortalDock.hidden = true;
           return;
         }
-        // Smooth turntable spin decay (gentle idle spin, faster when spun!)
-        wallMandalaSpinVel = Math.max(0.24, wallMandalaSpinVel - dtSec * 0.85);
-        var prevA = wallMandalaAngle;
+        // Only draw canvas projection when facing the front side of the SW wall (not from outside the Ateliê back wall!)
+        var poseAt = typeof v.getWalkPosition === 'function' ? v.getWalkPosition() : null;
+        var inFrontOfWall = !poseAt || ((poseAt.x - portal.x) * portal.normalX + (poseAt.z - portal.z) * portal.normalZ) > -0.25;
+        if (!inFrontOfWall) {
+          mandalaPortalDock.hidden = true;
+          return;
+        }
+        // Gentle idle shimmer on Mother Mandala; faster musical spin once touched/awakened!
+        wallMandalaSpinVel = Math.max(wallPortalAwakened ? 0.55 : 0.14, wallMandalaSpinVel - dtSec * 0.85);
         wallMandalaAngle = (wallMandalaAngle + wallMandalaSpinVel * dtSec) % (Math.PI * 2);
+        // Drive the real sculpted 3D WebGL Mother Mandala rotation AND the 2D HD Inspection Panel rotation!
+        if (typeof v.setWallMandalaAngle === 'function') {
+          v.setWallMandalaAngle(wallMandalaAngle);
+        }
+        if (mandalaHdOpen && mandalaHdImg) {
+          mandalaHdImg.style.transform = 'rotate(' + ((wallMandalaAngle * 180) / Math.PI).toFixed(2) + 'deg)';
+          if (portal.distM > 4.8 && v.getMode && v.getMode() === 'walk') {
+            toggleMandalaHdPanel(false);
+          }
+        }
         if (wallMandalaSpinVel > 1.2) {
           var pIdx = petalIndexFromAngle(wallMandalaAngle, MANDALA_ARENA.petalCount);
           if (pIdx !== wallPortalLastNoteIdx) {
@@ -5488,77 +6553,131 @@
             }
           }
         }
-        var pC = v.projectWorldPoint(portal.x + portal.normalX * 0.05, portal.y, portal.z + portal.normalZ * 0.05, rectW, rectH);
+        var pC = v.projectWorldPoint(portal.x + portal.normalX * 0.055, portal.y, portal.z + portal.normalZ * 0.055, rectW, rectH);
         if (!pC) {
           mandalaPortalDock.hidden = true;
           return;
         }
         var glowPulse = 0.72 + 0.28 * Math.sin(performance.now() * 0.004);
-        // Project circular rim glow behind the spinning mandala
-        var edgePts = [];
-        for (var ei = 0; ei < 24; ei++) {
-          var ea = (ei / 24) * Math.PI * 2;
-          var ep = v.projectWorldPoint(
-            portal.x + portal.normalX * 0.04 + portal.rightX * Math.cos(ea) * portal.radiusM * 1.07,
-            portal.y + Math.sin(ea) * portal.radiusM * 1.07,
-            portal.z + portal.normalZ * 0.04 + portal.rightZ * Math.cos(ea) * portal.radiusM * 1.07,
-            rectW, rectH
-          );
-          if (ep) edgePts.push(ep);
-        }
-        if (edgePts.length >= 12) {
+        // NEVER paint blurry low-res mini PNGs over the crisp 3D WebGL Mother Mandala!
+        // Let the real sculpted 3D WebGL Mother Mandala shine cleanly; only project the luminous 3D portal vortex ring once awakened!
+        if (wallPortalAwakened) {
+          var edgePts = [];
+          for (var ei = 0; ei < 24; ei++) {
+            var ea = (ei / 24) * Math.PI * 2;
+            var ep = v.projectWorldPoint(
+              portal.x + portal.normalX * 0.06 + portal.rightX * Math.cos(ea) * portal.radiusM * 1.12,
+              portal.y + Math.sin(ea) * portal.radiusM * 1.12,
+              portal.z + portal.normalZ * 0.06 + portal.rightZ * Math.cos(ea) * portal.radiusM * 1.12,
+              rectW, rectH
+            );
+            if (ep) edgePts.push(ep);
+          }
+          if (edgePts.length >= 12) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(edgePts[0].x, edgePts[0].y);
+            for (var ej = 1; ej < edgePts.length; ej++) ctx.lineTo(edgePts[ej].x, edgePts[ej].y);
+            ctx.closePath();
+            ctx.strokeStyle = 'rgba(56, 189, 248, ' + (0.55 + glowPulse * 0.42).toFixed(2) + ')';
+            ctx.lineWidth = 5;
+            ctx.shadowColor = '#38bdf8';
+            ctx.shadowBlur = 22;
+            ctx.stroke();
+            ctx.restore();
+          }
           ctx.save();
+          ctx.fillStyle = 'rgba(186, 230, 253, ' + (0.20 + 0.20 * glowPulse).toFixed(2) + ')';
           ctx.beginPath();
-          ctx.moveTo(edgePts[0].x, edgePts[0].y);
-          for (var ej = 1; ej < edgePts.length; ej++) ctx.lineTo(edgePts[ej].x, edgePts[ej].y);
-          ctx.closePath();
-          ctx.strokeStyle = 'rgba(253, 224, 71, ' + (0.45 + glowPulse * 0.45).toFixed(2) + ')';
-          ctx.lineWidth = 4;
-          ctx.shadowColor = mandalaCenterColor;
-          ctx.shadowBlur = 18;
-          ctx.stroke();
+          ctx.arc(pC.x, pC.y, 14 + glowPulse * 8, 0, Math.PI * 2);
+          ctx.fill();
           ctx.restore();
         }
-        drawWarpedMandalaDisc(ctx, pC, function (a, scale) {
-          return v.projectWorldPoint(
-            portal.x + portal.normalX * 0.05 + portal.rightX * Math.cos(a) * portal.radiusM * scale,
-            portal.y + Math.sin(a) * portal.radiusM * scale,
-            portal.z + portal.normalZ * 0.05 + portal.rightZ * Math.cos(a) * portal.radiusM * scale,
-            rectW, rectH
-          );
-        }, wallMandalaAngle, 0.96, 0.94);
-        // Subtle glowing vortex eye inside the wall portal
-        ctx.save();
-        ctx.fillStyle = 'rgba(255,255,255,' + (0.14 + 0.14 * glowPulse).toFixed(2) + ')';
-        ctx.beginPath();
-        ctx.arc(pC.x, pC.y, 12 + glowPulse * 6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
 
-        // Show compact dock when close; auto-enter if player walks right through the portal!
-        mandalaPortalDock.hidden = portal.distM > 4.6;
-        if (!mandalaPortalDock.hidden) {
-          portalSpinBtn.textContent = state.lang === 'pt' ? '🌀 Girar [R]' : '🌀 Spin [R]';
-          portalEnterBtn.textContent = state.lang === 'pt' ? '✨ Entrar no Portal [E]' : '✨ Enter Portal [E]';
+        // 3-Second Auto-Hiding Gaze-Gated Prompt:
+        // Only appears when close (<= 4.2m) AND looking toward the Mother Mandala (lookDot > 0.72);
+        // auto-hides after 3.0s so players exploring insects on the floor are never nagged, and only re-arms after looking away (< 0.35)!
+        var lookDot = Number.isFinite(portal.lookDot) ? portal.lookDot : 1.0;
+        if (portal.distM > 4.4 || lookDot < 0.35) {
+          portalPromptDismissedUntilLookAway = false;
+          portalPromptShownAtMs = 0;
         }
-        if (portal.distM < 1.38 && Date.now() > wallPortalCooldownUntil) {
-          openMandala3dArena('survival', true);
+        var shouldShowPortalDock = false;
+        if (portal.distM <= 4.2 && lookDot > 0.72 && !portalPromptDismissedUntilLookAway && !activeWorldDockMode) {
+          if (!portalPromptShownAtMs) portalPromptShownAtMs = Date.now();
+          if (Date.now() - portalPromptShownAtMs <= 3000) {
+            shouldShowPortalDock = true;
+          } else {
+            portalPromptDismissedUntilLookAway = true;
+          }
+        }
+        mandalaPortalDock.hidden = !shouldShowPortalDock;
+        if (shouldShowPortalDock) {
+          portalSpinBtn.textContent = wallPortalAwakened
+            ? (state.lang === 'pt' ? '🌀 Girar [R]' : '🌀 Spin [R]')
+            : (state.lang === 'pt' ? '✨ Tocar Mandala Mãe [R]' : '✨ Touch Mother Mandala [R]');
+          portalEnterBtn.textContent = state.lang === 'pt' ? '🌀 Entrar no Portal [E]' : '🌀 Enter Portal [E]';
+        }
+        // Touching / walking right up to the Mother Mandala awakens the portal & steps inside!
+        if (portal.distM < 1.32 && Date.now() > wallPortalCooldownUntil) {
+          wallPortalAwakened = true;
+          openMandala3dArena('survival', true, false);
         }
         return;
       }
 
       // MODE 2: Inside the Fullscreen 3D Sprouting Mandala Turntable ("Toca-Disco") Arena!
       mandalaPortalDock.hidden = true;
+      mayaBubble.hidden = true;
       var pose = typeof v.getWalkPosition === 'function' ? v.getWalkPosition() : { x: MANDALA_ARENA.x, z: MANDALA_ARENA.z };
+      var distFromArena = Math.hypot(pose.x - MANDALA_ARENA.x, pose.z - MANDALA_ARENA.z);
+      if (distFromArena > 5.0) {
+        // Player wandered > 5m away from the mandala ring -> exit silently (no Fim do Desafio popup!)
+        closeMandala3dArena(true);
+        return;
+      }
       var vert = typeof v.getVerticalState === 'function' ? v.getVerticalState() : { jumpY: 0 };
-      var res = stepMandalaChallenge(mandala3dState, { x: pose.x, z: pose.z, jumpY: vert.jumpY || 0, arena: MANDALA_ARENA }, dtSec);
+      // Determine whether Sapo Cururu is standing on a raised 3D Mandala step or in a molten lava groove!
+      var preSpinA = (mandala3dState && mandala3dState.turntableAngleRad) || 0;
+      var pRelR = distFromArena / Math.max(0.5, MANDALA_ARENA.radiusM);
+      var pWorldAng = Math.atan2(pose.z - MANDALA_ARENA.z, pose.x - MANDALA_ARENA.x);
+      var onSafe3dStep = false;
+      var currentStepHeightM = 0;
+      if (pRelR <= 0.30) {
+        onSafe3dStep = true;
+        currentStepHeightM = 0.22;
+      } else {
+        for (var psI = 0; psI < MANDALA_ARENA.petalCount; psI++) {
+          var psAng = ((psI + 0.5) / MANDALA_ARENA.petalCount) * Math.PI * 2 + preSpinA;
+          var psX = MANDALA_ARENA.x + Math.cos(psAng) * (MANDALA_ARENA.radiusM * 0.68);
+          var psZ = MANDALA_ARENA.z + Math.sin(psAng) * (MANDALA_ARENA.radiusM * 0.68);
+          if (Math.hypot(pose.x - psX, pose.z - psZ) <= 0.68) {
+            onSafe3dStep = true;
+            currentStepHeightM = (mandalaPalette[psI] && mandalaPalette[psI].stepHeightM) || 0.20;
+            break;
+          }
+        }
+      }
+      var res = stepMandalaChallenge(mandala3dState, {
+        x: pose.x,
+        z: pose.z,
+        jumpY: vert.jumpY || 0,
+        onLavaGap: mandala3dState.mode === 'survival' && !onSafe3dStep,
+        arena: MANDALA_ARENA
+      }, dtSec);
       mandala3dState = res.state;
 
       res.events.forEach(function (ev) {
         if (ev.type === 'wave_note') {
-          var np = mandalaPalette[ev.petalIdx] || mandalaPalette[0];
+          // Paganini Caprice No. 24-inspired A-minor dynamic motif escalating across Phases 1, 2 & 3!
+          var pagTheme = [
+            440.0, 440.0, 523.25, 493.88, 440.0, 659.25, 587.33, 523.25,
+            493.88, 493.88, 587.33, 523.25, 493.88, 659.25, 622.25, 587.33
+          ];
+          var phaseShift = mandala3dState.round >= 3 ? 1.25 : (mandala3dState.round >= 2 ? 1.122 : 1.0);
+          var noteHz = pagTheme[ev.petalIdx % pagTheme.length] * phaseShift;
           if (state.soundEnabled && typeof toyAudio.playTone === 'function') {
-            toyAudio.playTone(np.hz, 0.14, 0.055, 'triangle', 0);
+            toyAudio.playTone(noteHz, 0.16, 0.065, 'triangle', 0);
           }
         } else if (ev.type === 'dodge' || ev.type === 'petal_hit') {
           var hp = mandalaPalette[ev.petalIdx] || mandalaPalette[0];
@@ -5568,17 +6687,25 @@
             toyAudio.playTone(hp.hz * 1.5, 0.24, 0.09, 'sine', 0.05);
           }
           mandala3dRipples.push({ x: ev.x, z: ev.z, r: 0.2, maxR: 2.0, life: 0.6, maxLife: 0.6, color: hp.color });
-          mandala3dPops.push({ x: ev.x, z: ev.z, yOff: 0.65, text: '+' + ev.pts + (ev.combo >= 2 ? ' x' + ev.combo : ''), life: 0.9, maxLife: 0.9, color: '#fef08a' });
-        } else if (ev.type === 'hit' || ev.type === 'timeout') {
+          var bonusTag = (ev.speedBonus && ev.speedBonus >= 25) ? (' ⚡+' + ev.speedBonus) : '';
+          mandala3dPops.push({ x: ev.x, z: ev.z, yOff: 0.65, text: '+' + ev.pts + bonusTag + (ev.combo >= 2 ? ' x' + ev.combo : ''), life: 0.95, maxLife: 0.95, color: '#fef08a' });
+        } else if (ev.type === 'hit' || ev.type === 'timeout' || ev.type === 'lava') {
           ensureSoundActiveForInstrument();
           if (typeof toyAudio.playTone === 'function') toyAudio.playTone(155, 0.3, 0.18, 'sawtooth', 0);
           mandala3dRipples.push({ x: pose.x, z: pose.z, r: 0.2, maxR: 1.8, life: 0.55, maxLife: 0.55, color: '#f87171' });
-          mandala3dPops.push({ x: pose.x, z: pose.z, yOff: 0.85, text: ev.type === 'hit' ? '💥' : '⏱', life: 0.85, maxLife: 0.85, color: '#fca5a5' });
+          mandala3dPops.push({ x: pose.x, z: pose.z, yOff: 0.85, text: ev.type === 'lava' ? '🔥 Lava!' : (ev.type === 'hit' ? '💥' : '⏱'), life: 0.85, maxLife: 0.85, color: '#fca5a5' });
         } else if (ev.type === 'round_clear') {
           ensureSoundActiveForInstrument();
           if (typeof toyAudio.playFanfare === 'function') toyAudio.playFanfare();
+          if (mandalaUnlockedCount < MANDALA_GALLERY.length) {
+            mandalaUnlockedCount = Math.min(MANDALA_GALLERY.length, mandalaUnlockedCount + 2);
+            populateMandalaStrip(portalStrip);
+            populateMandalaStrip(m3dStrip);
+          }
           mandala3dRipples.push({ x: MANDALA_ARENA.x, z: MANDALA_ARENA.z, r: 0.3, maxR: MANDALA_ARENA.radiusM + 1.4, life: 0.95, maxLife: 0.95, color: '#34d399' });
-          showShortMayaToast(ev.nextMode === 'trail' ? tr('mandala3dNextTrail') : tr('mandala3dNextSurvival'));
+          showShortMayaToast(state.lang === 'pt'
+            ? ('🎉 Fase ' + Math.min(3, ev.round) + ' desbloqueada! Novas mandalas liberadas!')
+            : ('🎉 Phase ' + Math.min(3, ev.round) + ' unlocked! New mandalas available!'));
         } else if (ev.type === 'gameover') {
           if (ev.bestScore > (state.mandalaBestScore || 0)) {
             state = Object.assign({}, state, { mandalaBestScore: ev.bestScore });
@@ -5598,12 +6725,12 @@
       var pCenter = v.projectWorldPoint(ax, groundY, az, rectW, rectH);
       if (!pCenter) return;
 
-      // 1) Textured real Mandala PNG rotating flat on the grass like a vinyl toca-disco!
-      //    Draw an opaque warm vinyl backing disc first so near-plane gaps never poke through in close 3P!
+      // 1) Textured real Mandala PNG rotating flat on the grass + pulsing molten lava base ("o chão é lava"!)
+      var lavaPulse = 0.55 + 0.45 * Math.sin(performance.now() * 0.005);
       var backPts = [];
       for (var bk = 0; bk < 28; bk++) {
         var ba = (bk / 28) * Math.PI * 2;
-        var bp0 = v.projectWorldPoint(ax + Math.cos(ba) * r * 1.03, groundY - 0.01, az + Math.sin(ba) * r * 1.03, rectW, rectH);
+        var bp0 = v.projectWorldPoint(ax + Math.cos(ba) * r * 1.04, groundY - 0.01, az + Math.sin(ba) * r * 1.04, rectW, rectH);
         if (bp0) backPts.push(bp0);
       }
       if (backPts.length >= 12) {
@@ -5612,35 +6739,73 @@
         ctx.moveTo(backPts[0].x, backPts[0].y);
         for (var bj = 1; bj < backPts.length; bj++) ctx.lineTo(backPts[bj].x, backPts[bj].y);
         ctx.closePath();
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+        ctx.fillStyle = s.mode === 'survival'
+          ? ('rgba(' + Math.round(140 + 85 * lavaPulse) + ', ' + Math.round(38 + 25 * lavaPulse) + ', 14, 0.88)')
+          : 'rgba(15, 23, 42, 0.84)';
         ctx.fill();
         ctx.restore();
       }
       drawWarpedMandalaDisc(ctx, pCenter, function (a, sc) {
         return v.projectWorldPoint(ax + Math.cos(a) * r * sc, groundY, az + Math.sin(a) * r * sc, rectW, rectH);
-      }, spinA, 1.0, 0.94);
+      }, spinA, 1.0, s.mode === 'survival' ? 0.78 : 0.92);
 
-      // 2) Concentric turntable vinyl grooves & outer wooden rim
-      [0.36, 0.62, 0.84, 1.02].forEach(function (gr, gi) {
+      // 2) Elevated Central Sanctuary Lotus Hub (r = 0.28 * r, height = 0.22 m) + concentric molten/gold grooves
+      (function drawCenterSanctuaryStep() {
+        var hubR = r * 0.28, hubH = 0.22 * sproutScale;
+        var hBase = [], hTop = [];
+        for (var hs = 0; hs < 14; hs++) {
+          var ha = (hs / 14) * Math.PI * 2 + spinA;
+          var hb = v.projectWorldPoint(ax + Math.cos(ha) * hubR, groundY, az + Math.sin(ha) * hubR, rectW, rectH);
+          var ht = v.projectWorldPoint(ax + Math.cos(ha) * hubR, groundY + hubH, az + Math.sin(ha) * hubR, rectW, rectH);
+          if (hb && ht) { hBase.push(hb); hTop.push(ht); }
+        }
+        if (hBase.length >= 8) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(120, 53, 15, 0.86)';
+          for (var hi = 0; hi < hBase.length; hi++) {
+            var hn = (hi + 1) % hBase.length;
+            ctx.beginPath();
+            ctx.moveTo(hBase[hi].x, hBase[hi].y);
+            ctx.lineTo(hBase[hn].x, hBase[hn].y);
+            ctx.lineTo(hTop[hn].x, hTop[hn].y);
+            ctx.lineTo(hTop[hi].x, hTop[hi].y);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.beginPath();
+          ctx.moveTo(hTop[0].x, hTop[0].y);
+          for (var hj = 1; hj < hTop.length; hj++) ctx.lineTo(hTop[hj].x, hTop[hj].y);
+          ctx.closePath();
+          ctx.fillStyle = mandalaCenterColor;
+          ctx.globalAlpha = 0.88;
+          ctx.fill();
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+        }
+      })();
+
+      [0.44, 0.90, 1.02].forEach(function (gr, gi) {
         ctx.save();
         ctx.beginPath();
         var started = false;
         for (var k = 0; k <= 32; k++) {
           var ka = (k / 32) * Math.PI * 2;
-          var kp = v.projectWorldPoint(ax + Math.cos(ka) * r * gr, groundY + (gi === 3 ? 0.05 : 0.01), az + Math.sin(ka) * r * gr, rectW, rectH);
+          var kp = v.projectWorldPoint(ax + Math.cos(ka) * r * gr, groundY + (gi === 2 ? 0.05 : 0.01), az + Math.sin(ka) * r * gr, rectW, rectH);
           if (!kp) continue;
           if (!started) { ctx.moveTo(kp.x, kp.y); started = true; } else ctx.lineTo(kp.x, kp.y);
         }
         ctx.closePath();
-        ctx.strokeStyle = gi === 3 ? 'rgba(253, 224, 71, 0.88)' : 'rgba(255, 255, 255, 0.24)';
-        ctx.lineWidth = gi === 3 ? 3.5 : 1.25;
+        ctx.strokeStyle = gi === 2 ? 'rgba(253, 224, 71, 0.88)' : (s.mode === 'survival' ? 'rgba(251, 146, 60, 0.55)' : 'rgba(255, 255, 255, 0.24)');
+        ctx.lineWidth = gi === 2 ? 3.5 : 1.5;
         ctx.stroke();
         ctx.restore();
       });
 
-      // 3) 8 extruded 3D color islands orbiting WITH the spinning turntable!
+      // 3) Multi-Height 3D Mandala Parkour Platforms & Phase 2 Tall Timed Cylinders!
       var islandOrbitR = r * 0.68;
-      var islandPadR = 0.56 * sproutScale;
+      var islandPadR = 0.58 * sproutScale;
       var nowPulse = performance.now() * 0.006;
       var islandsDraw = [];
       for (var ii = 0; ii < MANDALA_ARENA.petalCount; ii++) {
@@ -5648,11 +6813,14 @@
         var ix = ax + Math.cos(iAng) * islandOrbitR;
         var iz = az + Math.sin(iAng) * islandOrbitR;
         var isTarget = s.mode === 'trail' && ii === s.targetPetalIdx;
-        var padH = (isTarget ? (0.34 + 0.08 * Math.sin(nowPulse * 2.1)) : 0.14) * sproutScale;
+        var palItem = mandalaPalette[ii] || mandalaPalette[0];
+        // Varied real-color 3D step heights (14 cm / 24 cm / 36 cm parkour platforms, or 52 cm tall glowing cylinder in Phase 2!)
+        var baseStepH = Number(palItem.stepHeightM) || (0.14 + (ii % 3) * 0.10);
+        var padH = (isTarget ? (0.52 + 0.08 * Math.sin(nowPulse * 2.4)) : baseStepH) * sproutScale;
         var projBase = v.projectWorldPoint(ix, groundY, iz, rectW, rectH);
         var projTop = v.projectWorldPoint(ix, groundY + padH, iz, rectW, rectH);
         if (!projBase || !projTop) continue;
-        islandsDraw.push({ idx: ii, ix: ix, iz: iz, padH: padH, isTarget: isTarget, projBase: projBase, projTop: projTop, pal: mandalaPalette[ii] });
+        islandsDraw.push({ idx: ii, ix: ix, iz: iz, padH: padH, isTarget: isTarget, projBase: projBase, projTop: projTop, pal: palItem });
       }
       // Sort back-to-front by screen Y so 3D islands overlap naturally
       islandsDraw.sort(function (a, b) { return a.projBase.y - b.projBase.y; });
@@ -5750,25 +6918,112 @@
         }
       }
 
-      // 4b) Crisp glowing Toad/Avatar marker on top of the spinning turntable in overhead Top view!
-      if (mandala3dCamMode === 'top') {
-        var avPt = v.projectWorldPoint(pose.x, groundY + (vert.jumpY || 0) + 0.30, pose.z, rectW, rectH);
-        var shPt = v.projectWorldPoint(pose.x, groundY + 0.05, pose.z, rectW, rectH);
-        if (shPt) {
-          ctx.save();
-          ctx.fillStyle = 'rgba(0,0,0,0.48)';
-          ctx.beginPath();
-          ctx.ellipse(shPt.x, shPt.y, 17, 10, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-        if (avPt) {
-          ctx.save();
-          ctx.font = '34px system-ui, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(getCreature(state.creatureId).emoji || '🐸', avPt.x, avPt.y);
-          ctx.restore();
+      // 4b) Sculpted 3D Isometric Sapo Cururu Profile on top of the 3D Mandala Steps (ZERO 2D emoji!) + First-Time Jump Tutorial Arrows & Countdown!
+      var toadSurfaceY = groundY + currentStepHeightM;
+      var toadBodyY = toadSurfaceY + (vert.jumpY || 0);
+      var avPt = v.projectWorldPoint(pose.x, toadBodyY + 0.11, pose.z, rectW, rectH);
+      var shPt = v.projectWorldPoint(pose.x, toadSurfaceY + 0.02, pose.z, rectW, rectH);
+      if (shPt) {
+        var shScale = Math.max(0.45, 1.0 - (vert.jumpY || 0) * 0.85);
+        ctx.save();
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.46)';
+        ctx.beginPath();
+        ctx.ellipse(shPt.x, shPt.y, 18 * shScale, 10 * shScale, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      if (avPt) {
+        // Friendly sculpted 3D-shaded Sapo Cururu in side-3/4 profile (olive-ochre body, folded hind leg, golden vocal sac & bright amber eye!)
+        var jumpStretch = Math.min(1, (vert.jumpY || 0) * 2.2);
+        ctx.save();
+        ctx.translate(avPt.x, avPt.y);
+        // Muscular hind leg (stretches downward when leaping!)
+        ctx.fillStyle = '#5c4728';
+        ctx.strokeStyle = '#291d0e';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(-9, 7 + jumpStretch * 7, 8, 5 + jumpStretch * 4, -0.45 + jumpStretch * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Rounded 3D-lit Cururu back & belly gradient
+        var toadGrad = ctx.createRadialGradient(-2, -6, 3, 0, 0, 17);
+        toadGrad.addColorStop(0, '#a38748');
+        toadGrad.addColorStop(0.58, '#6e542e');
+        toadGrad.addColorStop(1, '#3f2e17');
+        ctx.fillStyle = toadGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 15, 11.5, -0.14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Cream-gold throat / vocal sac
+        ctx.fillStyle = '#ebd79c';
+        ctx.beginPath();
+        ctx.ellipse(9, 3, 6.5, 5.2, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+        // Front foreleg
+        ctx.strokeStyle = '#5c4728';
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(6, 5);
+        ctx.lineTo(9, 11 + jumpStretch * 4);
+        ctx.stroke();
+        // Iconic raised golden-amber Cururu eye + horizontal pupil + friendly smile!
+        ctx.fillStyle = '#fbbf24';
+        ctx.strokeStyle = '#291d0e';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(8.5, -7.2, 4.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#14110f';
+        ctx.beginPath();
+        ctx.ellipse(9.2, -7.2, 2.3, 1.3, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(10.2, -8.3, 1.0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#291d0e';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(10.5, -1.2, 3.8, 0.15, 1.15);
+        ctx.stroke();
+        ctx.restore();
+
+        // First-Time Visual Jump Tutorial: animated incoming wave arrows + exact beat countdown ("3..2..1.. PULE [Espaço]!")
+        if (s.mode === 'survival' && (s.tutorialCuesLeft || 0) > 0 && s.phase === 'playing') {
+          var playerAngNow = Math.atan2(pose.z - az, pose.x - ax);
+          var angAhead = ((playerAngNow - s.waveAngleRad) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+          var secToWave = angAhead / Math.max(0.4, s.waveSpeedRadPerSec);
+          if (secToWave <= 2.4) {
+            var cueLabel = secToWave <= 0.42
+              ? (state.lang === 'pt' ? '⬆️ PULE AGORA! [Espaço]' : '⬆️ JUMP NOW! [Space]')
+              : (state.lang === 'pt' ? ('⏱ Pule em ' + secToWave.toFixed(1) + 's') : ('⏱ Jump in ' + secToWave.toFixed(1) + 's'));
+            var bounceY = Math.sin(performance.now() * 0.014) * 5;
+            ctx.save();
+            ctx.font = '800 13.5px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            var tw = ctx.measureText(cueLabel).width + 20;
+            ctx.fillStyle = secToWave <= 0.42 ? 'rgba(16, 185, 129, 0.94)' : 'rgba(15, 23, 42, 0.90)';
+            ctx.strokeStyle = secToWave <= 0.42 ? '#fef08a' : '#38bdf8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(avPt.x - tw * 0.5, avPt.y - 54 + bounceY, tw, 26, 999);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(cueLabel, avPt.x, avPt.y - 37 + bounceY);
+            // Animated downward/upward pointer arrow right over Sapo Cururu
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.moveTo(avPt.x, avPt.y - 20 + bounceY);
+            ctx.lineTo(avPt.x - 6, avPt.y - 27 + bounceY);
+            ctx.lineTo(avPt.x + 6, avPt.y - 27 + bounceY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
         }
       }
 
@@ -6325,6 +7580,7 @@
       sunsetAutoPrompted = false;
       var vStart = getViewer();
       if (vStart && typeof vStart.setThirdPersonMode === 'function') vStart.setThirdPersonMode(Boolean(state.thirdPerson));
+      if (vStart && typeof vStart.setExplorerOutfit === 'function') vStart.setExplorerOutfit(getExplorerOutfit(state.explorerOutfit).id);
       trackEvent('game_start', { lang: state.lang, returning: Boolean(state.seenWelcome) });
       applyCreature(state.seenWelcome ? state.creatureId : 'ghost', false);
       if (pollTimer) window.clearInterval(pollTimer);
@@ -6334,7 +7590,8 @@
       if (!urlStage) {
         try { urlStage = new URLSearchParams(window.location.search).get('stage') || ''; } catch (_) {}
       }
-      if (urlStage && STAGE_LINKS.some(function (x) { return x.id === urlStage; })) {
+      var stageAllowed = STAGE_LINKS.some(function (x) { return x.id === urlStage; }) || urlStage === 'mandala-islands';
+      if (urlStage && stageAllowed) {
         var tries = 0;
         var tryJump = function () {
           if (getViewer()) {
@@ -6388,6 +7645,8 @@
       if (toggleBtn) toggleBtn.setAttribute('aria-pressed', 'false');
       var viewer = getViewer();
       if (viewer && typeof viewer.setCreatureProfile === 'function') viewer.setCreatureProfile(null);
+      if (viewer && typeof viewer.setSuppressedHudTargetId === 'function') viewer.setSuppressedHudTargetId('');
+      if (viewer && typeof viewer.clearOpticsTargetLock === 'function') viewer.clearOpticsTargetLock();
       onCompanionCrittersChange(false);
       exitWalkMode();
       announce(tr('gameExitedStatus'));
@@ -6452,9 +7711,9 @@
       if (ev.target === modalBackdrop) closeModal();
     });
 
-    // Capture-phase keyboard shortcuts while Paradise Explorer is active
+    // Capture-phase keyboard shortcuts while Paradise Explorer (or 3D Ateliê Playground) is active
     document.addEventListener('keydown', function (ev) {
-      if (!active) return;
+      if (!active && !playgroundPeekActive) return;
       var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
 
@@ -6465,21 +7724,30 @@
         if (activeModal) closeModal();
         else if (buildOpen) closeBuildPanel();
         else if (mandala3dActive) closeMandala3dArena();
+        else if (activeWorldDockMode || !mandalaPortalDock.hidden) closeAllWorldDocks('');
+        else if (opticsMode) { opticsMode = ''; syncOpticsUi(); }
         return;
       }
       if (activeWorldDockMode === 'drum' && /^[1-4]$/.test(ev.key)) {
         ev.preventDefault();
         ev.stopPropagation();
-        var dIdx = Number(ev.key) - 1;
-        ensureSoundActiveForInstrument();
-        toyAudio.playDrumNote(dIdx, 0);
-        var tBtns = drumDock.querySelectorAll('.pg-drum-tongue-btn');
-        if (tBtns[dIdx]) {
-          tBtns[dIdx].classList.add('is-hit');
-          window.setTimeout(function () { tBtns[dIdx].classList.remove('is-hit'); }, 160);
-        }
+        handleDrumTongueHit(Number(ev.key) - 1);
         return;
       }
+      var peekLower = String(ev.key || '').toLowerCase();
+      if (!mandala3dActive && (!mandalaPortalDock.hidden || mandalaHdOpen)) {
+        if (peekLower === 'r') {
+          ev.preventDefault(); ev.stopPropagation();
+          spinWallMandala();
+          return;
+        }
+        if (peekLower === 'h') {
+          ev.preventDefault(); ev.stopPropagation();
+          toggleMandalaHdPanel();
+          return;
+        }
+      }
+      if (!active) return;
       if (activeModal) {
         var mk = String(ev.key || '').toLowerCase();
         if (mk === 'e' &&
@@ -6496,15 +7764,29 @@
       }
 
       var lower = String(ev.key || '').toLowerCase();
+      if (mandala3dActive && mandala3dState && mandala3dState.phase === 'gameover') {
+        if (lower === 'r' || ev.key === ' ') {
+          ev.preventDefault(); ev.stopPropagation();
+          openMandala3dArena('survival', true, true);
+          return;
+        }
+      }
       if (lower === 'f') {
+        if (mandala3dActive) return;
         ev.preventDefault(); ev.stopPropagation();
         showMayaHint(true);
       } else if (lower === 'b') {
         ev.preventDefault(); ev.stopPropagation();
         toggleOptics();
+      } else if (lower === 'l' && opticsMode) {
+        ev.preventDefault(); ev.stopPropagation();
+        toggleOpticsLock();
       } else if (lower === 'p' && opticsMode) {
         ev.preventDefault(); ev.stopPropagation();
         captureObservationPhoto();
+      } else if (lower === 'g' && activePerchCandidate && !mandala3dActive) {
+        ev.preventDefault(); ev.stopPropagation();
+        performPerchAndAdmire();
       } else if (lower === 'c') {
         ev.preventDefault(); ev.stopPropagation();
         cycleCreature();
@@ -6516,7 +7798,12 @@
         openPlantModal();
       } else if (lower === 'v') {
         ev.preventDefault(); ev.stopPropagation();
-        toggleDioramaView();
+        var vwCam = getViewer();
+        if (ev.shiftKey || (vwCam && vwCam.getMode && vwCam.getMode() === 'isometric')) {
+          toggleDioramaView();
+        } else {
+          toggleThirdPerson();
+        }
       } else if (lower === 'n') {
         ev.preventDefault(); ev.stopPropagation();
         toggleDayNight();
@@ -6532,9 +7819,22 @@
         var curCs = getCreature(state.creatureId);
         if (curCs.canFly || curCs.canClimb) setVertHold(-1);
       } else if (lower === 'r') {
-        if (!mandala3dActive && !mandalaPortalDock.hidden) {
-          ev.preventDefault(); ev.stopPropagation();
-          spinWallMandala();
+        if (!mandala3dActive) {
+          var vSpinNow = getViewer();
+          var pNow = vSpinNow && typeof vSpinNow.getAtelieMandalaPortalWorldPos === 'function' ? vSpinNow.getAtelieMandalaPortalWorldPos() : null;
+          if (!mandalaPortalDock.hidden || mandalaHdOpen || (pNow && pNow.distM <= 5.5)) {
+            ev.preventDefault(); ev.stopPropagation();
+            spinWallMandala();
+          }
+        }
+      } else if (lower === 'h') {
+        if (!mandala3dActive) {
+          var vHdNow = getViewer();
+          var pHd = vHdNow && typeof vHdNow.getAtelieMandalaPortalWorldPos === 'function' ? vHdNow.getAtelieMandalaPortalWorldPos() : null;
+          if (!mandalaPortalDock.hidden || mandalaHdOpen || (pHd && pHd.distM <= 5.5)) {
+            ev.preventDefault(); ev.stopPropagation();
+            toggleMandalaHdPanel();
+          }
         }
       } else if (lower === 'e') {
         if (!mandala3dActive && !mandalaPortalDock.hidden) {
@@ -6580,6 +7880,9 @@
     DISCOVERY_RADIUS_M: DISCOVERY_RADIUS_M,
     I18N: I18N,
     CREATURES: CREATURES,
+    EXPLORER_OUTFITS: EXPLORER_OUTFITS,
+    getExplorerOutfit: getExplorerOutfit,
+    setExplorerOutfitState: setExplorerOutfitState,
     SEED_TYPES: SEED_TYPES,
     TILE_DOME_STAGES: TILE_DOME_STAGES,
     SUNSET_PHOTO_URL: SUNSET_PHOTO_URL,
@@ -6598,6 +7901,8 @@
     buildFallbackMandalaPalette: buildFallbackMandalaPalette,
     createMandalaChallengeState: createMandalaChallengeState,
     stepMandalaChallenge: stepMandalaChallenge,
+    createDrumMemoryState: createDrumMemoryState,
+    advanceDrumMemoryInput: advanceDrumMemoryInput,
     advanceClockHour: advanceClockHour,
     formatGameClock: formatGameClock,
     getCreatureLockReason: getCreatureLockReason,
