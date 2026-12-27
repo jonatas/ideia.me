@@ -1,0 +1,448 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const Diorama = require('../../assets/js/lote-3d-diorama.js');
+
+const dioramaSrc = fs.readFileSync(path.resolve(__dirname, '../../assets/js/lote-3d-diorama.js'), 'utf8');
+
+test('S-trail tread yaw aligns perpendicular to path direction across straight and diagonal bends', () => {
+  const dirs = [
+    [0, -1],
+    [-1, -1],
+    [1, -1],
+    [-0.6, -0.8],
+    [0.85, -0.52]
+  ];
+  for (const [dx, dz] of dirs) {
+    const yaw = Diorama.computeTrailSegmentYaw(dx, dz);
+    const cosR = Math.cos(yaw), sinR = Math.sin(yaw);
+    // Exact addBox transform: local +Z (0, 1) -> (-sinR, cosR), local +X (1, 0) -> (cosR, sinR)
+    const fwdX = -sinR, fwdZ = cosR;
+    const len = Math.hypot(dx, dz);
+    const ux = dx / len, uz = dz / len;
+    assert.ok(Math.abs(fwdX - ux) < 1e-6 && Math.abs(fwdZ - uz) < 1e-6,
+      `Expected tread depth (+Z) to align with (${ux.toFixed(3)}, ${uz.toFixed(3)}), got (${fwdX.toFixed(3)}, ${fwdZ.toFixed(3)})`);
+    const sideX = cosR, sideZ = sinR;
+    assert.ok(Math.abs(sideX * ux + sideZ * uz) < 1e-6, 'Tread width (+X) must be perpendicular to S-trail tangent');
+  }
+});
+
+test('S-trail source fixes upside-down ribbon winding, side skirts, +0.14m lift, and final dock post', () => {
+  assert.ok(dioramaSrc.includes('mb.addQuad(prevLeft, lPt, rPt, prevRight, earthBedCol, 31, [0, 1, 0])'),
+    'S-trail ribbon quad must wind CCW facing +Y UP');
+  assert.ok(!dioramaSrc.includes('mb.addQuad(prevLeft, prevRight, rPt, lPt, earthBedCol'),
+    'Upside-down S-trail quad winding must be removed');
+  assert.ok(dioramaSrc.includes('computeTrailSegmentYaw(dx, dz)'), 'S-trail step treads must use computeTrailSegmentYaw');
+  assert.ok(dioramaSrc.includes('var isLastPt = (i === trailPts.length - 1);'), 'Final handrail post must connect to dock edge');
+  assert.ok(dioramaSrc.includes('return ground + 0.14;'), 'S-trail bed must clear hillside slopes at +0.14m');
+  assert.ok(dioramaSrc.includes('Math.max(ground + 0.12, kd.y + 0.08)'), 'S-trail end must never dip below shoreline grass');
+  assert.ok(dioramaSrc.includes('SURROUNDINGS_TOPOLOGY.computeElevation(eyeX, eyeZ)'),
+    '3rd-person camera must use surroundings elevation outside lot bounds (Kayak Dock, Barragem & Salto!)');
+});
+
+test('S-trail resolves smoothly walkable surface from Casinha down to wooden Kayak Launch Dock', () => {
+  const kd = Diorama.WATER_WORLD_TOPOLOGY.kayakDock;
+  const shoreZ = Diorama.SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(kd.x);
+  const startY = Diorama.resolveWalkerSurface({ x: 74.62, z: 4.25, floorLevel: 0 }).y;
+  const midY = Diorama.resolveWalkerSurface({ x: 59.5, z: -9.8, floorLevel: 0 }).y;
+  const approachY = Diorama.resolveWalkerSurface({ x: kd.x, z: shoreZ + 6.2, floorLevel: 0 }).y;
+  const dockY = Diorama.resolveWalkerSurface({ x: kd.x, z: shoreZ + 4.8, floorLevel: 0 }).y;
+  assert.ok(startY > midY, `Trail should descend from Casinha (${startY}) to mid S-bend (${midY})`);
+  assert.ok(midY > approachY, `Trail should descend from mid S-bend (${midY}) to dock approach (${approachY})`);
+  const approachGround = Diorama.SURROUNDINGS_TOPOLOGY.computeElevation(kd.x, shoreZ + 6.2);
+  assert.ok(approachY >= approachGround + 0.05,
+    `Trail approach surface (${approachY}) must stay cleanly above shoreline grass (${approachGround})`);
+  assert.ok(Math.abs(dockY - (kd.y + 0.06)) < 0.02, `Dock top ${dockY} must align with wooden deck ${kd.y + 0.06}`);
+});
+
+test('Step transition physics distinguishes smooth step-up, agile hop-up, grounded step-down, and real edge fall', () => {
+  assert.equal(Diorama.classifyStepTransition(0.0).kind, 'flat');
+  const up = Diorama.classifyStepTransition(0.20);
+  assert.equal(up.kind, 'step-up');
+  assert.equal(up.keepGrounded, true);
+  assert.ok(up.kneeLift > 0.5);
+
+  const hop = Diorama.classifyStepTransition(0.40, { hopReady: true });
+  assert.equal(hop.kind, 'hop-up');
+  assert.equal(hop.keepGrounded, false);
+  assert.ok(hop.hopVy >= 2.9);
+
+  const dn = Diorama.classifyStepTransition(-0.22);
+  assert.equal(dn.kind, 'step-down');
+  assert.equal(dn.keepGrounded, true);
+  assert.ok(dn.stepDownDip > 0.3);
+
+  const fall = Diorama.classifyStepTransition(-1.85);
+  assert.equal(fall.kind, 'edge-fall');
+  assert.equal(fall.keepGrounded, false);
+  assert.ok(fall.fallStartVy < 0);
+
+  const blocked = Diorama.classifyStepTransition(0.85, { isNorthTrail: false });
+  assert.equal(blocked.kind, 'blocked');
+});
+
+test('Edge detection and real falling work across the Barragem crest and open outdoor drops', () => {
+  // Barragem sluice gate deck (x=-208.85, z=-107.0) drops 8.82 m to the basalt rock apron below (-9.52 m)!
+  const damEdge = Diorama.detectDropEdge(-208.85, -107.0, 0, 0.22);
+  assert.equal(damEdge.nearEdge, true, 'Barragem sluice crest rim must detect nearby drop edge');
+  assert.equal(damEdge.steepEdge, true, 'Barragem sluice crest rim must detect steep drop edge');
+  assert.ok(damEdge.dropM > 8.0, `Expected real drop > 8m at Barragem sluice rim, got ${damEdge.dropM}m`);
+
+  // Spillway crest (x=-208.85, z=-89.0) drops 5.97 m
+  const spillEdge = Diorama.detectDropEdge(-208.85, -89.0, 0, 0.22);
+  assert.equal(spillEdge.steepEdge, true);
+  assert.ok(spillEdge.dropM > 5.5, `Expected drop > 5.5m at spillway rim, got ${spillEdge.dropM}m`);
+
+  // With allowDrop: true (Explorer), stepping past the Barragem crest rim is allowed to fall under gravity!
+  const prevX = -208.8, nextX = -209.3, zDam = -107.0;
+  const clampedRes = Diorama.resolveAnthropodeCollisions(nextX, zDam, prevX, zDam, 0, {
+    species: 'maya', radius: 0.22, allowDrop: false, maxDropM: 0.44
+  });
+  const dropRes = Diorama.resolveAnthropodeCollisions(nextX, zDam, prevX, zDam, 0, {
+    species: 'explorer', radius: 0.22, allowDrop: true, maxDropM: 0.44
+  });
+  assert.equal(clampedRes.hitEdge, true, 'Non-dropping actor should still be protected from Barragem crest fall');
+  assert.equal(dropRes.hitEdge, false, 'Explorer with allowDrop must step cleanly off open edges');
+  assert.ok(Math.abs(dropRes.x - nextX) < 1e-4, 'Explorer must pass edge coordinate cleanly so gravity takes over');
+});
+
+test('Double-tap W (hold second W) sprint state machine behaves accurately', () => {
+  const st = { active: false, lastWDownMs: -99999, wHeld: false, upHeld: false };
+  Diorama.updateDoubleTapSprint(st, 'keydown', 'KeyW', 1000, false);
+  assert.equal(st.active, false, 'Single W press should walk');
+  // Repeat while holding first W must NOT trigger sprint
+  Diorama.updateDoubleTapSprint(st, 'keydown', 'KeyW', 1120, true);
+  assert.equal(st.active, false, 'Held repeat W must not trigger double-tap sprint');
+  // Slow second tap (> 340 ms) stays walking
+  Diorama.updateDoubleTapSprint(st, 'keyup', 'KeyW', 1180, false);
+  Diorama.updateDoubleTapSprint(st, 'keydown', 'KeyW', 1500, false);
+  assert.equal(st.active, false, 'Slow W tap (>340ms) should not sprint');
+  // Quick second tap (<= 340 ms) activates sprint and stays active while held
+  Diorama.updateDoubleTapSprint(st, 'keyup', 'KeyW', 1580, false);
+  Diorama.updateDoubleTapSprint(st, 'keydown', 'KeyW', 1720, false);
+  assert.equal(st.active, true, 'Double W within 340ms must activate sprint');
+  Diorama.updateDoubleTapSprint(st, 'keydown', 'KeyW', 1900, true);
+  assert.equal(st.active, true, 'Holding second W keeps sprinting');
+  Diorama.updateDoubleTapSprint(st, 'keyup', 'KeyW', 2200, false);
+  assert.equal(st.active, false, 'Releasing W exits sprint cleanly');
+  // ArrowUp double tap also works
+  Diorama.updateDoubleTapSprint(st, 'keydown', 'ArrowUp', 3000, false);
+  Diorama.updateDoubleTapSprint(st, 'keyup', 'ArrowUp', 3060, false);
+  Diorama.updateDoubleTapSprint(st, 'keydown', 'ArrowUp', 3200, false);
+  assert.equal(st.active, true, 'Double ArrowUp activates sprint');
+  Diorama.updateDoubleTapSprint(st, 'reset', 'KeyW', 3300, false);
+  assert.equal(st.active, false, 'Reset clears sprint safely on blur');
+});
+
+test('Hover cape glide physics deploys mid-air, caps fall speed, boosts forward glide, and recharges on landing', () => {
+  const cape = { active: false, energy: 1.0, maxDurationSec: 3.6, rechargeRate: 0.9, glideBlend: 0, wavePhase: 0 };
+  // Cannot deploy while standing grounded
+  const grounded = Diorama.stepHoverCapePhysics(cape, 0.016, { airborne: false, vy: 0, togglePressed: true });
+  assert.equal(grounded.gliding, false);
+
+  // Deploy mid-air with double-Space (second Space while airborne!)
+  const deploy = Diorama.stepHoverCapePhysics(cape, 0.016, { airborne: true, vy: -4.2, gravity: 11.5, togglePressed: true });
+  assert.equal(deploy.gliding, true);
+  assert.equal(deploy.deployedNow, true);
+  assert.equal(deploy.speedMultiplier, 1.28);
+  assert.ok(deploy.vy > 0, 'Cape deploy should give gentle upward lift puff');
+
+  // Step 2 seconds gliding: sink speed capped gently around -1.55 m/s and energy drains smoothly
+  let res = deploy;
+  for (let i = 0; i < 40; i++) {
+    res = Diorama.stepHoverCapePhysics(cape, 0.05, { airborne: true, vy: res.vy, gravity: 11.5 });
+  }
+  assert.equal(res.gliding, true);
+  assert.ok(res.vy >= -1.7 && res.vy <= -1.3, `Expected controlled hover sink speed near -1.55 m/s, got ${res.vy}`);
+  assert.ok(cape.energy < 0.6 && cape.energy > 0.3, `Expected partial stamina drain, got ${cape.energy}`);
+  assert.ok(cape.glideBlend > 0.9, 'Cape unfurl blend should reach open state');
+
+  // Drain completely -> cape auto-folds
+  for (let i = 0; i < 40; i++) {
+    res = Diorama.stepHoverCapePhysics(cape, 0.05, { airborne: true, vy: res.vy, gravity: 11.5 });
+  }
+  assert.equal(res.gliding, false, 'Cape must fold cleanly when glide energy depletes');
+
+  // Touching ground recharges stamina smoothly back to 1.0
+  for (let i = 0; i < 25; i++) {
+    Diorama.stepHoverCapePhysics(cape, 0.05, { airborne: false, vy: 0, gravity: 11.5 });
+  }
+  assert.equal(cape.energy, 1.0, 'Landing must recharge hover cape energy');
+});
+
+test('3D hover cape bone, shader uniform uMoveExt, and double-Space wiring are intact', () => {
+  assert.ok(dioramaSrc.includes('var capeBone = -21.0;'), 'Cape mesh must use dedicated bone flag -21.0');
+  assert.ok(dioramaSrc.includes('aMatFlag >= -21.5'), 'VERT_SRC must decode cape bone -21.0 to boneId 11.0');
+  assert.ok(dioramaSrc.includes('uniform vec4 uMoveExt;'), 'POSE_SHADER must declare uMoveExt');
+  assert.ok(dioramaSrc.includes('boneId > 10.5 && boneId < 11.5'), 'POSE_SHADER must animate cape bone 11.0');
+  assert.ok(dioramaSrc.includes('gl.uniform4f(loc.uMoveExt, explorerRunBlend, hoverCapeState.glideBlend, explorerEdgeBlend, hoverCapeState.wavePhase)'),
+    'pose() must upload uMoveExt to GPU');
+});
+
+test('Water & grass physics eliminate unintended floating standable points across reservoir, pond, Salto pools, and front lawn', () => {
+  // 1) Old floating -3.65m box on open reservoir water (-190, -89) is gone: now resolves strictly below yRiver (-3.80m) & triggers water hazard
+  const resWater = Diorama.evaluateWaterBodyPhysicsAt(-190.0, -89.0);
+  assert.equal(resWater.inWater, true, 'Open upstream reservoir (-190, -89) must register as water');
+  const resFloorY = Diorama.resolveWalkerSurface({ x: -190.0, z: -89.0, floorLevel: 0, rawFloat: true }).y;
+  assert.ok(resFloorY < Diorama.SURROUNDINGS_TOPOLOGY.yRiverM - 0.3,
+    `Reservoir water surface must not have a floating -3.65m dry platform (got ${resFloorY})`);
+  assert.equal(Diorama.evaluateExplorerWaterHazard(-190.0, -89.0, { altitudeM: 0 }).lethal, true);
+
+  // 2) Shoreline water band right past riverShoreSouthZ(65) triggers water physics immediately (no 4.8m standable water shelf)
+  const zShore65 = Diorama.SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(65.0);
+  assert.equal(Diorama.evaluateWaterBodyPhysicsAt(65.0, zShore65 - 0.45).inWater, true);
+  assert.equal(Diorama.evaluateExplorerWaterHazard(65.0, zShore65 - 0.45, { altitudeM: 0 }).lethal, true);
+
+  // 3) Lago de Pedra wet D-basin has zero floating standable dry shelves while NW/SW grass corners outside the curved coping stones stay free
+  assert.equal(Diorama.evaluateWaterBodyPhysicsAt(98.6, 9.9).inWater, true, 'Center of Lago de Pedra must be water');
+  const pondWaterY = Diorama.computeTerrainElevation(94.6, 10.1) - 0.24;
+  const pondSurfY = Diorama.resolveWalkerSurface({ x: 98.6, z: 9.9, floorLevel: 0, rawFloat: true }).y;
+  assert.ok(pondSurfY < pondWaterY - 0.25, `Lago de Pedra center must not float above water (${pondSurfY} vs ${pondWaterY})`);
+  assert.equal(Diorama.evaluateExplorerWaterHazard(98.6, 9.9, { altitudeM: 0 }).lethal, true);
+  // NW lawn grass corner (95.30, 6.35) outside curved D-pond coping stones must NOT be blocked by the old rectangular pushObb!
+  const nwGrassMove = Diorama.resolveAnthropodeCollisions(95.30, 6.35, 94.90, 6.35, 0, {
+    species: 'toad', radius: 0.08, allowDrop: true
+  });
+  assert.ok(Math.hypot(nwGrassMove.x - 95.30, nwGrassMove.z - 6.35) < 0.02,
+    `NW grass outside curved D-pond must not hit invisible rectangular OBB: got (${nwGrassMove.x}, ${nwGrassMove.z})`);
+
+  // 4) Front green grass lawn (91.0, 34.0) west of westSBorder curb has zero floating +6.8cm stone-plaza lift
+  assert.equal(Diorama.isInsidePavedFrontCourtyard(91.0, 34.0), false);
+  const rawLawnY = Diorama.computeTerrainElevation(91.0, 34.0);
+  const walkLawnY = Diorama.resolveWalkerSurface({ x: 91.0, z: 34.0, floorLevel: 0, rawFloat: true }).y;
+  assert.ok(Math.abs(walkLawnY - rawLawnY) < 1e-4,
+    `Front grass lawn (${walkLawnY}) must match exact terrain elevation (${rawLawnY}) without floating +6.8cm plaza box`);
+  // Actual stone courtyard east of westSBorder (98.2, 33.2) keeps its +6.8cm stone paver lift
+  assert.equal(Diorama.isInsidePavedFrontCourtyard(98.2, 33.2), true);
+
+  // 5) Salto Canal Lateral (-363.5, -69.5) and Mini-Cascata pool (-378.2, -76.5) register as water (not floating -25.12m dry shelves)
+  assert.equal(Diorama.evaluateWaterBodyPhysicsAt(-363.5, -69.5).inWater, true);
+  assert.equal(Diorama.evaluateExplorerWaterHazard(-363.5, -69.5, { altitudeM: 0 }).lethal, true);
+  assert.equal(Diorama.evaluateWaterBodyPhysicsAt(-378.2, -76.5).inWater, true);
+});
+
+test('Unified evaluateSurfaceAt & wall barrier engine keep Kid feet strictly on top of floors/pavers and forbid crossing walls', () => {
+  // 1) Garage cobblestone ramp-transition apron (103.5, 41.2 — exact spot where Kid shoes sank 15cm!) matches visual quad 1:1 & classifies as path (NOT slope!)
+  const garSurf = Diorama.evaluateSurfaceAt(103.5, 41.2, 0, { rawFloat: true });
+  const zGarN = 37.20 + (39.73 - 37.20) * ((103.5 - 101.60) / 10.25);
+  const rpG = Diorama.computeRetainingWallRampProfile(103.5);
+  const expectedQuadY = 5.90 + (rpG.rampY - 5.90) * ((41.2 - zGarN) / (rpG.rampNorthZ - zGarN)) + 0.068;
+  assert.ok(Math.abs(garSurf.y - expectedQuadY) < 0.005,
+    `Garage cobblestone surface (${garSurf.y}) must match visual stone quad (${expectedQuadY}) so Kid shoes never sink`);
+  assert.equal(garSurf.surfaceKind, 'path', 'Flat/apron garage cobblestones must classify as path, not slope');
+  assert.equal(garSurf.onPath, 1);
+
+  // 2) Chaikin stone walkways lift +4.8cm onto flagstone top & classify as path
+  const walkPt = [98.0, 24.5];
+  if (Diorama.minDistanceToWalkways(walkPt[0], walkPt[1]) <= 0.50) {
+    const pathSurf = Diorama.evaluateSurfaceAt(walkPt[0], walkPt[1], 0, { rawFloat: true });
+    assert.equal(pathSurf.surfaceKind, 'path');
+    assert.ok(pathSurf.y >= Diorama.computeTerrainElevation(walkPt[0], walkPt[1]) + 0.045);
+  }
+
+  // 3) South Terracotta Reading Terrace sits flush at 5.48m box top & classifies as deck
+  const terrPt = Diorama.fromHouseLocal(-1.2, 7.3);
+  const terrSurf = Diorama.evaluateSurfaceAt(terrPt.x, terrPt.z, 0, { rawFloat: true });
+  assert.ok(Math.abs(terrSurf.y - 5.48) < 0.01, `South Terracotta Terrace must match 5.48m brick top, got ${terrSurf.y}`);
+  assert.equal(terrSurf.surfaceKind, 'deck');
+
+  // 4) Solid Basalt Garage Retaining Wall blocks crossing South through the 3m wall
+  const wp104 = Diorama.computeRetainingWallRampProfile(104.0);
+  const hitGarageWall = Diorama.resolveAnthropodeCollisions(104.0, wp104.wallFrontZ + 0.8, 104.0, wp104.wallFrontZ - 0.6, 0, {
+    species: 'explorer', radius: 0.22, footWorldY: wp104.rampY + 0.068, allowDrop: true
+  });
+  assert.equal(hitGarageWall.hitWall, true, 'Basalt garage retaining wall must block walking through wall');
+  assert.ok(hitGarageWall.z <= wp104.wallFrontZ - 0.21, `Walker must stay north of basalt wall (${hitGarageWall.z} vs ${wp104.wallFrontZ})`);
+
+  // 5) Solid Casa A-Frame West roof/wall & closed South West window forbid crossing into fl=2, while open South Sliding Door (lx=0.95) enters cleanly
+  const outWestSlope = Diorama.fromHouseLocal(-3.6, 3.0);
+  const intoWestRoof = Diorama.fromHouseLocal(-2.6, 3.0);
+  const blockedRoof = Diorama.stepWalkerState({ x: outWestSlope.x, z: outWestSlope.z, floorLevel: 0 }, intoWestRoof.x, intoWestRoof.z);
+  assert.equal(blockedRoof.floorLevel, 0, 'Walking against West A-Frame roof slope must NOT teleport into 1º Andar');
+  assert.ok(Diorama.toHouseLocal(blockedRoof.x, blockedRoof.z).lx <= -3.25);
+
+  const outClosedWin = Diorama.fromHouseLocal(-1.5, 6.8);
+  const intoClosedWin = Diorama.fromHouseLocal(-1.5, 5.8);
+  const blockedWin = Diorama.stepWalkerState({ x: outClosedWin.x, z: outClosedWin.z, floorLevel: 0 }, intoClosedWin.x, intoClosedWin.z);
+  assert.equal(blockedWin.floorLevel, 0, 'Walking into closed South West colonial window must NOT cross wall into 1º Andar');
+
+  const outOpenDoor = Diorama.fromHouseLocal(0.95, 6.8);
+  const intoOpenDoor = Diorama.fromHouseLocal(0.95, 5.9);
+  const enteredDoor = Diorama.stepWalkerState({ x: outOpenDoor.x, z: outOpenDoor.z, floorLevel: 0 }, intoOpenDoor.x, intoOpenDoor.z);
+  assert.equal(enteredDoor.floorLevel, 2, 'Walking through open South Sliding Door (lx=0.95) must enter 1º Andar cleanly');
+
+  // 6) Ateliê solid back/side walls block crossing while open Right Gate allows entry
+  const aC = Math.cos(Diorama.SCANNED_ATELIE.yaw), aS = Math.sin(Diorama.SCANNED_ATELIE.yaw);
+  const atPt = (lx, lz) => [
+    Diorama.SCANNED_ATELIE.center.x + lx * aC - lz * aS,
+    Diorama.SCANNED_ATELIE.center.z + lx * aS + lz * aC
+  ];
+  const swOut = atPt(0.0, 4.35), swIn = atPt(0.0, 3.25);
+  const hitAtelieSw = Diorama.resolveAnthropodeCollisions(swIn[0], swIn[1], swOut[0], swOut[1], 0, {
+    species: 'explorer', radius: 0.22, footWorldY: 2.44, allowDrop: true
+  });
+  assert.equal(hitAtelieSw.hitWall, true, 'Ateliê solid SW stacked-tile wall must block walking through');
+  const gateOut = atPt(4.25, -1.80), gateIn = atPt(3.25, -1.80);
+  const passAtelieGate = Diorama.resolveAnthropodeCollisions(gateIn[0], gateIn[1], gateOut[0], gateOut[1], 0, {
+    species: 'explorer', radius: 0.22, footWorldY: 2.44, allowDrop: true
+  });
+  assert.equal(passAtelieGate.hitWall, false, 'Ateliê open Right Gate must allow smooth walk-in entry');
+
+  // 7) 3rd-Person Chase Camera Wall-Occlusion Clipping: camera NEVER crosses behind solid retaining or building walls!
+  const wpStairs = Diorama.computeRetainingWallRampProfile(95.8);
+  // Kid stands 0.25m in front of the Basalt Retaining Wall facing North (chase camera tries to go 2.35m South behind wall)
+  const kidNearWallZ = wpStairs.wallFrontZ - 0.25;
+  const clipBasalt = Diorama.clipCameraRayToWalls(
+    [95.8, 7.6, kidNearWallZ],
+    [95.8, 8.2, kidNearWallZ + 2.35],
+    0,
+    { minClearanceM: 0.32, wallMarginM: 0.14 }
+  );
+  assert.equal(clipBasalt.clipped, true, '3rd-person camera backing into Basalt Retaining Wall must clip');
+  assert.ok(clipBasalt.eye[2] < wpStairs.wallFrontZ - 0.05, `Camera Z (${clipBasalt.eye[2]}) must stay strictly north of wallFrontZ (${wpStairs.wallFrontZ})`);
+
+  // Kid inside Casa A-Frame 1º Andar (fl=2) backing toward closed South-West colonial window wall (lx=-1.5, lz=6.38)
+  const inHouseAnchor = Diorama.fromHouseLocal(-1.5, 5.5);
+  const outHouseRawEye = Diorama.fromHouseLocal(-1.5, 7.8);
+  const clipHouseWall = Diorama.clipCameraRayToWalls(
+    [inHouseAnchor.x, 6.3, inHouseAnchor.z],
+    [outHouseRawEye.x, 6.9, outHouseRawEye.z],
+    2,
+    { minClearanceM: 0.32, wallMarginM: 0.14 }
+  );
+  assert.equal(clipHouseWall.clipped, true, '3rd-person camera inside 1º Andar must clip against South Gable wall');
+  assert.ok(Diorama.toHouseLocal(clipHouseWall.eye[0], clipHouseWall.eye[2]).lz < 6.36, 'Camera must remain inside 1º Andar room');
+
+  // Kid walking through open South Sliding Door (lx=0.95) does NOT falsely clip the camera in the open doorway
+  const inDoorAnchor = Diorama.fromHouseLocal(0.95, 5.6);
+  const outDoorEye = Diorama.fromHouseLocal(0.95, 7.6);
+  const passDoorCam = Diorama.clipCameraRayToWalls(
+    [inDoorAnchor.x, 6.3, inDoorAnchor.z],
+    [outDoorEye.x, 6.8, outDoorEye.z],
+    2,
+    { minClearanceM: 0.32, wallMarginM: 0.14 }
+  );
+  assert.equal(passDoorCam.clipped, false, 'Open South Sliding Door must allow unobstructed 3rd-person camera sightline');
+});
+
+test('3D aerodynamic flight, hover-cape swoop/flare, and elastic wall/tree-trunk/canopy/dome bouncing work accurately', () => {
+  // 1) Aerodynamic flight momentum, pitch-coupled swoop acceleration, banking, coasting & 28m altitude envelope
+  const fState = {
+    vx: 0, vy: 0, vz: 0, swoopBoost: 0, bankRad: 0, pitchRad: 0,
+    bounceVx: 0, bounceVy: 0, bounceVz: 0, bounceCooldownSec: 0, bounceRollImpulse: 0, lastYawRad: 0
+  };
+  let fOut;
+  // Dive-swoop forward while banking right
+  for (let i = 0; i < 12; i++) {
+    fOut = Diorama.stepFlightDynamics(fState, 0.05, {
+      yawRad: i * 0.06,
+      pitchRad: -0.58,
+      forward: 1,
+      strafe: 0.4,
+      vertical: 0,
+      speed: 7.5,
+      altitudeM: 16.0,
+      maxAltitudeM: 28.0
+    });
+  }
+  assert.ok(fOut.swoopBoost > 0.10, `Diving forward must build aerodynamic swoop boost, got ${fOut.swoopBoost}`);
+  assert.ok(fOut.vy < -1.0, `Pitching down while flying forward must dive smoothly, got vy=${fOut.vy}`);
+  assert.ok(fOut.bankRad < -0.10, `Turning/strafing right must bank aircraft roll negatively, got ${fOut.bankRad}`);
+
+  // Coasting on key release (momentum decays smoothly rather than stopping in 1 frame!)
+  const coastOut = Diorama.stepFlightDynamics(fState, 0.04, {
+    yawRad: 0.72, pitchRad: 0, forward: 0, strafe: 0, vertical: 0, speed: 7.5, altitudeM: fOut.nextAltitudeM, maxAltitudeM: 28.0
+  });
+  assert.equal(coastOut.coasting, true, 'Releasing flight keys must coast smoothly with air drag');
+  assert.ok(coastOut.speed > 2.5, 'Coasting flyer retains momentum immediately after key release');
+
+  // 2) Hover-cape dive swoop & pull-up flare lift
+  const cape = { active: true, energy: 0.95, maxDurationSec: 3.6, rechargeRate: 0.9, glideBlend: 1, wavePhase: 0, swoopEnergy: 0 };
+  let cRes;
+  for (let i = 0; i < 10; i++) {
+    cRes = Diorama.stepHoverCapePhysics(cape, 0.05, { airborne: true, vy: -1.6, gravity: 11.5, pitchRad: -0.65 });
+  }
+  assert.ok(cRes.speedMultiplier > 1.40, `Hover-cape dive must increase airspeed multiplier, got ${cRes.speedMultiplier}`);
+  const flareRes = Diorama.stepHoverCapePhysics(cape, 0.08, { airborne: true, vy: cRes.vy, gravity: 11.5, pitchRad: 0.62 });
+  assert.ok(flareRes.vy > cRes.vy + 0.45, `Pulling up after hover-cape dive must flare upward (${flareRes.vy} vs ${cRes.vy})`);
+
+  // 3) 3D Tree Physics: tiny herbs (<38cm) don't block walkers; mature trees bounce trunks AND springy 3D leafy canopies!
+  const mockPlants = [
+    {
+      type: 'plant', id: 'morango-1', x: 88.0, z: 20.0, baseY: 2.45,
+      ontogeny: { heightM: 0.22, trunkRadiusM: 0.01, crownRadiusM: 0.18, selfPrunedRatio: 0.2 }
+    },
+    {
+      type: 'plant', id: 'manga-haden', x: 85.0, z: 20.0, baseY: 2.45,
+      ontogeny: { heightM: 4.20, trunkRadiusM: 0.22, crownRadiusM: 1.85, selfPrunedRatio: 0.38 }
+    }
+  ];
+  const walkOverHerb = Diorama.resolveAnthropodeCollisions(88.0, 20.0, 88.0, 20.5, 0, {
+    species: 'explorer', radius: 0.22, footWorldY: 2.45, pickTargets: mockPlants, allowDrop: true
+  });
+  assert.equal(walkOverHerb.hitWall, false, 'Tiny 22cm strawberry herb must NOT block Kid like a steel pole');
+
+  const hitMangoTrunk = Diorama.resolveAnthropodeCollisions(85.0, 20.10, 85.0, 20.80, 0, {
+    species: 'explorer', radius: 0.22, footWorldY: 2.45, pickTargets: mockPlants, allowDrop: true
+  });
+  assert.equal(hitMangoTrunk.hitWall, true, 'Mature Mango tree trunk must collide solidly');
+  assert.equal(hitMangoTrunk.hitKind, 'tree-trunk');
+  assert.ok(hitMangoTrunk.normalZ > 0.9, `Trunk outward normal must point toward approaching actor, got ${hitMangoTrunk.normalZ}`);
+
+  // Diving onto the top of the Mango tree's 3D leafy crown (crown spans Y = 4.05..6.65m) bounces UPWARD like a leafy trampoline!
+  const hitMangoCrownTop = Diorama.resolveAnthropodeCollisions(85.15, 20.15, 85.15, 20.65, 0, {
+    species: 'explorer', radius: 0.22, actorHeightM: 0.94, footWorldY: 5.75,
+    isGliding: true, isAirborne: true, pickTargets: mockPlants, allowDrop: true
+  });
+  assert.equal(hitMangoCrownTop.hitWall, true, 'Gliding/flying into 3D tree crown must detect 3D canopy collision');
+  assert.equal(hitMangoCrownTop.hitKind, 'tree-canopy');
+  assert.ok(hitMangoCrownTop.normalY > 0.45, `Top-of-canopy hit must produce upward 3D normal, got ny=${hitMangoCrownTop.normalY}`);
+  const canopyBounce = Diorama.computeObstacleBounce(
+    { vx: 0, vy: -2.4, vz: -4.2 },
+    hitMangoCrownTop,
+    { isGliding: true, isAirborne: true, yawRad: 0 }
+  );
+  assert.equal(canopyBounce.bounced, true, 'Hitting 3D tree canopy while gliding must trigger elastic bounce');
+  assert.ok(canopyBounce.vy > 1.0, `Diving onto tree canopy must bounce upward (vy=${canopyBounce.vy})`);
+
+  // 4) Elastic wall bounce with tangential slide preservation + 30m Reserve Forest Tree collision + Free roof overflight
+  const wpWall = Diorama.computeRetainingWallRampProfile(102.0);
+  const wallCol = Diorama.resolveAnthropodeCollisions(102.0, wpWall.wallFrontZ + 0.3, 102.0, wpWall.wallFrontZ - 0.5, 0, {
+    species: 'toucan', radius: 0.20, footWorldY: 7.2, isFlying: true, allowDrop: true
+  });
+  assert.equal(wallCol.hitWall, true, 'Flying Toucan below 8.88m wall crest must collide with Basalt Retaining Wall');
+  const wallBounce = Diorama.computeObstacleBounce(
+    { vx: 3.5, vy: 0.2, vz: 6.0 },
+    wallCol,
+    { isFlying: true, yawRad: 2.6 }
+  );
+  assert.equal(wallBounce.bounced, true, 'Flying into Basalt Retaining Wall must rebound elastically');
+  assert.ok(wallBounce.vz < -1.0, `Rebound must reflect North away from wall (vz=${wallBounce.vz})`);
+  assert.ok(wallBounce.vx > 2.0, `Oblique wall bounce must preserve tangential flight momentum (vx=${wallBounce.vx})`);
+
+  // Flying ABOVE Casa A-Frame ridge (Y = 12.2m > 11.05m) soars freely without hitting invisible sky walls!
+  const houseCenter = Diorama.fromHouseLocal(0, 2.0);
+  const overHouseStep = Diorama.stepWalkerState(
+    { x: houseCenter.x - 2.0, z: houseCenter.z, floorLevel: 0, footWorldY: 12.2, isAirborne: true },
+    houseCenter.x, houseCenter.z
+  );
+  assert.ok(Math.hypot(overHouseStep.x - houseCenter.x, overHouseStep.z - houseCenter.z) < 0.05, 'Flying at Y=12.2m above Casa A-Frame roof ridge must soar freely overhead');
+
+  // 30m Reserve Forest Tree stem collision works out-of-the-box without needing pickTargets
+  const sampleStem = Diorama.RESERVE_APP_STEMS[0];
+  const hitReserveTree = Diorama.resolveAnthropodeCollisions(sampleStem.x + 0.05, sampleStem.z, sampleStem.x + 0.9, sampleStem.z, 0, {
+    species: 'toucan', radius: 0.20, footWorldY: sampleStem.y + 1.0, isFlying: true, allowDrop: true, growthYear: 2026
+  });
+  assert.equal(hitReserveTree.hitWall, true, '30m APP Reserve forest trees must physically collide & bounce');
+
+  // 5) Retaining Wall Coping & Flush Upper-Terrace Shoulder eliminate grid-offset trench and detect true 2.75m+ cliff drop edge!
+  const wpCrest = Diorama.computeRetainingWallRampProfile(102.0);
+  const crestSurf = Diorama.evaluateSurfaceAt(102.0, wpCrest.wallZ + 0.08, 0, { rawFloat: true });
+  const shoulderSurf = Diorama.evaluateSurfaceAt(102.0, wpCrest.wallZ + 0.55, 0, { rawFloat: true });
+  assert.ok(crestSurf.y > 8.80 && shoulderSurf.y > 8.80, `Upper retaining wall coping (${crestSurf.y}) & grass shoulder (${shoulderSurf.y}) must have zero sinkhole trench`);
+  const crestEdge = Diorama.detectDropEdge(102.0, wpCrest.wallFrontZ + 0.12, 0, 0.22);
+  assert.equal(crestEdge.nearEdge, true, 'Standing on basalt retaining wall coping must detect cliff edge');
+  assert.equal(crestEdge.steepEdge, true, 'Standing on basalt retaining wall coping must flag steepEdge');
+  assert.ok(crestEdge.dropM > 2.5, `Retaining wall crest drop must exceed 2.5m, got ${crestEdge.dropM}`);
+});

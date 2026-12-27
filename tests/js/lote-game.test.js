@@ -156,7 +156,9 @@ test('state persistence sanitizes invalid data and persists creatureId', () => {
   storage.setItem(Game.STORAGE_KEY, '{not valid json');
   const recovered = Game.loadGameState(storage, 'pt');
   assert.equal(recovered.lang, 'pt');
-  assert.equal(recovered.creatureId, 'ghost');
+  assert.equal(recovered.creatureId, 'explorer');
+  assert.equal(recovered.thirdPerson, true);
+  assert.equal(recovered.experienceMode, 'explorer');
   assert.deepEqual(recovered.foundIds, []);
 
   const u1 = Game.unlockSticker(recovered, 'giant-kale');
@@ -304,15 +306,18 @@ test('sunset high-altitude quest unlocks real drone photo strictly for butterfly
   const storage = createMemoryStorage();
   const s0 = Game.createInitialState('en');
   assert.equal(s0.sunsetPhotoUnlocked, false);
-  assert.equal(s0.thirdPerson, false);
-  const s1 = Object.assign({}, s0, { sunsetPhotoUnlocked: true, thirdPerson: true });
+  assert.equal(s0.thirdPerson, true);
+  assert.equal(s0.creatureId, 'explorer');
+  assert.equal(s0.experienceMode, 'explorer');
+  const s1 = Object.assign({}, s0, { sunsetPhotoUnlocked: true, thirdPerson: false, experienceMode: 'astronomer' });
   assert.equal(Game.saveGameState(storage, s1), true);
   const rel = Game.loadGameState(storage, 'pt');
   assert.equal(rel.sunsetPhotoUnlocked, true);
-  assert.equal(rel.thirdPerson, true);
+  assert.equal(rel.thirdPerson, false);
+  assert.equal(rel.experienceMode, 'astronomer');
 });
 
-test('LoteBioEdu covers 24 real _data/lote.csv species, 6 eco roles, 14 card quizzes, and rank rewards', () => {
+test('LoteBioEdu covers 33 real _data/lote.csv species, 6 eco roles, 14 card quizzes, and rank rewards', () => {
   const BioEdu = require('../../assets/js/lote-bio-edu.js');
   const csvText = fs.readFileSync(path.join(__dirname, '..', '..', '_data', 'lote.csv'), 'utf8');
 
@@ -322,7 +327,7 @@ test('LoteBioEdu covers 24 real _data/lote.csv species, 6 eco roles, 14 card qui
     assert.ok(role.emoji && role.label.en && role.label.pt && role.summary.en && role.summary.pt);
   }
 
-  assert.equal(BioEdu.BIO_GUIDE.length, 24);
+  assert.equal(BioEdu.BIO_GUIDE.length, 33);
   for (const entry of BioEdu.BIO_GUIDE) {
     assert.ok(csvText.includes(`,${entry.csvId},`), `BIO_GUIDE csvId missing in _data/lote.csv: ${entry.csvId}`);
     assert.ok(BioEdu.ECO_ROLES[entry.role], `Invalid role on ${entry.csvId}`);
@@ -555,4 +560,17 @@ test('Ateliê Slit Drum Memory game (Flashlight/Simon) grows sequence progressiv
   assert.equal(r2b.event, 'wrong');
   assert.equal(r2b.expected, 3);
   assert.equal(r2b.state.phase, 'failed');
+});
+
+test('Experience modes cover Explorer, Naturalist, Astronomer, Gamer, and Builder and Kid sit-stairs pose has unique code 17', () => {
+  const Motion = require('../../assets/js/lote-motion.js');
+  const modeIds = Game.EXPERIENCE_MODES.map((m) => m.id);
+  assert.deepEqual(modeIds, ['explorer', 'naturalist', 'astronomer', 'gamer', 'builder']);
+  assert.equal(Game.getExperienceMode('unknown').id, 'explorer');
+  const sNext = Game.setExperienceModeState(Game.createInitialState('pt'), 'naturalist');
+  assert.equal(sNext.experienceMode, 'naturalist');
+  const sitStairs = Motion.getActionMeta('sit-stairs');
+  assert.ok(sitStairs, 'sit-stairs action must exist');
+  assert.equal(sitStairs.code, 17);
+  assert.ok(!Motion.KID_IDLE_CYCLE.includes('sit-stairs'), 'sit-stairs must not randomly fire while standing on grass');
 });

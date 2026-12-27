@@ -9,16 +9,16 @@
   // Nominal blade length in cm and width/length ratio. The atlas represents
   // roughly a metre of foliage. Juvenile and large crowns use different spans.
   const leaves = {
-    pitanga: { cm: 4.5, width: 0.48, paired: true, shades: ['#284423','#466631','#729342','#a2b855'], flush: '#b15b38' },
-    citrus:  { cm: 8, width: 0.50, shades: ['#33401c','#526234','#71844a','#9bb067'], flush: '#abbd55' },
-    mango:   { cm: 17, width: 0.22, shades: ['#254229','#43652c','#608040','#86a154'], flush: '#b56642' },
-    myrtle:  { cm: 6, width: 0.44, paired: true, shades: ['#273f25','#385b32','#608043','#95ae64'], flush: '#ae6445' },
-    guava:   { cm: 11, width: 0.52, paired: true, shades: ['#435d2e','#647c40','#8ea455','#a6ba64'], flush: '#c1bb56' },
-    peach:   { cm: 10, width: 0.26, shades: ['#38552b','#547736','#739844','#9bb557'], flush: '#bcbd6a' },
-    pinnate: { cm: 9, width: 0.42, paired: true, shades: ['#324c20','#466628','#718e3b','#9db854'], flush: '#c8b252' },
-    broad:   { cm: 12, width: 0.51, shades: ['#26432b','#3b5b30','#62833e','#91a955'], flush: '#b4b968' },
-    araucaria: { cm: 6, width: 0.17, paired: true, shades: ['#173f30','#285637','#48743d','#749747'], flush: '#9cbc57' },
-    cypress: { cm: 4, width: 0.24, paired: true, shades: ['#163c30','#265238','#396d48','#577e51'], flush: '#8eb573' }
+    pitanga: { cm: 4.5, width: 0.48, paired: true, shades: ['#213f1e','#3c6229','#699039','#9db94c'], flush: '#be5230' },
+    citrus:  { cm: 8, width: 0.50, shades: ['#1c381c','#2f5525','#517c2f','#83aa3d'], flush: '#b5d048' },
+    mango:   { cm: 17, width: 0.22, shades: ['#1e3c23','#375d28','#5b8039','#85a44e'], flush: '#b45736' },
+    myrtle:  { cm: 6, width: 0.44, paired: true, shades: ['#203b21','#355a2e','#5d813f','#91ae5c'], flush: '#b5613e' },
+    guava:   { cm: 11, width: 0.52, paired: true, shades: ['#395626','#5b7837','#84a04b','#a7bf60'], flush: '#c7bf50' },
+    peach:   { cm: 10, width: 0.26, shades: ['#2e4f24','#4d7430','#729a40','#9fbc55'], flush: '#c3c560' },
+    pinnate: { cm: 9, width: 0.42, paired: true, shades: ['#26461b','#416625','#6c9037','#9bba51'], flush: '#cdb54c' },
+    broad:   { cm: 12, width: 0.51, shades: ['#1f3f25','#375c2d','#5e843a','#90ae53'], flush: '#b7bf62' },
+    araucaria: { cm: 6, width: 0.17, paired: true, shades: ['#153d2e','#265635','#47753c','#749946'], flush: '#9ebe56' },
+    cypress: { cm: 4, width: 0.24, paired: true, shades: ['#153b2f','#245237','#386e46','#588050'], flush: '#8fb772' }
   };
   const types = Object.keys(leaves);
 
@@ -104,13 +104,16 @@
     for (const {x, y, ox, oy} of shoots) {
       const angle = Math.atan2(y - oy, x - ox);
       const nodes = Math.ceil(Math.hypot(x - ox, y - oy) / (length * (needle ? 0.28 : spec.paired ? 0.63 : 0.39)));
-      const copper = rand() < 0.19;
+      const copper = rand() < 0.26;
+      const sunBias = (rand() - 0.35) * 0.65;
       for (let i = 0; i <= nodes; i++) {
         const t = i / nodes;
         const size = length * (0.8 + rand() * 0.34) * (1 - 0.26 * t);
         for (const side of [-1, 1]) {
           if (!spec.paired && side !== (i % 2 ? 1 : -1)) continue;
-          const color = copper && i === nodes ? spec.flush : spec.shades[Math.min(3, Math.floor(rand() * 2.8 + t * 1.2))];
+          const isFlushTip = copper && (i === nodes || (!needle && nodes >= 3 && i === nodes - 1 && rand() < 0.45));
+          const shadeIdx = Math.max(0, Math.min(3, Math.floor(rand() * 2.8 + t * 1.35 + sunBias)));
+          const color = isFlushTip ? spec.flush : spec.shades[shadeIdx];
           blade(ctx, spec, ox + (x - ox) * t, oy + (y - oy) * t, angle + side * (0.65 + rand() * 0.68), size, color);
         }
       }
@@ -133,9 +136,18 @@
     'mariposa-espelho-rothschildia': ['#946633','#442820','#281913','#fff1d3'],
     'mariposa-folha-seca-domo': ['#855736','#ae7749','#533621','#825439'],
     'mariposa-onca-pantherodes': ['#ffd953','#f5bb19','#59412e','#bc9146'],
-    'mariposa-leopardo-hypercompe': ['#fffcdf','#d7d4bd','#403d37','#efedd9']
+    'mariposa-leopardo-hypercompe': ['#fffcdf','#d7d4bd','#403d37','#efedd9'],
+    'borboleta-oitenta-diaethria': ['#d61f2c','#f7f5ee','#17161a','#17161a'],
+    'mariposa-casca-rendada-geometridae': ['#9b947f','#cfc9b4','#353129','#6e6755'],
+    'mariposa-cauda-andorinha-sematura': ['#4c433a','#685c4f','#241f1b','#efe7d1'],
+    'mariposa-arlequim-idalus': ['#faf8f2','#e8be36','#2b2625','#d92b2b'],
+    'mariposa-cinza-crista-lasiocampidae': ['#77756f','#b4b2aa','#45433e','#e3e1d8']
   };
   const wingNames = Object.keys(wings);
+  const extraWingTiles = [52, 53, 60, 61, 63];
+  function wingTile(i) {
+    return i < 16 ? 32 + i : extraWingTiles[i - 16];
+  }
 
   function spot(ctx, x, y, r, color) {
     ctx.fillStyle = color;
@@ -187,6 +199,37 @@
           ctx.fillStyle = accent;
           ctx.beginPath(); ctx.moveTo(40, 124); ctx.lineTo(x * 0.74, y); ctx.lineTo(x * 0.57, y - 23); ctx.fill();
           break;
+        } else if (id.includes('oitenta')) {
+          if (hind && i === 3) {
+            for (const [cx, cy] of [[86, 152], [116, 174]]) {
+              spot(ctx, cx, cy, 18, edge); spot(ctx, cx, cy, 13, '#f7f5ee');
+              spot(ctx, cx - 4, cy - 3, 4.5, edge); spot(ctx, cx + 5, cy + 4, 4.5, edge);
+            }
+            ctx.strokeStyle = edge; ctx.lineWidth = 4.5;
+            ctx.beginPath(); ctx.arc(98, 162, 34, -0.7, 2.3); ctx.stroke();
+          } else if (!hind && i === 2) {
+            stroke(ctx, edge, 12, 86, 20, 198, 118);
+            stroke(ctx, '#f7f5ee', 7, 118, 12, 222, 98);
+          }
+        } else if (id.includes('sematura')) {
+          if (i === 2) {
+            stroke(ctx, accent, 8, hind ? 46 : 74, hind ? 98 : 34, hind ? 132 : 172, hind ? 222 : 142);
+            stroke(ctx, accent, 4, hind ? 64 : 104, hind ? 95 : 24, hind ? 150 : 196, hind ? 208 : 134);
+            if (hind) {
+              spot(ctx, 118, 212, 13, '#e59838'); spot(ctx, 118, 212, 9, '#161414'); spot(ctx, 115, 209, 3, accent);
+            }
+          }
+        } else if (id.includes('idalus')) {
+          if (i === 2) {
+            spot(ctx, 34, 122, 20, accent);
+            stroke(ctx, '#faf8f2', 14, 52, 84, 145, 168);
+          }
+          if (!hind && i % 2 === 0) spot(ctx, x * 0.78, y * 0.85, 7, edge);
+        } else if (id.includes('casca-rendada') || id.includes('cinza-crista')) {
+          for (let j = 1; j <= 3; j++) {
+            stroke(ctx, j === 2 ? accent : edge + '99', j === 2 ? 4 : 2.5,
+              42 * j, hind ? 92 : 34, 34 * j + (hind ? 24 : 52), hind ? 228 : 144);
+          }
         } else if (id.includes('leopardo') || id.includes('onca')) {
           for (let j = 1; j < 4; j++) {
             const u = x * j / 3, v = 125 + (y - 125) * j / 3;
@@ -222,8 +265,9 @@
       ctx.restore();
     });
     wingNames.forEach((id, i) => {
+      const tile = wingTile(i);
       ctx.save();
-      ctx.translate((i % 8) * 256, 1024 + Math.floor(i / 8) * 256);
+      ctx.translate((tile % 8) * 256, Math.floor(tile / 8) * 256);
       paintWing(ctx, id);
       ctx.restore();
     });
@@ -296,13 +340,13 @@
     if (/^mariposa/.test(id)) return 'moth';
     if (/^(lagarta|taturana)/.test(id)) return 'caterpillar';
     if (/^aranha/.test(id)) return 'spider';
-    if (/^donzelinha/.test(id)) return 'damselfly';
+    if (/^(donzelinha|lacraia-dagua)/.test(id)) return 'damselfly';
     if (/^mamangava/.test(id)) return 'bee';
     if (/^mosca/.test(id)) return 'fly';
     if (/^bicho-pau/.test(id)) return 'stick';
     if (/^louva/.test(id)) return 'mantis';
     if (/^(gafanhoto|esperanca)/.test(id)) return 'hopper';
-    if (/^percevejo/.test(id)) return 'bug';
+    if (/^(percevejo|tesourinha)/.test(id)) return 'bug';
     return /^besouro/.test(id) ? 'beetle' : null;
   }
 
@@ -980,11 +1024,13 @@
     bee: 0.11, fly: 0.06, damselfly: 0.15
   };
   function organismScale(kind, id) {
-    if (kind === 'butterfly') return (/pixixica/.test(id) ? 4 : /azul-relampago/.test(id) ? 12 : 8) / 54;
-    if (kind === 'moth') return (/imperial|citheronia|rothschildia/.test(id) ? 14 : 6) / 62;
+    if (kind === 'butterfly') return (/pixixica/.test(id) ? 4 : /oitenta/.test(id) ? 7 : /azul-relampago/.test(id) ? 12 : 8) / 54;
+    if (kind === 'moth') return (/imperial|citheronia|rothschildia/.test(id) ? 14 : /sematura/.test(id) ? 9.5 : 6) / 62;
     if (kind === 'bird') return /garca|colhereiro/.test(id) ? 1 : /tucano|pavo/.test(id) ? 0.68 : /sabia/.test(id) ? 0.36 : 0.25;
     if (kind === 'spider') return id.includes('caranguejeira') ? 0.35 : 0.11;
-    if (kind === 'beetle' && /rinoceronte|chifre/.test(id)) return 0.18;
+    if (kind === 'beetle' && /rinoceronte|chifre|coelosis/.test(id)) return 0.16;
+    if (kind === 'beetle' && /serra-pau/.test(id)) return 0.13;
+    if (kind === 'bug' && /tesourinha/.test(id)) return 0.068;
     return bodyScale[kind] || 1;
   }
 
@@ -1153,11 +1199,12 @@
     y += flying || web ? 1.12 : 0.078 * scale;
     beginBody(y, scale);
     if (kind === 'butterfly' || kind === 'moth') {
-      const index = Math.max(0, wingNames.indexOf(id));
+      const tile = wingTile(Math.max(0, wingNames.indexOf(id)));
       const span = kind === 'moth' ? 0.31 : 0.27;
-      const body = /imperial|citheronia/.test(id) ? amber : dark;
+      const body = /imperial|citheronia/.test(id) ? amber : /idalus/.test(id) ? cream :
+        /cinza-crista/.test(id) ? [0.62, 0.60, 0.57, 1] : dark;
       oval(0, 0, 0, 0.021, 0.023, 0.125, body);
-      oval(0, 0.008, -0.104, 0.031, 0.029, 0.03, body);
+      oval(0, 0.008, -0.104, 0.031, 0.029, 0.03, /idalus/.test(id) ? [0.85, 0.18, 0.18, 1] : body);
       for (const s of [-1, 1]) {
         const tip = point(0.067 * s, 0.065, -0.192);
         rod(point(0, 0.012, -0.104), tip, 0.005);
@@ -1165,7 +1212,7 @@
         // The shader pivots only the outer vertices, keeping the hinge on the thorax.
         const corner = (outer, side) => point(s * outer * span, -side * 0.068, side * span * 0.76);
         mb.addNatureQuad(corner(0, 1), corner(1, 1), corner(1, -1), corner(0, -1),
-          index % 8, 4 + Math.floor(index / 8), 8, phase, s * span * scale, true);
+          tile % 8, Math.floor(tile / 8), 8, phase, s * span * scale, true);
       }
       return y + Math.max(0.06, 0.37 * scale);
     }
@@ -1197,30 +1244,43 @@
     }
 
     const spider = kind === 'spider', stick = kind === 'stick';
+    const earwig = id.includes('tesourinha'), dobson = id.includes('lacraia-dagua');
+    const longhorn = id.includes('serra-pau'), coelosis = id.includes('coelosis');
 
     const color = /dourad|mamangava/.test(id) ? amber : /prata/.test(id) ? [0.76, 0.79, 0.75, 1] :
       /verde|louva|abracris/.test(id) ? green : /argia/.test(id) ? [0.23, 0.62, 0.89, 1] :
+      dobson ? [0.34, 0.31, 0.27, 1] : longhorn ? [0.49, 0.45, 0.39, 1] :
+      coelosis ? [0.31, 0.12, 0.09, 1] : earwig ? [0.40, 0.15, 0.08, 1] :
       /manchado|spartocera/.test(id) ? [0.92, 0.32, 0.13, 1] : dark;
-    const w = stick || kind === 'damselfly' ? 0.019 : 0.071;
-    oval(0, 0, 0.05, w, w, stick || kind === 'damselfly' ? 0.21 : 0.112, color);
-    oval(0, 0.01, -0.075, w * 0.8, w * 0.8, 0.058, dark);
-    if (id.includes('rinoceronte')) rod(point(0, 0, -0.10), point(0, 0.08, -0.19), 0.026);
+    const w = stick || kind === 'damselfly' ? 0.019 : earwig ? 0.036 : 0.071;
+    oval(0, 0, 0.05, w, w, stick || kind === 'damselfly' ? 0.21 : earwig ? 0.125 : 0.112, color);
+    oval(0, 0.01, -0.075, w * 0.8, w * 0.8, 0.058, earwig ? [0.54, 0.22, 0.10, 1] : dark);
+    if (id.includes('rinoceronte') || coelosis) rod(point(0, 0, -0.10), point(0, 0.075, -0.18), 0.024, color);
     for (const s of [-1, 1]) {
-      if (!spider) rod(point(0, 0, -0.11), point(s * 0.078, 0.07, -0.19), 0.005);
+      if (coelosis) rod(point(s * 0.032, 0.035, -0.045), point(s * 0.038, 0.072, -0.115), 0.015, color);
+      if (dobson) rod(point(s * 0.018, 0.008, -0.12), point(s * 0.006, 0.012, -0.182), 0.008, dark);
+      if (earwig) rod(point(s * 0.018, 0.006, 0.155), point(s * 0.005, 0.012, 0.208), 0.009, [0.52, 0.20, 0.09, 1]);
+      if (!spider) {
+        const antTip = longhorn ? point(s * 0.115, 0.075, 0.145) : point(s * 0.078, 0.07, -0.185);
+        rod(point(0, 0.01, -0.11), antTip, longhorn ? 0.007 : 0.005, longhorn ? color : dark);
+      }
       if (kind === 'beetle' || kind === 'bug') {
-        oval(s * 0.036, 0.03, 0.05, 0.036, 0.05, 0.096, color);
-        if (id.includes('manchado')) oval(s * 0.045, 0.078, 0.055, 0.016, 0.008, 0.022, dark);
+        const elytraCol = earwig ? [0.87, 0.65, 0.18, 1] : color;
+        oval(s * (earwig ? 0.019 : 0.036), 0.03, earwig ? -0.005 : 0.05,
+          earwig ? 0.020 : 0.036, earwig ? 0.030 : 0.05, earwig ? 0.056 : 0.096, elytraCol);
+        if (id.includes('manchado') || longhorn) oval(s * 0.045, 0.078, 0.055, 0.016, 0.008, 0.022, dark);
       }
       for (let leg = 0; leg < (spider ? 4 : 3); leg++) {
         const t = leg - (spider ? 1.5 : 1);
         const high = kind === 'hopper' && leg === 2;
         const knee = point(s * 0.1, high ? 0.14 : 0.047, t * 0.098);
-        rod(point(0, 0, t * 0.04), knee, high ? 0.027 : 0.012, color);
-        rod(knee, point(s * (spider ? 0.22 : 0.15), -0.072, t * 0.15), 0.01);
+        rod(point(0, 0, t * 0.04), knee, high ? 0.027 : 0.012, earwig ? [0.88, 0.68, 0.20, 1] : color);
+        rod(knee, point(s * (spider ? 0.22 : 0.15), -0.072, t * 0.15), 0.01, earwig ? [0.88, 0.68, 0.20, 1] : dark);
       }
       if (flying) for (let i = 0; i < (kind === 'fly' ? 1 : 2); i++) {
+        const wingTint = dobson ? [0.54, 0.51, 0.46, 0.82] : [0.68, 0.85, 0.88, 0.78];
         mb.addTri(point(0, 0.028, 0), point(s * 0.23, 0.09, i * 0.12 - 0.04),
-          point(s * 0.17, 0.08, i * 0.12 + 0.05), [0.68, 0.85, 0.88, 0.78], 19, [0, 1, 0]);
+          point(s * 0.17, 0.08, i * 0.12 + 0.05), wingTint, 19, [0, 1, 0]);
       }
     }
     return y + Math.max(0.06, 0.24 * scale);

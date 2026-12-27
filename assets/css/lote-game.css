@@ -21,6 +21,111 @@
   box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.4), 0 4px 16px rgba(16, 185, 129, 0.35);
 }
 
+/* Config Gear button & collapsible Builder Mode tray (hides all post-game widgets by default) */
+.hud-config-gear-btn[aria-expanded="true"],
+body.is-builder-mode .hud-config-gear-btn {
+  border-color: rgba(56, 189, 248, 0.7) !important;
+  background: rgba(14, 116, 144, 0.32) !important;
+  color: #e0f2fe !important;
+}
+
+.hud-postgame-gear-tray {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.hud-postgame-gear-tray[hidden] {
+  display: none !important;
+}
+
+.hud-builder-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 36px;
+  padding: 0.25rem 0.62rem;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.85);
+  color: #cbd5e1;
+  font-size: 0.75rem;
+  font-weight: 700;
+  transition: all 0.18s ease;
+}
+
+.hud-builder-toggle-btn[aria-pressed="true"] {
+  border-color: #f59e0b;
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.35), rgba(16, 185, 129, 0.25));
+  color: #fef3c7;
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35);
+}
+
+/* Clean 3D-first default view (Maintenance/Builder Mode OFF) AND strict Game Mode isolation:
+   hide outer lot-maintenance dashboard, [M] move/rotate tools, plaque editing & table-selection buttons */
+body:not(.is-builder-mode) .lote-kpi-row,
+body:not(.is-builder-mode) #lote-secondary-catalog-drawer,
+body:not(.is-builder-mode) #biodiversity-catalog-section,
+body:not(.is-builder-mode) #orchard-categories-section,
+body:not(.is-builder-mode) #orchard-controls-section,
+body:not(.is-builder-mode) #view-table-section,
+body:not(.is-builder-mode) #view-plaques-section,
+body:not(.is-builder-mode) section[aria-labelledby="heading-caracteristicas"],
+body:not(.is-builder-mode) #lote-studio-bottom-dock,
+body:not(.is-builder-mode) #plant-spotlight-dock,
+body:not(.is-builder-mode) #btn-hud-move-3d,
+body:not(.is-builder-mode) #diorama-move-hud,
+body:not(.is-builder-mode) .btn-edit-plant,
+body:not(.is-builder-mode) .lote-builder-hint-part,
+body:not(.is-builder-mode) .lote-maintenance-only,
+body.is-game-mode #btn-hud-move-3d,
+body.is-game-mode #diorama-move-hud,
+body.is-game-mode #btn-toggle-builder-mode,
+body.is-game-mode .btn-edit-plant,
+body.is-game-mode .lote-builder-hint-part,
+body.is-game-mode .lote-maintenance-only {
+  display: none !important;
+}
+
+body:not(.is-builder-mode):not(.is-game-mode) #lote-map-studio-panel.is-3d .lote-svg-viewport-wrapper,
+body:not(.is-builder-mode):not(.is-game-mode) #lote-map-studio-panel.is-3d .lote-diorama-stage {
+  min-height: calc(100dvh - 1.5rem) !important;
+  height: calc(100dvh - 1.5rem) !important;
+}
+
+/* Progressive slow UI onboarding while walking down the entry stairs into the 3D world */
+#lote-map-studio-panel .hud-top-left-cluster,
+#lote-map-studio-panel #hud-top-actions-toolbar,
+#lote-map-studio-panel .diorama-walk-dpad,
+#lote-map-studio-panel .diorama-observation,
+#lote-map-studio-panel .diorama-touch-hint {
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#lote-map-studio-panel[data-intro-phase="0"] .hud-top-left-cluster,
+#lote-map-studio-panel[data-intro-phase="0"] #hud-top-actions-toolbar,
+#lote-map-studio-panel[data-intro-phase="0"] .diorama-walk-dpad,
+#lote-map-studio-panel[data-intro-phase="0"] .diorama-observation,
+#lote-map-studio-panel[data-intro-phase="0"] .diorama-touch-hint {
+  opacity: 0 !important;
+  transform: translateY(-6px);
+  pointer-events: none !important;
+}
+
+#lote-map-studio-panel[data-intro-phase="1"] .hud-top-left-cluster,
+#lote-map-studio-panel[data-intro-phase="1"] #hud-top-actions-toolbar {
+  opacity: 0 !important;
+  transform: translateY(-6px);
+  pointer-events: none !important;
+}
+
+#lote-map-studio-panel[data-intro-phase="2"] #hud-top-actions-toolbar {
+  opacity: 0 !important;
+  transform: translateY(-6px);
+  pointer-events: none !important;
+}
+
 /* Hide dense exploration chrome & edit controls while in Paradise Explorer (?view=game / ?game=1) */
 body.is-game-mode .lote-kpi-row,
 body.is-game-mode #lote-secondary-catalog-drawer,
@@ -35,7 +140,6 @@ body.is-game-mode #tree-palette-container,
 body.is-game-mode #btn-hud-move-3d,
 body.is-game-mode #lote-edit-move-btn,
 body.is-game-mode .diorama-move-controls,
-.lote-map-panel.is-game-mode #map-overlay-hud-top,
 .lote-map-panel.is-game-mode #plant-spotlight-dock,
 .lote-map-panel.is-game-mode .diorama-touch-hint,
 .lote-map-panel.is-game-mode .diorama-minimap-wrap,
@@ -45,6 +149,11 @@ body.is-game-mode .diorama-move-controls,
 .lote-map-panel.is-game-mode [data-action="move-object"],
 .lote-map-panel.is-game-mode .lote-studio-palette-bar {
   display: none !important;
+}
+
+.pg-top-bar.is-unified-top {
+  top: max(3.6rem, calc(env(safe-area-inset-top, 0px) + 3.1rem));
+  right: auto;
 }
 
 body.is-game-mode {
@@ -95,6 +204,149 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
 }
 
 .paraiso-game-root[hidden] {
+  display: none !important;
+}
+
+.paraiso-game-root [hidden] {
+  display: none !important;
+}
+
+/* Unified Experiences 🎯 & Help ? top toolbar icons + Experience Mode cards + Stairs Intro whisper */
+#btn-hud-experiences {
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.42);
+}
+#btn-hud-experiences:hover,
+#btn-hud-experiences[aria-expanded="true"] {
+  background: rgba(16, 185, 129, 0.24);
+  border-color: #34d399;
+  color: #ecfdf5;
+}
+#btn-hud-help {
+  color: #bae6fd;
+}
+#btn-hud-help:hover {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: #38bdf8;
+  color: #f0f9ff;
+}
+
+.pg-exp-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.55rem;
+}
+
+.pg-exp-mode-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.28rem;
+  padding: 0.65rem 0.78rem;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  background: rgba(15, 23, 42, 0.62);
+  color: #f1f5f9;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+}
+
+.pg-exp-mode-card:hover {
+  border-color: rgba(52, 211, 153, 0.6);
+  background: rgba(15, 35, 42, 0.82);
+  transform: translateY(-1px);
+}
+
+.pg-exp-mode-card.is-active {
+  border-color: #34d399;
+  background: rgba(6, 78, 59, 0.78);
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.35);
+}
+
+.pg-exp-mode-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  font-size: 0.9rem;
+}
+
+.pg-exp-mode-badge {
+  margin-left: auto;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.25);
+  color: #a7f3d0;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.pg-exp-mode-desc {
+  font-size: 0.76rem;
+  line-height: 1.32;
+  color: rgba(226, 232, 240, 0.84);
+}
+
+.pg-stage-card-home {
+  border-color: rgba(52, 211, 153, 0.48) !important;
+  background: rgba(6, 78, 59, 0.38) !important;
+}
+
+.pg-shortcut-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.45rem;
+}
+
+.pg-shortcut-item {
+  padding: 0.48rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(15, 23, 42, 0.54);
+}
+
+.pg-stairs-intro-pill {
+  position: absolute;
+  left: 50%;
+  bottom: max(1.05rem, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 46;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  max-width: min(92vw, 680px);
+  padding: 0.38rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  background: rgba(8, 20, 28, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+  font-size: 0.78rem;
+  color: #e2e8f0;
+  pointer-events: auto;
+}
+
+.pg-headlamp-btn.is-lit,
+.pg-headlamp-btn[aria-pressed="true"] {
+  border-color: #fbbf24 !important;
+  background: rgba(180, 83, 9, 0.65) !important;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.55);
+}
+
+.pg-optics-overlay.is-night-vision .pg-optics-ring circle[stroke] {
+  stroke: rgba(52, 211, 153, 0.78) !important;
+}
+
+.pg-optics-overlay .pg-btn-mini[aria-pressed="true"] {
+  border-color: #34d399;
+  background: rgba(6, 95, 70, 0.85);
+  color: #ecfdf5;
+}
+
+#lote-map-studio-panel:has(.pg-modal-backdrop:not([hidden])) #map-point-thumb-tooltip,
+#lote-map-studio-panel:has(.pg-optics-overlay:not([hidden])) #map-point-thumb-tooltip {
   display: none !important;
 }
 
@@ -1993,6 +2245,348 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
 .pg-sunset-album-meta span {
   font-size: 0.76rem;
   color: #fed7aa;
+}
+
+/* Interactive Sunset HD Photo Zoom Badge & Fullscreen High-Resolution Zoom/Pan Navigator */
+.pg-sunset-clickable-media {
+  cursor: zoom-in;
+  position: relative;
+}
+
+.pg-sunset-zoom-badge {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 0.32rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid rgba(253, 224, 71, 0.75);
+  background: rgba(15, 23, 42, 0.86);
+  backdrop-filter: blur(8px);
+  color: #fef08a;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: zoom-in;
+  transition: transform 0.14s ease, background 0.15s ease;
+}
+
+.pg-sunset-zoom-badge:hover {
+  transform: scale(1.04);
+  background: rgba(30, 41, 59, 0.96);
+}
+
+.pg-sunset-fs-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10020;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(circle at center, rgba(18, 12, 24, 0.97), rgba(5, 7, 13, 0.99));
+  color: #f8fafc;
+  user-select: none;
+}
+
+.pg-sunset-fs-topbar {
+  position: absolute;
+  top: max(0.75rem, env(safe-area-inset-top, 0px));
+  left: max(0.85rem, env(safe-area-inset-left, 0px));
+  right: max(0.85rem, env(safe-area-inset-right, 0px));
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.pg-sunset-fs-title {
+  pointer-events: auto;
+  padding: 0.38rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 146, 60, 0.55);
+  background: rgba(15, 23, 42, 0.84);
+  backdrop-filter: blur(10px);
+  color: #ffedd5;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.pg-sunset-fs-controls {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.4rem;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(10px);
+}
+
+.pg-sunset-fs-btn {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0.2rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.85);
+  color: #f8fafc;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pg-sunset-fs-btn:hover {
+  border-color: #fb923c;
+  color: #fed7aa;
+}
+
+.pg-sunset-fs-btn.is-close {
+  border-color: rgba(248, 113, 113, 0.5);
+  background: rgba(127, 29, 29, 0.55);
+}
+
+.pg-sunset-fs-readout {
+  min-width: 48px;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fde047;
+}
+
+.pg-sunset-fs-stage {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-in;
+  touch-action: none;
+  outline: none;
+}
+
+.pg-sunset-fs-stage.is-zoomed {
+  cursor: grab;
+}
+
+.pg-sunset-fs-stage.is-zoomed:active {
+  cursor: grabbing;
+}
+
+.pg-sunset-fs-img {
+  max-width: 100vw;
+  max-height: 100dvh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  transform-origin: center center;
+  will-change: transform;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+}
+
+.pg-sunset-fs-hint {
+  position: absolute;
+  bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  max-width: min(92vw, 720px);
+  padding: 0.36rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(11, 17, 29, 0.84);
+  backdrop-filter: blur(8px);
+  color: #cbd5e1;
+  font-size: 0.74rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* 3D Rotating Tree Lifecycle, Age, Size & 4-Seasons Preview inside #plant-detail-dialog */
+.plant-lifecycle-3d-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(275px, 40vh, 330px);
+  border-radius: 14px;
+  border: 1px solid rgba(52, 211, 153, 0.34);
+  background:
+    radial-gradient(ellipse at 52% 88%, rgba(16, 185, 129, 0.24), transparent 64%),
+    linear-gradient(180deg, #0d2847 0%, #123e59 64%, #1b432c 100%);
+  transition: background 0.85s ease, border-color 0.85s ease;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.plant-lifecycle-3d-stage[data-season="spring"] {
+  border-color: rgba(244, 114, 182, 0.42);
+  background:
+    radial-gradient(ellipse at 28% 18%, rgba(244, 114, 182, 0.22), transparent 56%),
+    radial-gradient(ellipse at 52% 88%, rgba(52, 211, 153, 0.24), transparent 64%),
+    linear-gradient(180deg, #1d223c 0%, #243e4f 62%, #1d4231 100%);
+}
+
+.plant-lifecycle-3d-stage[data-season="summer"] {
+  border-color: rgba(56, 189, 248, 0.44);
+  background:
+    radial-gradient(ellipse at 30% 14%, rgba(250, 204, 21, 0.22), transparent 54%),
+    radial-gradient(ellipse at 52% 88%, rgba(16, 185, 129, 0.28), transparent 64%),
+    linear-gradient(180deg, #0c2b4e 0%, #114763 62%, #1b492e 100%);
+}
+
+.plant-lifecycle-3d-stage[data-season="autumn"] {
+  border-color: rgba(251, 146, 60, 0.45);
+  background:
+    radial-gradient(ellipse at 26% 18%, rgba(251, 146, 60, 0.26), transparent 58%),
+    radial-gradient(ellipse at 52% 88%, rgba(180, 83, 9, 0.24), transparent 64%),
+    linear-gradient(180deg, #2d1a1f 0%, #462a1d 64%, #2d311c 100%);
+}
+
+.plant-lifecycle-3d-stage[data-season="winter"] {
+  border-color: rgba(147, 197, 253, 0.40);
+  background:
+    radial-gradient(ellipse at 32% 18%, rgba(186, 230, 253, 0.18), transparent 56%),
+    radial-gradient(ellipse at 52% 88%, rgba(56, 189, 248, 0.16), transparent 64%),
+    linear-gradient(180deg, #0f172a 0%, #1e2d42 64%, #182b34 100%);
+}
+
+.plant-lifecycle-year-hero {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-54%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  pointer-events: none;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+}
+
+.plant-lifecycle-big-year {
+  font-size: clamp(2.05rem, 4.4vw, 2.65rem);
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.plant-lifecycle-age-sub {
+  margin-top: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba(254, 240, 138, 0.92);
+}
+
+.plant-detail-planting-mini {
+  font-size: 0.67rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  color: #fcd34d;
+  white-space: nowrap;
+}
+
+.plant-lifecycle-3d-stage:active {
+  cursor: grabbing;
+}
+
+#plant-detail-lifecycle-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.plant-lifecycle-hud-top,
+.plant-lifecycle-hud-bottom {
+  position: absolute;
+  left: 8px;
+  right: 78px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.plant-lifecycle-hud-top { top: 8px; }
+.plant-lifecycle-hud-bottom { bottom: 7px; }
+
+.plant-lifecycle-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: rgba(9, 15, 26, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #e2e8f0;
+}
+
+.plant-lifecycle-pill.is-age {
+  border-color: rgba(250, 204, 21, 0.5);
+  color: #fef08a;
+}
+
+.plant-lifecycle-pill.is-season {
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #bae6fd;
+}
+
+.plant-lifecycle-pill.is-size {
+  border-color: rgba(52, 211, 153, 0.5);
+  color: #a7f3d0;
+}
+
+.plant-lifecycle-scale-note {
+  font-size: 0.65rem;
+  color: rgba(226, 232, 240, 0.68);
+}
+
+.plant-lifecycle-ruler {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 6px;
+  width: 68px;
+  border-left: 1px dashed rgba(148, 163, 184, 0.35);
+  pointer-events: none;
+}
+
+.plant-lifecycle-human-mark,
+.plant-lifecycle-tree-mark {
+  position: absolute;
+  right: 2px;
+  transform: translateY(-50%);
+  padding: 1px 5px;
+  border-radius: 6px;
+  font-size: 0.62rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.plant-lifecycle-human-mark {
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  color: #cbd5e1;
+}
+
+.plant-lifecycle-tree-mark {
+  background: rgba(6, 78, 59, 0.9);
+  border: 1px solid rgba(52, 211, 153, 0.6);
+  color: #6ee7b7;
+}
+
+.plant-season-chip.is-active {
+  border-color: #38bdf8 !important;
+  background: rgba(14, 116, 144, 0.38) !important;
+  color: #e0f2fe !important;
 }
 
 /* --- Start Mode Picker, Optics (Binoculars / Loupe), Photos, Achievements & Stage Links --- */

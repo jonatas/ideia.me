@@ -187,3 +187,116 @@ test('Maya (3-year-old Border Collie) patrols Paraíso companion stops, hugs slo
   Wildlife.advance(syntheticDog, syntheticDog.duration * 0.4);
   assert.ok(Number.isFinite(syntheticDog.x) && Number.isFinite(syntheticDog.yaw));
 });
+
+test('Maya always contours around the campfire stone ring, buildings, pond water and tree trunks without colliding', () => {
+  const maya = animal('fauna-maya-border-collie');
+  const fireCx = 70.65, fireCz = 13.85;
+  let minFireDist = Infinity;
+  let minStructClearance = Infinity;
+  for (let step = 0; step < 1000; step++) {
+    Wildlife.advance(maya, maya.duration / 1000);
+    const dFire = Math.hypot(maya.x - fireCx, maya.z - fireCz);
+    if (dFire < minFireDist) minFireDist = dFire;
+    const clr = Wildlife.minPointClearance(maya.x, maya.z, Wildlife.PARAISO_DOG_OBSTACLES, 0.18);
+    if (clr < minStructClearance) minStructClearance = clr;
+  }
+  assert.ok(minFireDist >= 1.18, `Maya patrol must contour around campfire (70.65, 13.85); min distance was ${minFireDist.toFixed(3)}m`);
+  assert.ok(minStructClearance >= 0, `Maya patrol must stay clear of all Paraíso structures & pond; min clearance was ${minStructClearance.toFixed(3)}m`);
+
+  // Direct cross-campfire summon / ride contour check
+  const crossSpline = Wildlife.sampleContourSpline(
+    { x: 72.50, z: 14.20 },
+    { x: 68.50, z: 13.50 },
+    Wildlife.PARAISO_DOG_OBSTACLES,
+    Wildlife.DOG_CLEARANCE_M,
+    36
+  );
+  assert.ok(crossSpline.points.length >= 4, 'Path across campfire must insert exterior contour waypoints');
+  for (let i = 0; i < crossSpline.xs.length; i++) {
+    const df = Math.hypot(crossSpline.xs[i] - fireCx, crossSpline.zs[i] - fireCz);
+    assert.ok(df >= 1.22, `Contoured ride/summon sample ${i} crossed too close to campfire (${df.toFixed(3)}m)`);
+  }
+
+  // Player-controlled Maya / walker solid collision check against campfire
+  const pushed = Diorama.resolveAnthropodeCollisions(70.68, 13.86, 72.0, 14.2, 0, { radius: 0.24, species: 'dog' });
+  assert.ok(pushed.hitWall, 'Walking straight into campfire must trigger solid collision pushout');
+  assert.ok(Math.hypot(pushed.x - fireCx, pushed.z - fireCz) >= 1.13, 'Collision pushout must keep Maya outside campfire boulders');
+
+  // Verify 2.0m L-shaped Casinha cobblestone sidewalk polyline reaching North Reserve boundary
+  const casinhaLPath = Diorama.STONE_WALKWAY_POLYLINES
+    ? Diorama.STONE_WALKWAY_POLYLINES[9]
+    : null;
+  if (casinhaLPath) {
+    assert.equal(casinhaLPath.at(-1)[1], 4.25);
+  }
+});
+
+test('Physical 3D stones block ground-level Toad laterally and support landing/stopping cleanly ON TOP when jumping', () => {
+  const stones = Diorama.getPhysicalStones();
+  assert.ok(Array.isArray(stones) && stones.length >= 90, `Expected comprehensive 3D stone physics catalog, got ${stones && stones.length}`);
+
+  // Test across multiple distinct Paraíso stone types: Casinha rockery boulder, Front lawn boulder, River-stone cairn, Pond coping stone, Circular Stone Bench
+  const samples = [
+    { label: 'Casinha ochre boulder (rk=6)', x: 74.8 + 6 * 0.78, z: 14.55 + 6 * 0.06, prevX: 74.8 + 6 * 0.78, prevZ: 13.85 },
+    { label: 'Front lawn fieldstone boulder', x: 89.65, z: 35.05, prevX: 89.65, prevZ: 34.40 },
+    { label: 'Bamboo organ river-pebble cairn', x: 91.80, z: 37.08, prevX: 91.80, prevZ: 36.60 },
+    { label: 'Lago de Pedra South basalt block', x: 95.35 + 2 * 0.62, z: 14.18, prevX: 95.35 + 2 * 0.62, prevZ: 14.70 }
+  ];
+
+  for (const s of samples) {
+    const baseTerrainY = Diorama.computeTerrainElevation(s.x, s.z);
+    const phys = Diorama.evaluateStonePhysicsAt(s.x, s.z, 0.08);
+    assert.ok(phys.onStone, `${s.label} must register as a physical 3D stone`);
+    assert.ok(phys.topY > baseTerrainY + 0.15, `${s.label} topY (${phys.topY}) must sit proudly above terrain (${baseTerrainY.toFixed(3)})`);
+
+    // 1) Walking at ground level WITHOUT jumping: Toad MUST be blocked outside the stone (never inside!)
+    const groundFootY = Diorama.computeTerrainElevation(s.prevX, s.prevZ);
+    const blocked = Diorama.resolveAnthropodeCollisions(s.x, s.z, s.prevX, s.prevZ, 0, {
+      radius: 0.08,
+      species: 'toad',
+      footWorldY: groundFootY,
+      allowDrop: true
+    });
+    assert.ok(blocked.hitWall, `${s.label} must laterally block Toad when walking at ground level`);
+    assert.ok(Math.hypot(blocked.x - s.x, blocked.z - s.z) > 0.12, `${s.label} must keep Toad outside stone interior`);
+
+    // 2) Jumping ABOVE the stone crown: Toad clears lateral collision and lands ON TOP of the stone surface!
+    const airborne = Diorama.resolveAnthropodeCollisions(s.x, s.z, s.prevX, s.prevZ, 0, {
+      radius: 0.08,
+      species: 'toad',
+      footWorldY: phys.topY + 0.18,
+      allowDrop: true
+    });
+    assert.ok(Math.hypot(airborne.x - s.x, airborne.z - s.z) < 0.01, `${s.label} must allow jumping Toad over stone crown`);
+    const landedSurf = Diorama.resolveWalkerSurface({ x: airborne.x, z: airborne.z, floorLevel: 0, bodyRadius: 0.08 });
+    assert.ok(Math.abs(landedSurf.y - phys.topY) < 0.005, `${s.label} must stop Toad ON TOP of stone (${landedSurf.y} vs ${phys.topY})`);
+
+    // 3) While standing still on top of the stone, Toad is NOT pushed off
+    const resting = Diorama.resolveAnthropodeCollisions(s.x + 0.02, s.z, s.x, s.z, 0, {
+      radius: 0.08,
+      species: 'toad',
+      footWorldY: landedSurf.y,
+      allowDrop: true
+    });
+    assert.ok(Math.hypot(resting.x - (s.x + 0.02), resting.z - s.z) < 0.01, `${s.label} must let Toad stand stably on top of the stone`);
+  }
+
+  // Campfire stone ring check: Toad jumping onto outer campfire boulder (r ~ 0.60m) lands ON TOP of the stone, while fire center (70.65, 13.85) stays blocked!
+  const fireStoneX = 70.65 + 0.58, fireStoneZ = 13.85;
+  const fireStonePhys = Diorama.evaluateStonePhysicsAt(fireStoneX, fireStoneZ, 0.08);
+  assert.ok(fireStonePhys.onStone, 'Campfire perimeter boulder must have physical stone top surface');
+  const toadOnFireStone = Diorama.resolveAnthropodeCollisions(fireStoneX, fireStoneZ, 71.8, 13.85, 0, {
+    radius: 0.08,
+    species: 'toad',
+    footWorldY: fireStonePhys.topY + 0.15,
+    allowDrop: true
+  });
+  assert.ok(Math.hypot(toadOnFireStone.x - fireStoneX, toadOnFireStone.z - fireStoneZ) < 0.02, 'Jumping Toad must land on top of campfire perimeter boulder');
+  const toadIntoFlames = Diorama.resolveAnthropodeCollisions(70.65, 13.85, fireStoneX, fireStoneZ, 0, {
+    radius: 0.08,
+    species: 'toad',
+    footWorldY: fireStonePhys.topY + 0.25,
+    allowDrop: true
+  });
+  assert.ok(Math.hypot(toadIntoFlames.x - 70.65, toadIntoFlames.z - 13.85) >= 0.52, 'Inner campfire flames must remain blocked even mid-jump');
+});

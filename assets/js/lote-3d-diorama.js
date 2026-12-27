@@ -17,11 +17,21 @@
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
-    module.exports = factory(require('./lote-nature.js'), require('./lote-stone.js'), require('./lote-wildlife.js'));
+    module.exports = factory(
+      require('./lote-nature.js'),
+      require('./lote-stone.js'),
+      require('./lote-wildlife.js'),
+      require('./lote-garage-proposals.js')
+    );
   } else {
-    root.LoteDiorama3D = factory(root.LoteNature, root.LoteStone, root.LoteWildlife);
+    root.LoteDiorama3D = factory(
+      root.LoteNature,
+      root.LoteStone,
+      root.LoteWildlife,
+      root.LoteGarageProposals
+    );
   }
-})(typeof self !== 'undefined' ? self : this, function (nature, stone, wildlife) {
+})(typeof self !== 'undefined' ? self : this, function (nature, stone, wildlife, garageProposals) {
   'use strict';
 
   // Lot survey polygon in meters (converted from LOTE_GEOMETRY.surveyPolygonPx at 10px = 1m)
@@ -60,10 +70,13 @@
     // 7: Diagonal herringbone brick & stone walkway flowing out of the right/West side of North Subsolo Stone Patio to Casinha!
     [[88.15, 16.10], [86.00, 15.30], [83.80, 14.55], [82.50, 13.60]],
     // 8: Curved 1.3m-wide Cobblestone Lakeside Promenade wrapping West, rounded NW corner & North rim of D-shaped Lago de Pedra!
-    [[94.45, 14.35], [94.05, 11.20], [94.15, 7.20], [95.15, 5.55], [98.60, 5.45], [102.80, 5.85]]
+    [[94.45, 14.35], [94.05, 11.20], [94.15, 7.20], [95.15, 5.55], [98.60, 5.45], [102.80, 5.85]],
+    // 9: 2.0m-wide L-shaped Casinha cobblestone sidewalk passing in front of the bird mural and wrapping along the West lateral (past the Ganoderma mushroom log) up to the North Reserve boundary!
+    [[78.60, 13.85], [74.12, 13.68], [74.28, 10.60], [74.48, 7.20], [74.62, 4.25]]
   ];
 
   var WALK_PRESETS = [
+    { id: 'entry-stairs', label: 'Escada de Entrada → Pátio & Domo', x: 94.78, z: 40.38, yawDeg: 8.5, pitchDeg: -8.5, floorLevel: 0 },
     { id: 'lake-facade', label: 'Fachada 3 Pisos & Lago', x: 96.2, z: 4.9, yawDeg: 198, pitchDeg: 3, floorLevel: 0 },
     { id: 'inside-subsolo', label: 'Subsolo / Porão', x: 91.2, z: 17.6, yawDeg: 8, pitchDeg: -2, floorLevel: 1 },
     { id: 'inside-office', label: '1º Andar • Home Office', x: 92.2, z: 20.2, yawDeg: -16, pitchDeg: -3, floorLevel: 2 },
@@ -97,7 +110,15 @@
     { id: 'ac-taipa', label: 'Casinha do AC & Taipa de Pedras', x: 84.35, z: 27.65, yawDeg: 201, pitchDeg: -5, floorLevel: 0 },
     { id: 'garage-wall', label: 'Muro de basalto da garagem', x: 106.85, z: 43.75, yawDeg: -149, pitchDeg: -9, floorLevel: 0 },
     { id: 'stone-car-ramp', label: 'Garagem, Flores & Rampa (+3m)', x: 109.8, z: 43.4, yawDeg: -78, pitchDeg: 3, floorLevel: 0 },
-    { id: 'orchard-west', label: 'Pomar & Estrada', x: 75.0, z: 25.5, yawDeg: 62, pitchDeg: 2, floorLevel: 0 }
+    { id: 'orchard-west', label: 'Pomar & Estrada', x: 75.0, z: 25.5, yawDeg: 62, pitchDeg: 2, floorLevel: 0 },
+    { id: 'casinha-kayak-trail', label: 'Escada & Trilha S → Caiaque', icon: 'bi-signpost-split', x: 74.62, z: 4.45, yawDeg: -8, pitchDeg: -14, floorLevel: 0 },
+    { id: 'lake-kayak-dock', label: 'Cais & Caiaque no Lago', icon: 'bi-water', x: 56.0, z: -26.8, yawDeg: 0, pitchDeg: -10, floorLevel: 0 },
+    { id: 'dam-spillway', label: 'Barragem & Vertedouro', icon: 'bi-building', x: -203.4, z: -72.2, yawDeg: -128, pitchDeg: -14, floorLevel: 0 },
+    { id: 'dam-rock-apron', label: 'Lajeado Além da Barragem', icon: 'bi-layers', x: -236.0, z: -87.0, yawDeg: 90, pitchDeg: -6, floorLevel: 0 },
+    { id: 'salto-marmitas', label: 'Salto das Marmitas (Cach. 1)', icon: 'bi-droplet-half', x: -301.0, z: -87.5, yawDeg: -92, pitchDeg: -10, floorLevel: 0 },
+    { id: 'salto-lagoa', label: 'Lagoa do Salto & Fenda (Cach. 2)', icon: 'bi-water', x: -350.5, z: -74.5, yawDeg: 24, pitchDeg: -10, floorLevel: 0 },
+    { id: 'salto-veu-duplo', label: 'Salto Principal · Véu Duplo (Cach. 3)', icon: 'bi-stars', x: -377.4, z: -93.8, yawDeg: 80, pitchDeg: 8, floorLevel: 0 },
+    { id: 'salto-ofuro', label: 'Mirante do Ofurô & Monólito', icon: 'bi-gem', x: -380.4, z: -91.8, yawDeg: 108, pitchDeg: -24, floorLevel: 0 }
   ];
 
   // Exact Estrada Leste centerline polyline in meters (from lote.html line 3408, extended to SE corner)
@@ -575,98 +596,604 @@
     riverPebbleCairn: { x: 91.80, z: 37.08, stones: 6 }
   };
 
+  function evalPondDContourGlobal(uParam, insetM) {
+    var xEast = 102.65 - insetM * 0.45;
+    var xWest = 94.95 + insetM;
+    var zNorth = 5.95 + insetM;
+    var zSouth = 13.95 - insetM;
+    var zMid = (zNorth + zSouth) * 0.5;
+    var rZ = Math.max(0.8, (zSouth - zNorth) * 0.5);
+    var xArcCenter = Math.min(xEast - 0.4, xWest + rZ * 0.72);
+    if (uParam < 0.18) return [lerp(xEast, xArcCenter, uParam / 0.18), zNorth];
+    if (uParam > 0.82) return [lerp(xArcCenter, xEast, (uParam - 0.82) / 0.18), zSouth];
+    var ang = -Math.PI * 0.5 - ((uParam - 0.18) / 0.64) * Math.PI;
+    var rxArc = Math.max(0.6, xArcCenter - xWest);
+    return [xArcCenter + Math.cos(ang) * rxArc, zMid + Math.sin(ang) * rZ];
+  }
+
+  // Lazy-built 1:1 physical registry of all 3D boulders, rockery stones, campfire fieldstones,
+  // river cairns, carved stone sphere, pond coping blocks, drainage boulders & stone slabs!
+  var cachedPhysicalStones = null;
+  function getPhysicalStones() {
+    if (cachedPhysicalStones) return cachedPhysicalStones;
+    var list = [];
+    function addDomeStone(id, cx, cy, cz, rx, ry, rz) {
+      list.push({ id: id, shape: 'dome', cx: cx, cy: cy, cz: cz, rx: rx, ry: ry, rz: rz, peakY: cy + ry + 0.015 });
+    }
+    function addCylStone(id, cx, cz, r, topY) {
+      list.push({ id: id, shape: 'cylinder', cx: cx, cz: cz, r: r, topY: topY, peakY: topY + 0.010 });
+    }
+    function addObbStone(id, cx, cz, hx, hz, yaw, topY) {
+      list.push({ id: id, shape: 'obb', cx: cx, cz: cz, hx: hx, hz: hz, yaw: yaw || 0, topY: topY, peakY: topY + 0.010 });
+    }
+
+    // 1) 7 Ochre Fieldstone Rockery Boulders along Casinha Walkway (rk = 5..11)
+    for (var rk = 5; rk < 12; rk++) {
+      var rkX = 74.8 + rk * 0.78;
+      var rkZ = 14.55 + rk * 0.06;
+      var rkY = computeTerrainElevation(rkX, rkZ);
+      addDomeStone('casinha-rock-' + rk, rkX, rkY + 0.16, rkZ, 0.34, 0.20, 0.26);
+    }
+    // 2) SW Casinha Circular Stone Herb Planter Ring (75.75, 14.75)
+    addCylStone('casinha-herb-stone-ring', 75.75, 14.75, 0.66, computeTerrainElevation(75.75, 14.75) + 0.19);
+
+    // 3) Campfire Double-Course Perimeter Fieldstones (16 lower + 10 upper coping boulders around 70.65, 13.85)
+    var fCx = 70.65, fCz = 13.85, fY = computeTerrainElevation(fCx, fCz);
+    for (var fSt = 0; fSt < 16; fSt++) {
+      var fStA = (fSt / 16) * Math.PI * 2;
+      var fR = 0.57 + ((fSt % 3) - 1) * 0.015;
+      addDomeStone(
+        'fire-boulder-low-' + fSt,
+        fCx + Math.cos(fStA) * fR, fY + 0.08, fCz + Math.sin(fStA) * fR,
+        0.185 + (fSt % 2) * 0.025, (0.145 + (fSt % 3) * 0.018) * 1.08, 0.175
+      );
+    }
+    for (var fCp = 0; fCp < 10; fCp++) {
+      var fCpA = ((fCp + 0.5) / 10) * Math.PI * 2;
+      var fCR = 0.585 + ((fCp % 2) ? 0.018 : -0.012);
+      addDomeStone(
+        'fire-boulder-top-' + fCp,
+        fCx + Math.cos(fCpA) * fCR, fY + 0.205, fCz + Math.sin(fCpA) * fCR,
+        0.205 + (fCp % 3) * 0.015, (0.095 + (fCp % 2) * 0.022) * 1.08, 0.165
+      );
+    }
+
+    // 4) Twin NE Boulder Planter Rings (72.35, 10.55 & 73.55, 11.15)
+    var neRings = SCANNED_EXTERIOR_ZONES.fogueira.nePlanterBoulderRings;
+    for (var nrI = 0; nrI < neRings.length; nrI++) {
+      var nr = neRings[nrI];
+      var nrY = computeTerrainElevation(nr.x, nr.z);
+      addCylStone('ne-ring-bed-' + nrI, nr.x, nr.z, nr.diameterM * 0.44, nrY + 0.16);
+      for (var nrs = 0; nrs < 10; nrs++) {
+        var nra = (nrs / 10) * Math.PI * 2;
+        addDomeStone(
+          'ne-ring-stone-' + nrI + '-' + nrs,
+          nr.x + Math.cos(nra) * (nr.diameterM * 0.5), nrY + 0.08, nr.z + Math.sin(nra) * (nr.diameterM * 0.5),
+          0.15, 0.115 * 1.08, 0.145
+        );
+      }
+    }
+
+    // 5) Front Lawn Fieldstone Boulder (89.65, 35.05)
+    addDomeStone('front-lawn-boulder', 89.65, computeTerrainElevation(89.65, 35.05) + 0.12, 35.05, 0.28, 0.18, 0.24);
+
+    // 6) Bamboo Organ Bank Boulders, Carved River-Stone Sphere & Balanced River-Pebble Cairns
+    var sphBaseY = computeTerrainElevation(92.12, 37.14) - 0.02;
+    addDomeStone('organ-stone-sphere', 92.12, sphBaseY + 0.375, 37.14, 0.145, 0.135, 0.145);
+    var cairnBaseY = computeTerrainElevation(91.80, 37.08) + 0.01;
+    addDomeStone('organ-river-cairn', 91.80, cairnBaseY + 0.03, 37.08, 0.18, 0.38, 0.15);
+    var miniCairnY = computeTerrainElevation(93.04, 37.14) + 0.02;
+    addDomeStone('organ-mini-cairn', 93.04, miniCairnY + 0.01, 37.14, 0.10, 0.115, 0.09);
+    var organBankBoulders = [
+      [93.82, 38.06, 0.34, 0.22, 0.25],
+      [93.05, 37.96, 0.38, 0.25, 0.26],
+      [92.22, 37.84, 0.44, 0.28, 0.28],
+      [91.42, 37.68, 0.36, 0.23, 0.25]
+    ];
+    for (var obB = 0; obB < organBankBoulders.length; obB++) {
+      var bd = organBankBoulders[obB];
+      addDomeStone('organ-bank-boulder-' + obB, bd[0], computeTerrainElevation(bd[0], bd[1]) + bd[3] * 0.45, bd[1], bd[2], bd[3], bd[4]);
+    }
+
+    // 7) Expanded Front Courtyard Island Interior Rockery Boulders
+    var islRocks = [[96.95, 35.15, 0.34], [98.55, 35.75, 0.36], [99.15, 37.35, 0.38], [97.35, 38.65, 0.34]];
+    for (var ir = 0; ir < islRocks.length; ir++) {
+      var irk = islRocks[ir];
+      addDomeStone('island-rock-' + ir, irk[0], computeTerrainElevation(irk[0], irk[1]) + 0.34, irk[1], irk[2], 0.22, irk[2]);
+    }
+
+    // 8) East Drainage Cascade Basalt Boulders, NE Sandstone Garden Steps & East Drain Stone Bridge
+    for (var dc = 0; dc < 5; dc++) {
+      var dzC = 22.2 - dc * 1.42;
+      var dyC = computeTerrainElevation(95.74, dzC);
+      addDomeStone('drain-boulder-w-' + dc, 95.34, dyC + 0.12, dzC + 0.25, 0.22, 0.15, 0.24);
+      addDomeStone('drain-boulder-e-' + dc, 96.14, dyC + 0.10, dzC - 0.20, 0.20, 0.13, 0.22);
+    }
+    for (var npSt = 0; npSt < 3; npSt++) {
+      var nsW = fromHouseLocal(3.55 + npSt * 0.52, -6.95 + npSt * 0.22);
+      addObbStone('house-ne-step-' + npSt, nsW.x, nsW.z, 0.25, 0.525, HOUSE_YAW_RAD + 0.12, computeTerrainElevation(nsW.x, nsW.z) + 0.10);
+    }
+    var eBrW = fromHouseLocal(3.48, 0.32);
+    addObbStone('house-east-stone-bridge', eBrW.x, eBrW.z, 0.31, 0.42, HOUSE_YAW_RAD, computeTerrainElevation(eBrW.x, eBrW.z) + 0.10);
+
+    // 9) Lago de Pedra 18 Cut-Basalt Rim Coping Stones, 11 South Mortared Blocks & Ø 2.0m East Stone Peninsula
+    var pondRimY = computeTerrainElevation(94.6, 10.1);
+    for (var pCop = 0; pCop < 18; pCop++) {
+      var cpP = evalPondDContourGlobal((pCop + 0.5) / 18, -0.08);
+      var cpNext = evalPondDContourGlobal(Math.min(1, (pCop + 1.0) / 18), -0.08);
+      var cpYaw = Math.atan2(cpNext[1] - cpP[1], cpNext[0] - cpP[0]);
+      addObbStone('pond-coping-' + pCop, cpP[0], cpP[1], 0.26, 0.19, -cpYaw, pondRimY + 0.08);
+    }
+    for (var pBlkX = 0; pBlkX < 11; pBlkX++) {
+      addObbStone('pond-south-block-' + pBlkX, 95.35 + pBlkX * 0.62, 14.18, 0.28, 0.22, 0.03, pondRimY + 0.26);
+    }
+    var penCx = 102.05, penCz = 11.95, penR = 1.02;
+    for (var penS = 0; penS < 9; penS++) {
+      var penA = Math.PI * 0.52 + (penS / 8) * Math.PI * 0.96;
+      addObbStone('pond-peninsula-' + penS, penCx + Math.cos(penA) * penR, penCz + Math.sin(penA) * penR, 0.19, 0.20, -penA, pondRimY + 0.08);
+    }
+    addCylStone('pond-peninsula-core', penCx - 0.28, penCz, 0.72, pondRimY + 0.06);
+
+    // 10) West Walkway Shrine Stone Cap (80.15, 23.55), Depósito Golden Bedrock Slab (52.70, 16.00) & Garage Protruding Stone Water-Meter Box (104.725)
+    addObbStone('west-shrine-cap', 80.15, 23.55, 0.34, 0.31, 0.12, computeTerrainElevation(80.15, 23.55) + 0.87);
+    addObbStone('deposito-bedrock-slab', 52.70, 16.00, 0.475, 0.39, 0.25, computeTerrainElevation(52.80, 15.85) + 0.12);
+    var wmProf = computeRetainingWallRampProfile(104.6);
+    addObbStone('garage-water-meter-box', 104.725, wmProf.wallZ - 0.505, 0.53, 0.35, Math.atan2(5.95, 24.1), wmProf.rampY + 1.22);
+
+    cachedPhysicalStones = list;
+    return list;
+  }
+
+  /**
+   * Evaluate exact 3D top surface elevation of any physical stone/boulder/stone-bench at (wx, wz).
+   * Ensures amphibians (Sapo Cururu) & walkers land and rest ON TOP of stones rather than sinking inside.
+   */
+  function evaluateStonePhysicsAt(wx, wz, bodyRadius) {
+    var x = Number(wx) || 0, z = Number(wz) || 0;
+    var pad = Math.min(0.10, Math.max(0.03, Number(bodyRadius) || 0.08));
+    var bestY = -Infinity;
+    var bestId = null;
+
+    // A) Concentric Circular Stone Bench ('Banco Redondo de Pedras' around 69.85, 13.65, a in [0.320π, 0.845π])
+    var bCx = 69.85, bCz = 13.65;
+    var dxB = bCx - x, dzB = z - bCz;
+    var rB = Math.hypot(dxB, dzB);
+    if (rB >= 4.42 && rB <= 5.38 && dzB > 0) {
+      var angB = Math.atan2(dzB, dxB);
+      var a0B = 0.320 * Math.PI, a1B = 0.845 * Math.PI;
+      if (angB >= a0B - 0.02 && angB <= a1B + 0.02) {
+        var uB = clamp((angB - a0B) / (a1B - a0B), 0, 1);
+        var seatYB = 2.96 + 0.04 * Math.sin(Math.PI * uB) + 0.025;
+        bestY = seatYB;
+        bestId = 'circular-stone-bench';
+      }
+    }
+
+    // B) Individual 3D boulders, stone rings, coping blocks & slabs
+    var stones = getPhysicalStones();
+    for (var i = 0; i < stones.length; i++) {
+      var st = stones[i];
+      if (Math.abs(x - st.cx) > 1.35 || Math.abs(z - st.cz) > 1.35) continue;
+      if (st.shape === 'dome') {
+        var rxE = st.rx + pad * 0.30, rzE = st.rz + pad * 0.30;
+        var q = Math.hypot((x - st.cx) / rxE, (z - st.cz) / rzE);
+        if (q <= 0.98) {
+          // Flat crown plateau (q <= 0.44) prevents the Toad's belly/snout from clipping low-poly boulder apex facets!
+          var qEff = q <= 0.44 ? 0 : (q - 0.44) / 0.54;
+          var yDome = st.cy + st.ry * Math.sqrt(Math.max(0, 1 - qEff * qEff)) + 0.015;
+          if (yDome > bestY) {
+            bestY = yDome;
+            bestId = st.id;
+          }
+        }
+      } else if (st.shape === 'cylinder') {
+        if (Math.hypot(x - st.cx, z - st.cz) <= st.r + pad * 0.25) {
+          var yCyl = st.topY + 0.010;
+          if (yCyl > bestY) {
+            bestY = yCyl;
+            bestId = st.id;
+          }
+        }
+      } else if (st.shape === 'obb') {
+        var cO = Math.cos(st.yaw), sO = Math.sin(st.yaw);
+        var dxO = x - st.cx, dzO = z - st.cz;
+        var lxO = dxO * cO + dzO * sO, lzO = -dxO * sO + dzO * cO;
+        if (Math.abs(lxO) <= st.hx + pad * 0.25 && Math.abs(lzO) <= st.hz + pad * 0.25) {
+          var yBox = st.topY + 0.010;
+          if (yBox > bestY) {
+            bestY = yBox;
+            bestId = st.id;
+          }
+        }
+      }
+    }
+
+    return {
+      onStone: bestId !== null,
+      topY: bestId !== null ? Math.round(bestY * 1000) / 1000 : null,
+      stoneId: bestId
+    };
+  }
+
   /**
    * Resolve exact walkable floor elevation, eye height & active floor label for any walker state,
    * including all 3 floors of Casa A-Frame, connecting staircases, and all outdoor building doorways/decks.
    */
-  function resolveWalkerSurface(wState) {
-    var wx = Number(wState && wState.x) || 91.85;
-    var wz = Number(wState && wState.z) || 22.75;
-    var fl = Number(wState && wState.floorLevel) || 0;
-    var hl = toHouseLocal(wx, wz);
+  function sampleCubicBezierChain(segs, nSub) {
+    var out = [];
+    for (var s = 0; s < segs.length; s++) {
+      var sg = segs[s];
+      var p0 = sg[0], p1 = sg[1], p2 = sg[2], p3 = sg[3];
+      var kStart = (s === 0) ? 0 : 1;
+      for (var k = kStart; k <= nSub; k++) {
+        var t = k / nSub, mt = 1.0 - t;
+        var b0 = mt * mt * mt, b1 = 3 * mt * mt * t, b2 = 3 * mt * t * t, b3 = t * t * t;
+        out.push([
+          b0 * p0[0] + b1 * p1[0] + b2 * p2[0] + b3 * p3[0],
+          b0 * p0[1] + b1 * p1[1] + b2 * p2[1] + b3 * p3[1]
+        ]);
+      }
+    }
+    return out;
+  }
+
+  var cachedCourtyardIslandPoly = null;
+  function getCourtyardIslandPolygon() {
+    if (cachedCourtyardIslandPoly) return cachedCourtyardIslandPoly;
+    var pts = sampleCubicBezierChain(FRONT_COURTYARD_CURVES.islandBorder, 6);
+    if (pts.length > 1) pts.pop();
+    cachedCourtyardIslandPoly = pts;
+    return cachedCourtyardIslandPoly;
+  }
+
+  var cachedPondPolys = {};
+  function getPondContourPolygon(insetM) {
+    var key = Math.round((Number(insetM) || 0) * 1000);
+    if (cachedPondPolys[key]) return cachedPondPolys[key];
+    var ins = key / 1000;
+    var pts = [];
+    var nArc = 24;
+    for (var i = 0; i <= nArc; i++) {
+      pts.push(evalPondDContourGlobal(i / nArc, ins));
+    }
+    cachedPondPolys[key] = pts;
+    return pts;
+  }
+
+  function isInsidePondWaterBasin(wx, wz, insetM) {
+    var ins = Number.isFinite(Number(insetM)) ? Number(insetM) : 0.42;
+    if (wx < 94.8 || wx > 102.75 || wz < 5.8 || wz > 14.05) return false;
+    // Exclude the sculpted Ø 2.0m East Stone Peninsula Planter Alcove (102.05, 11.95)
+    if (Math.hypot(wx - 102.05, wz - 11.95) <= 1.06 || Math.hypot(wx - 101.77, wz - 11.95) <= 0.74) return false;
+    return isPointInPolygon(wx, wz, getPondContourPolygon(ins));
+  }
+
+  function pushOutOfPondWaterBasin(x, z, prevX, prevZ, radiusM) {
+    var r = Math.max(0.03, Number(radiusM) || 0.18);
+    var ins = Math.max(0.14, 0.40 - r * 0.55);
+    if (!isInsidePondWaterBasin(x, z, ins)) return null;
+    var poly = getPondContourPolygon(ins);
+    var bestX = prevX, bestZ = prevZ, bestD2 = Infinity;
+    for (var i = 0; i < poly.length; i++) {
+      var a = poly[i], b = poly[(i + 1) % poly.length];
+      var abx = b[0] - a[0], abz = b[1] - a[1];
+      var l2 = abx * abx + abz * abz;
+      var t = l2 > 1e-8 ? clamp(((x - a[0]) * abx + (z - a[1]) * abz) / l2, 0, 1) : 0;
+      var px = a[0] + abx * t, pz = a[1] + abz * t;
+      var d2 = (x - px) * (x - px) + (z - pz) * (z - pz);
+      if (d2 < bestD2) {
+        bestD2 = d2;
+        bestX = px;
+        bestZ = pz;
+      }
+    }
+    var dxOut = bestX - 99.1, dzOut = bestZ - 9.95;
+    var outL = Math.hypot(dxOut, dzOut) || 1;
+    return { x: bestX + (dxOut / outL) * 0.03, z: bestZ + (dzOut / outL) * 0.03 };
+  }
+
+  var cachedFrontPavedWestPts = null;
+  var cachedFrontPavedEastPts = null;
+  function isInsidePavedFrontCourtyard(wx, wz) {
+    if (wx < 93.30 || wx > 111.90 || wz < 29.85 || wz > 42.60) return false;
+    if (!cachedFrontPavedWestPts) {
+      cachedFrontPavedWestPts = [[94.35, 29.85], [94.28, 30.30], [94.22, 30.78]]
+        .concat(sampleCubicBezierChain(FRONT_COURTYARD_CURVES.westSBorder, 6));
+      cachedFrontPavedEastPts = sampleCubicBezierChain(FRONT_COURTYARD_CURVES.eastThroatBorder, 8);
+    }
+    function interpXAtZ(pts, tz) {
+      if (tz <= pts[0][1]) return pts[0][0];
+      var last = pts[pts.length - 1];
+      if (tz >= last[1]) return last[0];
+      for (var i = 0; i < pts.length - 1; i++) {
+        var z0 = pts[i][1], z1 = pts[i + 1][1];
+        if ((tz >= z0 && tz <= z1) || (tz >= z1 && tz <= z0)) {
+          var sp = (z1 - z0) || 1e-6;
+          return lerp(pts[i][0], pts[i + 1][0], clamp((tz - z0) / sp, 0, 1));
+        }
+      }
+      return last[0];
+    }
+    function interpZAtX(pts, tx) {
+      if (tx <= pts[0][0]) return pts[0][1];
+      var last = pts[pts.length - 1];
+      if (tx >= last[0]) return last[1];
+      for (var i = 0; i < pts.length - 1; i++) {
+        var x0 = pts[i][0], x1 = pts[i + 1][0];
+        if (tx >= x0 && tx <= x1) {
+          return lerp(pts[i][1], pts[i + 1][1], (tx - x0) / ((x1 - x0) || 1e-6));
+        }
+      }
+      return last[1];
+    }
+    // 1) Paved Front Courtyard throat strictly EAST of westSBorder curb (never on the green grass lawn X < westSBorder!)
+    if (wx <= 100.52 && wz >= 29.85 && wz <= 40.35) {
+      var xWestCurb = interpXAtZ(cachedFrontPavedWestPts, wz);
+      var xEastCurb = Math.min(100.52, interpXAtZ(cachedFrontPavedEastPts, wz));
+      if (wz >= 35.76) xWestCurb = Math.max(xWestCurb, 99.52);
+      if (wx >= xWestCurb - 0.04 && wx <= xEastCurb + 0.04) return true;
+    }
+    // 2) Paved Deep Cobblestone Garage Courtyard & NE Jasmine Triangle (X = 100.50 .. 111.85, North of Stone Car Ramp)
+    if (wx >= 100.46 && wx <= 111.88) {
+      var zNorthCurb = Math.min(
+        lerp(37.20, 39.73, clamp((wx - 101.60) / 10.25, 0, 1)),
+        interpZAtX(cachedFrontPavedEastPts, wx)
+      );
+      var rpG = computeRetainingWallRampProfile(wx);
+      if (wz >= zNorthCurb - 0.04 && wz <= rpG.rampNorthZ + 0.06) return true;
+    }
+    return false;
+  }
+
+  function computeCourtyardIslandSurfaceY(wx, wz) {
+    if (wx < 94.4 || wx > 101.8 || wz < 33.3 || wz > 40.5) return null;
+    var poly = getCourtyardIslandPolygon();
+    if (!isPointInPolygon(wx, wz, poly)) return null;
+    var dCenter = Math.hypot(wx - 97.90, wz - 37.10);
+    var uRad = clamp(dCenter / 2.85, 0, 1);
+    var moundLift = uRad < 0.52
+      ? lerp(0.24, 0.22, uRad / 0.52)
+      : lerp(0.22, 0.185, (uRad - 0.52) / 0.48);
+    var surfY = computeTerrainElevation(wx, wz) + moundLift + 0.010;
+    var accents = [
+      [96.95, 35.15, 0.34],
+      [98.55, 35.75, 0.36],
+      [99.15, 37.35, 0.38],
+      [97.35, 38.65, 0.34]
+    ];
+    for (var ia = 0; ia < accents.length; ia++) {
+      var ac = accents[ia];
+      var dA = Math.hypot(wx - ac[0], wz - ac[1]);
+      if (dA < ac[2]) {
+        var domeH = Math.sqrt(Math.max(0, 1 - (dA / ac[2]) * (dA / ac[2]))) * 0.22;
+        surfY = Math.max(surfY, computeTerrainElevation(ac[0], ac[1]) + 0.34 + domeH);
+      }
+    }
+    return surfY;
+  }
+
+  function computeFrontStepsAndPlazaY(wx, wz) {
+    if (wx < 93.2 || wx > 111.95 || wz < 29.8 || wz > 42.65) return null;
+    // 9 Curved Split-Sandstone Steps ('Caminho da Escada': Z=35.76 .. rp.rampNorthZ, flush with sloped stone car ramp!)
+    if (wz >= 35.72 && wz <= 39.66 && wx >= 93.92 && wx <= 96.36) {
+      var rp = computeRetainingWallRampProfile(wx);
+      var topZ = (rp && rp.rampNorthZ) ? rp.rampNorthZ : 39.46;
+      if (wz <= topZ + 0.02) {
+        var uSt = clamp((wz - 35.76) / Math.max(0.5, topZ - 35.76), 0, 0.9999);
+        var xWest = lerp(94.46, 94.14, uSt) - 0.20;
+        var xEast = lerp(96.18, 95.66, uSt) + 0.20;
+        if (wx >= xWest && wx <= xEast) {
+          var stepIdx = Math.min(8, Math.max(0, Math.floor(uSt * 9)));
+          var yS0 = computeTerrainElevation(wx, 35.62) + 0.068;
+          var yS1 = ((rp && Number.isFinite(rp.rampY)) ? rp.rampY : 7.22) + 0.068;
+          return lerp(yS0, yS1, (stepIdx + 1) / 9);
+        }
+      }
+    }
+    // Paved Front Courtyard & Deep Cobblestone Garage Courtyard (1:1 match with visual cobblestone quads so Kid's shoes NEVER sink!)
+    if (isInsidePavedFrontCourtyard(wx, wz) && evaluateStoneCarRampSurfaceY(wx, wz) === null) {
+      if (wx >= 100.48 && wx <= 111.88) {
+        var zGarN = lerp(37.20, 39.73, clamp((wx - 101.60) / 10.25, 0, 1));
+        var rpG = computeRetainingWallRampProfile(wx);
+        if (wz >= zGarN - 0.02 && wz <= rpG.rampNorthZ + 0.08) {
+          var uGar = clamp((wz - zGarN) / Math.max(0.20, rpG.rampNorthZ - zGarN), 0, 1);
+          return lerp(5.90, rpG.rampY, uGar) + 0.068;
+        }
+      }
+      return computeTerrainElevation(wx, wz) + 0.068;
+    }
+    return null;
+  }
+
+  function computeDomeGardenBedSurfaceY(wx, wz) {
+    var dx = wx - 100.15, dz = wz - 18.85;
+    var dist = Math.hypot(dx, dz);
+    if (dist < 1.44 || dist > 2.96) return null;
+    var ang = Math.atan2(dz, dx);
+    if (ang < 0) ang += Math.PI * 2;
+    var seg = (ang / (Math.PI * 2)) * 28;
+    if (seg >= 12.8 && seg <= 15.2) return null;
+    var lift = dist < 1.84 ? clamp((dist - 1.44) / 0.40, 0, 1) * 0.40 : 0.40;
+    return 2.46 + lift;
+  }
+
+  /**
+   * Exact 3D destination surface attachment elevation for planted trees, seedlings, freestanding
+   * or moved flowers/fruits, ground shadows, and 3D Move [M] raycasting.
+   * Preserves exact raw computeTerrainElevation(wx, wz) float identity on open orchard soil while
+   * lifting items onto raised islands, planter cushions, geodesic dome beds, steps, decks, patios & stones.
+   */
+  function computeSurfaceAttachmentY(wx, wz, opts) {
+    var x = Number(wx) || 0, z = Number(wz) || 0;
+    var rawY = (x < 2 || x > 119 || z < 0 || z > 60)
+      ? SURROUNDINGS_TOPOLOGY.computeElevation(x, z)
+      : computeTerrainElevation(x, z);
+    var bestY = rawY;
+    var walkerY = resolveWalkerSurface({
+      x: x,
+      z: z,
+      floorLevel: 0,
+      ignoreStones: Boolean(opts && opts.ignoreStones),
+      bodyRadius: 0.04,
+      rawFloat: true,
+      forPlantAttachment: true
+    }).y;
+    if (walkerY > bestY) bestY = walkerY;
+    var domeBedY = computeDomeGardenBedSurfaceY(x, z);
+    if (domeBedY !== null && domeBedY > bestY) bestY = domeBedY;
+    var islY = computeCourtyardIslandSurfaceY(x, z);
+    if (islY !== null) {
+      if (islY > bestY) bestY = islY;
+    } else {
+      var stepPlazaY = computeFrontStepsAndPlazaY(x, z);
+      if (stepPlazaY !== null && stepPlazaY > bestY) bestY = stepPlazaY;
+      else if (x >= 44 && x <= 114 && z >= 3 && z <= 45 && minDistanceToWalkways(x, z) <= 0.76) {
+        var walkPathY = rawY + 0.045;
+        if (walkPathY > bestY) bestY = walkPathY;
+      }
+    }
+    return bestY > rawY + 1e-6 ? bestY : rawY;
+  }
+
+  /**
+   * Unified 3D World Surface Abstraction (single source of truth for EVERY floor, deck, stone path,
+   * cobblestone plaza, ramp, stair, physical stone, and water body across the lot & Water World).
+   * Guarantees 1:1 visual-to-physics elevation so avatars' feet/shoes NEVER sink into floors or misclassify surfaces.
+   */
+  function evaluateSurfaceAt(wx, wz, floorLevel, opts) {
+    var x = Number.isFinite(Number(wx)) ? Number(wx) : 91.85;
+    var z = Number.isFinite(Number(wz)) ? Number(wz) : 22.75;
+    var fl = Number(floorLevel) || 0;
+    var o = opts || {};
+    var hl = toHouseLocal(x, z);
 
     // 2º Andar: Upstairs Mezzanine Loft, Dormers, South Sleeping Loft & Panoramic Lake Glass Balcony (y = 7.94 m)
     if (fl === 3) {
       var yF3 = 7.94;
-      // Descending the 95°-rotated Transverse Tansu Staircase (lz in [-1.22, -0.18], lx from +0.18 down to -2.62)
-      if (hl.lz >= -1.22 && hl.lz <= -0.18 && hl.lx >= -2.72 && hl.lx <= 0.24) {
-        var tDownTansu = clamp((hl.lx - (-2.62)) / 2.80, 0, 1);
-        yF3 = lerp(5.42, 7.94, tDownTansu);
+      var inTansu3 = (hl.lz >= -1.22 && hl.lz <= -0.18 && hl.lx >= -2.72 && hl.lx <= 0.24);
+      if (inTansu3) {
+        yF3 = lerp(5.42, 7.94, clamp((hl.lx - (-2.62)) / 2.80, 0, 1));
       }
       return {
-        y: Math.round(yF3 * 1000) / 1000,
-        eyeOffset: hl.lz < -6.12 ? 1.66 : 1.54, // comfortable loft headroom under A-Frame pine rafters
+        y: o.rawFloat ? yF3 : (Math.round(yF3 * 1000) / 1000),
+        eyeOffset: hl.lz < -6.12 ? 1.66 : 1.54,
         floorLevel: 3,
-        floorLabel: HOUSE_FLOOR_LABELS[3]
+        floorLabel: HOUSE_FLOOR_LABELS[3],
+        surfaceKind: inTansu3 ? 'stairs' : 'deck',
+        onPath: 1,
+        inWater: false
       };
     }
 
     // 1º Andar: Main Living (6x6m) + Panoramic Home Office (6x7m) + South Reading Terrace threshold (y = 5.42 m)
     if (fl === 2) {
       var yF2 = 5.42;
-      // Climbing UP the 95°-rotated Transverse Tansu Staircase (lz in [-1.22, -0.18], lx from -2.62 -> +0.18)
+      var kindF2 = 'deck';
       if (hl.lz >= -1.22 && hl.lz <= -0.18 && hl.lx >= -2.72 && hl.lx <= 0.24) {
-        var tUpTansu = clamp((hl.lx - (-2.62)) / 2.80, 0, 1);
-        yF2 = lerp(5.42, 7.94, tUpTansu);
+        yF2 = lerp(5.42, 7.94, clamp((hl.lx - (-2.62)) / 2.80, 0, 1));
+        kindF2 = 'stairs';
       } else if (hl.lx >= -3.02 && hl.lx <= -2.10 && hl.lz >= -4.60 && hl.lz <= -1.30) {
-        // Descending DOWN the West Porão Staircase (50cm parallel to West wall: lx in [-2.98, -2.14], lz from -1.36 -> -4.52!)
-        var tDownPorao = clamp((hl.lz - (-4.52)) / 3.16, 0, 1);
-        yF2 = lerp(2.44, 5.42, tDownPorao);
+        yF2 = lerp(2.44, 5.42, clamp((hl.lz - (-4.52)) / 3.16, 0, 1));
+        kindF2 = 'stairs';
       } else if (hl.lz > 6.44) {
-        yF2 = 5.44; // South Terracotta Reading Terrace flush with the South Sliding Glass Door
+        yF2 = lerp(5.42, 5.48, smoothstep(6.42, 6.56, hl.lz));
       }
       return {
-        y: Math.round(yF2 * 1000) / 1000,
+        y: o.rawFloat ? yF2 : (Math.round(yF2 * 1000) / 1000),
         eyeOffset: 1.66,
         floorLevel: 2,
-        floorLabel: HOUSE_FLOOR_LABELS[2]
+        floorLabel: HOUSE_FLOOR_LABELS[2],
+        surfaceKind: kindF2,
+        onPath: 1,
+        inWater: false
       };
     }
 
     // Subsolo / Porão: Lower Lake-Facing 6x7m Floor (y = 2.44 m)
     if (fl === 1) {
       var yF1 = 2.44;
-      // Climbing UP the West Porão Staircase (50cm parallel to West wall: lx in [-2.98, -2.14], lz from -4.52 -> -1.36!)
-      if (hl.lx >= -3.02 && hl.lx <= -2.10 && hl.lz >= -4.60 && hl.lz <= -1.24) {
-        var tUpPorao = clamp((hl.lz - (-4.52)) / 3.16, 0, 1);
-        yF1 = lerp(2.44, 5.42, tUpPorao);
+      var inPoraoSt1 = (hl.lx >= -3.02 && hl.lx <= -2.10 && hl.lz >= -4.60 && hl.lz <= -1.24);
+      if (inPoraoSt1) {
+        yF1 = lerp(2.44, 5.42, clamp((hl.lz - (-4.52)) / 3.16, 0, 1));
       }
       return {
-        y: Math.round(yF1 * 1000) / 1000,
+        y: o.rawFloat ? yF1 : (Math.round(yF1 * 1000) / 1000),
         eyeOffset: 1.66,
         floorLevel: 1,
-        floorLabel: HOUSE_FLOOR_LABELS[1]
+        floorLabel: HOUSE_FLOOR_LABELS[1],
+        surfaceKind: inPoraoSt1 ? 'stairs' : 'deck',
+        onPath: 1,
+        inWater: false
       };
     }
 
-    // Outdoor Terrain + Solid Door Thresholds & Raised Timber Decks (floorLevel = 0)
-    var baseY = computeTerrainElevation(wx, wz);
+    // Outdoor Terrain + Built Floors, Raised Decks, Stone Walkways, Paved Plazas, Ramps & Water Bodies (floorLevel = 0)
+    var rawTerrainY = (x < 2 || x > 119 || z < 0 || z > 60)
+      ? SURROUNDINGS_TOPOLOGY.computeElevation(x, z)
+      : computeTerrainElevation(x, z);
+    var baseY = rawTerrainY;
+    var sKind = 'grass';
+    var onPath = 0;
+    var onBuiltDeckOrFloor = false;
 
-    // 1) South Terracotta Reading Terrace of 6x6m House (flush 5.44 m threshold into South Sliding Door!)
-    if (Math.abs(hl.lx) <= 3.32 && hl.lz >= 6.42 && hl.lz <= 8.38) {
-      baseY = Math.max(baseY, 5.44);
+    // 0) Expanded Water World: Casinha -> Kayak S-Trail, Kayak Launch Dock, River Water, Basalt Dam & Salto Ledges
+    if ((x < 119 && z <= 4.8) || z < 0) {
+      var ww = evaluateWaterWorldSurfaceY(x, z);
+      if (ww !== null) {
+        var wb0 = evaluateWaterBodyPhysicsAt(x, z, o.bodyRadius || 0.08);
+        var wwKind = wb0.inWater ? 'water' : (x >= 51.0 && x <= 77.5 && z >= -29.5 ? 'stairs' : 'deck');
+        return {
+          y: o.rawFloat ? ww : (Math.round(ww * 1000) / 1000),
+          eyeOffset: 1.70,
+          floorLevel: 0,
+          floorLabel: HOUSE_FLOOR_LABELS[0],
+          surfaceKind: wwKind,
+          onPath: wb0.inWater ? 0 : 1,
+          inWater: wb0.inWater
+        };
+      }
     }
-    // 2) North Sandstone Forecourt Patio outside Subsolo Green French Doors (flush 2.44 m threshold!)
+
+    // 0b) Chaikin-Curved 3D Basalt & Rust-Flagstone Walkways (112 m² network drawn at +0.045..+0.048m above terrain!)
+    if (!o.forPlantAttachment && x >= 42.0 && x <= 114.0 && z >= 3.0 && z <= 45.0 && minDistanceToWalkways(x, z) <= 0.56) {
+      baseY = Math.max(baseY, rawTerrainY + 0.048);
+      sKind = 'path';
+      onPath = 1;
+    }
+
+    // 1) South Terracotta Herringbone Reading Terrace of 6x6m House (visual box top = hY + 0.080 = 5.480 m, tapering smoothly into 5.42 m door!)
+    if (Math.abs(hl.lx) <= 3.32 && hl.lz >= 6.42 && hl.lz <= 8.38) {
+      var terrTop = o.forPlantAttachment ? 5.44 : lerp(5.43, 5.48, smoothstep(6.42, 6.56, hl.lz));
+      baseY = Math.max(baseY, terrTop);
+      sKind = 'deck'; onPath = 1; onBuiltDeckOrFloor = true;
+    }
+    // 2) North Sandstone Forecourt Patio outside Subsolo Green French Doors (flush 2.44 m threshold!) + Iron Drainage Grate Bridge (95.64, 14.42 -> +0.12 m)
     if (Math.abs(hl.lx) <= 3.52 && hl.lz >= -8.30 && hl.lz <= -6.78) {
       baseY = 2.44;
+      sKind = 'path'; onPath = 1; onBuiltDeckOrFloor = true;
+    }
+    if (!o.forPlantAttachment && Math.abs(x - 95.64) <= 0.48 && Math.abs(z - 14.42) <= 0.47) {
+      baseY = Math.max(baseY, rawTerrainY + 0.12);
+      sKind = 'deck'; onPath = 1; onBuiltDeckOrFloor = true;
     }
     // 3) Ø 6,0 m Geodesic Dome West Vestibule & Interior Terracotta-Brick Mandala Floor (2.46 m)
-    var dDome = Math.hypot(wx - 100.15, wz - 18.85);
-    if (dDome <= 1.92 || (wx >= 96.45 && wx <= 98.45 && wz >= 18.30 && wz <= 19.40)) {
+    var dDome = Math.hypot(x - 100.15, z - 18.85);
+    if (dDome <= 1.92 || (x >= 96.45 && x <= 98.45 && z >= 18.30 && z <= 19.40)) {
       baseY = 2.46;
+      sKind = 'deck'; onPath = 1; onBuiltDeckOrFloor = true;
     }
-    // 4) Pergolado Weathered Wooden Plank Deck (103.3..107.45, 14.7..20.68 -> smooth step up to 2.64 m!)
-    if (wx >= 103.28 && wx <= 107.48 && wz >= 14.70 && wz <= 20.72) {
-      var stepMix = 1.0 - smoothstep(20.25, 20.72, wz);
-      baseY = lerp(Math.max(baseY, 2.44), 2.64, stepMix);
+    // 4) Pergolado Weathered Wooden Plank Deck (2.64 m) & Crushed-Basalt Transition Courtyard into Bambu & Redes (2.58 m!)
+    if (x >= 103.28 && x <= 107.48 && z >= 14.70 && z <= 20.72) {
+      var stepMix = 1.0 - smoothstep(20.25, 20.72, z);
+      var targetPergY = z < 15.30 ? 2.58 : 2.64;
+      baseY = lerp(Math.max(baseY, 2.44), targetPergY, stepMix);
+      sKind = 'deck'; onPath = 1; onBuiltDeckOrFloor = true;
     }
-    // 5) Bambu & Redes Rotated Wooden Plank Deck + Hammock-Net Pit + Waterfront Boardwalk + NW Stairs (bCx=105.0, bCz=10.0, bYaw=0.05)
-    var bLoc = toBambooLocal(wx, wz);
+    // 5) Bambu & Redes Rotated Wooden Plank Deck + Hammock-Net Pit + Cantilevered Waterfront Boardwalk + NW Stairs (bCx=105.0, bCz=10.0, bYaw=0.05)
+    var bLoc = toBambooLocal(x, z);
     if (bLoc.lx >= -3.68 && bLoc.lx <= 2.74 && bLoc.lz >= -4.64 && bLoc.lz <= 4.64) {
       if (bLoc.lx >= -2.52) {
-        // Main wooden deck top is 2.40 + 0.28 = 2.68 m
         baseY = 2.68;
-        // Embedded Square Hammock-Net Lounge Pit (frame rim top 2.84 m, taut net surface 2.76 m!)
         if (bLoc.lx >= -2.14 && bLoc.lx <= 0.04 && bLoc.lz >= 1.10 && bLoc.lz <= 3.60) {
           var insideNet = (bLoc.lx > -1.96 && bLoc.lx < -0.14 && bLoc.lz > 1.28 && bLoc.lz < 3.42);
           if (insideNet) {
@@ -678,47 +1205,129 @@
             baseY = 2.84;
           }
         }
+        sKind = 'deck'; onPath = 1; onBuiltDeckOrFloor = true;
       } else if (bLoc.lz >= -2.02 && bLoc.lz <= 1.62 && bLoc.lx >= -3.40) {
-        // Low waterfront boardwalk dock (2.43 m)
         baseY = 2.43;
+        sKind = 'deck'; onPath = 1; onBuiltDeckOrFloor = true;
       } else if (bLoc.lz >= -4.08 && bLoc.lz <= -3.02) {
-        // NW sloped wooden stairs descending cleanly from 2.68 m deck down to 2.42 m lakeside path
         var stMix = smoothstep(-3.60, -2.52, bLoc.lx);
         baseY = lerp(2.42, 2.68, stMix);
+        sKind = 'stairs'; onPath = 1; onBuiltDeckOrFloor = true;
       }
     }
     // 6) 5,0 m-Tall Ateliê Concrete Workshop Floor, Connected Walk-In NW Alcove & Covered Front Apron (63.75, 10.9, yaw 0.475 -> flat 2.44 m!)
-    var shop = buildingLocal(SCANNED_ATELIE, wx, wz);
+    var shop = buildingLocal(SCANNED_ATELIE, x, z);
     if ((shop.x >= -3.72 && shop.x <= 4.88 && Math.abs(shop.z) <= 3.88) ||
         (shop.x >= -6.28 && shop.x < -3.72 && shop.z >= -3.62 && shop.z <= 0.12)) {
       baseY = 2.44;
+      sKind = 'deck'; onPath = 1; onBuiltDeckOrFloor = true;
     }
     // 6b) Casinha Open Hall, Kitchen, Laundry Deck & West Cobblestone Patio (79.35, 9.75, yaw 0.066)
-    var cottage = buildingLocal(SCANNED_EXTERIOR_ZONES.casinha, wx, wz);
+    var cottage = buildingLocal(SCANNED_EXTERIOR_ZONES.casinha, x, z);
     if (insideCasinha(cottage)) {
       baseY = cottage.z > 0.35 && cottage.x < 1.65 ? 2.44 : 2.448;
+      sKind = 'deck'; onPath = 1; onBuiltDeckOrFloor = true;
     } else if (cottage.x >= -5.85 && cottage.x < -4.10 && Math.abs(cottage.z) <= 3.85) {
       baseY = 2.44;
+      sKind = 'path'; onPath = 1; onBuiltDeckOrFloor = true;
     }
     // 6c) Ø 5,04 m Circolozao / Domo de Telhas Interior Floor & 28.0° ESE 180° U-Scroll Portal Threshold (66.00, 22.55 -> 3.35 m!)
-    var dTileDome = Math.hypot(wx - 66.00, wz - 22.55);
-    var angTileSurf = (Math.atan2(wz - 22.55, wx - 66.00) * 180 / Math.PI + 360) % 360;
+    var dTileDome = Math.hypot(x - 66.00, z - 22.55);
+    var angTileSurf = (Math.atan2(z - 22.55, x - 66.00) * 180 / Math.PI + 360) % 360;
     var diffTileSurf = Math.abs(((angTileSurf - 28.0 + 540) % 360) - 180);
     if (dTileDome <= 2.30 || (dTileDome <= 2.92 && diffTileSurf <= 13.0)) {
       baseY = 3.35;
+      sKind = 'deck'; onPath = 1; onBuiltDeckOrFloor = true;
     }
     // 7) Stone-Paved Car Driveway Ramp ('rampa de pedras rente ao muro', 5.90 m -> 8.60 m -> 8.90 m upper street!)
-    var rampWalkY = evaluateStoneCarRampSurfaceY(wx, wz);
+    var rampWalkY = evaluateStoneCarRampSurfaceY(x, z);
     if (rampWalkY !== null) {
       baseY = rampWalkY + 0.068;
+      sKind = 'stairs'; onPath = 1; onBuiltDeckOrFloor = true;
+    }
+    // 7b) Courtyard Flower & Rockery Island ('Ilha/Escada'), 9 Curved Front Sandstone Steps & Paved Garage/Courtyard Cobblestones!
+    var walkIslY = computeCourtyardIslandSurfaceY(x, z);
+    if (walkIslY !== null && walkIslY > baseY) {
+      baseY = walkIslY;
+      sKind = 'grass'; onPath = 0;
+    } else {
+      var walkStairPlazaY = computeFrontStepsAndPlazaY(x, z);
+      if (walkStairPlazaY !== null && walkStairPlazaY > baseY) {
+        baseY = walkStairPlazaY;
+        var inStairBand = (z >= 35.72 && z <= 39.66 && x >= 93.92 && x <= 96.36);
+        sKind = inStairBand ? 'stairs' : 'path';
+        onPath = 1;
+        onBuiltDeckOrFloor = true;
+      }
+    }
+    // 7c) Basalt Garage Retaining Wall Stone Coping & Flush Upper-Terrace Shoulder (shA0..shB0) + SW Dry-Stone Retaining Wall Coping:
+    //     Eliminates the 1.8m terrain-grid offset trench right behind both retaining walls so upper-terrace walking & crest edging match visual geometry 1:1!
+    if (!o.forPlantAttachment && x >= 88.0 && x <= 112.15) {
+      var wpSurf = computeRetainingWallRampProfile(x);
+      if (z >= wpSurf.wallFrontZ + 0.02 && z <= wpSurf.wallZ + 0.26) {
+        if (wpSurf.wallTopY > baseY) {
+          baseY = wpSurf.wallTopY;
+          sKind = 'path'; onPath = 1; onBuiltDeckOrFloor = true;
+        }
+      } else if (z > wpSurf.wallZ + 0.26 && z <= wpSurf.wallZ + 1.68) {
+        var uShSurf = clamp((z - (wpSurf.wallZ + 0.26)) / 1.42, 0, 1);
+        var shSouthY = Math.max(wpSurf.wallTopY - 0.02, computeTerrainElevation(x, wpSurf.wallZ + 1.68));
+        var shY = lerp(wpSurf.wallTopY - 0.03, shSouthY, uShSurf);
+        if (shY > baseY) {
+          baseY = shY;
+        }
+      }
+    }
+    if (!o.forPlantAttachment && x >= 42.0 && x <= 61.85) {
+      var swWallSurfZ = x < 57.2 ? lerp(16.72, 16.88, clamp((x - 42.0) / 15.2, 0, 1)) : 16.88;
+      if (z >= swWallSurfZ + 0.02 && z <= 18.45 && baseY < 3.35) {
+        baseY = 3.35;
+        if (z <= swWallSurfZ + 0.34) {
+          sKind = 'path'; onPath = 1; onBuiltDeckOrFloor = true;
+        }
+      }
+    }
+    // 8) Physical 3D Boulders, Rockery Stones, Campfire Perimeter Stones, Coping Blocks & Circular Stone Bench!
+    var onPhysicalStone = false;
+    if (!o.ignoreStones) {
+      var stoneSurf = evaluateStonePhysicsAt(x, z, o.bodyRadius || 0.08);
+      if (stoneSurf.onStone && stoneSurf.topY > baseY) {
+        baseY = stoneSurf.topY;
+        onPhysicalStone = true;
+        sKind = 'path'; onPath = 1;
+      } else if (stoneSurf.onStone) {
+        onPhysicalStone = true;
+      }
+    }
+    // 9) Lago de Pedra wet D-stadium water basin (strictly outside physical stones AND outside cantilevered Bambu wooden boardwalk!)
+    var inPondWater = false;
+    if (!onPhysicalStone && !onBuiltDeckOrFloor && isInsidePondWaterBasin(x, z, 0.42)) {
+      var pondWaterSurfY = computeTerrainElevation(94.6, 10.1) - 0.24;
+      baseY = Math.min(baseY, pondWaterSurfY - 0.36);
+      sKind = 'water'; onPath = 0; inPondWater = true;
     }
 
     return {
-      y: Math.round(baseY * 1000) / 1000,
+      y: o.rawFloat ? baseY : (Math.round(baseY * 1000) / 1000),
       eyeOffset: 1.70,
       floorLevel: 0,
-      floorLabel: HOUSE_FLOOR_LABELS[0]
+      floorLabel: HOUSE_FLOOR_LABELS[0],
+      surfaceKind: sKind,
+      onPath: onPath,
+      inWater: inPondWater
     };
+  }
+
+  function resolveWalkerSurface(wState) {
+    var wx = Number(wState && wState.x) || 91.85;
+    var wz = Number(wState && wState.z) || 22.75;
+    var fl = Number(wState && wState.floorLevel) || 0;
+    return evaluateSurfaceAt(wx, wz, fl, {
+      ignoreStones: Boolean(wState && wState.ignoreStones),
+      bodyRadius: (wState && wState.bodyRadius) || 0.08,
+      rawFloat: Boolean(wState && wState.rawFloat),
+      forPlantAttachment: Boolean(wState && wState.forPlantAttachment)
+    });
   }
 
   // Exact rotated local coordinate helper for Bambu & Redes pavilion (bCx=105.0, bCz=10.0, bYaw=0.05)
@@ -814,14 +1423,18 @@
   }
 
   /**
-   * 4-way edge/drop-off detector for grounded anthropodes (decks, stairs, balconies, pond bank).
+   * 8-way edge/drop-off detector for grounded anthropodes (decks, stairs, balconies, pond bank, dam crest).
    */
   function detectDropEdge(wx, wz, floorLevel, bodyRadius) {
     var fl = Number(floorLevel) || 0;
     var r = Math.max(0.04, Number(bodyRadius) || 0.22);
-    var probe = r + 0.20;
+    var probe = r + 0.22;
     var curY = resolveWalkerSurface({ x: wx, z: wz, floorLevel: fl }).y;
-    var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    var dDiag = Math.SQRT1_2;
+    var dirs = [
+      [1, 0], [-1, 0], [0, 1], [0, -1],
+      [dDiag, dDiag], [-dDiag, dDiag], [dDiag, -dDiag], [-dDiag, -dDiag]
+    ];
     var maxDrop = 0, edgeX = 0, edgeZ = 0;
     for (var i = 0; i < dirs.length; i++) {
       var px = wx + dirs[i][0] * probe;
@@ -843,6 +1456,379 @@
     };
   }
 
+  // Exact tread yaw matching addBox's local +Z rotation: (lx*cosR - lz*sinR, lx*sinR + lz*cosR)
+  function computeTrailSegmentYaw(dx, dz) {
+    return Math.atan2(-dx, dz);
+  }
+
+  /**
+   * Classifies ground height change across a single walk step into flat, smooth step-up,
+   * agile hop-up, smooth grounded step-down, or real airborne edge fall.
+   */
+  function classifyStepTransition(floorDiff, opts) {
+    var d = Number(floorDiff) || 0;
+    var o = opts || {};
+    var isAirborne = Boolean(o.isAirborne);
+    var hopReady = o.hopReady !== false;
+    var isNorthTrail = Boolean(o.isNorthTrail);
+    if (isAirborne && d < -0.04) {
+      return { kind: 'edge-fall', keepGrounded: false, hopVy: 0, stepDownDip: 0, kneeLift: 0, fallStartVy: Math.min(Number(o.currentVy) || 0, -0.15) };
+    }
+    if (d > 0.03) {
+      var maxClimb = isNorthTrail ? 1.25 : 0.48;
+      if (d > maxClimb && !isAirborne) {
+        return { kind: 'blocked', keepGrounded: true, hopVy: 0, stepDownDip: 0, kneeLift: 0, fallStartVy: 0 };
+      }
+      if (d > 0.34 && d <= maxClimb && hopReady && !isAirborne) {
+        return { kind: 'hop-up', keepGrounded: false, hopVy: Math.max(2.9, Math.min(3.85, 2.25 + d * 3.1)), stepDownDip: 0, kneeLift: 0.95, fallStartVy: 0 };
+      }
+      return { kind: 'step-up', keepGrounded: true, hopVy: 0, stepDownDip: 0, kneeLift: clamp(d / 0.22, 0.32, 1.0), fallStartVy: 0 };
+    }
+    if (d < -0.42) {
+      return { kind: 'edge-fall', keepGrounded: false, hopVy: 0, stepDownDip: 0, kneeLift: 0, fallStartVy: Math.min(Number(o.currentVy) || 0, -0.45) };
+    }
+    if (d < -0.03) {
+      return { kind: 'step-down', keepGrounded: true, hopVy: 0, stepDownDip: clamp(Math.abs(d) / 0.38, 0.16, 0.46), kneeLift: clamp(Math.abs(d) / 0.30, 0.15, 0.45), fallStartVy: 0 };
+    }
+    return { kind: 'flat', keepGrounded: true, hopVy: 0, stepDownDip: 0, kneeLift: 0, fallStartVy: 0 };
+  }
+
+  /**
+   * Pure double-tap W (or ArrowUp) sprint state machine (<= 340 ms tap window, hold second tap to keep running).
+   */
+  function updateDoubleTapSprint(tapState, eventType, code, nowMs, isRepeat) {
+    var st = tapState || { active: false, lastWDownMs: -99999, wHeld: false, upHeld: false };
+    var now = Number(nowMs) || 0;
+    var isFwd = (code === 'KeyW' || code === 'ArrowUp');
+    if (!isFwd) return st;
+    if (eventType === 'keydown') {
+      if (code === 'KeyW') st.wHeld = true;
+      if (code === 'ArrowUp') st.upHeld = true;
+      if (!isRepeat) {
+        var delta = now - st.lastWDownMs;
+        if (delta > 0 && delta <= 340) {
+          st.active = true;
+        }
+        st.lastWDownMs = now;
+      }
+    } else if (eventType === 'keyup') {
+      if (code === 'KeyW') st.wHeld = false;
+      if (code === 'ArrowUp') st.upHeld = false;
+      if (!st.wHeld && !st.upHeld) {
+        st.active = false;
+      }
+    } else if (eventType === 'reset') {
+      st.active = false;
+      st.wHeld = false;
+      st.upHeld = false;
+    }
+    return st;
+  }
+
+  /**
+   * Pure hover-cape glide physics & stamina controller (double-Space / airborne Space deploys cape!).
+   * Caps sink rate gently (~ -1.55 m/s), adds subtle forward tailwind boost (+28%), and recharges on landing.
+   */
+  function stepHoverCapePhysics(cape, dtSec, input) {
+    var c = cape || { active: false, energy: 1.0, maxDurationSec: 3.6, rechargeRate: 0.9, glideBlend: 0, wavePhase: 0 };
+    var dt = Math.max(0, Math.min(0.1, Number(dtSec) || 0));
+    var inp = input || {};
+    var airborne = Boolean(inp.airborne);
+    var vy = Number(inp.vy) || 0;
+    var grav = Number(inp.gravity) || 11.5;
+    var deployedNow = false;
+
+    if (inp.togglePressed) {
+      if (c.active) {
+        c.active = false;
+      } else if ((airborne || inp.inWindup) && c.energy > 0.12) {
+        c.active = true;
+        vy = Math.max(vy, 1.05);
+        deployedNow = true;
+      }
+    }
+
+    if (!airborne && !inp.inWindup) {
+      c.active = false;
+      c.energy = Math.min(1.0, c.energy + dt * (c.rechargeRate || 0.9));
+    } else if (c.active) {
+      c.energy = Math.max(0.0, c.energy - dt / Math.max(0.5, c.maxDurationSec || 3.6));
+      if (c.energy <= 0.001) {
+        c.active = false;
+        c.swoopEnergy = 0;
+      } else {
+        var pitchR = Number.isFinite(Number(inp.pitchRad)) ? Number(inp.pitchRad) : 0;
+        if (!Number.isFinite(c.swoopEnergy)) c.swoopEnergy = 0;
+        // Aerodynamic pitch-dive swoop & pull-up flare!
+        if (pitchR < -0.14) {
+          var diveFrac = clamp((-pitchR - 0.14) / 0.85, 0, 1);
+          c.swoopEnergy = Math.min(1.0, c.swoopEnergy + diveFrac * dt * 1.65);
+          var diveSink = lerp(-1.55, -3.25, diveFrac);
+          vy = Math.max(diveSink, vy - grav * (0.24 + diveFrac * 0.42) * dt);
+        } else if (pitchR > 0.10 && c.swoopEnergy > 0.04) {
+          var flareFrac = clamp((pitchR - 0.10) / 0.75, 0, 1);
+          var liftImpulse = Math.min(c.swoopEnergy, flareFrac * dt * 2.25);
+          c.swoopEnergy = Math.max(0, c.swoopEnergy - liftImpulse);
+          vy = Math.min(2.65, vy + liftImpulse * 6.8);
+        } else {
+          c.swoopEnergy = Math.max(0, c.swoopEnergy - dt * 0.35);
+          // Gentle buoyant glider gravity + smooth terminal sink cap (~ -1.55 m/s)
+          var glideGrav = grav * 0.22;
+          if (vy < -1.55) {
+            vy = vy + (-1.55 - vy) * Math.min(1, dt * 10.0);
+            if (vy < -1.55) vy = Math.min(-1.55, vy);
+          } else {
+            vy = Math.max(-1.55, vy - glideGrav * dt);
+          }
+        }
+      }
+    }
+
+    if (!c.active) c.swoopEnergy = 0;
+    var targetBlend = c.active ? 1.0 : 0.0;
+    c.glideBlend += (targetBlend - c.glideBlend) * Math.min(1, dt * (c.active ? 11.0 : 8.0));
+    if (c.glideBlend < 0.004 && !c.active) c.glideBlend = 0;
+    var swoopMult = c.active ? (1.28 + (Number(c.swoopEnergy) || 0) * 0.38) : 1.0;
+    c.wavePhase += dt * (c.active ? (8.5 + (Number(c.swoopEnergy) || 0) * 4.5) : 2.0);
+    return {
+      vy: vy,
+      gliding: c.active,
+      deployedNow: deployedNow,
+      speedMultiplier: swoopMult,
+      swoopEnergy: Number(c.swoopEnergy) || 0,
+      energy: c.energy
+    };
+  }
+
+  /**
+   * Pure 3D aerodynamic flight physics engine for flying creatures (Toucan, Butterfly, Bee, Spirit).
+   * Integrates smooth 3D momentum, air drag coasting, pitch-coupled dive/swoop acceleration & pull-up lift,
+   * soft 28m altitude cushion, and dynamic banking (roll) & pitch angles.
+   */
+  function stepFlightDynamics(flightState, dtSec, input) {
+    var st = flightState || {
+      vx: 0, vy: 0, vz: 0,
+      swoopBoost: 0,
+      bankRad: 0,
+      pitchRad: 0,
+      bounceVx: 0, bounceVy: 0, bounceVz: 0,
+      bounceCooldownSec: 0,
+      bounceRollImpulse: 0,
+      lastYawRad: null
+    };
+    var dt = Math.max(0, Math.min(0.1, Number(dtSec) || 0));
+    var inp = input || {};
+    var yaw = Number(inp.yawRad) || 0;
+    var lookPitch = clamp(Number(inp.pitchRad) || 0, -1.35, 1.35);
+    var fwd = clamp(Number(inp.forward) || 0, -1, 1);
+    var str = clamp(Number(inp.strafe) || 0, -1, 1);
+    var vert = clamp(Number(inp.vertical) || 0, -1, 1);
+    var baseSpeed = Math.max(0.4, Number(inp.speed) || 5.8);
+    var maxAlt = Math.max(15.0, Number(inp.maxAltitudeM) || 28.0);
+    var curAlt = Number(inp.altitudeM) || 0;
+    var minAlt = Number.isFinite(Number(inp.minAltitudeM)) ? Number(inp.minAltitudeM) : 0;
+
+    var yawRate = 0;
+    if (st.lastYawRad !== null && dt > 1e-4) {
+      var dYaw = yaw - st.lastYawRad;
+      while (dYaw > Math.PI) dYaw -= Math.PI * 2;
+      while (dYaw < -Math.PI) dYaw += Math.PI * 2;
+      yawRate = clamp(dYaw / dt, -6.0, 6.0);
+    }
+    st.lastYawRad = yaw;
+
+    if (st.bounceCooldownSec > 0) st.bounceCooldownSec = Math.max(0, st.bounceCooldownSec - dt);
+    if (Math.abs(st.bounceRollImpulse) > 0.001) {
+      st.bounceRollImpulse *= Math.exp(-7.5 * dt);
+      if (Math.abs(st.bounceRollImpulse) < 0.002) st.bounceRollImpulse = 0;
+    }
+
+    var mag = Math.hypot(fwd, str);
+    var nFwd = mag > 1 ? fwd / mag : fwd;
+    var nStr = mag > 1 ? str / mag : str;
+
+    // Aerodynamic swoop: diving forward builds airspeed bonus; pitching up converts swoop energy into extra lift!
+    if (nFwd > 0.15 && lookPitch < -0.14) {
+      var diveAmt = clamp((-lookPitch - 0.14) / 0.85, 0, 1) * nFwd;
+      st.swoopBoost = Math.min(0.40, (st.swoopBoost || 0) + diveAmt * dt * 0.72);
+    } else if (nFwd > 0.1 && lookPitch > 0.12 && (st.swoopBoost || 0) > 0.01) {
+      st.swoopBoost = Math.max(0, st.swoopBoost - dt * 0.32);
+    } else {
+      st.swoopBoost = Math.max(0, (st.swoopBoost || 0) - dt * 0.24);
+    }
+
+    var effSpeed = baseSpeed * (1.0 + (st.swoopBoost || 0));
+    var sinY = Math.sin(yaw), cosY = Math.cos(yaw);
+    var pitchCos = lerp(1.0, Math.cos(lookPitch), Math.max(0, nFwd) * 0.42);
+    var wantVx = (sinY * nFwd * pitchCos + cosY * nStr) * effSpeed;
+    var wantVz = (-cosY * nFwd * pitchCos + sinY * nStr) * effSpeed;
+
+    // Vertical thrust combines Space/Shift active wing-flap + pitch-coupled 3D flight along gaze when flying forward!
+    var pitchClimbVy = (nFwd > 0.05) ? (Math.sin(lookPitch) * effSpeed * 0.62 * nFwd) : 0;
+    var activeFlapVy = vert > 0 ? (5.4 * vert) : (vert < 0 ? (5.2 * vert) : 0);
+    var flareBonusVy = (nFwd > 0.1 && lookPitch > 0.14 && st.swoopBoost > 0.02) ? (st.swoopBoost * 3.2) : 0;
+    var wantVy = activeFlapVy + pitchClimbVy + flareBonusVy;
+
+    // Soft aerodynamic sky cushion near maxAlt (28m) so flight never hits a harsh invisible ceiling
+    if (curAlt > maxAlt - 2.5 && wantVy > 0) {
+      var ceilFrac = clamp((maxAlt - curAlt) / 2.5, 0, 1);
+      wantVy *= ceilFrac;
+    }
+
+    var hasHorizInput = mag > 0.02;
+    var hasVertInput = Math.abs(vert) > 0.02 || Math.abs(pitchClimbVy) > 0.08;
+    var accelH = hasHorizInput ? (1.0 - Math.exp(-9.2 * dt)) : (1.0 - Math.exp(-5.2 * dt));
+    var accelV = hasVertInput ? (1.0 - Math.exp(-8.6 * dt)) : (1.0 - Math.exp(-6.0 * dt));
+    st.vx += (wantVx - st.vx) * accelH;
+    st.vz += (wantVz - st.vz) * accelH;
+    st.vy += (wantVy - st.vy) * accelV;
+
+    // Decay any active 3D elastic obstacle bounce velocity smoothly
+    var bDecay = Math.exp(-6.4 * dt);
+    st.bounceVx *= bDecay;
+    st.bounceVy *= bDecay;
+    st.bounceVz *= bDecay;
+    if (Math.hypot(st.bounceVx, st.bounceVy, st.bounceVz) < 0.02) {
+      st.bounceVx = 0; st.bounceVy = 0; st.bounceVz = 0;
+    }
+
+    if (!hasHorizInput && Math.hypot(st.vx, st.vz) < 0.02) { st.vx = 0; st.vz = 0; }
+    if (!hasVertInput && Math.abs(st.vy) < 0.02) { st.vy = 0; }
+
+    var totalVx = st.vx + st.bounceVx;
+    var totalVy = st.vy + st.bounceVy;
+    var totalVz = st.vz + st.bounceVz;
+    var nextAlt = clamp(curAlt + totalVy * dt, minAlt, maxAlt);
+    if ((nextAlt <= minAlt && totalVy < 0) || (nextAlt >= maxAlt && totalVy > 0)) {
+      st.vy = 0;
+      st.bounceVy = 0;
+      totalVy = 0;
+    }
+
+    // Smooth aerodynamic roll (banking into turns & strafes) and nose pitch
+    var hSpd = Math.hypot(totalVx, totalVz);
+    var speedFactor = clamp(hSpd / Math.max(1.2, baseSpeed), 0.15, 1.35);
+    var targetBank = clamp((-yawRate * 0.32 * speedFactor) - (nStr * 0.28) + st.bounceRollImpulse, -0.68, 0.68);
+    var targetPitch = clamp(Math.atan2(totalVy, Math.max(1.6, hSpd)) * 0.72, -0.56, 0.56);
+    var tiltBlend = 1.0 - Math.exp(-10.5 * dt);
+    st.bankRad += (targetBank - st.bankRad) * tiltBlend;
+    st.pitchRad += (targetPitch - st.pitchRad) * tiltBlend;
+
+    return {
+      dx: totalVx * dt,
+      dz: totalVz * dt,
+      nextAltitudeM: nextAlt,
+      vx: totalVx,
+      vy: totalVy,
+      vz: totalVz,
+      speed: Math.hypot(totalVx, totalVy, totalVz),
+      bankRad: st.bankRad,
+      pitchRad: st.pitchRad,
+      swoopBoost: st.swoopBoost,
+      coasting: !hasHorizInput && !hasVertInput && (Math.hypot(totalVx, totalVy, totalVz) > 0.03)
+    };
+  }
+
+  /**
+   * Pure 3D elastic obstacle bounce & tangential deflection solver.
+   * Reflects incoming 3D velocity across the obstacle's 3D outward unit normal with material-specific
+   * restitution (springy leafy tree canopies, resilient tree trunks, architectural domes/columns, stone walls)
+   * while preserving smooth tangential sliding at grazing angles.
+   */
+  function computeObstacleBounce(vel, collision, opts) {
+    var v = vel || {};
+    var col = collision || {};
+    var o = opts || {};
+    var vx = Number(v.vx) || 0, vy = Number(v.vy) || 0, vz = Number(v.vz) || 0;
+    if (!col.hitWall) {
+      return { bounced: false, vx: vx, vy: vy, vz: vz, impactSpeed: 0, yawDelta: 0, rollImpulse: 0, hitKind: 'none' };
+    }
+    var nx = Number(col.normalX) || 0, ny = Number(col.normalY) || 0, nz = Number(col.normalZ) || 0;
+    var nLen = Math.hypot(nx, ny, nz);
+    if (nLen < 1e-5) {
+      return { bounced: false, vx: vx, vy: vy, vz: vz, impactSpeed: 0, yawDelta: 0, rollImpulse: 0, hitKind: col.hitKind || 'wall' };
+    }
+    nx /= nLen; ny /= nLen; nz /= nLen;
+
+    var speed = Math.hypot(vx, vy, vz);
+    var vDotN = vx * nx + vy * ny + vz * nz;
+    var inwardSpeed = -vDotN;
+    var kind = col.hitKind || 'wall';
+    var isDynamicMode = Boolean(o.isFlying || o.isGliding || o.isAirborne || o.isSprinting);
+    var cosImpact = speed > 1e-4 ? clamp(inwardSpeed / speed, -1, 1) : 0;
+
+    // Gentle oblique walking along an indoor wall should slide smoothly without kicking the player backward,
+    // whereas flying, gliding, jumping, sprinting, tree-canopy hits, or direct head-on impacts trigger crisp elastic bounce!
+    var minTriggerVn = (kind === 'tree-canopy') ? 0.15
+      : (o.isFlying || o.isGliding) ? 0.30
+      : (o.isAirborne) ? 0.45
+      : (o.isSprinting) ? 0.85
+      : 1.85;
+    if (inwardSpeed < minTriggerVn && !(isDynamicMode && kind === 'tree-canopy')) {
+      if (vDotN < 0) {
+        vx -= vDotN * nx;
+        vy -= vDotN * ny;
+        vz -= vDotN * nz;
+      }
+      return { bounced: false, vx: vx, vy: vy, vz: vz, impactSpeed: Math.max(0, inwardSpeed), yawDelta: 0, rollImpulse: 0, hitKind: kind };
+    }
+
+    var defaultRest = kind === 'tree-canopy' ? 0.66
+      : kind === 'tree-trunk' ? 0.50
+      : (kind === 'dome' || kind === 'column' || kind === 'prop') ? 0.46
+      : ((o.isFlying || o.isGliding) ? 0.48 : 0.38);
+    var baseRest = Number.isFinite(Number(col.restitution)) ? clamp(Number(col.restitution), 0.15, 0.92) : defaultRest;
+    var restitution = (o.isFlying || o.isGliding) ? Math.max(baseRest, defaultRest) : baseRest;
+    var tangKeep = kind === 'tree-canopy' ? 0.80 : (kind === 'tree-trunk' ? 0.82 : 0.86);
+
+    var tx = vx - vDotN * nx;
+    var ty = vy - vDotN * ny;
+    var tz = vz - vDotN * nz;
+
+    var minPop = kind === 'tree-canopy'
+      ? (isDynamicMode ? 1.85 : 1.25)
+      : ((o.isFlying || o.isGliding) ? 1.35 : (o.isAirborne ? 1.10 : 0.92));
+    var reboundN = Math.max(minPop, Math.max(0, inwardSpeed) * restitution);
+
+    // Extra leafy trampoline lift when landing/diving onto the upper half of a 3D tree canopy!
+    var extraCanopyLift = (kind === 'tree-canopy' && ny > 0.28) ? (0.85 * ny) : 0;
+    var outVx = tx * tangKeep + nx * reboundN;
+    var outVy = ty * tangKeep + ny * reboundN + extraCanopyLift;
+    var outVz = tz * tangKeep + nz * reboundN;
+
+    var yawDelta = 0;
+    var rollImpulse = 0;
+    if ((o.isFlying || o.isGliding) && Math.hypot(outVx, outVz) > 0.35 && Number.isFinite(Number(o.yawRad))) {
+      var curYaw = Number(o.yawRad);
+      var reflYaw = Math.atan2(outVx, -outVz);
+      var dyaw = reflYaw - curYaw;
+      while (dyaw > Math.PI) dyaw -= Math.PI * 2;
+      while (dyaw < -Math.PI) dyaw += Math.PI * 2;
+      var deflectWeight = (1.0 - Math.abs(cosImpact) * 0.55) * 0.28;
+      yawDelta = clamp(dyaw * deflectWeight, -0.42, 0.42);
+      rollImpulse = clamp(-dyaw * 0.35, -0.48, 0.48);
+    } else if (Number.isFinite(Number(o.yawRad))) {
+      var rightX = Math.cos(Number(o.yawRad)), rightZ = Math.sin(Number(o.yawRad));
+      rollImpulse = clamp((nx * rightX + nz * rightZ) * 0.32, -0.38, 0.38);
+    }
+
+    return {
+      bounced: true,
+      vx: outVx,
+      vy: outVy,
+      vz: outVz,
+      reboundNormalSpeed: reboundN,
+      impactSpeed: Math.max(0, inwardSpeed),
+      cosImpact: cosImpact,
+      yawDelta: yawDelta,
+      rollImpulse: rollImpulse,
+      hitKind: kind,
+      normalX: nx,
+      normalY: ny,
+      normalZ: nz
+    };
+  }
+
   /**
    * Shared solid collision + edge-guard resolver for Kid, Maya, and Ant.
    * Slides smoothly along Bambu & Redes bar, projector sheet, chairs, glass table,
@@ -851,31 +1837,304 @@
   function resolveAnthropodeCollisions(nx, nz, prevX, prevZ, fl, opts) {
     var o = opts || {};
     var r = Math.max(0.025, Number(o.radius) || 0.22);
-    var x = clamp(Number(nx), 4.0, 116.8);
-    var z = clamp(Number(nz), 2.5, 57.6);
+    var x = clamp(Number(nx), -385.0, 116.8);
+    var z = clamp(Number(nz), -168.0, 57.6);
+    if (x >= 2.0 && z >= 4.5 && prevX >= 2.0 && prevZ >= 4.5) {
+      x = clamp(x, 4.0, 116.8);
+    }
     var hitWall = false;
     var hitEdge = false;
+    var hitKind = 'none';
+    var bestRestitution = 0.38;
+    var accNx = 0, accNy = 0, accNz = 0;
+    var deltaY = 0;
+    var kindPriority = { none: 0, wall: 1, rock: 2, prop: 2, column: 3, dome: 3, 'tree-trunk': 4, 'tree-canopy': 5 };
 
-    function pushCircle(cx, cz, cr) {
+    function recordHit(nxW, nyW, nzW, kind, restVal) {
+      hitWall = true;
+      var nl = Math.hypot(nxW, nyW, nzW);
+      if (nl > 1e-5) {
+        accNx += nxW / nl;
+        accNy += nyW / nl;
+        accNz += nzW / nl;
+      }
+      var k = kind || 'wall';
+      if ((kindPriority[k] || 1) >= (kindPriority[hitKind] || 0)) {
+        hitKind = k;
+        bestRestitution = Number.isFinite(restVal) ? restVal : 0.38;
+      }
+    }
+
+    function pushCircle(cx, cz, cr, kind, restVal) {
       var dx = x - cx, dz = z - cz;
       var minD = cr + r;
       var d = Math.hypot(dx, dz);
       if (d < minD) {
         if (d < 1e-4) { dx = prevX - cx; dz = prevZ - cz; d = Math.hypot(dx, dz) || 1; }
-        x = cx + (dx / d) * minD;
-        z = cz + (dz / d) * minD;
-        hitWall = true;
+        var ux = dx / d, uz = dz / d;
+        x = cx + ux * minD;
+        z = cz + uz * minD;
+        recordHit(ux, 0, uz, kind || 'prop', restVal !== undefined ? restVal : 0.44);
       }
     }
 
-    if ((fl || 0) === 0) {
-      // Campfire pit
-      pushCircle(70.0, 13.55, 0.72);
+    function pushObb(cx, cz, hx, hz, yaw, kind, restVal) {
+      var c = Math.cos(yaw || 0), s = Math.sin(yaw || 0);
+      var dx = x - cx, dz = z - cz;
+      var lx = dx * c + dz * s, lz = -dx * s + dz * c;
+      var ex = hx + r, ez = hz + r;
+      if (Math.abs(lx) < ex && Math.abs(lz) < ez) {
+        var bx = x, bz = z;
+        var dL = lx + ex, dR = ex - lx, dF = lz + ez, dB = ez - lz;
+        var m = Math.min(dL, dR, dF, dB);
+        if (m === dL) lx = -ex;
+        else if (m === dR) lx = ex;
+        else if (m === dF) lz = -ez;
+        else lz = ez;
+        x = cx + lx * c - lz * s;
+        z = cz + lx * s + lz * c;
+        recordHit(x - bx, 0, z - bz, kind || 'prop', restVal !== undefined ? restVal : 0.42);
+      }
+    }
 
-      // Bambu & Redes solid props & barriers in exact rotated local space
+    // 3D springy ellipsoid collider for leafy tree crowns & dome canopies (computes true 3D outward normal + vertical lift!)
+    function pushEllipsoid3D(cx, cy, cz, rx, ry, rz, actorMidY, kind, restVal) {
+      var erx = Math.max(0.15, rx + r);
+      var ery = Math.max(0.15, ry + r * 0.65);
+      var erz = Math.max(0.15, rz + r);
+      var qx = (x - cx) / erx;
+      var qy = (actorMidY - cy) / ery;
+      var qz = (z - cz) / erz;
+      var q = Math.hypot(qx, qy, qz);
+      if (q < 1.0) {
+        if (q < 1e-4) {
+          qx = (prevX - cx) / erx;
+          qz = (prevZ - cz) / erz;
+          qy = 0.35;
+          q = Math.hypot(qx, qy, qz) || 1;
+        }
+        var invQ = 1.0 / q;
+        var sx = qx * invQ, sy = qy * invQ, sz = qz * invQ;
+        var horizPush = Math.hypot(sx, sz);
+        if (sy > 0.58 && horizPush < 0.82) {
+          var newMidY = cy + sy * ery;
+          deltaY = Math.max(deltaY, Math.max(0, newMidY - actorMidY));
+          x = cx + sx * erx;
+          z = cz + sz * erz;
+        } else {
+          var hSlice = Math.sqrt(Math.max(0.12, 1.0 - qy * qy));
+          var hNorm = horizPush > 1e-4 ? (hSlice / horizPush) : 1.0;
+          x = cx + qx * hNorm * erx;
+          z = cz + qz * hNorm * erz;
+          if (sy > 0.18) {
+            deltaY = Math.max(deltaY, (1.0 - q) * ery * sy * 0.55);
+          }
+        }
+        recordHit(sx / erx, sy / ery, sz / erz, kind || 'tree-canopy', restVal !== undefined ? restVal : 0.66);
+        return true;
+      }
+      return false;
+    }
+
+    if ((fl || 0) === 0) {
+      var isToad = (o.species === 'toad');
+      var isFlyerActor = Boolean(o.isFlying);
+      var isGliderActor = Boolean(o.isGliding);
+      var isAirActor = Boolean(o.isAirborne || isFlyerActor || isGliderActor);
+      var basePrevY = resolveWalkerSurface({ x: prevX, z: prevZ, floorLevel: 0, bodyRadius: r }).y;
+      var footWorldY = Number.isFinite(Number(o.footWorldY)) ? Number(o.footWorldY) : basePrevY;
+      var actorHeightM = Number.isFinite(Number(o.actorHeightM))
+        ? Number(o.actorHeightM)
+        : (o.species === 'ant' || o.species === 'caterpillar' ? 0.06 : (isToad ? 0.14 : (o.species === 'maya' || o.species === 'dog' ? 0.62 : (isFlyerActor ? 0.36 : 0.94))));
+      var actorMidY = footWorldY + actorHeightM * 0.5;
+      var maxStoneStepUp = o.canClimb ? 0.55 : (isToad ? 0.055 : 0.14);
+
+      // Campfire pit: always block the burning ember/flame core (r = 0.45m, y < +1.15m); block outer boulder ring (r = 0.90m) unless jumped/flown over!
+      var fireGroundY = computeTerrainElevation(70.65, 13.85);
+      if (footWorldY < fireGroundY + 1.15) {
+        pushCircle(70.65, 13.85, 0.45, 'rock', 0.42);
+      }
+      if ((!isToad && !isAirActor) || footWorldY < fireGroundY + 0.27) {
+        pushCircle(70.65, 13.85, 0.90, 'rock', 0.40);
+      }
+      // Stacked firewood, wagon-wheel cart bench, frost cloche, West timber chest, AC Green-Roof house, Taipa de Pedras, Maya's Doghouse & Bamboo Organ pipes (3D height-gated!)
+      if (footWorldY < computeTerrainElevation(72.75, 9.75) + 0.95) pushObb(72.75, 9.75, 0.74, 0.28, -0.45, 'prop', 0.42);
+      if (footWorldY < computeTerrainElevation(72.60, 12.00) + 0.92) pushObb(72.60, 12.00, 0.68, 0.28, 0.22, 'prop', 0.42);
+      if (footWorldY < computeTerrainElevation(63.35, 18.85) + 0.85) pushCircle(63.35, 18.85, 0.38, 'prop', 0.45);
+      if (footWorldY < computeTerrainElevation(86.40, 26.80) + 0.88) pushObb(86.40, 26.80, 0.48, 0.30, 0.08, 'prop', 0.42);
+      if (footWorldY < computeTerrainElevation(82.85, 31.85) + 2.08) pushObb(82.85, 31.85, 1.28, 1.42, 0.08, 'wall', 0.38);
+      if (footWorldY < computeTerrainElevation(82.94, 33.47) + 1.12) pushObb(82.94, 33.47, 2.68, 0.38, 0.156, 'rock', 0.38);
+      if (footWorldY < computeTerrainElevation(100.75, 32.60) + 0.98) pushObb(100.75, 32.60, 0.50, 0.58, 0.08, 'prop', 0.42);
+      if (footWorldY < computeTerrainElevation(93.20, 37.24) + 1.65) pushObb(93.20, 37.24, 0.90, 0.22, 0.13, 'prop', 0.45);
+      // Stone planter rings & shrine pillar: block laterally on ground, allow landing ON TOP / flying over!
+      if (footWorldY < computeTerrainElevation(72.35, 10.55) + 0.16) pushCircle(72.35, 10.55, 0.48, 'rock', 0.38);
+      if (footWorldY < computeTerrainElevation(73.55, 11.15) + 0.16) pushCircle(73.55, 11.15, 0.47, 'rock', 0.38);
+      if (footWorldY < computeTerrainElevation(75.75, 14.75) + 0.15) pushCircle(75.75, 14.75, 0.66, 'rock', 0.38);
+      if (footWorldY < computeTerrainElevation(80.15, 23.55) + 0.82) pushObb(80.15, 23.55, 0.34, 0.31, 0.12, 'rock', 0.38);
+
+      // Concentric Circular Stone Bench vertical riser (r = 4.44m -> seat ~2.98m) & stone backrest (r = 5.33m -> crest ~3.72m):
+      // block lateral walking through the stone wall when below the stone step, allow landing on top when jumping!
+      var bDxC = 69.85 - x, bDzC = z - 13.65;
+      var bDistC = Math.hypot(bDxC, bDzC);
+      if (bDistC >= 4.10 && bDistC <= 5.65 && bDzC > 0) {
+        var bAngC = Math.atan2(bDzC, bDxC);
+        var bA0 = 0.320 * Math.PI, bA1 = 0.845 * Math.PI;
+        if (bAngC >= bA0 && bAngC <= bA1) {
+          var bUC = clamp((bAngC - bA0) / (bA1 - bA0), 0, 1);
+          var bSeatY = 2.96 + 0.04 * Math.sin(Math.PI * bUC);
+          var prevBDist = Math.hypot(69.85 - prevX, prevZ - 13.65);
+          if (footWorldY + maxStoneStepUp < bSeatY && prevBDist < 4.48 && bDistC > 4.44 - r) {
+            var clampR = 4.44 - r;
+            var bxBench = x, bzBench = z;
+            x = 69.85 - Math.cos(bAngC) * clampR;
+            z = 13.65 + Math.sin(bAngC) * clampR;
+            recordHit(x - bxBench, 0, z - bzBench, 'rock', 0.38);
+          }
+        }
+      }
+
+      // All physical 3D boulders, rockery stones, cairns, coping blocks & slabs:
+      // solid lateral barrier when footWorldY is below the stone's crown, walkable platform when jumped onto!
+      var physStones = getPhysicalStones();
+      for (var psi = 0; psi < physStones.length; psi++) {
+        var pst = physStones[psi];
+        if (Math.abs(x - pst.cx) > 1.35 || Math.abs(z - pst.cz) > 1.35) continue;
+        if (footWorldY + maxStoneStepUp >= pst.peakY - 0.045) continue;
+        if (pst.shape === 'dome') {
+          var rxLim = pst.rx + r, rzLim = pst.rz + r;
+          var edx = (x - pst.cx) / rxLim, edz = (z - pst.cz) / rzLim;
+          var eq = Math.hypot(edx, edz);
+          if (eq < 1.0) {
+            if (eq < 1e-4) {
+              edx = (prevX - pst.cx) / rxLim;
+              edz = (prevZ - pst.cz) / rzLim;
+              eq = Math.hypot(edx, edz) || 1;
+            }
+            var bxSt = x, bzSt = z;
+            x = pst.cx + (edx / eq) * rxLim;
+            z = pst.cz + (edz / eq) * rzLim;
+            recordHit(x - bxSt, 0.12, z - bzSt, 'rock', 0.40);
+          }
+        } else if (pst.shape === 'cylinder') {
+          pushCircle(pst.cx, pst.cz, pst.r, 'rock', 0.38);
+        } else if (pst.shape === 'obb') {
+          pushObb(pst.cx, pst.cz, pst.hx, pst.hz, pst.yaw, 'rock', 0.38);
+        }
+      }
+
+      // Lago de Pedra curved D-stadium inner water sheet (exact D-contour pushout for non-flyers)
+      var isDogActor = (o.species === 'dog' || o.species === 'maya');
+      var onPondStone = evaluateStonePhysicsAt(x, z, r).onStone;
+      var actorJumpingAboveRim = Number.isFinite(Number(o.footWorldY)) && (Number(o.footWorldY) > basePrevY + 0.12);
+      if (!isFlyerActor && !onPondStone && (isDogActor || !actorJumpingAboveRim)) {
+        var pondPush = pushOutOfPondWaterBasin(x, z, prevX, prevZ, isDogActor ? 0.32 : r);
+        if (pondPush) {
+          recordHit(pondPush.x - x, 0, pondPush.z - z, 'rock', 0.32);
+          x = pondPush.x;
+          z = pondPush.z;
+        }
+      }
+      // Rio das Flores shoreline guard for non-swimming grounded companions/insects
+      if (!isFlyerActor && z < 0 && x > -201.0 && (isDogActor || o.species === 'ant' || o.species === 'caterpillar' || (isToad && !actorJumpingAboveRim))) {
+        var kdCol = WATER_WORLD_TOPOLOGY.kayakDock;
+        var kdShoreColZ = SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(kdCol.x);
+        var onKayakDockCol = (Math.abs(x - kdCol.x) <= 2.35 && z >= kdShoreColZ - 4.15 && z <= kdShoreColZ + 5.65);
+        var southShoreLim = SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(x) + 0.18;
+        if (!onKayakDockCol && z < southShoreLim && prevZ >= southShoreLim - 0.5) {
+          z = southShoreLim;
+          hitEdge = true;
+        }
+      }
+      // Ø 6.0m Geodesic Dome 3D hemispherical shell & stem wall (free overflight above 5.88m; radial 3D sphere bounce on upper shell!)
+      var domeBaseY = computeTerrainElevation(100.15, 18.85);
+      var dDomeWall = Math.hypot(x - 100.15, z - 18.85);
+      var inDomeDoor = (x < 98.5 && Math.abs(z - 18.85) < 0.68 && footWorldY < domeBaseY + 2.05);
+      if (!inDomeDoor && footWorldY < domeBaseY + 3.44) {
+        if (isAirActor && footWorldY > domeBaseY + 0.55) {
+          pushEllipsoid3D(100.15, domeBaseY + 0.40, 18.85, 3.02, 3.02, 3.02, actorMidY, 'dome', 0.46);
+        } else if (dDomeWall > 1.85 && dDomeWall < 3.02 + r) {
+          var prevDomeD = Math.hypot(prevX - 100.15, prevZ - 18.85);
+          var targetDomeR = prevDomeD < 2.45 ? Math.max(0.5, 2.30 - r) : (3.02 + r);
+          if ((prevDomeD < 2.45 && dDomeWall > targetDomeR) || (prevDomeD >= 2.45 && dDomeWall < targetDomeR)) {
+            var uDx = (x - 100.15) / Math.max(1e-4, dDomeWall);
+            var uDz = (z - 18.85) / Math.max(1e-4, dDomeWall);
+            var domeOutSign = prevDomeD < 2.45 ? -1 : 1;
+            x = 100.15 + uDx * targetDomeR;
+            z = 18.85 + uDz * targetDomeR;
+            recordHit(uDx * domeOutSign, 0, uDz * domeOutSign, 'dome', 0.44);
+          }
+        }
+      }
+      // Ø 5.04m Domo de Telhas Antigas 3D shell & wall (free overflight above 5.92m; solid except 28° ESE U-scroll portal)
+      var dTileWall = Math.hypot(x - 66.00, z - 22.55);
+      var angTileW = (Math.atan2(z - 22.55, x - 66.00) * 180 / Math.PI + 360) % 360;
+      var diffTileW = Math.abs(((angTileW - 28.0 + 540) % 360) - 180);
+      var inTilePortal3D = (diffTileW <= 13.5 && footWorldY < 3.35 + 1.86);
+      if (!inTilePortal3D && footWorldY < 5.92) {
+        if (isAirActor && footWorldY > 3.95) {
+          pushEllipsoid3D(66.00, 3.35, 22.55, 2.54, 2.54, 2.54, actorMidY, 'dome', 0.46);
+        } else if (dTileWall > 1.70 && dTileWall < 2.56 + r) {
+          var prevTileD = Math.hypot(prevX - 66.00, prevZ - 22.55);
+          var targetTileR = prevTileD < 2.28 ? Math.max(0.5, 2.24 - r) : (2.56 + r);
+          if ((prevTileD < 2.28 && dTileWall > targetTileR) || (prevTileD >= 2.28 && dTileWall < targetTileR)) {
+            var uTx = (x - 66.00) / Math.max(1e-4, dTileWall);
+            var uTz = (z - 22.55) / Math.max(1e-4, dTileWall);
+            var tileOutSign = prevTileD < 2.28 ? -1 : 1;
+            x = 66.00 + uTx * targetTileR;
+            z = 22.55 + uTz * targetTileR;
+            recordHit(uTx * tileOutSign, 0, uTz * tileOutSign, 'dome', 0.44);
+          }
+        }
+      }
+
+      // Casa A-Frame 3D Sloped Solar Roofs & Exterior Walls (for airborne/flying/gliding actors at fl === 0!)
+      var hlCol = toHouseLocal(x, z);
+      if (Math.abs(hlCol.lx) < 3.85 && hlCol.lz > -7.05 && hlCol.lz < 6.72) {
+        var isNorthBlk = hlCol.lz < 0.38;
+        var roofApexY = isNorthBlk ? 11.05 : 10.42;
+        var roofSlopeK = isNorthBlk ? 0.56 : 0.88;
+        var maxHalfX = isNorthBlk ? 3.60 : 3.24;
+        var roofSurfY = roofApexY - Math.abs(hlCol.lx) * roofSlopeK;
+        if (footWorldY < roofSurfY + 0.08 && Math.abs(hlCol.lx) < maxHalfX + r && hlCol.lz > -6.82 - r && hlCol.lz < 6.46 + r) {
+          var prevHLC = toHouseLocal(prevX, prevZ);
+          var inOpenSouthSlide = (hlCol.lz > 6.0 && hlCol.lx >= 0.14 && hlCol.lx <= 1.66 && footWorldY >= 5.15 && footWorldY <= 7.55);
+          var inOpenPoraoDoor = (footWorldY < 4.45) && (
+            (hlCol.lz < -6.4 && Math.abs(hlCol.lx) <= 3.08) ||
+            (hlCol.lx > 3.1 && hlCol.lz >= -5.05 && hlCol.lz <= -1.85) ||
+            (hlCol.lx < -3.1 && hlCol.lz >= -2.35 && hlCol.lz <= -1.10)
+          );
+          if (!inOpenSouthSlide && !inOpenPoraoDoor && isAirActor) {
+            var bxH = x, bzH = z;
+            var roofClearX = clamp((roofApexY - footWorldY) / roofSlopeK, 0.25, maxHalfX) + r;
+            if (prevHLC.lz >= 6.40) {
+              hlCol.lz = Math.max(6.48 + r, hlCol.lz);
+              var wHS = fromHouseLocal(hlCol.lx, hlCol.lz);
+              x = wHS.x; z = wHS.z;
+              recordHit(x - bxH, 0, z - bzH, 'wall', 0.40);
+            } else if (prevHLC.lz <= -6.74) {
+              hlCol.lz = Math.min(-6.84 - r, hlCol.lz);
+              var wHN = fromHouseLocal(hlCol.lx, hlCol.lz);
+              x = wHN.x; z = wHN.z;
+              recordHit(x - bxH, 0, z - bzH, 'wall', 0.40);
+            } else {
+              var sideSgn = (prevHLC.lx >= 0 || (prevHLC.lx === 0 && hlCol.lx >= 0)) ? 1 : -1;
+              hlCol.lx = sideSgn * roofClearX;
+              var wHR = fromHouseLocal(hlCol.lx, hlCol.lz);
+              x = wHR.x; z = wHR.z;
+              var upTilt = footWorldY > 5.55 ? 0.65 : 0.0;
+              recordHit(x - bxH, upTilt * Math.hypot(x - bxH, z - bzH), z - bzH, upTilt > 0 ? 'dome' : 'wall', 0.44);
+              if (upTilt > 0) deltaY = Math.max(deltaY, 0.08);
+            }
+          }
+        }
+      }
+
+      // Bambu & Redes solid props & barriers in exact rotated local space (3D height-gated below woven vault ~6.25m!)
+      var bGroundRef = computeTerrainElevation(105.0, 10.0);
       var bL = toBambooLocal(x, z);
       var bPrev = toBambooLocal(prevX, prevZ);
       var bChanged = false;
+      var bxBam = x, bzBam = z;
       function pushLocalBox(x0, x1, z0, z1) {
         var ex0 = x0 - r, ex1 = x1 + r, ez0 = z0 - r, ez1 = z1 + r;
         if (bL.lx > ex0 && bL.lx < ex1 && bL.lz > ez0 && bL.lz < ez1) {
@@ -886,7 +2145,7 @@
           else if (m === dRight) bL.lx = ex1;
           else if (m === dFront) bL.lz = ez0;
           else bL.lz = ez1;
-          bChanged = true; hitWall = true;
+          bChanged = true;
         }
       }
       function pushLocalCircle(cx, cz, cr) {
@@ -897,38 +2156,282 @@
           if (d < 1e-4) { dx = bPrev.lx - cx; dz = bPrev.lz - cz; d = Math.hypot(dx, dz) || 1; }
           bL.lx = cx + (dx / d) * minD;
           bL.lz = cz + (dz / d) * minD;
-          bChanged = true; hitWall = true;
+          bChanged = true;
         }
       }
-      if (Math.abs(bL.lx) < 3.6 && Math.abs(bL.lz) < 5.2) {
-        // East wooden bar counter
-        pushLocalBox(2.13, 2.57, 0.125, 2.075);
-        // Hanging Yoga projector sheet barrier (cloth wall at bLz = -3.85)
-        pushLocalBox(-1.32, 1.32, -3.93, -3.77);
-        // Two dark woven café chairs & round glass table
-        pushLocalCircle(0.35, -3.15, 0.44);
-        pushLocalCircle(1.10, -3.10, 0.25);
-        pushLocalCircle(-0.38, -3.20, 0.25);
-        // West 3-rail balustrades flanking the open waterfront dock
-        pushLocalBox(-2.60, -2.44, -3.96, -1.94);
-        pushLocalBox(-2.60, -2.44, 1.54, 4.06);
-        // 6 bundled bamboo culm columns
+      if (Math.abs(bL.lx) < 3.6 && Math.abs(bL.lz) < 5.2 && footWorldY < bGroundRef + 3.85) {
+        if (footWorldY < bGroundRef + 1.18) {
+          pushLocalBox(2.13, 2.57, 0.125, 2.075);
+          pushLocalCircle(0.35, -3.15, 0.44);
+          pushLocalCircle(1.10, -3.10, 0.25);
+          pushLocalCircle(-0.38, -3.20, 0.25);
+          pushLocalBox(-2.60, -2.44, -3.96, -1.94);
+          pushLocalBox(-2.60, -2.44, 1.54, 4.06);
+        }
+        if (footWorldY < bGroundRef + 2.85) pushLocalBox(-1.32, 1.32, -3.93, -3.77);
         var cols = [[-2.48, -4.15], [2.48, -4.15], [-2.48, 0.0], [2.48, 0.0], [-2.48, 4.15], [2.48, 4.15]];
         for (var ci = 0; ci < cols.length; ci++) pushLocalCircle(cols[ci][0], cols[ci][1], 0.12);
         if (bChanged) {
           var backW = fromBambooLocal(bL.lx, bL.lz);
           x = backW.x; z = backW.z;
+          recordHit(x - bxBam, 0, z - bzBam, 'column', 0.44);
         }
       }
 
-      // Planted tree trunks
+      // === Unified Continuous Swept Solid-Wall & Retaining-Wall Barrier Engine (ZERO tunneling across walls at ANY speed/FPS!) ===
+      function pushLocalSegment(loc, prevLoc, ax, az, bx, bz, halfThick) {
+        var abx = bx - ax, abz = bz - az;
+        var len = Math.hypot(abx, abz) || 1e-6;
+        var l2 = len * len;
+        var minD = halfThick + r;
+        // 1) Continuous swept segment-crossing check (forbids fast-step / lag-frame tunneling across thin walls!)
+        var nxW = -abz / len, nzW = abx / len;
+        var sPrev = (prevLoc.x - ax) * nxW + (prevLoc.z - az) * nzW;
+        var sCur = (loc.x - ax) * nxW + (loc.z - az) * nzW;
+        if (sPrev * sCur < 0 || (Math.abs(sPrev) >= minD * 0.5 && Math.abs(sCur) < minD)) {
+          var denom = (sPrev - sCur);
+          var uCross = Math.abs(denom) > 1e-8 ? clamp(sPrev / denom, 0, 1) : 1;
+          var crX = prevLoc.x + (loc.x - prevLoc.x) * uCross;
+          var crZ = prevLoc.z + (loc.z - prevLoc.z) * uCross;
+          var tCross = ((crX - ax) * abx + (crZ - az) * abz) / l2;
+          var padT = r / len;
+          if (tCross >= -padT && tCross <= 1 + padT && sPrev * sCur <= 0) {
+            var side = sPrev >= 0 ? 1 : -1;
+            var shift = side * minD - sCur;
+            loc.x += nxW * shift;
+            loc.z += nzW * shift;
+            return true;
+          }
+        }
+        // 2) Standard closest-point capsule pushout around wall faces & jamb endpoints
+        var t = clamp(((loc.x - ax) * abx + (loc.z - az) * abz) / l2, 0, 1);
+        var cxS = ax + abx * t, czS = az + abz * t;
+        var dxS = loc.x - cxS, dzS = loc.z - czS;
+        var d = Math.hypot(dxS, dzS);
+        if (d < minD) {
+          if (d < 1e-4) {
+            var sideFb = sPrev >= 0 ? 1 : -1;
+            dxS = nxW * sideFb;
+            dzS = nzW * sideFb;
+            d = 1;
+          } else if (sPrev !== 0 && ((dxS * nxW + dzS * nzW) * sPrev < 0) && t > 0.02 && t < 0.98) {
+            // Keep actor on the side they approached from!
+            var sideKeep = sPrev >= 0 ? 1 : -1;
+            loc.x = cxS + nxW * sideKeep * minD;
+            loc.z = czS + nzW * sideKeep * minD;
+            return true;
+          }
+          loc.x = cxS + (dxS / d) * minD;
+          loc.z = czS + (dzS / d) * minD;
+          return true;
+        }
+        return false;
+      }
+
+      // A) 24.1m Mortared Basalt Garage Retaining Wall (X = 88.0..112.15) + Protruding Water-Meter Housing + Rising Ramp North Cheek Wall
+      if (x >= 87.9 && x <= 112.25 && z >= 39.2 && z <= 48.2) {
+        var wpR = computeRetainingWallRampProfile(x);
+        if (footWorldY + maxStoneStepUp < wpR.wallTopY - 0.08) {
+          if (prevZ <= wpR.wallZ + 0.10 && z > wpR.wallFrontZ - r) {
+            z = wpR.wallFrontZ - r;
+            recordHit(0.2397, 0, -0.9709, 'wall', 0.38);
+          }
+          // Protruding stone water-meter housing at X = 104.725 (exact 1.04 x 0.68 m stone cap dimensions!)
+          if (footWorldY + maxStoneStepUp < wpR.rampY + 1.20) {
+            var wmP = computeRetainingWallRampProfile(104.6);
+            pushObb(104.725, wmP.wallZ - 0.505, 0.54, 0.36, Math.atan2(5.95, 24.1), 'wall', 0.38);
+          }
+        }
+        // Rising Stone Car Ramp North Taipa / Cheek Wall (blocks lateral walking/low-flight through the elevated ramp side wall!)
+        if (x >= 95.92 && x <= 100.45 && prevZ < wpR.rampNorthZ - 0.04 && z > wpR.rampNorthZ - r) {
+          if ((wpR.rampY + 0.068) - footWorldY > (o.canClimb ? 0.55 : 0.46)) {
+            z = wpR.rampNorthZ - r;
+            recordHit(0.24, 0, -0.97, 'wall', 0.38);
+          }
+        }
+      }
+
+      // B) Ateliê Solid Perimeter Walls, NW Lutherie Alcove Walls, Closed Left Gate & Workbenches
+      //    (Leaves Right Open Gate lz in [-3.30, -0.34] AND Pedestrian Wicket Door lz in [+0.34, +1.04] wide open!)
+      if (x >= 55.5 && x <= 71.5 && z >= 3.5 && z <= 18.5 && footWorldY < 2.44 + 3.68) {
+        var shL = buildingLocal(SCANNED_ATELIE, x, z);
+        var shP = buildingLocal(SCANNED_ATELIE, prevX, prevZ);
+        var shHit = false;
+        if (shL.x > -7.2 && shL.x < 4.9 && Math.abs(shL.z) < 4.8) {
+          var bxAt = x, bzAt = z;
+          shHit = pushLocalSegment(shL, shP, -3.80, 3.84, 3.82, 3.84, 0.11) || shHit;   // SW wall
+          shHit = pushLocalSegment(shL, shP, -3.80, -3.84, 3.82, -3.84, 0.11) || shHit; // NE wall
+          shHit = pushLocalSegment(shL, shP, -3.74, 0.12, -3.74, 3.84, 0.11) || shHit;  // NW back wall (SW half; NE half opens to alcove!)
+          shHit = pushLocalSegment(shL, shP, -6.34, -3.62, -6.34, 0.14, 0.10) || shHit; // NW alcove back wall
+          shHit = pushLocalSegment(shL, shP, -6.34, -3.62, -3.74, -3.62, 0.10) || shHit;// NW alcove NE wall
+          shHit = pushLocalSegment(shL, shP, -6.34, 0.14, -3.74, 0.14, 0.10) || shHit;  // NW alcove SW wall
+          // SE Front Facade: Right pier, Center emblem pier, and Closed Gate A + Left SW pier
+          shHit = pushLocalSegment(shL, shP, 3.76, -3.90, 3.76, -3.32, 0.13) || shHit;
+          shHit = pushLocalSegment(shL, shP, 3.76, -0.32, 3.76, 0.32, 0.13) || shHit;
+          shHit = pushLocalSegment(shL, shP, 3.68, 1.06, 3.76, 3.90, 0.11) || shHit;
+          if (shHit) {
+            var aC = Math.cos(SCANNED_ATELIE.yaw), aS = Math.sin(SCANNED_ATELIE.yaw);
+            x = SCANNED_ATELIE.center.x + shL.x * aC - shL.z * aS;
+            z = SCANNED_ATELIE.center.z + shL.x * aS + shL.z * aC;
+            recordHit(x - bxAt, 0, z - bzAt, 'wall', 0.38);
+          }
+          // SW rear storage lean-to & interior solid benches
+          var aC2 = Math.cos(SCANNED_ATELIE.yaw), aS2 = Math.sin(SCANNED_ATELIE.yaw);
+          function atWorldObb(lxC, lzC, hxB, hzB, kindB) {
+            pushObb(
+              SCANNED_ATELIE.center.x + lxC * aC2 - lzC * aS2,
+              SCANNED_ATELIE.center.z + lxC * aS2 + lzC * aC2,
+              hxB, hzB, SCANNED_ATELIE.yaw, kindB || 'prop', 0.42
+            );
+          }
+          if (footWorldY < 2.44 + 2.15) atWorldObb(-4.62, 1.72, 0.88, 1.44, 'wall');
+          if (footWorldY < 2.44 + 1.05) {
+            atWorldObb(1.16, -3.22, 1.70, 0.44, 'prop');
+            atWorldObb(1.76, 3.26, 1.40, 0.40, 'prop');
+            atWorldObb(-2.45, 1.75, 0.34, 1.10, 'prop');
+            atWorldObb(-1.95, -2.55, 0.46, 0.23, 'prop');
+          }
+        }
+      }
+
+      // C) Casinha Solid Earth & Timber Walls (Leaves open Veranda/Kitchen & West Hall Room Door lz in [1.05, 2.01] walkable!)
+      if (x >= 73.5 && x <= 85.0 && z >= 4.5 && z <= 14.8 && footWorldY < 2.44 + 2.58) {
+        var casB = SCANNED_EXTERIOR_ZONES.casinha;
+        var csL = buildingLocal(casB, x, z);
+        var csP = buildingLocal(casB, prevX, prevZ);
+        var csHit = false;
+        if (Math.abs(csL.x) < 4.7 && Math.abs(csL.z) < 4.1) {
+          var bxCs = x, bzCs = z;
+          csHit = pushLocalSegment(csL, csP, -3.95, 3.25, -0.45, 3.25, 0.10) || csHit;
+          csHit = pushLocalSegment(csL, csP, -2.95, 0.35, -2.95, 1.03, 0.09) || csHit;
+          csHit = pushLocalSegment(csL, csP, -2.95, 2.03, -2.95, 3.22, 0.09) || csHit;
+          csHit = pushLocalSegment(csL, csP, -1.07, 0.35, -1.07, 3.16, 0.09) || csHit;
+          csHit = pushLocalSegment(csL, csP, -2.88, 0.35, -1.07, 0.35, 0.09) || csHit;
+          if (csHit) {
+            var cC = Math.cos(casB.yaw), cS = Math.sin(casB.yaw);
+            x = casB.center.x + csL.x * cC - csL.z * cS;
+            z = casB.center.z + csL.x * cS + csL.z * cC;
+            recordHit(x - bxCs, 0, z - bzCs, 'wall', 0.38);
+          }
+        }
+      }
+
+      // D) SW Dry-Stone Retaining Wall behind Depósito & Ateliê (X = 42.0..61.85, Z ~ 16.88, +0.95m vertical stone wall; ramp at X=62.1..64.2 stays open!)
+      if (x >= 42.0 && x <= 61.85 && z >= 16.25 && z <= 17.55 && footWorldY + maxStoneStepUp < 3.28) {
+        var wallZSw = x < 57.2 ? lerp(16.72, 16.88, clamp((x - 42.0) / 15.2, 0, 1)) : 16.88;
+        if (prevZ <= wallZSw && z > wallZSw - r) {
+          z = wallZSw - r;
+          recordHit(0, 0, -1, 'wall', 0.38);
+        }
+      }
+
+      // E) Depósito Stacked Lumber Piles (48.68, 15.0, yaw 0.34)
+      if (x >= 43.0 && x <= 54.0 && z >= 10.0 && z <= 19.0 && footWorldY < 3.55) {
+        var dpC = Math.cos(0.34), dpS = Math.sin(0.34);
+        pushObb(48.68 + (-1.4) * dpC - (-0.5) * dpS, 15.0 + (-1.4) * dpS + (-0.5) * dpC, 1.60, 1.20, 0.34, 'prop', 0.42);
+        pushObb(48.68 + 1.8 * dpC - (-0.8) * dpS, 15.0 + 1.8 * dpS + (-0.8) * dpC, 1.30, 1.10, 0.42, 'prop', 0.42);
+      }
+
+      // F) Active 2027 Rotated Quad Dome Concrete Columns (< 8.88m) & 3D Suspended Geodesic Vault (8.88..11.72m)
+      if (Number(o.growthYear) >= 2027 && o.garageProposalId === 'quad-dome-geodesic') {
+        if (footWorldY < 8.88) {
+          var qCols = [[97.42, 38.02], [104.02, 34.36], [107.68, 40.96], [101.08, 44.62]];
+          for (var qci = 0; qci < qCols.length; qci++) {
+            pushCircle(qCols[qci][0], qCols[qci][1], 0.31, 'column', 0.44);
+          }
+        } else if (isAirActor && footWorldY <= 11.75) {
+          pushEllipsoid3D(102.55, 8.88, 39.49, 4.15, 2.84, 4.15, actorMidY, 'dome', 0.48);
+        }
+      }
+
+      // G) True 3D Planted Orchard & Lot Trees (woody trunks scaled to ontogeny + springy 3D leafy tree canopies!)
+      var canPollinateCrown = Boolean(o.canPollinate || o.species === 'bee' || o.species === 'butterfly');
+      var canopyCoreFactor = canPollinateCrown ? 0.56 : 0.78;
       if (Array.isArray(o.pickTargets)) {
-        var trunkR = o.species === 'ant' ? 0.06 : 0.16;
+        var defaultTrunkR = o.species === 'ant' || o.species === 'caterpillar' ? 0.05 : 0.15;
         for (var ti = 0; ti < o.pickTargets.length; ti++) {
           var ot = o.pickTargets[ti];
           if (!ot || ot.type !== 'plant') continue;
-          pushCircle(ot.x, ot.z, trunkR);
+          if (Math.abs(x - ot.x) > 5.2 || Math.abs(z - ot.z) > 5.2) continue;
+          var ontoP = ot.ontogeny;
+          var pBaseY = Number.isFinite(Number(ot.baseY))
+            ? Number(ot.baseY)
+            : computeSurfaceAttachmentY(ot.x, ot.z, { ignoreStones: true });
+          if (ontoP && Number.isFinite(Number(ontoP.heightM))) {
+            var pH = Number(ontoP.heightM);
+            if (pH < 0.38 && o.species !== 'ant' && o.species !== 'caterpillar') continue;
+            var pTrunkR = clamp(Number(ontoP.trunkRadiusM) || defaultTrunkR, o.species === 'ant' ? 0.025 : 0.085, 0.44);
+            var pruneRatio = clamp(Number(ontoP.selfPrunedRatio) || 0.35, 0.10, 0.82);
+            var boleTopY = pBaseY + pH * Math.min(0.64, pruneRatio + 0.18);
+            if (footWorldY < boleTopY && footWorldY + actorHeightM > pBaseY - 0.05) {
+              pushCircle(ot.x, ot.z, pTrunkR, 'tree-trunk', 0.48);
+            }
+            var pCrownR = Number(ontoP.crownRadiusM) || 0;
+            if (pH >= 1.10 && pCrownR >= 0.40 && (isAirActor || footWorldY > pBaseY + 0.34)) {
+              var cBotY = pBaseY + pH * pruneRatio;
+              var cTopY = pBaseY + pH;
+              var cMidY = (cBotY + cTopY) * 0.5;
+              var cHalfH = Math.max(0.26, (cTopY - cBotY) * 0.5);
+              if (actorMidY >= cBotY - r - 0.12 && footWorldY <= cTopY + 0.12) {
+                var coreR = Math.max(pTrunkR + 0.08, pCrownR * canopyCoreFactor);
+                pushEllipsoid3D(ot.x, cMidY, ot.z, coreR, cHalfH * 0.84, coreR, actorMidY, 'tree-canopy', 0.66);
+              }
+            }
+          } else {
+            if (footWorldY < pBaseY + 2.6) {
+              pushCircle(ot.x, ot.z, defaultTrunkR, 'tree-trunk', 0.48);
+            }
+          }
         }
+      }
+
+      // H) 30m Riparian Forest Reserve Trees (RESERVE_APP_STEMS along Rio das Flores, Casinha, S-Trail & Dam!)
+      var yrRes = Number(o.growthYear) || 2026;
+      for (var rsi = 0; rsi < RESERVE_APP_STEMS.length; rsi++) {
+        var rStem = RESERVE_APP_STEMS[rsi];
+        if (Math.abs(x - rStem.x) > 5.4 || Math.abs(z - rStem.z) > 5.4) continue;
+        var rOnto = computeReserveTreeOntogeny(rStem.spec, yrRes, rStem.vig);
+        var rH = rOnto.heightM;
+        var rCrownRad = rOnto.crownDiaM * 0.5;
+        var rTrunk = clamp(0.08 + rH * 0.015, 0.09, 0.34);
+        if (footWorldY < rStem.y + rH * 0.58 && footWorldY + actorHeightM > rStem.y - 0.10) {
+          pushCircle(rStem.x, rStem.z, rTrunk, 'tree-trunk', 0.48);
+        }
+        if (rH >= 1.3 && rCrownRad >= 0.45 && (isAirActor || footWorldY > rStem.y + 0.38)) {
+          var rcBot = rStem.y + rH * 0.40;
+          var rcTop = rStem.y + rH;
+          var rcMid = (rcBot + rcTop) * 0.5;
+          var rcHalfH = Math.max(0.32, (rcTop - rcBot) * 0.5);
+          if (actorMidY >= rcBot - r - 0.12 && footWorldY <= rcTop + 0.12) {
+            var rCore = Math.max(rTrunk + 0.10, rCrownRad * canopyCoreFactor);
+            pushEllipsoid3D(rStem.x, rcMid, rStem.z, rCore, rcHalfH * 0.84, rCore, actorMidY, 'tree-canopy', 0.66);
+          }
+        }
+      }
+
+      // I) Kid-Planted Custom Seeds growing into 3D trees across 2026..2035
+      if (Array.isArray(o.customSeeds)) {
+        for (var csi = 0; csi < o.customSeeds.length; csi++) {
+          var cSeed = o.customSeeds[csi];
+          if (!cSeed || !Number.isFinite(Number(cSeed.x)) || !Number.isFinite(Number(cSeed.z))) continue;
+          if (Math.abs(x - cSeed.x) > 3.5 || Math.abs(z - cSeed.z) > 3.5) continue;
+          var sAge = Math.max(0, yrRes - (Number(cSeed.plantedYear) || 2026));
+          var sH = 0.28 + Math.min(5.2, sAge * 0.62);
+          if (sH < 0.42) continue;
+          var sBaseY = computeTerrainElevation(cSeed.x, cSeed.z);
+          var sTrunkR = clamp(0.04 + sH * 0.022, 0.05, 0.22);
+          if (footWorldY < sBaseY + sH * 0.58) {
+            pushCircle(cSeed.x, cSeed.z, sTrunkR, 'tree-trunk', 0.48);
+          }
+          if (sH >= 1.2 && isAirActor) {
+            var scRad = Math.max(0.35, sH * 0.36 * canopyCoreFactor);
+            pushEllipsoid3D(cSeed.x, sBaseY + sH * 0.68, cSeed.z, scRad, sH * 0.30, scRad, actorMidY, 'tree-canopy', 0.66);
+          }
+        }
+      }
+    } else {
+      if (Math.hypot(x - nx, z - nz) > 1e-4) {
+        recordHit(x - nx, 0, z - nz, 'wall', 0.36);
       }
     }
 
@@ -937,17 +2440,21 @@
       for (var oi = 0; oi < o.otherActors.length; oi++) {
         var oa = o.otherActors[oi];
         if (!oa || !Number.isFinite(oa.x) || !Number.isFinite(oa.z)) continue;
-        pushCircle(oa.x, oa.z, Number(oa.r) || 0.34);
+        var oaY = Number.isFinite(Number(oa.y)) ? Number(oa.y) : resolveWalkerSurface({ x: oa.x, z: oa.z, floorLevel: fl || 0 }).y;
+        if (Math.abs((Number.isFinite(Number(o.footWorldY)) ? Number(o.footWorldY) : oaY) - oaY) < 1.15) {
+          pushCircle(oa.x, oa.z, Number(oa.r) || 0.34, 'prop', 0.42);
+        }
       }
     }
 
-    // Edge-drop safety clamp (prevents accidental walking/circling straight off elevated deck rims or balconies when not airborne)
-    if (!o.allowDrop && !o.canClimb) {
+    // Edge-drop safety clamp (prevents accidental walking/circling straight off elevated deck rims or balconies when not airborne,
+    // while allowing smooth descent & ascent along the stepped Kayak S-Trail and Water World riverbanks z <= 4.8!)
+    if (!o.allowDrop && !o.canClimb && !o.isFlying) {
       var prevSurfY = resolveWalkerSurface({ x: prevX, z: prevZ, floorLevel: fl || 0 }).y;
       var nextSurfY = resolveWalkerSurface({ x: x, z: z, floorLevel: fl || 0 }).y;
-      var maxDropAllowed = Number.isFinite(o.maxDropM) ? o.maxDropM : 0.44;
+      var inNorthTrailZone = (z <= 4.8 || prevZ <= 4.8);
+      var maxDropAllowed = Math.max(Number.isFinite(o.maxDropM) ? o.maxDropM : 0.44, inNorthTrailZone ? 1.35 : 0.44);
       if (prevSurfY - nextSurfY > maxDropAllowed) {
-        // Allow sliding along either axis that stays safely on the surface
         var tryX = resolveWalkerSurface({ x: x, z: prevZ, floorLevel: fl || 0 }).y;
         var tryZ = resolveWalkerSurface({ x: prevX, z: z, floorLevel: fl || 0 }).y;
         if (prevSurfY - tryX <= maxDropAllowed) { z = prevZ; }
@@ -957,7 +2464,28 @@
       }
     }
 
-    return { x: x, z: z, hitWall: hitWall, hitEdge: hitEdge };
+    var outNormLen = Math.hypot(accNx, accNy, accNz);
+    var outNx = outNormLen > 1e-5 ? accNx / outNormLen : 0;
+    var outNy = outNormLen > 1e-5 ? accNy / outNormLen : 0;
+    var outNz = outNormLen > 1e-5 ? accNz / outNormLen : 0;
+    if (hitWall && outNormLen <= 1e-5) {
+      var fbDx = x - nx, fbDz = z - nz;
+      var fbLen = Math.hypot(fbDx, fbDz);
+      if (fbLen > 1e-5) { outNx = fbDx / fbLen; outNz = fbDz / fbLen; }
+    }
+
+    return {
+      x: x,
+      z: z,
+      deltaY: deltaY,
+      hitWall: hitWall,
+      hitEdge: hitEdge,
+      hitKind: hitWall ? hitKind : 'none',
+      normalX: outNx,
+      normalY: outNy,
+      normalZ: outNz,
+      restitution: bestRestitution
+    };
   }
 
   /**
@@ -972,25 +2500,38 @@
     var prevX = Number(prevState && prevState.x) || 91.85;
     var prevZ = Number(prevState && prevState.z) || 22.75;
     var fl = Number(prevState && prevState.floorLevel) || 0;
-    var nx = clamp(Number(rawNextX), 4.0, 116.8);
-    var nz = clamp(Number(rawNextZ), 2.5, 57.6);
+    var nx = clamp(Number(rawNextX), -385.0, 116.8);
+    var nz = clamp(Number(rawNextZ), -168.0, 57.6);
+    if (nx >= 2.0 && nz >= 4.5 && prevX >= 2.0 && prevZ >= 4.5) {
+      nx = clamp(nx, 4.0, 116.8);
+    }
     var prevHL = toHouseLocal(prevX, prevZ);
     var hl = toHouseLocal(nx, nz);
     var prevSurf = resolveWalkerSurface({ x: prevX, z: prevZ, floorLevel: fl });
     var announcedFloor = null;
 
     if (fl === 0) {
+      var stepWorldY = Number.isFinite(Number(prevState && prevState.footWorldY))
+        ? Number(prevState.footWorldY)
+        : prevSurf.y;
+      var isStepAir = Boolean(prevState && prevState.isAirborne);
       var inMainSouth = (Math.abs(hl.lx) <= 3.20 && hl.lz >= 0.38 && hl.lz <= 6.46);
       var inMainNorth = (Math.abs(hl.lx) <= 3.60 && hl.lz >= -6.76 && hl.lz < 0.38);
       var inPoraoEnvelope = (Math.abs(hl.lx) <= 3.42 && hl.lz >= -6.82 && hl.lz <= 0.30);
+      var viaSouthSlidingDoor = (prevHL.lz >= 6.10 && hl.lz <= 6.46 && hl.lx >= 0.14 && hl.lx <= 1.66 && stepWorldY <= 7.55);
+      var alreadyInsideUpper = (Math.abs(prevHL.lx) <= 3.16 && prevHL.lz >= -6.68 && prevHL.lz <= 6.38 && prevSurf.y >= 4.80 && stepWorldY <= 10.35);
+      var houseRoofClearY = (hl.lz < 0.38)
+        ? (11.05 - Math.abs(hl.lx) * 0.56)
+        : (10.42 - Math.abs(hl.lx) * 0.88);
+      var clearsHouseRoof = isStepAir && (stepWorldY >= houseRoofClearY + 0.10);
 
-      // A) Walking into 1º Andar (5.42 m) from the South Reading Terrace / South Sliding Glass Door (or upper side paths >= 4.55 m)
-      if ((inMainSouth || inMainNorth) && prevSurf.y >= 4.55) {
+      // A) Walking/flying into 1º Andar (5.42 m) STRICTLY via the open South Sliding Glass Door (NEVER through closed side A-Frame roofs or West window!)
+      if (!clearsHouseRoof && (inMainSouth || inMainNorth) && stepWorldY >= 4.55 && stepWorldY <= 7.55 && (viaSouthSlidingDoor || alreadyInsideUpper)) {
         fl = 2;
         announcedFloor = HOUSE_FLOOR_LABELS[2];
         hl.lx = clamp(hl.lx, -3.02, 3.02);
-      } else if (inPoraoEnvelope && prevSurf.y < 3.65) {
-        // B) Walking into Subsolo / Porão (2.44 m) from North Lake Patio, East Dome Corridor, or West Cellar Door!
+      } else if (!clearsHouseRoof && inPoraoEnvelope && stepWorldY < 4.35) {
+        // B) Walking/flying into Subsolo / Porão (2.44 m) strictly via North Lake Patio Doors, East Dome Sliding Door, or West Cellar Door!
         var viaNorthDoor = (prevHL.lz <= -6.55 && Math.abs(hl.lx) <= 3.08);
         var viaEastDoor = (prevHL.lx >= 3.15 && hl.lz >= -5.05 && hl.lz <= -1.85);
         var viaWestDoor = (prevHL.lx <= -3.15 && hl.lz >= -2.35 && hl.lz <= -1.10);
@@ -998,25 +2539,30 @@
         if (viaNorthDoor || viaEastDoor || viaWestDoor || alreadyInsideLow) {
           fl = 1;
           announcedFloor = HOUSE_FLOOR_LABELS[1];
-        } else {
-          // Solid concrete exterior wall beside doors: slide cleanly along outer wall
+        } else if (!isStepAir) {
           if (Math.abs(prevHL.lx) >= 3.35) hl.lx = (prevHL.lx > 0 ? 3.46 : -3.46);
           else if (prevHL.lz <= -6.75) hl.lz = -6.86;
           var slid0 = fromHouseLocal(hl.lx, hl.lz);
           nx = slid0.x; nz = slid0.z;
         }
-      } else if (inMainSouth && prevSurf.y < 4.55) {
-        // Walking outdoors along mid-slope East/West stone ramps beside the 6x6m masonry foundation plinth: glide along outer wall!
-        hl.lx = (prevHL.lx >= 0 ? 3.28 : -3.28);
+      } else if (!clearsHouseRoof && !isStepAir && (inMainSouth || inMainNorth)) {
+        var outLimX = (hl.lz < 0.38) ? 3.64 : 3.28;
+        if (prevHL.lz >= 6.40) {
+          hl.lz = Math.max(6.48, hl.lz);
+        } else if (prevHL.lz <= -6.74) {
+          hl.lz = Math.min(-6.82, hl.lz);
+        } else {
+          hl.lx = (prevHL.lx >= 0 ? outLimX : -outLimX);
+        }
         var slidPlinth = fromHouseLocal(hl.lx, hl.lz);
         nx = slidPlinth.x; nz = slidPlinth.z;
       }
 
-      // C) Ø 6,0 m Geodesic Dome 40 cm inner/outer stacked-tile bed curb guidance (enter cleanly via West doorway Z=18.30..19.40, OR Explorer can hop over 40cm rim!)
+      // C) Ø 6,0 m Geodesic Dome 40 cm inner/outer stacked-tile bed curb guidance (free overflight above dome apex!)
       var dDomeNext = Math.hypot(nx - 100.15, nz - 18.85);
       var dDomePrev = Math.hypot(prevX - 100.15, prevZ - 18.85);
       var inWestDomePortal = (nz >= 18.30 && nz <= 19.40 && nx <= 100.15);
-      var isExplorerAirborne = Boolean(prevState && prevState.allowRimHop);
+      var isExplorerAirborne = Boolean(prevState && (prevState.allowRimHop || prevState.isAirborne));
       if (!inWestDomePortal && !isExplorerAirborne && dDomeNext > 1.80 && dDomeNext < 3.12) {
         var pushR = (dDomePrev <= 1.85) ? 1.79 : 3.13;
         var angD = Math.atan2(nz - 18.85, nx - 100.15);
@@ -1024,12 +2570,12 @@
         nz = 18.85 + Math.sin(angD) * pushR;
       }
 
-      // D) Ø 5,04 m Circolozao (Domo de Telhas) stacked-tile wall guidance (walk straight inside via 28.0° ESE portal!)
+      // D) Ø 5,04 m Circolozao (Domo de Telhas) stacked-tile wall guidance (free overflight above 5.92m; 3D shell bounce handled in resolveAnthropodeCollisions!)
       var dTileNext = Math.hypot(nx - 66.00, nz - 22.55);
       var dTilePrev = Math.hypot(prevX - 66.00, prevZ - 22.55);
       var angTile = (Math.atan2(nz - 22.55, nx - 66.00) * 180 / Math.PI + 360) % 360;
       var inTileDomePortal = Math.abs(((angTile - 28.0 + 540) % 360) - 180) <= 12.5;
-      if (!inTileDomePortal && dTileNext > 2.18 && dTileNext < 2.70) {
+      if (!inTileDomePortal && !isStepAir && dTileNext > 2.18 && dTileNext < 2.70) {
         var pushTileR = (dTilePrev <= 2.24) ? 2.17 : 2.72;
         var angTRad = Math.atan2(nz - 22.55, nx - 66.00);
         nx = 66.00 + Math.cos(angTRad) * pushTileR;
@@ -1075,13 +2621,18 @@
         // 3) Walked out through the South Sliding Door across the South Reading Terrace onto outdoor 5.40m paths/lawn!
         fl = 0;
       } else {
-        // Keep walker safely inside upper-floor walls (open across South Reading Terrace threshold lz >= 6.42!)
+        // Keep walker safely inside upper-floor walls; South Gable wall at lz=6.36 is SOLID except open South Sliding Door lx in [0.16, 1.64]!
+        var inOpenSouthDoor = (hl.lx >= 0.16 && hl.lx <= 1.64);
         if (hl.lz < 0.38) {
           hl.lx = clamp(hl.lx, -3.46, 3.46);
           hl.lz = Math.max(-6.62, hl.lz);
-        } else if (hl.lz <= 6.46) {
+        } else if (hl.lz <= 6.42 || (prevHL.lz <= 6.42 && !inOpenSouthDoor)) {
           hl.lx = clamp(hl.lx, -3.04, 3.04);
+          if (!inOpenSouthDoor) hl.lz = Math.min(6.36, hl.lz);
         } else {
+          if (prevHL.lz > 6.42 && hl.lz < 6.48 && !inOpenSouthDoor) {
+            hl.lz = 6.48;
+          }
           hl.lx = clamp(hl.lx, -3.28, 3.28);
         }
       }
@@ -1130,6 +2681,247 @@
       eyeOffset: nextSurf.eyeOffset,
       floorLabel: nextSurf.floorLabel,
       announcedFloor: announcedFloor
+    };
+  }
+
+  /**
+   * 3rd-Person Chase Camera Wall, Roof & Floor-Slab Occlusion Clipper.
+   * Forbids the segment (anchor -> rawEye) from crossing solid retaining walls, building perimeter/interior
+   * walls, closed doors/windows, floor slabs, or ceilings so the player avatar is NEVER hidden behind a wall!
+   */
+  function clipCameraRayToWalls(anchor, rawEye, floorLevel, opts) {
+    var o = opts || {};
+    var fl = Number(floorLevel) || 0;
+    var ax = Number(anchor && anchor[0]) || 0;
+    var ay = Number(anchor && anchor[1]) || 0;
+    var az = Number(anchor && anchor[2]) || 0;
+    var ex = Number(rawEye && rawEye[0]) || 0;
+    var ey = Number(rawEye && rawEye[1]) || 0;
+    var ez = Number(rawEye && rawEye[2]) || 0;
+    var dx = ex - ax, dy = ey - ay, dz = ez - az;
+    var rayLen = Math.hypot(dx, dy, dz);
+    if (rayLen < 1e-5) {
+      return { eye: [ex, ey, ez], tClip: 1.0, clippedDist: 0, clipped: false, fwdLead: 0 };
+    }
+
+    var bestT = 1.0;
+    function takeT(tVal) {
+      if (Number.isFinite(tVal) && tVal > 0.0005 && tVal < bestT) {
+        bestT = tVal;
+      }
+    }
+    function raySeg2D(p0x, p0z, p1x, p1z, s0x, s0z, s1x, s1z) {
+      var rdx = p1x - p0x, rdz = p1z - p0z;
+      var sdx = s1x - s0x, sdz = s1z - s0z;
+      var den = rdx * sdz - rdz * sdx;
+      if (Math.abs(den) < 1e-8) return 1.0;
+      var qpx = s0x - p0x, qpz = s0z - p0z;
+      var t = (qpx * sdz - qpz * sdx) / den;
+      var u = (qpx * rdz - qpz * rdx) / den;
+      if (t > 0.0005 && t < 1.0 && u >= -0.008 && u <= 1.008) return t;
+      return 1.0;
+    }
+    function rayCircleWalls2D(cx, cz, rad, allowGapFn) {
+      var ox = ax - cx, oz = az - cz;
+      var vx = ex - ax, vz = ez - az;
+      var A = vx * vx + vz * vz;
+      if (A < 1e-8) return 1.0;
+      var B = 2 * (ox * vx + oz * vz);
+      var C = ox * ox + oz * oz - rad * rad;
+      var disc = B * B - 4 * A * C;
+      if (disc < 0) return 1.0;
+      var sq = Math.sqrt(disc);
+      var ts = [(-B - sq) / (2 * A), (-B + sq) / (2 * A)];
+      var hit = 1.0;
+      for (var k = 0; k < 2; k++) {
+        var tk = ts[k];
+        if (tk > 0.0005 && tk < hit) {
+          var hx = ax + vx * tk, hz = az + vz * tk;
+          if (!allowGapFn || !allowGapFn(hx, hz)) hit = tk;
+        }
+      }
+      return hit;
+    }
+
+    var minX = Math.min(ax, ex), maxX = Math.max(ax, ex);
+    var minZ = Math.min(az, ez), maxZ = Math.max(az, ez);
+
+    // 1) 24.1m Mortared Basalt Garage Retaining Wall (X = 88.0..112.15) + Water-Meter Box + Rising Ramp North Cheek Wall
+    if (maxX >= 87.8 && minX <= 112.3 && maxZ >= 38.8 && minZ <= 48.0) {
+      var tBasaltFront = raySeg2D(ax, az, ex, ez, 88.0, 41.06, 112.1, 47.01);
+      if (tBasaltFront < 1.0) {
+        var xHitBF = ax + dx * tBasaltFront;
+        var yHitBF = ay + dy * tBasaltFront;
+        var wpBF = computeRetainingWallRampProfile(xHitBF);
+        if (yHitBF < wpBF.wallTopY + 0.14) takeT(tBasaltFront);
+      }
+      var tBasaltBack = raySeg2D(ax, az, ex, ez, 88.0, 41.30, 112.1, 47.25);
+      if (tBasaltBack < 1.0) {
+        var xHitBB = ax + dx * tBasaltBack;
+        var yHitBB = ay + dy * tBasaltBack;
+        var wpBB = computeRetainingWallRampProfile(xHitBB);
+        if (yHitBB < wpBB.wallTopY + 0.14) takeT(tBasaltBack);
+      }
+      // Protruding stone water-meter box around X = 104.6
+      if (maxX >= 103.8 && minX <= 105.4 && Math.min(ay, ey) < 7.38) {
+        var wpWM = computeRetainingWallRampProfile(104.6);
+        takeT(raySeg2D(ax, az, ex, ez, 104.02, wpWM.wallFrontZ - 0.42, 105.18, wpWM.wallFrontZ - 0.14));
+      }
+      // Rising Stone Car Ramp North Cheek Wall (X = 95.92..100.45) when anchor is down in the lower courtyard
+      if (maxX >= 95.85 && minX <= 100.55) {
+        var wpR0 = computeRetainingWallRampProfile(95.92);
+        var wpR1 = computeRetainingWallRampProfile(100.45);
+        var tCheek = raySeg2D(ax, az, ex, ez, 95.92, wpR0.rampNorthZ, 100.45, wpR1.rampNorthZ);
+        if (tCheek < 1.0) {
+          var xHitC = ax + dx * tCheek, yHitC = ay + dy * tCheek;
+          var wpRC = computeRetainingWallRampProfile(xHitC);
+          if (Math.min(ay, yHitC) < wpRC.rampY + 0.06) takeT(tCheek);
+        }
+      }
+    }
+
+    // 2) SW Dry-Stone Retaining Wall behind Depósito & Ateliê (X = 42.0..61.85, Z ~ 16.72..16.88)
+    if (maxX >= 41.8 && minX <= 61.95 && maxZ >= 16.3 && minZ <= 17.5 && Math.min(ay, ey) < 3.32) {
+      takeT(raySeg2D(ax, az, ex, ez, 42.0, 16.72, 57.2, 16.88));
+      takeT(raySeg2D(ax, az, ex, ez, 57.2, 16.88, 61.85, 16.88));
+    }
+
+    // 3) Casa A-Frame Interior & Exterior Walls / Sloped Roof Planes (Floors 0, 1, 2, 3)
+    var h0 = toHouseLocal(ax, az), h1 = toHouseLocal(ex, ez);
+    if (Math.max(Math.abs(h0.lx), Math.abs(h1.lx)) <= 6.5 && Math.max(Math.abs(h0.lz), Math.abs(h1.lz)) <= 9.5) {
+      if (fl === 1) {
+        // Inside Subsolo / Porão (2.44 m): East/West/North/South walls leaving ground doors open
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, 3.34, -6.76, 3.34, -5.02));
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, 3.34, -1.88, 3.34, 0.24));
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, -3.34, -6.76, -3.34, -2.28));
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, -3.34, -1.12, -3.34, 0.24));
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, -3.36, 0.22, 3.36, 0.22));
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, -3.36, -6.74, -3.05, -6.74));
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, 3.12, -6.74, 3.36, -6.74));
+      } else if (fl === 2) {
+        // Inside 1º Andar (5.42 m): North block walls + South A-frame sloped walls + South Gable wall (leaving door [0.16, 1.64] open)
+        var roofHalfW2 = clamp((10.37 - Math.max(ay, ey)) / 0.72, 1.35, 3.06);
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, 3.48, -6.66, 3.48, 0.38));
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, -3.48, -6.66, -3.48, 0.38));
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, -3.48, -6.66, 3.48, -6.66));
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, roofHalfW2, 0.38, roofHalfW2, 6.40));
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, -roofHalfW2, 0.38, -roofHalfW2, 6.40));
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, -3.14, 6.38, 0.16, 6.38));
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, 1.64, 6.38, 3.14, 6.38));
+      } else if (fl === 3) {
+        // Inside 2º Andar Loft (7.94 m): sloped roof walls, dormer bays & balcony gable
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, -1.36, 0.38, -1.36, 6.08));
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, 1.36, 0.38, 1.36, 6.08));
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, -1.38, 6.08, 1.38, 6.08));
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, -2.80, -6.10, -1.26, -6.10));
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, 1.26, -6.10, 2.80, -6.10));
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, 2.80, -6.10, 2.80, -4.55));
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, 3.48, -4.55, 3.48, -2.15));
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, 2.80, -2.15, 2.80, 0.38));
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, -2.80, -6.10, -2.80, -4.55));
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, -3.48, -4.55, -3.48, -2.15));
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, -2.80, -2.15, -2.80, 0.38));
+      } else if (Math.min(ay, ey) < 10.42) {
+        // Outside Casa A-Frame (fl === 0): forbid exterior camera from poking inside Casa A-Frame walls/roofs!
+        var lowPoraoCam = Math.max(ay, ey) < 4.75;
+        if (lowPoraoCam) {
+          takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, 3.52, -6.80, 3.52, -5.02));
+          takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, 3.52, -1.88, 3.52, 0.38));
+          takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, -3.52, -6.80, -3.52, -2.28));
+          takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, -3.52, -1.12, -3.52, 0.38));
+        } else {
+          takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, 3.60, -6.80, 3.60, 0.38));
+          takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, -3.60, -6.80, -3.60, 0.38));
+          takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, -3.60, -6.80, 3.60, -6.80));
+        }
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, 3.24, 0.38, 3.24, 6.46));
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, -3.24, 0.38, -3.24, 6.46));
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, -3.24, 6.44, 0.16, 6.44));
+        takeT(raySeg2D(h0.lx, h0.lz, h1.lx, h1.lz, 1.64, 6.44, 3.24, 6.44));
+      }
+    }
+
+    // 4) Ateliê Solid Perimeter & NW Lutherie Alcove Walls (Leaves Right Open Gate [-3.30, -0.34] & Wicket Door [0.34, 1.04] open!)
+    if (fl === 0 && maxX >= 55.0 && minX <= 72.0 && maxZ >= 3.0 && minZ <= 19.0 && Math.min(ay, ey) < 2.44 + 3.68) {
+      var a0 = buildingLocal(SCANNED_ATELIE, ax, az), a1 = buildingLocal(SCANNED_ATELIE, ex, ez);
+      takeT(raySeg2D(a0.x, a0.z, a1.x, a1.z, -3.80, 3.84, 3.82, 3.84));
+      takeT(raySeg2D(a0.x, a0.z, a1.x, a1.z, -3.80, -3.84, 3.82, -3.84));
+      takeT(raySeg2D(a0.x, a0.z, a1.x, a1.z, -3.74, 0.12, -3.74, 3.84));
+      takeT(raySeg2D(a0.x, a0.z, a1.x, a1.z, -6.34, -3.62, -6.34, 0.14));
+      takeT(raySeg2D(a0.x, a0.z, a1.x, a1.z, -6.34, -3.62, -3.74, -3.62));
+      takeT(raySeg2D(a0.x, a0.z, a1.x, a1.z, -6.34, 0.14, -3.74, 0.14));
+      takeT(raySeg2D(a0.x, a0.z, a1.x, a1.z, 3.76, -3.90, 3.76, -3.32));
+      takeT(raySeg2D(a0.x, a0.z, a1.x, a1.z, 3.76, -0.32, 3.76, 0.32));
+      takeT(raySeg2D(a0.x, a0.z, a1.x, a1.z, 3.68, 1.06, 3.76, 3.90));
+    }
+
+    // 5) Casinha Solid Earth & Timber Walls (Leaves open Veranda & West Hall Room Door [1.05, 2.01] open!)
+    if (fl === 0 && maxX >= 73.0 && minX <= 85.5 && maxZ >= 4.0 && minZ <= 15.5 && Math.min(ay, ey) < 2.44 + 2.58) {
+      var casRef = SCANNED_EXTERIOR_ZONES.casinha;
+      var c0 = buildingLocal(casRef, ax, az), c1 = buildingLocal(casRef, ex, ez);
+      takeT(raySeg2D(c0.x, c0.z, c1.x, c1.z, -3.95, 3.25, -0.45, 3.25));
+      takeT(raySeg2D(c0.x, c0.z, c1.x, c1.z, -2.95, 0.35, -2.95, 1.03));
+      takeT(raySeg2D(c0.x, c0.z, c1.x, c1.z, -2.95, 2.03, -2.95, 3.22));
+      takeT(raySeg2D(c0.x, c0.z, c1.x, c1.z, -1.07, 0.35, -1.07, 3.16));
+      takeT(raySeg2D(c0.x, c0.z, c1.x, c1.z, -2.88, 0.35, -1.07, 0.35));
+    }
+
+    // 6) Geodesic Dome (100.15, 18.85, R = 3.00m) & Circolozao Tile Dome (66.00, 22.55, R = 2.52m)
+    if (fl === 0 && maxX >= 96.5 && minX <= 103.8 && maxZ >= 15.2 && minZ <= 22.5 && Math.min(ay, ey) < 5.75) {
+      takeT(rayCircleWalls2D(100.15, 18.85, 3.00, function (hx, hz) {
+        return hx <= 100.15 && hz >= 18.30 && hz <= 19.40;
+      }));
+    }
+    if (fl === 0 && maxX >= 62.8 && minX <= 69.2 && maxZ >= 19.3 && minZ <= 25.8 && Math.min(ay, ey) < 5.85) {
+      takeT(rayCircleWalls2D(66.00, 22.55, 2.52, function (hx, hz) {
+        var ang = (Math.atan2(hz - 22.55, hx - 66.00) * 180 / Math.PI + 360) % 360;
+        return Math.abs(((ang - 28.0 + 540) % 360) - 180) <= 13.0;
+      }));
+    }
+
+    var tClip = 1.0;
+    var clipped = bestT < 0.9995;
+    var pullInM = Number(o.wallMarginM) || 0.12;
+    if (clipped) {
+      var hitDist = bestT * rayLen;
+      var safeDist = Math.max(0.08, hitDist - pullInM);
+      tClip = clamp(safeDist / rayLen, Math.min(1.0, 0.08 / rayLen), 1.0);
+    }
+    var cx = ax + dx * tClip;
+    var cy = ay + dy * tClip;
+    var cz = az + dz * tClip;
+    var clippedDist = tClip * rayLen;
+
+    // When pressed right up against a solid wall (clippedDist < 0.45m), gently elevate over head/shoulder
+    // and provide a forward gaze lead so the camera never enters the wall OR degenerates inside the head!
+    var fwdLead = 0;
+    if (clipped && clippedDist < 0.60) {
+      var closeT = clamp((0.60 - clippedDist) / 0.48, 0, 1);
+      cy += closeT * 0.18;
+      fwdLead = closeT * 0.65;
+    }
+
+    // Strict floor & ceiling slab vertical clamp at the final clipped camera (cx, cz)
+    var minClear = Math.max(0.06, Number(o.minClearanceM) || 0.24);
+    var surfAtCam = evaluateSurfaceAt(cx, cz, fl, { bodyRadius: 0.12, rawFloat: true });
+    var floorAtCam = Math.max(
+      surfAtCam.y,
+      (cx < 2 || cx > 119 || cz < 0 || cz > 60)
+        ? SURROUNDINGS_TOPOLOGY.computeElevation(cx, cz)
+        : computeTerrainElevation(cx, cz)
+    );
+    cy = Math.max(floorAtCam + (clipped ? minClear * 0.65 : minClear), cy);
+    var ceilAtCam = resolveCeilingHeight(cx, cz, fl, surfAtCam.y);
+    if (Number.isFinite(ceilAtCam.ceilingY) && ceilAtCam.ceilingY > surfAtCam.y + 0.45) {
+      cy = Math.min(cy, ceilAtCam.ceilingY - 0.14);
+    }
+
+    return {
+      eye: [cx, cy, cz],
+      tClip: tClip,
+      clippedDist: clippedDist,
+      clipped: clipped,
+      fwdLead: fwdLead
     };
   }
 
@@ -2041,7 +3833,7 @@
         var tree = computeTreeOntogeny(plant, year, index, month);
         var x = Number(pin.x), z = Number(pin.y);
         if (!tree.heightM || !Number.isFinite(x) || !Number.isFinite(z)) return null;
-        var y = computeTerrainElevation(x, z);
+        var y = computeSurfaceAttachmentY(x, z, { ignoreStones: true });
         var base = tree.selfPrunedRatio;
         if (tree.archetype === 'feather-palm' || tree.archetype === 'bismarckia-fan-palm') {
           base = lerp(0.16, 0.76, smoothstep(0.65, 6.5, tree.heightM));
@@ -3165,14 +4957,16 @@
    */
   var SURROUNDINGS_TOPOLOGY = {
     surveyDate: '2026-12-21',
-    source: 'DJI Mini 5 Pro 4K High-Altitude 360° Gravity-Locked SfM (59 cams, 31,073 3D pts, med_err=0.53m)',
+    source: 'DJI Mini 5 Pro 4K High-Altitude 360° SfM + Dam & Salto do Rio das Flores Video Flights (2026-12-25)',
     yRiverM: -3.80,
-    domainX: [-110, 230],
+    domainX: [-390, 230],
     domainZ: [-175, 175],
     coreBounds: { minX: 2, maxX: 119, minZ: 0, maxZ: 60 },
     riverShoreSouthZ: function (xm) {
       // Gently curved Paraíso-side riverbank triangulated from S06 ray-casting
       var x = Number(xm) || 0;
+      if (x < -205) return lerp(-64.0, -70.0, smoothstep(-205, -285, x));
+      if (x < -110) return lerp(-28.0, -64.0, smoothstep(-110, -205, x));
       if (x < -40) return lerp(-18.0, -28.0, clamp((x + 110) / 70, 0, 1));
       if (x < 120) return lerp(-28.0, -35.0, smoothstep(-40, 25, x)) + 2.2 * Math.sin((x - 30) * 0.045);
       return lerp(-34.0, -52.0, smoothstep(120, 230, x));
@@ -3180,6 +4974,8 @@
     riverShoreNorthZ: function (xm) {
       // Opposite bank & iconic green forested Peninsula jutting from NE (X=75..230, Z=-148..-175)
       var x = Number(xm) || 0;
+      if (x < -205) return lerp(-114.0, -108.0, smoothstep(-205, -285, x));
+      if (x < -110) return lerp(-195.0, -114.0, smoothstep(-110, -205, x));
       if (x < 68) return -195.0; // Wide western river basin extends smoothly to outer boundary
       var pen = smoothstep(68, 118, x);
       return lerp(-195.0, -148.0, pen) + 5.0 * Math.sin(x * 0.032);
@@ -3194,6 +4990,41 @@
       // Inside core lot slab: return exact high-resolution core terrain elevation
       if (x >= 2 && x <= 119 && z >= 0 && z <= 60) return edgeY;
 
+      // 0) Expanded West Downstream Valley: Basalt Dam (-205m), Fractured Rock Apron & Salto do Rio das Flores Gorge (-290..-390m)
+      if (x < -110 && z < 0) {
+        var zSD = SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(x);
+        var zND = SURROUNDINGS_TOPOLOGY.riverShoreNorthZ(x);
+        // Channel bed elevation drops from reservoir (-3.8m) -> dam apron (-9.6m) -> 3 Salto waterfall pools (-14.8, -19.2, -27.2m)
+        var chanFloor = yRiver - 1.45;
+        if (x < -205) {
+          chanFloor = -9.60;
+          if (x < -290) chanFloor = lerp(-9.80, -9.85, smoothstep(-290, -312, x));
+          if (x < -312) chanFloor = -14.80;
+          if (x < -334) chanFloor = -19.20;
+          if (x < -358) chanFloor = -27.20;
+        }
+        // Canyon rim rises steeply on both sides of the gorge!
+        if (z <= zSD && z >= zND) {
+          if (x >= -205) {
+            var shoreUp = Math.min(smoothstep(zSD, zSD - 8, z), smoothstep(zND, zND + 10, z));
+            return Math.round((yRiver - 1.45 * shoreUp) * 100) / 100;
+          }
+          return Math.round((chanFloor - 0.55) * 100) / 100;
+        }
+        var dBank = z > zSD ? (z - zSD) : (zND - z);
+        var rimTarget = x < -265 ? (chanFloor + 12.0 + 4.5 * Math.sin(x * 0.04 + z * 0.03)) : lerp(2.2, 13.5, smoothstep(0, 65, dBank));
+        if (x < -205 && z > zSD && dBank < 26 && x > -275) {
+          // Flat bright green pasture behind the South side of the dam (frame_006!)
+          rimTarget = lerp(chanFloor + 3.2, chanFloor + 5.4, smoothstep(6, 26, dBank));
+        }
+        var bankY = lerp(chanFloor + 0.6, rimTarget, smoothstep(0, 18, dBank));
+        if (x >= -205 && z > zSD) {
+          var tRep = smoothstep(0, zSD, z);
+          bankY = lerp(edgeY, yRiver, Math.pow(tRep, 0.88));
+        }
+        return Math.round(bankY * 100) / 100;
+      }
+
       var y = edgeY;
       // 1) North of Limite Oeste (Z < 0): sloped riparian Atlantic Forest bank -> River (-3.80m) -> NE Peninsula hills
       if (z < 0) {
@@ -3201,11 +5032,11 @@
         var zNorth = SURROUNDINGS_TOPOLOGY.riverShoreNorthZ(x);
         if (z >= zSouth) {
           var tBank = smoothstep(0, zSouth, z);
-          y = lerp(edgeY, yRiver + 0.15, Math.pow(tBank, 0.85));
+          y = lerp(edgeY, yRiver, Math.pow(tBank, 0.88));
         } else if (z >= zNorth) {
-          // Recessed riverbed cleanly 1.4m below water surface so water sheet never Z-fights
-          var shoreBlend = Math.min(smoothstep(zSouth, zSouth - 8, z), smoothstep(zNorth, zNorth + 10, z));
-          y = yRiver - 1.45 * shoreBlend;
+          // Recessed riverbed cleanly below water surface right from the shoreline so water sheet never Z-fights or floats grass
+          var shoreBlend = Math.min(smoothstep(zSouth, zSouth - 6, z), smoothstep(zNorth, zNorth + 8, z));
+          y = yRiver - 0.32 - 1.15 * shoreBlend;
         } else {
           // Rising green forested Peninsula & opposite hills across the River!
           var penDist = zNorth - z;
@@ -3241,6 +5072,590 @@
       return Math.round(y * 100) / 100;
     }
   };
+
+  /**
+   * Expanded Water World Topology (2026-12-25 DJI Mini 5 Pro flights):
+   * 1) Barragem de Enrocamento de Basalto (frame_003..010) at X = -205m
+   * 2) Lajeado de Basalto Fraturado & Pocinhos Além da Barragem (X = -212..-262m)
+   * 3) Salto do Rio das Flores 3-Waterfall Basalt Canyon (salto_000s..480s, X = -290..-382m):
+   *    - Cachoeira 1: Salto das Marmitas (-9.80m -> -14.80m, pothole terrace + Martim-pescador)
+   *    - Cachoeira 2: Salto da Fenda (-14.80m -> -19.20m, narrow vertical slot gorge)
+   *    - Lagoa do Salto: Amphitheater swimming pool (-19.20m) + curving side rock channel
+   *    - Cachoeira 3: Salto Principal / Véu Duplo (-19.20m -> -27.20m, twin veil + gruta alcove)
+   * Ready for future kayak navigation & exploration gameplay in lote-game.js!
+   */
+  /**
+   * PCH Salto das Flores (CEG PCH.PH.SC.028831-4.01 · Paraíso/SC · Floresta Estacional Decidual)
+   * Authentic 12-species 30m mandatory APP riparian reforestation catalog (60% filling / 40% diversity).
+   * Reforestation planted ~2008 (age 18 in 2026); h18/d18 calibrated directly to Dec-2026 DJI Mini 5 Pro
+   * drone frames beside Casa A-Frame & dam embankments, growing dynamically with state.growthYear!
+   */
+  var RESERVE_APP_PLANTED_YEAR = 2008;
+  var RESERVE_APP_SPECIES = [
+    // Band 1 — Aluvial / Waterline (0–10 m)
+    { id: 'branquilho', namePt: 'Branquilho', sci: 'Sebastiania commersoniana', group: 'pioneira', band: 1, arch: 'drooping', h18: 6.2, hMax: 15.0, d18: 3.8, dMax: 6.8, rate: 0.085, dark: [0.11, 0.28, 0.11, 1.0], bright: [0.22, 0.44, 0.16, 1.0], bark: [0.30, 0.24, 0.18, 1.0], accent: null },
+    { id: 'inga-feijao', namePt: 'Ingá-feijão', sci: 'Inga marginata', group: 'pioneira', band: 1, arch: 'broad-umbrella', h18: 7.4, hMax: 16.0, d18: 5.2, dMax: 9.2, rate: 0.095, dark: [0.09, 0.25, 0.09, 1.0], bright: [0.18, 0.40, 0.14, 1.0], bark: [0.27, 0.21, 0.15, 1.0], accent: [0.92, 0.94, 0.86, 1.0] },
+    { id: 'aroeira-vermelha', namePt: 'Aroeira-vermelha', sci: 'Schinus terebinthifolia', group: 'pioneira', band: 1, arch: 'tiered-accent', h18: 5.0, hMax: 11.5, d18: 4.4, dMax: 7.5, rate: 0.095, dark: [0.12, 0.29, 0.10, 1.0], bright: [0.25, 0.45, 0.15, 1.0], bark: [0.32, 0.22, 0.16, 1.0], accent: [0.84, 0.20, 0.18, 1.0] },
+    { id: 'jeriva', namePt: 'Jerivá', sci: 'Syagrus romanzoffiana', group: 'climax', band: 1, arch: 'palm', h18: 6.8, hMax: 18.0, d18: 4.8, dMax: 7.8, rate: 0.065, dark: [0.12, 0.30, 0.10, 1.0], bright: [0.24, 0.48, 0.16, 1.0], bark: [0.38, 0.33, 0.26, 1.0], accent: null },
+    // Band 2 — Mid-slope Transition (10–20 m)
+    { id: 'embauba', namePt: 'Embaúba', sci: 'Cecropia pachystachya', group: 'pioneira', band: 2, arch: 'umbrella-candelabra', h18: 8.8, hMax: 18.0, d18: 4.8, dMax: 7.8, rate: 0.130, dark: [0.22, 0.36, 0.21, 1.0], bright: [0.42, 0.56, 0.38, 1.0], bark: [0.44, 0.40, 0.34, 1.0], accent: null },
+    { id: 'canafistula', namePt: 'Canafístula', sci: 'Peltophorum dubium', group: 'sec-inicial', band: 2, arch: 'broad-umbrella', h18: 9.4, hMax: 24.0, d18: 6.2, dMax: 12.0, rate: 0.082, dark: [0.13, 0.29, 0.10, 1.0], bright: [0.28, 0.46, 0.16, 1.0], bark: [0.29, 0.22, 0.16, 1.0], accent: [0.95, 0.78, 0.14, 1.0] },
+    { id: 'angico-vermelho', namePt: 'Angico-vermelho', sci: 'Parapiptadenia rigida', group: 'sec-inicial', band: 2, arch: 'broad-umbrella', h18: 8.0, hMax: 24.0, d18: 5.2, dMax: 10.5, rate: 0.068, dark: [0.10, 0.26, 0.10, 1.0], bright: [0.21, 0.41, 0.15, 1.0], bark: [0.26, 0.18, 0.14, 1.0], accent: null },
+    { id: 'acoita-cavalo', namePt: 'Açoita-cavalo', sci: 'Luehea divaricata', group: 'sec-inicial', band: 2, arch: 'layered-dome', h18: 7.6, hMax: 20.0, d18: 5.2, dMax: 10.0, rate: 0.072, dark: [0.14, 0.30, 0.12, 1.0], bright: [0.31, 0.47, 0.22, 1.0], bark: [0.33, 0.27, 0.21, 1.0], accent: [0.92, 0.74, 0.78, 1.0] },
+    { id: 'guabiroba', namePt: 'Guabiroba', sci: 'Campomanesia xanthocarpa', group: 'climax', band: 2, arch: 'layered-dome', h18: 5.6, hMax: 14.0, d18: 3.4, dMax: 5.4, rate: 0.078, dark: [0.09, 0.24, 0.09, 1.0], bright: [0.19, 0.38, 0.14, 1.0], bark: [0.34, 0.27, 0.20, 1.0], accent: null },
+    // Band 3 — Upper Bank / Upland (20–30 m)
+    { id: 'grapia', namePt: 'Grápia', sci: 'Apuleia leiocarpa', group: 'climax', band: 3, arch: 'layered-dome', h18: 7.2, hMax: 24.0, d18: 4.6, dMax: 7.8, rate: 0.060, dark: [0.13, 0.28, 0.11, 1.0], bright: [0.27, 0.44, 0.17, 1.0], bark: [0.54, 0.43, 0.26, 1.0], accent: null },
+    { id: 'cedro-rosa', namePt: 'Cedro-rosa', sci: 'Cedrela fissilis', group: 'climax', band: 3, arch: 'layered-dome', h18: 7.8, hMax: 26.0, d18: 4.8, dMax: 10.0, rate: 0.064, dark: [0.10, 0.25, 0.10, 1.0], bright: [0.20, 0.39, 0.15, 1.0], bark: [0.31, 0.22, 0.17, 1.0], accent: null },
+    { id: 'ipe-roxo', namePt: 'Ipê-roxo', sci: 'Handroanthus heptaphyllus', group: 'sec-inicial', band: 3, arch: 'tiered-accent', h18: 7.0, hMax: 20.0, d18: 4.8, dMax: 9.0, rate: 0.072, dark: [0.15, 0.29, 0.13, 1.0], bright: [0.28, 0.43, 0.19, 1.0], bark: [0.30, 0.25, 0.20, 1.0], accent: [0.68, 0.26, 0.72, 1.0] }
+  ];
+
+  function computeReserveTreeOntogeny(spec, growthYear, vigourSeed) {
+    var yr = Number(growthYear) || 2026;
+    var age = Math.max(0.5, yr - RESERVE_APP_PLANTED_YEAR);
+    var v = lerp(0.88, 1.12, vigourSeed === undefined ? 0.5 : vigourSeed);
+    var k = spec.rate || 0.08;
+    // Anchor saturating curve precisely to species' drone-calibrated h18 / d18 at age 18 (2026)!
+    var f18 = 1.0 - Math.exp(-k * 18.0);
+    var fAge = 1.0 - Math.exp(-k * age);
+    var h, d;
+    if (age <= 18.0) {
+      var tYoung = clamp(fAge / Math.max(0.001, f18), 0, 1);
+      h = lerp(0.65, spec.h18, tYoung) * v;
+      d = lerp(0.45, spec.d18, tYoung) * v;
+    } else {
+      var tMat = clamp((fAge - f18) / Math.max(0.001, 1.0 - f18), 0, 1);
+      h = lerp(spec.h18, spec.hMax, tMat) * v;
+      d = lerp(spec.d18, spec.dMax, tMat) * v;
+    }
+    return {
+      ageYears: age,
+      heightM: Math.round(h * 100) / 100,
+      crownDiaM: Math.round(d * 100) / 100
+    };
+  }
+
+  var KAYAK_S_TRAIL = {
+    widthM: 1.50,
+    controlPoints: [
+      [74.62, 4.25],   // Top stair landing flush with Casinha left/West stone sidewalk
+      [74.55, 0.20],   // Entry staircase leaving the lot edge downhill
+      [72.20, -3.60],  // Begin upper S-bend sweeping West
+      [66.50, -7.20],  // Mid-upper forest switchback
+      [59.50, -9.80],  // Center inflection curving back South-West
+      [54.20, -13.00], // Lower S-bend outer rim
+      [53.20, -17.00], // Lower switchback rounding toward dock
+      [54.80, -21.20], // Final approach descending to river bank
+      [56.00, -28.00]  // Flush onto wooden Kayak Launch Dock ramp!
+    ]
+  };
+
+  // Deterministic stem placements for the 30m PCH Salto das Flores APP reforestation reserve
+  // (keeps dam embankments, spillway, wingwalls & rock apron cleanly open per drone frame_006!)
+  var RESERVE_APP_STEMS = (function buildReserveStems() {
+    var stems = [];
+    var resW = 30;
+    var b1 = RESERVE_APP_SPECIES.filter(function (s) { return s.band === 1; });
+    var b2 = RESERVE_APP_SPECIES.filter(function (s) { return s.band === 2; });
+    var b3 = RESERVE_APP_SPECIES.filter(function (s) { return s.band === 3; });
+    function pickSpecies(dInland, seed) {
+      var pool = dInland < 10 ? b1 : (dInland < 20 ? b2 : b3);
+      return pool[Math.floor(seed * pool.length) % pool.length];
+    }
+    // 1) South lake border (X = -200..222)
+    for (var i = 0; i < 118; i++) {
+      var sA = hashString01('app-s-a-' + i);
+      var sB = hashString01('app-s-b-' + i);
+      var sSp = hashString01('app-s-sp-' + i);
+      var x = -200 + (i / 117) * 422 + (sA - 0.5) * 3.8;
+      var zBank = SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(x);
+      var dIn = 2.2 + sB * (resW - 2.2);
+      var z = zBank + dIn;
+      if (x >= 2 && x <= 119 && z > -3.4) z = lerp(zBank + 1.8, -3.5, sB * 0.85);
+      // Open dock corridor (Cais & Caiaque) + clear 2.6m S-trail corridor from left side of Casinha
+      if (x > 50.0 && x < 62.0 && dIn < 13.0) continue;
+      if (z >= -29.0 && z <= 5.0 && x >= 50.0 && x <= 78.0) {
+        var nearTrail = false;
+        var trailPts = KAYAK_S_TRAIL.controlPoints;
+        for (var ti = 0; ti < trailPts.length - 1; ti++) {
+          var ax = trailPts[ti][0], az = trailPts[ti][1];
+          var bx = trailPts[ti + 1][0], bz = trailPts[ti + 1][1];
+          var abx = bx - ax, abz = bz - az;
+          var tt = clamp(((x - ax) * abx + (z - az) * abz) / Math.max(1e-4, abx * abx + abz * abz), 0, 1);
+          if (Math.hypot(x - (ax + abx * tt), z - (az + abz * tt)) < 2.6) {
+            nearTrail = true;
+            break;
+          }
+        }
+        if (nearTrail) continue;
+      }
+      // Low density open buffer right beside the basalt dam (X=-245..-182)
+      if (x < -182) {
+        if (dIn < 16.0 || (i % 3 !== 0)) continue;
+      }
+      stems.push({ x: x, z: z, y: SURROUNDINGS_TOPOLOGY.computeElevation(x, z), dIn: dIn, seed: sA, vig: hashString01('app-s-v-' + i), spec: pickSpecies(dIn, sSp), showAccent: (i % 5 === 1) });
+    }
+    // 2) North lake border & forested Peninsula (X = -200..222)
+    for (var j = 0; j < 78; j++) {
+      var pA = hashString01('app-n-a-' + j);
+      var pB = hashString01('app-n-b-' + j);
+      var pSp = hashString01('app-n-sp-' + j);
+      var px = -200 + (j / 77) * 422 + (pA - 0.5) * 4.2;
+      var zPN = SURROUNDINGS_TOPOLOGY.riverShoreNorthZ(px);
+      if (zPN < -172) continue;
+      var pIn = 2.4 + pB * (resW - 2.4);
+      var pz = Math.max(-173.5, zPN - pIn);
+      if (px < -182 && (pIn < 16.0 || (j % 3 !== 0))) continue;
+      stems.push({ x: px, z: pz, y: SURROUNDINGS_TOPOLOGY.computeElevation(px, pz), dIn: pIn, seed: pA, vig: hashString01('app-n-v-' + j), spec: pickSpecies(pIn, pSp), showAccent: (j % 6 === 2) });
+    }
+    // 3) Downstream dam rock apron & Salto do Rio das Flores canyon rim (sparse near dam, natural in gorge!)
+    for (var k = 0; k < 44; k++) {
+      var wA = hashString01('app-w-a-' + k);
+      var wB = hashString01('app-w-b-' + k);
+      var wSp = hashString01('app-w-sp-' + k);
+      var wx = -384 + (k / 43) * 170 + (wA - 0.5) * 4.0;
+      var side = (k % 2 === 0) ? -1 : 1;
+      var wIn = 5.0 + wB * (resW - 5.0);
+      var wz = side < 0 ? (SURROUNDINGS_TOPOLOGY.riverShoreNorthZ(wx) - wIn) : (SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(wx) + wIn);
+      // Keep dam apron & South pasture open (frame_006!)
+      if (wx > -248 && wx < -200) continue;
+      if (side > 0 && wx > -272 && wx < -210 && wz > -68 && wz < -40) continue;
+      stems.push({ x: wx, z: wz, y: SURROUNDINGS_TOPOLOGY.computeElevation(wx, wz), dIn: wIn, seed: wA, vig: hashString01('app-w-v-' + k), spec: pickSpecies(wIn, wSp), showAccent: (k % 7 === 3) });
+    }
+    return stems;
+  })();
+
+  function addReserveSpeciesTree(mb, stem, growthYear) {
+    var sp = stem.spec;
+    var onto = computeReserveTreeOntogeny(sp, growthYear, stem.vig);
+    var h = onto.heightM, rad = onto.crownDiaM * 0.5;
+    var tx = stem.x, ty = stem.y, tz = stem.z, s = stem.seed;
+    var bark = sp.bark || [0.28, 0.21, 0.15, 1.0];
+    var cD = sp.dark, cB = sp.bright;
+    var trunkR = clamp(0.08 + h * 0.015, 0.09, 0.34);
+
+    if (sp.arch === 'palm') {
+      // Jerivá (Syagrus romanzoffiana): slender gently curved ringed trunk + arching feathery fronds!
+      var swayX = Math.cos(s * 6.2) * (0.35 + h * 0.04);
+      var swayZ = Math.sin(s * 6.2) * (0.35 + h * 0.04);
+      var topY = ty + h * 0.88;
+      mb.addBranch([tx, ty - 2.0, tz], [tx + swayX * 0.5, ty + h * 0.44, tz + swayZ * 0.5], trunkR * 0.85, trunkR * 0.65, 5, bark);
+      mb.addBranch([tx + swayX * 0.5, ty + h * 0.44, tz + swayZ * 0.5], [tx + swayX, topY, tz + swayZ], trunkR * 0.65, trunkR * 0.48, 5, bark);
+      var fronds = 6;
+      for (var f = 0; f < fronds; f++) {
+        var fa = (f / fronds) * Math.PI * 2 + s * 3.1;
+        var fx = tx + swayX + Math.cos(fa) * rad * 0.92;
+        var fz = tz + swayZ + Math.sin(fa) * rad * 0.92;
+        mb.addTri([tx + swayX, topY + 0.15, tz + swayZ],
+          [tx + swayX + Math.cos(fa + 0.28) * rad * 0.46, topY + rad * 0.22, tz + swayZ + Math.sin(fa + 0.28) * rad * 0.46],
+          [fx, topY - rad * 0.26, fz], (f % 2 === 0 ? cB : cD), 0);
+      }
+      return;
+    }
+
+    if (sp.arch === 'umbrella-candelabra') {
+      // Embaúba (Cecropia pachystachya): tall straight pale trunk + open candelabra whorls + wide silvery leaf discs!
+      var cTop = ty + h * 0.72;
+      mb.addBranch([tx, ty - 2.0, tz], [tx, cTop, tz], trunkR * 0.85, trunkR * 0.52, 4, bark);
+      for (var br = 0; br < 3; br++) {
+        var ba = (br / 3) * Math.PI * 2 + s * 5.2;
+        var bx = tx + Math.cos(ba) * rad * 0.68, bz = tz + Math.sin(ba) * rad * 0.68;
+        var by = ty + h * (0.86 + (br % 2) * 0.06);
+        mb.addBranch([tx, cTop, tz], [bx, by, bz], trunkR * 0.40, trunkR * 0.22, 3, bark);
+        mb.addLowPolySphere(bx, by + 0.12, bz, rad * 0.56, rad * 0.22, rad * 0.56, 2, 6, br === 0 ? cB : cD, 0);
+      }
+      return;
+    }
+
+    if (sp.arch === 'broad-umbrella') {
+      // Canafístula / Angico-vermelho / Ingá-feijão: wide flat-topped layered horizontal crown!
+      var uTop = ty + h * 0.68;
+      mb.addBranch([tx, ty - 2.0, tz], [tx, uTop, tz], trunkR, trunkR * 0.55, 4, bark);
+      mb.addLowPolySphere(tx, ty + h * 0.78, tz, rad * 0.98, Math.max(0.5, rad * 0.34), rad * 0.98, 3, 7, cD, 0);
+      mb.addLowPolySphere(tx + rad * 0.34 * Math.cos(s * 6.0), ty + h * 0.86, tz + rad * 0.34 * Math.sin(s * 6.0), rad * 0.70, Math.max(0.4, rad * 0.26), rad * 0.70, 2, 6, (stem.showAccent && sp.accent) ? sp.accent : cB, 0);
+      return;
+    }
+
+    if (sp.arch === 'drooping') {
+      // Branquilho (Sebastiania commersoniana): dense elongated crown with drooping riparian side clusters!
+      mb.addBranch([tx, ty - 2.0, tz], [tx, ty + h * 0.62, tz], trunkR * 0.82, trunkR * 0.40, 4, bark);
+      mb.addLowPolySphere(tx, ty + h * 0.68, tz, rad * 0.78, h * 0.28, rad * 0.78, 3, 6, cD, 0);
+      mb.addLowPolySphere(tx + rad * 0.44 * Math.cos(s * 5.3), ty + h * 0.54, tz + rad * 0.44 * Math.sin(s * 5.3), rad * 0.56, h * 0.22, rad * 0.56, 2, 5, cB, 0);
+      return;
+    }
+
+    if (sp.arch === 'tiered-accent') {
+      // Ipê-roxo / Aroeira-vermelha: slightly sinuous trunk + airy tiered clusters w/ seasonal blooms or berries!
+      var tMid = ty + h * 0.58;
+      mb.addBranch([tx, ty - 2.0, tz], [tx + (s - 0.5) * 0.4, tMid, tz], trunkR * 0.9, trunkR * 0.48, 4, bark);
+      var colTop = (stem.showAccent && sp.accent) ? sp.accent : cB;
+      mb.addLowPolySphere(tx + (s - 0.5) * 0.4, ty + h * 0.72, tz, rad * 0.82, rad * 0.48, rad * 0.82, 3, 6, colTop, 0);
+      mb.addLowPolySphere(tx - rad * 0.38 * Math.sin(s * 4.8), ty + h * 0.60, tz + rad * 0.36 * Math.cos(s * 4.8), rad * 0.62, rad * 0.40, rad * 0.62, 2, 5, cD, 0);
+      return;
+    }
+
+    // Default: layered-dome (Cedro-rosa / Grápia / Açoita-cavalo / Guabiroba)
+    mb.addBranch([tx, ty - 2.0, tz], [tx, ty + h * 0.62, tz], trunkR, trunkR * 0.50, 4, bark);
+    mb.addLowPolySphere(tx, ty + h * 0.74, tz, rad * 0.88, Math.max(0.6, h * 0.24), rad * 0.88, 3, 7, cD, 0);
+    mb.addLowPolySphere(tx + rad * 0.32 * Math.cos(s * 6.2), ty + h * 0.86, tz + rad * 0.32 * Math.sin(s * 6.2), rad * 0.62, Math.max(0.45, h * 0.16), rad * 0.62, 2, 6, (stem.showAccent && sp.accent) ? sp.accent : cB, 0);
+  }
+
+  var WATER_WORLD_TOPOLOGY = {
+    surveyDate: '2026-12-25',
+    riparianReserveM: 30,
+    kayakDock: { x: 56.0, z: -28.0, y: -3.52, waterY: -3.80 },
+    // S-shaped stepped trail descending from the left (West) side of Casinha (walkway #9 end: 74.62, 4.25)
+    // through the riparian APP forest straight onto the wooden Kayak Launch Dock (56.0, -28.0).
+    kayakTrail: KAYAK_S_TRAIL,
+    damKayakSpot: { x: -182.0, z: -148.0, y: -3.68 },
+    dam: {
+      x: -205.0,
+      zSouth: -18.0,
+      zNorth: -170.0,
+      crestY: -1.60,
+      reservoirY: -3.80,
+      tailwaterY: -9.80,
+      apronY: -9.60,
+      spillwayZMin: -102.0,
+      spillwayZMax: -74.0,
+      spillwaySteps: 10,
+      sluiceZMin: -112.0,
+      sluiceZMax: -102.0,
+      apronXMin: -262.0,
+      apronXMax: -212.0
+    },
+    salto: {
+      marmitasTerrace: { xMin: -312.0, xMax: -290.0, zCenter: -89.0, y: -9.80 },
+      waterfalls: [
+        { id: 'salto-marmitas', namePt: 'Salto das Marmitas', x: -313.0, z: -89.0, topY: -9.80, bottomY: -14.70, dropM: 4.9 },
+        { id: 'salto-fenda', namePt: 'Salto da Fenda', x: -335.0, z: -89.0, topY: -14.80, bottomY: -19.20, dropM: 4.4 },
+        { id: 'salto-veu-duplo', namePt: 'Salto Principal · Véu Duplo', x: -358.0, z: -90.5, topY: -19.20, bottomY: -25.20, dropM: 6.0 }
+      ],
+      pools: [
+        { id: 'lajeado-marmitas', namePt: 'Lajeado & Caldeirões', x: -298.5, z: -85.0, rx: 6.4, rz: 5.2, waterY: -9.62 },
+        { id: 'poco-intermediario', namePt: 'Poço Intermediário', x: -323.5, z: -89.0, rx: 9.0, rz: 9.4, waterY: -14.68 },
+        { id: 'lagoa-do-salto', namePt: 'Lagoa do Salto (Anfiteatro)', x: -346.5, z: -90.2, rx: 11.0, rz: 11.4, waterY: -19.20 },
+        { id: 'poco-inferior', namePt: 'Poço Inferior do Véu Duplo', x: -370.4, z: -92.6, rx: 12.4, rz: 13.2, waterY: -25.20 },
+        { id: 'canal-lateral', namePt: 'Canal Lateral de Basalto', x: -363.5, z: -69.5, rx: 13.5, rz: 5.6, waterY: -25.42 },
+        { id: 'ofuro-natural', namePt: 'Ofurô Natural de Seixos', x: -370.6, z: -81.8, rx: 1.42, rz: 1.24, waterY: -25.12 },
+        { id: 'poco-cascata-ofuro', namePt: 'Poço da Mini-Cascata', x: -378.2, z: -76.5, rx: 5.4, rz: 4.8, waterY: -26.42 }
+      ],
+      sideChannel: { xStart: -342.0, xEnd: -362.0, zOffset: 15.5, waterY: -19.20 },
+      grutaAlcove: { x: -360.5, z: -99.5, y: -23.5 },
+      // Deadly potholes ("caldeirões mortais") on Lajeado das Marmitas — stepping or descending into one respawns safely!
+      marmitasPotholes: [
+        { id: 'pothole-m1', labelPt: 'Caldeirão Norte-Oeste das Marmitas', x: -309.5, z: -84.2, r: 1.35, hitR: 1.22, waterY: -9.56 },
+        { id: 'pothole-m2', labelPt: 'Caldeirão Fundo Sul-Oeste', x: -310.2, z: -95.0, r: 1.65, hitR: 1.48, waterY: -9.56 },
+        { id: 'pothole-m3', labelPt: 'Caldeirão Sul das Marmitas', x: -304.2, z: -97.5, r: 1.15, hitR: 1.05, waterY: -9.56 },
+        { id: 'pothole-m4', labelPt: 'Buraco Central da Garganta', x: -307.4, z: -87.4, r: 0.95, hitR: 0.85, waterY: -9.56 },
+        { id: 'pothole-m5', labelPt: 'Caldeirão da Curva das Marmitas', x: -306.0, z: -92.5, r: 1.45, hitR: 1.32, waterY: -9.56 }
+      ],
+      parkourPads: [
+        // Level 1: Lajeado das Marmitas stepping-stone route across potholes to Cachoeira 1 lip
+        { id: 'pad-m1', labelPt: 'Pedra das Marmitas I', x: -296.0, z: -86.5, r: 1.45, y: -9.52 },
+        { id: 'pad-m2', labelPt: 'Pedra das Marmitas II', x: -301.0, z: -89.2, r: 1.40, y: -9.46 },
+        { id: 'pad-m3', labelPt: 'Pedra do Caldeirão', x: -305.8, z: -86.4, r: 1.35, y: -9.42 },
+        { id: 'pad-m4', labelPt: 'Borda do Salto das Marmitas', x: -310.6, z: -88.8, r: 1.50, y: -9.48 },
+        // Level 2: Poço Intermediário canyon stepping-stones toward Salto da Fenda
+        { id: 'pad-i1', labelPt: 'Ilha Basalto I', x: -319.5, z: -90.5, r: 1.55, y: -14.20 },
+        { id: 'pad-i2', labelPt: 'Ilha Basalto II', x: -323.8, z: -87.2, r: 1.50, y: -14.12 },
+        { id: 'pad-i3', labelPt: 'Pedra do Espelho', x: -328.2, z: -91.0, r: 1.55, y: -14.08 },
+        { id: 'pad-i4', labelPt: 'Beira da Fenda', x: -332.6, z: -89.0, r: 1.45, y: -14.48 },
+        // Level 3: Lagoa do Salto side-channel parkour route & natural diving shelf
+        { id: 'pad-l1', labelPt: 'Laje de Mergulho · Lagoa do Salto', x: -350.5, z: -74.5, r: 2.35, y: -17.25 },
+        { id: 'pad-l2', labelPt: 'Pedra do Canal Lateral I', x: -344.2, z: -68.8, r: 1.45, y: -18.72 },
+        { id: 'pad-l3', labelPt: 'Pedra do Canal Lateral II', x: -351.8, z: -66.8, r: 1.45, y: -18.68 },
+        { id: 'pad-l4', labelPt: 'Mirante do Véu Duplo', x: -357.5, z: -76.5, r: 1.65, y: -18.55 },
+        // Dry shoreline rock at Poço Inferior (Photo 3 framing — safe spawn outside deep water!)
+        { id: 'pad-v1', labelPt: 'Pedra da Margem · Véu Duplo', x: -377.4, z: -93.8, r: 2.05, y: -25.02 },
+        { id: 'pad-c1', labelPt: 'Pedra Solitária do Canal Lateral', x: -369.8, z: -69.2, r: 1.38, y: -24.65 }
+      ],
+      divingZones: [
+        { id: 'dive-marmitas', labelPt: 'Salto das Marmitas (5,0 m)', x: -310.6, z: -88.8, r: 2.6, dropM: 5.0, poolId: 'poco-intermediario', depthM: 2.8 },
+        { id: 'dive-lagoa', labelPt: 'Prancha da Lagoa do Salto (2,0 m)', x: -350.5, z: -74.5, r: 3.1, dropM: 2.0, poolId: 'lagoa-do-salto', depthM: 3.4 },
+        { id: 'dive-veu-duplo', labelPt: 'Salto Principal · Véu Duplo (8,0 m)', x: -357.5, z: -86.5, r: 2.5, dropM: 8.0, poolId: 'poco-inferior', depthM: 3.8 }
+      ]
+    }
+  };
+
+  // Phase 1 water rule: Explorer cannot swim yet (must respawn at last safe step or pre-flight point instead of walking in water!).
+  var WATER_RULES = {
+    explorerCanSwim: false,
+    deepPoolsLethal: {
+      'poco-intermediario': true,
+      'lagoa-do-salto': true,
+      'poco-inferior': true,
+      'canal-lateral': true,
+      'poco-cascata-ofuro': true
+    }
+  };
+
+  function evaluateMarmitasHazard(wx, wz, opts) {
+    var x = Number(wx) || 0;
+    var z = Number(wz) || 0;
+    var o = opts || {};
+    var alt = Number.isFinite(Number(o.altitudeM)) ? Number(o.altitudeM) : 0;
+    var maxLethalAlt = Number.isFinite(Number(o.maxLethalAltM)) ? Number(o.maxLethalAltM) : 0.65;
+    var out = { lethal: false, kind: null, potholeId: null, labelPt: '', distM: Infinity };
+    if (x < -314.0 || x > -299.0 || z < -101.0 || z > -80.0) return out;
+    if (!o.ignoreAltitude && alt > maxLethalAlt) return out;
+    var holes = (WATER_WORLD_TOPOLOGY.salto && WATER_WORLD_TOPOLOGY.salto.marmitasPotholes) || [];
+    for (var hi = 0; hi < holes.length; hi++) {
+      var h = holes[hi];
+      var d = Math.hypot(x - h.x, z - h.z);
+      if (d <= h.hitR) {
+        return { lethal: true, kind: 'pothole', potholeId: h.id, labelPt: h.labelPt, distM: Math.round(d * 100) / 100, x: h.x, z: h.z, r: h.r };
+      }
+    }
+    return out;
+  }
+
+  function evaluateExplorerWaterHazard(wx, wz, opts) {
+    var x = Number(wx) || 0;
+    var z = Number(wz) || 0;
+    var o = opts || {};
+    var alt = Number.isFinite(Number(o.altitudeM)) ? Number(o.altitudeM) : 0;
+    var maxLethalAlt = Number.isFinite(Number(o.maxLethalAltM)) ? Number(o.maxLethalAltM) : 0.65;
+    // 1) Marmitas potholes are ALWAYS lethal for non-swimming/low-altitude visitors
+    var pot = evaluateMarmitasHazard(x, z, o);
+    if (pot.lethal) return pot;
+    if (WATER_RULES.explorerCanSwim || o.inKayak) return { lethal: false, kind: null, potholeId: null, labelPt: '' };
+    if (!o.ignoreAltitude && alt > maxLethalAlt) return { lethal: false, kind: null, potholeId: null, labelPt: '' };
+    // 2) Deep Salto waterfall pools (never allow walking underwater in Phase 1!)
+    var sl = evaluateSaltoParkourAndWater(x, z);
+    if (sl.inSalto) {
+      // Dry elevated circular Mirante do Ofurô rock overlook stays safe
+      if (Math.hypot(x + 380.8, z + 92.0) <= 2.18) return { lethal: false, kind: null, potholeId: null, labelPt: '' };
+      if (!sl.onPad && sl.inWater && WATER_RULES.deepPoolsLethal[sl.zoneId]) {
+        return { lethal: true, kind: 'deep-water', potholeId: null, zoneId: sl.zoneId, labelPt: sl.zoneLabelPt || 'Poço Fundo' };
+      }
+      return { lethal: false, kind: null, potholeId: null, labelPt: '' };
+    }
+    // 2b) Core lot Lago de Pedra open water (jumping off coping stones into the pond basin without standing on any stone!)
+    if (x >= 94.8 && x <= 102.75 && z >= 5.8 && z <= 14.05 && (o.ignoreAltitude || alt <= 0.18)) {
+      if (!evaluateStonePhysicsAt(x, z, 0.08).onStone && isInsidePondWaterBasin(x, z, 0.48)) {
+        return { lethal: true, kind: 'pond', potholeId: null, zoneId: 'lago-de-pedra', labelPt: 'Lago de Pedra' };
+      }
+    }
+    // 3) Deep Lake / Reservoir (outside Kayak dock & real concrete dam crest/pier — zero floating standable box on reservoir water!)
+    if (x > -201.0 && x <= 228.0 && z > -172.0) {
+      var kd = WATER_WORLD_TOPOLOGY.kayakDock;
+      var kdShoreZ = SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(kd.x);
+      var onDock = (Math.abs(x - kd.x) <= 2.45 && z >= kdShoreZ - 4.25 && z <= kdShoreZ + 5.75);
+      var onDam = (x <= -197.8 && z >= -112.3 && z <= -101.7);
+      if (!onDock && !onDam && z < SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(x) - 0.18 && z > SURROUNDINGS_TOPOLOGY.riverShoreNorthZ(x) + 0.18) {
+        return { lethal: true, kind: 'river', potholeId: null, zoneId: 'river-lake', labelPt: 'Lago / Rio das Flores' };
+      }
+    }
+    return { lethal: false, kind: null, potholeId: null, labelPt: '' };
+  }
+
+  function evaluateSaltoParkourAndWater(wx, wz) {
+    var x = Number(wx) || 0;
+    var z = Number(wz) || 0;
+    var res = {
+      inSalto: (x >= -385.0 && x <= -288.0 && z >= -114.0 && z <= -58.0),
+      zoneId: null,
+      zoneLabelPt: '',
+      onPad: false,
+      padId: null,
+      padY: null,
+      inWater: false,
+      waterY: null,
+      depthM: 0,
+      canDive: false,
+      diveId: null,
+      diveDropM: 0,
+      inHazard: false,
+      hazardId: null
+    };
+    if (!res.inSalto) return res;
+    var haz = evaluateMarmitasHazard(x, z, { ignoreAltitude: true });
+    if (haz.lethal) {
+      res.inHazard = true;
+      res.hazardId = haz.potholeId;
+      res.zoneLabelPt = haz.labelPt;
+    }
+
+    var sl = WATER_WORLD_TOPOLOGY.salto;
+    // 1) Check parkour stepping-stone pads first (higher elevation overrides pool water underneath!)
+    for (var pi = 0; pi < sl.parkourPads.length; pi++) {
+      var pad = sl.parkourPads[pi];
+      if (Math.hypot(x - pad.x, z - pad.z) <= pad.r) {
+        res.onPad = true;
+        res.padId = pad.id;
+        res.padY = pad.y;
+        res.zoneId = pad.id;
+        res.zoneLabelPt = pad.labelPt;
+        break;
+      }
+    }
+    // 2) Check natural diving ledges
+    for (var di = 0; di < sl.divingZones.length; di++) {
+      var dz = sl.divingZones[di];
+      if (Math.hypot(x - dz.x, z - dz.z) <= dz.r) {
+        res.canDive = true;
+        res.diveId = dz.id;
+        res.diveDropM = dz.dropM;
+        res.depthM = dz.depthM;
+        if (!res.zoneLabelPt) res.zoneLabelPt = dz.labelPt;
+        break;
+      }
+    }
+    // 3) Check swimming pools if not standing on a dry parkour stone (full 1.0 ellipse coverage so zero water rim acts as dry ground!)
+    if (!res.onPad) {
+      for (var wi = 0; wi < sl.pools.length; wi++) {
+        var pl = sl.pools[wi];
+        var nx = (x - pl.x) / pl.rx;
+        var nz = (z - pl.z) / pl.rz;
+        if (nx * nx + nz * nz <= 1.0) {
+          res.inWater = true;
+          res.waterY = pl.waterY;
+          res.zoneId = pl.id;
+          res.zoneLabelPt = pl.namePt;
+          res.depthM = (pl.id === 'lagoa-do-salto') ? 3.4 : (pl.id === 'poco-inferior' ? 3.8 : (pl.id === 'ofuro-natural' ? 0.9 : 2.1));
+          break;
+        }
+      }
+    }
+    return res;
+  }
+
+  /**
+   * Unified 3D water-body detector across Lago de Pedra, Rio das Flores / Reservoir, Dam rock pools & all 7 Salto pools.
+   * Ensures zero water pixel ever behaves as an unintended dry standable floor ("ponto apoiável na água").
+   */
+  function evaluateWaterBodyPhysicsAt(wx, wz, bodyRadius) {
+    var x = Number(wx) || 0, z = Number(wz) || 0;
+    var r = Number.isFinite(Number(bodyRadius)) ? Number(bodyRadius) : 0.08;
+    // 1) Core lot Lago de Pedra (excluding perimeter coping stones & East stone peninsula!)
+    if (x >= 94.8 && x <= 102.75 && z >= 5.8 && z <= 14.05) {
+      if (!evaluateStonePhysicsAt(x, z, r).onStone && isInsidePondWaterBasin(x, z, 0.42)) {
+        var pWaterY = computeTerrainElevation(94.6, 10.1) - 0.24;
+        return { inWater: true, waterId: 'lago-de-pedra', waterSurfaceY: Math.round(pWaterY * 1000) / 1000, swimFloorY: Math.round((pWaterY - 0.36) * 1000) / 1000 };
+      }
+    }
+    // 2) Wooden Kayak Launch Dock & Concrete Dam Sluice Pier are dry decks above water
+    var kd = WATER_WORLD_TOPOLOGY.kayakDock;
+    var kdShoreZ = SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(kd.x);
+    if (Math.abs(x - kd.x) <= 2.35 && z >= kdShoreZ - 4.15 && z <= kdShoreZ + 5.65) {
+      return { inWater: false, waterId: null, waterSurfaceY: null, swimFloorY: null };
+    }
+    if (x >= -209.0 && x <= -197.8 && z >= -112.3 && z <= -101.7) {
+      return { inWater: false, waterId: null, waterSurfaceY: null, swimFloorY: null };
+    }
+    if (x >= -209.0 && x <= -201.0 && z >= -168.0 && z <= -18.0) {
+      return { inWater: false, waterId: null, waterSurfaceY: null, swimFloorY: null };
+    }
+    // 3) Open Rio das Flores / Reservoir water upstream of Basalt Dam (X > -201 .. 230)
+    if (z < 0 && x > -201.0 && x <= 230.0) {
+      var zSouth = SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(x);
+      var zNorth = SURROUNDINGS_TOPOLOGY.riverShoreNorthZ(x);
+      if (z < zSouth - 0.08 && z > zNorth + 0.08) {
+        var yRiv = SURROUNDINGS_TOPOLOGY.yRiverM;
+        return { inWater: true, waterId: 'rio-das-flores', waterSurfaceY: yRiv, swimFloorY: Math.round((yRiv - 0.48) * 1000) / 1000 };
+      }
+    }
+    // 4) Two shallow basalt rock pools on the Dam spillway apron
+    if ((x >= -237.0 && x <= -228.0 && z >= -84.0 && z <= -77.0) ||
+        (x >= -255.0 && x <= -244.0 && z >= -95.0 && z <= -86.0)) {
+      var apWaterY = WATER_WORLD_TOPOLOGY.dam.apronY + 0.14;
+      return { inWater: true, waterId: 'pocinhos-barragem', waterSurfaceY: apWaterY, swimFloorY: Math.round((apWaterY - 0.32) * 1000) / 1000 };
+    }
+    // 5) Salto do Rio das Flores 7 emerald/jade canyon pools (when not standing on a dry basalt parkour stone or Mirante!)
+    if (x >= -385.0 && x <= -288.0 && z >= -114.0 && z <= -58.0) {
+      if (Math.hypot(x + 380.8, z + 92.0) <= 2.18) {
+        return { inWater: false, waterId: null, waterSurfaceY: null, swimFloorY: null };
+      }
+      var saltoW = evaluateSaltoParkourAndWater(x, z);
+      if (!saltoW.onPad && saltoW.inWater && saltoW.waterY !== null) {
+        return { inWater: true, waterId: saltoW.zoneId, waterSurfaceY: saltoW.waterY, swimFloorY: Math.round((saltoW.waterY - 0.18) * 1000) / 1000 };
+      }
+    }
+    return { inWater: false, waterId: null, waterSurfaceY: null, swimFloorY: null };
+  }
+
+  function evaluateWaterWorldSurfaceY(wx, wz) {
+    var kd = WATER_WORLD_TOPOLOGY.kayakDock;
+    var kdShoreZ = SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(kd.x);
+    var dockTopY = kd.y + 0.06;
+    // 1) Wooden Kayak Launch Dock along South riparian shoreline (anchored at true riverShoreSouthZ(56)!)
+    if (Math.abs(wx - kd.x) <= 2.35 && wz >= kdShoreZ - 4.15 && wz <= kdShoreZ + 5.65) {
+      return dockTopY;
+    }
+    // 1b) S-shaped stepped trail from left (West) side of Casinha (74.62, 4.25) down onto Kayak Dock (kd.x, kdShoreZ + 4.8)
+    if (wx >= 51.0 && wx <= 77.5 && wz >= kdShoreZ + 3.5 && wz <= 4.8) {
+      var ktPts = WATER_WORLD_TOPOLOGY.kayakTrail.controlPoints.slice();
+      ktPts[ktPts.length - 1] = [kd.x, kdShoreZ + 4.8];
+      var ktBestD = 999;
+      var ktBestFrac = 0;
+      var nSegs = Math.max(1, ktPts.length - 1);
+      for (var kti = 0; kti < nSegs; kti++) {
+        var kax = ktPts[kti][0], kaz = ktPts[kti][1];
+        var kbx = ktPts[kti + 1][0], kbz = ktPts[kti + 1][1];
+        var kabx = kbx - kax, kabz = kbz - kaz;
+        var kt = clamp(((wx - kax) * kabx + (wz - kaz) * kabz) / Math.max(1e-4, kabx * kabx + kabz * kabz), 0, 1);
+        var kdDist = Math.hypot(wx - (kax + kabx * kt), wz - (kaz + kabz * kt));
+        if (kdDist < ktBestD) {
+          ktBestD = kdDist;
+          ktBestFrac = (kti + kt) / nSegs;
+        }
+      }
+      if (ktBestD <= 1.35) {
+        var baseKT = (wz >= 0) ? computeTerrainElevation(wx, wz) : SURROUNDINGS_TOPOLOGY.computeElevation(wx, wz);
+        var stepSurf = baseKT + 0.14;
+        if (ktBestFrac > 0.86) {
+          var dockApproachY = Math.max(baseKT + 0.10, dockTopY);
+          stepSurf = lerp(stepSurf, dockApproachY, smoothstep(0.86, 1.0, ktBestFrac));
+        }
+        return Math.round(stepSurf * 1000) / 1000;
+      }
+    }
+    // 2) Dam crest gravel road & sluice tower concrete operating deck (only the real concrete pier at [-201..-197.8, -112.3..-101.7], zero floating box on reservoir water!)
+    if (wx >= -209.0 && wx <= -201.0 && wz >= -168.0 && wz <= -18.0) {
+      if (wz >= -112.0 && wz <= -102.0) return -0.70;
+      if (wz >= -102.0 && wz <= -74.0) return -3.55;
+      return -1.60;
+    }
+    if (wx > -201.0 && wx <= -197.8 && wz >= -112.3 && wz <= -101.7) {
+      return -0.95;
+    }
+    // 3) Open Rio das Flores / Reservoir buoyant swimming water (eliminates dry walking on invisible riverbed or +15cm floating water shelves!)
+    if (wz < 0 && wx > -201.0 && wx <= 230.0) {
+      var zRivS = SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(wx);
+      var zRivN = SURROUNDINGS_TOPOLOGY.riverShoreNorthZ(wx);
+      if (wz < zRivS - 0.08 && wz > zRivN + 0.08) {
+        return SURROUNDINGS_TOPOLOGY.yRiverM - 0.48;
+      }
+    }
+    // 4) Fractured basalt rock apron & shallow pools downstream of spillway (strictly inside spillway channel [-114.5..-72.0] so grass bank slopes cleanly!)
+    if (wx >= -262.0 && wx < -209.0 && wz >= -114.5 && wz <= -72.0) {
+      if ((wx >= -237.0 && wx <= -228.0 && wz >= -84.0 && wz <= -77.0) ||
+          (wx >= -255.0 && wx <= -244.0 && wz >= -95.0 && wz <= -86.0)) {
+        return WATER_WORLD_TOPOLOGY.dam.apronY + 0.14 - 0.32;
+      }
+      return -9.52;
+    }
+    // 5) Salto do Rio das Flores circular/elliptical basalt stacks, parkour pads & buoyant swimming pools (zero protruding rectangular air/grass ledges!)
+    // Elevated dry circular basalt rim overlook (Mirante do Ofurô — exact Ø 4.36m stack at (-380.8, -92.0)!)
+    if (Math.hypot(wx + 380.8, wz + 92.0) <= 2.18) return -20.80;
+    if (wx >= -385.0 && wx <= -288.0 && wz >= -114.0 && wz <= -58.0) {
+      var saltoInfo = evaluateSaltoParkourAndWater(wx, wz);
+      if (saltoInfo.onPad && saltoInfo.padY !== null) return saltoInfo.padY;
+      // Sunlit elliptical basalt lounging/diving rock shelf overlooking Lagoa do Salto (-351.0, -74.5, rx=4.25, rz=3.70)
+      if (Math.hypot((wx + 351.0) / 4.25, (wz + 74.5) / 3.70) <= 1.0) return -17.25;
+      // Buoyant swimming/wading height strictly below pool surface (-0.18 m, never standing dry on top of water!)
+      if (saltoInfo.inWater && saltoInfo.waterY !== null) {
+        return saltoInfo.waterY - 0.18;
+      }
+      // Actual 3D basalt terrace rock boxes around the pools (strictly matching mb.addBox dimensions so canyon grass rims never get flat invisible shelves!)
+      if (wx >= -311.0 && wx <= -290.0 && wz >= -101.5 && wz <= -76.5) return -9.75;
+      if (wx >= -333.5 && wx <= -313.5 && wz >= -101.0 && wz <= -77.0) return -14.85;
+      if (wx >= -354.5 && wx <= -335.5 && wz >= -100.0 && wz <= -79.0) return -19.30;
+      if (Math.hypot((wx + 353.0) / 5.3, (wz + 80.2) / 6.4) <= 1.0) return -19.02;
+      if (Math.hypot((wx + 371.0) / 3.6, (wz + 81.8) / 3.1) <= 1.0) return -25.26;
+    }
+    return null;
+  }
 
   function computeTerrainElevation(xm, zm) {
     var x = Number(xm) || 0;
@@ -3525,8 +5940,8 @@
     }
 
     // F. Recessed D-Shaped Stepped Basalt Pond basin (94.8..102.7, 5.8..14.1) -> recessed 1.20 m below the 2.40 m valley floor
-    //    (keeps X <= 94.6 flat at 2.40 m for the West cobblestone promenade & keeps X >= 103.0 flat at 2.40 m for Bambu & Redes!)
-    if (x >= 94.8 && x <= 102.7 && z >= 5.8 && z <= 14.1) {
+    //    Strictly follows the curved D-stadium contour so NW/SW grass corners outside the coping stones stay flush at 2.40 m!
+    if (x >= 94.8 && x <= 102.7 && z >= 5.8 && z <= 14.1 && isPointInPolygon(x, z, getPondContourPolygon(-0.08))) {
       var px = Math.min(x - 94.8, 102.7 - x) / 3.4;
       var pz = Math.min(z - 5.8, 14.1 - z) / 4.15;
       var edgeFactor = clamp(Math.min(px, pz) * 2.2, 0, 1);
@@ -3773,9 +6188,9 @@
     if (!Number.isFinite(t) || t < 0) return null;
     var gx = clamp(nearPt[0] + dx * t, 2, 118);
     var gz = clamp(nearPt[2] + dz * t, 0, 58);
-    // 5 fixed-point refinements converge cleanly onto sloped Paraíso terrain
+    // 5 fixed-point refinements converge cleanly onto sloped Paraíso terrain & raised islands/beds/decks
     for (var it = 0; it < 5; it++) {
-      var terrY = computeTerrainElevation(gx, gz);
+      var terrY = computeSurfaceAttachmentY(gx, gz);
       var nt = (terrY - nearPt[1]) / dy;
       if (!Number.isFinite(nt) || nt < 0) break;
       gx = clamp(nearPt[0] + dx * nt, 2, 118);
@@ -3783,7 +6198,7 @@
     }
     return {
       x: Math.round(gx * 10) / 10,
-      y: computeTerrainElevation(gx, gz),
+      y: computeSurfaceAttachmentY(gx, gz),
       z: Math.round(gz * 10) / 10
     };
   }
@@ -3998,14 +6413,14 @@
       }
       var centerX = cx + awayX * (offset + cast * 0.5), centerZ = cz + awayZ * (offset + cast * 0.5);
       var longR = radius + cast * 0.5;
-      var center = [centerX, computeTerrainElevation(centerX, centerZ) + 0.035, centerZ];
+      var center = [centerX, computeSurfaceAttachmentY(centerX, centerZ, { ignoreStones: true }) + 0.022, centerZ];
       var col = [0.02, 0.04, 0.06, crown ? lerp(0.045, 0.24, density) : 0.24];
       var ringFracs = [0.34, 0.68, 1.0];
       function pointAt(angle, rFrac) {
         var along = Math.cos(angle) * longR * rFrac, across = Math.sin(angle) * radius * rFrac;
         var x = centerX + awayX * along - awayZ * across;
         var z = centerZ + awayZ * along + awayX * across;
-        return [x, computeTerrainElevation(x, z) + 0.035, z];
+        return [x, computeSurfaceAttachmentY(x, z, { ignoreStones: true }) + 0.022, z];
       }
       var nSeg = 10;
       for (var i = 0; i < nSeg; i++) {
@@ -4265,7 +6680,7 @@
       var y11 = computeTerrainElevation(x1, z1), y01 = computeTerrainElevation(x0, z1);
       var mx = (x0 + x1) * 0.5, mz = (z0 + z1) * 0.5;
       var wellNearby = Math.hypot(mx - 97.45, mz - 11.45) < 1.6;
-      var pathNearby = mx > 72 && mx < 109 && mz > 4 && mz < 33 && minDistanceToWalkways(mx, mz) < 1.5;
+      var pathNearby = mx > 71.5 && mx < 109 && mz > 3.4 && mz < 33 && minDistanceToWalkways(mx, mz) < 1.9;
       var carvedStairBankNearby = mx > 87.2 && mx < 99.6 && mz > 35.0 && mz < 40.4;
       var fireBenchStairsNearby = mx > 63.8 && mx < 76.9 && mz > 13.8 && mz < 25.6;
       var acTaipaNearby = mx > 79.6 && mx < 86.4 && mz > 31.8 && mz < 36.4;
@@ -4341,8 +6756,8 @@
     var sDomX = SURROUNDINGS_TOPOLOGY.domainX;
     var sDomZ = SURROUNDINGS_TOPOLOGY.domainZ;
     var yRiver = SURROUNDINGS_TOPOLOGY.yRiverM;
-    var sXs = [-110, -90, -70, -50, -32, -16, 2, 16, 32, 48, 64, 80, 96, 112, 119, 136, 156, 178, 204, 230];
-    var sZs = [-175, -158, -142, -120, -92, -64, -44, -30, -16, 0, 15, 30, 45, 60, 78, 98, 122, 148, 175];
+    var sXs = [-390, -366, -346, -326, -304, -278, -248, -220, -205, -182, -150, -110, -90, -70, -50, -32, -16, 2, 16, 32, 48, 52, 56, 60, 64, 68, 72, 76, 80, 96, 112, 119, 136, 156, 178, 204, 230];
+    var sZs = [-175, -158, -142, -120, -104, -90, -72, -60, -44, -30, -26, -22, -18, -14, -10, -5, 0, 15, 30, 45, 60, 78, 98, 122, 148, 175];
 
     function surrColorAt(x, z, y) {
       // Riverbed submerged silt
@@ -4429,15 +6844,16 @@
     addDirtRoadRibbon([[133.2, 65.5], [130.5, 42.0], [128.5, 22.0], [127.0, 8.0]], 1.65);
 
     // Wide Animated Ochre-Brown River / Reservoir Water Sheet at Y_river = -3.80 m (matFlag = 32!)
+    // Ends cleanly at the Basalt Rockfill Dam (X = -205 m)!
     var riverCol = [0.60, 0.46, 0.35, 0.96];
-    var rSegsX = 34;
+    var rSegsX = 44;
     for (var rx = 0; rx < rSegsX; rx++) {
-      var xA = lerp(sDomX[0], sDomX[1], rx / rSegsX);
-      var xB = lerp(sDomX[0], sDomX[1], (rx + 1) / rSegsX);
-      var zSA = SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(xA) + 3.5;
-      var zSB = SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(xB) + 3.5;
-      var zNA = Math.max(sDomZ[0], SURROUNDINGS_TOPOLOGY.riverShoreNorthZ(xA) - 4.0);
-      var zNB = Math.max(sDomZ[0], SURROUNDINGS_TOPOLOGY.riverShoreNorthZ(xB) - 4.0);
+      var xA = lerp(-205.0, sDomX[1], rx / rSegsX);
+      var xB = lerp(-205.0, sDomX[1], (rx + 1) / rSegsX);
+      var zSA = SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(xA) + 0.55;
+      var zSB = SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(xB) + 0.55;
+      var zNA = Math.max(sDomZ[0], SURROUNDINGS_TOPOLOGY.riverShoreNorthZ(xA) - 0.85);
+      var zNB = Math.max(sDomZ[0], SURROUNDINGS_TOPOLOGY.riverShoreNorthZ(xB) - 0.85);
       // Subdivide across river width into 3 smooth bands for crisp Fresnel reflection & waves
       for (var rb = 0; rb < 3; rb++) {
         var f0 = rb / 3, f1 = (rb + 1) / 3;
@@ -4447,22 +6863,559 @@
       }
     }
 
-    // Outer Valley Diorama Cutaway Rim at [-110..230] x [-175..175] (keeps tabletop aesthetic clean at high zoom!)
-    var outerPlinthY = -12.0;
+    // 1d. Expanded Water World: Kayak Dock, Basalt Rockfill Dam, Fractured Apron & Salto do Rio das Flores (2026-12-25 Drone!)
+    function addLowPolyKayak(kx, ky, kz, yawRad) {
+      var cK = Math.cos(yawRad), sK = Math.sin(yawRad);
+      function kp(lx, ly, lz) { return [kx + lx * cK - lz * sK, ky + ly, kz + lx * sK + lz * cK]; }
+      var hullDark = [0.16, 0.34, 0.24, 1.0];
+      var hullTop = [0.24, 0.48, 0.32, 1.0];
+      var bow = kp(1.65, 0.16, 0), stern = kp(-1.65, 0.16, 0);
+      var pL = kp(0.1, 0.12, 0.38), pR = kp(0.1, 0.12, -0.38);
+      var bL = kp(0.1, -0.06, 0.24), bR = kp(0.1, -0.06, -0.24);
+      mb.addTri(bow, pL, pR, hullTop, 14);
+      mb.addTri(stern, pR, pL, hullTop, 14);
+      mb.addQuad(pL, bL, bR, pR, hullDark, 14);
+      mb.addTri(bow, bL, pL, hullDark, 14);
+      mb.addTri(bow, pR, bR, hullDark, 14);
+      mb.addTri(stern, pL, bL, hullDark, 14);
+      mb.addTri(stern, bR, pR, hullDark, 14);
+      // Wooden paddle resting across cockpit
+      mb.addBranch(kp(-0.4, 0.19, -0.58), kp(0.5, 0.20, 0.58), 0.02, 0.02, 4, [0.62, 0.42, 0.22, 1.0]);
+    }
+
+    // Wooden Kayak Launch Dock on South Riparian Bank anchored at true riverShoreSouthZ(56) (frame_007 & frame_015!)
+    var kd = WATER_WORLD_TOPOLOGY.kayakDock;
+    var kdShoreZ = SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(kd.x);
+    mb.addBox(kd.x, kd.y - 0.18, kdShoreZ + 0.8, 4.4, 0.24, 9.6, 0, [0.46, 0.31, 0.19, 1.0], 22);
+    for (var kpi = -1; kpi <= 1; kpi += 2) {
+      mb.addCylinder(kd.x + kpi * 1.85, kd.waterY - 1.2, kdShoreZ - 3.6, 0.12, 0.11, 2.3, 6, [0.34, 0.23, 0.15, 1.0], 14);
+      mb.addCylinder(kd.x + kpi * 1.85, kd.waterY - 1.2, kdShoreZ + 0.8, 0.12, 0.11, 2.3, 6, [0.34, 0.23, 0.15, 1.0], 14);
+      mb.addCylinder(kd.x + kpi * 1.85, kd.waterY - 1.2, kdShoreZ + 4.8, 0.12, 0.11, 2.5, 6, [0.34, 0.23, 0.15, 1.0], 14);
+      // Rope mooring bollards along dock rim
+      mb.addCylinder(kd.x + kpi * 1.85, kd.y + 0.04, kdShoreZ - 3.6, 0.10, 0.09, 0.55, 6, [0.28, 0.20, 0.14, 1.0], 14);
+    }
+    addLowPolyKayak(kd.x - 1.6, kd.waterY + 0.04, kdShoreZ - 4.9, 0.38);
+    addLowPolyKayak(kd.x + 2.1, kd.waterY + 0.04, kdShoreZ - 5.2, -0.28);
+
+    // S-Shaped Stepped Forest Trail & Casinha-Side Wooden Staircase descending from (74.62, 4.25) -> Kayak Dock!
+    (function buildCasinhaKayakSTrail() {
+      var ctrl = WATER_WORLD_TOPOLOGY.kayakTrail.controlPoints.slice();
+      // Weld final endpoint flush with live wooden dock south edge
+      ctrl[ctrl.length - 1] = [kd.x, kdShoreZ + 4.8];
+
+      // Smooth Catmull-Rom S-curve sampling (~66 segments across ~44.6m -> ~0.68m tread spacing!)
+      function catmull(p0, p1, p2, p3, t) {
+        var t2 = t * t, t3 = t2 * t;
+        return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
+      }
+      var trailPts = [];
+      for (var seg = 0; seg < ctrl.length - 1; seg++) {
+        var p0 = ctrl[Math.max(0, seg - 1)];
+        var p1 = ctrl[seg];
+        var p2 = ctrl[seg + 1];
+        var p3 = ctrl[Math.min(ctrl.length - 1, seg + 2)];
+        var stepsPerSeg = 8;
+        for (var st = 0; st < stepsPerSeg; st++) {
+          var u = st / stepsPerSeg;
+          trailPts.push([catmull(p0[0], p1[0], p2[0], p3[0], u), catmull(p0[1], p1[1], p2[1], p3[1], u)]);
+        }
+      }
+      trailPts.push(ctrl[ctrl.length - 1]);
+
+      var halfW = WATER_WORLD_TOPOLOGY.kayakTrail.widthM * 0.5;
+      var earthBedCol = [0.36, 0.25, 0.17, 1.0];
+      var stepWoodA = [0.47, 0.31, 0.19, 1.0];
+      var stepWoodB = [0.40, 0.26, 0.16, 1.0];
+      var stepStoneA = [0.44, 0.38, 0.34, 1.0];
+      var postCol = [0.34, 0.22, 0.14, 1.0];
+      var ropeCol = [0.72, 0.58, 0.38, 1.0];
+
+      function trailY(tx, tz, idxFrac) {
+        var ground = (tz >= 0) ? computeTerrainElevation(tx, tz) : SURROUNDINGS_TOPOLOGY.computeElevation(tx, tz);
+        // Never dip below surrounding shore grass right before the wooden dock (+0.14m matches addDirtRoadRibbon slope clearance)
+        if (idxFrac > 0.88) {
+          var dockMix = smoothstep(0.88, 1.0, idxFrac);
+          return lerp(ground + 0.14, Math.max(ground + 0.12, kd.y + 0.08), dockMix);
+        }
+        return ground + 0.14;
+      }
+
+      var skirtCol = [0.27, 0.19, 0.13, 1.0];
+      var prevLeft = null, prevRight = null, prevLeftSkirt = null, prevRightSkirt = null;
+      var prevPostW = null, prevPostE = null;
+      for (var i = 0; i < trailPts.length; i++) {
+        var p = trailPts[i];
+        var pNext = trailPts[Math.min(trailPts.length - 1, i + 1)];
+        var pPrev = trailPts[Math.max(0, i - 1)];
+        var dx = pNext[0] - pPrev[0], dz = pNext[1] - pPrev[1];
+        var len = Math.max(1e-4, Math.hypot(dx, dz));
+        var nx = -dz / len, nz = dx / len;
+        var frac = i / Math.max(1, trailPts.length - 1);
+        var py = trailY(p[0], p[1], frac);
+        var yaw = computeTrailSegmentYaw(dx, dz);
+
+        var lPt = [p[0] + nx * halfW, py, p[1] + nz * halfW];
+        var rPt = [p[0] - nx * halfW, py, p[1] - nz * halfW];
+        var lSkirt = [lPt[0] + nx * 0.14, py - 0.38, lPt[2] + nz * 0.14];
+        var rSkirt = [rPt[0] - nx * 0.14, py - 0.38, rPt[2] - nz * 0.14];
+
+        // Continuous grounded trail bed ribbon facing +Y UP + side skirts so zero slope cracks appear between treads
+        if (prevLeft && prevRight) {
+          mb.addQuad(prevLeft, lPt, rPt, prevRight, earthBedCol, 31, [0, 1, 0]);
+          mb.addQuad(prevLeftSkirt, lSkirt, lPt, prevLeft, skirtCol, 15);
+          mb.addQuad(rPt, rSkirt, prevRightSkirt, prevRight, skirtCol, 15);
+        }
+
+        // Raised split-timber & basalt step treads (wood stairs at Casinha entry & dock; rustic log/stone steps mid-trail)
+        if (i < trailPts.length - 1) {
+          var isEntryStair = i < 16;
+          var isDockApproach = i >= trailPts.length - 12;
+          var tCol = isEntryStair
+            ? (i % 2 === 0 ? stepWoodA : stepWoodB)
+            : (isDockApproach ? stepWoodA : (i % 3 === 0 ? stepStoneA : stepWoodB));
+          var tThick = isEntryStair ? 0.14 : 0.10;
+          var tDepth = isEntryStair ? 0.34 : 0.26;
+          mb.addBox(p[0], py - 0.04, p[1], halfW * 1.94, tThick, tDepth, yaw, tCol, 22, [0.22, 0.14, 0.09, 0.8]);
+        }
+
+        // Rustic wooden handrail posts + braided rope rail along upper Casinha staircase & lower steep approach down to dock edge
+        var isLastPt = (i === trailPts.length - 1);
+        var wantRail = (i <= 16 && i % 4 === 0) || (i >= 36 && (i % 6 === 0 || isLastPt));
+        if (wantRail) {
+          var postH = 0.88;
+          var pwTop = [p[0] + nx * (halfW + 0.06), py + postH, p[1] + nz * (halfW + 0.06)];
+          var peTop = [p[0] - nx * (halfW + 0.06), py + postH, p[1] - nz * (halfW + 0.06)];
+          mb.addCylinder(pwTop[0], py - 0.12, pwTop[2], 0.055, 0.05, postH + 0.12, 5, postCol, 14);
+          if (i <= 16) {
+            mb.addCylinder(peTop[0], py - 0.12, peTop[2], 0.055, 0.05, postH + 0.12, 5, postCol, 14);
+          }
+          if (prevPostW && (i <= 16 || i >= 42 || isLastPt)) {
+            mb.addBranch(prevPostW, [pwTop[0], pwTop[1] - 0.06, pwTop[2]], 0.028, 0.028, 4, ropeCol);
+          }
+          if (prevPostE && i <= 16) {
+            mb.addBranch(prevPostE, [peTop[0], peTop[1] - 0.06, peTop[2]], 0.028, 0.028, 4, ropeCol);
+          }
+          prevPostW = [pwTop[0], pwTop[1] - 0.06, pwTop[2]];
+          prevPostE = (i <= 16) ? [peTop[0], peTop[1] - 0.06, peTop[2]] : null;
+        } else if (i === 18) {
+          prevPostW = null;
+          prevPostE = null;
+        }
+
+        prevLeft = lPt;
+        prevRight = rPt;
+        prevLeftSkirt = lSkirt;
+        prevRightSkirt = rSkirt;
+      }
+
+      // Entry trailhead wooden portal/signpost right at the left (West) side of Casinha (74.62, 4.25)
+      var hd = trailPts[0];
+      var hdY = computeTerrainElevation(hd[0], hd[1]);
+      mb.addCylinder(hd[0] - 0.88, hdY, hd[1] - 0.10, 0.075, 0.065, 1.48, 6, postCol, 14);
+      mb.addBox(hd[0] - 0.56, hdY + 1.18, hd[1] - 0.10, 0.62, 0.22, 0.05, 0.08, [0.58, 0.39, 0.22, 1.0], 22, [0.18, 0.12, 0.08, 0.85]);
+    })();
+
+    // Barragem de Enrocamento de Basalto (frame_003, frame_006, frame_007, frame_008, frame_010!)
+    var dm = WATER_WORLD_TOPOLOGY.dam;
+    var basaltDark = [0.22, 0.16, 0.14, 1.0];
+    var basaltMid = [0.34, 0.24, 0.19, 1.0];
+    var basaltWarm = [0.48, 0.33, 0.24, 1.0];
+    var concLight = [0.54, 0.50, 0.46, 1.0];
+    var concWet = [0.40, 0.33, 0.27, 1.0];
+    var roadCrest = [0.48, 0.36, 0.28, 1.0];
+
+    function addDamWing(z0, z1) {
+      var xC = dm.x, hwTop = 3.6, hwUp = 11.4, hwDn = 15.6;
+      var yTop = dm.crestY, yUp = dm.reservoirY - 1.2, yDn = dm.tailwaterY - 1.0;
+      // Crest gravel road deck with crisp stone masonry shoulder curbs (muro de pedras!)
+      mb.addQuad([xC + hwTop, yTop, z0], [xC + hwTop, yTop, z1], [xC - hwTop, yTop, z1], [xC - hwTop, yTop, z0], roadCrest, 31, [0, 1, 0]);
+      mb.addBox(xC + hwTop - 0.35, yTop - 0.2, (z0 + z1) * 0.5, 0.72, 0.52, Math.abs(z1 - z0), 0, basaltDark, 15);
+      mb.addBox(xC - hwTop + 0.35, yTop - 0.2, (z0 + z1) * 0.5, 0.72, 0.52, Math.abs(z1 - z0), 0, basaltMid, 15);
+      // Upstream riprap slope facing reservoir (+X)
+      mb.addQuad([xC + hwUp, yUp, z0], [xC + hwUp, yUp, z1], [xC + hwTop, yTop, z1], [xC + hwTop, yTop, z0], basaltDark, 15);
+      // Downstream riprap slope facing rock apron (-X)
+      mb.addQuad([xC - hwTop, yTop, z0], [xC - hwTop, yTop, z1], [xC - hwDn, yDn, z1], [xC - hwDn, yDn, z0], basaltMid, 15);
+      // Stepped basalt abutment shoulders grounding both ends seamlessly into hillsides
+      mb.addBox(xC, yDn, z0, hwDn * 1.4, (yTop - yDn) + 0.4, 2.8, 0, basaltDark, 15);
+      mb.addBox(xC, yDn, z1, hwDn * 1.4, (yTop - yDn) + 0.4, 2.8, 0, basaltDark, 15);
+    }
+    addDamWing(dm.zNorth - 4.0, dm.sluiceZMin); // North crushed-basalt rockfill embankment
+    addDamWing(dm.spillwayZMax, dm.zSouth + 6.0); // South crushed-basalt rockfill embankment
+    // 3D Flight Map Portal Arch & glowing beacon right on the dam rock apron (fly to Salto do Rio das Flores!)
+    var pArchX = -222.0, pArchZ = -89.0, pArchY = dm.apronY + 0.1;
+    var pPortalCol = [0.22, 0.86, 0.82, 0.94];
+    mb.addCylinder(pArchX, pArchY - 0.4, pArchZ - 2.1, 0.22, 0.18, 3.8, 6, concLight, 14);
+    mb.addCylinder(pArchX, pArchY - 0.4, pArchZ + 2.1, 0.22, 0.18, 3.8, 6, concLight, 14);
+    mb.addBox(pArchX, pArchY + 3.2, pArchZ, 0.48, 0.48, 4.7, 0, concLight, 14);
+    for (var paI = 0; paI < 12; paI++) {
+      var paA0 = (paI / 12) * Math.PI * 2, paA1 = ((paI + 1) / 12) * Math.PI * 2;
+      mb.addLine([pArchX, pArchY + 1.6 + Math.sin(paA0) * 1.3, pArchZ + Math.cos(paA0) * 1.3],
+        [pArchX, pArchY + 1.6 + Math.sin(paA1) * 1.3, pArchZ + Math.cos(paA1) * 1.3], pPortalCol);
+    }
+    mb.addJewel(pArchX, pArchY + 1.6, pArchZ, 0.34, 1.35, pPortalCol, 0);
+    // Green kayak parked beside the North dam wing bank (frame_007 bottom-right!)
+    addLowPolyKayak(WATER_WORLD_TOPOLOGY.damKayakSpot.x, dm.reservoirY + 0.02, WATER_WORLD_TOPOLOGY.damKayakSpot.z, 0.92);
+
+    // Concrete Wingwalls flanking the spillway & sluice tower (seated firmly below apron!)
+    mb.addBox(dm.x - 2.2, dm.tailwaterY - 0.8, dm.spillwayZMax + 0.8, 19.6, 9.6, 1.6, 0, concLight, 14);
+    mb.addBox(dm.x - 2.2, dm.tailwaterY - 0.8, dm.sluiceZMin - 0.8, 19.6, 10.0, 1.6, 0, concLight, 14);
+    // Concrete Sluice Gate Pier & Operating Deck + Orange Winch Box (frame_008 & frame_010!)
+    mb.addBox(dm.x - 0.5, dm.tailwaterY - 0.8, dm.spillwayZMin - 0.5, 10.5, 10.2, 2.4, 0, concLight, 14);
+    mb.addBox(dm.x + 1.0, dm.crestY + 0.4, (dm.sluiceZMin + dm.sluiceZMax) * 0.5, 6.2, 0.65, 10.6, 0, concLight, 14);
+    mb.addBox(dm.x + 2.0, dm.crestY + 1.05, dm.spillwayZMin - 0.6, 1.1, 0.9, 1.1, 0, [0.86, 0.44, 0.12, 1.0], 14);
+    // Stepped Concrete Spillway (10 crisp horizontal steps descending -3.55 -> -9.60 m!)
+    for (var sIdx = 0; sIdx < dm.spillwaySteps; sIdx++) {
+      var stT = sIdx / dm.spillwaySteps;
+      var sx = dm.x - 1.0 - stT * 11.5;
+      var sy = lerp(-3.55, dm.apronY, stT);
+      mb.addBox(sx, dm.apronY - 0.4, (dm.spillwayZMin + dm.spillwayZMax) * 0.5,
+        1.35, sy - (dm.apronY - 0.4), (dm.spillwayZMax - dm.spillwayZMin) - 0.2, 0, (sIdx % 2 === 0 ? concWet : concLight), 14);
+    }
+    // Animated Foaming Sluice Discharge Jet curving into a bubbling splash pool (matFlag = 34!)
+    mb.addQuad(
+      [dm.x - 1.8, -4.4, dm.sluiceZMin + 2.2], [dm.x - 1.8, -4.4, dm.sluiceZMax - 2.2],
+      [dm.x - 9.0, -7.2, dm.sluiceZMax - 2.8], [dm.x - 9.0, -7.2, dm.sluiceZMin + 2.8],
+      [0.98, 1.0, 1.0, 0.98], 34, [-0.6, 0.8, 0.0]
+    );
+    mb.addQuad(
+      [dm.x - 9.0, -7.2, dm.sluiceZMin + 2.8], [dm.x - 9.0, -7.2, dm.sluiceZMax - 2.8],
+      [dm.x - 17.5, dm.tailwaterY + 0.10, dm.sluiceZMax - 3.6], [dm.x - 17.5, dm.tailwaterY + 0.10, dm.sluiceZMin + 3.6],
+      [0.98, 1.0, 1.0, 0.98], 34, [-0.4, 0.92, 0.0]
+    );
+    // Tailwater channel & fractured basalt rock apron + green rock pools below dam (frame_008 & frame_010!)
+    mb.addQuad(
+      [dm.apronXMax, dm.tailwaterY, dm.sluiceZMin - 1.5], [dm.apronXMax, dm.tailwaterY, dm.spillwayZMax + 2.0],
+      [dm.apronXMin - 28.0, dm.tailwaterY, dm.spillwayZMax - 2.0], [dm.apronXMin - 28.0, dm.tailwaterY, dm.sluiceZMin + 4.0],
+      [0.54, 0.43, 0.31, 0.95], 32, [0, 1, 0]
+    );
+    for (var rbI = 0; rbI < 28; rbI++) {
+      var rbS = hashString01('dam-slab-' + rbI);
+      var rbx = lerp(dm.apronXMax - 2.0, dm.apronXMin + 4.0, rbS);
+      var rbz = lerp(dm.spillwayZMin + 1.5, dm.spillwayZMax - 1.5, hashString01('dam-slab-z-' + rbI));
+      var rbw = 3.2 + rbS * 5.8, rbd = 2.6 + (1.0 - rbS) * 4.4;
+      mb.addBox(rbx, dm.apronY - 0.6, rbz, rbw, 0.72 + (rbI % 3) * 0.14, rbd, rbS * 1.4, (rbI % 3 === 0 ? basaltMid : basaltWarm), 15);
+    }
+    // Shallow greenish rock pools tucked between basalt slabs below the spillway
+    mb.addQuad([-228, dm.apronY + 0.14, -84], [-228, dm.apronY + 0.14, -77], [-237, dm.apronY + 0.14, -77], [-237, dm.apronY + 0.14, -84], [0.36, 0.44, 0.32, 0.92], 32, [0, 1, 0]);
+    mb.addQuad([-244, dm.apronY + 0.14, -95], [-244, dm.apronY + 0.14, -86], [-255, dm.apronY + 0.14, -86], [-255, dm.apronY + 0.14, -95], [0.42, 0.40, 0.28, 0.92], 32, [0, 1, 0]);
+
+    // Salto do Rio das Flores — High-Fidelity Human-Scale Stratified Basalt Canyon (8 Ground Photos + 69 Dense Drone Frames!)
+    var sl = WATER_WORLD_TOPOLOGY.salto;
+    var mossCap = [0.20, 0.38, 0.12, 1.0];
+    var basaltBlackWet = [0.16, 0.15, 0.15, 1.0];
+    var basaltOchre = [0.56, 0.39, 0.27, 1.0];
+    var basaltRust = [0.50, 0.31, 0.21, 1.0];
+    var basaltLichen = [0.47, 0.43, 0.37, 1.0];
+    var jadeDeep = [0.14, 0.31, 0.24, 0.97];
+    var jadeClear = [0.20, 0.41, 0.31, 0.95];
+    var jadeTurq = [0.22, 0.48, 0.39, 0.94];
+    var jadeOlive = [0.24, 0.33, 0.22, 0.96];
+    var riverGrass = [0.22, 0.46, 0.14, 1.0];
+    var riverGrassLit = [0.34, 0.58, 0.18, 1.0];
+
+    // Layered volcanic basalt rock pillar/shelf using stratified lichen+moss shader (matFlag = 35!)
+    // Every layer is capped top-and-sides so zero hollow interior gaps ever appear from overhead angles.
+    function addStratifiedBasaltStack(cx, yBase, cz, rx, h, rz, layers, seed, colMain) {
+      var nL = Math.max(2, layers || 4);
+      var lH = h / nL;
+      for (var li = 0; li < nL; li++) {
+        var t = li / Math.max(1, nL - 1);
+        var ox = Math.cos(seed * 6.2 + li * 1.9) * rx * 0.06;
+        var oz = Math.sin(seed * 5.4 + li * 2.3) * rz * 0.06;
+        var scR = lerp(1.06, 0.84, t) * (0.94 + hashString01('bs-' + seed + '-' + li) * 0.12);
+        var segs = 8;
+        var y0 = yBase + li * lH - 0.14, y1 = yBase + (li + 1) * lH + 0.06;
+        var rxb = rx * scR, rzb = rz * scR, rxt = rx * scR * 0.95, rzt = rz * scR * 0.95;
+        for (var si = 0; si < segs; si++) {
+          var a0 = (si / segs) * Math.PI * 2 + seed * 0.7;
+          var a1 = ((si + 1) / segs) * Math.PI * 2 + seed * 0.7;
+          var j0 = 0.88 + hashString01('bj-' + seed + '-' + li + '-' + si) * 0.24;
+          var j1 = 0.88 + hashString01('bj-' + seed + '-' + li + '-' + ((si + 1) % segs)) * 0.24;
+          var b0 = [cx + ox + Math.cos(a0) * rxb * j0, y0, cz + oz + Math.sin(a0) * rzb * j0];
+          var b1 = [cx + ox + Math.cos(a1) * rxb * j1, y0, cz + oz + Math.sin(a1) * rzb * j1];
+          var t1 = [cx + ox + Math.cos(a1) * rxt * j1, y1, cz + oz + Math.sin(a1) * rzt * j1];
+          var t0 = [cx + ox + Math.cos(a0) * rxt * j0, y1, cz + oz + Math.sin(a0) * rzt * j0];
+          mb.addQuad(b0, t0, t1, b1, colMain, 35);
+          // Cap EVERY layer so overhead views see 100% solid stepped basalt ledges!
+          mb.addTri([cx + ox, y1 + 0.03, cz + oz], t1, t0, colMain, 35, [0, 1, 0]);
+        }
+      }
+    }
+
+    // Small emerald river-grass tuft growing in rock fractures (s_090s, s_486s!)
+    function addGrassTuft(gx, gy, gz, scale, seed) {
+      var s = scale || 0.45;
+      var blades = 3;
+      for (var bi = 0; bi < blades; bi++) {
+        var ang = seed * 6.28 + bi * 2.09;
+        var dx = Math.cos(ang) * s * 0.85, dz = Math.sin(ang) * s * 0.85;
+        var px = -Math.sin(ang) * s * 0.26, pz = Math.cos(ang) * s * 0.26;
+        var h = s * (1.05 + hashString01('gt-' + seed + '-' + bi) * 0.45);
+        mb.addTri([gx - px, gy - 0.05, gz - pz], [gx + px, gy - 0.05, gz + pz], [gx + dx, gy + h, gz + dz], bi % 2 === 0 ? riverGrass : riverGrassLit, 0);
+        mb.addTri([gx + px, gy - 0.05, gz + pz], [gx - px, gy - 0.05, gz - pz], [gx + dx, gy + h, gz + dz], bi % 2 === 0 ? riverGrassLit : riverGrass, 0);
+      }
+    }
+
+    // Overhanging darker olive-emerald arching cliff fern cluster (s_360s, Photos 0, 1, 3 — zero flat shark-teeth!)
+    function addFernDrape(fx, fy, fz, dirX, dirZ, dropH, width, seed) {
+      var tx = -dirZ, tz = dirX;
+      var fronds = 5;
+      for (var fi = 0; fi < fronds; fi++) {
+        var frac = (fi / (fronds - 1)) - 0.5;
+        var o = frac * width * 0.95;
+        var h = dropH * (0.55 + hashString01('fd-' + seed + '-' + fi) * 0.55);
+        var px = fx + tx * o, pz = fz + tz * o;
+        var out = 0.55 + (fi % 2) * 0.35;
+        var tipCol = (fi % 2 === 0) ? [0.11, 0.27, 0.09, 1.0] : [0.16, 0.34, 0.11, 1.0];
+        var midX = px + dirX * out * 0.65, midZ = pz + dirZ * out * 0.65, midY = fy - h * 0.42;
+        var tipX = px + dirX * out * 1.15, tipZ = pz + dirZ * out * 1.15, tipY = fy - h;
+        var wB = 0.22;
+        mb.addTri([px - tx * wB, fy, pz - tz * wB], [px + tx * wB, fy, pz + tz * wB], [midX, midY, midZ], tipCol, 0);
+        mb.addTri([midX - tx * wB * 0.72, midY + 0.08, midZ - tz * wB * 0.72], [midX + tx * wB * 0.72, midY + 0.08, midZ + tz * wB * 0.72], [tipX, tipY, tipZ], [0.18, 0.38, 0.12, 1.0], 0);
+      }
+    }
+
+    // Multi-crown Atlantic Forest V-gorge rim tree framing Salto canyon (s_468s, Photos 1, 3, 6, 7!)
+    function addCanyonTree(tx, ty, tz, rad, h, seed, tint) {
+      var cDark = tint === 'lime' ? [0.18, 0.36, 0.12, 1.0] : (tint === 'deep' ? [0.09, 0.22, 0.09, 1.0] : [0.13, 0.28, 0.11, 1.0]);
+      var cLit = tint === 'lime' ? [0.34, 0.56, 0.18, 1.0] : (tint === 'deep' ? [0.17, 0.36, 0.13, 1.0] : [0.25, 0.46, 0.16, 1.0]);
+      mb.addBranch([tx, ty - 2.2, tz], [tx, ty + h * 0.58, tz], 0.28, 0.11, 4, [0.26, 0.19, 0.14, 1.0]);
+      var cy = ty + h * 0.64;
+      mb.addLowPolySphere(tx, cy, tz, rad, rad * 0.68, rad, 4, 7, cDark, 0);
+      mb.addLowPolySphere(tx + rad * 0.42 * Math.cos(seed * 6.2), cy + rad * 0.24, tz + rad * 0.42 * Math.sin(seed * 6.2), rad * 0.74, rad * 0.56, rad * 0.74, 4, 6, cLit, 0);
+      mb.addLowPolySphere(tx - rad * 0.38 * Math.sin(seed * 5.1), cy + rad * 0.10, tz + rad * 0.36 * Math.cos(seed * 5.1), rad * 0.68, rad * 0.52, rad * 0.68, 4, 6, cDark, 0);
+    }
+
+    function addWaterfallCurtain(xTop, xBot, yTop, yBot, z0, z1, segs) {
+      var nS = Math.max(3, segs || 5);
+      for (var wf = 0; wf < nS; wf++) {
+        var t0 = wf / nS, t1 = (wf + 1) / nS;
+        var xA = lerp(xTop, xBot, Math.pow(t0, 0.76)), xB = lerp(xTop, xBot, Math.pow(t1, 0.76));
+        var yA = lerp(yTop, yBot, Math.pow(t0, 1.42)), yB = lerp(yTop, yBot, Math.pow(t1, 1.42));
+        var zPad0 = t0 * 0.24, zPad1 = t1 * 0.24;
+        // Outward-facing normal pointing downstream (-X) & up (+Y)
+        mb.addQuad([xA, yA, z0 - zPad0], [xA, yA, z1 + zPad0], [xB, yB, z1 + zPad1], [xB, yB, z0 - zPad1], [0.92, 0.97, 0.99, 0.96], 34, [-0.88, 0.48, 0.0]);
+      }
+      // Subtle churning white-water splash apron (flat horizontal fan, zero pole-NaN normals!)
+      var zMid = (z0 + z1) * 0.5, zSpan = Math.max(1.2, (z1 - z0) * 0.90);
+      var fSegs = 12;
+      for (var fi = 0; fi < fSegs; fi++) {
+        var fa0 = (fi / fSegs) * Math.PI * 2, fa1 = ((fi + 1) / fSegs) * Math.PI * 2;
+        mb.addTri([xBot - 0.35, yBot + 0.14, zMid],
+          [xBot - 0.35 + Math.cos(fa0) * 1.45, yBot + 0.05, zMid + Math.sin(fa0) * zSpan],
+          [xBot - 0.35 + Math.cos(fa1) * 1.45, yBot + 0.05, zMid + Math.sin(fa1) * zSpan],
+          [0.92, 0.98, 0.99, 0.92], 34, [0, 1, 0]);
+      }
+    }
+
+    function addJadePool(cx, cz, rx, rz, wy, col) {
+      var segs = 20;
+      for (var pi = 0; pi < segs; pi++) {
+        var a0 = (pi / segs) * Math.PI * 2;
+        var a1 = ((pi + 1) / segs) * Math.PI * 2;
+        mb.addTri([cx, wy, cz],
+          [cx + Math.cos(a0) * rx, wy, cz + Math.sin(a0) * rz],
+          [cx + Math.cos(a1) * rx, wy, cz + Math.sin(a1) * rz],
+          col, 36, [0, 1, 0]);
+      }
+    }
+
+    // Iconic cobble-rimmed circular natural Ofurô / Caldeirão (Photo 5! Uses clean cylinders for zero pole-NaN normals!)
+    function addCobbleOfuroPool(px, py, pz, rx, rz, waterCol) {
+      var cobbles = 20;
+      for (var ci = 0; ci < cobbles; ci++) {
+        var ca = (ci / cobbles) * Math.PI * 2;
+        var j = 0.95 + hashString01('cob-' + ci) * 0.10;
+        var cx = px + Math.cos(ca) * rx * j;
+        var cz = pz + Math.sin(ca) * rz * j;
+        var cr = 0.17 + hashString01('cobr-' + ci) * 0.09;
+        var cTone = hashString01('cobc-' + ci);
+        mb.addCylinder(cx, py - 0.02, cz, cr * 1.15, cr * 0.88, 0.24, 6, [lerp(0.48, 0.76, cTone), lerp(0.40, 0.62, cTone), lerp(0.32, 0.50, cTone), 1.0], 14);
+      }
+      addJadePool(px, pz, rx * 0.94, rz * 0.94, py + 0.16, waterCol);
+    }
+
+    function addPotholeRing(px, py, pz, r, waterCol) {
+      addStratifiedBasaltStack(px, py - 0.34, pz, r + 0.68, 0.52, r + 0.60, 2, px * 0.13, basaltRust);
+      // Draw deep abyssal pothole water cleanly ABOVE the basalt collar cap (-9.51m center bump!) so every deadly hole reads clearly!
+      addJadePool(px, pz, r * 0.86, r * 0.82, py + 0.30, waterCol);
+      // Subtle crimson-amber danger telegraph ring around deadly Marmitas caldeirões
+      var wSegs = 16;
+      var wCol = [0.98, 0.30, 0.22, 0.94];
+      for (var wi = 0; wi < wSegs; wi++) {
+        var wa0 = (wi / wSegs) * Math.PI * 2, wa1 = ((wi + 1) / wSegs) * Math.PI * 2;
+        mb.addLine(
+          [px + Math.cos(wa0) * (r * 0.90), py + 0.34, pz + Math.sin(wa0) * (r * 0.86)],
+          [px + Math.cos(wa1) * (r * 0.90), py + 0.34, pz + Math.sin(wa1) * (r * 0.86)],
+          wCol
+        );
+      }
+    }
+
+    // Level 1: Lajeado das Marmitas (Upper Rust-Brown Basalt Shelf & DEADLY Potholes, s_090s & s_150s!)
+    var abyssHoleCol = [0.03, 0.08, 0.07, 0.99];
+    mb.addBox(-300.5, -14.8, -89.0, 21.0, 5.05, 25.0, 0, basaltRust, 35);
+    addJadePool(-298.5, -85.0, 6.4, 5.2, -9.62, jadeOlive);
+    var mHoles = sl.marmitasPotholes || [];
+    for (var mhI = 0; mhI < mHoles.length; mhI++) {
+      var mh = mHoles[mhI];
+      addPotholeRing(mh.x, -9.75, mh.z, mh.r, abyssHoleCol);
+    }
+    addGrassTuft(-308.2, -9.72, -82.8, 0.55, 0.12);
+    addGrassTuft(-303.0, -9.72, -95.8, 0.62, 0.44);
+    addGrassTuft(-310.4, -9.72, -91.8, 0.52, 0.77);
+
+    // Cachoeira 1 — Salto das Marmitas (-9.80 -> -14.70m, Photo 0 & s_090s.jpg!)
+    addStratifiedBasaltStack(-313.4, -14.8, -79.4, 5.6, 5.8, 6.4, 4, 0.14, basaltLichen);
+    addStratifiedBasaltStack(-313.4, -14.8, -98.8, 6.2, 6.1, 6.6, 4, 0.62, basaltOchre);
+    addWaterfallCurtain(-311.2, -315.4, -9.70, -14.62, -91.1, -86.8, 5);
+    addFernDrape(-314.8, -10.8, -92.8, -1, 0, 2.2, 2.6, 0.18);
+    addFernDrape(-314.6, -11.4, -84.5, -1, 0, 2.0, 2.4, 0.51);
+    // Wet black fractured basalt splash apron at base of Marmitas (Photo 0!)
+    addStratifiedBasaltStack(-317.8, -15.3, -89.2, 3.8, 0.76, 6.2, 2, 0.77, basaltBlackWet);
+    addStratifiedBasaltStack(-320.2, -15.3, -86.4, 2.8, 0.58, 4.6, 2, 0.31, basaltBlackWet);
+    // Perched Martim-pescador (kingfisher) on the pothole boulder
+    mb.addLowPolySphere(-311.5, -8.98, -85.9, 0.14, 0.22, 0.14, 3, 5, [0.16, 0.32, 0.46, 1.0], 0);
+    mb.addLowPolySphere(-311.42, -9.02, -85.9, 0.10, 0.12, 0.11, 3, 5, [0.76, 0.34, 0.16, 1.0], 0);
+
+    // Level 2: Poço & Lajeado Intermediário (-14.80m, smooth basalt stepping-stones & jade pools!)
+    mb.addBox(-323.5, -19.2, -89.0, 20.0, 4.35, 24.0, 0, basaltBlackWet, 35);
+    addJadePool(-323.5, -89.0, 9.0, 9.4, -14.68, jadeOlive);
+    addStratifiedBasaltStack(-321.5, -15.0, -93.0, 2.4, 1.15, 2.1, 2, 0.35, basaltRust);
+    addStratifiedBasaltStack(-327.0, -15.0, -85.0, 2.0, 1.05, 1.8, 2, 0.72, basaltBlackWet);
+    addStratifiedBasaltStack(-329.5, -15.0, -92.5, 2.5, 1.35, 2.2, 2, 0.18, basaltRust);
+
+    // Cachoeira 2 — Salto da Fenda (-14.80 -> -19.20m between dramatic warm-ochre buttresses!)
+    addStratifiedBasaltStack(-335.0, -19.2, -79.8, 6.4, 8.2, 7.0, 5, 0.22, basaltOchre);
+    addStratifiedBasaltStack(-335.0, -19.2, -98.2, 6.2, 8.9, 7.0, 5, 0.88, basaltOchre);
+    addWaterfallCurtain(-333.2, -337.0, -14.65, -19.16, -90.6, -87.4, 5);
+    addFernDrape(-336.6, -13.2, -84.0, -1, 0, 2.8, 3.0, 0.33);
+
+    // Level 3: Lagoa do Salto — Wide Curved Kidney Swimming Pool (-19.20m, s_480s.jpg & Photo 1!)
+    // Narrowed back box + sculpted organic rock buttresses across the Véu Duplo face (eliminates flat ruler-wall!)
+    mb.addBox(-345.0, -25.4, -89.5, 19.0, 6.10, 21.0, 0, basaltOchre, 35);
+    addJadePool(-346.5, -90.2, 11.0, 11.4, -19.20, jadeOlive);
+    // Warm-ochre stratified amphitheater cliff walls flanking Lagoa Superior
+    addStratifiedBasaltStack(-343.0, -19.6, -104.8, 7.2, 10.6, 5.2, 5, 0.11, basaltOchre);
+    addStratifiedBasaltStack(-351.8, -19.6, -105.2, 7.8, 11.2, 5.4, 5, 0.44, basaltRust);
+    addStratifiedBasaltStack(-342.5, -19.6, -73.0, 6.0, 7.8, 4.8, 4, 0.32, basaltLichen);
+    // Rugged curved basalt buttresses framing Véu Duplo so zero straight rectangular edge faces the swimmer!
+    addStratifiedBasaltStack(-357.2, -25.6, -96.6, 4.2, 6.6, 4.4, 5, 0.21, basaltLichen);
+    addStratifiedBasaltStack(-357.6, -25.6, -86.2, 3.6, 6.2, 3.8, 4, 0.53, basaltRust);
+    addStratifiedBasaltStack(-358.0, -25.6, -82.4, 3.4, 6.0, 3.2, 4, 0.84, basaltOchre);
+    // Terracotta-rust sun-deck terrace (s_480s & s_486s!) connecting right lip to Hero Monolith
+    addStratifiedBasaltStack(-353.0, -25.4, -80.2, 5.6, 6.38, 6.8, 3, 0.56, basaltRust);
+    addGrassTuft(-352.0, -19.00, -83.4, 0.42, 0.19);
+    addGrassTuft(-354.5, -19.00, -81.0, 0.46, 0.41);
+    addGrassTuft(-350.2, -19.00, -78.2, 0.38, 0.63);
+    addGrassTuft(-355.8, -19.00, -77.6, 0.40, 0.85);
+    // Natural Smooth Rust-Orange Water Slide / Spillway Shelf (Photo 4!)
+    mb.addQuad([-344.2, -18.75, -77.5], [-344.2, -18.75, -73.8], [-349.8, -19.22, -73.8], [-349.8, -19.22, -77.5], basaltRust, 35);
+    addWaterfallCurtain(-346.5, -349.6, -18.78, -19.18, -76.4, -74.8, 3);
+    // Sunlit flat basalt lounging / diving rock shelf (Y = -17.25m, 2.0m above lagoon!)
+    addStratifiedBasaltStack(-351.0, -19.5, -74.5, 4.8, 2.25, 4.2, 3, 0.58, basaltRust);
+
+    // Cachoeira 3 — Salto Principal / Véu Duplo (-19.18 -> -25.18m, TRUE human-calibrated 6.0m drop! Photos 1, 2, 3, 6, 7 & s_486s.jpg!)
+    // Placed cleanly IN FRONT of Lagoa lip (xTop = -358.5 -> xBot = -361.4) so ZERO clipping occurs!
+    // Left (-Z) = THIN straight ribbon (0.72m), Center = dark wet basalt nose (1.35m), Right (+Z) = WIDE frothy veil (1.85m)!
+    addStratifiedBasaltStack(-358.8, -25.4, -91.7, 1.35, 6.25, 0.72, 4, 0.41, basaltBlackWet);
+    addStratifiedBasaltStack(-358.4, -25.4, -101.6, 7.2, 9.8, 7.8, 5, 0.67, basaltLichen);
+    addWaterfallCurtain(-358.3, -361.2, -19.16, -25.16, -93.4, -92.65, 5); // thin left ribbon!
+    addWaterfallCurtain(-358.3, -361.5, -19.16, -25.16, -90.95, -89.05, 5); // wide frothy right veil!
+    addFernDrape(-360.8, -17.4, -96.5, -1, 0, 3.2, 3.4, 0.27);
+    addFernDrape(-362.5, -18.2, -101.0, -1, 0, 2.8, 3.0, 0.62);
+
+    // HERO TOWERING STRATIFIED BASALT MONOLITH (~11.4m tall above Poço Inferior, elongated E-W spine per s_468s.jpg & Photos 1, 2, 3, 6, 7!)
+    // Separates the pear-shaped jade Poço Inferior (North/left) from the curving Canal Lateral (South/right)!
+    addStratifiedBasaltStack(-363.2, -25.6, -79.4, 5.2, 11.4, 4.1, 6, 0.27, basaltLichen);
+    addStratifiedBasaltStack(-367.8, -25.6, -79.8, 4.5, 10.2, 3.6, 5, 0.63, basaltOchre);
+    addGrassTuft(-363.5, -14.2, -79.2, 0.62, 0.31);
+    addGrassTuft(-367.5, -15.4, -79.6, 0.54, 0.72);
+    addFernDrape(-364.8, -18.6, -83.2, 0, -1, 2.6, 2.8, 0.88);
+
+    // Curving deep jade-emerald Canal Lateral (right/South side behind the monolith, s_468s.jpg!)
+    addJadePool(-363.5, -69.5, 13.5, 5.6, -25.42, jadeDeep);
+    // Solitary dark boulder sitting in middle of Canal Lateral (s_468s.jpg!)
+    addStratifiedBasaltStack(-369.8, -26.0, -69.2, 1.55, 1.35, 1.25, 2, 0.91, basaltBlackWet);
+    addStratifiedBasaltStack(-362.5, -25.8, -60.0, 12.8, 9.8, 5.0, 5, 0.52, basaltOchre);
+    addStratifiedBasaltStack(-374.0, -25.8, -62.2, 9.4, 9.2, 4.6, 5, 0.89, basaltRust);
+
+    // Lower Plunge Pool (Poço Inferior, -25.20m, wide pear/heart-shaped emerald basin per s_468s.jpg & Photos 1, 3, 7!)
+    addJadePool(-370.4, -92.6, 12.4, 13.2, -25.20, jadeDeep);
+    // Elevated dry basalt rim overlook (Mirante do Ofurô — Photo 1 & 6 framing!)
+    addStratifiedBasaltStack(-380.8, -26.0, -92.0, 2.5, 5.12, 2.5, 3, 0.71, basaltOchre);
+
+    // ICONIC COBBLE-RIMMED NATURAL OFURÔ / CALDEIRÃO (Ø 2.6m, Photo 1, 5, 6, 7!) + 1.3m Mini-Cascade (Photo 2!)
+    // Seated on a dark wet brown-grey basalt shelf (zero green lawn halo!)
+    addStratifiedBasaltStack(-371.0, -26.8, -81.8, 3.8, 1.54, 3.3, 2, 0.19, basaltBlackWet);
+    addCobbleOfuroPool(-370.6, -25.28, -81.8, 1.48, 1.28, jadeTurq);
+    addWaterfallCurtain(-372.6, -374.8, -25.22, -26.42, -78.6, -75.6, 3);
+    addJadePool(-378.2, -76.5, 5.4, 4.8, -26.42, jadeClear);
+
+    // Lush V-gorge Atlantic Forest canopy wrapping ALL rims of Salto do Rio das Flores (s_468s, Photos 1, 3, 6, 7!)
+    var gorgeTrees = [
+      // Upstream back wall behind Véu Duplo & Lagoa Superior (eliminates bare skyline!)
+      [-342.0, -10.5, -109.5, 6.2, 11.5, 'deep'], [-350.5, -9.8, -110.2, 6.8, 12.8, 'mid'],
+      [-359.0, -10.2, -109.8, 6.6, 12.2, 'lime'], [-347.5, -11.0, -115.5, 7.2, 13.5, 'deep'],
+      [-334.0, -9.5, -108.5, 6.4, 12.0, 'mid'], [-324.0, -9.0, -106.5, 6.0, 11.2, 'lime'],
+      [-313.5, -8.5, -106.8, 6.2, 11.5, 'deep'], [-302.0, -7.8, -106.2, 5.8, 10.8, 'mid'],
+      // Dramatic V-gorge ridge behind Lagoa right rim (Photo 3 & 6!)
+      [-343.5, -11.5, -67.8, 5.8, 11.0, 'lime'], [-352.0, -12.0, -64.0, 6.4, 12.2, 'mid'],
+      [-361.0, -14.8, -56.5, 6.8, 13.0, 'deep'], [-371.5, -15.2, -57.2, 6.6, 12.6, 'lime'],
+      [-335.5, -10.8, -71.5, 5.8, 11.2, 'deep'], [-323.5, -9.6, -71.2, 5.6, 10.8, 'mid'],
+      [-312.5, -8.8, -71.8, 5.8, 11.0, 'lime'], [-301.5, -8.2, -71.5, 5.5, 10.5, 'deep'],
+      // Framing Poço Inferior North (left) wall (Photos 1, 3, 6, 7!)
+      [-367.5, -16.5, -106.8, 6.5, 12.4, 'deep'], [-376.0, -17.2, -107.2, 7.0, 13.2, 'mid'],
+      [-382.5, -17.5, -102.0, 6.2, 11.8, 'lime'], [-379.5, -16.8, -61.5, 6.4, 12.0, 'mid'],
+      // Upper V-gorge forest backdrop right behind Véu Duplo horizon (Photo 3 & 6!)
+      [-328.0, -8.2, -96.5, 6.8, 12.6, 'mid'], [-326.0, -7.8, -87.5, 7.2, 13.2, 'lime'],
+      [-329.0, -8.4, -79.5, 6.6, 12.4, 'deep'], [-338.0, -9.8, -99.5, 6.2, 11.8, 'mid'],
+      [-339.0, -9.6, -77.8, 6.0, 11.6, 'lime']
+    ];
+    for (var gtI = 0; gtI < gorgeTrees.length; gtI++) {
+      var gt = gorgeTrees[gtI];
+      addCanyonTree(gt[0], gt[1], gt[2], gt[3], gt[4], gtI * 0.27, gt[5]);
+    }
+
+    // Diegetic Parkour Stepping-Stones & Diving Ledge Visual Beacons (Salto do Rio das Flores!)
+    for (var ppI = 0; ppI < sl.parkourPads.length; ppI++) {
+      var pp = sl.parkourPads[ppI];
+      addStratifiedBasaltStack(pp.x, pp.y - 0.85, pp.z, pp.r * 0.96, 0.85, pp.r * 0.90, 2, ppI * 0.37, (ppI % 2 === 0 ? basaltRust : basaltLichen));
+    }
+    var diveRingCol = [0.22, 0.86, 0.82, 0.92];
+    for (var drI = 0; drI < sl.divingZones.length; drI++) {
+      var dv = sl.divingZones[drI];
+      var ringY = (dv.id === 'dive-lagoa') ? -17.18 : (dv.id === 'dive-marmitas' ? -9.42 : -18.48);
+      for (var rs = 0; rs < 12; rs++) {
+        var ra0 = (rs / 12) * Math.PI * 2;
+        var ra1 = ((rs + 1) / 12) * Math.PI * 2;
+        var rr = 0.82;
+        mb.addLine(
+          [dv.x + Math.cos(ra0) * rr, ringY, dv.z + Math.sin(ra0) * rr],
+          [dv.x + Math.cos(ra1) * rr, ringY, dv.z + Math.sin(ra1) * rr],
+          diveRingCol
+        );
+      }
+      // Subtle floating water drop diamond above dive spot
+      mb.addJewel(dv.x, ringY + 0.55, dv.z, 0.16, 1.45, diveRingCol, 0);
+    }
+
+    // Outer Valley Diorama Cutaway Rim at [-390..230] x [-175..175] (low base below Salto plunge pool!)
+    var outerPlinthY = -30.5;
     var skirtSoil = [0.30, 0.20, 0.14, 1.0];
     var skirtRock = [0.14, 0.17, 0.22, 1.0];
     for (var ox = 0; ox < sXs.length - 1; ox++) {
       var oxa = sXs[ox], oxb = sXs[ox + 1];
       var oyaF = SURROUNDINGS_TOPOLOGY.computeElevation(oxa, sDomZ[1]), oybF = SURROUNDINGS_TOPOLOGY.computeElevation(oxb, sDomZ[1]);
       mb.addQuad([oxa, outerPlinthY, sDomZ[1]], [oxb, outerPlinthY, sDomZ[1]], [oxb, oybF, sDomZ[1]], [oxa, oyaF, sDomZ[1]], skirtRock, 0);
-      var oyaB = Math.max(yRiver, SURROUNDINGS_TOPOLOGY.computeElevation(oxa, sDomZ[0])), oybB = Math.max(yRiver, SURROUNDINGS_TOPOLOGY.computeElevation(oxb, sDomZ[0]));
+      var oyaB = SURROUNDINGS_TOPOLOGY.computeElevation(oxa, sDomZ[0]), oybB = SURROUNDINGS_TOPOLOGY.computeElevation(oxb, sDomZ[0]);
       mb.addQuad([oxb, outerPlinthY, sDomZ[0]], [oxa, outerPlinthY, sDomZ[0]], [oxa, oyaB, sDomZ[0]], [oxb, oybB, sDomZ[0]], skirtRock, 0);
     }
     for (var oz = 0; oz < sZs.length - 1; oz++) {
       var oza = sZs[oz], ozb = sZs[oz + 1];
-      var oyaR = Math.max(yRiver, SURROUNDINGS_TOPOLOGY.computeElevation(sDomX[1], oza)), oybR = Math.max(yRiver, SURROUNDINGS_TOPOLOGY.computeElevation(sDomX[1], ozb));
+      var oyaR = SURROUNDINGS_TOPOLOGY.computeElevation(sDomX[1], oza), oybR = SURROUNDINGS_TOPOLOGY.computeElevation(sDomX[1], ozb);
       mb.addQuad([sDomX[1], outerPlinthY, ozb], [sDomX[1], outerPlinthY, oza], [sDomX[1], oyaR, oza], [sDomX[1], oybR, ozb], skirtRock, 0);
-      var oyaL = Math.max(yRiver, SURROUNDINGS_TOPOLOGY.computeElevation(sDomX[0], oza)), oybL = Math.max(yRiver, SURROUNDINGS_TOPOLOGY.computeElevation(sDomX[0], ozb));
+      var oyaL = SURROUNDINGS_TOPOLOGY.computeElevation(sDomX[0], oza), oybL = SURROUNDINGS_TOPOLOGY.computeElevation(sDomX[0], ozb);
       mb.addQuad([sDomX[0], outerPlinthY, oza], [sDomX[0], outerPlinthY, ozb], [sDomX[0], oybL, ozb], [sDomX[0], oyaL, oza], skirtSoil, 0);
     }
 
@@ -4470,37 +7423,20 @@
     // (incl. flowering Ipê-Amarelo!), Forested Peninsula across the River, South Ridge Forest, and Divisa Jair Neighbor Context!
     var barkDark = [0.27, 0.20, 0.14, 1.0];
     function addRoundedForestTree(tx, ty, tz, rad, h, seed, colDark, colBright) {
-      mb.addBranch([tx, ty - 0.3, tz], [tx, ty + h * 0.58, tz], 0.18, 0.09, 4, barkDark);
+      mb.addBranch([tx, ty - 2.0, tz], [tx, ty + h * 0.58, tz], 0.22, 0.09, 4, [0.27, 0.20, 0.14, 1.0]);
       var cy = ty + h * 0.68;
       mb.addLowPolySphere(tx, cy, tz, rad, rad * 0.68, rad, 4, 7, colDark, 0);
       mb.addLowPolySphere(tx + rad * 0.42 * Math.cos(seed * 6.2), cy + rad * 0.22, tz + rad * 0.42 * Math.sin(seed * 6.2), rad * 0.72, rad * 0.56, rad * 0.72, 3, 6, colBright, 0);
       mb.addLowPolySphere(tx - rad * 0.38 * Math.sin(seed * 5.1), cy + rad * 0.10, tz + rad * 0.36 * Math.cos(seed * 5.1), rad * 0.66, rad * 0.52, rad * 0.66, 3, 6, colDark, 0);
     }
-    // A) Riparian Atlantic Forest belt along South riverbank (X = -80..195, Z = -7..-31)
-    for (var rt = 0; rt < 52; rt++) {
-      var rSeed = hashString01('riparian-2026-' + rt);
-      var rxT = -82 + rt * 5.3 + (rSeed - 0.5) * 3.2;
-      var zBank = SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(rxT);
-      var rzT = lerp(-5.5, zBank + 3.5, 0.18 + ((rt * 37) % 100) / 120.0);
-      var ryT = SURROUNDINGS_TOPOLOGY.computeElevation(rxT, rzT);
-      var rRad = 2.4 + rSeed * 2.1;
-      var rH = 5.0 + rSeed * 5.5;
-      // Iconic golden-flowering Ipê-Amarelo crown directly behind Ateliê/Depósito (visible in s06_river_and_lot_w!)
-      var isIpe = (rt === 22 || rt === 23);
-      var cDark = isIpe ? [0.76, 0.58, 0.08, 1.0] : [0.13 + rSeed * 0.06, 0.28 + rSeed * 0.11, 0.11, 1.0];
-      var cBright = isIpe ? [0.95, 0.78, 0.16, 1.0] : [0.24 + rSeed * 0.09, 0.43 + rSeed * 0.12, 0.16, 1.0];
-      addRoundedForestTree(rxT, ryT, rzT, rRad, rH, rSeed, cDark, cBright);
-    }
-    // B) Green Forested Peninsula & Opposite Riverbank Woods (X = 76..222, Z = -152..-172)
-    for (var pt = 0; pt < 24; pt++) {
-      var pSeed = hashString01('peninsula-' + pt);
-      var pxT = 78 + pt * 6.0 + (pSeed - 0.5) * 3.5;
-      var zPN = SURROUNDINGS_TOPOLOGY.riverShoreNorthZ(pxT);
-      var pzT = zPN - 4.0 - pSeed * 18.0;
-      var pyT = SURROUNDINGS_TOPOLOGY.computeElevation(pxT, pzT);
-      var pRad = 3.8 + pSeed * 3.0;
-      addRoundedForestTree(pxT, pyT, pzT, pRad, 6.0 + pSeed * 4.5, pSeed,
-        [0.12, 0.26 + pSeed * 0.09, 0.11, 1.0], [0.24, 0.41 + pSeed * 0.10, 0.16, 1.0]);
+    // A/B/B2) Dynamic 18-yr PCH Salto das Flores 30m APP reserve trees are built in buildParaisoWorldMeshes(state)
+    // so all 12 native FED species scale realistically with state.growthYear!
+    // B3) Iconic hilltop grove silhouette visible on the horizon behind the dam (frame_003 & frame_006!)
+    for (var hg = 0; hg < 5; hg++) {
+      var hgx = -335 + (hg - 2) * 5.2, hgz = -150 + (hg % 2) * 4.0;
+      var hgy = SURROUNDINGS_TOPOLOGY.computeElevation(hgx, hgz);
+      addRoundedForestTree(hgx, hgy, hgz, 4.5, 11.5 + (hg % 3) * 2.0, hg * 0.19,
+        [0.10, 0.22, 0.10, 1.0], [0.19, 0.34, 0.14, 1.0]);
     }
     // C) Distant Wooded Mountain Ridges South of Pastures (Z = 122..170)
     for (var st = 0; st < 28; st++) {
@@ -4583,6 +7519,7 @@
     var cutEnds = [];
     var pathEnds = [];
     function walkwayHalfWidths(pathIdx, xVal) {
+      if (pathIdx === 9) return { left: 1.00, right: 1.00, flared: true };
       if (pathIdx !== 4) return { left: halfPathW, right: halfPathW, flared: false };
       var flare = smoothstep(84.40, 87.85, xVal);
       return {
@@ -4594,6 +7531,7 @@
     function signedClearanceToWalkway(px, pz, pathIdx) {
       var polyLine = paths[pathIdx];
       if (!polyLine || polyLine.length < 2) return 1e9;
+      if (pathIdx === 9) return minDistToPolyline(px, pz, polyLine) - 1.00;
       if (pathIdx !== 4) return minDistToPolyline(px, pz, polyLine) - halfPathW;
       var best = 1e9;
       for (var s = 0; s < polyLine.length - 1; s++) {
@@ -4626,6 +7564,13 @@
       var dz = Math.max(29.85 - pz, 0, pz - 31.50);
       if (dx > 0 || dz > 0) return Math.hypot(dx, dz);
       return -Math.min(px - 94.35, 96.80 - px, pz - 29.85, 31.50 - pz);
+    }
+    function signedClearanceToCasinhaFootprint(px, pz) {
+      var cot = buildingLocal(SCANNED_EXTERIOR_ZONES.casinha, px, pz);
+      var dx = Math.max(-4.14 - cot.x, 0, cot.x - 4.14);
+      var dz = Math.max(-3.44 - cot.z, 0, cot.z - 3.44);
+      if (dx > 0 || dz > 0) return Math.hypot(dx, dz);
+      return -Math.min(cot.x - (-4.14), 4.14 - cot.x, cot.z - (-3.44), 3.44 - cot.z);
     }
     function curbStrip(a, b, color) {
       mb.addQuad(a[1], b[1], b[2], a[2], color, 14, [0, 1, 0]);
@@ -4669,6 +7614,11 @@
       // Trim East/SE walkway curbs flush where they enter the SE Front Courtyard Plaza (Z >= 29.85).
       if (pathIndex === 2 || pathIndex === 6) {
         seg = trimCurbAgainstField(seg, signedClearanceToSeCourtyardThroat, pathIndex, -1);
+        if (!seg) return;
+      }
+      // Trim the inner curb of Casinha's 2m L-sidewalk flush against Casinha's veranda & bird-mural slab so there is no raised lip across the open veranda!
+      if (pathIndex === 9) {
+        seg = trimCurbAgainstField(seg, signedClearanceToCasinhaFootprint, pathIndex, -1);
         if (!seg) return;
       }
       curbStrip(seg.a, seg.b, color);
@@ -4730,7 +7680,7 @@
         // short curve segments, long straights and overlapping junctions.
         var paving = wp === 7 ? 13 : 12;
         var bedC = wp === 7 ? [0.67, 0.39, 0.26, 1] : wp === 8 ? [0.51, 0.40, 0.32, 1] : flagstoneRust;
-        var crbC = wp >= 7 ? [0.64, 0.60, 0.55, 1] : curbWhite;
+        var crbC = (wp === 7 || wp === 8) ? [0.64, 0.60, 0.55, 1] : curbWhite;
         // Use the grade across the whole tread. An isolated change at the
         // outside edge on a tight bend should not create a dark half-strip.
         var run = Math.hypot(st1.center[0] - st0.center[0], st1.center[2] - st0.center[2]) || 1;
@@ -4788,11 +7738,11 @@
 
   function resolveBioAttachment(bio, bx, bz, crownIndex, usedSlotMap) {
     if ((bio.grupo_id !== 'flores' && bio.grupo_id !== 'frutos') || !bio.planta_id || !crownIndex) {
-      return { attached: false, x: bx, y: computeTerrainElevation(bx, bz), z: bz };
+      return { attached: false, x: bx, y: computeSurfaceAttachmentY(bx, bz), z: bz };
     }
     var hostPins = crownIndex.get(bio.planta_id);
     if (!hostPins || !hostPins.length) {
-      return { attached: false, x: bx, y: computeTerrainElevation(bx, bz), z: bz };
+      return { attached: false, x: bx, y: computeSurfaceAttachmentY(bx, bz), z: bz };
     }
     // Choose the nearest rendered host pin to the photo observation
     var bestCrown = null, bestPinIdx = 0, bestD = Infinity;
@@ -4803,7 +7753,7 @@
       if (hd < bestD) { bestD = hd; bestCrown = hc; bestPinIdx = hp; }
     }
     if (!bestCrown) {
-      return { attached: false, x: bx, y: computeTerrainElevation(bx, bz), z: bz };
+      return { attached: false, x: bx, y: computeSurfaceAttachmentY(bx, bz), z: bz };
     }
     var isFlower = bio.grupo_id === 'flores';
     var slots = isFlower
@@ -4836,12 +7786,13 @@
         arch: bestCrown.tree.profile
       };
     }
+    var minSurfY = computeSurfaceAttachmentY(chosen.x, chosen.z) + 0.025;
     return {
       attached: true,
       crown: bestCrown,
       plantId: bio.planta_id,
       x: chosen.x,
-      y: chosen.y,
+      y: Math.max(chosen.y, minSurfY),
       z: chosen.z,
       angle: chosen.angle,
       branchPt: chosen.branchPt,
@@ -5567,6 +8518,607 @@
 
   function buildCatalogArchitecture() {
     return buildParaisoWorldMeshes({ catalog: true, sunHour: 12 });
+  }
+
+  function addGarageArchProposal2027(mb, proposalId, growthYear, mpW, mpE, wNx, wNz, concreteGrey, silverTrim, deferredDomeFilmTris, isNight) {
+    var prop = (garageProposals && garageProposals.getProposalById)
+      ? garageProposals.getProposalById(proposalId)
+      : { id: 'box-arch-tunnel', archRiseM: 1.52, code: 'A' };
+    var pid = prop.id;
+    var wallYaw = Math.atan2(5.95, 24.1);
+    var eavesY = 8.90;
+    var riseM = Number(prop.archRiseM) || 1.52;
+    var archCount = 4;
+    var segs = 14;
+    var loadInfo = (garageProposals && garageProposals.computeJasmineLoadByYear)
+      ? garageProposals.computeJasmineLoadByYear(growthYear)
+      : { basketCount: 12, year: growthYear };
+    var growthT = clamp((Number(growthYear) - 2027) / 8.0, 0.25, 1.0);
+
+    var northPts = [];
+    var southPts = [];
+
+    // Photo-calibrated palettes matching the 3 Pinterest inspiration references!
+    var sageBoxCol = [0.85, 0.88, 0.86, 1.0];       // Ref. 1 smooth curved sage-white box rib
+    var sageBoxShade = [0.69, 0.74, 0.71, 1.0];     // Ref. 1 gentle shaded inner soffit
+    var pipeGalvCol = [0.74, 0.77, 0.79, 1.0];      // Ref. 1 round pass-through purlins
+    var bulbWarmCol = [1.0, 0.93, 0.64, 1.0];       // Ref. 1 warm glowing festoon bulb globes
+    var wireDarkCol = [0.18, 0.20, 0.22, 0.90];
+    var whiteTubeCol = [0.92, 0.94, 0.93, 1.0];     // Ref. 2 crisp white tubular arch
+    var fanWoodDark = [0.36, 0.24, 0.16, 1.0];      // Ref. 2 dark-walnut radial fan slats
+    var fanWoodWarm = [0.50, 0.34, 0.21, 1.0];
+    var collarTealCol = [0.18, 0.34, 0.32, 1.0];    // Ref. 2 dark slate-teal vine collar sleeves
+    var crossSlateCol = [0.46, 0.49, 0.53, 1.0];    // Ref. 3 Brisbane Grand Arbour flat steel/concrete
+    var crossHighlight = [0.63, 0.66, 0.70, 1.0];
+    var steelTie = [0.82, 0.86, 0.90, 1.0];
+    var concCollar = [0.72, 0.73, 0.72, 1.0];
+    var vineWoodCol = [0.38, 0.27, 0.17, 1.0];
+    var jasmineLeafDark = [0.19, 0.50, 0.21, 1.0];
+    var jasmineLeafMid = [0.27, 0.61, 0.24, 1.0];
+    var jasmineLeafSun = [0.37, 0.71, 0.27, 1.0];
+    var jasmineWhiteStar = [0.98, 0.98, 0.96, 1.0];
+    var jasminePinkBud = [0.95, 0.72, 0.80, 1.0];
+    var bougainvilleaMagenta = [0.88, 0.20, 0.56, 1.0]; // Ref. 3 vibrant magenta climbers!
+    var potTerracottaCol = [0.68, 0.36, 0.20, 1.0];
+
+    // Helper: organic overlapping multi-puff foliage cluster (never flat floating diamonds!)
+    function addOrganicFoliageCluster(cx, cy, cz, rx, ry, rz, seedVal, withMagenta) {
+      var jx = Math.sin(seedVal * 3.7) * rx * 0.36;
+      var jz = Math.cos(seedVal * 5.1) * rz * 0.36;
+      var kx = Math.cos(seedVal * 2.9) * rx * 0.34;
+      var kz = Math.sin(seedVal * 4.3) * rz * 0.34;
+      mb.addLowPolySphere(cx, cy, cz, rx * 0.62, ry * 0.82, rz * 0.60, 4, 7, jasmineLeafDark, 0);
+      mb.addLowPolySphere(cx + jx, cy + ry * 0.32, cz + jz, rx * 0.56, ry * 0.76, rz * 0.54, 4, 7, jasmineLeafMid, 0);
+      mb.addLowPolySphere(cx + kx, cy + ry * 0.16, cz + kz, rx * 0.48, ry * 0.70, rz * 0.46, 3, 6, jasmineLeafSun, 0);
+      mb.addLowPolySphere(cx - jx * 0.85, cy + ry * 0.22, cz - kz * 0.85, rx * 0.44, ry * 0.65, rz * 0.44, 3, 6, jasmineLeafMid, 0);
+      var bCol = withMagenta ? bougainvilleaMagenta : ((Math.floor(seedVal) % 3 === 0) ? jasminePinkBud : jasmineWhiteStar);
+      mb.addLowPolySphere(cx + jx * 0.9, cy + ry * 0.56, cz + jz * 0.9, 0.068, 0.056, 0.068, 2, 5, bCol, 0);
+      mb.addLowPolySphere(cx - kx * 0.9, cy + ry * 0.38, cz - kz * 0.9, 0.060, 0.050, 0.060, 2, 5, withMagenta ? bougainvilleaMagenta : jasmineWhiteStar, 0);
+    }
+
+    // Helper: continuous grounded spiraling vine wrapping a vertical column from base to eaves
+    function addColumnVineWrap(cx, yBot, yTop, cz, radiusOff, seedVal, withMagenta) {
+      var steps = 6;
+      var prevV = null;
+      for (var vs = 0; vs <= steps; vs++) {
+        var vt = vs / steps;
+        var ang = seedVal + vt * Math.PI * 2.6;
+        var vp = [cx + Math.cos(ang) * radiusOff, lerp(yBot, yTop, vt), cz + Math.sin(ang) * radiusOff];
+        if (prevV) mb.addBranch(prevV, vp, 0.028 * (1.15 - vt * 0.4), 0.022 * (1.15 - vt * 0.4), 4, vineWoodCol);
+        if (vs >= 1 && vs <= steps) {
+          var puffR = 0.16 + 0.11 * Math.sin(vt * Math.PI);
+          mb.addLowPolySphere(vp[0], vp[1], vp[2], puffR * 1.15, puffR * 0.92, puffR * 1.15, 3, 6, (vs % 2 === 0) ? jasmineLeafMid : jasmineLeafDark, 0);
+          mb.addLowPolySphere(vp[0] + Math.cos(ang + 1.4) * 0.09, vp[1] + 0.08, vp[2] + Math.sin(ang + 1.4) * 0.09, puffR * 0.85, puffR * 0.72, puffR * 0.85, 3, 6, jasmineLeafSun, 0);
+          if (vs % 2 === 0) {
+            mb.addLowPolySphere(vp[0] + Math.cos(ang) * 0.11, vp[1] + 0.06, vp[2] + Math.sin(ang) * 0.11, 0.056, 0.048, 0.056, 2, 5, withMagenta ? bougainvilleaMagenta : jasmineWhiteStar, 0);
+          }
+        }
+        prevV = vp;
+      }
+    }
+
+    var evalArchPt = function (u, a, b, lift) {
+      if (garageProposals && garageProposals.computeArchCurvePoint) {
+        return garageProposals.computeArchCurvePoint(u, a, b, lift);
+      }
+      var s = 4 * u * (1 - u) * lift;
+      return [lerp(a[0], b[0], u), lerp(a[1], b[1], u) + s, lerp(a[2], b[2], u)];
+    };
+
+    // Helper: sweeps a crisp solid rectangular box-section rib along a curved arch path
+    function addBoxArchRib(pts, widthM, depthM, topCol, sideCol) {
+      var hw = widthM * 0.5;
+      var start = pts[0], end = pts[pts.length - 1];
+      var dx = end[0] - start[0], dz = end[2] - start[2];
+      var spanLen = Math.hypot(dx, dz) || 1;
+      // Lateral horizontal normal perpendicular to arch plane
+      var latX = -dz / spanLen, latY = 0, latZ = dx / spanLen;
+      for (var i = 0; i < pts.length - 1; i++) {
+        var a = pts[i], b = pts[i + 1];
+        var daX = b[0] - a[0], daY = b[1] - a[1], daZ = b[2] - a[2];
+        var sL = Math.hypot(daX, daY, daZ) || 1;
+        // Outward up-normal in the arch plane (perpendicular to tangent & lateral)
+        var tX = daX / sL, tY = daY / sL, tZ = daZ / sL;
+        var upX = tY * latZ - tZ * latY;
+        var upY = tZ * latX - tX * latZ;
+        var upZ = tX * latY - tY * latX;
+        if (upY < 0) { upX = -upX; upY = -upY; upZ = -upZ; }
+        var hd = depthM * 0.5;
+
+        function corners(p) {
+          return [
+            [p[0] - latX * hw + upX * hd, p[1] + upY * hd, p[2] - latZ * hw + upZ * hd], // 0: top-L
+            [p[0] + latX * hw + upX * hd, p[1] + upY * hd, p[2] + latZ * hw + upZ * hd], // 1: top-R
+            [p[0] + latX * hw - upX * hd, p[1] - upY * hd, p[2] + latZ * hw - upZ * hd], // 2: bot-R
+            [p[0] - latX * hw - upX * hd, p[1] - upY * hd, p[2] - latZ * hw - upZ * hd]  // 3: bot-L
+          ];
+        }
+        var c0 = corners(a), c1 = corners(b);
+        mb.addQuad(c0[0], c0[1], c1[1], c1[0], topCol, 0);   // top face
+        mb.addQuad(c0[3], c1[3], c1[2], c0[2], sideCol, 0);  // inner soffit
+        mb.addQuad(c0[1], c0[2], c1[2], c1[1], sideCol, 0);  // +lat cheek
+        mb.addQuad(c0[3], c0[0], c1[0], c1[3], sideCol, 0);  // -lat cheek
+      }
+    }
+
+    // Continuous collar beam along the basalt retaining wall crest (skipped for freestanding 4-leg Quad Dome — ZERO wall load!)
+    var beamSegs = 8;
+    var beamHeight = pid === 'crisscross-arches' ? 0.24 : (pid === 'box-arch-tunnel' ? 0.22 : 0.18);
+    var beamThick = pid === 'crisscross-arches' ? 0.42 : 0.36;
+    var wallCenterOffset = pid === 'crisscross-arches' ? 0.10 : 0.0;
+    if (pid !== 'quad-dome-geodesic') {
+      for (var bs = 0; bs < beamSegs; bs++) {
+        var bt0 = bs / beamSegs, bt1 = (bs + 1) / beamSegs;
+        var bx0 = lerp(101.18, 109.12, bt0), bx1 = lerp(101.18, 109.12, bt1);
+        var bmx = (bx0 + bx1) * 0.5;
+        var bprof = computeRetainingWallRampProfile(bmx);
+        var segLen = Math.hypot(bx1 - bx0, computeRetainingWallRampProfile(bx1).wallZ - computeRetainingWallRampProfile(bx0).wallZ);
+        mb.addBox(
+          bmx + wNx * wallCenterOffset,
+          bprof.wallTopY - 0.02,
+          bprof.wallZ + wNz * wallCenterOffset,
+          segLen + 0.08,
+          beamHeight + 0.02,
+          beamThick,
+          wallYaw,
+          concCollar,
+          0
+        );
+      }
+    }
+
+    // Compute 4 North & 4 South springing anchor points
+    var northBaseInfos = [];
+    var southBaseInfos = [];
+    for (var ai = 0; ai < archCount; ai++) {
+      var au = ai / (archCount - 1);
+      var npX = lerp(mpW.x, mpE.x, au), npZ = lerp(mpW.z, mpE.z, au);
+      var npGround = computeTerrainElevation(npX, npZ);
+      var npBaseY = Math.min(5.90, npGround) - 0.14;
+      var npFloorY = Math.max(5.90, npGround);
+      var spX = lerp(101.55, 108.75, au);
+      var spProf = computeRetainingWallRampProfile(spX);
+      var spZ = spProf.wallZ + (pid === 'crisscross-arches' ? 0.28 : 0.0);
+      var spCrestY = spProf.wallTopY + beamHeight;
+      northPts.push([npX, eavesY, npZ]);
+      southPts.push([spX, eavesY, spZ]);
+      northBaseInfos.push({ x: npX, z: npZ, baseY: npBaseY, floorY: npFloorY });
+      southBaseInfos.push({ x: spX, z: spZ, wallZ: spProf.wallZ, rampY: spProf.rampY, crestY: spCrestY });
+    }
+
+    // =========================================================================
+    // PROPOSAL A (Ref. 1): Smooth Sage-White Box-Section Arch Tunnel
+    // + 7 Round Tubular Pass-Through Purlins + Warm Festoon String Lights!
+    // =========================================================================
+    if (pid === 'box-arch-tunnel') {
+      for (var iA = 0; iA < archCount; iA++) {
+        var nb = northBaseInfos[iA], sb = southBaseInfos[iA];
+        var npTop = northPts[iA], spTop = southPts[iA];
+        // Concrete plinth + bolted steel flange + smooth curved vertical leg rising flush into arch
+        var archYawA = Math.atan2(sb.wallZ - nb.z, sb.x - nb.x);
+        mb.addBox(nb.x, nb.baseY, nb.z, 0.36, (nb.floorY - nb.baseY) + 0.16, 0.36, wallYaw, concreteGrey, 0);
+        mb.addBox(nb.x, nb.floorY + 0.16, nb.z, 0.26, 0.04, 0.26, wallYaw, silverTrim, 0);
+        mb.addBox(nb.x, nb.floorY + 0.20, nb.z, 0.30, eavesY - (nb.floorY + 0.20) + 0.16, 0.16, archYawA, sageBoxCol, 0);
+        // South steel baseplate bolted flush onto concrete collar beam
+        mb.addBox(sb.x, sb.crestY - 0.01, sb.wallZ, 0.26, 0.05, 0.34, wallYaw, silverTrim, 0);
+
+        var curveA = [];
+        for (var csA = 0; csA <= segs; csA++) curveA.push(evalArchPt(csA / segs, npTop, spTop, riseM));
+        // Wide smooth box-section curved arch ribbon (16cm wide × 32cm deep!)
+        addBoxArchRib(curveA, 0.16, 0.32, sageBoxCol, sageBoxShade);
+
+        // Horizontal tie-rod + turnbuckle protecting basalt wall from outward thrust
+        mb.addBranch([nb.x, eavesY + 0.02, nb.z], [sb.x, eavesY + 0.02, sb.wallZ], 0.014, 0.014, 5, steelTie);
+        var mTx = (nb.x + sb.x) * 0.5, mTz = (nb.z + sb.wallZ) * 0.5;
+        mb.addBranch([mTx - 0.12, eavesY + 0.02, mTz], [mTx + 0.12, eavesY + 0.02, mTz], 0.026, 0.026, 6, silverTrim);
+      }
+      // 7 Round tubular longitudinal purlins piercing cleanly across the box arches!
+      for (var pA = 0; pA < 7; pA++) {
+        var puA = 0.08 + (pA / 6) * 0.84;
+        var prevPA = null;
+        for (var apA = 0; apA < archCount; apA++) {
+          var curPA = evalArchPt(puA, northPts[apA], southPts[apA], riseM);
+          if (prevPA) mb.addBranch(prevPA, curPA, 0.032, 0.032, 6, pipeGalvCol);
+          prevPA = curPA;
+        }
+      }
+      // Warm festoon string lights (varal de luzes com lâmpadas bulbo) draping across bays!
+      var bulbRows = [0.28, 0.50, 0.72];
+      for (var br = 0; br < bulbRows.length; br++) {
+        var bu = bulbRows[br];
+        for (var bayA = 0; bayA < archCount - 1; bayA++) {
+          var lStart = evalArchPt(bu, northPts[bayA], southPts[bayA], riseM);
+          var lEnd = evalArchPt(bu, northPts[bayA + 1], southPts[bayA + 1], riseM);
+          lStart[1] -= 0.18; lEnd[1] -= 0.18;
+          var prevBulbPt = lStart;
+          var bulbSteps = 6;
+          for (var bsA = 1; bsA <= bulbSteps; bsA++) {
+            var bt = bsA / bulbSteps;
+            var sagL = 4 * bt * (1 - bt) * 0.22;
+            var curLP = [lerp(lStart[0], lEnd[0], bt), lerp(lStart[1], lEnd[1], bt) - sagL, lerp(lStart[2], lEnd[2], bt)];
+            mb.addLine(prevBulbPt, curLP, wireDarkCol);
+            if (bsA < bulbSteps) {
+              mb.addLine(curLP, [curLP[0], curLP[1] - 0.09, curLP[2]], wireDarkCol);
+              mb.addLowPolySphere(curLP[0], curLP[1] - 0.14, curLP[2], 0.054, 0.062, 0.054, 3, 6, bulbWarmCol, 0);
+            }
+            prevBulbPt = curLP;
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // PROPOSAL B (Ref. 2): Slender White Tubular Arches + Radial Timber Fan Canopy!
+    // =========================================================================
+    else if (pid === 'fan-rib-arches') {
+      for (var iB = 0; iB < archCount; iB++) {
+        var nbB = northBaseInfos[iB], sbB = southBaseInfos[iB];
+        var npTopB = northPts[iB], spTopB = southPts[iB];
+        // Concrete plinth + dark slate-teal vine-wrap collar + slender white tubular column
+        mb.addBox(nbB.x, nbB.baseY, nbB.z, 0.36, (nbB.floorY - nbB.baseY) + 0.16, 0.36, wallYaw, concreteGrey, 0);
+        mb.addCylinder(nbB.x, nbB.floorY + 0.16, nbB.z, 0.165, 0.175, 1.48, 8, collarTealCol, 0);
+        mb.addCylinder(nbB.x, nbB.floorY + 1.60, nbB.z, 0.068, 0.066, eavesY - (nbB.floorY + 1.60) + 0.08, 8, whiteTubeCol, 0);
+        // South concrete pad + raised collar shoe atop basalt wall crest so radial blades clear the coping cleanly
+        mb.addBox(sbB.x, sbB.crestY - 0.02, sbB.wallZ, 0.30, 0.14, 0.30, wallYaw, concreteGrey, 0);
+        mb.addCylinder(sbB.x, sbB.crestY + 0.12, sbB.wallZ, 0.092, 0.088, 0.42, 8, collarTealCol, 0);
+
+        // Smooth curved white tubular steel arch rib springing cleanly from raised hubs
+        var nArchSpringB = [npTopB[0], eavesY + 0.44, npTopB[2]];
+        var sArchSpringB = [spTopB[0], eavesY + 0.44, spTopB[2]];
+        var curveB = [];
+        for (var csB = 0; csB <= segs; csB++) curveB.push(evalArchPt(csB / segs, nArchSpringB, sArchSpringB, riseM));
+        for (var sbSeg = 0; sbSeg < segs; sbSeg++) {
+          mb.addBranch(curveB[sbSeg], curveB[sbSeg + 1], 0.062, 0.062, 8, whiteTubeCol);
+        }
+        // Extend North column top up to raised hub + subtle stainless tie-wire
+        mb.addCylinder(nbB.x, eavesY - 0.02, nbB.z, 0.068, 0.066, 0.50, 8, whiteTubeCol, 0);
+        mb.addLine([nbB.x, eavesY + 0.44, nbB.z], [sbB.x, eavesY + 0.44, sbB.wallZ], steelTie);
+
+        // Signature Radial Timber Fan Blades ("Palm-Rib" Canopy!) flaring from EACH raised column head!
+        var spanDx = sbB.x - nbB.x, spanDz = sbB.wallZ - nbB.z;
+        var spanL = Math.hypot(spanDx, spanDz) || 1;
+        var dirInX = spanDx / spanL, dirInZ = spanDz / spanL;
+        var latX = -dirInZ, latZ = dirInX;
+        var fanCount = 11;
+        for (var fi = 0; fi < fanCount; fi++) {
+          var fu = (fi / (fanCount - 1)) * 2 - 1;
+          var tipLen = 1.95 + (1 - Math.abs(fu)) * 0.95;
+          var fanCol = (fi % 2 === 0) ? fanWoodDark : fanWoodWarm;
+          var nHub = [nbB.x, eavesY + 0.34, nbB.z];
+          var nTip = [
+            nbB.x + latX * (fu * 1.65) + dirInX * tipLen * (0.48 + 0.42 * Math.cos(fu * 1.15)),
+            eavesY + 0.88 + (1 - Math.abs(fu)) * 0.82,
+            nbB.z + latZ * (fu * 1.65) + dirInZ * tipLen * (0.48 + 0.42 * Math.cos(fu * 1.15))
+          ];
+          mb.addBranch(nHub, nTip, 0.028, 0.048, 4, fanCol);
+          var sHub = [sbB.x, eavesY + 0.34, sbB.wallZ];
+          var sTip = [
+            sbB.x + latX * (fu * 1.55) - dirInX * tipLen * (0.48 + 0.42 * Math.cos(fu * 1.15)),
+            eavesY + 0.88 + (1 - Math.abs(fu)) * 0.82,
+            sbB.wallZ + latZ * (fu * 1.55) - dirInZ * tipLen * (0.48 + 0.42 * Math.cos(fu * 1.15))
+          ];
+          mb.addBranch(sHub, sTip, 0.028, 0.048, 4, fanCol);
+        }
+        // Grounded organic vine wrap spiraling up the North teal collar (matching Ref. 2!)
+        addColumnVineWrap(nbB.x, nbB.floorY + 0.16, nbB.floorY + 1.85, nbB.z, 0.22, iB * 1.3 + 0.4, false);
+      }
+      // Slender white longitudinal tie beams connecting the arches
+      for (var lb = 0; lb < archCount - 1; lb++) {
+        mb.addBranch(northPts[lb], northPts[lb + 1], 0.036, 0.036, 6, whiteTubeCol);
+        mb.addBranch(southPts[lb], southPts[lb + 1], 0.036, 0.036, 6, whiteTubeCol);
+      }
+    }
+
+    // =========================================================================
+    // PROPOSAL D (Ref. 4): Rotated & Concrete-Column-Suspended 4-Leg Quad Dome (7.55×7.55 m ≈ 57.0 m²)
+    // Rotated -29° so Foot 0 lands on the Courtyard Island right beside the front stairs (97.42, 38.02)
+    // and ALL 4 feet are horizontally leveled at the retaining wall crest height (Y = 8.88 m) on concrete columns!
+    // Wide open soaring arches face BOTH toward Casa A-Frame (NW) AND down the Stone Car Ramp (SW, clear of columns)!
+    // =========================================================================
+    else if (pid === 'quad-dome-geodesic') {
+      var qWoodBronze = [0.42, 0.25, 0.14, 1.0];      // Ref. 4 warm walnut/bronze structural ribs
+      var qWoodLight = [0.54, 0.34, 0.20, 1.0];
+      var qSteelShoe = [0.76, 0.80, 0.83, 1.0];       // Ref. 4 galvanized pyramid steel anchor shoes
+      var qHubCol = [0.85, 0.88, 0.90, 1.0];          // Machined threaded sleeves + star hubs
+      var qConcShaft = [0.70, 0.72, 0.71, 1.0];       // Architectural smooth cast-concrete columns
+      var qConcCap = [0.78, 0.79, 0.78, 1.0];         // Leveled concrete column capitals at wall height
+      var qSkinCol = isNight ? [0.82, 0.86, 0.92, 0.30] : [0.92, 0.95, 0.97, 0.26];
+      var qWarmSpot = [1.0, 0.88, 0.56, 1.0];
+
+      var qLayout = (prop && prop.rotatedLayout) || {
+        centerX: 102.55,
+        centerZ: 39.49,
+        halfSideM: 3.775,
+        yawDeg: -29.0,
+        wallLevelY: 8.88
+      };
+      var qCx = Number(qLayout.centerX) || 102.55;
+      var qCz = Number(qLayout.centerZ) || 39.49;
+      var qHw = Number(qLayout.halfSideM) || 3.775;
+      var qHd = qHw;
+      var qYaw = (Number(qLayout.yawDeg) || -29.0) * Math.PI / 180;
+      var qCos = Math.cos(qYaw), qSin = Math.sin(qYaw);
+      var qBaseY = Number(qLayout.wallLevelY) || 8.88; // Exact retaining wall crest elevation!
+      function qPt(lx, ly, lz) {
+        return [qCx + lx * qCos - lz * qSin, qBaseY + ly, qCz + lx * qSin + lz * qCos];
+      }
+      function addThreadedStrutD(p0, p1, r, col) {
+        var dx = p1[0] - p0[0], dy = p1[1] - p0[1], dz = p1[2] - p0[2];
+        var len = Math.hypot(dx, dy, dz) || 1;
+        mb.addBranch(p0, p1, r, r, 6, col);
+        // Visible machined threaded coupling sleeves + hex locknuts at BOTH ends!
+        var sLen = Math.min(0.18, len * 0.14);
+        var t0 = sLen / len, t1 = (len - sLen) / len;
+        mb.addBranch(p0, [p0[0] + dx * t0, p0[1] + dy * t0, p0[2] + dz * t0], r * 1.38, r * 1.28, 6, qHubCol);
+        mb.addBranch([p0[0] + dx * t1, p0[1] + dy * t1, p0[2] + dz * t1], p1, r * 1.28, r * 1.38, 6, qHubCol);
+      }
+      function addSkinTri(a, b, c) {
+        if (deferredDomeFilmTris) deferredDomeFilmTris.push([a, b, c, qSkinCol, isNight ? 0.55 : 0]);
+      }
+
+      // 4 Reinforced Concrete Leveling Columns rising from Island, North Curb, East Garage & Retaining Wall Crest up to Y = 8.88 m!
+      var cornerDefs = [
+        { sx: -1, sz: -1, role: 'island-stairs' }, // Foot 0: (97.42, 38.02) on Courtyard Island right beside Front Stairs!
+        { sx:  1, sz: -1, role: 'north-curb' },    // Foot 1: (104.02, 34.36) on East Throat garden curb!
+        { sx:  1, sz:  1, role: 'east-garage' },   // Foot 2: (107.68, 40.96) on East garage margin (clear of ramp)!
+        { sx: -1, sz:  1, role: 'wall-crest' }     // Foot 3: (101.08, 44.62) flush at Basalt Retaining Wall Crest!
+      ];
+      var feet = [];
+      var colGroundYs = [];
+      for (var ci = 0; ci < 4; ci++) {
+        var cd = cornerDefs[ci];
+        var fPos = qPt(cd.sx * qHw, 0, cd.sz * qHd);
+        var fIslY = computeCourtyardIslandSurfaceY(fPos[0], fPos[2]);
+        var fWallProf = computeRetainingWallRampProfile(fPos[0]);
+        var fGround = (fIslY !== null) ? fIslY : computeTerrainElevation(fPos[0], fPos[2]);
+        if (cd.role === 'wall-crest' && fPos[2] >= fWallProf.wallFrontZ - 0.15) {
+          // Independent concrete column tucked right behind/flush with the basalt retaining wall crest
+          var behindFootY = Math.max(fWallProf.rampY, fWallProf.wallTopY - 0.42);
+          mb.addBox(fPos[0], behindFootY - 0.24, fPos[2] + 0.06, 0.54, (qBaseY - 0.14) - (behindFootY - 0.24), 0.54, qYaw, concreteGrey, 0);
+          colGroundYs.push(fWallProf.wallTopY);
+        } else {
+          var plinthBot = fGround - 0.24;
+          var plinthTop = fGround + 0.18;
+          // Grounded chamfered concrete foundation plinth + cylindrical concrete column shaft up to wall height (8.88 m)
+          mb.addBox(fPos[0], plinthBot, fPos[2], 0.62, plinthTop - plinthBot, 0.62, qYaw, concreteGrey, 0);
+          var shaftH = Math.max(0.20, (qBaseY - 0.14) - plinthTop);
+          mb.addCylinder(fPos[0], plinthTop, fPos[2], 0.19, 0.175, shaftH, 10, qConcShaft, 0);
+          colGroundYs.push(plinthTop);
+        }
+        // Flared concrete capital slab leveled horizontally at exact retaining wall crest height (Y = 8.88 m)
+        mb.addBox(fPos[0], qBaseY - 0.14, fPos[2], 0.54, 0.14, 0.54, qYaw, qConcCap, 0);
+        // Bolted galvanized steel baseplate + iconic 4-sided steel pyramid anchor shoe (Ref. 4!)
+        mb.addBox(fPos[0], qBaseY, fPos[2], 0.40, 0.04, 0.40, qYaw, silverTrim, 0);
+        mb.addCylinder(fPos[0], qBaseY + 0.04, fPos[2], 0.25, 0.105, 0.34, 4, qSteelShoe, 0);
+        mb.addBox(fPos[0], qBaseY + 0.36, fPos[2], 0.17, 0.14, 0.17, qYaw, qWoodBronze, 0);
+        feet.push([fPos[0], qBaseY + 0.44, fPos[2]]);
+      }
+
+      // Sculpted Geodesic Quad Dome Shell suspended above the leveled 8.88 m concrete columns:
+      // 4 soaring open arch portals: NW = Toward House/Courtyard ('pro lado da casa'), SW = Down Car Ramp ('para descer de carro')!
+      var shH = 1.62, ridgeH = 2.08, ringCornerH = 2.34, ringMidH = 2.54, apexH = 2.82;
+      var sh = {
+        N_W: qPt(-qHw * 0.44, shH, -qHd * 0.94), N_E: qPt( qHw * 0.44, shH, -qHd * 0.94),
+        E_N: qPt( qHw * 0.94, shH, -qHd * 0.44), E_S: qPt( qHw * 0.94, shH,  qHd * 0.44),
+        S_E: qPt( qHw * 0.44, shH,  qHd * 0.94), S_W: qPt(-qHw * 0.44, shH,  qHd * 0.94),
+        W_S: qPt(-qHw * 0.94, shH,  qHd * 0.44), W_N: qPt(-qHw * 0.94, shH, -qHd * 0.44)
+      };
+      var midEdge = {
+        N: qPt(0, ridgeH, -qHd * 0.90),
+        E: qPt( qHw * 0.90, ridgeH, 0),
+        S: qPt(0, ridgeH,  qHd * 0.90),
+        W: qPt(-qHw * 0.90, ridgeH, 0)
+      };
+      var ring = [
+        qPt(-qHw * 0.46, ringCornerH, -qHd * 0.46), // 0 NW (Island/Stairs corner)
+        qPt(0,           ringMidH,    -qHd * 0.50), // 1 NW-NE (House-facing arch!)
+        qPt( qHw * 0.46, ringCornerH, -qHd * 0.46), // 2 NE (North Curb corner)
+        qPt( qHw * 0.50, ringMidH,     0),          // 3 NE-SE (East Garage/Garden arch)
+        qPt( qHw * 0.46, ringCornerH,  qHd * 0.46), // 4 SE (East Garage corner)
+        qPt(0,           ringMidH,     qHd * 0.50), // 5 SE-SW (Inner Garage / Wall arch)
+        qPt(-qHw * 0.46, ringCornerH,  qHd * 0.46), // 6 SW (Wall Crest corner)
+        qPt(-qHw * 0.50, ringMidH,     0)           // 7 SW-NW (Car Ramp drive-through arch!)
+      ];
+      var apex = qPt(0, apexH, 0);
+
+      // Helper: V-leg curved gusset brace plate tucked cleanly inside each diverging corner crotch!
+      function addCornerVLeg(footPt, shA, shB, rLeg) {
+        addThreadedStrutD(footPt, shA, rLeg, qWoodBronze);
+        addThreadedStrutD(footPt, shB, rLeg, qWoodBronze);
+        var gA = [lerp(footPt[0], shA[0], 0.34), lerp(footPt[1], shA[1], 0.34), lerp(footPt[2], shA[2], 0.34)];
+        var gB = [lerp(footPt[0], shB[0], 0.34), lerp(footPt[1], shB[1], 0.34), lerp(footPt[2], shB[2], 0.34)];
+        var gMid = [(gA[0] + gB[0]) * 0.5, (gA[1] + gB[1]) * 0.5 - 0.11, (gA[2] + gB[2]) * 0.5];
+        mb.addBranch(gA, gMid, 0.052, 0.052, 5, qWoodLight);
+        mb.addBranch(gMid, gB, 0.052, 0.052, 5, qWoodLight);
+        addSkinTri(gA, gB, footPt);
+      }
+
+      // 4 Corner V-legs + curved gusset webs (Island, North Curb, East Garage, Wall Crest)
+      addCornerVLeg(feet[0], sh.W_N, sh.N_W, 0.092);
+      addCornerVLeg(feet[1], sh.N_E, sh.E_N, 0.092);
+      addCornerVLeg(feet[2], sh.E_S, sh.S_E, 0.092);
+      addCornerVLeg(feet[3], sh.S_W, sh.W_S, 0.092);
+
+      // 4 Soaring Open Arched Portal Rims (NW=House Courtyard, NE=Garden/Jair, SE=Garage Bay, SW=Car Ramp Descent!)
+      var sidePairs = [
+        [sh.N_W, midEdge.N, sh.N_E, ring[0], ring[1], ring[2], feet[0], feet[1]],
+        [sh.E_N, midEdge.E, sh.E_S, ring[2], ring[3], ring[4], feet[1], feet[2]],
+        [sh.S_E, midEdge.S, sh.S_W, ring[4], ring[5], ring[6], feet[2], feet[3]],
+        [sh.W_S, midEdge.W, sh.W_N, ring[6], ring[7], ring[0], feet[3], feet[0]]
+      ];
+      for (var spI = 0; spI < sidePairs.length; spI++) {
+        var sp = sidePairs[spI]; // [shL, mid, shR, rL, rM, rR, fL, fR]
+        addThreadedStrutD(sp[0], sp[1], 0.086, qWoodBronze);
+        addThreadedStrutD(sp[1], sp[2], 0.086, qWoodBronze);
+        addThreadedStrutD(sp[0], sp[3], 0.066, qWoodLight);
+        addThreadedStrutD(sp[1], sp[3], 0.060, qWoodLight);
+        addThreadedStrutD(sp[1], sp[4], 0.066, qWoodBronze);
+        addThreadedStrutD(sp[1], sp[5], 0.060, qWoodLight);
+        addThreadedStrutD(sp[2], sp[5], 0.066, qWoodLight);
+        mb.addLowPolySphere(sp[0][0], sp[0][1] - 0.13, sp[0][2], 0.062, 0.056, 0.062, 2, 5, qWarmSpot, isNight ? 0.9 : 0);
+        mb.addLowPolySphere(sp[1][0], sp[1][1] - 0.13, sp[1][2], 0.066, 0.060, 0.066, 2, 5, qWarmSpot, isNight ? 0.9 : 0);
+        addSkinTri(sp[0], sp[1], sp[3]);
+        addSkinTri(sp[1], sp[4], sp[3]);
+        addSkinTri(sp[1], sp[5], sp[4]);
+        addSkinTri(sp[1], sp[2], sp[5]);
+      }
+
+      // Corner hip triangles connecting adjacent corner shoulders to upper ring corner hubs
+      var cornerHips = [
+        [feet[0], sh.W_N, ring[0], sh.N_W],
+        [feet[1], sh.N_E, ring[2], sh.E_N],
+        [feet[2], sh.E_S, ring[4], sh.S_E],
+        [feet[3], sh.S_W, ring[6], sh.W_S]
+      ];
+      for (var chI = 0; chI < cornerHips.length; chI++) {
+        var ch = cornerHips[chI];
+        addThreadedStrutD(ch[0], ch[2], 0.056, qWoodLight);
+        addSkinTri(ch[0], ch[1], ch[2]);
+        addSkinTri(ch[0], ch[2], ch[3]);
+      }
+
+      // Upper Octagonal Ring + 8 Radial Crown Spokes to Central Apex Hub + Translucent Dome Cap!
+      for (var ri = 0; ri < 8; ri++) {
+        var rCur = ring[ri], rNext = ring[(ri + 1) % 8];
+        addThreadedStrutD(rCur, rNext, 0.060, qWoodBronze);
+        addThreadedStrutD(rCur, apex, 0.054, qWoodLight);
+        mb.addLowPolySphere(rCur[0], rCur[1], rCur[2], 0.095, 0.075, 0.095, 3, 6, qHubCol, 0);
+        addSkinTri(rCur, rNext, apex);
+      }
+      var shKeys = Object.keys(sh);
+      for (var sk = 0; sk < shKeys.length; sk++) {
+        var hp = sh[shKeys[sk]];
+        mb.addLowPolySphere(hp[0], hp[1], hp[2], 0.105, 0.082, 0.105, 3, 6, qHubCol, 0);
+      }
+      var mKeys = Object.keys(midEdge);
+      for (var mk = 0; mk < mKeys.length; mk++) {
+        var mp = midEdge[mKeys[mk]];
+        mb.addLowPolySphere(mp[0], mp[1], mp[2], 0.112, 0.086, 0.112, 3, 6, qHubCol, 0);
+      }
+      mb.addLowPolySphere(apex[0], apex[1], apex[2], 0.145, 0.10, 0.145, 3, 8, qHubCol, 0);
+
+      // Climbing jasmine spiraling organically up the Island & North Curb concrete columns (leaving all 4 arch openings 100% clear!)
+      addColumnVineWrap(feet[0][0], colGroundYs[0] + 0.06, qBaseY - 0.18, feet[0][2], 0.22, 1.1, false);
+      addColumnVineWrap(feet[1][0], colGroundYs[1] + 0.06, qBaseY - 0.18, feet[1][2], 0.22, 2.8, false);
+    }
+
+    // =========================================================================
+    // PROPOSAL C (Ref. 3): Intersecting Diagonal X-Vault Arches (Brisbane Grand Arbour!)
+    // =========================================================================
+    else {
+      // 4 North piers + 4 INDEPENDENT South piers behind the basalt wall coping!
+      for (var iC = 0; iC < archCount; iC++) {
+        var nbC = northBaseInfos[iC], sbC = southBaseInfos[iC];
+        mb.addBox(nbC.x, nbC.baseY, nbC.z, 0.46, (nbC.floorY - nbC.baseY) + 0.18, 0.46, wallYaw, concreteGrey, 0);
+        mb.addBox(nbC.x, nbC.floorY + 0.18, nbC.z, 0.26, eavesY - (nbC.floorY + 0.18) + 0.18, 0.26, wallYaw, crossSlateCol, 0);
+        mb.addBox(sbC.x, sbC.rampY - 0.10, sbC.z + 0.08, 0.30, (eavesY - sbC.rampY) + 0.30, 0.30, wallYaw, crossSlateCol, 0);
+      }
+      // Opposing diagonal arch pairs crossing in X over every single bay!
+      for (var bayC = 0; bayC < archCount - 1; bayC++) {
+        var n0 = northPts[bayC], n1 = northPts[bayC + 1];
+        var s0 = southPts[bayC], s1 = southPts[bayC + 1];
+        var diag1 = [], diag2 = [];
+        for (var cd = 0; cd <= segs; cd++) {
+          var du = cd / segs;
+          diag1.push(evalArchPt(du, n0, s1, riseM));
+          diag2.push(evalArchPt(du, n1, s0, riseM));
+        }
+        // Bold wide flat curved ribs creating signature intersecting X-ogives!
+        addBoxArchRib(diag1, 0.20, 0.34, crossHighlight, crossSlateCol);
+        addBoxArchRib(diag2, 0.20, 0.34, crossHighlight, crossSlateCol);
+
+        // Straight vault-brace rods across diamond cells for vine training
+        for (var rc = 1; rc <= 3; rc++) {
+          var ru = rc * 0.25;
+          var pA = evalArchPt(ru, n0, s1, riseM);
+          var pB = evalArchPt(ru, n1, s0, riseM);
+          mb.addBranch(pA, pB, 0.018, 0.018, 5, pipeGalvCol);
+        }
+      }
+      // Outer end-bay reinforcing portal ribs closing West & East edges cleanly
+      var wEnd = [], eEnd = [];
+      for (var ce = 0; ce <= segs; ce++) {
+        wEnd.push(evalArchPt(ce / segs, northPts[0], southPts[0], riseM));
+        eEnd.push(evalArchPt(ce / segs, northPts[archCount - 1], southPts[archCount - 1], riseM));
+      }
+      addBoxArchRib(wEnd, 0.16, 0.28, crossHighlight, crossSlateCol);
+      addBoxArchRib(eEnd, 0.16, 0.28, crossHighlight, crossSlateCol);
+
+      // Longitudinal eaves beams tying all piers together
+      for (var fb = 0; fb < archCount - 1; fb++) {
+        mb.addBranch(northPts[fb], northPts[fb + 1], 0.075, 0.075, 6, crossSlateCol);
+        mb.addBranch(southPts[fb], southPts[fb + 1], 0.075, 0.075, 6, crossSlateCol);
+      }
+    }
+
+    // Lush multi-puff organic Jasmine canopy (plus Bougainvillea magenta accent for Ref. 3!) anchored right ON the arches & purlins!
+    // (Quad Dome renders its own zone-matched foliage above!)
+    var bayPairs = archCount - 1;
+    if (pid !== 'quad-dome-geodesic') {
+    var vineClustersPerBay = pid === 'crisscross-arches' ? 6 : (pid === 'box-arch-tunnel' ? 6 : 4);
+    var topLeafOff = pid === 'box-arch-tunnel' ? 0.12 : (pid === 'crisscross-arches' ? 0.14 : 0.28);
+    for (var bi = 0; bi < bayPairs; bi++) {
+      // Side vine drapes lacing organically right along BOTH arch ribs (never floating in mid-air!)
+      for (var vc = 0; vc < vineClustersPerBay; vc++) {
+        var vu = 0.06 + (vc / (vineClustersPerBay - 1)) * 0.88;
+        var aPt = evalArchPt(vu, northPts[bi], southPts[bi], riseM);
+        var bPt = evalArchPt(vu, northPts[bi + 1], southPts[bi + 1], riseM);
+        var tMix = 0.5 + ((vc % 2) ? 0.22 : -0.22);
+        var fx = lerp(aPt[0], bPt[0], tMix);
+        var fz = lerp(aPt[2], bPt[2], tMix);
+        var fy = lerp(aPt[1], bPt[1], tMix) + topLeafOff;
+        var rScale = (0.72 + 0.36 * growthT) * (pid === 'box-arch-tunnel' ? 1.04 : (pid === 'crisscross-arches' ? 1.12 : 0.78));
+        addOrganicFoliageCluster(fx, fy, fz, 0.66 * rScale, 0.18 * rScale, 0.60 * rScale, bi * 7 + vc + 1.2, pid === 'crisscross-arches');
+        // Extra dense foliage directly hugging the arch ribs (Ref. 1 & 3 signature green tunnel!)
+        if (pid !== 'fan-rib-arches' && vc % 2 === 0) {
+          addOrganicFoliageCluster(aPt[0], aPt[1] + topLeafOff + 0.06, aPt[2], 0.52 * rScale, 0.20 * rScale, 0.50 * rScale, bi * 11 + vc + 3.4, pid === 'crisscross-arches');
+        }
+      }
+      // Grounded climbing greenery wrapping all North piers cleanly from cobblestones up into the arch!
+      if (pid !== 'fan-rib-arches') {
+        var nbi = northBaseInfos[bi];
+        addColumnVineWrap(nbi.x, nbi.floorY + 0.18, eavesY + 0.15, nbi.z, 0.24, bi * 1.9 + 0.7, pid === 'crisscross-arches');
+        if (bi === bayPairs - 1) {
+          var nLast = northBaseInfos[archCount - 1];
+          addColumnVineWrap(nLast.x, nLast.floorY + 0.18, eavesY + 0.15, nLast.z, 0.24, 5.1, pid === 'crisscross-arches');
+        }
+      }
+    }
+    }
+
+    // Hanging terracotta flower baskets scaled per proposal capacity (skip for frosted-skin Quad Dome!)
+    var hangingFlowerPalette = [
+      [0.92, 0.24, 0.58, 1.0],
+      [0.96, 0.42, 0.30, 1.0],
+      [0.98, 0.78, 0.16, 1.0],
+      [0.64, 0.30, 0.88, 1.0],
+      [0.96, 0.94, 0.96, 1.0]
+    ];
+    var totalPots = pid === 'crisscross-arches' ? 14 : (pid === 'quad-dome-geodesic' ? 0 : (pid === 'box-arch-tunnel' ? 12 : 10));
+    totalPots = Math.min(totalPots, Math.max(8, loadInfo.basketCount || 12));
+    var potIdx = 0;
+    for (var pBay = 0; pBay < bayPairs && potIdx < totalPots; pBay++) {
+      var perBay = Math.ceil((totalPots - potIdx) / (bayPairs - pBay));
+      for (var pk = 0; pk < perBay && potIdx < totalPots; pk++) {
+        var puBay = perBay === 1 ? 0.5 : (0.20 + (pk / (perBay - 1)) * 0.60);
+        var pSide = (pk % 2 === 0) ? 0.34 : 0.66;
+        var pa = evalArchPt(puBay, northPts[pBay], southPts[pBay], riseM);
+        var pb = evalArchPt(puBay, northPts[pBay + 1], southPts[pBay + 1], riseM);
+        var pxPot = lerp(pa[0], pb[0], pSide);
+        var pzPot = lerp(pa[2], pb[2], pSide);
+        var pyTop = lerp(pa[1], pb[1], pSide) + (pid === 'fan-rib-arches' ? 0.04 : 0.02);
+        var pyRim = pyTop - 0.36;
+        var flCol = hangingFlowerPalette[potIdx % hangingFlowerPalette.length];
+        mb.addLine([pxPot, pyTop, pzPot], [pxPot - 0.10, pyRim, pzPot - 0.08], silverTrim);
+        mb.addLine([pxPot, pyTop, pzPot], [pxPot + 0.10, pyRim, pzPot - 0.08], silverTrim);
+        mb.addLine([pxPot, pyTop, pzPot], [pxPot, pyRim, pzPot + 0.11], silverTrim);
+        mb.addCylinder(pxPot, pyRim - 0.14, pzPot, 0.085, 0.14, 0.15, 6, potTerracottaCol, 0);
+        mb.addLowPolySphere(pxPot, pyRim - 0.03, pzPot, 0.22, 0.14, 0.22, 3, 6, [0.18, 0.54, 0.24, 1.0], 0);
+        mb.addJewel(pxPot - 0.11, pyRim + 0.04, pzPot + 0.08, 0.072, 0.85, flCol, 0);
+        mb.addJewel(pxPot + 0.10, pyRim - 0.02, pzPot - 0.09, 0.068, 0.85, flCol, 0);
+        potIdx++;
+      }
+    }
   }
 
   function buildParaisoWorldMeshes(state) {
@@ -6558,17 +10110,17 @@
       var dishP = hPt(3.28, 0.93, -0.78);
       mb.addBox(dishP[0], hY + 0.93, dishP[2], 0.34, 0.14, 0.46, houseYaw, [0.74, 0.78, 0.80, 1.0], 0, silverTrim);
       // Upper Display Cabinets with 5 Blue-Tinted Glass Doors (ly=1.62..2.38, lz=-3.32..-0.28)
-      var kUpper = hPt(3.38, 1.62, -1.80);
-      mb.addBox(kUpper[0], hY + 1.62, kUpper[2], 0.34, 0.76, 3.04, houseYaw, [0.48, 0.29, 0.15, 1.0], 0, ink);
+      var kUpper = hPt(3.22, 1.54, -1.80);
+      mb.addBox(kUpper[0], hY + 1.54, kUpper[2], 0.28, 0.56, 3.04, houseYaw, [0.48, 0.29, 0.15, 1.0], 0, ink);
       for (var ugIdx = 0; ugIdx < 5; ugIdx++) {
         var ugz = -3.02 + ugIdx * 0.60;
         mb.addQuad(
-          hPt(3.195, 1.72, ugz + 0.21), hPt(3.195, 1.72, ugz - 0.21),
-          hPt(3.195, 2.26, ugz - 0.21), hPt(3.195, 2.26, ugz + 0.21),
+          hPt(3.075, 1.60, ugz + 0.21), hPt(3.075, 1.60, ugz - 0.21),
+          hPt(3.075, 2.04, ugz - 0.21), hPt(3.075, 2.04, ugz + 0.21),
           [0.24, 0.38, 0.48, 0.82], 0
         );
-        mb.addLine(hPt(3.19, 1.99, ugz - 0.21), hPt(3.19, 1.99, ugz + 0.21), kCedar);
-        mb.addLine(hPt(3.19, 1.72, ugz), hPt(3.19, 2.26, ugz), kCedar);
+        mb.addLine(hPt(3.07, 1.82, ugz - 0.21), hPt(3.07, 1.82, ugz + 0.21), kCedar);
+        mb.addLine(hPt(3.07, 1.60, ugz), hPt(3.07, 2.04, ugz), kCedar);
       }
       // Warm amber glowing corner sconce on North upper cabinet end (visible in cozinha_sheet!)
       var sconceP = hPt(3.26, 1.68, -3.26);
@@ -7423,16 +10975,31 @@
         mb.addTri(hPt(xB, yB, zS1), hPt(xA, yA, zS1), hPt(xC, yC, zS1), woodWarm, 27);
         mb.addTri(hPt(xA, yA, zS1 - 0.02), hPt(xB, yB, zS1 - 0.02), hPt(xC, yC, zS1 - 0.02), pineInterior, 23);
       }
-      // Frame South gable wall strictly inside South Roof 1 around BOTH the West 4x3 Colonial Window (-2.02..-0.54, 0.92..1.96) AND East Sliding Door (0.28..1.66, 0..1.96)!
+      // Frame South gable wall strictly inside South Roof 1 around the West 4x3 Colonial Window (-2.02..-0.54, 0.92..1.96),
+      // the East Sliding Door (0.28..1.66, 0..1.96), AND the 2nd-Floor Twin Loft Windows (-0.52..-0.08 & 0.08..0.52, 2.98..4.08)!
+      var lwA0 = -0.52, lwA1 = -0.08, lwB0 = 0.08, lwB1 = 0.52, lwY0 = 2.98, lwY1 = 4.08;
+      var yRoofWW0 = ySouthRoofAt(wwX0) - 0.08;   // ~3.10m (> lwY0 = 2.98m)
+      var yRoofSD1 = ySouthRoofAt(sdX1) - 0.08;   // ~3.49m (> lwY0 = 2.98m)
+      var yRoofLW  = ySouthRoofAt(lwB1) - 0.08;   // ~4.72m (> lwY1 = 4.08m)
       addDoubleSidedSouthQuad(-hwS, 0.0, wwX0, ySouthWallTop);
       addDoubleSidedSouthQuad(wwX0, 0.0, sdX0, wwY0);               // Sill below West South window (holds outdoor AC condenser below!)
       addDoubleSidedSouthQuad(wwX1, wwY0, sdX0, sdY1);              // Center timber post between West window & Front door
       addDoubleSidedSouthQuad(sdX1, 0.0, hwS, ySouthWallTop);
-      addDoubleSidedSouthTri(-hwS, ySouthWallTop, wwX0, ySouthWallTop, wwX0, ySouthRoofAt(wwX0) - 0.08);
-      addDoubleSidedSouthTri(sdX1, ySouthWallTop, hwS, ySouthWallTop, sdX1, ySouthRoofAt(sdX1) - 0.08);
-      addDoubleSidedSouthQuad(wwX0, sdY1, sdX1, ySouthRoofAt(wwX0) - 0.08);
-      addDoubleSidedSouthTri(wwX0, ySouthRoofAt(wwX0) - 0.08, sdX1, ySouthRoofAt(wwX0) - 0.08, sdX1, ySouthRoofAt(sdX1) - 0.08);
-      addDoubleSidedSouthTri(wwX0, ySouthRoofAt(wwX0) - 0.08, sdX1, ySouthRoofAt(sdX1) - 0.08, 0.0, yApexS - 0.08);
+      addDoubleSidedSouthTri(-hwS, ySouthWallTop, wwX0, ySouthWallTop, wwX0, yRoofWW0);
+      addDoubleSidedSouthTri(sdX1, ySouthWallTop, hwS, ySouthWallTop, sdX1, yRoofSD1);
+      // Spandrel band between 1st-floor door/window tops (1.96m) and 2nd-floor loft window sill (2.98m)
+      addDoubleSidedSouthQuad(wwX0, sdY1, sdX1, lwY0);
+      // West upper gable shoulder outside West loft pane (wwX0..-0.52)
+      addDoubleSidedSouthQuad(wwX0, lwY0, lwA0, yRoofWW0);
+      addDoubleSidedSouthTri(wwX0, yRoofWW0, lwA0, yRoofWW0, lwA0, yRoofLW);
+      // Center wooden mullion post between the twin 2nd-floor loft windows (-0.08..+0.08)
+      addDoubleSidedSouthQuad(lwA1, lwY0, lwB0, lwY1);
+      // East upper gable shoulder outside East loft pane (+0.52..sdX1)
+      addDoubleSidedSouthQuad(lwB1, lwY0, sdX1, yRoofSD1);
+      addDoubleSidedSouthTri(lwB1, yRoofSD1, sdX1, yRoofSD1, lwB1, yRoofLW);
+      // Upper gable peak above the twin loft windows (4.08m up to yApexS - 0.08)
+      addDoubleSidedSouthQuad(lwA0, lwY1, lwB1, yRoofLW);
+      addDoubleSidedSouthTri(lwA0, yRoofLW, lwB1, yRoofLW, 0.0, yApexS - 0.08);
 
       // 1) West White-Framed 4x3 Multi-Pane Colonial Window + Exterior White Louvered AC Condenser Box under Sill (11_zoom_front_door_bright.jpg!)
       var zSWExt = zS1 + 0.02, zSWInt = zS1 - 0.03;
@@ -7504,29 +11071,29 @@
       mb.addLine(bellAnchor, bellTip, [0.22, 0.18, 0.15, 0.9]);
       mb.addCylinder(bellTip[0], bellTip[1] - 0.10, bellTip[2], 0.09, 0.03, 0.12, 6, [0.46, 0.34, 0.22, 1.0], 0);
 
-      // 3) Upper South Sleeping-Loft Twin Vertical Windows (visible from both exterior & interior loft, w/ warm interior sconce at ly=2.92!)
+      // 3) Upper South Sleeping-Loft Twin True See-Through Glass Windows (white-framed cutouts visible from both exterior & 2nd-floor loft bed!)
       var intLoftSconce = hPt(0.0, 2.92, zS1 - 0.06);
       mb.addJewel(intLoftSconce[0], intLoftSconce[1], intLoftSconce[2], 0.065, 1.15, [1.0, 0.88, 0.52, 1.0], 2.0);
-      mb.addQuad(
-        hPt(-0.08, 2.98, zS1 + 0.04), hPt(-0.52, 2.98, zS1 + 0.04),
-        hPt(-0.52, 4.08, zS1 + 0.04), hPt(-0.08, 4.08, zS1 + 0.04),
-        glassCol, glassFlag
-      );
-      mb.addQuad(
-        hPt(-0.52, 2.98, zS1 - 0.04), hPt(-0.08, 2.98, zS1 - 0.04),
-        hPt(-0.08, 4.08, zS1 - 0.04), hPt(-0.52, 4.08, zS1 - 0.04),
-        seeThroughGlassCol, glassFlag
-      );
-      mb.addQuad(
-        hPt(0.52, 2.98, zS1 + 0.04), hPt(0.08, 2.98, zS1 + 0.04),
-        hPt(0.08, 4.08, zS1 + 0.04), hPt(0.52, 4.08, zS1 + 0.04),
-        glassCol, glassFlag
-      );
-      mb.addQuad(
-        hPt(0.08, 2.98, zS1 - 0.04), hPt(0.52, 2.98, zS1 - 0.04),
-        hPt(0.52, 4.08, zS1 - 0.04), hPt(0.08, 4.08, zS1 - 0.04),
-        seeThroughGlassCol, glassFlag
-      );
+      [[lwA0, lwA1], [lwB0, lwB1]].forEach(function (pane) {
+        var px0 = pane[0], px1 = pane[1];
+        [zS1 + 0.02, zS1 - 0.03].forEach(function (zFr) {
+          mb.addLine(hPt(px0, lwY0, zFr), hPt(px1, lwY0, zFr), whiteFrame);
+          mb.addLine(hPt(px0, lwY1, zFr), hPt(px1, lwY1, zFr), whiteFrame);
+          mb.addLine(hPt(px0, lwY0, zFr), hPt(px0, lwY1, zFr), whiteFrame);
+          mb.addLine(hPt(px1, lwY0, zFr), hPt(px1, lwY1, zFr), whiteFrame);
+          mb.addLine(hPt(px0, (lwY0 + lwY1) * 0.5, zFr), hPt(px1, (lwY0 + lwY1) * 0.5, zFr), whiteFrame);
+        });
+        deferredWindowQuads.push([
+          hPt(px1 - 0.015, lwY0 + 0.015, zS1 + 0.005), hPt(px0 + 0.015, lwY0 + 0.015, zS1 + 0.005),
+          hPt(px0 + 0.015, lwY1 - 0.015, zS1 + 0.005), hPt(px1 - 0.015, lwY1 - 0.015, zS1 + 0.005),
+          seeThroughGlassCol, glassFlag
+        ]);
+        deferredWindowQuads.push([
+          hPt(px0 + 0.015, lwY0 + 0.015, zS1 - 0.015), hPt(px1 - 0.015, lwY0 + 0.015, zS1 - 0.015),
+          hPt(px1 - 0.015, lwY1 - 0.015, zS1 - 0.015), hPt(px0 + 0.015, lwY1 - 0.015, zS1 - 0.015),
+          seeThroughGlassCol, glassFlag
+        ]);
+      });
 
       // Steep Full-to-Ground 6x6m Corrugated Aluzinc A-Frame Roof + Full Warm Pine Interior Ceiling & South Overhang Soffit!
       var rSL0 = hPt(-hwSRoof, yEaveS, zS0),     rSR0 = hPt(hwSRoof, yEaveS, zS0);
@@ -7559,25 +11126,7 @@
       mb.addBranch(hPt(1.52, ySouthRoofAt(2.34) + 0.08, 0.72), hPt(2.34, ySouthRoofAt(2.34) + 0.08, 0.72), 0.036, 0.036, 5, [0.88, 0.91, 0.94, 1.0]);
       mb.addBranch(hPt(2.34, ySouthRoofAt(2.34) + 0.08, 0.72), hPt(2.02, yNorthRoofAt(2.02) - 0.04, 0.54), 0.036, 0.036, 5, [0.88, 0.91, 0.94, 1.0]);
 
-      // Shared Cubic Bezier & Mitered Curb / Stone Pavement helpers for Terraço SW/SE Entrance Aprons & Front House Courtyard
-      function sampleCubicBezierChain(segs, nSub) {
-        var out = [];
-        for (var s = 0; s < segs.length; s++) {
-          var sg = segs[s];
-          var p0 = sg[0], p1 = sg[1], p2 = sg[2], p3 = sg[3];
-          var kStart = (s === 0) ? 0 : 1;
-          for (var k = kStart; k <= nSub; k++) {
-            var t = k / nSub, mt = 1.0 - t;
-            var b0 = mt * mt * mt, b1 = 3 * mt * mt * t, b2 = 3 * mt * t * t, b3 = t * t * t;
-            out.push([
-              b0 * p0[0] + b1 * p1[0] + b2 * p2[0] + b3 * p3[0],
-              b0 * p0[1] + b1 * p1[1] + b2 * p2[1] + b3 * p3[1]
-            ]);
-          }
-        }
-        return out;
-      }
-
+      // Shared Mitered Curb / Stone Pavement helper for Terraço SW/SE Entrance Aprons & Front House Courtyard
       function addSmoothMiteredCurbRibbon(pts, isClosed, halfW, topLift, skirtDrop, topCol, sideCol) {
         var n = pts.length;
         if (n < 2) return;
@@ -7657,6 +11206,10 @@
       mb.addBox(pilA[0], pilA[1], pilA[2], 0.28, 0.20, 0.12, houseYaw + 0.22, [0.84, 0.82, 0.78, 1.0], 0, ink);
       mb.addBox(pilB[0], pilB[1], pilB[2], 0.26, 0.19, 0.12, houseYaw - 0.18, [0.72, 0.70, 0.66, 1.0], 0, ink);
       if (mb.catalog) mb.catalog.end('daybed');
+      if (mb.catalog) mb.catalog.end('main-house');
+      endStruct();
+
+      // Landscape & Courtyard Slice (kept separate from 'main-house' catalog mesh so main-house turntable excludes the driveway!)
       // 2) Three-Legged Hand-Sculpted Live-Edge Wooden High Stool / Side Table right beside the Sliding Glass Door (construcao-casa-aframe-solar.jpg!)
       var stoolTop = hPt(2.04, 0.70, 6.72);
       mb.addBox(stoolTop[0], hY + 0.68, stoolTop[2], 0.56, 0.06, 0.42, houseYaw - 0.18, [0.66, 0.44, 0.24, 1.0], 0, ink);
@@ -10768,150 +14321,161 @@
 
       // =======================================================================
       if (mb.catalog) mb.catalog.begin('suspended-arbor');
-      // GARAGE SUSPENDED FLOWERS WIRE SYSTEM (2 MAIN POSTS <-> BASALT STONE WALL)
-      // & 5 SMALL JASMINE POSTS PROVIDING CAR SHADE (gar_01b & gar_04 LiDAR scan!)
-      // =======================================================================
-      var mainPostTimberCol = [0.40, 0.27, 0.17, 1.0];
-      var smallPostTimberCol = [0.48, 0.33, 0.20, 1.0];
-      var steelWireCol = [0.80, 0.84, 0.88, 0.86];
       var mpW = GARAGE_SUSPENDED_ARBOR.mainPosts[0];
       var mpE = GARAGE_SUSPENDED_ARBOR.mainPosts[1];
-      var mpWBaseY = Math.max(5.90, computeTerrainElevation(mpW.x, mpW.z));
-      var mpEBaseY = Math.max(5.90, computeTerrainElevation(mpE.x, mpE.z));
-      var mpWTopY = mpWBaseY + mpW.heightM;
-      var mpETopY = mpEBaseY + mpE.heightM;
-
-      // 1) Two Tall Main Wire-Coordinating Posts (Ø ~17cm eucalyptus/hardwood trunks w/ concrete plinth & steel cable collar rings!)
-      for (var mpi = 0; mpi < GARAGE_SUSPENDED_ARBOR.mainPosts.length; mpi++) {
-        var mp = GARAGE_SUSPENDED_ARBOR.mainPosts[mpi];
-        var mpBy = (mpi === 0) ? mpWBaseY : mpEBaseY;
-        mb.addCylinder(mp.x, mpBy - 0.08, mp.z, 0.125, 0.115, 0.22, 6, concreteGrey, 0);
-        mb.addCylinder(mp.x, mpBy + 0.10, mp.z, mp.radiusM, mp.radiusM * 0.88, mp.heightM - 0.10, 7, mainPostTimberCol, 0);
-        mb.addCylinder(mp.x, mpBy + mp.heightM - 0.14, mp.z, mp.radiusM * 1.08, mp.radiusM * 1.08, 0.07, 7, silverTrim, 0);
-      }
-
-      // Master North Spine Steel Cable connecting the tops of the 2 Tall Main Posts (with gentle 5cm catenary dip)
-      var spineAnchorY0 = mpWTopY - 0.08, spineAnchorY1 = mpETopY - 0.08;
-      var spineSegs = 6;
-      for (var spS = 0; spS < spineSegs; spS++) {
-        var st0 = spS / spineSegs, st1 = (spS + 1) / spineSegs;
-        var sag0 = 4.0 * st0 * (1.0 - st0) * 0.055;
-        var sag1 = 4.0 * st1 * (1.0 - st1) * 0.055;
-        mb.addLine(
-          [lerp(mpW.x, mpE.x, st0), lerp(spineAnchorY0, spineAnchorY1, st0) - sag0, lerp(mpW.z, mpE.z, st0)],
-          [lerp(mpW.x, mpE.x, st1), lerp(spineAnchorY0, spineAnchorY1, st1) - sag1, lerp(mpW.z, mpE.z, st1)],
-          steelWireCol
+      if (!state.catalog && growthYear >= 2027 && garageProposals) {
+        // Non-destructive 2027+ Construction Event: render selected Arch Proposal
+        addGarageArchProposal2027(
+          mb,
+          state.garageProposalId || garageProposals.DEFAULT_PROPOSAL_ID,
+          growthYear,
+          mpW, mpE, wNx, wNz, concreteGrey, silverTrim,
+          deferredDomeFilmTris, Boolean(sun && sun.isNight)
         );
-      }
+      } else {
+        // GARAGE SUSPENDED FLOWERS WIRE SYSTEM (2 MAIN POSTS <-> BASALT STONE WALL)
+        // & 5 SMALL JASMINE POSTS PROVIDING CAR SHADE (gar_01b & gar_04 LiDAR scan!)
+        // =======================================================================
+        var mainPostTimberCol = [0.40, 0.27, 0.17, 1.0];
+        var smallPostTimberCol = [0.48, 0.33, 0.20, 1.0];
+        var steelWireCol = [0.80, 0.84, 0.88, 0.86];
+        var mpWBaseY = Math.max(5.90, computeTerrainElevation(mpW.x, mpW.z));
+        var mpEBaseY = Math.max(5.90, computeTerrainElevation(mpE.x, mpE.z));
+        var mpWTopY = mpWBaseY + mpW.heightM;
+        var mpETopY = mpEBaseY + mpE.heightM;
 
-      // 2) 5 Small Posts on the North-East ("other") Side of the Car Holding Fragrant Climbing Jasmines & Car-Shade Canopy!
-      var jPosts = GARAGE_SUSPENDED_ARBOR.jasminePosts;
-      var jasmineLeafDark = [0.13, 0.44, 0.20, 1.0];
-      var jasmineLeafLush = [0.20, 0.56, 0.26, 1.0];
-      var jasmineWhiteStar = [0.97, 0.97, 0.95, 1.0];
-      var jasminePinkBud = [0.95, 0.72, 0.80, 1.0];
-      for (var jpi = 0; jpi < jPosts.length; jpi++) {
-        var jp = jPosts[jpi];
-        var jpBy = Math.max(5.90, computeTerrainElevation(jp.x, jp.z));
-        var jpTopY = jpBy + jp.heightM;
-        mb.addCylinder(jp.x, jpBy - 0.06, jp.z, 0.054, 0.048, jp.heightM + 0.06, 6, smallPostTimberCol, 0);
-        // Twining woody jasmine vine stem & lush climbing foliage column around each of the 5 small posts
-        mb.addBranch([jp.x + 0.06, jpBy + 0.05, jp.z + 0.04], [jp.x - 0.05, jpBy + jp.heightM * 0.55, jp.z + 0.06], 0.022, 0.018, 4, [0.36, 0.26, 0.16, 1.0]);
-        mb.addLowPolySphere(jp.x, jpBy + jp.heightM * 0.62, jp.z + 0.06, 0.26, 0.42, 0.24, 3, 5, jasmineLeafDark, 0);
-        mb.addLowPolySphere(jp.x - 0.08, jpTopY - 0.05, jp.z + 0.18, 0.44, 0.22, 0.42, 3, 6, jasmineLeafLush, 0);
-        mb.addJewel(jp.x - 0.04, jpTopY + 0.12, jp.z + 0.22, 0.072, 0.7, jasmineWhiteStar, 0);
-
-        // Horizontal trellis rails & wires linking the 5 small jasmine posts + tie-up wires to the overhead system
-        if (jpi < jPosts.length - 1) {
-          var jpNext = jPosts[jpi + 1];
-          var jnBy = Math.max(5.90, computeTerrainElevation(jpNext.x, jpNext.z));
-          mb.addBranch([jp.x, jpBy + jp.heightM - 0.06, jp.z], [jpNext.x, jnBy + jpNext.heightM - 0.06, jpNext.z], 0.026, 0.026, 4, smallPostTimberCol);
-          mb.addLine([jp.x, jpBy + 1.45, jp.z], [jpNext.x, jnBy + 1.45, jpNext.z], steelWireCol);
-
-          // Cantilevered Jasmine Car-Shade Canopy projecting perpendicularly inward from the curved white curb boundary into the garage bay
-          var midJx = (jp.x + jpNext.x) * 0.5, midJz = (jp.z + jpNext.z) * 0.5;
-          var shadeY = (jpTopY + jnBy + jpNext.heightM) * 0.5 + 0.10;
-          var segDx = jpNext.x - jp.x, segDz = jpNext.z - jp.z;
-          var segLen = Math.hypot(segDx, segDz) || 1;
-          var garInNx = -segDz / segLen, garInNz = segDx / segLen;
-          var carShadeX1 = midJx + garInNx * 0.80, carShadeZ1 = midJz + garInNz * 0.80;
-          var carShadeX2 = midJx + garInNx * 1.55, carShadeZ2 = midJz + garInNz * 1.55;
-          mb.addLine([midJx, shadeY - 0.08, midJz], [carShadeX2, shadeY + 0.12, carShadeZ2], steelWireCol);
-          mb.addLowPolySphere(carShadeX1, shadeY + 0.04, carShadeZ1, 0.62, 0.17, 0.56, 3, 6, jasmineLeafLush, 0);
-          mb.addLowPolySphere(carShadeX2, shadeY + 0.12, carShadeZ2, 0.56, 0.15, 0.52, 3, 6, jasmineLeafDark, 0);
-          mb.addJewel(carShadeX1 + 0.12, shadeY + 0.18, carShadeZ1 + 0.08, 0.075, 0.65, jasmineWhiteStar, 0);
-          mb.addJewel(carShadeX2 - 0.08, shadeY + 0.22, carShadeZ2 - 0.06, 0.068, 0.65, (jpi % 2 === 0) ? jasminePinkBud : jasmineWhiteStar, 0);
+        // 1) Two Tall Main Wire-Coordinating Posts (Ø ~17cm eucalyptus/hardwood trunks w/ concrete plinth & steel cable collar rings!)
+        for (var mpi = 0; mpi < GARAGE_SUSPENDED_ARBOR.mainPosts.length; mpi++) {
+          var mp = GARAGE_SUSPENDED_ARBOR.mainPosts[mpi];
+          var mpBy = (mpi === 0) ? mpWBaseY : mpEBaseY;
+          mb.addCylinder(mp.x, mpBy - 0.08, mp.z, 0.125, 0.115, 0.22, 6, concreteGrey, 0);
+          mb.addCylinder(mp.x, mpBy + 0.10, mp.z, mp.radiusM, mp.radiusM * 0.88, mp.heightM - 0.10, 7, mainPostTimberCol, 0);
+          mb.addCylinder(mp.x, mpBy + mp.heightM - 0.14, mp.z, mp.radiusM * 1.08, mp.radiusM * 1.08, 0.07, 7, silverTrim, 0);
         }
-      }
-      // Collinear tie-back trellis wires connecting the two ends of the 5 small jasmine posts into the 2 Tall Main Posts!
-      var jFirstBy = Math.max(5.90, computeTerrainElevation(jPosts[0].x, jPosts[0].z));
-      var jLast = jPosts[jPosts.length - 1];
-      var jLastBy = Math.max(5.90, computeTerrainElevation(jLast.x, jLast.z));
-      mb.addLine([mpW.x, mpWBaseY + 2.10, mpW.z], [jPosts[0].x, jFirstBy + jPosts[0].heightM - 0.06, jPosts[0].z], steelWireCol);
-      mb.addLine([mpW.x, mpWBaseY + 1.45, mpW.z], [jPosts[0].x, jFirstBy + 1.45, jPosts[0].z], steelWireCol);
-      mb.addLine([jLast.x, jLastBy + jLast.heightM - 0.06, jLast.z], [mpE.x, mpEBaseY + 2.10, mpE.z], steelWireCol);
-      mb.addLine([jLast.x, jLastBy + 1.45, jLast.z], [mpE.x, mpEBaseY + 1.45, mpE.z], steelWireCol);
 
-      // 3) 6 Overhead Tensioned Wires Spanning Between the Stone Basalt Wall and the 2 Main Posts / Spine Cable + 9 Suspended Flower Baskets!
-      var hangingFlowerPalette = [
-        [0.92, 0.24, 0.58, 1.0], // Vibrant magenta trailing petunia
-        [0.96, 0.42, 0.30, 1.0], // Coral-red hanging begonia/geranium
-        [0.98, 0.78, 0.16, 1.0], // Golden-yellow hanging bidens
-        [0.64, 0.30, 0.88, 1.0], // Violet-purple trailing verbena
-        [0.96, 0.94, 0.96, 1.0]  // Cascading white jasmine/alyssum
-      ];
-      var potTerracottaCol = [0.68, 0.36, 0.20, 1.0];
-      var wireCount = GARAGE_SUSPENDED_ARBOR.wireCount;
-      var potCounter = 0;
-      for (var wi = 0; wi < wireCount; wi++) {
-        var wt = wi / (wireCount - 1);
-        // North anchor along the Master Spine Cable between the 2 Tall Main Posts
-        var nAx = lerp(mpW.x, mpE.x, wt);
-        var nAz = lerp(mpW.z, mpE.z, wt);
-        var nAy = lerp(spineAnchorY0, spineAnchorY1, wt) - 4.0 * wt * (1.0 - wt) * 0.055;
-
-        // South anchor pinned via short steel eye-pin bracket onto the Stone Basalt Retaining Wall coping!
-        var sAx = lerp(101.55, 108.75, wt);
-        var sWallProf = computeRetainingWallRampProfile(sAx);
-        var sAz = sWallProf.wallZ - 0.16;
-        var sAy = sWallProf.wallTopY + 0.14;
-        mb.addLine([sAx, sWallProf.wallTopY, sAz], [sAx, sAy, sAz], silverTrim);
-
-        // Draw 6-segment catenary wire across the garage sky (~2.85m clearance above the 5.90m cobblestones!)
-        var cSegs = 6;
-        for (var cs = 0; cs < cSegs; cs++) {
-          var ct0 = cs / cSegs, ct1 = (cs + 1) / cSegs;
-          var cSag0 = 4.0 * ct0 * (1.0 - ct0) * 0.14;
-          var cSag1 = 4.0 * ct1 * (1.0 - ct1) * 0.14;
+        // Master North Spine Steel Cable connecting the tops of the 2 Tall Main Posts (with gentle 5cm catenary dip)
+        var spineAnchorY0 = mpWTopY - 0.08, spineAnchorY1 = mpETopY - 0.08;
+        var spineSegs = 6;
+        for (var spS = 0; spS < spineSegs; spS++) {
+          var st0 = spS / spineSegs, st1 = (spS + 1) / spineSegs;
+          var sag0 = 4.0 * st0 * (1.0 - st0) * 0.055;
+          var sag1 = 4.0 * st1 * (1.0 - st1) * 0.055;
           mb.addLine(
-            [lerp(nAx, sAx, ct0), lerp(nAy, sAy, ct0) - cSag0, lerp(nAz, sAz, ct0)],
-            [lerp(nAx, sAx, ct1), lerp(nAy, sAy, ct1) - cSag1, lerp(nAz, sAz, ct1)],
+            [lerp(mpW.x, mpE.x, st0), lerp(spineAnchorY0, spineAnchorY1, st0) - sag0, lerp(mpW.z, mpE.z, st0)],
+            [lerp(mpW.x, mpE.x, st1), lerp(spineAnchorY0, spineAnchorY1, st1) - sag1, lerp(mpW.z, mpE.z, st1)],
             steelWireCol
           );
         }
 
-        // Suspend hanging flower baskets along the overhead wires (matching gar_01b mid-air detections!)
-        var potPositionsOnWire = (wi % 2 === 1 && wi < wireCount - 1) ? [0.36, 0.68] : [0.52];
-        for (var pwi = 0; pwi < potPositionsOnWire.length; pwi++) {
-          if (potCounter >= GARAGE_SUSPENDED_ARBOR.suspendedFlowerBaskets) break;
-          var ptU = potPositionsOnWire[pwi];
-          var pxPot = lerp(nAx, sAx, ptU);
-          var pzPot = lerp(nAz, sAz, ptU);
-          var pyWire = lerp(nAy, sAy, ptU) - 4.0 * ptU * (1.0 - ptU) * 0.14;
-          var pyRim = pyWire - 0.30;
-          var flCol = hangingFlowerPalette[potCounter % hangingFlowerPalette.length];
+        // 2) 5 Small Posts on the North-East ("other") Side of the Car Holding Fragrant Climbing Jasmines & Car-Shade Canopy!
+        var jPosts = GARAGE_SUSPENDED_ARBOR.jasminePosts;
+        var jasmineLeafDark = [0.13, 0.44, 0.20, 1.0];
+        var jasmineLeafLush = [0.20, 0.56, 0.26, 1.0];
+        var jasmineWhiteStar = [0.97, 0.97, 0.95, 1.0];
+        var jasminePinkBud = [0.95, 0.72, 0.80, 1.0];
+        for (var jpi = 0; jpi < jPosts.length; jpi++) {
+          var jp = jPosts[jpi];
+          var jpBy = Math.max(5.90, computeTerrainElevation(jp.x, jp.z));
+          var jpTopY = jpBy + jp.heightM;
+          mb.addCylinder(jp.x, jpBy - 0.06, jp.z, 0.054, 0.048, jp.heightM + 0.06, 6, smallPostTimberCol, 0);
+          // Twining woody jasmine vine stem & lush climbing foliage column around each of the 5 small posts
+          mb.addBranch([jp.x + 0.06, jpBy + 0.05, jp.z + 0.04], [jp.x - 0.05, jpBy + jp.heightM * 0.55, jp.z + 0.06], 0.022, 0.018, 4, [0.36, 0.26, 0.16, 1.0]);
+          mb.addLowPolySphere(jp.x, jpBy + jp.heightM * 0.62, jp.z + 0.06, 0.26, 0.42, 0.24, 3, 5, jasmineLeafDark, 0);
+          mb.addLowPolySphere(jp.x - 0.08, jpTopY - 0.05, jp.z + 0.18, 0.44, 0.22, 0.42, 3, 6, jasmineLeafLush, 0);
+          mb.addJewel(jp.x - 0.04, jpTopY + 0.12, jp.z + 0.22, 0.072, 0.7, jasmineWhiteStar, 0);
 
-          // 3-wire hanger bridle + terracotta/coco hanging basket + trailing green cascade & vibrant blossoms!
-          mb.addLine([pxPot, pyWire, pzPot], [pxPot - 0.10, pyRim, pzPot - 0.08], silverTrim);
-          mb.addLine([pxPot, pyWire, pzPot], [pxPot + 0.10, pyRim, pzPot - 0.08], silverTrim);
-          mb.addLine([pxPot, pyWire, pzPot], [pxPot, pyRim, pzPot + 0.11], silverTrim);
-          mb.addCylinder(pxPot, pyRim - 0.14, pzPot, 0.08, 0.135, 0.15, 6, potTerracottaCol, 0);
-          mb.addLowPolySphere(pxPot, pyRim - 0.03, pzPot, 0.21, 0.14, 0.21, 3, 6, [0.18, 0.54, 0.24, 1.0], 0);
-          mb.addLowPolySphere(pxPot, pyRim - 0.20, pzPot, 0.14, 0.18, 0.14, 3, 5, [0.15, 0.46, 0.21, 1.0], 0);
-          mb.addJewel(pxPot - 0.11, pyRim + 0.04, pzPot + 0.08, 0.072, 0.85, flCol, 0);
-          mb.addJewel(pxPot + 0.10, pyRim - 0.02, pzPot - 0.09, 0.068, 0.85, flCol, 0);
-          mb.addJewel(pxPot, pyRim - 0.26, pzPot + 0.04, 0.062, 1.1, flCol, 0);
-          potCounter++;
+          // Horizontal trellis rails & wires linking the 5 small jasmine posts + tie-up wires to the overhead system
+          if (jpi < jPosts.length - 1) {
+            var jpNext = jPosts[jpi + 1];
+            var jnBy = Math.max(5.90, computeTerrainElevation(jpNext.x, jpNext.z));
+            mb.addBranch([jp.x, jpBy + jp.heightM - 0.06, jp.z], [jpNext.x, jnBy + jpNext.heightM - 0.06, jpNext.z], 0.026, 0.026, 4, smallPostTimberCol);
+            mb.addLine([jp.x, jpBy + 1.45, jp.z], [jpNext.x, jnBy + 1.45, jpNext.z], steelWireCol);
+
+            // Cantilevered Jasmine Car-Shade Canopy projecting perpendicularly inward from the curved white curb boundary into the garage bay
+            var midJx = (jp.x + jpNext.x) * 0.5, midJz = (jp.z + jpNext.z) * 0.5;
+            var shadeY = (jpTopY + jnBy + jpNext.heightM) * 0.5 + 0.10;
+            var segDx = jpNext.x - jp.x, segDz = jpNext.z - jp.z;
+            var segLen = Math.hypot(segDx, segDz) || 1;
+            var garInNx = -segDz / segLen, garInNz = segDx / segLen;
+            var carShadeX1 = midJx + garInNx * 0.80, carShadeZ1 = midJz + garInNz * 0.80;
+            var carShadeX2 = midJx + garInNx * 1.55, carShadeZ2 = midJz + garInNz * 1.55;
+            mb.addLine([midJx, shadeY - 0.08, midJz], [carShadeX2, shadeY + 0.12, carShadeZ2], steelWireCol);
+            mb.addLowPolySphere(carShadeX1, shadeY + 0.04, carShadeZ1, 0.62, 0.17, 0.56, 3, 6, jasmineLeafLush, 0);
+            mb.addLowPolySphere(carShadeX2, shadeY + 0.12, carShadeZ2, 0.56, 0.15, 0.52, 3, 6, jasmineLeafDark, 0);
+            mb.addJewel(carShadeX1 + 0.12, shadeY + 0.18, carShadeZ1 + 0.08, 0.075, 0.65, jasmineWhiteStar, 0);
+            mb.addJewel(carShadeX2 - 0.08, shadeY + 0.22, carShadeZ2 - 0.06, 0.068, 0.65, (jpi % 2 === 0) ? jasminePinkBud : jasmineWhiteStar, 0);
+          }
+        }
+        // Collinear tie-back trellis wires connecting the two ends of the 5 small jasmine posts into the 2 Tall Main Posts!
+        var jFirstBy = Math.max(5.90, computeTerrainElevation(jPosts[0].x, jPosts[0].z));
+        var jLast = jPosts[jPosts.length - 1];
+        var jLastBy = Math.max(5.90, computeTerrainElevation(jLast.x, jLast.z));
+        mb.addLine([mpW.x, mpWBaseY + 2.10, mpW.z], [jPosts[0].x, jFirstBy + jPosts[0].heightM - 0.06, jPosts[0].z], steelWireCol);
+        mb.addLine([mpW.x, mpWBaseY + 1.45, mpW.z], [jPosts[0].x, jFirstBy + 1.45, jPosts[0].z], steelWireCol);
+        mb.addLine([jLast.x, jLastBy + jLast.heightM - 0.06, jLast.z], [mpE.x, mpEBaseY + 2.10, mpE.z], steelWireCol);
+        mb.addLine([jLast.x, jLastBy + 1.45, jLast.z], [mpE.x, mpEBaseY + 1.45, mpE.z], steelWireCol);
+
+        // 3) 6 Overhead Tensioned Wires Spanning Between the Stone Basalt Wall and the 2 Main Posts / Spine Cable + 9 Suspended Flower Baskets!
+        var hangingFlowerPalette = [
+          [0.92, 0.24, 0.58, 1.0], // Vibrant magenta trailing petunia
+          [0.96, 0.42, 0.30, 1.0], // Coral-red hanging begonia/geranium
+          [0.98, 0.78, 0.16, 1.0], // Golden-yellow hanging bidens
+          [0.64, 0.30, 0.88, 1.0], // Violet-purple trailing verbena
+          [0.96, 0.94, 0.96, 1.0]  // Cascading white jasmine/alyssum
+        ];
+        var potTerracottaCol = [0.68, 0.36, 0.20, 1.0];
+        var wireCount = GARAGE_SUSPENDED_ARBOR.wireCount;
+        var potCounter = 0;
+        for (var wi = 0; wi < wireCount; wi++) {
+          var wt = wi / (wireCount - 1);
+          // North anchor along the Master Spine Cable between the 2 Tall Main Posts
+          var nAx = lerp(mpW.x, mpE.x, wt);
+          var nAz = lerp(mpW.z, mpE.z, wt);
+          var nAy = lerp(spineAnchorY0, spineAnchorY1, wt) - 4.0 * wt * (1.0 - wt) * 0.055;
+
+          // South anchor pinned via short steel eye-pin bracket onto the Stone Basalt Retaining Wall coping!
+          var sAx = lerp(101.55, 108.75, wt);
+          var sWallProf = computeRetainingWallRampProfile(sAx);
+          var sAz = sWallProf.wallZ - 0.16;
+          var sAy = sWallProf.wallTopY + 0.14;
+          mb.addLine([sAx, sWallProf.wallTopY, sAz], [sAx, sAy, sAz], silverTrim);
+
+          // Draw 6-segment catenary wire across the garage sky (~2.85m clearance above the 5.90m cobblestones!)
+          var cSegs = 6;
+          for (var cs = 0; cs < cSegs; cs++) {
+            var ct0 = cs / cSegs, ct1 = (cs + 1) / cSegs;
+            var cSag0 = 4.0 * ct0 * (1.0 - ct0) * 0.14;
+            var cSag1 = 4.0 * ct1 * (1.0 - ct1) * 0.14;
+            mb.addLine(
+              [lerp(nAx, sAx, ct0), lerp(nAy, sAy, ct0) - cSag0, lerp(nAz, sAz, ct0)],
+              [lerp(nAx, sAx, ct1), lerp(nAy, sAy, ct1) - cSag1, lerp(nAz, sAz, ct1)],
+              steelWireCol
+            );
+          }
+
+          // Suspend hanging flower baskets along the overhead wires (matching gar_01b mid-air detections!)
+          var potPositionsOnWire = (wi % 2 === 1 && wi < wireCount - 1) ? [0.36, 0.68] : [0.52];
+          for (var pwi = 0; pwi < potPositionsOnWire.length; pwi++) {
+            if (potCounter >= GARAGE_SUSPENDED_ARBOR.suspendedFlowerBaskets) break;
+            var ptU = potPositionsOnWire[pwi];
+            var pxPot = lerp(nAx, sAx, ptU);
+            var pzPot = lerp(nAz, sAz, ptU);
+            var pyWire = lerp(nAy, sAy, ptU) - 4.0 * ptU * (1.0 - ptU) * 0.14;
+            var pyRim = pyWire - 0.30;
+            var flCol = hangingFlowerPalette[potCounter % hangingFlowerPalette.length];
+
+            // 3-wire hanger bridle + terracotta/coco hanging basket + trailing green cascade & vibrant blossoms!
+            mb.addLine([pxPot, pyWire, pzPot], [pxPot - 0.10, pyRim, pzPot - 0.08], silverTrim);
+            mb.addLine([pxPot, pyWire, pzPot], [pxPot + 0.10, pyRim, pzPot - 0.08], silverTrim);
+            mb.addLine([pxPot, pyWire, pzPot], [pxPot, pyRim, pzPot + 0.11], silverTrim);
+            mb.addCylinder(pxPot, pyRim - 0.14, pzPot, 0.08, 0.135, 0.15, 6, potTerracottaCol, 0);
+            mb.addLowPolySphere(pxPot, pyRim - 0.03, pzPot, 0.21, 0.14, 0.21, 3, 6, [0.18, 0.54, 0.24, 1.0], 0);
+            mb.addLowPolySphere(pxPot, pyRim - 0.20, pzPot, 0.14, 0.18, 0.14, 3, 5, [0.15, 0.46, 0.21, 1.0], 0);
+            mb.addJewel(pxPot - 0.11, pyRim + 0.04, pzPot + 0.08, 0.072, 0.85, flCol, 0);
+            mb.addJewel(pxPot + 0.10, pyRim - 0.02, pzPot - 0.09, 0.068, 0.85, flCol, 0);
+            mb.addJewel(pxPot, pyRim - 0.26, pzPot + 0.04, 0.062, 1.1, flCol, 0);
+            potCounter++;
+          }
         }
       }
       if (mb.catalog) mb.catalog.end('suspended-arbor');
@@ -10942,6 +14506,18 @@
           stItem.rotDeg = 0;
         }
         pickTargets.push(stItem);
+      }
+      if (growthYear >= 2027 && garageProposals) {
+        var gpActive = garageProposals.getProposalById(state.garageProposalId || garageProposals.DEFAULT_PROPOSAL_ID);
+        pickTargets.push({
+          type: 'structure',
+          id: 'garage-arches-2027',
+          label: 'Obra 2027 · Garagem em Arcos (' + gpActive.shortName.pt + ')',
+          x: 105.35,
+          y: 8.90 + (gpActive.archRiseM || 1.3) + 0.55,
+          z: 40.55,
+          color: gpActive.accentHex || '#38bdf8'
+        });
       }
     }
 
@@ -11081,11 +14657,18 @@
       }
     }
     if (visibleBio.length > 0) {
+      var plantTrunkObstacles = [];
+      for (var pti = 0; pti < pickTargets.length; pti++) {
+        var ptObs = pickTargets[pti];
+        if (ptObs && ptObs.type === 'plant' && Number.isFinite(ptObs.x) && Number.isFinite(ptObs.z)) {
+          plantTrunkObstacles.push({ id: 'tree-' + ptObs.id + '-' + pti, type: 'circle', cx: ptObs.x, cz: ptObs.z, r: 0.20 });
+        }
+      }
       for (var bi = 0; bi < visibleBio.length; bi++) {
         var bio = visibleBio[bi];
         var bx = Number(bio.mapa_x), bz = Number(bio.mapa_y);
         if (!Number.isFinite(bx) || !Number.isFinite(bz) || bio.mapa_x === '' || bio.mapa_y === '') continue;
-        var by = computeTerrainElevation(bx, bz);
+        var by = computeSurfaceAttachmentY(bx, bz);
         var gMeta = getGroupMetaFn ? getGroupMetaFn(bio.grupo_id) : { color: '#f59e0b', shortLabel: bio.grupo_id };
         var gRgb = hexToRgb01(gMeta.color, [0.96, 0.62, 0.04]);
 
@@ -11114,7 +14697,7 @@
               line: (groundMesh.lines.length + mb.lineData.length) / 7 };
           });
           if (mode && body) {
-            var animal = wildlife.plan(organismKind, bio.id, bx, body.y, bz, hashString01(bio.id), mb.sites, wildlifeFloor, favourites, body.scale);
+            var animal = wildlife.plan(organismKind, bio.id, bx, body.y, bz, hashString01(bio.id), mb.sites, wildlifeFloor, favourites, body.scale, plantTrunkObstacles);
             animal.target = pickTargets.length;
             animal.labelOffset = markerY - body.y;
             animal.tri = body.tri;
@@ -12116,6 +15699,76 @@
         smoothEllipsoid(0, 0.972, 0.036, 0.032, 0.032, 0.032, [0.95, 0.68, 0.20, 1.0], 14, 20);
       }
 
+      // Optional 3D Explorer Headlamp strapped cleanly around the boy's forehead (bone 2 = head -12.0, glowing LED reflector -112.0!)
+      if (state.headlampEnabled) {
+        curBoneFlag = -12.0;
+        var bandY = outfitId === 'scout' ? 0.880 : (outfitId === 'helmet-stripes' ? 0.840 : 0.822);
+        var bandR = outfitId === 'scout' ? 0.120 : (outfitId === 'helmet-stripes' ? 0.125 : 0.104);
+        var lampZ = outfitId === 'scout' ? -0.126 : (outfitId === 'helmet-stripes' ? -0.130 : -0.108);
+        smoothTube([
+          { x: 0, y: bandY - 0.008, z: 0.006, rx: bandR, rz: bandR + 0.004, col: [0.14, 0.20, 0.26, 1.0] },
+          { x: 0, y: bandY + 0.008, z: 0.006, rx: bandR, rz: bandR + 0.004, col: [0.20, 0.28, 0.36, 1.0] }
+        ], 24, false, false);
+        // Angled headlamp housing & bright warm-white LED beam lens
+        smoothEllipsoid(0, bandY, lampZ, 0.022, 0.015, 0.014, [0.16, 0.18, 0.22, 1.0], 10, 16);
+        smoothEllipsoid(0, bandY, lampZ - 0.006, 0.017, 0.011, 0.008, [0.96, 0.72, 0.18, 1.0], 8, 14);
+        smoothEllipsoid(0, bandY, lampZ - 0.011, 0.013, 0.009, 0.006, [1.0, 0.98, 0.86, 1.0], 8, 14, 0, 0, 0, -112.0);
+      }
+
+      // Procedural 3D Hover Cape ("Capinha Planadora", boneId = 11.0 via aMatFlag = -21.0)
+      // Folded invisibly inside the collar at rest; unfurls & billows wide behind the back when gliding with Space+Space!
+      (function buildHoverCape() {
+        var capePalette = {
+          'stargazer':      { body: [0.15, 0.24, 0.58, 1.0], trim: [0.98, 0.78, 0.24, 1.0], clasp: [0.98, 0.82, 0.34, 1.0] },
+          'red-jacket':     { body: [0.84, 0.17, 0.20, 1.0], trim: [0.96, 0.76, 0.24, 1.0], clasp: [0.96, 0.78, 0.28, 1.0] },
+          'scout':          { body: [0.16, 0.44, 0.29, 1.0], trim: [0.92, 0.71, 0.28, 1.0], clasp: [0.92, 0.74, 0.30, 1.0] },
+          'crochet-bear':   { body: [0.89, 0.40, 0.22, 1.0], trim: [0.97, 0.92, 0.80, 1.0], clasp: [0.95, 0.72, 0.28, 1.0] },
+          'builder':        { body: [0.22, 0.31, 0.52, 1.0], trim: [0.96, 0.76, 0.20, 1.0], clasp: [0.94, 0.74, 0.24, 1.0] },
+          'helmet-stripes': { body: [0.18, 0.48, 0.82, 1.0], trim: [0.96, 0.97, 0.99, 1.0], clasp: [0.96, 0.97, 0.99, 1.0] },
+          'bear-jacket':    { body: [0.88, 0.54, 0.18, 1.0], trim: [0.97, 0.92, 0.80, 1.0], clasp: [0.96, 0.78, 0.28, 1.0] }
+        };
+        var cp = capePalette[outfitId] || capePalette['bear-jacket'];
+        var capeBone = -21.0;
+        var nCols = 6, nRows = 5;
+        var anchorY = 0.564, anchorZ = 0.072;
+        var rows = [];
+        for (var rI = 0; rI <= nRows; rI++) {
+          var v = rI / nRows; // 0 = shoulder line, 1 = scalloped hem
+          var halfSpan = lerp(0.088, 0.29, Math.pow(v, 0.74));
+          var backZ = anchorZ + lerp(0.010, 0.52, v);
+          var dropY = anchorY - v * 0.23 - Math.sin(v * Math.PI * 0.55) * 0.05;
+          var rPts = [];
+          for (var cI = 0; cI <= nCols; cI++) {
+            var u = (cI / nCols) * 2 - 1; // -1 .. +1
+            var arch = (1 - u * u) * 0.028 * v;
+            var scallop = (v > 0.95 ? -0.018 * Math.cos(u * Math.PI * 2) : 0);
+            rPts.push([u * halfSpan, dropY + arch + scallop, backZ + Math.abs(u) * 0.032 * v]);
+          }
+          rows.push(rPts);
+        }
+        function emitDoubleQuad(a, b, c, d, col) {
+          var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+          var vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+          var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+          var nl = Math.hypot(nx, ny, nz) || 1;
+          var nTop = [nx / nl, ny / nl, nz / nl];
+          var nBot = [-nTop[0], -nTop[1], -nTop[2]];
+          mb.addTri(a, b, c, col, capeBone, nTop, nTop, nTop);
+          mb.addTri(a, c, d, col, capeBone, nTop, nTop, nTop);
+          mb.addTri(a, c, b, col, capeBone, nBot, nBot, nBot);
+          mb.addTri(a, d, c, col, capeBone, nBot, nBot, nBot);
+        }
+        for (var rQ = 0; rQ < nRows; rQ++) {
+          var qCol = (rQ === nRows - 1) ? cp.trim : cp.body;
+          for (var cQ = 0; cQ < nCols; cQ++) {
+            emitDoubleQuad(rows[rQ][cQ], rows[rQ + 1][cQ], rows[rQ + 1][cQ + 1], rows[rQ][cQ + 1], qCol);
+          }
+        }
+        // Small round brass shoulder clasp pins anchoring the cape cleanly on the back yoke
+        smoothEllipsoid(-0.078, anchorY, anchorZ, 0.015, 0.012, 0.012, cp.clasp, 8, 12, 0, 0, 0, capeBone);
+        smoothEllipsoid(0.078, anchorY, anchorZ, 0.015, 0.012, 0.012, cp.clasp, 8, 12, 0, 0, 0, capeBone);
+      })();
+
       var eActor = {
         id: 'explorer-avatar-' + outfitId,
         kind: 'explorer',
@@ -12159,6 +15812,13 @@
       }
     }
 
+    // Dynamic 18-year PCH Salto das Flores 30m APP Riparian Reforestation (grows with state.growthYear; omitted when structures: false for terrain/single-plant isolation!)
+    if (!state.catalog && layerState.structures !== false) {
+      for (var rstI = 0; rstI < RESERVE_APP_STEMS.length; rstI++) {
+        addReserveSpeciesTree(mb, RESERVE_APP_STEMS[rstI], growthYear);
+      }
+    }
+
     // Kid-planted custom seeds that grow dynamically with state.growthYear (2020 -> 2035)
     var customSeeds = Array.isArray(state.customSeeds) ? state.customSeeds : [];
     var curYear = Number(state.growthYear) || 2026;
@@ -12166,7 +15826,7 @@
       var sd = customSeeds[si];
       if (!sd || !Number.isFinite(Number(sd.x)) || !Number.isFinite(Number(sd.z))) continue;
       var sx = Number(sd.x), sz = Number(sd.z);
-      var sy = computeTerrainElevation(sx, sz);
+      var sy = computeSurfaceAttachmentY(sx, sz);
       var age = curYear - (Number(sd.plantedYear) || 2026);
       // Soil mound + tiny planting marker
       mb.addLowPolySphere(sx, sy + 0.02, sz, 0.24, 0.09, 0.24, 2, 6, [0.34, 0.22, 0.14, 1.0], 0);
@@ -12459,9 +16119,10 @@
     'uniform vec4 uOrigin;', // xyz pivot, w body type or zero for static geometry
     'uniform vec4 uPose;',   // xyz destination, w yaw
     'uniform vec4 uAction;', // exertion, gait phase, pollen, model scale
-    'uniform vec4 uJump;',   // x=jumpY, y=jumpVy, z=airBlend(0..1), w=squash(-1 crouch .. +1 stretch)
-    'uniform vec4 uTopo;',   // x=slopePitch(rad), y=slopeRoll(rad), z=stepKneeLift(0..1), w=onPath(0..1)
-    'uniform vec4 uMotion;', // x=actionCode, y=blend(0..1), z=phase(rad), w=energy(0..1)
+    'uniform vec4 uJump;',    // x=jumpY, y=jumpVy, z=airBlend(0..1), w=squash(-1 crouch .. +1 stretch)
+    'uniform vec4 uTopo;',    // x=slopePitch(rad), y=slopeRoll(rad), z=stepKneeLift(0..1), w=onPath(0..1)
+    'uniform vec4 uMoveExt;', // x=runBlend(0..1), y=glideBlend(0..1), z=edgeBalance(0..1), w=capeWavePhase
+    'uniform vec4 uMotion;',  // x=actionCode, y=blend(0..1), z=phase(rad), w=energy(0..1)
     'uniform vec4 uYogaA;',  // x=bodyPitch, y=bodyRoll, z=pelvisY, w=ubPitch
     'uniform vec4 uYogaB;',  // x=headPitch, y=laRot, z=leRot, w=raRot
     'uniform vec4 uYogaC;',  // x=reRot, y=llRot, z=lkRot, w=rlRot
@@ -12603,6 +16264,32 @@
     '    float air = clamp(uJump.z, 0.0, 1.0);',
     '    float vy = uJump.y;',
     '    float sq = clamp(uJump.w, -1.0, 1.0);',
+    '    float runB = clamp(uMoveExt.x, 0.0, 1.0);',
+    '    float glideB = clamp(uMoveExt.y, 0.0, 1.0);',
+    '    float edgeB = clamp(uMoveExt.z, 0.0, 1.0) * (1.0 - air);',
+    '    float capePh = uMoveExt.w;',
+    '    // === Procedural 3D Hover Cape (boneId == 11.0): folded into collar at rest, billowing behind while gliding! ===',
+    '    if (boneId > 10.5 && boneId < 11.5) {',
+    '      vec3 anchor = vec3(0.0, 0.566, 0.072);',
+    '      if (glideB <= 0.005) {',
+    '        p = anchor;',
+    '      } else {',
+    '        vec3 rel = p - anchor;',
+    '        float distF = clamp(rel.z / 0.56, 0.0, 1.0);',
+    '        float unfurl = smoothstep(0.0, 1.0, glideB);',
+    '        float flutter = sin(capePh + abs(rel.x) * 11.0 - rel.z * 7.2) * (0.012 + 0.045 * distF) * unfurl;',
+    '        float billowLift = (0.032 * distF + 0.018 * sin(capePh * 0.55)) * unfurl;',
+    '        rel.x *= mix(0.08, 1.08, unfurl);',
+    '        rel.z *= mix(0.05, 1.08, unfurl);',
+    '        rel.y = rel.y * mix(0.05, 1.0, unfurl) + billowLift + flutter;',
+    '        p = anchor + rel;',
+    '        p.z -= 0.09 * glideB;',
+    '        p.y += 0.015 * glideB;',
+    '        p.yz = rotYZ(p.yz, vec2(0.46, 0.0), -clamp(uTopo.x, -0.55, 0.55) * glideB);',
+    '        p.xy = rot2D(p.xy - vec2(0.0, 0.46), clamp(uTopo.y, -0.68, 0.68) * glideB) + vec2(0.0, 0.46);',
+    '      }',
+    '      return uPose.xyz + orient(p) * uAction.w;',
+    '    }',
     '    float mb = clamp(uMotion.y, 0.0, 1.0) * (1.0 - air);',
     '    float yb = clamp(uYogaD.y, 0.0, 1.0) * (1.0 - air);',
     '    float mAct = uMotion.x;',
@@ -12614,20 +16301,21 @@
     '    float breath = (1.0 - uAction.x) * (1.0 - air) * (1.0 - poseLock * 0.6) * sin(uAction.y * 0.24) * 0.005;',
     '    float upper = smoothstep(0.30, 0.42, p.y);',
     '    p.y += breath * upper;',
-    '    // Natural humanoid walk cycle with real knee bend, terrain awareness & elbow swing',
+    '    // Natural humanoid walk/sprint cycle with real knee bend, terrain awareness & elbow swing',
     '    float slopeP = clamp(uTopo.x, -0.55, 0.55);',
     '    float slopeR = clamp(uTopo.y, -0.40, 0.40);',
     '    float stepLift = clamp(uTopo.z, 0.0, 1.0);',
     '    float offPath = 1.0 - clamp(uTopo.w, 0.0, 1.0);',
-    '    float climbBoost = max(0.0, slopeP) * 1.4 + offPath * 0.28 + stepLift * 1.35;',
+    '    float climbBoost = max(0.0, slopeP) * 1.4 + offPath * 0.28 + stepLift * 1.35 + runB * 0.55;',
     '    float legHip = 1.0 - smoothstep(0.18, 0.35, p.y);',
     '    float shinMask = 1.0 - smoothstep(0.05, 0.20, p.y);',
     '    float ph = sin(uAction.y) * sideSign;',
     '    float lift = max(0.0, ph);',
     '    float liftScale = 1.0 + climbBoost * 0.55;',
-    '    p.z -= 0.088 * walkAmt * ph * legHip;',
-    '    p.z += (0.044 * walkAmt * lift + 0.058 * stepLift * (lift + 0.25)) * shinMask;',
-    '    p.y += (0.038 * walkAmt * lift * liftScale + 0.082 * stepLift * max(0.15, lift)) * legHip;',
+    '    float strideAmp = 1.0 + runB * 0.42;',
+    '    p.z -= 0.088 * strideAmp * walkAmt * ph * legHip;',
+    '    p.z += (0.044 * strideAmp * walkAmt * lift + 0.058 * stepLift * (lift + 0.25)) * shinMask;',
+    '    p.y += (0.038 * strideAmp * walkAmt * lift * liftScale + 0.082 * stepLift * max(0.15, lift)) * legHip;',
     '    // Distinct knee-up articulation when climbing curbs, stairs & raised edges',
     '    if (stepLift > 0.01 && legHip > 0.001) {',
     '      float leadStep = sideSign * sign(sin(uAction.y) + 0.001) >= 0.0 ? 1.0 : 0.22;',
@@ -12636,14 +16324,14 @@
     '      float stC = cos(stAng), stS = sin(stAng);',
     '      p.yz = vec2(0.34 + stHp * stC - p.z * stS, stHp * stS + p.z * stC);',
     '    }',
-    '    // Free arms swinging naturally in opposition with subtle elbow curl & slope balance',
+    '    // Free arms swinging naturally in opposition with subtle elbow curl, run pump & edge balance',
     '    float armMask = smoothstep(0.098, 0.138, abs(p.x)) * (1.0 - smoothstep(0.55, 0.61, p.y));',
     '    float forearmMask = armMask * (1.0 - smoothstep(0.38, 0.48, p.y));',
     '    float armSw = sin(uAction.y) * (-sideSign);',
-    '    p.z -= (0.082 + max(0.0, slopeP) * 0.06) * walkAmt * armSw * armMask;',
-    '    p.y += 0.024 * walkAmt * max(0.0, armSw) * forearmMask;',
-    '    // Arms widen slightly for balance when descending steep slopes or stepping onto curbs',
-    '    float balanceFlare = (max(0.0, -slopeP) * 0.38 + stepLift * 0.24 + abs(slopeR) * 0.32) * (1.0 - air) * (1.0 - poseLock);',
+    '    p.z -= (0.082 + max(0.0, slopeP) * 0.06 + runB * 0.065) * walkAmt * armSw * armMask;',
+    '    p.y += (0.024 + runB * 0.048) * walkAmt * max(0.0, armSw) * forearmMask;',
+    '    // Arms widen slightly for balance on steep slopes, curbs, OR standing right near a drop edge!',
+    '    float balanceFlare = (max(0.0, -slopeP) * 0.38 + stepLift * 0.24 + abs(slopeR) * 0.32 + edgeB * 0.46) * (1.0 - air) * (1.0 - poseLock);',
     '    if (balanceFlare > 0.005 && armMask > 0.001) {',
     '      vec2 bSh = vec2(sideSign * 0.104, 0.558);',
     '      vec2 bRel = p.xy - bSh;',
@@ -12651,15 +16339,16 @@
     '      float bC = cos(bAng), bS = sin(bAng);',
     '      p.xy = bSh + vec2(bRel.x * bC - bRel.y * bS, bRel.x * bS + bRel.y * bC);',
     '    }',
-    '    // Subtle contralateral hip/shoulder counter-rotation while walking',
-    '    float twist = 0.095 * walkAmt * sin(uAction.y) * smoothstep(0.32, 0.60, p.y);',
+    '    // Subtle contralateral hip/shoulder counter-rotation while walking/running',
+    '    float twist = (0.095 + runB * 0.065) * walkAmt * sin(uAction.y) * smoothstep(0.32, 0.60, p.y);',
     '    float tc = cos(twist), ts = sin(twist);',
     '    p.xz = mat2(tc, ts, -ts, tc) * p.xz;',
-    '    // Terrain slope torso lean (lean forward going uphill, lean back slightly going downhill)',
-    '    p.z -= (slopeP * 0.22 + stepLift * 0.045) * upper * (1.0 - poseLock);',
-    '    p.x += slopeR * 0.08 * upper * (1.0 - poseLock);',
-    '    // Joyful walk bounce',
-    '    p.y += 0.022 * walkAmt * abs(sin(uAction.y)) * smoothstep(0.24, 0.36, p.y);',
+    '    // Terrain slope & sprint forward torso lean (playful edge-peek sway when right next to a steep edge)',
+    '    float edgeTilt = edgeB * (1.0 - uAction.x * 0.5) * 0.045 * sin(uAction.y * 0.7);',
+    '    p.z -= (slopeP * 0.22 + stepLift * 0.045 + runB * 0.115 * walkAmt) * upper * (1.0 - poseLock);',
+    '    p.x += (slopeR * 0.08 + edgeTilt) * upper * (1.0 - poseLock);',
+    '    // Joyful walk/sprint bounce',
+    '    p.y += (0.022 + runB * 0.026) * walkAmt * abs(sin(uAction.y)) * smoothstep(0.24, 0.36, p.y);',
     '    // === Kid Idle Repertoire (10..16, EXACT rigid boneId hierarchy — zero sleeve shear or wings!) ===',
     '    float bTorso = (boneId > 0.5 && boneId < 1.5) ? 1.0 : 0.0;',
     '    float bHead  = (boneId > 1.5 && boneId < 2.5) ? 1.0 : 0.0;',
@@ -12720,6 +16409,18 @@
     '        p.yz = rotYZ(p.yz, vec2(0.558, 0.0), swA * (bArmR - bArmL) * 0.72 * mb);',
     '        p.xz = rot2D(p.xz, swA * 0.22 * bUpper * mb);',
     '        p.y += 0.015 * abs(swA) * mb;',
+    '      } else if (mAct > 16.5 && mAct < 17.5) {',
+    '        // 17: Sitting comfortably on the front sandstone steps facing Casa A-Frame (gentle alternating leg swing)',
+    '        float legSw = sin(mPh * 1.75) * 0.11;',
+    '        p.yz = rotYZ(p.yz, vec2(0.195, 0.0), (1.36 + legSw) * bShinL * mb);',
+    '        p.yz = rotYZ(p.yz, vec2(0.195, 0.0), (1.36 - legSw) * bShinR * mb);',
+    '        p.yz = rotYZ(p.yz, vec2(0.460, 0.0), -0.52 * (bForeL + bForeR) * mb);',
+    '        p.yz = rotYZ(p.yz, vec2(0.340, 0.0), -1.46 * (bLegL + bLegR) * mb);',
+    '        p.yz = rotYZ(p.yz, vec2(0.558, 0.0), -0.46 * bArmAny * mb);',
+    '        p.yz = rotYZ(p.yz, vec2(0.360, 0.0), 0.09 * bUpper * mb);',
+    '        p.xz = rot2D(p.xz, sin(mPh * 0.82) * 0.26 * bHead * mb);',
+    '        p.y -= 0.255 * mb;',
+    '        p.z += 0.035 * mb;',
     '      }',
     '    }',
     '    // === Unified Anthropode Yoga & Dance Retarget (100% rigid boneId hierarchy for ALL 76 poses!) ===',
@@ -12758,35 +16459,46 @@
     '    float kneeBendZ = crouch * (smoothstep(0.04, 0.21, p.y) - smoothstep(0.21, 0.35, p.y));',
     '    p.z -= 0.082 * kneeBendZ;',
     '    p.z -= 0.062 * crouch * smoothstep(0.34, 0.88, p.y);',
-    '    // 3) Mid-air rigid hip/knee articulation (preserves shin/thigh length cleanly!)',
+    '    // 3) Mid-air rigid hip/knee articulation (preserves shin/thigh length cleanly; trailing tucked pose during cape glide!)',
     '    float legLead = sideSign > 0.0 ? 1.0 : 0.45;',
-    '    float thighAng = (launch * 0.46 + apex * 0.62 - fall * 0.16) * legLead;',
+    '    float thighAng = mix((launch * 0.46 + apex * 0.62 - fall * 0.16) * legLead, -0.34, glideB);',
     '    if (legHip > 0.001 && abs(thighAng) > 0.001) {',
     '      float hp = p.y - 0.33;',
     '      float ca = cos(thighAng * legHip), sa = sin(thighAng * legHip);',
     '      p.yz = vec2(0.33 + hp * ca - p.z * sa, hp * sa + p.z * ca);',
     '    }',
-    '    float kneeAng = (launch * 0.52 + apex * 0.85 + fall * 0.18) * legLead;',
+    '    float kneeAng = mix((launch * 0.52 + apex * 0.85 + fall * 0.18) * legLead, 0.68, glideB);',
     '    if (shinMask > 0.001 && abs(kneeAng) > 0.001) {',
     '      float kp = p.y - 0.195;',
     '      float kc = cos(-kneeAng * shinMask), ks = sin(-kneeAng * shinMask);',
     '      p.yz = vec2(0.195 + kp * kc - p.z * ks, kp * ks + p.z * kc);',
     '    }',
-    '    // 4) Rigid shoulder rotation so arms NEVER flatten or shrink in mid-air!',
+    '    // 4) Rigid shoulder rotation so arms NEVER flatten or shrink (outstretched airplane glide during hover cape!)',
     '    if (armMask > 0.001 && poseLock < 0.1) {',
     '      vec2 sh = vec2(sideSign * 0.104, 0.558);',
     '      vec2 rXY = p.xy - sh;',
-    '      float flareAng = sideSign * (crouch * 0.28 + launch * 0.72 + apex * 1.12 + fall * 0.96) * armMask;',
+    '      float flareAng = sideSign * mix(crouch * 0.28 + launch * 0.72 + apex * 1.12 + fall * 0.96, 1.48, glideB) * armMask;',
     '      float fc = cos(flareAng), fs = sin(flareAng);',
     '      p.xy = sh + vec2(rXY.x * fc - rXY.y * fs, rXY.x * fs + rXY.y * fc);',
     '      vec2 rYZ = vec2(p.y - sh.y, p.z);',
-    '      float pitchAng = (crouch * -0.45 + launch * 0.65 + apex * 0.25 - fall * 0.18) * armMask;',
+    '      float pitchAng = mix(crouch * -0.45 + launch * 0.65 + apex * 0.25 - fall * 0.18, 0.24, glideB) * armMask;',
     '      float pc = cos(pitchAng), ps = sin(pitchAng);',
     '      p.yz = vec2(sh.y + rYZ.x * pc - rYZ.y * ps, rYZ.x * ps + rYZ.y * pc);',
     '    }',
-    '    // Subtle joyful forward pitch on launch & tuck',
-    '    float airLean = (launch * 0.048 + apex * 0.032 - fall * 0.022);',
+    '    // Subtle joyful forward pitch on launch, tuck & hovering cape glide + aerodynamic swoop/bank!',
+    '    float airLean = mix(launch * 0.048 + apex * 0.032 - fall * 0.022, 0.145 + 0.015 * sin(capePh * 0.5), glideB);',
     '    p.z -= airLean * smoothstep(0.32, 0.88, p.y);',
+    '    if (glideB > 0.005) {',
+    '      p.yz = rotYZ(p.yz, vec2(0.46, 0.0), -clamp(uTopo.x, -0.55, 0.55) * glideB);',
+    '      p.xy = rot2D(p.xy - vec2(0.0, 0.46), clamp(uTopo.y, -0.68, 0.68) * glideB) + vec2(0.0, 0.46);',
+    '    }',
+    '    // Strict zero-floor-penetration guard: grounded shoe soles NEVER dip below y = 0.0 (preserving mAct 17 stair-sit leg swing!)',
+    '    if (air < 0.02 && !(mb > 0.01 && mAct > 16.5 && mAct < 17.5)) p.y = max(0.0, p.y);',
+    '  } else if (uOrigin.w == 1.0) {',
+    '    if (abs(uTopo.x) + abs(uTopo.y) > 0.001) {',
+    '      p.yz = rotYZ(p.yz, vec2(0.0, 0.0), -clamp(uTopo.x, -0.65, 0.65));',
+    '      p.xy = rot2D(p.xy, clamp(uTopo.y, -0.75, 0.75));',
+    '    }',
     '  } else if (uOrigin.w == 8.0) {',
     '    // === Ant (Hexapod) Tripod Gait + Idles (18..22) + Anthropode Yoga/Dance Mirror ===',
     '    float mb = clamp(uMotion.y, 0.0, 1.0);',
@@ -12876,7 +16588,7 @@
     '  vColor = aColor;',
     '  vMatFlag = aMatFlag;',
     '  float boneId = 0.0;',
-    '  if (aMatFlag <= -10.5 && aMatFlag >= -20.5) {',
+    '  if (aMatFlag <= -10.5 && aMatFlag >= -21.5) {',
     '    boneId = floor(-aMatFlag - 9.5);',
     '    vMatFlag = -1.0;',
     '  } else if (aMatFlag <= -100.5 && aMatFlag >= -120.5) {',
@@ -12958,6 +16670,32 @@
     'uniform float uTwilightGlow;',
     'uniform float uNightBlend;',
     'uniform float uTime;',
+    'uniform vec4 uFlashlightPos;',
+    'uniform vec4 uFlashlightDir;',
+    'uniform vec3 uFlashlightCone;',
+    'vec3 applyExplorerOptics(vec3 col, highp vec3 wp, vec3 norm) {',
+    '  if (uFlashlightPos.w > 0.001) {',
+    '    vec3 toP = wp - uFlashlightPos.xyz;',
+    '    float dist = length(toP);',
+    '    vec3 L = toP / max(dist, 0.001);',
+    '    float cAng = dot(L, uFlashlightDir.xyz);',
+    '    float spot = smoothstep(uFlashlightCone.x, uFlashlightCone.y, cAng);',
+    '    float hot = smoothstep(mix(uFlashlightCone.x, uFlashlightCone.y, 0.52), 0.9985, cAng) * 0.52;',
+    '    float rangeM = max(8.0, uFlashlightDir.w);',
+    '    float atten = (1.0 - smoothstep(rangeM * 0.36, rangeM, dist)) / (1.0 + 0.022 * dist * dist * (24.0 / rangeM));',
+    '    float ndl = 0.36 + 0.64 * max(dot(normalize(norm), -L), 0.0);',
+    '    vec3 beamTint = uFlashlightCone.z > 0.5 ? vec3(0.56, 1.0, 0.72) : vec3(1.0, 0.95, 0.82);',
+    '    col += (col * 2.45 + vec3(0.058, 0.054, 0.046)) * beamTint * (spot + hot) * atten * ndl * uFlashlightPos.w;',
+    '  }',
+    '  if (uFlashlightCone.z > 0.5) {',
+    '    vec3 boosted = col * (1.55 + 3.45 * uNightBlend) + vec3(0.018, 0.034, 0.022) * uNightBlend;',
+    '    float lum = dot(boosted, vec3(0.299, 0.587, 0.114));',
+    '    float lift = pow(clamp(lum * 1.48, 0.0, 1.0), 0.70);',
+    '    float scan = 0.95 + 0.05 * sin(gl_FragCoord.y * 1.35);',
+    '    col = mix(col, vec3(lift * 0.22, lift * 0.96, lift * 0.42) * scan, 0.88);',
+    '  }',
+    '  return col;',
+    '}',
     'void main() {',
     '  if (uCutaway.w > 0.5 && vWorldPos.y > uCutaway.z) {',
     '    vec2 dCut = vWorldPos.xz - uCutaway.xy;',
@@ -12988,7 +16726,7 @@
     '    }',
     '    vec3 daySky = mix(vec3(0.66,0.71,0.74), uSkyMid * 0.90 + vec3(0.12,0.04,0.03), uTwilightGlow * 0.44);',
     '    vec3 sky = mix(daySky, vec3(0.12,0.17,0.29), uNightBlend * (1.0 - uTwilightGlow * 0.45));',
-    '    gl_FragColor = vec4(diffuse * light * (sky + (0.16 + exposure * 0.57) * uSunColor), 1.0);',
+    '    gl_FragColor = vec4(applyExplorerOptics(diffuse * light * (sky + (0.16 + exposure * 0.57) * uSunColor), vWorldPos, vNormal), 1.0);',
     '    return;',
     '  }',
     '  if (vMatFlag > 4.5 && vMatFlag < 6.5) {',
@@ -12997,7 +16735,7 @@
     '    highp float fleck = sin(28.0*p.x + 14.0*p.y) + sin(26.0*p.z - 23.0*p.y + grain*0.42);',
     '    float tone = vMatFlag > 5.5 ? 0.80 + 0.32*smoothstep(-0.25,0.05,fleck) : 0.93 + 0.13*grain;',
     '    float lit = max(dot(normalize(vNormal), uSunDir), 0.0);',
-    '    gl_FragColor = vec4(vColor.rgb * tone * (0.58 - 0.44*uNightBlend + lit*uSunColor*0.72), 1.0);',
+    '    gl_FragColor = vec4(applyExplorerOptics(vColor.rgb * tone * (0.58 - 0.44*uNightBlend + lit*uSunColor*0.72), vWorldPos, vNormal), 1.0);',
     '    return;',
     '  }',
     // Stone materials share one mipmapped texture. Noise coordinates include
@@ -13110,9 +16848,9 @@
     '        vec3 sunsetRefl = mix(mix(uSkyBg, uSkyMid, 0.65), mix(uSkyHorizon, uSunGlow, 0.35), reflSun * 0.78 + 0.18 * (0.5 + 0.5 * w1));',
     '        vec3 skyRefl = mix(baseSkyRefl, sunsetRefl * (0.94 + 0.10 * w2), uTwilightGlow * 0.88);',
     '        float reflGlint = pow(max(0.0, dot(rh, sh)), 18.0) * (0.28 + 0.22 * w1) * uTwilightGlow;',
-    '        rock = mix(rock * (1.0 + 0.05 * w1 + 0.03 * w2 + 0.12 * rip), skyRefl, clamp(fres * 0.62 + 0.12 + uTwilightGlow * 0.18, 0.0, 0.86)) + uSunGlow * reflGlint;',
+    '        rock = mix(rock * (1.0 + 0.05 * w1 + 0.03 * w2 + 0.12 * rip), skyRefl, clamp(fres * 0.42 + 0.03 + uTwilightGlow * 0.16, 0.0, 0.68)) + uSunGlow * reflGlint;',
     '        grain = 0.06 * rip;',
-    '      } else {',
+    '      } else if (vMatFlag < 33.5) {',
     // 33: Surrounding Atlantic Forest canopy & rolling hillside pastures
     '        float hillsM = texture2D(uStone, vWorldPos.xz / 72.0).a - 0.5;',
     '        float crownN = texture2D(uStone, vWorldPos.xz / 11.5).a - 0.5;',
@@ -13125,6 +16863,53 @@
     '          rock = rock * (1.0 + 0.24 * hillsM + contourRow);',
     '          grain = 0.24 * leafN + 0.16 * crownN;',
     '        }',
+    '      } else if (vMatFlag < 34.5) {',
+    // 34: Silky churning white-water waterfall foam (smooth multi-scale noise — zero pixel steps or candy stripes!)
+    '        float uF = vWorldPos.z * 2.4;',
+    '        float vF = vWorldPos.y * 0.78 + uTime * 2.6;',
+    '        float nA = (texture2D(uStone, vec2(uF * 0.42, vF * 0.24)).a - 0.5) * 3.8 + 0.5;',
+    '        float nB = (texture2D(uStone, vec2(uF * 0.95 + 0.37, vF * 0.58 - uTime * 0.14)).a - 0.5) * 3.8 + 0.5;',
+    '        float nC = (texture2D(uStone, vec2(uF * 2.15 - 0.21, vF * 1.15 + 0.63)).a - 0.5) * 3.6 + 0.5;',
+    '        float drop = clamp(nA * 0.42 + nB * 0.34 + nC * 0.24, 0.0, 1.0);',
+    '        float lace = smoothstep(0.18, 0.78, drop);',
+    '        float isSplash = smoothstep(0.55, 0.92, max(n.y, 0.0));',
+    '        float spNoise = (texture2D(uStone, vWorldPos.xz * 0.38 + vec2(uTime * 0.06, -uTime * 0.05)).a - 0.5) * 3.8 + 0.5;',
+    '        float froth = smoothstep(0.18, 0.72, spNoise * 0.62 + nB * 0.45);',
+    '        vec3 waterCore = mix(vec3(0.50, 0.64, 0.66), vec3(0.32, 0.52, 0.46), isSplash);',
+    '        vec3 foamCol = vec3(0.96, 0.99, 1.0);',
+    '        rock = mix(waterCore, foamCol, clamp(mix(lace, froth, isSplash * 0.70), 0.20, 0.96));',
+    '        grain = 0.12 * (nC - 0.5);',
+    '      } else if (vMatFlag < 35.5) {',
+    // 35: Photo-calibrated Volcanic Basalt Cliff/Shelf (organic fractured rock, white lichen, damp side moss — NO green lawn tops or fur stripes!)
+    '        float warpA = (texture2D(uStone, vWorldPos.xz / 7.5 + vec2(vWorldPos.y * 0.08, 0.0)).a - 0.5) * 2.4;',
+    '        float warpB = (texture2D(uStone, vWorldPos.xy / 3.8 + vec2(0.0, vWorldPos.z * 0.12)).a - 0.5) * 0.9;',
+    '        float bed1 = fract((vWorldPos.y + warpA) * 0.36);',
+    '        float bed2 = fract((vWorldPos.y + warpB) * 0.92);',
+    '        float vJoint = abs(texture2D(uStone, vec2((vWorldPos.x + vWorldPos.z) / 2.6, vWorldPos.y / 8.5)).a - 0.5);',
+    '        float crackH = (1.0 - smoothstep(0.0, 0.09, min(bed1, 1.0 - bed1))) * 0.28 + (1.0 - smoothstep(0.0, 0.06, min(bed2, 1.0 - bed2))) * 0.16;',
+    '        float crackV = (1.0 - smoothstep(0.0, 0.055, vJoint)) * 0.24;',
+    '        float lichen = smoothstep(0.58, 0.84, texture2D(uStone, (vWorldPos.xz + vec2(vWorldPos.y * 0.55, -vWorldPos.y * 0.35)) / 3.1).a);',
+    '        float mossN = texture2D(uStone, (vWorldPos.xz + vWorldPos.y * 0.42) / 2.9).a;',
+    '        float sideMoss = smoothstep(0.15, 0.85, 1.0 - abs(n.y)) * smoothstep(0.54, 0.84, mossN) * 0.72;',
+    '        float topMoss = smoothstep(0.65, 0.92, n.y) * smoothstep(0.76, 0.94, mossN) * 0.38;',
+    '        vec3 warmVar = mix(rock * 0.82, mix(rock, vec3(0.60, 0.40, 0.26), 0.34), smoothstep(0.28, 0.78, texture2D(uStone, vWorldPos.xz / 9.0 + vWorldPos.y * 0.12).a));',
+    '        vec3 wetDark = mix(warmVar, vec3(0.14, 0.13, 0.12), smoothstep(-25.6, -24.2, -vWorldPos.y) * 0.0);',
+    '        wetDark = mix(wetDark, vec3(0.78, 0.77, 0.71), lichen * (1.0 - sideMoss * 0.7) * 0.52);',
+    '        wetDark *= clamp(1.0 - crackH - crackV, 0.48, 1.0);',
+    '        rock = mix(wetDark, vec3(0.18, 0.38, 0.11), clamp(sideMoss + topMoss, 0.0, 0.84));',
+    '        grain = 0.38 * grit + 0.28 * detail;',
+    '      } else {',
+    // 36: Rich translucent olive-jade-emerald Waterfall Pool Water with animated caustics & sky glints
+    '        vec3 jView = normalize(uEye - vWorldPos);',
+    '        float jw1 = sin(vWorldPos.x * 0.82 + vWorldPos.z * 0.46 + uTime * 1.45);',
+    '        float jw2 = sin(vWorldPos.x * 1.45 - vWorldPos.z * 1.25 - uTime * 1.15);',
+    '        float jRip = texture2D(uStone, vWorldPos.xz / 7.5 + vec2(uTime * 0.018, -uTime * 0.012)).a - 0.5;',
+    '        float jCaust = smoothstep(0.55, 0.86, texture2D(uStone, vWorldPos.xz / 3.4 + vec2(uTime * 0.04, uTime * 0.03)).a);',
+    '        float jFres = pow(1.0 - max(dot(n, jView), 0.0), 3.2);',
+    '        vec3 jSky = mix(vec3(0.20, 0.34, 0.32), vec3(0.06, 0.10, 0.14), uNightBlend);',
+    '        float jGlint = pow(max(0.0, dot(reflect(-jView, n), normalize(uSunDir))), 34.0) * 0.65;',
+    '        rock = mix(rock * (0.86 + 0.14 * jw1 + 0.08 * jw2 + 0.18 * jRip) + vec3(0.09, 0.18, 0.14) * jCaust, jSky, clamp(jFres * 0.52, 0.0, 0.58)) + uSunGlow * jGlint;',
+    '        grain = 0.09 * jRip;',
     '      }',
     '    } else if (vMatFlag > 20.5) {',
     '      vec2 p = vec2(dot(vWorldPos.xz, vec2(-n.z,n.x)), vWorldPos.y);',
@@ -13189,12 +16974,16 @@
     '    float sky = (0.69 + 0.15*n.y) * (1.0 - 0.79*uNightBlend);',
     '    vec3 light = vec3(sky) + max(dot(n,uSunDir),0.0) * 0.51*uSunColor;',
     '    vec3 shaded = rock * (1.0 + grain) * light;',
+    // 34: self-lit aerated white-water foam (stays luminous crisp white even on shadowed cliff side!)
+    '    if (vMatFlag > 33.5 && vMatFlag < 34.5) {',
+    '      shaded = clamp(rock * (1.0 + grain * 0.6) * mix(1.06, 0.42, uNightBlend), 0.0, 1.0);',
+    '    }',
     // Subtle Santa Catarina valley aerial perspective mist for distant River & mountain ridges (>130m)
     '    float camDist = distance(uEye, vWorldPos);',
     '    float mist = smoothstep(135.0, 360.0, camDist) * 0.42;',
     '    vec3 mistCol = mix(uSkyBg * 1.08 + vec3(0.05, 0.07, 0.09), uSkyHorizon * 0.88, uTwilightGlow * 0.72);',
     '    mistCol = mix(mistCol, uSkyBg, uNightBlend * (1.0 - uTwilightGlow * 0.65));',
-    '    gl_FragColor = vec4(mix(shaded, mistCol, mist), vColor.a);',
+    '    gl_FragColor = vec4(applyExplorerOptics(mix(shaded, mistCol, mist), vWorldPos, n), vColor.a);',
     '    return;',
     '  }',
     '  if (vMatFlag > 2.5) {',
@@ -13203,7 +16992,7 @@
     '  }',
     '  if (vMatFlag > 1.5 && vMatFlag < 2.5) {',
     '    vec3 glow = vColor.rgb * (1.05 + 0.25 * uNightBlend);',
-    '    gl_FragColor = vec4(glow, vColor.a);',
+    '    gl_FragColor = vec4(applyExplorerOptics(glow, vWorldPos, vNormal), vColor.a);',
     '    return;',
     '  }',
     '  vec3 n = normalize(vNormal);',
@@ -13230,7 +17019,7 @@
     '  }',
     '  vec3 dayHemi = mix(vec3(0.88, 0.93, 1.0), mix(uSkyMid, uSkyHorizon, 0.35), uTwilightGlow * 0.42);',
     '  vec3 lit = baseCol * (hemi * mix(dayHemi, vec3(0.32, 0.38, 0.58), uNightBlend * (1.0 - uTwilightGlow * 0.42)) + stepped * uSunColor) + rimAdd;',
-    '  gl_FragColor = vec4(lit, vColor.a);',
+    '  gl_FragColor = vec4(applyExplorerOptics(lit, vWorldPos, n), vColor.a);',
     '}'
   ].join('\n');
 
@@ -13445,8 +17234,8 @@
       gl.uniform1i(gl.getUniformLocation(triProg, 'uStone'), 1);
       gl.activeTexture(gl.TEXTURE0);
       lineProg = createProgram(gl, LINE_VERT_SRC, LINE_FRAG_SRC);
-      triLoc = locations(triProg, 'aPos aNormal aColor aMatFlag uViewProj uEye uInspect uCutaway uCutawayShape uSunDir uSunColor uSkyBg uSkyMid uSkyHorizon uSunGlow uTwilightGlow uNightBlend uTime uHeartbeat uOrigin uPose uAction uJump uTopo uMotion uYogaA uYogaB uYogaC uYogaD');
-      lineLoc = locations(lineProg, 'aPos aColor uViewProj uCutaway uCutawayShape uOrigin uPose uAction uJump uTopo uMotion uYogaA uYogaB uYogaC uYogaD');
+      triLoc = locations(triProg, 'aPos aNormal aColor aMatFlag uViewProj uEye uInspect uCutaway uCutawayShape uSunDir uSunColor uSkyBg uSkyMid uSkyHorizon uSunGlow uTwilightGlow uNightBlend uTime uHeartbeat uFlashlightPos uFlashlightDir uFlashlightCone uOrigin uPose uAction uJump uTopo uMoveExt uMotion uYogaA uYogaB uYogaC uYogaD');
+      lineLoc = locations(lineProg, 'aPos aColor uViewProj uCutaway uCutawayShape uOrigin uPose uAction uJump uTopo uMoveExt uMotion uYogaA uYogaB uYogaC uYogaD');
       triBuf = gl.createBuffer();
       lineBuf = gl.createBuffer();
       gl.enable(gl.DEPTH_TEST);
@@ -13489,13 +17278,177 @@
       pitchRad: (WALK_PRESETS[0].pitchDeg * Math.PI) / 180
     };
 
+    var welcomeWalk = {
+      active: false,
+      elapsedSec: 0,
+      holdSec: 0.95,
+      walkSec: 5.2,
+      waypoints: [
+        { x: 94.78, z: 40.38, yawDeg: 8.5, pitchDeg: -8.5 },
+        { x: 95.02, z: 38.95, yawDeg: 7.5, pitchDeg: -7.0 },
+        { x: 95.44, z: 37.25, yawDeg: 5.5, pitchDeg: -4.8 },
+        { x: 95.24, z: 34.45, yawDeg: 2.5, pitchDeg: -2.2 }
+      ]
+    };
+
     // Optional organism-perspective override for Paradise Explorer shapeshifting
     var creatureProfile = null;
     var creatureEyeY = null;
     var creatureWalkPhase = 0;
     var creatureJumpY = 0;
     var creatureJumpVy = 0;
-    var explorerJumpAnim = { airBlend: 0, windupSec: 0, windupVy: 0, landPulse: 0, stretchPulse: 0, hopCooldown: 0 };
+    var lastSaltoCueKey = '';
+    var safeTrail = [];
+    var lastPreFlightPose = null;
+    var wasAirborneForRespawn = false;
+    var hazardRespawnCooldownSec = 0;
+    var hazardFlashSec = 0;
+    var hazardFlashMsg = '';
+    function cloneWalkPose() {
+      return {
+        x: walkState.x,
+        z: walkState.z,
+        floorLevel: walkState.floorLevel || 0,
+        yawRad: walkState.yawRad || 0,
+        pitchRad: walkState.pitchRad || 0
+      };
+    }
+    function recordSafeCheckpoint(isAirborneNow) {
+      var inHazNow = evaluateExplorerWaterHazard(walkState.x, walkState.z, { ignoreAltitude: true, inKayak: kayakState.active }).lethal;
+      if (!isAirborneNow) {
+        if (!inHazNow) {
+          var lastPt = safeTrail.length ? safeTrail[safeTrail.length - 1] : null;
+          if (!lastPt || Math.hypot(walkState.x - lastPt.x, walkState.z - lastPt.z) >= 1.2 || lastPt.floorLevel !== (walkState.floorLevel || 0)) {
+            safeTrail.push(cloneWalkPose());
+            if (safeTrail.length > 16) safeTrail.shift();
+          }
+        }
+        if (wasAirborneForRespawn) lastPreFlightPose = null;
+      } else if (!wasAirborneForRespawn && !lastPreFlightPose) {
+        lastPreFlightPose = (!inHazNow)
+          ? cloneWalkPose()
+          : (safeTrail.length ? Object.assign({}, safeTrail[safeTrail.length - 1]) : null);
+      }
+      wasAirborneForRespawn = Boolean(isAirborneNow);
+    }
+    function pickSafeRespawnPose(fromFlight) {
+      if (fromFlight && lastPreFlightPose) {
+        return Object.assign({}, lastPreFlightPose);
+      }
+      if (safeTrail.length) {
+        // Walk backward to land ~3.0..6.0 m before the deadly pothole or deep water (never right on its rim!)
+        for (var si = safeTrail.length - 1; si >= 0; si--) {
+          var cand = safeTrail[si];
+          var dBack = Math.hypot(walkState.x - cand.x, walkState.z - cand.z);
+          if (dBack >= 3.0 && !evaluateExplorerWaterHazard(cand.x, cand.z, { ignoreAltitude: true }).lethal) {
+            return Object.assign({}, cand);
+          }
+        }
+        return Object.assign({}, safeTrail[0]);
+      }
+      return { x: -296.0, z: -86.5, floorLevel: 0, yawRad: -Math.PI * 0.5, pitchRad: -0.12 };
+    }
+    function checkMarmitasHazardRespawn() {
+      if (cameraMode !== 'walk' || kayakState.active || hazardRespawnCooldownSec > 0) return false;
+      var isFlyerNow = Boolean(creatureProfile && creatureProfile.canFly);
+      var isExplorer = Boolean(creatureProfile && creatureProfile.id === 'explorer');
+      var isAirNow = Boolean(isFlyerNow || hoverCapeState.active || creatureJumpY > 0.28);
+      var hazOpts = { altitudeM: creatureJumpY, maxLethalAltM: isAirNow ? 0.60 : 0.90, inKayak: kayakState.active };
+      var haz = (isExplorer || !creatureProfile) ? evaluateExplorerWaterHazard(walkState.x, walkState.z, hazOpts) : evaluateMarmitasHazard(walkState.x, walkState.z, hazOpts);
+      if (!haz.lethal) return false;
+      var fromFlight = Boolean(isFlyerNow || hoverCapeState.active || (wasAirborneForRespawn && lastPreFlightPose));
+      var targetPose = pickSafeRespawnPose(fromFlight);
+      walkState.x = targetPose.x;
+      walkState.z = targetPose.z;
+      walkState.floorLevel = targetPose.floorLevel || 0;
+      if (Number.isFinite(targetPose.yawRad)) walkState.yawRad = targetPose.yawRad;
+      if (Number.isFinite(targetPose.pitchRad)) walkState.pitchRad = targetPose.pitchRad;
+      creatureJumpY = 0;
+      creatureJumpVy = 0;
+      creatureClimbY = 0;
+      hoverCapeState.active = false;
+      hoverCapeState.glideBlend = 0;
+      walkGroundYSmoothed = null;
+      droneCamY = null;
+      wasAirborneForRespawn = false;
+      lastPreFlightPose = null;
+      hazardRespawnCooldownSec = 0.85;
+      hazardFlashSec = 1.35;
+      if (haz.kind === 'pothole') {
+        hazardFlashMsg = fromFlight
+          ? ('⚠️ ' + haz.labelPt + ' é mortal! Voltou ao último ponto antes do voo.')
+          : ('⚠️ ' + haz.labelPt + ' é mortal! Voltou ao último passo seguro.');
+      } else {
+        hazardFlashMsg = fromFlight
+          ? ('🌊 Sem nado em ' + haz.labelPt + '! Voltou ao último ponto antes do voo.')
+          : ('🌊 Sem nado em ' + haz.labelPt + '! Voltou ao último passo seguro.');
+      }
+      lastSaltoCueKey = '';
+      sceneChanged = true;
+      onStatusAnnounce(hazardFlashMsg);
+      return true;
+    }
+    var kayakState = {
+      active: false,
+      x: 56.0,
+      z: -36.5,
+      yawRad: -Math.PI * 0.5,
+      speed: 0,
+      paddlePhase: 0
+    };
+    var explorerJumpAnim = { airBlend: 0, windupSec: 0, windupVy: 0, landPulse: 0, stretchPulse: 0, stepDownDip: 0, hopCooldown: 0 };
+    var sprintTapState = { active: false, lastWDownMs: -99999, wHeld: false, upHeld: false };
+    var hoverCapeState = { active: false, energy: 1.0, maxDurationSec: 3.6, rechargeRate: 0.9, glideBlend: 0, wavePhase: 0, swoopEnergy: 0 };
+    var flightPhys = {
+      vx: 0, vy: 0, vz: 0,
+      swoopBoost: 0,
+      bankRad: 0,
+      pitchRad: 0,
+      bounceVx: 0, bounceVy: 0, bounceVz: 0,
+      bounceCooldownSec: 0,
+      bounceRollImpulse: 0,
+      lastYawRad: null
+    };
+    var walkerBounceVel = { vx: 0, vz: 0, cooldownSec: 0, rollImpulse: 0, lastHitKind: 'none' };
+    var currentStepVelocity = { vx: 0, vy: 0, vz: 0, isSprinting: false };
+    function resetFlightAndBounceState() {
+      flightPhys.vx = 0; flightPhys.vy = 0; flightPhys.vz = 0;
+      flightPhys.swoopBoost = 0; flightPhys.bankRad = 0; flightPhys.pitchRad = 0;
+      flightPhys.bounceVx = 0; flightPhys.bounceVy = 0; flightPhys.bounceVz = 0;
+      flightPhys.bounceCooldownSec = 0; flightPhys.bounceRollImpulse = 0; flightPhys.lastYawRad = null;
+      walkerBounceVel.vx = 0; walkerBounceVel.vz = 0; walkerBounceVel.cooldownSec = 0; walkerBounceVel.rollImpulse = 0;
+      hoverCapeState.swoopEnergy = 0;
+    }
+    var explorerRunBlend = 0;
+    var explorerEdgeBlend = 0;
+    var lastStepDtSec = 1 / 60;
+    var lastTraversalBroadcastKey = '';
+    function getTraversalState() {
+      var mode = hoverCapeState.active ? 'glide'
+        : (creatureJumpY > 0.10 || creatureJumpVy < -0.35) ? 'fall'
+          : (explorerRunBlend > 0.35) ? 'run' : 'walk';
+      return {
+        mode: mode,
+        sprinting: explorerRunBlend > 0.35,
+        runBlend: Math.round(explorerRunBlend * 100) / 100,
+        gliding: hoverCapeState.active,
+        glideEnergy: Math.round(hoverCapeState.energy * 100) / 100,
+        airborne: creatureJumpY > 0.08 || creatureJumpVy > 0.25 || explorerJumpAnim.windupSec > 0,
+        nearEdge: Boolean(explorerTopo.nearEdge),
+        steepEdge: Boolean(explorerTopo.steepEdge),
+        dropM: explorerTopo.dropM || 0,
+        jumpY: Math.round(creatureJumpY * 100) / 100
+      };
+    }
+    function notifyTraversalState(capeDeployedNow) {
+      if (typeof window === 'undefined' || !window.dispatchEvent) return;
+      var st = getTraversalState();
+      var key = st.mode + '|' + (st.nearEdge ? '1' : '0') + '|' + (st.airborne ? '1' : '0') + '|' + (st.glideEnergy > 0.12 ? '1' : '0');
+      if (!capeDeployedNow && key === lastTraversalBroadcastKey) return;
+      lastTraversalBroadcastKey = key;
+      st.capeDeployed = Boolean(capeDeployedNow);
+      window.dispatchEvent(new CustomEvent('paraiso:traversal-state', { detail: st }));
+    }
     var explorerTopo = {
       surface: 'grass', // 'path' | 'deck' | 'stairs' | 'grass' | 'slope'
       onPath: 0,
@@ -13526,22 +17479,10 @@
     }
 
     function classifyTopologySurface(wx, wz, fl, slopeAbs) {
-      if (fl > 0) return { kind: 'deck', onPath: 1 };
-      if (evaluateStoneCarRampSurfaceY(wx, wz) !== null) return { kind: 'stairs', onPath: 1 };
-      if (isNearStoneWalkway(wx, wz, 0.78)) return { kind: 'path', onPath: 1 };
-      if ((wx >= 101.6 && wx <= 107.85 && wz >= 5.3 && wz <= 20.75) ||
-          Math.hypot(wx - 100.15, wz - 18.85) <= 1.92 ||
-          Math.hypot(wx - 66.00, wz - 22.55) <= 2.30) {
-        return { kind: 'deck', onPath: 1 };
-      }
-      var shopT = buildingLocal(SCANNED_ATELIE, wx, wz);
-      if ((shopT.x >= -3.72 && shopT.x <= 4.88 && Math.abs(shopT.z) <= 3.88) ||
-          (shopT.x >= -6.28 && shopT.x < -3.72 && shopT.z >= -3.62 && shopT.z <= 0.12)) {
-        return { kind: 'deck', onPath: 1 };
-      }
-      var cotT = buildingLocal(SCANNED_EXTERIOR_ZONES.casinha, wx, wz);
-      if (insideCasinha(cotT) || (cotT.x >= -5.85 && cotT.x < -4.10 && Math.abs(cotT.z) <= 3.85)) {
-        return { kind: 'deck', onPath: 1 };
+      var surfEval = evaluateSurfaceAt(wx, wz, fl, { bodyRadius: 0.18, rawFloat: true });
+      if (surfEval.inWater || surfEval.surfaceKind === 'water') return { kind: 'water', onPath: 0 };
+      if (surfEval.surfaceKind && surfEval.surfaceKind !== 'grass') {
+        return { kind: surfEval.surfaceKind, onPath: surfEval.onPath ? 1 : 0 };
       }
       if (slopeAbs > 0.14) return { kind: 'slope', onPath: 0 };
       return { kind: 'grass', onPath: 0 };
@@ -13592,20 +17533,62 @@
       startZ: 10.65,
       destX: 84.5,
       destZ: 25.0,
+      spline: null,
       progress: 0,
       durationSec: 5.5,
       lookOffsetRad: 0,
       headingRad: 0,
       arrived: false
     };
-    var mayaSummon = { active: false, arrived: false, headNodSec: 0 };
+    var mayaSummon = { active: false, arrived: false, headNodSec: 0, waypoints: null, wpIdx: 1, targetX: 0, targetZ: 0 };
+    var cachedDogObstaclesMesh = null;
+    var cachedDogObstaclesList = null;
+    function getDogObstacleList() {
+      if (cachedDogObstaclesList && cachedDogObstaclesMesh === meshCache) return cachedDogObstaclesList;
+      var base = (wildlife && Array.isArray(wildlife.PARAISO_DOG_OBSTACLES)) ? wildlife.PARAISO_DOG_OBSTACLES.slice() : [];
+      if (meshCache && Array.isArray(meshCache.pickTargets)) {
+        for (var i = 0; i < meshCache.pickTargets.length; i++) {
+          var t = meshCache.pickTargets[i];
+          if (t && t.type === 'plant' && Number.isFinite(t.x) && Number.isFinite(t.z)) {
+            base.push({ id: 'tree-' + i, type: 'circle', cx: t.x, cz: t.z, r: 0.20 });
+          }
+        }
+      }
+      cachedDogObstaclesMesh = meshCache;
+      cachedDogObstaclesList = base;
+      return base;
+    }
+    function sampleMayaRidePose(u) {
+      var sp = mayaRide.spline;
+      if (sp && sp.xs && sp.xs.length > 1) {
+        var nSeg = sp.xs.length - 1;
+        var pos = clamp(u, 0, 1) * nSeg;
+        var k = Math.min(nSeg - 1, Math.floor(pos));
+        var frac = pos - k;
+        var x = lerp(sp.xs[k], sp.xs[k + 1], frac);
+        var z = lerp(sp.zs[k], sp.zs[k + 1], frac);
+        var yaw = mayaRide.headingRad;
+        if (sp.yaws && sp.yaws.length) {
+          var kNext = Math.min(sp.yaws.length - 1, k + 1);
+          var y0 = sp.yaws[k], y1 = sp.yaws[kNext];
+          var dy = Math.atan2(Math.sin(y1 - y0), Math.cos(y1 - y0));
+          yaw = y0 + dy * frac;
+        }
+        return { x: x, z: z, yaw: yaw };
+      }
+      return {
+        x: mayaRide.startX + (mayaRide.destX - mayaRide.startX) * u,
+        z: mayaRide.startZ + (mayaRide.destZ - mayaRide.startZ) * u,
+        yaw: mayaRide.headingRad
+      };
+    }
     var mayaIdleModes = ['downdog', 'sniff', 'wag', 'roll', 'bark', 'circle', 'scratch', 'updog', 'rest'];
     var mayaIdleIdx = 0;
     var mayaIdleTimer = 0;
     var mayaLastActivity = '';
     var motionState = {
       maya: { actionId: 'downdog', overrideId: '', overrideSec: 0, blend: 0, phase: 0, circleAnchorX: null, circleAnchorZ: null, circleBaseYaw: 0, circleAngle: 0, barkEventCount: 0, barkPulseTimer: 0 },
-      kid: { actionId: 'look-around', overrideId: '', overrideSec: 0, idleIdx: 0, idleTimer: 0, blend: 0, phase: 0 },
+      kid: { actionId: 'look-around', overrideId: '', overrideSec: 0, idleIdx: 0, idleTimer: 0, blend: 0, phase: 0, seatedOnStairs: false },
       ant: { actionId: 'antenna-scan', overrideId: '', overrideSec: 0, idleIdx: 0, idleTimer: 0, blend: 0, phase: 0 },
       mirror: { active: false, species: 'all', poseObj: null, allPoses: null, blend: 0, frames: { explorer: null, dog: null, ant: null } },
       dance: { active: false, id: '', timeSec: 0, blend: 0 }
@@ -13639,14 +17622,69 @@
       var ms = motionState.mirror.species || 'all';
       return ms === 'all' || ms === sp || (ms === 'maya' && sp === 'dog');
     }
-    var thirdPersonMode = false;
+    var thirdPersonMode = true;
     var explorerOutfit = 'bear-jacket';
     var playerBodyYaw = null;
     var droneCamY = null;
     var walkGroundYSmoothed = null;
     var showConstellations = false;
     var opticalZoom = 1.0;
+    var opticsLockedHalfH = null;
     var opticsTargetLockId = '';
+    var headlampEnabled = false;
+    var opticsLightMode = 'off'; // 'off' | 'torch' | 'nightvision'
+
+    function computeActiveFlashlightUniforms(cam, sun) {
+      var nightK = (sun && Number.isFinite(sun.nightBlend)) ? sun.nightBlend : 0;
+      var inOptics = opticalZoom > 1.05;
+      var nvOn = inOptics && opticsLightMode === 'nightvision';
+      var torchOn = inOptics && opticsLightMode === 'torch';
+      var fDx = cam.target[0] - cam.eye[0], fDy = cam.target[1] - cam.eye[1], fDz = cam.target[2] - cam.eye[2];
+      var fLen = Math.hypot(fDx, fDy, fDz) || 1;
+      fDx /= fLen; fDy /= fLen; fDz /= fLen;
+      if (torchOn || nvOn) {
+        return {
+          pos: [cam.eye[0], cam.eye[1], cam.eye[2], torchOn ? (0.95 + 0.85 * nightK) : (0.55 + 0.50 * nightK)],
+          dir: [fDx, fDy, fDz, torchOn ? 78.0 : 88.0],
+          cone: [torchOn ? 0.915 : 0.835, torchOn ? 0.986 : 0.960, nvOn ? 1.0 : 0.0]
+        };
+      }
+      if (headlampEnabled && cameraMode === 'walk') {
+        var cid = (creatureProfile && creatureProfile.id) || 'explorer';
+        var bx = cam.eye[0], by = cam.eye[1] + 0.05, bz = cam.eye[2];
+        var bDx = fDx, bDy = fDy, bDz = fDz;
+        if (thirdPersonMode && cid === 'explorer') {
+          var pG = walkGroundYSmoothed !== null ? walkGroundYSmoothed : resolveWalkerFloorY(walkState.x, walkState.z);
+          var sc = clamp(Number(creatureProfile && creatureProfile.modelScale) || 1.0, 0.5, 4.0);
+          var headH = (motionState.kid.seatedOnStairs ? 0.58 : 0.82) * sc;
+          var hYaw = playerBodyYaw !== null ? playerBodyYaw : walkState.yawRad;
+          // Blend head yaw toward camera look yaw so turning the camera sweeps the headlamp naturally ahead!
+          var lookFx = Math.sin(walkState.yawRad), lookFz = -Math.cos(walkState.yawRad);
+          var bodyFx = Math.sin(hYaw), bodyFz = -Math.cos(hYaw);
+          var mixFx = bodyFx * 0.35 + lookFx * 0.65, mixFz = bodyFz * 0.35 + lookFz * 0.65;
+          var mHoriz = Math.hypot(mixFx, mixFz) || 1;
+          mixFx /= mHoriz; mixFz /= mHoriz;
+          bx = walkState.x + mixFx * 0.13 * sc;
+          by = pG + creatureClimbY + creatureJumpY + headH;
+          bz = walkState.z + mixFz * 0.13 * sc;
+          var pitchAim = clamp(walkState.pitchRad - 0.06, -0.85, 0.65);
+          var cosPA = Math.cos(pitchAim);
+          bDx = mixFx * cosPA;
+          bDy = Math.sin(pitchAim);
+          bDz = mixFz * cosPA;
+        }
+        return {
+          pos: [bx, by, bz, 0.72 + 0.92 * nightK],
+          dir: [bDx, bDy, bDz, 28.0],
+          cone: [0.76, 0.955, 0.0]
+        };
+      }
+      return {
+        pos: [0, 0, 0, 0],
+        dir: [0, 0, -1, 24.0],
+        cone: [0.80, 0.95, 0.0]
+      };
+    }
     var suppressedHudTargetId = '';
     var perchRestActive = false;
     var cutawayFloorMode = 'auto'; // 'auto' | 'roof' | 'loft' | 'main' | 'porao'
@@ -13659,7 +17697,8 @@
       var off = { cut: [HOUSE_ORIGIN_X, HOUSE_ORIGIN_Z, 99.0, 0.0], shape: [1.0, 0.0, 0.0, 0.0], kind: 'none', hideLoftStairs: false };
       if (cameraMode !== 'isometric' || cutawayFloorMode === 'roof') return off;
       var tx = isoState.targetX, tz = isoState.targetZ;
-      var effHalfH = isoState.orthoHalfH / Math.max(1.0, opticalZoom);
+      // Never divide by opticalZoom: activating or zooming Binoculars in Diorama MUST preserve the exact active floor cutaway (e.g. 2º Andar / Loft)!
+      var effHalfH = (opticalZoom > 1.05 && opticsLockedHalfH !== null) ? opticsLockedHalfH : isoState.orthoHalfH;
       var forced = cutawayFloorMode !== 'auto';
 
       // Candidate covered structures in Diorama mode: Casa A-Frame, Ateliê, Casinha, Domo 6m, and Domo das Telhas Antigas 5m!
@@ -13689,7 +17728,8 @@
         else if (cutawayFloorMode === 'main') hCutY = 7.10;
         else if (cutawayFloorMode === 'loft') hCutY = 9.35;
         else {
-          hCutY = effHalfH >= 11.5 ? 9.35 : (effHalfH >= 6.2 ? 7.10 : 4.85);
+          // Generous 2º Andar (Loft) inspection window (8.6m..15.5m) so zooming in doesn't prematurely drop to 1º Andar or Porão!
+          hCutY = effHalfH >= 8.6 ? 9.35 : (effHalfH >= 4.9 ? 7.10 : 4.85);
         }
         var hCenter = fromHouseLocal(0, -0.40);
         return {
@@ -13799,6 +17839,7 @@
       sunHour: 15.5,
       solarDate: '2026-12-21',
       growthYear: 2026,
+      garageProposalId: (garageProposals && garageProposals.DEFAULT_PROPOSAL_ID) || 'box-arch-tunnel',
       layerState: {},
       mobile: mobile, cull: true,
       loteManager: optLm,
@@ -13863,6 +17904,7 @@
         origX: mt.origX,
         origZ: mt.origZ,
         origRotDeg: mt.origRotDeg,
+        origPlantaId: mt.origPlantaId || '',
         isFinal: Boolean(isFinal)
       };
     }
@@ -13914,6 +17956,7 @@
         origX: curX,
         origZ: curZ,
         origRotDeg: curRot,
+        origPlantaId: (tg.bio && tg.bio.planta_id) ? String(tg.bio.planta_id) : '',
         x: curX,
         z: curZ,
         rotDeg: curRot
@@ -14011,6 +18054,7 @@
           dx: mt.type === 'structure' ? Math.round((mt.origX - mt.baseX) * 100) / 100 : 0,
           dz: mt.type === 'structure' ? Math.round((mt.origZ - mt.baseZ) * 100) / 100 : 0,
           rotDeg: mt.origRotDeg,
+          origPlantaId: mt.origPlantaId || '',
           isRevert: true
         });
         onStatusAnnounce('Movimento cancelado — ' + mt.label + ' restaurado');
@@ -14202,6 +18246,7 @@
         gl.bufferData(gl.ARRAY_BUFFER, mesh.lines, gl.STATIC_DRAW);
       }
       mesh.triangles = mesh.lines = null;
+      updateAnimals(0);
     }
 
     function failWorker() {
@@ -14219,7 +18264,7 @@
       if (!workerFailed && window.Worker && optLm === window.LoteManager) {
         try {
           if (!worker) {
-            worker = new Worker('/lote/mesh-worker.js?v=81');
+            worker = new Worker('/lote/mesh-worker.js?v=100');
             worker.onmessage = function (e) {
               building = false;
               if (!meshDirty && !contextLost) acceptWorld(e.data);
@@ -14250,9 +18295,12 @@
       return true;
     }
 
-    function matchesPlayerCreature(a, cid) {
+    function matchesPlayerCreature(a, cid, fallbackExplorer) {
       if (!a || !cid) return false;
-      if (cid === 'explorer') return a.mode === 'explorer' && a.outfit === explorerOutfit;
+      if (cid === 'explorer') {
+        if (a.mode !== 'explorer') return false;
+        return fallbackExplorer ? true : (a.outfit === explorerOutfit);
+      }
       if (cid === 'maya') return a.mode === 'dog';
       if (cid === 'ant') {
         var tg = meshCache && meshCache.pickTargets && meshCache.pickTargets[a.target];
@@ -14269,13 +18317,25 @@
     var PLAYER_YAW_OFFSET = { caterpillar: Math.PI / 2, toad: Math.PI };
 
     function updateAnimals(dt) {
+      if (!meshCache || !Array.isArray(meshCache.animals)) return;
       inspection = focusedSpecimen && focusedSpecimen.id === inspectedId ? focusedSpecimen : null;
       var curHour = (meshCache && meshCache.sun && Number.isFinite(meshCache.sun.hour)) ? meshCache.sun.hour : worldConfig.sunHour;
-      var activeCid = (thirdPersonMode && cameraMode === 'walk' && creatureProfile && !mayaRide.active) ? creatureProfile.id : null;
+      // Show active player avatar in BOTH 3rd-person walk AND Diorama/isometric views (never vanish when toggling views or rebuilding!)
+      var showPlayerMesh = Boolean(creatureProfile && !mayaRide.active && !kayakState.active && (cameraMode === 'isometric' || thirdPersonMode));
+      var activeCid = showPlayerMesh ? creatureProfile.id : null;
+      var hasExactExplorerOutfit = false;
+      if (activeCid === 'explorer') {
+        for (var ei = 0; ei < meshCache.animals.length; ei++) {
+          if (meshCache.animals[ei] && meshCache.animals[ei].mode === 'explorer' && meshCache.animals[ei].outfit === explorerOutfit) {
+            hasExactExplorerOutfit = true;
+            break;
+          }
+        }
+      }
       var claimedPlayerMesh = false;
       for (var a of meshCache.animals) {
         if (!Number.isFinite(a.baseScale)) a.baseScale = a.scale || 1.0;
-        var isPlayerAvatar = activeCid && !claimedPlayerMesh && matchesPlayerCreature(a, activeCid);
+        var isPlayerAvatar = activeCid && !claimedPlayerMesh && matchesPlayerCreature(a, activeCid, !hasExactExplorerOutfit);
         a.isPlayerAvatar = Boolean(isPlayerAvatar);
         if (!isPlayerAvatar) {
           a.scale = a.baseScale;
@@ -14298,11 +18358,13 @@
           claimedPlayerMesh = true;
           var mScale = clamp(Number(creatureProfile && creatureProfile.modelScale) || 1.0, 0.5, 16.0);
           a.scale = a.baseScale * mScale;
-          var pGround = walkGroundYSmoothed !== null ? walkGroundYSmoothed : resolveWalkerFloorY(walkState.x, walkState.z);
+          var rawAvatarFloorY = resolveWalkerFloorY(walkState.x, walkState.z);
+          // Strict zero-penetration invariant: avatar feet NEVER sit below the solid surface rawAvatarFloorY!
+          var pGround = Math.max(rawAvatarFloorY, walkGroundYSmoothed !== null ? walkGroundYSmoothed : rawAvatarFloorY);
           var pEyeOff = Math.max(0.02, Number(creatureProfile.eyeHeightM) || 0.25);
           a.x = walkState.x;
           a.z = walkState.z;
-          a.y = pGround + creatureClimbY + creatureJumpY + (a.mode === 'bird' || a.mode === 'pollinator' ? (perchRestActive ? 0.04 : pEyeOff * 0.45) : 0);
+          a.y = pGround + creatureClimbY + Math.max(0, creatureJumpY) + (a.mode === 'bird' || a.mode === 'pollinator' ? (perchRestActive ? 0.04 : pEyeOff * 0.45) : 0);
           // Only turn player creature body when actively moving — dragging the mouse orbits around Maya freely!
           if (playerBodyYaw === null) {
             playerBodyYaw = walkState.yawRad;
@@ -14329,16 +18391,35 @@
         } else if (a.mode === 'dog' && mayaSummon.active && !mayaRide.active) {
           var dxM = walkState.x - a.x, dzM = walkState.z - a.z;
           var dM = Math.hypot(dxM, dzM);
-          var wantYaw = Math.atan2(dxM, -dzM);
-          var diffYaw = wantYaw - (a.yaw || 0);
-          while (diffYaw > Math.PI) diffYaw -= Math.PI * 2;
-          while (diffYaw < -Math.PI) diffYaw += Math.PI * 2;
-          a.yaw = (a.yaw || 0) + diffYaw * Math.min(1, dt * 8.0);
           if (mayaSummon.headNodSec > 0) mayaSummon.headNodSec = Math.max(0, mayaSummon.headNodSec - dt);
           if (dM > 1.85) {
+            if (wildlife && wildlife.contourPath) {
+              var needReplan = !mayaSummon.waypoints ||
+                Math.hypot(walkState.x - mayaSummon.targetX, walkState.z - mayaSummon.targetZ) > 0.72 ||
+                mayaSummon.wpIdx >= mayaSummon.waypoints.length;
+              if (needReplan) {
+                mayaSummon.waypoints = wildlife.contourPath({ x: a.x, z: a.z }, { x: walkState.x, z: walkState.z }, getDogObstacleList(), 0.32);
+                mayaSummon.wpIdx = mayaSummon.waypoints.length > 1 ? 1 : 0;
+                mayaSummon.targetX = walkState.x;
+                mayaSummon.targetZ = walkState.z;
+              }
+              while (mayaSummon.waypoints && mayaSummon.wpIdx < mayaSummon.waypoints.length - 1) {
+                var wpCur = mayaSummon.waypoints[mayaSummon.wpIdx];
+                if (Math.hypot(wpCur.x - a.x, wpCur.z - a.z) < 0.42) mayaSummon.wpIdx++;
+                else break;
+              }
+            }
+            var steerPt = (mayaSummon.waypoints && mayaSummon.waypoints[mayaSummon.wpIdx]) || { x: walkState.x, z: walkState.z };
+            var sDx = steerPt.x - a.x, sDz = steerPt.z - a.z;
+            var sDist = Math.hypot(sDx, sDz) || 1;
+            var wantYaw = Math.atan2(sDx, -sDz);
+            var diffYaw = wantYaw - (a.yaw || 0);
+            while (diffYaw > Math.PI) diffYaw -= Math.PI * 2;
+            while (diffYaw < -Math.PI) diffYaw += Math.PI * 2;
+            a.yaw = (a.yaw || 0) + diffYaw * Math.min(1, dt * 8.5);
             var stepM = Math.min(dM - 1.75, 4.8 * dt);
-            var rawMx = a.x + (dxM / Math.max(0.001, dM)) * stepM;
-            var rawMz = a.z + (dzM / Math.max(0.001, dM)) * stepM;
+            var rawMx = a.x + (sDx / sDist) * stepM;
+            var rawMz = a.z + (sDz / sDist) * stepM;
             var mCol = resolveAnthropodeCollisions(rawMx, rawMz, a.x, a.z, walkState.floorLevel || 0, {
               radius: 0.24,
               species: 'dog',
@@ -14353,6 +18434,12 @@
             a.activity = 'correndo até você!';
             mayaSummon.arrived = false;
           } else {
+            mayaSummon.waypoints = null;
+            var faceYaw = Math.atan2(dxM, -dzM);
+            var fDiff = faceYaw - (a.yaw || 0);
+            while (fDiff > Math.PI) fDiff -= Math.PI * 2;
+            while (fDiff < -Math.PI) fDiff += Math.PI * 2;
+            a.yaw = (a.yaw || 0) + fDiff * Math.min(1, dt * 8.0);
             a.y = resolveWalkerFloorY(a.x, a.z);
             a.effort = mayaSummon.headNodSec > 0 ? 0.55 : 0.18;
             a.activity = 'chegou e está abanando o rabo!';
@@ -14502,13 +18589,22 @@
             kSt.overrideSec = Math.max(0, kSt.overrideSec - dt);
             if (kSt.overrideSec === 0) kSt.overrideId = '';
           }
-          var kAir = creatureJumpY > 0.04;
+          var kAir = creatureJumpY > 0.04 || creatureJumpVy > 0.08 || explorerJumpAnim.windupSec > 0;
+          if (kSt.seatedOnStairs && (walking || kAir)) {
+            kSt.seatedOnStairs = false;
+            if (kSt.actionId === 'sit-stairs') kSt.actionId = 'look-around';
+          }
           var kDance = motionState.dance.active && !walking && !kAir;
           var kMirror = !kDance && motionState.mirror.active && isSpeciesMirrored('explorer') && Boolean(motionState.mirror.frames.explorer) && !walking && !kAir;
+          if ((kDance || kMirror) && kSt.seatedOnStairs) kSt.seatedOnStairs = false;
           var kIdleOk = !kDance && !kMirror && !walking && !kAir;
           if (kIdleOk) {
-            if (kSt.overrideId) {
+            if (kSt.seatedOnStairs) {
+              kSt.actionId = 'sit-stairs';
+              kSt.blend = rm ? 1.0 : Math.min(1.0, Math.max(0.88, kSt.blend) + fadeRate);
+            } else if (kSt.overrideId) {
               kSt.actionId = kSt.overrideId;
+              kSt.blend += (1.0 - kSt.blend) * fadeRate;
             } else if (!rm && mLib) {
               kSt.idleTimer += dt;
               if (kSt.idleTimer > 5.4) {
@@ -14516,9 +18612,11 @@
                 kSt.idleIdx = (kSt.idleIdx + 1) % mLib.KID_IDLE_CYCLE.length;
               }
               kSt.actionId = mLib.KID_IDLE_CYCLE[kSt.idleIdx];
+              kSt.blend += (1.0 - kSt.blend) * fadeRate;
+            } else {
+              kSt.blend += (1.0 - kSt.blend) * fadeRate;
             }
-            kSt.blend += (1.0 - kSt.blend) * fadeRate;
-            a.motionCode = mLib ? mLib.getActionCode(kSt.actionId) : 10;
+            a.motionCode = kSt.actionId === 'sit-stairs' ? 17 : (mLib ? mLib.getActionCode(kSt.actionId) : 10);
             a.motionBlend = kSt.blend;
             a.motionPhase = kSt.phase;
             if (!rm) sceneChanged = true;
@@ -14566,14 +18664,16 @@
             }
           }
         }
-        // Move the real sculpted 3D Border Collie Maya along the active ride spline!
+        // Move the real sculpted 3D Border Collie Maya along the active contoured ride spline!
         if (a.mode === 'dog' && mayaRide.active) {
           var rTm = clamp(mayaRide.progress, 0, 1);
           var rSm = rTm * rTm * (3 - 2 * rTm);
-          a.x = mayaRide.startX + (mayaRide.destX - mayaRide.startX) * rSm;
-          a.z = mayaRide.startZ + (mayaRide.destZ - mayaRide.startZ) * rSm;
+          var rPose = sampleMayaRidePose(rSm);
+          a.x = rPose.x;
+          a.z = rPose.z;
           a.y = computeTerrainElevation(a.x, a.z);
-          a.yaw = mayaRide.headingRad + (mayaRide.arrived ? 0 : mayaRide.lookOffsetRad * 0.15);
+          mayaRide.headingRad = rPose.yaw;
+          a.yaw = rPose.yaw + (mayaRide.arrived ? 0 : mayaRide.lookOffsetRad * 0.15);
           a.effort = mayaRide.arrived ? 0.0 : 0.78;
           a.hideForOptics = Boolean(!thirdPersonMode && opticalZoom > 1.05);
         } else if (!isPlayerAvatar) {
@@ -14656,6 +18756,7 @@
         gl.uniform4f(loc.uOrigin, 0, 0, 0, 0);
         if (loc.uJump) gl.uniform4f(loc.uJump, 0, 0, 0, 0);
         if (loc.uTopo) gl.uniform4f(loc.uTopo, 0, 0, 0, 1);
+        if (loc.uMoveExt) gl.uniform4f(loc.uMoveExt, 0, 0, 0, 0);
         if (loc.uMotion) gl.uniform4f(loc.uMotion, 0, 0, 0, 0);
         if (loc.uYogaA) gl.uniform4f(loc.uYogaA, 0, 0, 0, 0);
         if (loc.uYogaB) gl.uniform4f(loc.uYogaB, 0, 0, 0, 0);
@@ -14693,6 +18794,8 @@
             sqNow = -0.82 * Math.sin((1.0 - explorerJumpAnim.windupSec / 0.085) * Math.PI * 0.5);
           } else if (explorerJumpAnim.landPulse > 0.01) {
             sqNow = -0.92 * explorerJumpAnim.landPulse;
+          } else if (explorerJumpAnim.stepDownDip > 0.01) {
+            sqNow = -0.52 * explorerJumpAnim.stepDownDip;
           } else if (explorerJumpAnim.stretchPulse > 0.01) {
             sqNow = 0.72 * explorerJumpAnim.stretchPulse;
           }
@@ -14703,9 +18806,21 @@
       }
       if (loc.uTopo) {
         if (a.mode === 'explorer') {
-          gl.uniform4f(loc.uTopo, explorerTopo.slopePitch, explorerTopo.slopeRoll, explorerTopo.stepKneeLift, explorerTopo.onPath);
+          var gB = clamp(hoverCapeState.glideBlend, 0, 1);
+          var effPitch = lerp(explorerTopo.slopePitch, flightPhys.pitchRad, gB);
+          var effRoll = lerp(explorerTopo.slopeRoll + walkerBounceVel.rollImpulse, flightPhys.bankRad, gB);
+          gl.uniform4f(loc.uTopo, effPitch, effRoll, explorerTopo.stepKneeLift, explorerTopo.onPath);
+        } else if (a.isPlayerAvatar && creatureProfile && creatureProfile.canFly) {
+          gl.uniform4f(loc.uTopo, flightPhys.pitchRad, flightPhys.bankRad, 0, 1);
         } else {
           gl.uniform4f(loc.uTopo, 0, 0, 0, 1);
+        }
+      }
+      if (loc.uMoveExt) {
+        if (a.mode === 'explorer') {
+          gl.uniform4f(loc.uMoveExt, explorerRunBlend, hoverCapeState.glideBlend, explorerEdgeBlend, hoverCapeState.wavePhase);
+        } else {
+          gl.uniform4f(loc.uMoveExt, 0, 0, 0, 0);
         }
       }
     }
@@ -14764,7 +18879,8 @@
           end = batch.end;
           continue;
         }
-        if (!inView(actor || batch, batch.r)) continue;
+        var actorCullR = actor ? (batch.r * Math.max(1, Number(actor.scale) || 1) + (actor.isPlayerAvatar ? 1.25 : 0.25)) : batch.r;
+        if (!inView(actor || batch, actorCullR)) continue;
         if (!actor && end === batch.start) {
           end = batch.end;
           continue;
@@ -14866,7 +18982,9 @@
     }
 
     function resolveWalkerFloorY(wx, wz) {
-      var surf = resolveWalkerSurface({ x: wx, z: wz, floorLevel: walkState.floorLevel });
+      var actId = (creatureProfile && creatureProfile.id) || 'ghost';
+      var bRad = actId === 'ant' || actId === 'caterpillar' ? 0.03 : (actId === 'toad' ? 0.08 : 0.20);
+      var surf = resolveWalkerSurface({ x: wx, z: wz, floorLevel: walkState.floorLevel, bodyRadius: bRad });
       walkState.eyeOffset = surf.eyeOffset;
       return surf.y + computeMicroSurfaceLiftY(wx, wz, walkState.floorLevel);
     }
@@ -14886,54 +19004,227 @@
         }
       }
       var prevFl = walkState.floorLevel || 0;
-      var moveState = Object.assign({}, walkState, { allowRimHop: Boolean(creatureProfile && creatureProfile.id === 'explorer' && creatureJumpY > 0.20) });
-      var stepped = stepWalkerState(moveState, clampedX, clampedZ);
-      var tx = stepped.x, tz = stepped.z;
+      var prevFloorY = resolveWalkerFloorY(walkState.x, walkState.z);
+      var prevFootWorldY = prevFloorY + creatureClimbY + creatureJumpY;
       var actCid = (creatureProfile && creatureProfile.id) || 'ghost';
       var isFlyer = Boolean(creatureProfile && creatureProfile.canFly);
-      if (!isFlyer) {
-        var others = [];
-        if (actCid !== 'maya' && meshCache && Array.isArray(meshCache.animals)) {
-          for (var aiSep = 0; aiSep < meshCache.animals.length; aiSep++) {
-            var dogA = meshCache.animals[aiSep];
-            if (dogA && dogA.mode === 'dog' && !dogA.hidden && !mayaRide.active) {
-              others.push({ x: dogA.x, z: dogA.z, r: 0.34 });
-              break;
-            }
+      var isGlidingNow = Boolean(hoverCapeState.active && creatureJumpY > 0.03);
+      var isAirborneMove = Boolean(isFlyer ? (creatureJumpY > 0.14) : (creatureJumpY > 0.05 || Math.abs(creatureJumpVy) > 0.20));
+      var moveState = Object.assign({}, walkState, {
+        footWorldY: prevFootWorldY,
+        isAirborne: isAirborneMove,
+        allowRimHop: Boolean(creatureProfile && (creatureProfile.id === 'explorer' || creatureProfile.id === 'toad') && creatureJumpY > 0.20)
+      });
+      var stepped = stepWalkerState(moveState, clampedX, clampedZ);
+      var tx = stepped.x, tz = stepped.z;
+      var mScCol = clamp(Number(creatureProfile && creatureProfile.modelScale) || 1.0, 0.5, 16.0);
+      var actorRad = (actCid === 'ant' || actCid === 'caterpillar' ? 0.03 : (actCid === 'bee' ? 0.08 : (actCid === 'butterfly' ? 0.12 : (actCid === 'toad' ? 0.08 : (actCid === 'toucan' ? 0.20 : (actCid === 'maya' ? 0.24 : 0.22)))))) * Math.pow(mScCol, 0.45);
+      var actorHeightCol = (actCid === 'explorer' ? 0.94 : (actCid === 'maya' ? 0.65 : (actCid === 'ant' || actCid === 'caterpillar' ? 0.05 : (actCid === 'toad' ? 0.14 : (isFlyer ? 0.34 : 0.90))))) * mScCol;
+      var others = [];
+      if (!isFlyer && actCid !== 'maya' && meshCache && Array.isArray(meshCache.animals)) {
+        for (var aiSep = 0; aiSep < meshCache.animals.length; aiSep++) {
+          var dogA = meshCache.animals[aiSep];
+          if (dogA && dogA.mode === 'dog' && !dogA.hidden && !mayaRide.active) {
+            others.push({ x: dogA.x, y: dogA.y, z: dogA.z, r: 0.34 });
+            break;
           }
         }
-        var colRes = resolveAnthropodeCollisions(tx, tz, walkState.x, walkState.z, stepped.floorLevel, {
-          radius: actCid === 'ant' || actCid === 'caterpillar' ? 0.03 : (actCid === 'maya' ? 0.24 : 0.22),
-          species: actCid,
-          pickTargets: meshCache ? meshCache.pickTargets : null,
-          otherActors: others,
-          allowDrop: creatureJumpY > 0.05 || arenaConfinement !== null,
-          canClimb: Boolean(creatureProfile && creatureProfile.canClimb),
-          maxDropM: actCid === 'maya' ? 0.50 : 0.44
-        });
-        tx = colRes.x;
-        tz = colRes.z;
-        explorerTopo.nearEdge = explorerTopo.nearEdge || colRes.hitEdge;
       }
+      var colRes = resolveAnthropodeCollisions(tx, tz, walkState.x, walkState.z, stepped.floorLevel, {
+        radius: actorRad,
+        actorHeightM: actorHeightCol,
+        species: actCid,
+        footWorldY: prevFootWorldY,
+        isFlying: isFlyer,
+        isGliding: isGlidingNow,
+        isAirborne: isAirborneMove,
+        canPollinate: Boolean(creatureProfile && creatureProfile.canPollinate),
+        pickTargets: meshCache ? meshCache.pickTargets : null,
+        customSeeds: worldConfig.customSeeds,
+        otherActors: others,
+        allowDrop: isFlyer || actCid === 'explorer' || actCid === 'toad' || creatureJumpY > 0.05 || arenaConfinement !== null,
+        canClimb: Boolean(creatureProfile && creatureProfile.canClimb),
+        maxDropM: actCid === 'toad' ? 0.95 : (actCid === 'maya' ? 0.50 : 0.44),
+        growthYear: worldConfig.growthYear,
+        garageProposalId: worldConfig.garageProposalId
+      });
+      tx = colRes.x;
+      tz = colRes.z;
+      if (colRes.deltaY > 0) {
+        creatureJumpY += colRes.deltaY;
+        prevFootWorldY += colRes.deltaY;
+        sceneChanged = true;
+      }
+      explorerTopo.nearEdge = explorerTopo.nearEdge || colRes.hitEdge;
+
+      // Elastic 3D Obstacle Bounce & Tangential Deflection (Walls, Tree Trunks, Springy 3D Tree Canopies, Domes, Rocks & Columns!)
+      if (colRes.hitWall) {
+        var bRes = computeObstacleBounce(
+          { vx: currentStepVelocity.vx, vy: currentStepVelocity.vy, vz: currentStepVelocity.vz },
+          colRes,
+          {
+            isFlying: isFlyer,
+            isGliding: isGlidingNow,
+            isAirborne: isAirborneMove,
+            isSprinting: currentStepVelocity.isSprinting,
+            yawRad: walkState.yawRad
+          }
+        );
+        if (bRes.bounced) {
+          if (isFlyer) {
+            if (flightPhys.bounceCooldownSec <= 0.02) {
+              flightPhys.vx = bRes.vx * 0.52;
+              flightPhys.vy = bRes.vy * 0.52;
+              flightPhys.vz = bRes.vz * 0.52;
+              flightPhys.bounceVx = bRes.vx * 0.58;
+              flightPhys.bounceVy = bRes.vy * 0.58;
+              flightPhys.bounceVz = bRes.vz * 0.58;
+              flightPhys.bounceCooldownSec = 0.16;
+              flightPhys.bounceRollImpulse = bRes.rollImpulse;
+              if (Math.abs(bRes.yawDelta) > 0.01) walkState.yawRad += bRes.yawDelta;
+            }
+          } else {
+            if (walkerBounceVel.cooldownSec <= 0.02) {
+              walkerBounceVel.vx = bRes.vx;
+              walkerBounceVel.vz = bRes.vz;
+              walkerBounceVel.cooldownSec = 0.17;
+              walkerBounceVel.rollImpulse = bRes.rollImpulse;
+              walkerBounceVel.lastHitKind = bRes.hitKind;
+              if (bRes.vy > creatureJumpVy && (isGlidingNow || isAirborneMove || bRes.hitKind === 'tree-canopy')) {
+                creatureJumpVy = Math.min(5.2, Math.max(creatureJumpVy, bRes.vy));
+              }
+              if (isGlidingNow && Math.abs(bRes.yawDelta) > 0.01) {
+                walkState.yawRad += bRes.yawDelta;
+                flightPhys.bounceRollImpulse = bRes.rollImpulse;
+              }
+              if (actCid === 'explorer') {
+                if (bRes.hitKind === 'tree-canopy' && bRes.vy > 0.6) {
+                  explorerJumpAnim.stretchPulse = Math.max(explorerJumpAnim.stretchPulse, 0.88);
+                } else {
+                  explorerJumpAnim.landPulse = Math.max(explorerJumpAnim.landPulse, clamp(bRes.impactSpeed / 5.2, 0.35, 0.82));
+                }
+              }
+            }
+          }
+          sceneChanged = true;
+        }
+      }
+
       walkState.x = tx;
       walkState.z = tz;
       walkState.floorLevel = stepped.floorLevel;
       walkState.eyeOffset = stepped.eyeOffset;
+      // Preserve true 3D world-space altitude for airborne flyers across varying terrain/roofs AND real edge falls for walkers!
+      if (isFlyer && stepped.floorLevel === prevFl && creatureJumpY > 0.12) {
+        var nextFlyFloorY = resolveWalkerFloorY(walkState.x, walkState.z);
+        creatureJumpY = clamp(prevFootWorldY - nextFlyFloorY, 0.10, 28.0);
+      } else if (!isFlyer && stepped.floorLevel === prevFl) {
+        var nextFloorY = resolveWalkerFloorY(walkState.x, walkState.z);
+        var floorDiff = nextFloorY - prevFloorY;
+        var isAirNow = (creatureJumpY > 0.02 || creatureJumpVy !== 0);
+        if (actCid === 'explorer') {
+          var stInfo = classifyStepTransition(floorDiff, {
+            isAirborne: isAirNow,
+            currentVy: creatureJumpVy,
+            hopReady: false,
+            isNorthTrail: (walkState.z <= 4.8 || prevFl !== 0)
+          });
+          if (stInfo.kind === 'edge-fall') {
+            creatureJumpY = Math.max(0, prevFootWorldY - nextFloorY);
+            if (!isAirNow) creatureJumpVy = stInfo.fallStartVy;
+            if (floorDiff < -1.8 && !isAirNow) {
+              onStatusAnnounce('🪂 Queda de borda! Aperte [Espaço] no ar para abrir a Capinha Planadora!');
+            }
+          } else if (stInfo.kind === 'step-down') {
+            explorerJumpAnim.stepDownDip = Math.max(explorerJumpAnim.stepDownDip, stInfo.stepDownDip);
+            explorerTopo.stepKneeLift = Math.max(explorerTopo.stepKneeLift, stInfo.kneeLift);
+            sceneChanged = true;
+          } else if (stInfo.kind === 'step-up') {
+            explorerTopo.stepKneeLift = Math.max(explorerTopo.stepKneeLift, stInfo.kneeLift);
+            sceneChanged = true;
+          }
+          if (isAirNow && floorDiff > 0 && prevFootWorldY <= nextFloorY + 0.06 && creatureJumpVy <= 0) {
+            creatureJumpY = 0;
+            creatureJumpVy = 0;
+            walkGroundYSmoothed = nextFloorY;
+          }
+        } else if (Math.abs(floorDiff) > 0.035 && (creatureJumpY > 0.01 || creatureJumpVy !== 0 || floorDiff < -0.05)) {
+          creatureJumpY = Math.max(0, prevFootWorldY - nextFloorY);
+          if (floorDiff > 0 && creatureJumpY <= 0.008 && creatureJumpVy <= 0) {
+            creatureJumpY = 0;
+            creatureJumpVy = 0;
+            walkGroundYSmoothed = nextFloorY;
+          }
+        }
+      }
       if (stepped.floorLevel !== prevFl) {
         onFloorChange(stepped.floorLevel, stepped.floorLabel);
         if (stepped.announcedFloor) {
           onStatusAnnounce('Entrou em: ' + stepped.announcedFloor);
         }
       }
+      // Automatic diegetic kayak boarding when walking to the water tip of the Kayak Launch Dock!
+      if (!kayakState.active && walkState.floorLevel === 0) {
+        var kdBoard = WATER_WORLD_TOPOLOGY.kayakDock;
+        var kdBoardShoreZ = SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(kdBoard.x);
+        if (Math.abs(walkState.x - kdBoard.x) <= 2.45 && walkState.z <= kdBoardShoreZ - 3.35 && walkState.z >= kdBoardShoreZ - 6.2) {
+          kayakState.active = true;
+          kayakState.x = kdBoard.x;
+          kayakState.z = kdBoardShoreZ - 5.2;
+          kayakState.yawRad = -Math.PI * 0.5;
+          kayakState.speed = 0;
+          walkState.x = kayakState.x;
+          walkState.z = kayakState.z;
+          walkState.yawRad = kayakState.yawRad;
+          walkGroundYSmoothed = SURROUNDINGS_TOPOLOGY.yRiverM - 0.12;
+          sceneChanged = true;
+          onStatusAnnounce('🚣 Embarcou no caiaque! Use WASD/Setas para remar rumo à barragem.');
+        }
+      }
+      // Salto do Rio das Flores parkour & diving transient cues
+      var curSalto = evaluateSaltoParkourAndWater(walkState.x, walkState.z);
+      var saltoKey = curSalto.inSalto ? (curSalto.canDive ? ('dive:' + curSalto.diveId) : (curSalto.inWater ? ('swim:' + curSalto.zoneId) : (curSalto.onPad ? ('pad:' + curSalto.padId) : ''))) : '';
+      if (saltoKey && saltoKey !== lastSaltoCueKey) {
+        lastSaltoCueKey = saltoKey;
+        if (curSalto.canDive) {
+          onStatusAnnounce('🤿 ' + curSalto.zoneLabelPt + ' — pressione [Espaço] para mergulhar!');
+        } else if (curSalto.inWater) {
+          onStatusAnnounce('🏊 Nadando em ' + curSalto.zoneLabelPt + ' (~' + curSalto.depthM.toFixed(1).replace('.', ',') + ' m)');
+        } else if (curSalto.onPad) {
+          onStatusAnnounce('🪨 Parkour: ' + curSalto.zoneLabelPt);
+        }
+      } else if (!saltoKey) {
+        lastSaltoCueKey = '';
+      }
+      var airborneNowChk = Boolean((creatureProfile && creatureProfile.canFly && creatureJumpY > 0.25) || hoverCapeState.active || creatureJumpY > 0.30);
+      if (!checkMarmitasHazardRespawn()) {
+        recordSafeCheckpoint(airborneNowChk);
+      }
     }
 
     function computeViewProj(aspect) {
       if (cameraMode === 'walk') {
+        if (kayakState.active) {
+          var kYaw = kayakState.yawRad;
+          var kPitch = clamp(walkState.pitchRad, -0.45, 0.38);
+          var kBob = Math.sin(animationTime * 2.2) * 0.04;
+          var kEye = [kayakState.x, SURROUNDINGS_TOPOLOGY.yRiverM + 1.18 + kBob, kayakState.z];
+          var kTarget = [
+            kEye[0] + Math.sin(kYaw) * Math.cos(kPitch) * 12.0,
+            kEye[1] + Math.sin(kPitch) * 12.0,
+            kEye[2] - Math.cos(kYaw) * Math.cos(kPitch) * 12.0
+          ];
+          var kProj = mat4Perspective(2 * Math.atan(WALK_TAN), aspect, 0.12, 620.0);
+          var kView = mat4LookAt(kEye, kTarget, [0, 1, 0]);
+          return { viewProj: mat4Multiply(kProj, kView), eye: kEye, target: kTarget, fovTan: WALK_TAN, isPersp: true };
+        }
         if (mayaRide.active) {
           var rideT = clamp(mayaRide.progress, 0, 1);
           var rideSmooth = rideT * rideT * (3 - 2 * rideT);
-          var rX = mayaRide.startX + (mayaRide.destX - mayaRide.startX) * rideSmooth;
-          var rZ = mayaRide.startZ + (mayaRide.destZ - mayaRide.startZ) * rideSmooth;
+          var rideCamPose = sampleMayaRidePose(rideSmooth);
+          var rX = rideCamPose.x;
+          var rZ = rideCamPose.z;
+          mayaRide.headingRad = rideCamPose.yaw;
           var rY = computeTerrainElevation(rX, rZ);
           var trotBob = (!worldConfig.reducedMotion && !mayaRide.arrived)
             ? Math.abs(Math.sin(animationTime * 11.5)) * 0.055
@@ -14970,11 +19261,11 @@
           return { viewProj: mat4Multiply(rProj, rView), eye: rEye, target: rTarget, fovTan: WALK_TAN / Math.max(0.96, opticalZoom), isPersp: true };
         }
         var rawGroundY = resolveWalkerFloorY(walkState.x, walkState.z);
-        if (walkGroundYSmoothed === null || Math.abs(rawGroundY - walkGroundYSmoothed) > 6.0) {
+        if (walkGroundYSmoothed === null || Math.abs(rawGroundY - walkGroundYSmoothed) > 6.0 || rawGroundY >= walkGroundYSmoothed) {
+          // Never allow ground tracking to lag BELOW a rising floor/ramp/curb/stone (forbids feet sinking through floors!)
           walkGroundYSmoothed = rawGroundY;
-        } else if (Math.abs(rawGroundY - walkGroundYSmoothed) > 0.004) {
-          // Track UP steps/curbs tightly (0.58) so feet never sink inside curbs; smooth downward drops (0.28)!
-          var stepBlend = rawGroundY > walkGroundYSmoothed ? 0.58 : 0.28;
+        } else if (walkGroundYSmoothed - rawGroundY > 0.004) {
+          var stepBlend = 1.0 - Math.exp(-12.5 * Math.max(0.004, Math.min(0.08, lastStepDtSec)));
           walkGroundYSmoothed += (rawGroundY - walkGroundYSmoothed) * stepBlend;
           sceneChanged = true;
         } else {
@@ -14985,7 +19276,8 @@
         var fovZoom = 1;
         var nearPlane = 0.25;
         if (creatureProfile) {
-          var targetEye = Math.max(0.018, Number(creatureProfile.eyeHeightM) || walkState.eyeOffset);
+          var seatedDrop = (creatureProfile.id === 'explorer' && motionState.kid.seatedOnStairs) ? -0.24 : 0;
+          var targetEye = Math.max(0.018, (Number(creatureProfile.eyeHeightM) || walkState.eyeOffset) + seatedDrop);
           if (creatureEyeY === null) creatureEyeY = targetEye;
           else if (Math.abs(targetEye - creatureEyeY) > 0.002) {
             creatureEyeY += (targetEye - creatureEyeY) * 0.14;
@@ -15006,12 +19298,14 @@
           }
           var bedFloor = creatureProfile.canClimb ? computeDomeBedSupportY(walkState.x, walkState.z) : 0;
           if (bedFloor > 0 && creatureClimbY < bedFloor) creatureClimbY = bedFloor;
-          // In 3rd-person drone chase mode, keep the camera horizon steady while the creature visibly hops & crawls!
+          // In 3rd-person drone chase mode, keep the camera horizon steady during tiny ground hops,
+          // AND track 100% of vertical altitude whenever the Explorer boy is gliding/flying/airborne!
+          var isExplorerAirCam = Boolean(creatureProfile && creatureProfile.id === 'explorer' && (hoverCapeState.active || creatureJumpY > 0.30));
           var camBob = thirdPersonMode ? 0 : bob;
-          var camJump = (thirdPersonMode && creatureProfile && !creatureProfile.canFly) ? (creatureJumpY * 0.18) : creatureJumpY;
+          var camJump = (thirdPersonMode && creatureProfile && !creatureProfile.canFly && !isExplorerAirCam) ? (creatureJumpY * 0.24) : creatureJumpY;
           activeEyeOffset = Math.max(0.015, creatureEyeY + creatureClimbY + camJump + camBob);
           fovZoom = Number(creatureProfile.fovZoom) || 1;
-          nearPlane = Math.max(0.012, Math.min(0.25, Number(creatureProfile.near) || 0.25));
+          nearPlane = Math.max(isExplorerAirCam ? 0.12 : 0.012, Math.min(0.25, Number(creatureProfile.near) || 0.25));
         }
         var eye = [walkState.x, groundY + activeEyeOffset, walkState.z];
         var cosP = Math.cos(walkState.pitchRad);
@@ -15038,15 +19332,16 @@
           var arGround = computeTerrainElevation(arEyeX, arEyeZ);
           eye = [arEyeX, Math.max(arGround + 1.2, arCenterY + arUp), arEyeZ];
           nearPlane = 0.08;
-        } else if (thirdPersonMode && !lens && opticalZoom <= 1.05) {
+        } else if (thirdPersonMode && !lens && (opticalZoom <= 1.05 || Boolean(creatureProfile && creatureProfile.id === 'explorer' && (hoverCapeState.active || creatureJumpY > 0.30) && opticalZoom <= 1.35))) {
           var cid = (creatureProfile && creatureProfile.id) || 'ghost';
+          var isExplorerGliding = (cid === 'explorer' && (hoverCapeState.active || creatureJumpY > 0.30));
           var chaseBack = cid === 'ant' ? 0.34
             : cid === 'caterpillar' ? 0.40
             : cid === 'toad' ? 0.92
             : cid === 'bee' ? 0.95
             : cid === 'butterfly' ? 1.35
             : cid === 'maya' ? 2.15
-            : cid === 'explorer' ? 2.35
+            : cid === 'explorer' ? (isExplorerGliding ? (hoverCapeState.active ? 3.15 : 2.75) : 2.35)
             : cid === 'toucan' ? 2.95
             : 2.35;
           var chaseUp = cid === 'ant' ? 0.14
@@ -15055,37 +19350,58 @@
             : cid === 'bee' ? 0.34
             : cid === 'butterfly' ? 0.16
             : cid === 'maya' ? 0.78
-            : cid === 'explorer' ? 0.56
+            : cid === 'explorer' ? (isExplorerGliding ? (hoverCapeState.active ? 0.88 : 0.72) : 0.56)
             : cid === 'toucan' ? 0.92
             : 0.75;
           var minClearance = cid === 'ant' ? 0.08
             : cid === 'caterpillar' ? 0.10
             : cid === 'toad' ? 0.24
-            : 0.32;
+            : (isExplorerGliding ? 0.58 : 0.32);
           var scaleChase = Math.pow(clamp(Number(creatureProfile && creatureProfile.modelScale) || 1.0, 0.6, 16.0), 0.52);
           chaseBack *= scaleChase;
           chaseUp *= scaleChase;
-          // Smooth drone altitude anchor so Toad hops cleanly inside frame without bouncing the horizon!
-          var wantDroneBaseY = groundY + (cid === 'butterfly' ? 0.26 : 0) + (creatureProfile && creatureProfile.canFly ? creatureJumpY : creatureClimbY + creatureJumpY * 0.16);
+          // Smooth drone altitude anchor: flyers & gliding Explorer track full altitude cleanly without losing focus!
+          var isFlyerCam = Boolean(creatureProfile && (creatureProfile.canFly || isExplorerGliding));
+          var wantDroneBaseY = groundY + (cid === 'butterfly' ? 0.26 : 0) + (isFlyerCam ? creatureJumpY : creatureClimbY + creatureJumpY * 0.22);
           if (droneCamY === null || Math.abs(wantDroneBaseY - droneCamY) > 6.0) droneCamY = wantDroneBaseY;
-          else droneCamY += (wantDroneBaseY - droneCamY) * (cid === 'toad' ? 0.14 : 0.28);
+          else droneCamY += (wantDroneBaseY - droneCamY) * (cid === 'toad' ? 0.14 : (isExplorerGliding ? 0.34 : 0.28));
           var tBaseY = (cid === 'toad') ? (droneCamY + 0.08) : (eye[1] + (cid === 'butterfly' ? 0.26 : 0));
-          // Lift/lower gaze target freely so flyers (Butterfly, Bee, Toucan, Spirit) can look straight down (~-80°) and straight up (~+80°)!
-          var isFlyerCam = Boolean(creatureProfile && creatureProfile.canFly);
-          var pitchNow = clamp(walkState.pitchRad, isFlyerCam ? -1.42 : -1.15, 1.42);
+          // Lift/lower gaze target freely while keeping the gliding boy centered in sharp 3rd-person focus!
+          var pitchNow = clamp(walkState.pitchRad, isFlyerCam ? -1.28 : -1.15, isExplorerGliding ? 1.15 : 1.42);
           var sinP = Math.sin(pitchNow);
           var lookVert = isFlyerCam
-            ? sinP * (chaseBack * 1.45 + 0.55)
+            ? sinP * (chaseBack * (isExplorerGliding ? 0.95 : 1.45) + 0.40)
             : (sinP > 0 ? sinP * (chaseBack * 1.15 + 0.25) : sinP * 0.55);
           target = [eye[0], tBaseY + lookVert, eye[2]];
           var eyeX = target[0] - Math.sin(walkState.yawRad) * chaseBack;
           var eyeZ = target[2] + Math.cos(walkState.yawRad) * chaseBack;
-          var camGroundY = Math.max(resolveWalkerFloorY(eyeX, eyeZ), computeTerrainElevation(eyeX, eyeZ));
-          var rawEyeY = (cid === 'toad' ? droneCamY : tBaseY) + chaseUp - sinP * chaseBack * (isFlyerCam ? 0.72 : 0.38);
-          // Strict underground-prevention clamp sampled directly BELOW the camera position (never below the terrain slope!)
+          var camGroundY = Math.max(
+            resolveWalkerFloorY(eyeX, eyeZ),
+            (eyeX < 2 || eyeX > 119 || eyeZ < 0 || eyeZ > 60)
+              ? SURROUNDINGS_TOPOLOGY.computeElevation(eyeX, eyeZ)
+              : computeTerrainElevation(eyeX, eyeZ)
+          );
+          var rawEyeY = (cid === 'toad' ? droneCamY : tBaseY) + chaseUp - sinP * chaseBack * (isExplorerGliding ? 0.45 : (isFlyerCam ? 0.72 : 0.38));
+          // Strict underground-prevention clamp sampled directly BELOW the camera position (never below terrain/hoodie!)
           var safeEyeY = Math.max(camGroundY + minClearance, rawEyeY);
-          eye = [eyeX, safeEyeY, eyeZ];
-          nearPlane = Math.max(0.025, Math.min(nearPlane, cid === 'ant' || cid === 'caterpillar' ? 0.025 : 0.08));
+          // Wall, Roof & Floor-Slab Occlusion Clipping: NEVER allow the 3rd-person camera behind solid walls!
+          var anchorClip = [walkState.x, groundY + Math.max(0.06, activeEyeOffset * 0.90), walkState.z];
+          var camClip = clipCameraRayToWalls(anchorClip, [eyeX, safeEyeY, eyeZ], walkState.floorLevel || 0, {
+            minClearanceM: minClearance,
+            wallMarginM: (cid === 'ant' || cid === 'caterpillar') ? 0.04 : 0.14
+          });
+          eye = camClip.eye;
+          if (camClip.clipped) {
+            var fwdCamX = Math.sin(walkState.yawRad), fwdCamZ = -Math.cos(walkState.yawRad);
+            target = [
+              walkState.x + fwdCamX * camClip.fwdLead,
+              tBaseY + lookVert * Math.max(0.28, camClip.tClip),
+              walkState.z + fwdCamZ * camClip.fwdLead
+            ];
+            nearPlane = Math.max(0.02, Math.min(nearPlane, Math.max(0.025, camClip.clippedDist * 0.32)));
+          } else {
+            nearPlane = Math.max(isExplorerGliding ? 0.14 : 0.025, Math.min(nearPlane, cid === 'ant' || cid === 'caterpillar' ? 0.025 : 0.12));
+          }
         }
         if (lens) {
           target = [lens.target.x, lens.target.bodyY, lens.target.z];
@@ -15101,7 +19417,9 @@
 
       // Orthographic Isometric Diorama Camera (isomap.app style)
       var dist = 95.0;
-      var tY = computeTerrainElevation(isoState.targetX, isoState.targetZ);
+      var tY = (isoState.targetX < 2 || isoState.targetX > 119 || isoState.targetZ < 0 || isoState.targetZ > 60)
+        ? SURROUNDINGS_TOPOLOGY.computeElevation(isoState.targetX, isoState.targetZ)
+        : computeTerrainElevation(isoState.targetX, isoState.targetZ);
       var cosEl = Math.cos(isoState.pitchRad);
       var eyeIso = [
         isoState.targetX - Math.sin(isoState.yawRad) * cosEl * dist,
@@ -15118,6 +19436,11 @@
 
     var walking = false;
     function updateCameraMovement(dtSec) {
+      if (hazardRespawnCooldownSec > 0) hazardRespawnCooldownSec = Math.max(0, hazardRespawnCooldownSec - dtSec);
+      if (hazardFlashSec > 0) {
+        hazardFlashSec = Math.max(0, hazardFlashSec - dtSec);
+        sceneChanged = true;
+      }
       if (cameraMode === 'isometric') {
         var isoFwd = (pressedKeys.KeyW || pressedKeys.ArrowUp ? 1 : 0) - (pressedKeys.KeyS || pressedKeys.ArrowDown ? 1 : 0) + virtualMove.forward;
         var isoStr = (pressedKeys.KeyD || pressedKeys.ArrowRight ? 1 : 0) - (pressedKeys.KeyA || pressedKeys.ArrowLeft ? 1 : 0) + virtualMove.strafe;
@@ -15149,8 +19472,8 @@
         var cosIso = Math.cos(isoState.yawRad), sinIso = Math.sin(isoState.yawRad);
         var dIsoX = (sinIso * isoFwd + cosIso * isoStr) * isoSpeed * dtSec;
         var dIsoZ = (-cosIso * isoFwd + sinIso * isoStr) * isoSpeed * dtSec;
-        isoState.targetX = clamp(isoState.targetX + dIsoX, 2, 118);
-        isoState.targetZ = clamp(isoState.targetZ + dIsoZ, 0, 58);
+        isoState.targetX = clamp(isoState.targetX + dIsoX, -382, 118);
+        isoState.targetZ = clamp(isoState.targetZ + dIsoZ, -168, 58);
         // Also advance jump physics cleanly in Diorama/isometric mode (e.g. Mandala 3D Arena!)
         if (creatureJumpY > 0 || creatureJumpVy !== 0) {
           var isoGrav = (creatureProfile && Number(creatureProfile.gravity)) || 11.5;
@@ -15166,6 +19489,36 @@
       }
 
       if (cameraMode !== 'walk') return;
+      lastStepDtSec = Math.max(0.004, Math.min(0.08, dtSec));
+      if (kayakState.active) {
+        var kFwd = (pressedKeys.KeyW || pressedKeys.ArrowUp ? 1 : 0) - (pressedKeys.KeyS || pressedKeys.ArrowDown ? 1 : 0) + virtualMove.forward;
+        var kTurn = (pressedKeys.KeyD || pressedKeys.ArrowRight ? 1 : 0) - (pressedKeys.KeyA || pressedKeys.ArrowLeft ? 1 : 0) + virtualMove.turn;
+        var kBoost = (pressedKeys.ShiftLeft || pressedKeys.ShiftRight) ? 1.65 : 1.0;
+        if (kTurn !== 0) {
+          kayakState.yawRad += kTurn * 1.45 * dtSec;
+          sceneChanged = true;
+        }
+        var targetSpd = kFwd * 8.5 * kBoost;
+        kayakState.speed += (targetSpd - kayakState.speed) * Math.min(1, dtSec * 4.5);
+        if (Math.abs(kayakState.speed) > 0.08) {
+          var kx = clamp(kayakState.x + Math.sin(kayakState.yawRad) * kayakState.speed * dtSec, -196.0, 218.0);
+          var zSouthLim = SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(kx) - 2.6;
+          var zNorthLim = Math.max(-170.0, SURROUNDINGS_TOPOLOGY.riverShoreNorthZ(kx) + 3.2);
+          var kz = clamp(kayakState.z - Math.cos(kayakState.yawRad) * kayakState.speed * dtSec, zNorthLim, zSouthLim);
+          kayakState.x = kx;
+          kayakState.z = kz;
+          kayakState.paddlePhase += dtSec * (Math.abs(kayakState.speed) * 0.72);
+          sceneChanged = true;
+        }
+        walkState.x = kayakState.x;
+        walkState.z = kayakState.z;
+        walkState.yawRad = kayakState.yawRad;
+        walkState.pitchRad = clamp(walkState.pitchRad, -0.55, 0.45);
+        walkState.floorLevel = 0;
+        walkState.eyeOffset = 1.08 + Math.sin(animationTime * 2.2) * 0.04;
+        walkGroundYSmoothed = SURROUNDINGS_TOPOLOGY.yRiverM - 0.12;
+        return;
+      }
       if (mayaRide.active) {
         var peekTurn = (pressedKeys.ArrowRight ? 1 : 0) - (pressedKeys.ArrowLeft ? 1 : 0) + virtualMove.turn;
         if (peekTurn !== 0) {
@@ -15175,8 +19528,10 @@
         if (!mayaRide.arrived) {
           mayaRide.progress = Math.min(1, mayaRide.progress + dtSec / Math.max(1.5, mayaRide.durationSec));
           var rt = mayaRide.progress * mayaRide.progress * (3 - 2 * mayaRide.progress);
-          walkState.x = mayaRide.startX + (mayaRide.destX - mayaRide.startX) * rt;
-          walkState.z = mayaRide.startZ + (mayaRide.destZ - mayaRide.startZ) * rt;
+          var stepRidePose = sampleMayaRidePose(rt);
+          mayaRide.headingRad = stepRidePose.yaw;
+          walkState.x = stepRidePose.x;
+          walkState.z = stepRidePose.z;
           walkState.yawRad = mayaRide.headingRad + mayaRide.lookOffsetRad;
           sceneChanged = true;
           if (mayaRide.progress >= 1) {
@@ -15189,6 +19544,40 @@
       var str = (pressedKeys.KeyD ? 1 : 0) - (pressedKeys.KeyA ? 1 : 0) + virtualMove.strafe;
       var turn = (pressedKeys.ArrowRight ? 1 : 0) - (pressedKeys.ArrowLeft ? 1 : 0) + virtualMove.turn;
       var moving = !!(turn || fwd || str);
+      if (welcomeWalk.active) {
+        if (moving || pressedKeys.Space || pressedKeys.ShiftLeft || pressedKeys.ShiftRight || (dragInfo && dragInfo.moved)) {
+          welcomeWalk.active = false;
+        } else if (!worldConfig.reducedMotion) {
+          welcomeWalk.elapsedSec += dtSec;
+          if (welcomeWalk.elapsedSec > welcomeWalk.holdSec) {
+            var wProg = clamp((welcomeWalk.elapsedSec - welcomeWalk.holdSec) / welcomeWalk.walkSec, 0, 1);
+            var wSmooth = wProg * wProg * (3 - 2 * wProg);
+            var wps = welcomeWalk.waypoints;
+            var segCount = wps.length - 1;
+            var segPos = wSmooth * segCount;
+            var segIdx = Math.min(segCount - 1, Math.floor(segPos));
+            var segT = segPos - segIdx;
+            var wpA = wps[segIdx], wpB = wps[segIdx + 1];
+            var nextWx = lerp(wpA.x, wpB.x, segT);
+            var nextWz = lerp(wpA.z, wpB.z, segT);
+            walkState.yawRad = (lerp(wpA.yawDeg, wpB.yawDeg, segT) * Math.PI) / 180;
+            walkState.pitchRad = (lerp(wpA.pitchDeg, wpB.pitchDeg, segT) * Math.PI) / 180;
+            walking = wProg < 0.995;
+            creatureWalkPhase += dtSec;
+            applyWalkerMove(nextWx, nextWz);
+            sceneChanged = true;
+            if (wProg >= 1) {
+              welcomeWalk.active = false;
+              walking = false;
+            }
+            return;
+          }
+          sceneChanged = true;
+          return;
+        } else {
+          welcomeWalk.active = false;
+        }
+      }
       if (walking !== moving) sceneChanged = true;
       if (moving && (!walking || hoveredTarget)) {
         hoveredTarget = null;
@@ -15201,18 +19590,23 @@
       walking = moving;
       var turnRate = (creatureProfile && Number(creatureProfile.turnSpeed)) || 1.65;
       walkState.yawRad += turn * turnRate * dtSec;
+      var holdingSpace = Boolean(pressedKeys.Space || creatureVertInput > 0);
+      var holdingShift = Boolean(pressedKeys.ShiftLeft || pressedKeys.ShiftRight || creatureVertInput < 0);
+      var doubleWSprint = Boolean(sprintTapState.active && fwd > 0);
+      var isSprintNow = Boolean((holdingShift || doubleWSprint) && fwd >= 0 && moving && !(creatureProfile && (creatureProfile.canFly || creatureProfile.canClimb)));
+      var targetRunB = (creatureProfile && creatureProfile.id === 'explorer' && isSprintNow && creatureJumpY <= 0.05) ? 1.0 : 0.0;
+      explorerRunBlend += (targetRunB - explorerRunBlend) * Math.min(1, dtSec * (targetRunB > explorerRunBlend ? 8.0 : 6.5));
+      if (explorerRunBlend < 0.008 && targetRunB === 0) explorerRunBlend = 0;
       if (moving && creatureProfile) {
-        creatureWalkPhase += dtSec;
+        creatureWalkPhase += dtSec * (1.0 + explorerRunBlend * 0.45);
         sceneChanged = true;
       }
 
-      // Flight / Jump / Descend physics for Paradise Explorer creatures
-      var holdingSpace = Boolean(pressedKeys.Space || creatureVertInput > 0);
-      var holdingShift = Boolean(pressedKeys.ShiftLeft || pressedKeys.ShiftRight || creatureVertInput < 0);
+      // Flight / Jump / Hover Cape / Descend physics for Paradise Explorer creatures
       if (perchRestActive && (moving || holdingSpace || holdingShift)) {
         perchRestActive = false;
       }
-      // Update fluid 5-phase humanoid jump animation state (windup crouch -> takeoff stretch -> apex tuck -> landing squash)
+      // Update fluid 5-phase humanoid jump + step-down dip + edge balance animation state
       if (explorerJumpAnim.windupSec > 0) {
         explorerJumpAnim.windupSec = Math.max(0, explorerJumpAnim.windupSec - dtSec);
         sceneChanged = true;
@@ -15230,51 +19624,129 @@
         explorerJumpAnim.landPulse = Math.max(0, explorerJumpAnim.landPulse - dtSec * 3.4);
         sceneChanged = true;
       }
+      if (explorerJumpAnim.stepDownDip > 0) {
+        explorerJumpAnim.stepDownDip = Math.max(0, explorerJumpAnim.stepDownDip - dtSec * 4.2);
+        sceneChanged = true;
+      }
       var targetAir = (creatureJumpY > 0.02 || creatureJumpVy > 0.25) ? 1.0 : 0.0;
       explorerJumpAnim.airBlend += (targetAir - explorerJumpAnim.airBlend) * Math.min(1, dtSec * 14.0);
       if (Math.abs(targetAir - explorerJumpAnim.airBlend) > 0.01) sceneChanged = true;
       updateExplorerTopology(dtSec);
+      var targetEdgeB = (creatureProfile && creatureProfile.id === 'explorer' && explorerTopo.nearEdge && !targetAir) ? (explorerTopo.steepEdge ? 1.0 : 0.55) : 0.0;
+      explorerEdgeBlend += (targetEdgeB - explorerEdgeBlend) * Math.min(1, dtSec * 7.5);
+      if (explorerEdgeBlend < 0.008 && targetEdgeB === 0) explorerEdgeBlend = 0;
+      if (explorerEdgeBlend > 0.01) sceneChanged = true;
 
-      if (creatureProfile && creatureProfile.canFly) {
-        // Creative flight: Space rises high smoothly, Shift descends smoothly, releasing hovers serenely!
-        if (holdingSpace && !holdingShift) {
-          creatureJumpY = Math.min(14.0, creatureJumpY + 4.2 * dtSec);
-          creatureJumpVy = 0;
-          sceneChanged = true;
-        } else if (holdingShift && !holdingSpace) {
-          // Allow Toucan, Butterfly, Bee & Spirit to descend smoothly all the way down to terrain level even near/under house floor height!
-          var terrainHere = computeTerrainElevation(walkState.x, walkState.z);
-          var minFlyOffset = (walkState.floorLevel === 0) ? Math.min(0, terrainHere - resolveWalkerFloorY(walkState.x, walkState.z)) : -4.5;
-          creatureJumpY = Math.max(minFlyOffset, creatureJumpY - 4.4 * dtSec);
-          if (creatureJumpY < -0.25 && walkState.floorLevel > 0) {
-            walkState.floorLevel = Math.max(0, walkState.floorLevel - 1);
-            creatureJumpY = 0;
-          }
-          creatureJumpVy = 0;
-          sceneChanged = true;
-        } else if (creatureJumpVy !== 0) {
-          creatureJumpY = Math.max(0, Math.min(14.0, creatureJumpY + creatureJumpVy * dtSec));
-          creatureJumpVy *= Math.pow(0.05, dtSec);
-          if (Math.abs(creatureJumpVy) < 0.05) creatureJumpVy = 0;
-          sceneChanged = true;
-        }
-      } else if (creatureProfile && (creatureJumpY > 0 || creatureJumpVy !== 0)) {
-        var grav = Number(creatureProfile.gravity) || 11.5;
-        creatureJumpVy -= grav * dtSec;
-        creatureJumpY += creatureJumpVy * dtSec;
-        if (creatureJumpY <= 0) {
-          var hitImpact = Math.min(1.0, Math.abs(creatureJumpVy) / 5.5);
-          creatureJumpY = 0;
-          creatureJumpVy = 0;
-          if (creatureProfile.id === 'explorer' && hitImpact > 0.15) {
-            explorerJumpAnim.landPulse = Math.max(0.55, hitImpact);
-            explorerJumpAnim.stretchPulse = 0;
-          }
-        }
+      var capeRes = { vy: creatureJumpVy, gliding: false, speedMultiplier: 1.0, energy: hoverCapeState.energy };
+      var baseSpeed = (creatureProfile && Number(creatureProfile.speed)) || 5.8;
+      var sprintSpeed = (creatureProfile && Number(creatureProfile.sprintSpeed)) || (baseSpeed * 1.85);
+      var flyStepOut = null;
+      if (walkerBounceVel.cooldownSec > 0) walkerBounceVel.cooldownSec = Math.max(0, walkerBounceVel.cooldownSec - dtSec);
+      if (Math.abs(walkerBounceVel.rollImpulse) > 0.001) {
+        walkerBounceVel.rollImpulse *= Math.exp(-7.5 * dtSec);
+        if (Math.abs(walkerBounceVel.rollImpulse) < 0.002) walkerBounceVel.rollImpulse = 0;
         sceneChanged = true;
       }
+      if (Math.hypot(walkerBounceVel.vx, walkerBounceVel.vz) > 0.01) {
+        var wbDecay = Math.exp(-7.2 * dtSec);
+        walkerBounceVel.vx *= wbDecay;
+        walkerBounceVel.vz *= wbDecay;
+        if (Math.hypot(walkerBounceVel.vx, walkerBounceVel.vz) < 0.02) {
+          walkerBounceVel.vx = 0;
+          walkerBounceVel.vz = 0;
+        }
+      }
 
-      // Overhead ceiling collision clamp for ALL anthropodes (jumps & creative flight!)
+      if (creatureProfile && creatureProfile.canFly) {
+        hoverCapeState.active = false;
+        hoverCapeState.glideBlend = 0;
+        var terrainHere = (walkState.x < 2 || walkState.x > 119 || walkState.z < 0 || walkState.z > 60)
+          ? SURROUNDINGS_TOPOLOGY.computeElevation(walkState.x, walkState.z)
+          : computeTerrainElevation(walkState.x, walkState.z);
+        var minFlyOffset = (walkState.floorLevel === 0) ? Math.min(0, terrainHere - resolveWalkerFloorY(walkState.x, walkState.z)) : -4.5;
+        var vertFlyIn = (holdingSpace && !holdingShift) ? 1 : ((holdingShift && !holdingSpace) ? -1 : 0);
+        var flyTargetSpeed = isSprintNow ? sprintSpeed : baseSpeed;
+        flyStepOut = stepFlightDynamics(flightPhys, dtSec, {
+          yawRad: walkState.yawRad,
+          pitchRad: walkState.pitchRad,
+          forward: fwd,
+          strafe: str,
+          vertical: vertFlyIn,
+          speed: flyTargetSpeed,
+          altitudeM: creatureJumpY,
+          minAltitudeM: minFlyOffset,
+          maxAltitudeM: 28.0
+        });
+        if (Math.abs(flyStepOut.nextAltitudeM - creatureJumpY) > 1e-4 || Math.abs(flyStepOut.bankRad) > 0.004 || Math.abs(flyStepOut.pitchRad) > 0.004) {
+          sceneChanged = true;
+        }
+        creatureJumpY = flyStepOut.nextAltitudeM;
+        creatureJumpVy = flyStepOut.vy;
+        if (creatureJumpY < -0.25 && walkState.floorLevel > 0) {
+          walkState.floorLevel = Math.max(0, walkState.floorLevel - 1);
+          creatureJumpY = 0;
+          flightPhys.vy = 0;
+        }
+      } else if (creatureProfile) {
+        var grav = Number(creatureProfile.gravity) || 11.5;
+        var isExplorerAir = (creatureProfile.id === 'explorer') && (creatureJumpY > 0 || creatureJumpVy !== 0 || explorerJumpAnim.windupSec > 0);
+        if (creatureProfile.id === 'explorer') {
+          capeRes = stepHoverCapePhysics(hoverCapeState, dtSec, {
+            airborne: creatureJumpY > 0.03 || creatureJumpVy < -0.25 || creatureJumpVy > 0.25,
+            inWindup: explorerJumpAnim.windupSec > 0,
+            vy: creatureJumpVy,
+            gravity: grav,
+            pitchRad: walkState.pitchRad,
+            togglePressed: false
+          });
+          if (hoverCapeState.glideBlend > 0.01 || hoverCapeState.active) {
+            sceneChanged = true;
+            var gYawRate = 0;
+            if (flightPhys.lastYawRad !== null && dtSec > 1e-4) {
+              var gdY = walkState.yawRad - flightPhys.lastYawRad;
+              while (gdY > Math.PI) gdY -= Math.PI * 2;
+              while (gdY < -Math.PI) gdY += Math.PI * 2;
+              gYawRate = clamp(gdY / dtSec, -5.5, 5.5);
+            }
+            flightPhys.lastYawRad = walkState.yawRad;
+            if (Math.abs(flightPhys.bounceRollImpulse) > 0.001) flightPhys.bounceRollImpulse *= Math.exp(-7.0 * dtSec);
+            var wantGBank = clamp(-gYawRate * 0.30 - str * 0.26 + flightPhys.bounceRollImpulse, -0.62, 0.62);
+            var wantGPitch = clamp(walkState.pitchRad * 0.52 + clamp(creatureJumpVy * 0.08, -0.25, 0.25), -0.50, 0.50);
+            var gTiltB = 1.0 - Math.exp(-9.5 * dtSec);
+            flightPhys.bankRad += (wantGBank - flightPhys.bankRad) * gTiltB;
+            flightPhys.pitchRad += (wantGPitch - flightPhys.pitchRad) * gTiltB;
+          } else {
+            flightPhys.lastYawRad = walkState.yawRad;
+            flightPhys.bankRad *= Math.exp(-10.0 * dtSec);
+            flightPhys.pitchRad *= Math.exp(-10.0 * dtSec);
+          }
+        }
+        if (creatureJumpY > 0 || creatureJumpVy !== 0) {
+          if (isExplorerAir && capeRes.gliding) {
+            creatureJumpVy = capeRes.vy;
+          } else {
+            creatureJumpVy -= grav * dtSec;
+          }
+          creatureJumpY += creatureJumpVy * dtSec;
+          if (creatureJumpY <= 0) {
+            var hitImpact = Math.min(1.0, Math.abs(creatureJumpVy) / 5.5);
+            creatureJumpY = 0;
+            creatureJumpVy = 0;
+            hoverCapeState.active = false;
+            walkGroundYSmoothed = resolveWalkerFloorY(walkState.x, walkState.z);
+            if (creatureProfile.id === 'explorer' && hitImpact > 0.15) {
+              explorerJumpAnim.landPulse = Math.max(0.55, hitImpact);
+              explorerJumpAnim.stretchPulse = 0;
+            }
+          }
+          sceneChanged = true;
+        }
+      }
+      if (creatureProfile && creatureProfile.id === 'explorer') {
+        notifyTraversalState(false);
+      }
+
+      // Overhead ceiling collision clamp & elastic downward bounce for ALL anthropodes (jumps & creative flight!)
       var ceilGroundY = resolveWalkerFloorY(walkState.x, walkState.z);
       var ceilInfo = resolveCeilingHeight(walkState.x, walkState.z, walkState.floorLevel || 0, ceilGroundY);
       var cCid = (creatureProfile && creatureProfile.id) || 'ghost';
@@ -15287,7 +19759,11 @@
       explorerTopo.ceilingBlocked = false;
       if (Number.isFinite(maxHeadJump) && creatureJumpY > maxHeadJump) {
         creatureJumpY = maxHeadJump;
-        if (creatureJumpVy > 0) creatureJumpVy = 0;
+        if (creatureJumpVy > 0) creatureJumpVy = -Math.min(2.6, creatureJumpVy * 0.38);
+        if (creatureProfile && creatureProfile.canFly && flightPhys.vy > 0) {
+          flightPhys.bounceVy = -Math.max(0.85, flightPhys.vy * 0.42);
+          flightPhys.vy = 0;
+        }
         explorerTopo.ceilingBlocked = true;
         sceneChanged = true;
       }
@@ -15323,42 +19799,83 @@
         sceneChanged = true;
       }
 
-      if (!fwd && !str) return;
-      var magnitude = Math.max(1, Math.hypot(fwd, str));
-      fwd /= magnitude;
-      str /= magnitude;
-      var isSprint = Boolean(holdingShift && !(creatureProfile && (creatureProfile.canFly || creatureProfile.canClimb)));
-      var baseSpeed = (creatureProfile && Number(creatureProfile.speed)) || 5.8;
-      var sprintSpeed = (creatureProfile && Number(creatureProfile.sprintSpeed)) || (baseSpeed * 1.9);
-      var speed = isSprint ? sprintSpeed : baseSpeed;
-      if (creatureProfile && creatureProfile.id === 'explorer') {
-        if (explorerTopo.onPath) speed *= 1.08;
-        else if (explorerTopo.slopePitch > 0.14) speed *= 0.84;
+      var hasBounceMomentum = Math.hypot(walkerBounceVel.vx, walkerBounceVel.vz) > 0.03;
+      var hasFlyMomentum = Boolean(flyStepOut && Math.hypot(flyStepOut.dx, flyStepOut.dz) > 1e-5);
+      var glideAutoDrift = (hoverCapeState.active && creatureJumpY > 0.05 && !fwd && !str) ? 0.55 : 0;
+      if (!fwd && !str && !glideAutoDrift && !hasFlyMomentum && !hasBounceMomentum) {
+        currentStepVelocity.vx = 0; currentStepVelocity.vy = creatureJumpVy; currentStepVelocity.vz = 0; currentStepVelocity.isSprinting = false;
+        var airCheckIdle = Boolean((creatureProfile && creatureProfile.canFly && creatureJumpY > 0.25) || hoverCapeState.active || creatureJumpY > 0.30);
+        if (!checkMarmitasHazardRespawn()) recordSafeCheckpoint(airCheckIdle);
+        return;
       }
-      var sinY = Math.sin(walkState.yawRad), cosY = Math.cos(walkState.yawRad);
+
       var prevWx = walkState.x, prevWz = walkState.z;
-      var dx = (sinY * fwd + cosY * str) * speed * dtSec;
-      var dz = (-cosY * fwd + sinY * str) * speed * dtSec;
+      var dx = 0, dz = 0;
+      if (creatureProfile && creatureProfile.canFly && flyStepOut) {
+        dx = flyStepOut.dx;
+        dz = flyStepOut.dz;
+        currentStepVelocity.vx = flyStepOut.vx;
+        currentStepVelocity.vy = flyStepOut.vy;
+        currentStepVelocity.vz = flyStepOut.vz;
+        currentStepVelocity.isSprinting = isSprintNow;
+        if (Math.hypot(dx, dz) > 1e-5) {
+          hoveredTarget = null;
+          sceneChanged = true;
+          onSceneMotion();
+        }
+      } else {
+        var effFwd = fwd || glideAutoDrift;
+        var magnitude = Math.max(1, Math.hypot(effFwd, str));
+        effFwd /= magnitude;
+        str /= magnitude;
+        var speed = (creatureProfile && creatureProfile.id === 'explorer')
+          ? lerp(baseSpeed, sprintSpeed, explorerRunBlend)
+          : (isSprintNow ? sprintSpeed : baseSpeed);
+        if (hoverCapeState.active) speed *= capeRes.speedMultiplier;
+        if (creatureProfile && creatureProfile.id === 'explorer' && !hoverCapeState.active) {
+          if (explorerTopo.onPath) speed *= 1.08;
+          else if (explorerTopo.slopePitch > 0.14) speed *= 0.84;
+        }
+        var sinY = Math.sin(walkState.yawRad), cosY = Math.cos(walkState.yawRad);
+        var driveScale = walkerBounceVel.cooldownSec > 0.04 ? 0.35 : 1.0;
+        var cmdVx = (sinY * effFwd + cosY * str) * speed * driveScale;
+        var cmdVz = (-cosY * effFwd + sinY * str) * speed * driveScale;
+        var totVx = cmdVx + walkerBounceVel.vx;
+        var totVz = cmdVz + walkerBounceVel.vz;
+        dx = totVx * dtSec;
+        dz = totVz * dtSec;
+        currentStepVelocity.vx = totVx;
+        currentStepVelocity.vy = creatureJumpVy;
+        currentStepVelocity.vz = totVz;
+        currentStepVelocity.isSprinting = Boolean(isSprintNow || explorerRunBlend > 0.35);
+      }
 
       if (creatureProfile && creatureProfile.id === 'explorer' && (walkState.floorLevel || 0) === 0 && creatureJumpY <= 0.04) {
         var curSurfY = resolveWalkerFloorY(prevWx, prevWz);
         var nextSurfY = resolveWalkerFloorY(prevWx + dx, prevWz + dz);
         var stepDelta = nextSurfY - curSurfY;
+        var stClass = classifyStepTransition(stepDelta, {
+          isAirborne: false,
+          hopReady: explorerJumpAnim.hopCooldown <= 0 && explorerJumpAnim.windupSec <= 0,
+          isNorthTrail: (prevWz <= 4.8 || (prevWz + dz) <= 4.8)
+        });
         explorerTopo.lastStepDelta = stepDelta;
-        if (stepDelta > 0.44 && Math.hypot(dx, dz) > 1e-4) {
+        if (stClass.kind === 'blocked' && Math.hypot(dx, dz) > 1e-4) {
           var tryX = resolveWalkerFloorY(prevWx + dx, prevWz) - curSurfY;
           var tryZ = resolveWalkerFloorY(prevWx, prevWz + dz) - curSurfY;
-          if (tryX <= 0.44) dz = 0;
-          else if (tryZ <= 0.44) dx = 0;
+          var maxClimbStep = (prevWz <= 4.8 || (prevWz + dz) <= 4.8) ? 1.25 : 0.48;
+          if (tryX <= maxClimbStep) dz = 0;
+          else if (tryZ <= maxClimbStep) dx = 0;
           else { dx = 0; dz = 0; }
-        } else if (stepDelta > 0.22 && stepDelta <= 0.44 && explorerJumpAnim.hopCooldown <= 0 && explorerJumpAnim.windupSec <= 0) {
-          creatureJumpVy = Math.max(2.9, Math.min(3.8, 2.3 + stepDelta * 3.2));
+        } else if (stClass.kind === 'hop-up') {
+          creatureJumpVy = stClass.hopVy;
           explorerJumpAnim.stretchPulse = 0.85;
           explorerJumpAnim.hopCooldown = 0.48;
-          explorerTopo.stepKneeLift = Math.max(explorerTopo.stepKneeLift, 0.95);
+          explorerTopo.stepKneeLift = Math.max(explorerTopo.stepKneeLift, stClass.kneeLift);
           sceneChanged = true;
-        } else if (stepDelta > 0.045) {
-          explorerTopo.stepKneeLift = Math.max(explorerTopo.stepKneeLift, clamp(stepDelta / 0.18, 0.45, 1.0));
+        } else if (stClass.kind === 'step-up' || stClass.kind === 'step-down') {
+          explorerTopo.stepKneeLift = Math.max(explorerTopo.stepKneeLift, stClass.kneeLift);
+          if (stClass.stepDownDip > 0) explorerJumpAnim.stepDownDip = Math.max(explorerJumpAnim.stepDownDip, stClass.stepDownDip);
           sceneChanged = true;
         }
       }
@@ -15835,7 +20352,7 @@
       // Live 3D Move/Rotate Gizmo Reticle & Compass Orientation Arrow when [M] Move Mode is active
       if (moveMode.active && moveMode.phase === 'editing' && moveMode.target) {
         var mt = moveMode.target;
-        var mtGroundY = computeTerrainElevation(mt.x, mt.z) + 0.08;
+        var mtGroundY = computeSurfaceAttachmentY(mt.x, mt.z) + 0.08;
         var origGroundY = computeTerrainElevation(mt.origX, mt.origZ) + 0.08;
         var pOrig = projectWorldToScreen(viewProj, mt.origX, origGroundY, mt.origZ, cssW, cssH);
         var pNow = projectWorldToScreen(viewProj, mt.x, mtGroundY, mt.z, cssW, cssH);
@@ -15910,10 +20427,11 @@
         ctx2d.restore();
       }
 
-      // Bottom-center subtle [E] / [M] closest-object action bar on 3D HUD (omit [M] Mover/Girar in Game Mode!)
-      var inGameBody = typeof document !== 'undefined' && document.body && document.body.classList.contains('is-game-mode');
+      // Bottom-center subtle [E] / [M] closest-object action bar on 3D HUD (only show [M] Mover/Girar in Builder Mode!)
+      var inBuilderBody = typeof document !== 'undefined' && document.body &&
+        document.body.classList.contains('is-builder-mode') && !document.body.classList.contains('is-game-mode');
       if (!moveMode.active && closestTarget && closestTarget !== passes && !touchControls) {
-        var promptText = (inGameBody ? '[E] Ver detalhes: ' : '[E] Ver detalhes • [M] Mover/Girar: ') + closestTarget.label +
+        var promptText = (inBuilderBody ? '[E] Ver detalhes • [M] Mover/Girar: ' : '[E] Ver detalhes: ') + closestTarget.label +
           (cameraMode === 'walk' && closestDistM !== null ? ' (' + closestDistM.toFixed(1) + 'm)' : '');
         ctx2d.font = '700 11.5px system-ui, -apple-system, sans-serif';
         var pwBar = Math.min(cssW - 24, ctx2d.measureText(promptText).width + 24);
@@ -15947,6 +20465,35 @@
         ctx2d.stroke();
       }
 
+      // Brief crimson vignette & respawn banner when caught by a deadly Marmitas pothole
+      if (hazardFlashSec > 0) {
+        var hf = clamp(hazardFlashSec / 1.35, 0, 1);
+        var grad = ctx2d.createRadialGradient(cssW * 0.5, cssH * 0.5, cssW * 0.18, cssW * 0.5, cssH * 0.5, cssW * 0.65);
+        grad.addColorStop(0, 'rgba(127, 29, 29, 0)');
+        grad.addColorStop(1, 'rgba(185, 28, 28, ' + (0.55 * hf).toFixed(3) + ')');
+        ctx2d.fillStyle = grad;
+        ctx2d.fillRect(0, 0, cssW, cssH);
+        if (hazardFlashMsg) {
+          ctx2d.font = '700 13px system-ui, -apple-system, sans-serif';
+          var mW = Math.min(cssW - 32, ctx2d.measureText(hazardFlashMsg).width + 28);
+          var mX = (cssW - mW) * 0.5;
+          var mY = Math.max(66, cssH * 0.16);
+          ctx2d.fillStyle = 'rgba(69, 10, 10, ' + (0.90 * Math.min(1, hf * 1.4)).toFixed(3) + ')';
+          ctx2d.strokeStyle = 'rgba(248, 113, 113, ' + (0.95 * Math.min(1, hf * 1.4)).toFixed(3) + ')';
+          ctx2d.lineWidth = 1.6;
+          ctx2d.beginPath();
+          ctx2d.roundRect(mX, mY, mW, 34, 999);
+          ctx2d.fill();
+          ctx2d.stroke();
+          ctx2d.fillStyle = 'rgba(254, 242, 242, ' + Math.min(1, hf * 1.5).toFixed(3) + ')';
+          ctx2d.textAlign = 'center';
+          ctx2d.textBaseline = 'middle';
+          ctx2d.fillText(hazardFlashMsg, cssW * 0.5, mY + 17);
+          ctx2d.textAlign = 'start';
+          ctx2d.textBaseline = 'alphabetic';
+        }
+      }
+
       ctx2d.restore();
     }
 
@@ -15977,9 +20524,10 @@
       gl.uniform3fv(skyUniforms.uUp, [ux, uy, uz]);
       gl.uniform3fv(skyUniforms.uSunDir, sun.dir);
       gl.uniform3fv(skyUniforms.uMoonDir, moon.dir);
-      gl.uniform3fv(skyUniforms.uSkyBg, sun.skyZenith || sun.skyBg);
-      gl.uniform3fv(skyUniforms.uSkyMid, sun.skyMid || sun.skyBg);
-      gl.uniform3fv(skyUniforms.uSkyHorizon, sun.skyHorizon || sun.skyBg);
+      var nvSky = opticalZoom > 1.05 && opticsLightMode === 'nightvision';
+      gl.uniform3fv(skyUniforms.uSkyBg, nvSky ? [0.03, 0.16, 0.07] : (sun.skyZenith || sun.skyBg));
+      gl.uniform3fv(skyUniforms.uSkyMid, nvSky ? [0.05, 0.24, 0.11] : (sun.skyMid || sun.skyBg));
+      gl.uniform3fv(skyUniforms.uSkyHorizon, nvSky ? [0.08, 0.34, 0.15] : (sun.skyHorizon || sun.skyBg));
       gl.uniform3fv(skyUniforms.uSunGlow, sun.sunGlowColor || [1.0, 0.70, 0.26]);
       gl.uniform1f(skyUniforms.uAspect, aspect);
       gl.uniform1f(skyUniforms.uFovTan, cam.fovTan || WALK_TAN);
@@ -16133,6 +20681,10 @@
         gl.uniform1f(triLoc.uTwilightGlow, sun.twilightGlow || 0);
         gl.uniform1f(triLoc.uNightBlend, sun.nightBlend);
         gl.uniform1f(triLoc.uTime, animationTime);
+        var flUni = computeActiveFlashlightUniforms(cam, sun);
+        if (triLoc.uFlashlightPos) gl.uniform4fv(triLoc.uFlashlightPos, flUni.pos);
+        if (triLoc.uFlashlightDir) gl.uniform4fv(triLoc.uFlashlightDir, flUni.dir);
+        if (triLoc.uFlashlightCone) gl.uniform3fv(triLoc.uFlashlightCone, flUni.cone);
         // The overview's filled selection discs can bury a seedling at eye level.
         gl.uniform1f(triLoc.uHeartbeat, cameraMode === 'walk' ? 0 : beat);
         drawTriangles(cam.viewProj, cutawayState.hideLoftStairs);
@@ -16248,7 +20800,7 @@
         moved: false
       };
       if (moveGroundDrag) {
-        var seedY0 = computeTerrainElevation(moveMode.target.x, moveMode.target.z);
+        var seedY0 = computeSurfaceAttachmentY(moveMode.target.x, moveMode.target.z);
         var hitPt0 = raycastClientToGround(e.clientX, e.clientY, seedY0);
         if (hitPt0) {
           moveMode.target.x = hitPt0.x;
@@ -16296,7 +20848,7 @@
         return;
       }
       if (dragInfo.moveGroundDrag && moveMode.active && moveMode.phase === 'editing' && moveMode.target) {
-        var seedYDrag = computeTerrainElevation(moveMode.target.x, moveMode.target.z);
+        var seedYDrag = computeSurfaceAttachmentY(moveMode.target.x, moveMode.target.z);
         var hitDrag = raycastClientToGround(e.clientX, e.clientY, seedYDrag);
         if (hitDrag) {
           moveMode.target.x = hitDrag.x;
@@ -16338,8 +20890,8 @@
         var panRightX = cosY, panRightZ = sinY;
         var panFwdX = sinY, panFwdZ = -cosY;
         var elevComp = 1.0 / Math.max(0.35, Math.sin(isoState.pitchRad));
-        isoState.targetX = clamp(isoState.targetX - dx * metersPerPx * panRightX + dy * metersPerPx * panFwdX * elevComp, 2, 118);
-        isoState.targetZ = clamp(isoState.targetZ - dx * metersPerPx * panRightZ + dy * metersPerPx * panFwdZ * elevComp, 0, 58);
+        isoState.targetX = clamp(isoState.targetX - dx * metersPerPx * panRightX + dy * metersPerPx * panFwdX * elevComp, -382, 118);
+        isoState.targetZ = clamp(isoState.targetZ - dx * metersPerPx * panRightZ + dy * metersPerPx * panFwdZ * elevComp, -168, 58);
       }
       sceneChanged = true;
     });
@@ -16501,7 +21053,12 @@
       }
       if (cameraMode === 'isometric') {
         var zoomRate = e.ctrlKey ? 0.0032 : 0.0014;
-        isoState.orthoHalfH = clamp(isoState.orthoHalfH * Math.exp(clampedDy * zoomRate), 3.2, 48.0);
+        if (opticalZoom > 1.05) {
+          // While Binoculars are open in Diorama, scroll adjusts binocular magnification WITHOUT dropping the floor cutaway!
+          opticalZoom = clamp(opticalZoom * Math.exp(-clampedDy * zoomRate * 1.15), 1.15, 6.0);
+        } else {
+          isoState.orthoHalfH = clamp(isoState.orthoHalfH * Math.exp(clampedDy * zoomRate), 3.2, 48.0);
+        }
       } else {
         var sinY = Math.sin(walkState.yawRad), cosY = Math.cos(walkState.yawRad);
         var stepM = -clampedDy * (e.ctrlKey ? 0.020 : 0.011);
@@ -16521,14 +21078,50 @@
         if (!e.repeat) toggleLoupe();
         return;
       }
+      if (e.code === 'Space' && !moveMode.active && creatureProfile && !creatureProfile.canFly &&
+          !(typeof document !== 'undefined' && document.body && document.body.classList.contains('is-game-mode'))) {
+        e.preventDefault();
+        if (!e.repeat) {
+          var isExplorerCape = (creatureProfile.id === 'explorer');
+          if (isExplorerCape && (creatureJumpY > 0.04 || creatureJumpVy < -0.25 || explorerJumpAnim.windupSec > 0)) {
+            if (explorerJumpAnim.windupSec > 0) {
+              creatureJumpVy = Math.max((explorerJumpAnim.windupVy || 4.8) * 0.72, 2.2);
+              explorerJumpAnim.windupSec = 0;
+              explorerJumpAnim.windupVy = 0;
+              explorerJumpAnim.stretchPulse = 0.85;
+            }
+            var toggleRes = stepHoverCapePhysics(hoverCapeState, 0, {
+              airborne: true,
+              inWindup: false,
+              vy: creatureJumpVy,
+              gravity: Number(creatureProfile.gravity) || 11.5,
+              togglePressed: true
+            });
+            creatureJumpVy = toggleRes.vy;
+            sceneChanged = true;
+            notifyTraversalState(toggleRes.deployedNow);
+          } else if (creatureJumpY <= 0.04) {
+            if (isExplorerCape && explorerJumpAnim.windupSec <= 0) {
+              explorerJumpAnim.windupSec = 0.085;
+              explorerJumpAnim.windupVy = Number(creatureProfile.jumpVelocity) || 4.8;
+              explorerJumpAnim.landPulse = 0;
+            } else {
+              creatureJumpVy = Number(creatureProfile.jumpVelocity) || 4.8;
+            }
+            sceneChanged = true;
+          }
+        }
+        return;
+      }
       if (lens && ['+', '=', '-'].includes(e.key)) {
         e.preventDefault();
         zoomLoupe(e.key === '-' ? -1 : 1);
         return;
       }
-      // [M] shortcut: Move & Rotate any tree, flower, fruit, organism, or drawn 3D structure! (Disabled in Game Mode)
+      // [M] shortcut: Move & Rotate any tree, flower, fruit, organism, or drawn 3D structure! (Exposed strictly in Builder Mode)
       if (e.code === 'KeyM') {
-        if (typeof document !== 'undefined' && document.body && document.body.classList.contains('is-game-mode')) return;
+        if (typeof document !== 'undefined' && document.body &&
+            (document.body.classList.contains('is-game-mode') || !document.body.classList.contains('is-builder-mode'))) return;
         e.preventDefault();
         if (!moveMode.active) {
           enterMoveMode();
@@ -16602,6 +21195,7 @@
 
       if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight'].indexOf(e.code) !== -1) {
         pressedKeys[e.code] = true;
+        updateDoubleTapSprint(sprintTapState, 'keydown', e.code, performance.now(), e.repeat);
         if (e.code.indexOf('Arrow') === 0) e.preventDefault();
         return;
       }
@@ -16634,6 +21228,7 @@
 
     function resetInput() {
       pressedKeys = {};
+      updateDoubleTapSprint(sprintTapState, 'reset', 'KeyW', performance.now(), false);
       virtualMove.forward = virtualMove.strafe = virtualMove.turn = 0;
       activeTouches = {};
       dragInfo = null;
@@ -16644,6 +21239,7 @@
 
     window.addEventListener('keyup', function (e) {
       delete pressedKeys[e.code];
+      updateDoubleTapSprint(sprintTapState, 'keyup', e.code, performance.now(), false);
     });
 
     return {
@@ -16764,6 +21360,7 @@
       },
       focusWorldPoint: function (xm, zm, zoomHalfH, fourthArg) {
         if (lens) closeLens();
+        motionState.kid.seatedOnStairs = false;
         var isRawObs = Boolean(fourthArg && (fourthArg.grupo_id !== undefined || fourthArg.foto_url !== undefined));
         var opts = (!isRawObs && fourthArg && typeof fourthArg === 'object') ? fourthArg : {};
         var observation = isRawObs ? fourthArg : (opts.observation || null);
@@ -16787,8 +21384,8 @@
           var prevFl = walkState.floorLevel || 0;
           if (opts.walkPose && Number.isFinite(Number(opts.walkPose.x)) && Number.isFinite(Number(opts.walkPose.z))) {
             inspectedId = '';
-            walkState.x = clamp(Number(opts.walkPose.x), 4, 116.8);
-            walkState.z = clamp(Number(opts.walkPose.z), 2.5, 57.6);
+            walkState.x = clamp(Number(opts.walkPose.x), -385.0, 116.8);
+            walkState.z = clamp(Number(opts.walkPose.z), -168.0, 57.6);
             walkState.floorLevel = Number(opts.walkPose.floorLevel) || 0;
             walkState.yawRad = Number.isFinite(Number(opts.walkPose.yawRad))
               ? Number(opts.walkPose.yawRad)
@@ -16800,12 +21397,21 @@
             walkState.floorLevel = kind && worldConfig.layerState.structures !== false ? wildlifeLevel(nx, nz) : 0;
             if (kind) {
               var offset = kind === 'dog' ? 1.42 : 0.98;
-              walkState.x = clamp(nx - offset, 4, 116.8);
-              walkState.z = clamp(nz + offset, 2.5, 57.6);
+              walkState.x = clamp(nx - offset, -385.0, 116.8);
+              walkState.z = clamp(nz + offset, -168.0, 57.6);
             } else {
               var standDist = Math.max(1.6, Number(opts.standDistanceM) || 2.8);
-              walkState.x = clamp(nx - standDist * 0.68, 4, 116.8);
-              walkState.z = clamp(nz + standDist * 0.74, 2.5, 57.6);
+              var candWx = clamp(nx - standDist * 0.68, -385.0, 116.8);
+              var candWz = clamp(nz + standDist * 0.74, -168.0, 57.6);
+              if (nx >= 88.0 && nx <= 112.2) {
+                var wpFocus = computeRetainingWallRampProfile(nx);
+                if (nz <= wpFocus.wallFrontZ && candWz > computeRetainingWallRampProfile(candWx).wallFrontZ - 0.55) {
+                  // Target is in the Front Courtyard/Garage north of the 3m basalt wall — stand on the courtyard side!
+                  candWz = clamp(nz - standDist * 0.52, 4.0, computeRetainingWallRampProfile(candWx).wallFrontZ - 0.65);
+                }
+              }
+              walkState.x = candWx;
+              walkState.z = candWz;
             }
             var surfW = resolveWalkerSurface(walkState);
             walkState.eyeOffset = surfW.eyeOffset;
@@ -16832,6 +21438,12 @@
         }
       },
       teleportWalkPreset: function (presetId) {
+        welcomeWalk.active = false;
+        mayaRide.active = false;
+        kayakState.active = false;
+        kayakState.speed = 0;
+        motionState.kid.seatedOnStairs = false;
+        walking = false;
         closeLens();
         inspectedId = '';
         var pr = WALK_PRESETS.find(function (p) { return p.id === presetId; }) || WALK_PRESETS[0];
@@ -16839,12 +21451,100 @@
         walkState.x = pr.x;
         walkState.z = pr.z;
         walkState.floorLevel = pr.floorLevel || 0;
+        walkGroundYSmoothed = null;
+        creatureJumpY = 0;
+        creatureJumpVy = 0;
+        creatureClimbY = 0;
+        hoverCapeState.active = false;
+        hoverCapeState.glideBlend = 0;
+        resetFlightAndBounceState();
+        lastSaltoCueKey = '';
+        safeTrail = [];
+        lastPreFlightPose = null;
+        wasAirborneForRespawn = false;
+        hazardFlashSec = 0;
         var surf = resolveWalkerSurface(walkState);
         walkState.eyeOffset = surf.eyeOffset;
         walkState.yawRad = (pr.yawDeg * Math.PI) / 180;
         walkState.pitchRad = (pr.pitchDeg * Math.PI) / 180;
+        safeTrail.push(cloneWalkPose());
+        isoState.targetX = clamp(pr.x, -382, 118);
+        isoState.targetZ = clamp(pr.z, -168, 58);
+        sceneChanged = true;
         onFloorChange(walkState.floorLevel, surf.floorLabel);
         onStatusAnnounce('Caminhando a partir de: ' + pr.label);
+      },
+      startKayakMode: function (opts) {
+        welcomeWalk.active = false;
+        mayaRide.active = false;
+        motionState.kid.seatedOnStairs = false;
+        walking = false;
+        closeLens();
+        inspectedId = '';
+        cameraMode = 'walk';
+        var o = opts || {};
+        var startX = Number.isFinite(Number(o.x)) ? clamp(Number(o.x), -194.0, 215.0) : 56.0;
+        var zShore = SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(startX) - 5.2;
+        var startZ = Number.isFinite(Number(o.z)) ? Number(o.z) : zShore;
+        kayakState.active = true;
+        kayakState.x = startX;
+        kayakState.z = startZ;
+        kayakState.yawRad = Number.isFinite(Number(o.yawRad)) ? Number(o.yawRad) : (-Math.PI * 0.5);
+        kayakState.speed = 0;
+        walkState.x = kayakState.x;
+        walkState.z = kayakState.z;
+        walkState.yawRad = kayakState.yawRad;
+        walkState.pitchRad = -0.05;
+        walkState.floorLevel = 0;
+        walkState.eyeOffset = 1.08;
+        walkGroundYSmoothed = SURROUNDINGS_TOPOLOGY.yRiverM - 0.12;
+        isoState.targetX = kayakState.x;
+        isoState.targetZ = kayakState.z;
+        sceneChanged = true;
+        onStatusAnnounce('🚣 Remando caiaque no lago — siga a oeste rumo à barragem!');
+        return true;
+      },
+      stopKayakMode: function (landAtDam) {
+        if (!kayakState.active) return false;
+        kayakState.active = false;
+        kayakState.speed = 0;
+        if (landAtDam || kayakState.x < -165) {
+          walkState.x = -196.0;
+          walkState.z = -89.0;
+          walkState.yawRad = -Math.PI * 0.5;
+        } else {
+          walkState.x = kayakState.x;
+          walkState.z = SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(kayakState.x) + 4.0;
+        }
+        walkGroundYSmoothed = null;
+        sceneChanged = true;
+        onStatusAnnounce('Desembarcou do caiaque!');
+        return true;
+      },
+      getKayakState: function () {
+        var distToDam = Math.max(0, Math.round(kayakState.x - WATER_WORLD_TOPOLOGY.dam.x));
+        return {
+          active: kayakState.active,
+          x: kayakState.x,
+          z: kayakState.z,
+          yawRad: kayakState.yawRad,
+          speedMps: Math.round(Math.abs(kayakState.speed) * 10) / 10,
+          distToDamM: distToDam
+        };
+      },
+      setWalkState: function (pose) {
+        if (!pose || !Number.isFinite(Number(pose.x)) || !Number.isFinite(Number(pose.z))) return false;
+        welcomeWalk.active = false;
+        motionState.kid.seatedOnStairs = false;
+        cameraMode = 'walk';
+        walkState.x = Number(pose.x);
+        walkState.z = Number(pose.z);
+        walkState.floorLevel = Number(pose.floorLevel) || 0;
+        if (Number.isFinite(Number(pose.yawRad))) walkState.yawRad = Number(pose.yawRad);
+        if (Number.isFinite(Number(pose.pitchRad))) walkState.pitchRad = Number(pose.pitchRad);
+        walkGroundYSmoothed = null;
+        sceneChanged = true;
+        return true;
       },
       setVirtualMove: function (fwd, str, trn) {
         virtualMove.forward = fwd || 0;
@@ -16870,6 +21570,10 @@
           creatureJumpY = 0;
           creatureJumpVy = 0;
           creatureVertInput = 0;
+          hoverCapeState.active = false;
+          hoverCapeState.glideBlend = 0;
+          resetFlightAndBounceState();
+          droneCamY = null;
           mayaRide.active = false;
           mayaRide.arrived = false;
           if (profile.canClimb) {
@@ -16932,10 +21636,39 @@
         return showConstellations;
       },
       setOpticalZoom: function (z) {
-        opticalZoom = clamp(Number(z) || 1.0, 1.0, 6.0);
-        if (opticalZoom <= 1.05) opticsTargetLockId = '';
+        var nextZ = clamp(Number(z) || 1.0, 1.0, 6.0);
+        if (nextZ > 1.05 && opticalZoom <= 1.05) {
+          opticsLockedHalfH = isoState.orthoHalfH;
+        } else if (nextZ <= 1.05) {
+          opticsLockedHalfH = null;
+          opticsTargetLockId = '';
+          opticsLightMode = 'off';
+        }
+        opticalZoom = nextZ;
         sceneChanged = true;
         return opticalZoom;
+      },
+      setHeadlampEnabled: function (on) {
+        var nextOn = Boolean(on);
+        if (headlampEnabled !== nextOn) {
+          headlampEnabled = nextOn;
+          worldConfig.headlampEnabled = nextOn;
+          meshDirty = true;
+          sceneChanged = true;
+        }
+        return headlampEnabled;
+      },
+      getHeadlampEnabled: function () {
+        return Boolean(headlampEnabled);
+      },
+      setOpticsLightMode: function (mode) {
+        var m = (mode === 'torch' || mode === 'nightvision') ? mode : 'off';
+        opticsLightMode = m;
+        sceneChanged = true;
+        return opticsLightMode;
+      },
+      getOpticsLightMode: function () {
+        return opticsLightMode;
       },
       toggleOpticsTargetLock: function () {
         if (opticsTargetLockId) {
@@ -16993,8 +21726,8 @@
       },
       perchAt: function (wx, liftAboveGroundM, wz) {
         if (Number.isFinite(Number(wx)) && Number.isFinite(Number(wz))) {
-          walkState.x = clamp(Number(wx), 4, 116.8);
-          walkState.z = clamp(Number(wz), 2.5, 57.6);
+          walkState.x = clamp(Number(wx), -385.0, 116.8);
+          walkState.z = clamp(Number(wz), -168.0, 57.6);
         }
         walkGroundYSmoothed = null;
         creatureJumpY = clamp(Number(liftAboveGroundM) || 0.4, 0.02, 12.0);
@@ -17046,6 +21779,10 @@
           gl.uniform3fv(triLoc.uSunDir, sun.dir);
           gl.uniform3fv(triLoc.uSunColor, sun.sunColor);
           gl.uniform1f(triLoc.uNightBlend, sun.nightBlend);
+          var snapFl = computeActiveFlashlightUniforms(cam, sun);
+          if (triLoc.uFlashlightPos) gl.uniform4fv(triLoc.uFlashlightPos, snapFl.pos);
+          if (triLoc.uFlashlightDir) gl.uniform4fv(triLoc.uFlashlightDir, snapFl.dir);
+          if (triLoc.uFlashlightCone) gl.uniform3fv(triLoc.uFlashlightCone, snapFl.cone);
           drawTriangles(cam.viewProj);
           var tw = Math.min(360, Number(maxW) || 320);
           var th = Math.min(240, Number(maxH) || 200);
@@ -17069,6 +21806,28 @@
           return true;
         }
         if (creatureJumpY <= 0.04 || creatureIsClimbing) {
+          // Fast double-Space during 85ms windup crouch launches immediately AND deploys the Little Hover Cape!
+          if (prof && prof.id === 'explorer' && !creatureIsClimbing && explorerJumpAnim.windupSec > 0) {
+            var launchVy = explorerJumpAnim.windupVy || vy;
+            explorerJumpAnim.windupSec = 0;
+            explorerJumpAnim.windupVy = 0;
+            explorerJumpAnim.stretchPulse = 0.85;
+            var fastRes = stepHoverCapePhysics(hoverCapeState, 0, {
+              airborne: true,
+              inWindup: true,
+              vy: Math.max(launchVy * 0.72, 2.2),
+              gravity: Number(prof.gravity) || 11.5,
+              togglePressed: true
+            });
+            creatureJumpVy = fastRes.vy;
+            sceneChanged = true;
+            notifyTraversalState(fastRes.deployedNow);
+            if (fastRes.deployedNow) {
+              onStatusAnnounce('🪂 Capinha Planadora ativa! Use WASD para planar sobre o sítio e a barragem.');
+            }
+            return true;
+          }
+          hoverCapeState.active = false;
           if (prof && prof.id === 'explorer' && !creatureIsClimbing && explorerJumpAnim.windupSec <= 0) {
             // Brief anticipation crouch (~85ms) before springing skyward for organic humanoid jump!
             explorerJumpAnim.windupSec = 0.085;
@@ -17085,10 +21844,34 @@
           sceneChanged = true;
           return true;
         }
+        // Second Space press while airborne (or falling off an edge like the Barragem!) deploys/toggles the Little Hover Cape!
+        if (prof && prof.id === 'explorer') {
+          var airRes = stepHoverCapePhysics(hoverCapeState, 0, {
+            airborne: creatureJumpY > 0.04 || creatureJumpVy < -0.25 || creatureJumpVy > 0.25,
+            inWindup: explorerJumpAnim.windupSec > 0,
+            vy: creatureJumpVy,
+            gravity: Number(prof.gravity) || 11.5,
+            togglePressed: true
+          });
+          creatureJumpVy = airRes.vy;
+          sceneChanged = true;
+          notifyTraversalState(airRes.deployedNow);
+          if (airRes.deployedNow) {
+            onStatusAnnounce('🪂 Capinha Planadora ativa! Use WASD para planar sobre o sítio e a barragem.');
+            return true;
+          }
+          return true;
+        }
         return false;
       },
+      getTraversalState: getTraversalState,
       getVerticalState: function () {
-        return { jumpY: creatureJumpY, climbY: creatureClimbY, isClimbing: creatureIsClimbing };
+        return {
+          jumpY: creatureJumpY,
+          climbY: creatureClimbY,
+          isClimbing: creatureIsClimbing,
+          salto: evaluateSaltoParkourAndWater(walkState.x, walkState.z)
+        };
       },
       getMayaWorldPose: function () {
         if (meshCache && Array.isArray(meshCache.animals)) {
@@ -17141,19 +21924,30 @@
         var tx = clamp(Number(destX) || 84.5, 4, 116.8);
         var tz = clamp(Number(destZ) || 25.0, 2.5, 57.6);
         var dist = Math.hypot(tx - sx, tz - sz);
-        // Stop Maya right beside the destination so the player lands facing it cleanly
+        // Stop Maya right beside the destination so the player lands facing it cleanly, contouring around all obstacles
         var standDist = Math.min(1.6, dist * 0.25);
-        var stopX = dist > 0.4 ? tx - ((tx - sx) / dist) * standDist : tx;
-        var stopZ = dist > 0.4 ? tz - ((tz - sz) / dist) * standDist : tz;
+        var rawStopX = dist > 0.4 ? tx - ((tx - sx) / dist) * standDist : tx;
+        var rawStopZ = dist > 0.4 ? tz - ((tz - sz) / dist) * standDist : tz;
+        var dogObs = getDogObstacleList();
+        var safeStop = (wildlife && wildlife.nudgeClearOfObstacles)
+          ? wildlife.nudgeClearOfObstacles({ x: rawStopX, z: rawStopZ }, dogObs, 0.34)
+          : { x: rawStopX, z: rawStopZ };
+        var rideSpline = (wildlife && wildlife.sampleContourSpline)
+          ? wildlife.sampleContourSpline({ x: sx, z: sz }, safeStop, dogObs, 0.34, 40, Math.PI / 2)
+          : null;
+        var pathDist = (rideSpline && rideSpline.lengthM) || dist;
         mayaRide.active = true;
-        mayaRide.startX = sx;
-        mayaRide.startZ = sz;
-        mayaRide.destX = stopX;
-        mayaRide.destZ = stopZ;
+        mayaRide.startX = rideSpline ? rideSpline.xs[0] : sx;
+        mayaRide.startZ = rideSpline ? rideSpline.zs[0] : sz;
+        mayaRide.destX = safeStop.x;
+        mayaRide.destZ = safeStop.z;
+        mayaRide.spline = rideSpline;
         mayaRide.progress = 0;
-        mayaRide.durationSec = clamp(dist / 5.2, 2.6, 6.2);
+        mayaRide.durationSec = clamp(pathDist / 5.2, 2.6, 7.2);
         mayaRide.lookOffsetRad = 0;
-        mayaRide.headingRad = Math.atan2(tx - sx, -(tz - sz));
+        mayaRide.headingRad = (rideSpline && rideSpline.yaws && rideSpline.yaws.length)
+          ? rideSpline.yaws[0]
+          : Math.atan2(tx - sx, -(tz - sz));
         mayaRide.arrived = false;
         cameraMode = 'walk';
         walkState.floorLevel = 0;
@@ -17213,6 +22007,19 @@
       },
       triggerKidAction: function (actionId, durationSec) {
         var id = String(actionId || '');
+        if (id === 'sit-stairs') {
+          motionState.dance.active = false;
+          motionState.mirror.active = false;
+          motionState.kid.seatedOnStairs = true;
+          motionState.kid.overrideId = '';
+          motionState.kid.overrideSec = 0;
+          motionState.kid.actionId = 'sit-stairs';
+          motionState.kid.phase = 0;
+          motionState.kid.blend = 1.0;
+          sceneChanged = true;
+          return true;
+        }
+        motionState.kid.seatedOnStairs = false;
         if (!id || id === 'stop' || id === 'auto') {
           motionState.kid.overrideId = '';
           motionState.kid.overrideSec = 0;
@@ -17464,6 +22271,58 @@
           standYawRad: Math.atan2(wx - (wx + nX * 2.85), -(wz - (wz + nZ * 2.85)))
         };
       },
+      seatExplorerOnFrontStairs: function () {
+        welcomeWalk.active = false;
+        mayaRide.active = false;
+        walking = false;
+        closeLens();
+        inspectedId = '';
+        cameraMode = 'walk';
+        thirdPersonMode = true;
+        walkState.floorLevel = 0;
+        walkState.x = 95.25;
+        walkState.z = 37.52;
+        playerBodyYaw = (-9.5 * Math.PI) / 180;
+        walkState.yawRad = (-24.0 * Math.PI) / 180;
+        walkState.pitchRad = (-5.0 * Math.PI) / 180;
+        walkGroundYSmoothed = null;
+        droneCamY = null;
+        creatureEyeY = null;
+        creatureJumpY = 0;
+        creatureJumpVy = 0;
+        creatureClimbY = 0;
+        creatureIsClimbing = false;
+        motionState.dance.active = false;
+        motionState.mirror.active = false;
+        motionState.kid.seatedOnStairs = true;
+        motionState.kid.overrideId = '';
+        motionState.kid.overrideSec = 0;
+        motionState.kid.actionId = 'sit-stairs';
+        motionState.kid.phase = 0;
+        motionState.kid.blend = 1.0;
+        isoState.targetX = 94.0;
+        isoState.targetZ = 31.0;
+        sceneChanged = true;
+        return true;
+      },
+      isExplorerSeatedOnStairs: function () {
+        return Boolean(motionState.kid.seatedOnStairs);
+      },
+      startWelcomeWalk: function () {
+        cameraMode = 'walk';
+        walkState.x = WALK_PRESETS[0].x;
+        walkState.z = WALK_PRESETS[0].z;
+        walkState.floorLevel = 0;
+        walkState.yawRad = (WALK_PRESETS[0].yawDeg * Math.PI) / 180;
+        walkState.pitchRad = (WALK_PRESETS[0].pitchDeg * Math.PI) / 180;
+        walkGroundYSmoothed = null;
+        welcomeWalk.elapsedSec = 0;
+        welcomeWalk.active = !worldConfig.reducedMotion;
+        sceneChanged = true;
+      },
+      cancelWelcomeWalk: function () {
+        welcomeWalk.active = false;
+      },
       renderOnce: function () {
         sceneChanged = true;
         if (!isRunning && meshCache) {
@@ -17494,11 +22353,22 @@
     fromHouseLocal: fromHouseLocal,
     toBambooLocal: toBambooLocal,
     fromBambooLocal: fromBambooLocal,
+    getPhysicalStones: getPhysicalStones,
+    evaluateStonePhysicsAt: evaluateStonePhysicsAt,
+    computeSurfaceAttachmentY: computeSurfaceAttachmentY,
+    evaluateSurfaceAt: evaluateSurfaceAt,
     resolveWalkerSurface: resolveWalkerSurface,
     resolveCeilingHeight: resolveCeilingHeight,
     detectDropEdge: detectDropEdge,
+    computeTrailSegmentYaw: computeTrailSegmentYaw,
+    classifyStepTransition: classifyStepTransition,
+    updateDoubleTapSprint: updateDoubleTapSprint,
+    stepHoverCapePhysics: stepHoverCapePhysics,
+    stepFlightDynamics: stepFlightDynamics,
+    computeObstacleBounce: computeObstacleBounce,
     resolveAnthropodeCollisions: resolveAnthropodeCollisions,
     stepWalkerState: stepWalkerState,
+    clipCameraRayToWalls: clipCameraRayToWalls,
     changeHouseFloor: changeHouseFloor,
     classifyPlantArchitecture: classifyPlantArchitecture,
     indexPlantCrowns: indexPlantCrowns,
@@ -17513,6 +22383,18 @@
     evaluateStoneCarRampSurfaceY: evaluateStoneCarRampSurfaceY,
     DRONE_DTM_TOPOLOGY: DRONE_DTM_TOPOLOGY,
     SURROUNDINGS_TOPOLOGY: SURROUNDINGS_TOPOLOGY,
+    WATER_WORLD_TOPOLOGY: WATER_WORLD_TOPOLOGY,
+    RESERVE_APP_PLANTED_YEAR: RESERVE_APP_PLANTED_YEAR,
+    RESERVE_APP_SPECIES: RESERVE_APP_SPECIES,
+    RESERVE_APP_STEMS: RESERVE_APP_STEMS,
+    computeReserveTreeOntogeny: computeReserveTreeOntogeny,
+    WATER_RULES: WATER_RULES,
+    evaluateSaltoParkourAndWater: evaluateSaltoParkourAndWater,
+    evaluateWaterBodyPhysicsAt: evaluateWaterBodyPhysicsAt,
+    isInsidePondWaterBasin: isInsidePondWaterBasin,
+    isInsidePavedFrontCourtyard: isInsidePavedFrontCourtyard,
+    evaluateMarmitasHazard: evaluateMarmitasHazard,
+    evaluateExplorerWaterHazard: evaluateExplorerWaterHazard,
     sampleDroneDtmResidual: sampleDroneDtmResidual,
     computeTerrainElevation: computeTerrainElevation,
     computeHeartbeatScale: computeHeartbeatScale,

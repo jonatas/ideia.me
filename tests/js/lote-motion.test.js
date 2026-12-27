@@ -127,14 +127,10 @@ test('Companion ants build with articulated mode=ant geometry oriented forward (
 test('Service worker and lote.html load lote-motion.js at the same version', () => {
   const page = read('lote.html');
   const sw = read('lote/service-worker.js');
-  assert.ok(page.includes('/assets/js/lote-motion.js?v=2'));
-  assert.ok(sw.includes('/assets/js/lote-motion.js?v=2'));
-  assert.ok(page.includes('/assets/js/lote-3d-diorama.js?v=112'));
-  assert.ok(sw.includes('/assets/js/lote-3d-diorama.js?v=112'));
-  assert.ok(page.includes('/assets/js/lote-game.js?v=41'));
-  assert.ok(sw.includes('/assets/js/lote-game.js?v=41'));
-  assert.ok(page.includes('/assets/css/lote-game.css?v=31'));
-  assert.ok(sw.includes('/assets/css/lote-game.css?v=31'));
+  for (const asset of ['js/lote-motion.js', 'js/lote-3d-diorama.js', 'js/lote-game.js', 'css/lote-game.css']) {
+    const m = page.match(new RegExp('/assets/' + asset.replace('.', '\\.') + '\\?v=\\d+'));
+    assert.ok(m && sw.includes("'" + m[0] + "'"), `Service worker must match lote.html version for ${asset}`);
+  }
 });
 
 test('All 7 Explorer outfits encode exact rigid bone IDs across arms, forearms, legs, torso, and head', () => {
@@ -213,7 +209,34 @@ test('Ceiling detection, edge detection, rotated Bambu floor surfaces, and anthr
   const sepRes = Diorama.resolveAnthropodeCollisions(105.0, 12.0, 105.0, 12.6, 0, { radius: 0.22, otherActors: [{ x: 105.0, z: 12.0, r: 0.34 }] });
   assert.ok(Math.hypot(sepRes.x - 105.0, sepRes.z - 12.0) >= 0.55, 'Kid and Maya must maintain separation radius');
 
-  // Campfire pit
-  const fpRes = Diorama.resolveAnthropodeCollisions(70.0, 13.55, 70.0, 15.0, 0, { radius: 0.22 });
-  assert.ok(Math.hypot(fpRes.x - 70.0, fpRes.z - 13.55) >= 0.92);
+  // Campfire pit (calibrated center 70.65, 13.85)
+  const fpRes = Diorama.resolveAnthropodeCollisions(70.65, 13.85, 70.65, 15.4, 0, { radius: 0.22 });
+  assert.ok(Math.hypot(fpRes.x - 70.65, fpRes.z - 13.85) >= 0.92);
+
+  // Boy (explorer) can leave the lot North boundary (Z < 2.5 -> Z < 0) freely along the Casinha -> Kayak S-Trail all the way onto the Kayak Dock!
+  const kd = Diorama.WATER_WORLD_TOPOLOGY.kayakDock;
+  const kdShoreZ = Diorama.SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(kd.x);
+  const trailPts = Diorama.WATER_WORLD_TOPOLOGY.kayakTrail.controlPoints.slice();
+  trailPts[trailPts.length - 1] = [kd.x, kdShoreZ + 4.8];
+  let wState = { x: trailPts[0][0], z: trailPts[0][1], floorLevel: 0 };
+  for (let seg = 0; seg < trailPts.length - 1; seg++) {
+    const [ax, az] = trailPts[seg];
+    const [bx, bz] = trailPts[seg + 1];
+    for (let s = 1; s <= 12; s++) {
+      const u = s / 12;
+      const wantX = ax + (bx - ax) * u;
+      const wantZ = az + (bz - az) * u;
+      const stepped = Diorama.stepWalkerState(wState, wantX, wantZ);
+      const col = Diorama.resolveAnthropodeCollisions(stepped.x, stepped.z, wState.x, wState.z, 0, {
+        radius: 0.22,
+        species: 'explorer'
+      });
+      assert.equal(col.hitEdge, false, `Explorer must not snag on drop-edge at (${wantX.toFixed(2)}, ${wantZ.toFixed(2)})`);
+      assert.ok(Math.hypot(col.x - wantX, col.z - wantZ) < 0.05, `Explorer blocked at (${wantX.toFixed(2)}, ${wantZ.toFixed(2)}) -> (${col.x.toFixed(2)}, ${col.z.toFixed(2)})`);
+      wState = { x: col.x, z: col.z, floorLevel: stepped.floorLevel };
+    }
+  }
+  assert.ok(wState.z < -20, `Explorer must cross far outside the North lot boundary onto the Kayak Dock (reached z=${wState.z.toFixed(2)})`);
+  const dockSurf = Diorama.resolveWalkerSurface({ x: kd.x, z: kdShoreZ + 1.0, floorLevel: 0 });
+  assert.ok(Math.abs(dockSurf.y - (kd.y + 0.06)) < 0.02, `Explorer must stand flush on the wooden kayak dock deck (${dockSurf.y} vs ${kd.y + 0.06})`);
 });

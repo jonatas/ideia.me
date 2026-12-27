@@ -212,6 +212,195 @@
       }
     },
     {
+      csvId: 'borboleta-oitenta-diaethria',
+      role: 'indicator',
+      emoji: '🦋',
+      x: 98.6,
+      z: 17.8,
+      name: { en: 'Eighty-Eight Butterfly (88)', pt: 'Borboleta-Oitenta (88)' },
+      scientific: 'Diaethria clymena',
+      superpower: {
+        en: 'Wears bold black-and-white “88” calligraphy and a bright crimson edge under its wings!',
+        pt: 'Desenha um “88” preto-e-branco perfeito com borda carmim debaixo das asas!'
+      },
+      curiosity: {
+        en: 'Instead of only flower nectar, it sips sweet juices from fallen ripe orchard fruits and damp stones!',
+        pt: 'Além de flores, ela bebe o suco docinho de frutas maduras caídas e sais nas pedras úmidas!'
+      },
+      gardenTip: {
+        en: 'Leave a few overripe fruits under orchard trees — 88 butterflies love fruit banquets!',
+        pt: 'Deixe algumas frutas bem maduras sob o pomar — a borboleta-88 adora esse banquete!'
+      }
+    },
+    {
+      csvId: 'lacraia-dagua-corydalus',
+      role: 'indicator',
+      emoji: '🪽',
+      x: 95.8,
+      z: 13.6,
+      name: { en: 'Winged Dobsonfly', pt: 'Lacraia-d’Água Alada' },
+      scientific: 'Corydalus sp.',
+      superpower: {
+        en: 'Living pure-water badge! Its aquatic larva breathes only in clean, oxygen-rich running streams.',
+        pt: 'Selo vivo de água pura! Sua larva aquática só respira em águas limpas e cheias de oxigênio.'
+      },
+      curiosity: {
+        en: 'Despite its fierce jaws, the winged adult barely eats and lives peacefully near water for just days.',
+        pt: 'Apesar das mandíbulas fortes, o adulto alado quase não come e vive em paz perto d’água.'
+      },
+      gardenTip: {
+        en: 'Keep pond and stream edges free of soap or runoff so clean-water insects thrive.',
+        pt: 'Mantenha margens do lago e riacho livres de sabão ou produtos químicos.'
+      }
+    },
+    {
+      csvId: 'besouro-serra-pau-oncideres',
+      role: 'recycler',
+      emoji: '🪲',
+      x: 82.6,
+      z: 23.4,
+      name: { en: 'Twig-Girdler Longhorn Beetle', pt: 'Besouro Serra-Pau Pintado' },
+      scientific: 'Oncideres sp.',
+      superpower: {
+        en: 'Nature’s tree pruner! Neatly rings small dry twigs so sunlight reaches the inner orchard.',
+        pt: 'Podador natural da mata! Faz uma poda circular limpa em galhinhos para abrir luz na copa.'
+      },
+      curiosity: {
+        en: 'Its sweeping antennae are longer than its speckled bark-camouflaged body!',
+        pt: 'Suas antenas curvas são mais compridas que o corpo pintadinho cor de casca!'
+      },
+      gardenTip: {
+        en: 'Keep pruned twigs mulching the orchard floor for a season before composting.',
+        pt: 'Observe os galhinhos podados: eles renovam a copa das árvores nativas como o ingá.'
+      }
+    },
+    {
+      csvId: 'besouro-coelosis-biloba',
+      role: 'recycler',
+      emoji: '🪲',
+      x: 90.6,
+      z: 29.8,
+      name: { en: 'Two-Lobed Horned Scarab', pt: 'Escaravelho-Bicorne Castanho' },
+      scientific: 'Coelosis biloba',
+      superpower: {
+        en: 'Compost champion! Turns decaying wood and humus into deep, airy forest soil.',
+        pt: 'Campeão do húmus! Transforma madeira velha em terra fofa e fértil para as raízes.'
+      },
+      curiosity: {
+        en: 'Males wear a curved head horn and twin shoulder crests like a tiny medieval knight!',
+        pt: 'O macho tem um chifre curvo e duas pontas no escudo como um mini cavaleiro medieval!'
+      },
+      gardenTip: {
+        en: 'Dim outdoor lights late at night so nocturnal scarabs don’t get dizzy on the patio.',
+        pt: 'Reduza luzes externas tarde da noite para os escaravelhos não ficarem desorientados.'
+      }
+    },
+    {
+      csvId: 'mariposa-cauda-andorinha-sematura',
+      role: 'indicator',
+      emoji: '🌙',
+      x: 94.6,
+      z: 25.2,
+      name: { en: 'Swallowtail Moon Moth', pt: 'Mariposa-Cauda-de-Andorinha' },
+      scientific: 'Sematura lunus',
+      superpower: {
+        en: 'Decoy tail-eyes! Twin spoon-shaped tails wear fake eyespots to trick hungry predators.',
+        pt: 'Caudas com olhos falsos! Duas pontas em colher enganam predadores longe da cabeça.'
+      },
+      curiosity: {
+        en: 'Though shaped like a daytime swallowtail butterfly, it is an Atlantic Forest night moth!',
+        pt: 'Parece borboleta diurna de cauda longa, mas é uma mariposa noturna da Mata Atlântica!'
+      },
+      gardenTip: {
+        en: 'Admire its cream-striped wings quietly on wooden walls without touching the powdery scales.',
+        pt: 'Admire as listras creme na parede de madeira sem tocar no pozinho delicado das asas.'
+      }
+    },
+    {
+      csvId: 'mariposa-arlequim-idalus',
+      role: 'pollinator',
+      emoji: '🌙',
+      x: 89.2,
+      z: 25.8,
+      name: { en: 'Tricolor Harlequin Moth', pt: 'Mariposa-Arlequim-Tricolor' },
+      scientific: 'Idalus sp.',
+      superpower: {
+        en: 'Snow-white fur, crimson collar, and golden bands warn bats: “I taste bitter — don’t bite!”',
+        pt: 'Pelagem branca, colar vermelho e faixas douradas avisam: “tenho gosto amargo!”'
+      },
+      curiosity: {
+        en: 'Some tiger moths even click ultrasonic signals back at bats in the dark!',
+        pt: 'Muitas mariposas-tigre até emitem estalinhos ultrassônicos no escuro para confundir morcegos!'
+      },
+      gardenTip: {
+        en: 'Night-blooming native shrubs feed colourful nocturnal moths while the orchard sleeps.',
+        pt: 'Flores noturnas alimentam essas mariposas coloridas enquanto o pomar dorme.'
+      }
+    },
+    {
+      csvId: 'mariposa-casca-rendada-geometridae',
+      role: 'indicator',
+      emoji: '🌙',
+      x: 92.4,
+      z: 29.4,
+      name: { en: 'Scalloped Bark Moth', pt: 'Mariposa-Casca-Rendada' },
+      scientific: 'Iridopsis sp.',
+      superpower: {
+        en: 'Invisible bark cloak! Presses scalloped wings flat against timber so shadows disappear.',
+        pt: 'Capa invisível de casca! Cola as asas recortadas na madeira para não fazer sombra.'
+      },
+      curiosity: {
+        en: 'Its caterpillars walk by looping like tiny measuring tapes — called “inchworms”!',
+        pt: 'Suas lagartas caminham medindo palmos como uma fitinha métrica viva!'
+      },
+      gardenTip: {
+        en: 'Look closely at stained wooden walls in the morning before opening doors or shutters.',
+        pt: 'Olhe de pertinho as paredes de madeira pela manhã antes de abrir portas e janelas.'
+      }
+    },
+    {
+      csvId: 'mariposa-cinza-crista-lasiocampidae',
+      role: 'indicator',
+      emoji: '🌙',
+      x: 93.6,
+      z: 21.2,
+      name: { en: 'Crested Ash-Grey Moth', pt: 'Mariposa-Cinza-de-Crista' },
+      scientific: 'Euglyphis sp.',
+      superpower: {
+        en: 'Cozy fur coat! Thick velvety scales keep its flight muscles warm on cool misty nights.',
+        pt: 'Casaco de veludo! Escamas felpudas mantêm o corpo quentinho nas noites de neblina.'
+      },
+      curiosity: {
+        en: 'Rests with wings folded like a little A-frame cabin roof and feathery antennae tucked in!',
+        pt: 'Descansa com as asas dobradas igual ao telhadinho A-Frame e antenas guardadas!'
+      },
+      gardenTip: {
+        en: 'Native forest trees around the lot shelter soft silk cocoons through winter.',
+        pt: 'Árvores nativas na borda do lote abrigam seus casulos macios de seda.'
+      }
+    },
+    {
+      csvId: 'tesourinha-predadora-doru',
+      role: 'guardian',
+      emoji: '🛡️',
+      x: 88.8,
+      z: 22.4,
+      name: { en: 'Striped Predatory Earwig', pt: 'Tesourinha-Predadora Listrada' },
+      scientific: 'Doru luteipes',
+      superpower: {
+        en: 'Top garden ally! Patrols leaves at night eating aphids and pest eggs — no pesticides needed.',
+        pt: 'Super aliada da horta! Patrulha folhas à noite comendo pulgões e ovos de lagartas-praga.'
+      },
+      curiosity: {
+        en: 'Caring insect mom: mother earwigs guard and clean their tiny eggs like a hen!',
+        pt: 'Mãezona do mundo dos insetos: a fêmea cuida e limpa seus ovinhos com todo carinho!'
+      },
+      gardenTip: {
+        en: 'Never fear its tail pincers — it is harmless to people and protects corn, kale, and fruit trees!',
+        pt: 'Não tenha medo da pincinha — ela é inofensiva para nós e protege milho, couve e pomar!'
+      }
+    },
+    {
       csvId: 'lagarta-do-limoeiro',
       role: 'indicator',
       emoji: '🐛',

@@ -7,7 +7,7 @@ permalink: /lote/
 ---
 
 <link rel="stylesheet" href="/assets/css/lote-catalog.css?v=5">
-<link rel="stylesheet" href="/assets/css/lote-game.css?v=31">
+<link rel="stylesheet" href="/assets/css/lote-game.css?v=38">
 <style>
   :root {
     --lote-card-bg: rgba(22, 27, 38, 0.88);
@@ -1346,6 +1346,204 @@ permalink: /lote/
     outline: 2px solid #fde047;
     outline-offset: 2px;
   }
+
+  /* 2027 Garage Arch Renewal: Translucent Timeline Strip & Engineering Specs Drawer */
+  body.is-game-mode #garage-specs-drawer,
+  body.is-game-mode #hud-year-events-wrap {
+    display: none !important;
+  }
+  .gsp-strip-card {
+    margin-top: 0.48rem;
+    padding: 0.52rem 0.62rem;
+    border-radius: 10px;
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    background: rgba(15, 23, 42, 0.62);
+    display: flex;
+    flex-direction: column;
+    gap: 0.38rem;
+  }
+  .gsp-strip-card.is-active {
+    border-color: rgba(56, 189, 248, 0.72);
+    background: rgba(14, 116, 144, 0.22);
+  }
+  .gsp-strip-head { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }
+  .gsp-strip-title { font-size: 0.76rem; font-weight: 700; color: #f8fafc; }
+  .gsp-strip-badge {
+    font-size: 0.65rem; font-weight: 700; padding: 0.1rem 0.42rem;
+    border-radius: 999px; background: rgba(56, 189, 248, 0.22); color: #7dd3fc;
+  }
+  .gsp-strip-copy { margin: 0; font-size: 0.71rem; line-height: 1.35; color: #cbd5e1; }
+  .gsp-strip-prop-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.28rem; }
+  .gsp-mini-pill {
+    border: 1px solid rgba(148, 163, 184, 0.32);
+    border-radius: 8px; padding: 0.28rem 0.25rem;
+    background: rgba(15, 23, 42, 0.70); color: #e2e8f0;
+    font-size: 0.7rem; font-weight: 700; cursor: pointer;
+    min-block-size: 30px; transition: border-color 0.15s, background-color 0.15s;
+  }
+  .gsp-mini-pill[aria-pressed="true"] {
+    border-color: var(--gsp-accent, #38bdf8);
+    background: rgba(56, 189, 248, 0.22);
+    color: #ffffff;
+  }
+  .gsp-mini-pill:focus-visible, .gsp-yr-pill:focus-visible, .gsp-prop-btn:focus-visible,
+  .gsp-tab-btn:focus-visible, .gsp-icon-action:focus-visible, .gsp-table tr[role="button"]:focus-visible {
+    outline: 2px solid #34d399; outline-offset: 2px;
+  }
+  .gsp-strip-actions { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .gsp-strip-primary { border-color: rgba(56, 189, 248, 0.55) !important; color: #e0f2fe !important; }
+
+  .gsp-drawer {
+    position: absolute;
+    top: max(4.05rem, calc(env(safe-area-inset-top, 0px) + 3.8rem));
+    right: max(0.65rem, env(safe-area-inset-right, 0px));
+    bottom: max(0.65rem, env(safe-area-inset-bottom, 0px));
+    width: min(442px, calc(100% - 1.3rem));
+    z-index: 26;
+    display: flex; flex-direction: column; gap: 0.55rem;
+    padding: 0.85rem 0.9rem;
+    border-radius: 16px;
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    background: rgba(8, 13, 24, 0.82);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.58);
+    color: #e2e8f0;
+    overflow: hidden;
+  }
+  .gsp-drawer[hidden] { display: none !important; }
+  @media (max-width: 720px) {
+    .gsp-drawer {
+      top: auto; left: 0.5rem; right: 0.5rem; width: auto;
+      height: min(60dvh, 470px);
+      border-radius: 16px 16px 12px 12px;
+    }
+  }
+  .gsp-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
+  .gsp-eyebrow { font-size: 0.67rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #7dd3fc; }
+  .gsp-title { margin: 0.1rem 0 0; font-size: 1rem; font-weight: 800; color: #f8fafc; line-height: 1.25; }
+  .gsp-header-btns { display: inline-flex; gap: 0.3rem; flex: 0 0 auto; }
+  .gsp-icon-action {
+    min-inline-size: 36px; min-block-size: 36px; border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.32); background: rgba(15, 23, 42, 0.72);
+    color: #f8fafc; font-size: 0.88rem; cursor: pointer;
+  }
+  .gsp-year-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.32rem; }
+  .gsp-prop-bar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.32rem; }
+  .gsp-zone-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.28rem; }
+  .gsp-zone-btn {
+    border: 1px solid rgba(52, 211, 153, 0.40); border-radius: 8px;
+    background: rgba(15, 23, 42, 0.72); color: #ecfdf5;
+    padding: 0.32rem 0.26rem; display: flex; flex-direction: column;
+    align-items: center; gap: 0.08rem; cursor: pointer; min-block-size: 40px;
+  }
+  .gsp-zone-btn strong { font-size: 0.66rem; color: #a7f3d0; text-align: center; line-height: 1.15; }
+  .gsp-zone-btn span { font-size: 0.59rem; color: #cbd5e1; font-family: 'JetBrains Mono', monospace; text-align: center; }
+  .gsp-zone-btn:hover { background: rgba(16, 185, 129, 0.22); }
+  .gsp-zone-btn:focus-visible { outline: 2px solid #34d399; outline-offset: 2px; }
+  .gsp-yr-pill {
+    border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 999px;
+    background: rgba(15, 23, 42, 0.64); color: #cbd5e1;
+    padding: 0.28rem 0.35rem; font-size: 0.69rem; font-weight: 700;
+    min-block-size: 32px; cursor: pointer; white-space: nowrap;
+  }
+  .gsp-yr-pill[aria-pressed="true"] {
+    background: rgba(16, 185, 129, 0.24); border-color: #34d399; color: #ecfdf5;
+  }
+  .gsp-prop-btn {
+    border: 1.5px solid rgba(148, 163, 184, 0.28); border-radius: 10px;
+    background: rgba(15, 23, 42, 0.66); color: #e2e8f0;
+    padding: 0.36rem 0.32rem; display: flex; flex-direction: column;
+    align-items: center; gap: 0.08rem; cursor: pointer; min-block-size: 44px;
+  }
+  .gsp-prop-btn strong { font-size: 0.76rem; color: #ffffff; }
+  .gsp-prop-btn span { font-size: 0.66rem; color: #94a3b8; font-family: 'JetBrains Mono', monospace; }
+  .gsp-prop-btn[aria-pressed="true"] {
+    border-color: var(--gsp-accent, #38bdf8);
+    background: rgba(30, 41, 59, 0.88);
+    box-shadow: 0 0 0 1px var(--gsp-accent, #38bdf8) inset;
+  }
+  .gsp-tablist {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.2rem;
+    padding: 3px; border-radius: 10px; background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+  }
+  .gsp-tab-btn {
+    border: 0; border-radius: 7px; background: transparent; color: #94a3b8;
+    font-size: 0.7rem; font-weight: 700; padding: 0.34rem 0.2rem;
+    cursor: pointer; min-block-size: 32px;
+  }
+  .gsp-tab-btn[aria-selected="true"] {
+    background: rgba(56, 189, 248, 0.22); color: #f0f9ff;
+  }
+  .gsp-body {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto;
+    padding-right: 0.2rem; display: flex; flex-direction: column; gap: 0.55rem;
+  }
+  .gsp-tagline { margin: 0; font-size: 0.77rem; line-height: 1.4; color: #cbd5e1; }
+  .gsp-section { display: flex; flex-direction: column; gap: 0.5rem; }
+  .gsp-kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.42rem; }
+  .gsp-kpi-box {
+    padding: 0.5rem 0.6rem; border-radius: 10px;
+    background: rgba(15, 23, 42, 0.66); border: 1px solid rgba(148, 163, 184, 0.2);
+    display: flex; flex-direction: column; gap: 0.1rem;
+  }
+  .gsp-kpi-label { font-size: 0.66rem; color: #94a3b8; }
+  .gsp-kpi-val { font-size: 1rem; color: #f8fafc; font-family: 'JetBrains Mono', monospace; }
+  .gsp-kpi-sub { font-size: 0.67rem; color: #7dd3fc; }
+  .gsp-card {
+    padding: 0.56rem 0.66rem; border-radius: 10px;
+    background: rgba(15, 23, 42, 0.60); border: 1px solid rgba(148, 163, 184, 0.2);
+    display: flex; flex-direction: column; gap: 0.3rem;
+  }
+  .gsp-card-warn { border-color: rgba(239, 68, 68, 0.42); background: rgba(69, 10, 10, 0.32); }
+  .gsp-card-info { border-color: rgba(245, 158, 11, 0.42); background: rgba(69, 26, 3, 0.32); }
+  .gsp-card-title { font-size: 0.74rem; font-weight: 700; color: #f8fafc; }
+  .gsp-gauge-head { display: flex; justify-content: space-between; gap: 0.4rem; font-size: 0.71rem; color: #e2e8f0; }
+  .gsp-gauge-track { height: 9px; border-radius: 999px; background: rgba(30, 41, 59, 0.9); overflow: hidden; }
+  .gsp-gauge-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+  .gsp-chart-svg { width: 100%; height: auto; display: block; border-radius: 8px; background: rgba(2, 6, 23, 0.55); }
+  .gsp-legend-row { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.65rem; color: #cbd5e1; }
+  .gsp-leg-item { display: inline-flex; align-items: center; gap: 0.26rem; }
+  .gsp-dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; }
+  .gsp-body-copy { margin: 0; font-size: 0.73rem; line-height: 1.42; color: #e2e8f0; }
+  .gsp-mono-hint { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: #fecaca; }
+  .gsp-path-box { padding: 0.36rem 0.48rem; border-radius: 8px; background: rgba(2, 6, 23, 0.48); color: #bae6fd; font-size: 0.7rem; }
+  .gsp-small-note { margin: 0; font-size: 0.68rem; line-height: 1.38; color: #94a3b8; }
+  .gsp-pc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+  .gsp-list { margin: 0; padding-left: 0.95rem; font-size: 0.69rem; line-height: 1.4; color: #e2e8f0; display: flex; flex-direction: column; gap: 0.2rem; }
+  .gsp-table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.22); }
+  .gsp-table { width: 100%; border-collapse: collapse; font-size: 0.69rem; }
+  .gsp-table th, .gsp-table td { padding: 0.42rem 0.4rem; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, 0.14); }
+  .gsp-table th { background: rgba(15, 23, 42, 0.85); color: #94a3b8; font-weight: 700; }
+  .gsp-table tr.is-selected td { background: rgba(56, 189, 248, 0.16); color: #ffffff; }
+  .gsp-table tr[role="button"] { cursor: pointer; }
+  .gsp-table tr[role="button"]:hover td { background: rgba(56, 189, 248, 0.12); }
+  .gsp-bom-list { display: flex; flex-direction: column; gap: 0.36rem; }
+  .gsp-bom-item {
+    padding: 0.46rem 0.56rem; border-radius: 9px;
+    background: rgba(15, 23, 42, 0.58); border: 1px solid rgba(148, 163, 184, 0.18);
+    display: flex; flex-direction: column; gap: 0.14rem;
+  }
+  .gsp-bom-top { display: flex; justify-content: space-between; gap: 0.45rem; font-size: 0.71rem; color: #f8fafc; }
+  .gsp-bom-qty { font-family: 'JetBrains Mono', monospace; color: #7dd3fc; white-space: nowrap; font-size: 0.67rem; }
+  .gsp-steps-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
+  .gsp-step-item {
+    padding: 0.46rem 0.58rem; border-radius: 9px;
+    background: rgba(15, 23, 42, 0.60); border-left: 3px solid #38bdf8;
+    display: flex; flex-direction: column; gap: 0.15rem;
+  }
+  .gsp-step-title { font-size: 0.73rem; font-weight: 700; color: #f8fafc; }
+  .gsp-disclaimer {
+    margin: 0.25rem 0 0; padding: 0.42rem 0.52rem; border-radius: 8px;
+    font-size: 0.64rem; line-height: 1.35; color: #fcd34d;
+    background: rgba(69, 26, 3, 0.36); border: 1px solid rgba(245, 158, 11, 0.28);
+  }
+  .gsp-ref-link {
+    display: inline-block; margin-top: 0.22rem; font-size: 0.7rem; font-weight: 700;
+    color: #7dd3fc; text-decoration: underline; word-break: break-word;
+  }
+  .gsp-ref-link:hover { color: #e0f2fe; }
 
   html.lote-playing, html.lote-playing body { overflow: hidden; }
   /* Keep the scene edge-to-edge; secondary controls remain available on demand via top HUD icons. */
@@ -3676,11 +3874,8 @@ permalink: /lote/
             <button type="button" class="hud-icon-btn base-view-mode-btn lote-pressable" data-base-view="diorama" aria-pressed="false" aria-label="Diorama 3D Isométrico" title="Diorama 3D">
               <i class="bi bi-box-fill" aria-hidden="true"></i>
             </button>
-            <button type="button" id="btn-diorama-mode" class="hud-icon-btn base-view-mode-btn lote-pressable" data-base-view="walk" aria-pressed="false" aria-label="Caminhar em 1ª pessoa no lote" title="Caminhar">
+            <button type="button" id="btn-diorama-mode" class="hud-icon-btn base-view-mode-btn lote-pressable" data-base-view="walk" aria-pressed="true" aria-label="Caminhar em 1ª pessoa no lote" title="Caminhar">
               <i class="bi bi-person-walking" aria-hidden="true"></i>
-            </button>
-            <button type="button" id="btn-hud-move-3d" class="hud-icon-btn lote-pressable" aria-pressed="false" aria-keyshortcuts="M" aria-label="Mover ou girar árvore, flor ou objeto 3D (atalho M)" title="Mover / Girar [M]">
-              <i class="bi bi-arrows-move" aria-hidden="true"></i>
             </button>
             <button type="button" id="btn-hud-binoculars" class="hud-icon-btn lote-pressable" aria-pressed="false" aria-keyshortcuts="B" aria-label="Binóculo de observação no modo 3D (atalho B)" title="Binóculo [B]">
               <i class="bi bi-binoculars" aria-hidden="true"></i>
@@ -3693,55 +3888,84 @@ permalink: /lote/
                 <path d="M5 8q2-.3 4 .6M5 11q2-.3 4 .6M15 8.6q2-.9 4-.6M15 11.6q2-.9 4-.6"/>
               </svg>
             </button>
-            <button type="button" id="btn-hud-play-game" class="hud-icon-btn hud-play-game-btn lote-pressable"
-                    aria-pressed="false" aria-label="Paradise Explorer / Explorador de Paraíso (EN/PT)" title="Paradise Explorer (EN/PT)">
-              <i class="bi bi-controller" aria-hidden="true"></i>
+            <button type="button" id="btn-hud-experiences" class="hud-icon-btn lote-pressable"
+                    aria-haspopup="dialog" aria-label="Mudar de fase ou experiência" title="Experiências &amp; Fases">
+              <i class="bi bi-bullseye" aria-hidden="true"></i>
+            </button>
+            <button type="button" id="btn-hud-help" class="hud-icon-btn lote-pressable"
+                    aria-haspopup="dialog" aria-keyshortcuts="?" aria-label="Como começar, ícones e atalhos (atalho ?)" title="Como começar &amp; Atalhos [?]">
+              <i class="bi bi-question-circle" aria-hidden="true"></i>
+            </button>
+            <div class="hud-anchor-wrap" id="hud-goto-wrap">
+              <button type="button" id="btn-hud-goto" class="hud-icon-btn lote-pressable"
+                      aria-expanded="false" aria-controls="hud-goto-popover" aria-label="Ir para qualquer lugar do lote, caiaque, barragem ou Salto" title="Ir para (Casa, Caiaque, Barragem &amp; Salto)">
+                <i class="bi bi-compass-fill text-info" aria-hidden="true"></i>
+              </button>
+              <div id="hud-goto-popover" class="hud-popover-panel" role="menu" aria-label="Atalhos rápidos de exploração" style="min-inline-size: min(300px, 90vw); right: 0; left: auto;" hidden>
+                <div class="small fw-bold text-info mb-1 pb-1 border-bottom border-secondary border-opacity-25">🚣 Caiaque &amp; Barragem</div>
+                <div class="d-flex flex-wrap gap-1 mb-2">
+                  <button type="button" class="diorama-ctrl-btn lote-pressable" data-quick-action="kayak"><i class="bi bi-water" aria-hidden="true"></i><span>Remar Caiaque</span></button>
+                  <button type="button" class="diorama-ctrl-btn lote-pressable" data-quick-preset="lake-kayak-dock"><span>Cais</span></button>
+                  <button type="button" class="diorama-ctrl-btn lote-pressable" data-quick-preset="dam-spillway"><span>Barragem</span></button>
+                  <button type="button" class="diorama-ctrl-btn lote-pressable" data-quick-preset="dam-rock-apron"><span>Lajeado</span></button>
+                </div>
+                <div class="small fw-bold text-warning mb-1 pb-1 border-bottom border-secondary border-opacity-25">✈️ Salto do Rio das Flores (Parkour &amp; Mergulho)</div>
+                <div class="d-flex flex-wrap gap-1 mb-2">
+                  <button type="button" class="diorama-ctrl-btn lote-pressable" style="border-color: rgba(34,211,238,0.6); color: #a5f3fc;" data-quick-action="portal"><i class="bi bi-map-fill" aria-hidden="true"></i><span>Mapa de Voo (Portal)</span></button>
+                  <button type="button" class="diorama-ctrl-btn lote-pressable" data-quick-preset="salto-marmitas"><span>Cach. 1 · Marmitas</span></button>
+                  <button type="button" class="diorama-ctrl-btn lote-pressable" data-quick-preset="salto-lagoa"><span>Cach. 2 · Lagoa</span></button>
+                  <button type="button" class="diorama-ctrl-btn lote-pressable" data-quick-preset="salto-veu-duplo"><span>Cach. 3 · Véu Duplo</span></button>
+                  <button type="button" class="diorama-ctrl-btn lote-pressable" data-quick-preset="salto-ofuro"><span>Mirante &amp; Ofurô</span></button>
+                </div>
+                <div class="small fw-bold text-success mb-1 pb-1 border-bottom border-secondary border-opacity-25">🏡 Lote &amp; Casa</div>
+                <div class="d-flex flex-wrap gap-1">
+                  <button type="button" class="diorama-ctrl-btn lote-pressable" data-quick-preset="entry-stairs"><span>Entrada</span></button>
+                  <button type="button" class="diorama-ctrl-btn lote-pressable" data-quick-preset="inside-office"><span>Casa A-Frame</span></button>
+                  <button type="button" class="diorama-ctrl-btn lote-pressable" data-quick-preset="inside-dome"><span>Domo 6m</span></button>
+                  <button type="button" class="diorama-ctrl-btn lote-pressable" data-quick-preset="inside-atelie"><span>Ateliê</span></button>
+                  <button type="button" class="diorama-ctrl-btn lote-pressable" data-quick-preset="casinha-veranda"><span>Casinha</span></button>
+                  <button type="button" class="diorama-ctrl-btn lote-pressable" data-quick-preset="pergolado-bambu"><span>Bambu &amp; Redes</span></button>
+                  <button type="button" class="diorama-ctrl-btn lote-pressable" data-quick-preset="fire-circle"><span>Fogueira</span></button>
+                </div>
+              </div>
+            </div>
+            <button type="button" id="btn-hud-config-gear" class="hud-icon-btn hud-config-gear-btn lote-pressable"
+                    aria-expanded="false" aria-controls="hud-postgame-gear-tray" aria-label="Configurações do mundo e Modo Construtor" title="Configurações &amp; Modo Construtor">
+              <i class="bi bi-gear-fill" aria-hidden="true"></i>
             </button>
           </div>
 
-          <span class="hud-toolbar-sep" role="separator" aria-orientation="vertical"></span>
+          <div id="hud-postgame-gear-tray" class="hud-postgame-gear-tray" hidden>
+            <span class="hud-toolbar-sep" role="separator" aria-orientation="vertical"></span>
+            <button type="button" id="btn-toggle-builder-mode" class="hud-builder-toggle-btn lote-pressable" aria-pressed="false" title="Ativar ou ocultar o Modo Manutenção do Lote (mover árvores [M], editar plaquinhas, CSV e tabelas técnicas)">
+              <i class="bi bi-tools text-warning" aria-hidden="true"></i>
+              <span>Manutenção</span>
+            </button>
+            <button type="button" id="btn-hud-move-3d" class="hud-icon-btn lote-pressable lote-maintenance-only" aria-pressed="false" aria-keyshortcuts="M" aria-label="Mover ou girar árvore, flor ou objeto 3D (atalho M)" title="Mover / Girar [M]">
+              <i class="bi bi-arrows-move" aria-hidden="true"></i>
+            </button>
 
-          <div class="hud-toolbar-group" role="group" aria-label="Hora do dia e estação do ano">
-            <!-- Ícone Independente: Hora do Dia -->
+            <div class="hud-toolbar-group" role="group" aria-label="Data, horário e viagem no tempo">
+            <!-- Ícone Unificado: Timestamp (Data, Passado/Futuro, Estação & Hora do Dia / Estrelas) -->
             <div class="hud-anchor-wrap">
-              <button type="button" id="btn-hud-time" class="hud-icon-btn lote-pressable" aria-expanded="false" aria-controls="hud-time-popover" aria-label="Hora do dia e posição do sol (15:30)" title="Hora do dia (15:30)">
+              <button type="button" id="btn-hud-time" class="hud-icon-btn lote-pressable" aria-expanded="false" aria-controls="hud-time-popover" aria-label="Data, hora do dia e viagem no tempo (15:30)" title="Data &amp; Hora (15:30)">
                 <i id="hud-time-icon" class="bi bi-clock-fill text-warning" aria-hidden="true"></i>
               </button>
-              <div id="hud-time-popover" class="hud-popover-panel" role="group" aria-label="Controle de hora do dia" hidden>
-                <div class="diorama-slider-row mb-2">
-                  <label for="diorama-sun-slider" class="diorama-slider-label">
-                    <i class="bi bi-sun-fill text-warning me-1" aria-hidden="true"></i>Hora · UTC−3
-                  </label>
-                  <input type="range" id="diorama-sun-slider" class="lote-brand-slider" min="0" max="24" step="0.0833333333" value="15.5">
-                  <span id="diorama-sun-readout" class="diorama-slider-readout">15:30</span>
-                </div>
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-                  <div class="d-inline-flex flex-wrap align-items-center gap-1" role="group" aria-label="Atalhos de horário">
-                    <button type="button" class="diorama-ctrl-btn hud-time-preset" data-sun-hour="7.0" title="Amanhecer (07:00)">07h</button>
-                    <button type="button" class="diorama-ctrl-btn hud-time-preset" data-sun-hour="12.5" title="Meio-dia solar (12:30)">12h30</button>
-                    <button type="button" class="diorama-ctrl-btn hud-time-preset" data-sun-hour="17.5" title="Fim de tarde (17:30)">17h30</button>
-                    <button type="button" id="btn-hud-sunset" class="diorama-ctrl-btn hud-time-preset hud-sunset-preset" data-sun-mode="sunset" title="Pôr do sol (19:27)" aria-label="Ir para o pôr do sol (19:27)">
-                      <i class="bi bi-sunset-fill" style="color: #fb923c;" aria-hidden="true"></i>
-                      <span id="hud-sunset-label">19:27</span>
-                    </button>
-                    <button type="button" class="diorama-ctrl-btn hud-time-preset" data-sun-hour="21.0" title="Noite estrelada (21:00)">21h</button>
-                  </div>
-                  <button type="button" id="btn-diorama-look-sun" class="diorama-ctrl-btn">
+              <div id="hud-time-popover" class="hud-popover-panel" role="group" aria-label="Editor de data, estação, porte futuro/passado e hora do dia" style="min-inline-size: min(338px, 92vw);" hidden>
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2 pb-1 border-bottom border-secondary border-opacity-25">
+                  <strong class="small text-white">
+                    <i class="bi bi-calendar-event text-warning me-1" aria-hidden="true"></i>Data, Hora &amp; Linha do Tempo
+                  </strong>
+                  <button type="button" id="btn-diorama-look-sun" class="diorama-ctrl-btn py-0 px-2" style="min-block-size: 24px; font-size: 0.71rem;">
                     <i class="bi bi-compass text-warning" aria-hidden="true"></i>
                     <span>Olhar p/ o sol</span>
                   </button>
                 </div>
-              </div>
-            </div>
 
-            <!-- Ícone Independente: Estação do Ano, Data Solar & Porte -->
-            <div class="hud-anchor-wrap">
-              <button type="button" id="btn-hud-season" class="hud-icon-btn lote-pressable" aria-expanded="false" aria-controls="hud-season-popover" aria-label="Estação do ano, data solar e porte do pomar" title="Estação do ano e porte">
-                <i id="hud-season-icon" class="bi bi-sun-fill" style="color: #34d399;" aria-hidden="true"></i>
-              </button>
-              <div id="hud-season-popover" class="hud-popover-panel" role="group" aria-label="Estação do ano, data solar e crescimento do pomar" hidden>
                 <div class="diorama-calendar-row mb-2">
-                  <label for="diorama-season">Época do ano</label>
+                  <label for="diorama-solar-date">Data</label>
+                  <input id="diorama-solar-date" type="date" min="2020-01-01" max="2045-12-31" value="2026-12-21">
+                  <label for="diorama-season">Estação</label>
                   <select id="diorama-season">
                     <option value="12-21">Verão · 21 dez</option>
                     <option value="03-20">Outono · 20 mar</option>
@@ -3749,17 +3973,36 @@ permalink: /lote/
                     <option value="09-22">Primavera · 22 set</option>
                     <option value="custom">Outra data</option>
                   </select>
-                  <label for="diorama-solar-date">Data solar</label>
-                  <input id="diorama-solar-date" type="date" min="2020-01-01" max="2100-12-31" value="2026-12-21">
                 </div>
-                <div class="diorama-slider-row mb-1">
-                  <label for="diorama-growth-slider" class="diorama-slider-label">
-                    <i class="bi bi-tree-fill text-success me-1" aria-hidden="true"></i>Porte
+
+                <div class="diorama-slider-row mb-2">
+                  <label for="diorama-sun-slider" class="diorama-slider-label">
+                    <i class="bi bi-clock-fill text-warning me-1" aria-hidden="true"></i>Hora
+                  </label>
+                  <input type="range" id="diorama-sun-slider" class="lote-brand-slider" min="0" max="24" step="0.0833333333" value="15.5">
+                  <span id="diorama-sun-readout" class="diorama-slider-readout">15:30</span>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-1 mb-2" role="group" aria-label="Atalhos de horário e estrelas">
+                  <button type="button" class="diorama-ctrl-btn hud-time-preset" data-sun-hour="7.0" title="Amanhecer (07:00)">07h</button>
+                  <button type="button" class="diorama-ctrl-btn hud-time-preset" data-sun-hour="12.5" title="Meio-dia solar (12:30)">12h30</button>
+                  <button type="button" class="diorama-ctrl-btn hud-time-preset" data-sun-hour="17.5" title="Fim de tarde (17:30)">17h30</button>
+                  <button type="button" id="btn-hud-sunset" class="diorama-ctrl-btn hud-time-preset hud-sunset-preset" data-sun-mode="sunset" title="Pôr do sol (19:27)" aria-label="Ir para o pôr do sol (19:27)">
+                    <i class="bi bi-sunset-fill" style="color: #fb923c;" aria-hidden="true"></i>
+                    <span id="hud-sunset-label">19:27</span>
+                  </button>
+                  <button type="button" class="diorama-ctrl-btn hud-time-preset" data-sun-hour="21.0" title="Noite estrelada e constelações (21:00)">21h ✨</button>
+                </div>
+
+                <div class="diorama-slider-row mb-1 pt-2 border-top border-secondary border-opacity-25">
+                  <label for="diorama-growth-slider" class="diorama-slider-label" title="Viajar no passado ou futuro para ver o crescimento das árvores">
+                    <i class="bi bi-tree-fill text-success me-1" aria-hidden="true"></i>Ano
                   </label>
                   <input type="range" id="diorama-growth-slider" class="lote-brand-slider" min="2020" max="2045" step="1" value="2026">
                   <span id="diorama-growth-readout" class="diorama-slider-readout" style="color: #6ee7b7;">2026</span>
                 </div>
                 <p id="diorama-growth-summary" class="diorama-solar-summary" aria-live="polite"></p>
+                <div id="hud-year-events-wrap"></div>
                 <p id="diorama-solar-summary" class="diorama-solar-summary mb-0" aria-live="polite"></p>
               </div>
             </div>
@@ -3795,6 +4038,19 @@ permalink: /lote/
                     <i class="bi bi-moon-stars-fill text-info" aria-hidden="true"></i>
                     <span>Noite no Lote (21h30)</span>
                   </button>
+                </div>
+
+                <div class="mb-2">
+                  <label for="soundscape-theme-select" class="small text-white-50 d-block mb-1" style="font-size: 0.71rem;">Tema realista de fundo (Insetos, Pererecas &amp; Aves da Noite):</label>
+                  <select id="soundscape-theme-select" class="lote-snapshot-select w-100" style="font-size: 0.74rem;">
+                    {% if site.data.lote_soundscape.themes %}
+                      {% for th in site.data.lote_soundscape.themes %}
+                        <option value="{{ th.id }}">{{ th.label }}</option>
+                      {% endfor %}
+                    {% else %}
+                      <option value="spatial-auto">Mix Espacial 3D Automático (Todo o Lote)</option>
+                    {% endif %}
+                  </select>
                 </div>
 
                 <div class="d-flex flex-wrap gap-1 mb-2" role="group" aria-label="Camadas acústicas ativas">
@@ -3988,6 +4244,9 @@ permalink: /lote/
                       <span>2º Andar ↗</span>
                     </button>
                   </div>
+                  <div id="diorama-water-world-group" class="d-inline-flex flex-wrap align-items-center gap-1 w-100 pt-1 border-top border-secondary border-opacity-25" role="group" aria-label="Explorar Lago, Barragem e Salto do Rio das Flores (parkour e mergulho)">
+                    <span class="small text-info fw-bold px-1"><i class="bi bi-water me-1" aria-hidden="true"></i>Água &amp; Salto:</span>
+                  </div>
                 </div>
 
                 <!-- Controles 2D: Zoom, Ortofoto Antes/Depois & Calibrador Drone -->
@@ -4074,6 +4333,7 @@ permalink: /lote/
             <button type="button" id="btn-map-fullscreen" class="hud-icon-btn lote-pressable" aria-pressed="false" aria-label="Alternar tela cheia" title="Tela cheia">
               <i id="hud-fullscreen-icon" class="bi bi-arrows-fullscreen" aria-hidden="true"></i>
             </button>
+          </div>
           </div>
         </div>
       </div>
@@ -4967,7 +5227,8 @@ permalink: /lote/
           <button type="button" class="diorama-cutaway-btn" data-cutaway-floor="main" aria-pressed="false" title="Ver interior do 1º Andar (Sala, Cozinha, Mesa & Home Office)">1º</button>
           <button type="button" class="diorama-cutaway-btn" data-cutaway-floor="porao" aria-pressed="false" title="Ver interior do Subsolo / Porão">Porão</button>
         </div>
-        <p class="diorama-touch-hint">Use as setas para andar · Arraste a cena para olhar · [M] Mover/Girar</p>
+        <p class="diorama-touch-hint">Use as setas para andar · Arraste a cena para olhar<span class="lote-builder-hint-part"> · [M] Mover/Girar</span></p>
+        <aside id="garage-specs-drawer" class="gsp-drawer" role="region" aria-labelledby="gsp-drawer-title" hidden></aside>
 
         <!-- Barra Flutuante de Mover & Girar em 3D (Atalho [M]) -->
         <div id="diorama-move-hud" class="diorama-move-hud" role="toolbar" aria-label="Controles para mover e girar objeto em 3D" hidden>
@@ -4993,6 +5254,49 @@ permalink: /lote/
           <button type="button" id="btn-move-export-csv" class="diorama-move-btn" aria-label="Baixar lote.csv atualizado com novas posições" title="Baixar lote.csv atualizado">
             <i class="bi bi-download" aria-hidden="true"></i><span>CSV</span>
           </button>
+        </div>
+
+        <!-- HUD Flutuante do Modo Caiaque -->
+        <div id="kayak-hud-pill" style="position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:45;display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:rgba(15,23,42,0.82);backdrop-filter:blur(10px);border:1px solid rgba(56,189,248,0.45);color:#f8fafc;font-size:0.82rem;box-shadow:0 8px 24px rgba(0,0,0,0.45);" hidden>
+          <span>🚣 <strong id="kayak-hud-dist">-- m</strong> até a barragem</span>
+          <button type="button" id="btn-kayak-portal" class="diorama-ctrl-btn lote-pressable" style="border-color:rgba(34,211,238,0.6);color:#a5f3fc;padding:2px 9px;">🗺️ Voar p/ Salto</button>
+          <button type="button" id="btn-kayak-land" class="diorama-ctrl-btn lote-pressable" style="padding:2px 9px;">Desembarcar</button>
+        </div>
+
+        <!-- Portal · Mapa de Voo Aéreo para o Salto do Rio das Flores -->
+        <div id="salto-flight-portal-modal" role="dialog" aria-modal="true" aria-label="Mapa de Voo para o Salto do Rio das Flores" style="position:absolute;inset:0;z-index:65;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,0.72);backdrop-filter:blur(8px);" hidden>
+          <div style="width:min(680px,96%);background:rgba(15,23,42,0.92);border:1px solid rgba(34,211,238,0.45);border-radius:18px;padding:16px 18px;color:#f1f5f9;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <strong style="font-size:1rem;"><i class="bi bi-airplane-fill text-info me-2" aria-hidden="true"></i>Portal de Voo · Lote → Barragem → Salto do Rio das Flores</strong>
+              <button type="button" id="btn-close-flight-portal" class="btn btn-sm btn-outline-light py-0 px-2" aria-label="Fechar mapa de voo">✕</button>
+            </div>
+            <p class="small text-white-50 mb-2">Clique em qualquer ponto da rota para remar de caiaque pelo reservatório (APP 30 m) ou voar direto para o cânion das 3 cachoeiras:</p>
+            <svg viewBox="0 0 640 220" width="100%" style="background:linear-gradient(135deg,#0f172a,#102a2e);border-radius:12px;border:1px solid rgba(148,163,184,0.22);">
+              <!-- Reservoir water corridor -->
+              <path d="M 590 120 Q 430 95 290 122 L 245 122 L 150 122 L 45 122" fill="none" stroke="rgba(14,165,233,0.28)" stroke-width="58" stroke-linecap="round"/>
+              <!-- 30m APP Riparian Reserve -->
+              <path d="M 590 88 Q 430 62 295 88" fill="none" stroke="rgba(34,197,94,0.42)" stroke-width="10" stroke-linecap="round"/>
+              <path d="M 590 152 Q 430 126 295 154" fill="none" stroke="rgba(34,197,94,0.42)" stroke-width="10" stroke-linecap="round"/>
+              <!-- Kayak & Flight Route dashed lines -->
+              <path d="M 548 134 Q 445 112 315 120" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="6 5"/>
+              <path d="M 285 120 Q 210 52 135 118" fill="none" stroke="#22d3ee" stroke-width="3" stroke-dasharray="4 4"/>
+              <path d="M 135 118 L 88 122 L 44 128" fill="none" stroke="#67e8f9" stroke-width="2.5"/>
+              <!-- Clickable Map Portal Nodes -->
+              <g data-portal-preset="entry-stairs" style="cursor:pointer;"><circle cx="584" cy="176" r="10" fill="#4ade80" stroke="#0f172a" stroke-width="2"/><text x="584" y="200" fill="#e2e8f0" font-size="11" text-anchor="middle">Lote Paraíso</text></g>
+              <g data-portal-action="kayak" style="cursor:pointer;"><circle cx="536" cy="134" r="12" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="2"/><text x="536" y="138" fill="#fff" font-size="11" text-anchor="middle">🚣</text><text x="536" y="106" fill="#7dd3fc" font-size="11" text-anchor="middle">Cais &amp; Caiaque</text></g>
+              <g data-portal-preset="dam-spillway" style="cursor:pointer;"><rect x="292" y="92" width="12" height="58" rx="3" fill="#78716c" stroke="#fef3c7" stroke-width="2"/><text x="298" y="80" fill="#fde68a" font-size="11" text-anchor="middle">Barragem</text></g>
+              <g data-portal-preset="dam-rock-apron" style="cursor:pointer;"><circle cx="266" cy="122" r="9" fill="#d97706" stroke="#fef3c7" stroke-width="2"/><text x="260" y="152" fill="#fdba74" font-size="11" text-anchor="middle">Lajeado</text></g>
+              <g data-portal-preset="salto-marmitas" style="cursor:pointer;"><circle cx="152" cy="118" r="11" fill="#22d3ee" stroke="#0f172a" stroke-width="2"/><text x="152" y="96" fill="#a5f3fc" font-size="10" text-anchor="middle">1 · Marmitas</text></g>
+              <g data-portal-preset="salto-lagoa" style="cursor:pointer;"><circle cx="98" cy="124" r="12" fill="#06b6d4" stroke="#ecfeff" stroke-width="2"/><text x="98" y="156" fill="#67e8f9" font-size="10" text-anchor="middle">2 · Lagoa</text></g>
+              <g data-portal-preset="salto-veu-duplo" style="cursor:pointer;"><circle cx="42" cy="128" r="11" fill="#0891b2" stroke="#ecfeff" stroke-width="2"/><text x="46" y="100" fill="#a5f3fc" font-size="10" text-anchor="middle">3 · Véu Duplo</text></g>
+              <text x="218" y="66" fill="#67e8f9" font-size="10.5" text-anchor="middle">✈️ Rota de voo</text>
+              <text x="430" y="102" fill="#7dd3fc" font-size="10" text-anchor="middle">Remada ~260 m →</text>
+            </svg>
+            <div class="d-flex flex-wrap gap-2 mt-3 justify-content-end">
+              <button type="button" class="btn btn-sm btn-outline-light fw-semibold" style="background:rgba(14,165,233,0.22);border-color:#38bdf8;" data-portal-action="kayak">🚣 Sair de Caiaque do Cais</button>
+              <button type="button" class="btn btn-sm btn-info fw-semibold text-dark" data-portal-preset="salto-lagoa">✈️ Voar p/ Lagoa do Salto</button>
+            </div>
+          </div>
         </div>
 
         <!-- D-Pad Virtual Touch/Click para Caminhar em 1ª Pessoa no Mobile ou Mouse -->
@@ -5941,7 +6245,7 @@ permalink: /lote/
         <h3 id="atelie-stage-title" class="h6 text-white fw-bold mb-1"></h3>
         <div id="atelie-stage-tech" class="small text-info mb-2"></div>
         <p id="atelie-stage-desc" class="small text-light mb-2"></p>
-        <div id="atelie-stage-coords" class="small font-monospace text-white-50 mb-3"></div>
+        <div id="atelie-stage-coords" class="small font-monospace text-white-50 mb-3 lote-maintenance-only"></div>
 
         <div class="d-flex flex-wrap align-items-center gap-2">
           <button type="button" id="btn-atelie-prev" class="btn btn-sm btn-outline-light" aria-label="Projeto anterior do Ateliê">
@@ -5973,16 +6277,32 @@ permalink: /lote/
       <h2 id="plant-detail-dialog-title" class="h5 text-white mb-0"></h2>
       <div id="plant-detail-sci-line" class="small text-info"></div>
     </div>
-    <button type="button" id="btn-close-plant-detail-dialog" class="btn-close btn-close-white flex-shrink-0" aria-label="Fechar detalhes da planta"></button>
+    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+      <span id="plant-detail-planting-mini" class="plant-detail-planting-mini font-monospace" hidden></span>
+      <button type="button" id="btn-close-plant-detail-dialog" class="btn-close btn-close-white" aria-label="Fechar detalhes da planta"></button>
+    </div>
   </div>
 
-  <!-- Plaquinha Botânica Gravada de 4 Linhas -->
-  <div class="p-3 rounded-3 border border-secondary mb-3 font-monospace" style="background: linear-gradient(145deg, #161b26 0%, #0b0f18 100%);">
-    <div class="small text-uppercase text-white-50 mb-1" style="font-size: 0.66rem; letter-spacing: 0.06em;">Plaquinha de Identificação (4 Linhas)</div>
-    <div id="plant-detail-plaque-l1" class="fw-bold text-white" style="font-size: 0.98rem;"></div>
-    <div id="plant-detail-plaque-l2" class="text-info" style="font-size: 0.85rem;"></div>
-    <div id="plant-detail-plaque-l3" class="text-light opacity-75" style="font-size: 0.8rem;"></div>
-    <div id="plant-detail-plaque-l4" class="text-warning fw-semibold mt-1" style="font-size: 0.8rem;"></div>
+  <!-- Animação 3D Giratória Contínua de Porte, Idade & 4 Estações (hero visual amplo quando a árvore não possui foto de campo!) -->
+  <div id="plant-detail-lifecycle-wrap" class="plant-lifecycle-3d-wrap mb-3" hidden>
+    <div id="plant-detail-lifecycle-stage" class="plant-lifecycle-3d-stage" data-season="spring">
+      <canvas id="plant-detail-lifecycle-canvas" width="560" height="310" aria-label="Modelo 3D giratório mostrando evolução automática de ano, porte e estações da planta"></canvas>
+      <div class="plant-lifecycle-hud-top">
+        <span id="plant-lifecycle-season-badge" class="plant-lifecycle-pill is-season">🌸 Primavera · Brotação &amp; Florada</span>
+      </div>
+      <div class="plant-lifecycle-year-hero" aria-live="off">
+        <span id="plant-lifecycle-big-year" class="plant-lifecycle-big-year">2026</span>
+        <span id="plant-lifecycle-age-badge" class="plant-lifecycle-age-sub">Plantio · Muda</span>
+      </div>
+      <div class="plant-lifecycle-hud-bottom">
+        <span id="plant-lifecycle-size-badge" class="plant-lifecycle-pill is-size">Altura 0,35 m · Copa Ø 0,36 m</span>
+        <span class="plant-lifecycle-scale-note">Escala 1,70 m · Arraste p/ girar</span>
+      </div>
+      <div id="plant-lifecycle-ruler" class="plant-lifecycle-ruler" aria-hidden="true">
+        <span id="plant-lifecycle-human-mark" class="plant-lifecycle-human-mark">🧍 1,7m</span>
+        <span id="plant-lifecycle-tree-mark" class="plant-lifecycle-tree-mark">0,35m</span>
+      </div>
+    </div>
   </div>
 
   <div class="row g-2 small mb-3">
@@ -6012,8 +6332,8 @@ permalink: /lote/
     <div id="plant-detail-photos-strip" class="d-flex flex-wrap gap-2"></div>
   </div>
 
-  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top border-secondary border-opacity-25">
-    <button type="button" id="btn-plant-detail-toggle-sel" class="btn btn-sm btn-outline-success">
+  <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 pt-2 border-top border-secondary border-opacity-25">
+    <button type="button" id="btn-plant-detail-toggle-sel" class="btn btn-sm btn-outline-success me-auto lote-maintenance-only">
       <i class="bi bi-heart-fill me-1" aria-hidden="true"></i><span id="plant-detail-sel-label">Manter Selecionada</span>
     </button>
     <div class="d-flex align-items-center gap-2">
@@ -6039,18 +6359,20 @@ permalink: /lote/
   {{ site.data.lote_soundscape | jsonify }}
 </script>
 
-<script src="/assets/js/lote-wildlife.js?v=3"></script>
+<script src="/assets/js/lote-wildlife.js?v=5"></script>
 <script src="/assets/js/lote-nature.js?v=9"></script>
 <script src="/assets/js/lote-stone.js?v=10"></script>
-<script src="/assets/js/lote-motion.js?v=2"></script>
-<script src="/assets/js/lote-3d-diorama.js?v=112"></script>
+<script src="/assets/js/lote-motion.js?v=3"></script>
+<script src="/assets/js/lote-garage-proposals.js?v=7"></script>
+<script src="/assets/js/lote-3d-diorama.js?v=147"></script>
+<script src="/assets/js/lote-garage-ui.js?v=5"></script>
 <script src="/js/yoga-poses.js?v=1"></script>
 <script src="/js/breathe-configs.js?v=1"></script>
 <script src="/assets/js/lote-manager.js?v=53"></script>
 <script src="/assets/js/lote-catalog.js?v=5"></script>
 <script src="/assets/js/lote-bio-edu.js?v=3"></script>
-<script src="/assets/js/lote-game.js?v=41"></script>
-{% if site.data.lote_soundscape.stems %}<script src="/assets/js/lote-soundscape.js?v=1"></script>{% endif %}
+<script src="/assets/js/lote-game.js?v=49"></script>
+{% if site.data.lote_soundscape.stems %}<script src="/assets/js/lote-soundscape.js?v=2"></script>{% endif %}
 <script>
   (function () {
     'use strict';
@@ -10853,6 +11175,8 @@ permalink: /lote/
       var dioramaSunHour = 15.5;
       var dioramaSolarDate = '2026-12-21';
       var dioramaGrowthYear = 2026;
+      var activeGarageProposalId = (window.LoteGarageProposals && window.LoteGarageProposals.DEFAULT_PROPOSAL_ID) || 'box-arch-tunnel';
+      var garageUiCtrl = null;
       var gameCompanionCritters = false;
       var gameCustomSeeds = [];
       var gameTileDomeRoofStage = 0;
@@ -11036,6 +11360,7 @@ permalink: /lote/
           sunHour: dioramaSunHour,
           solarDate: dioramaSolarDate,
           growthYear: dioramaGrowthYear,
+          garageProposalId: activeGarageProposalId,
           selectedPlantId: selectedSpotlightPlantId || hoveredCorrelatedPlantId || '',
           selectedPlantIds: selectedPlantIds.slice(),
           selectedBioIds: selectedBioIds.slice(),
@@ -11153,6 +11478,283 @@ permalink: /lote/
         }
       }
 
+      // 3D Rotating Tree Lifecycle, Size, Age & 4-Seasons Preview inside #plant-detail-dialog (when no photo exists)
+      var lifecycle3dState = {
+        renderer: null,
+        plant: null,
+        pinIdx: 0,
+        playing: true,
+        rafId: 0,
+        lastMs: 0,
+        yaw: 0.45,
+        pitch: 0.22,
+        dragging: false,
+        dragX: 0,
+        startYear: 2026,
+        endYear: 2038,
+        curYear: 2026,
+        curMonth: 12,
+        stepAccSec: 0,
+        stageIdx: 0,
+        meshKey: '',
+        matureHeightM: 3.2
+      };
+
+      var LIFECYCLE_SEASONS = [
+        { month: 9,  key: 'spring', icon: '🌸', name: 'Primavera', note: 'Brotação & Florada' },
+        { month: 12, key: 'summer', icon: '☀️', name: 'Verão',     note: 'Copa Plena & Frutos' },
+        { month: 3,  key: 'autumn', icon: '🍂', name: 'Outono',    note: 'Colheita & Outono' },
+        { month: 6,  key: 'winter', icon: '❄️', name: 'Inverno',   note: 'Repouso / Safra Fria' }
+      ];
+
+      function ensureLifecycle3DRenderer() {
+        if (lifecycle3dState.renderer) return lifecycle3dState.renderer;
+        var cv = document.getElementById('plant-detail-lifecycle-canvas');
+        var D = window.LoteDiorama3D;
+        var Nat = window.LoteNature;
+        if (!cv || !D || !Nat || !D.createProgram || !D.buildLivingMesh) return null;
+        var gl = cv.getContext('webgl', { alpha: true, antialias: true });
+        if (!gl) return null;
+        var prog = D.createProgram(gl,
+          'attribute vec3 position, normal; attribute vec4 color; attribute float material; uniform mat4 matrix; varying vec3 n; varying vec4 c; varying float m; void main(){ n=normal; c=color; m=material; gl_Position=matrix*vec4(position,1.0); }',
+          'precision mediump float; varying vec3 n; varying vec4 c; varying float m; uniform sampler2D leaves; void main(){ vec3 pigment=c.rgb; float alpha=c.a; if(abs(m-4.0)<0.5 || abs(m-7.0)<0.5){ alpha=1.0; vec4 tex=texture2D(leaves,c.rg); if(tex.a<0.34) discard; pigment=tex.rgb/max(0.31,tex.a)*(m<4.5 ? c.b : 1.0); } vec3 light=normalize(vec3(-0.45,0.84,0.58)); float key=max(dot(normalize(n),light), -0.35); gl_FragColor=vec4(pigment*(0.78+0.42*key)*alpha, alpha); }'
+        );
+        gl.useProgram(prog);
+        gl.enable(gl.DEPTH_TEST);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        var uMatrix = gl.getUniformLocation(prog, 'matrix');
+        var vbo = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+        var off = 0;
+        [['position', 3], ['normal', 3], ['color', 4], ['material', 1]].forEach(function (spec) {
+          var loc = gl.getAttribLocation(prog, spec[0]);
+          gl.enableVertexAttribArray(loc);
+          gl.vertexAttribPointer(loc, spec[1], gl.FLOAT, false, 44, off);
+          off += spec[1] * 4;
+        });
+        var tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, Nat.createAtlas(true));
+        gl.generateMipmap(gl.TEXTURE_2D);
+
+        var triCount = 0, lineCount = 0, rootPt = [0, 0, 0], curHeightM = 1.0, curCrownM = 0.8;
+        lifecycle3dState.renderer = {
+          canvas: cv,
+          uploadMesh: function (mesh) {
+            if (!mesh) return;
+            rootPt = mesh.root || mesh.center || [0, 0, 0];
+            curHeightM = (mesh.growth && Number(mesh.growth.heightM)) || mesh.span || 1.0;
+            curCrownM = (mesh.growth && Number(mesh.growth.crownDiameterM)) || (curHeightM * 0.8);
+            triCount = (mesh.triangles.length / 11) | 0;
+            lineCount = ((mesh.lines ? mesh.lines.length : 0) / 7) | 0;
+            var buf = lineCount ? new Float32Array((triCount + lineCount) * 11) : mesh.triangles;
+            if (lineCount) {
+              buf.set(mesh.triangles);
+              for (var i = 0; i < lineCount; i++) {
+                var o = (triCount + i) * 11;
+                buf.set(mesh.lines.subarray(i * 7, i * 7 + 3), o);
+                buf[o + 4] = 1;
+                buf.set(mesh.lines.subarray(i * 7 + 3, i * 7 + 7), o + 6);
+              }
+            }
+            gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+            gl.bufferData(gl.ARRAY_BUFFER, buf, gl.STATIC_DRAW);
+          },
+          drawFrame: function (yaw, pitch, frameVertSpanM) {
+            if (!triCount) return null;
+            var w = cv.clientWidth || 480, h = cv.clientHeight || 210;
+            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+            var pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+            if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+            gl.viewport(0, 0, pw, ph);
+            gl.clearColor(0, 0, 0, 0);
+            gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+            // Anchor ground root near bottom of stage and nudge slightly right of the big left-hand year numeral
+            var spanY = Math.max(1.85, frameVertSpanM);
+            var halfH = spanY * 0.50;
+            var halfW = halfH * (w / Math.max(1, h));
+            var center = [rootPt[0], rootPt[1] + spanY * 0.43, rootPt[2]];
+            var dir = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)];
+            var dist = spanY * 2.8;
+            var eye = [center[0] + dir[0] * dist, center[1] + dir[1] * dist, center[2] + dir[2] * dist];
+            var view = D.mat4LookAt(eye, center, [0, 1, 0]);
+            var shiftX = halfW * 0.10;
+            var proj = D.mat4Ortho(-halfW - shiftX, halfW - shiftX, -halfH, halfH, 0.01, spanY * 7);
+            var vp = D.mat4Multiply(proj, view);
+            gl.useProgram(prog);
+            gl.uniformMatrix4fv(uMatrix, false, vp);
+            gl.drawArrays(gl.TRIANGLES, 0, triCount);
+            if (lineCount) gl.drawArrays(gl.LINES, triCount, lineCount);
+
+            var pZero = D.projectWorldToScreen(vp, rootPt[0], rootPt[1], rootPt[2], w, h);
+            var pHuman = D.projectWorldToScreen(vp, rootPt[0], rootPt[1] + 1.70, rootPt[2], w, h);
+            var pTip = D.projectWorldToScreen(vp, rootPt[0], rootPt[1] + curHeightM, rootPt[2], w, h);
+            return { w: w, h: h, zeroY: pZero.y, humanY: pHuman.y, tipY: pTip.y, heightM: curHeightM, crownM: curCrownM };
+          }
+        };
+
+        cv.addEventListener('pointerdown', function (ev) {
+          lifecycle3dState.dragging = true;
+          lifecycle3dState.dragX = ev.clientX;
+          try { cv.setPointerCapture(ev.pointerId); } catch (_e) {}
+        });
+        cv.addEventListener('pointermove', function (ev) {
+          if (!lifecycle3dState.dragging) return;
+          var dx = ev.clientX - lifecycle3dState.dragX;
+          lifecycle3dState.dragX = ev.clientX;
+          lifecycle3dState.yaw -= dx * 0.012;
+        });
+        var endDrag = function () { lifecycle3dState.dragging = false; };
+        cv.addEventListener('pointerup', endDrag);
+        cv.addEventListener('pointercancel', endDrag);
+        return lifecycle3dState.renderer;
+      }
+
+      function syncLifecycle3DMeshAndHUD() {
+        var st = lifecycle3dState;
+        if (!st.plant || !st.renderer || !window.LoteDiorama3D) return;
+        var D = window.LoteDiorama3D;
+        var padM = String(st.curMonth).padStart(2, '0');
+        var key = st.plant.id + ':' + st.pinIdx + ':' + st.curYear + ':' + padM;
+        if (st.meshKey !== key) {
+          st.meshKey = key;
+          var sDate = st.curYear + '-' + padM + '-21';
+          var singleParse = function (r) {
+            var ps = Lote.parsePlantPins(r);
+            return ps.length ? ps : [{ x: 0, y: 0, index: 0 }];
+          };
+          var mesh = D.buildLivingMesh(st.plant, {
+            plants: [st.plant],
+            parsePins: singleParse,
+            pinIndex: Math.min(st.pinIdx, Math.max(0, Lote.parsePlantPins(st.plant).length - 1)),
+            year: st.curYear,
+            month: st.curMonth,
+            solarDate: sDate
+          });
+          if (mesh) {
+            st.renderer.uploadMesh(mesh);
+            st.curGrowth = mesh.growth;
+          }
+        }
+        var ageYrs = Math.max(0, st.curYear - st.startYear);
+        var ageLabel = ageYrs === 0 ? 'Plantio · Muda'
+          : (ageYrs === 1 ? '1 ano de vida' : (ageYrs + ' anos de vida'));
+        var sInfo = LIFECYCLE_SEASONS.find(function (s) { return s.month === st.curMonth; }) || LIFECYCLE_SEASONS[1];
+        var stageEl = document.getElementById('plant-detail-lifecycle-stage');
+        var bigYearEl = document.getElementById('plant-lifecycle-big-year');
+        var ageBadge = document.getElementById('plant-lifecycle-age-badge');
+        var seasonBadge = document.getElementById('plant-lifecycle-season-badge');
+        var sizeBadge = document.getElementById('plant-lifecycle-size-badge');
+        if (stageEl) stageEl.setAttribute('data-season', sInfo.key || 'summer');
+        if (bigYearEl) bigYearEl.textContent = String(st.curYear);
+        if (ageBadge) ageBadge.textContent = ageLabel;
+        if (seasonBadge) seasonBadge.textContent = sInfo.icon + ' ' + sInfo.name + ' · ' + sInfo.note;
+
+        var hM = (st.curGrowth && Number(st.curGrowth.heightM)) || 0.45;
+        var cM = (st.curGrowth && Number(st.curGrowth.crownDiameterM)) || 0.40;
+        if (sizeBadge) {
+          sizeBadge.textContent = 'Altura ' + hM.toFixed(2).replace('.', ',') + ' m · Copa Ø ' + cM.toFixed(2).replace('.', ',') + ' m';
+        }
+      }
+
+      function tickPlantLifecycle3D(nowMs) {
+        var st = lifecycle3dState;
+        if (!st.plant || !st.renderer || !plantDetailDialog || !plantDetailDialog.open) {
+          st.rafId = 0;
+          return;
+        }
+        var wallElapsedSec = st.lastWallMs ? Math.max(0, Math.min(2.5, (nowMs - st.lastWallMs) / 1000)) : 0.016;
+        st.lastWallMs = nowMs;
+        var dt = Math.min(0.1, wallElapsedSec);
+        var reduceM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!st.dragging && !reduceM) {
+          st.yaw += dt * 0.72; // Continuous 360° turntable rotation
+        }
+        st.stepAccSec += wallElapsedSec;
+        if (st.stepAccSec >= 1.15) {
+          st.stepAccSec = st.stepAccSec % 1.15;
+          // Continuous automatic cycle: advance +1 year AND advance to the next season in lockstep!
+          var totalSteps = Math.max(8, (st.endYear - st.startYear) + 1);
+          st.stageIdx = (st.stageIdx + 1) % totalSteps;
+          var sSlot = LIFECYCLE_SEASONS[st.stageIdx % 4];
+          st.curMonth = sSlot.month;
+          st.curYear = st.startYear + st.stageIdx;
+          syncLifecycle3DMeshAndHUD();
+        }
+        var curH = (st.curGrowth && Number(st.curGrowth.heightM)) || 0.5;
+        // Smooth camera span that frames seedlings generously while expanding gracefully for tall adult trees
+        var targetSpan = Math.max(1.90, Math.min(st.matureHeightM * 1.16, Math.max(1.90, curH * 1.22)));
+        st.smoothSpan = st.smoothSpan ? (st.smoothSpan + (targetSpan - st.smoothSpan) * Math.min(1, dt * 5.0)) : targetSpan;
+        var metrics = st.renderer.drawFrame(st.yaw, st.pitch, st.smoothSpan);
+        if (metrics) {
+          var humanEl = document.getElementById('plant-lifecycle-human-mark');
+          var treeEl = document.getElementById('plant-lifecycle-tree-mark');
+          if (humanEl) {
+            humanEl.style.top = Math.max(12, Math.min(metrics.h - 14, metrics.humanY)) + 'px';
+          }
+          if (treeEl) {
+            treeEl.style.top = Math.max(12, Math.min(metrics.h - 14, metrics.tipY)) + 'px';
+            treeEl.textContent = '🌿 ' + (metrics.heightM < 1 ? Math.round(metrics.heightM * 100) + ' cm' : metrics.heightM.toFixed(2).replace('.', ',') + ' m');
+          }
+        }
+        st.rafId = requestAnimationFrame(tickPlantLifecycle3D);
+      }
+
+      function startOrStopPlantLifecycle3D(plantObj, pinIdx) {
+        var wrap = document.getElementById('plant-detail-lifecycle-wrap');
+        var st = lifecycle3dState;
+        if (st.rafId) {
+          cancelAnimationFrame(st.rafId);
+          st.rafId = 0;
+        }
+        if (!wrap || !plantObj || !window.LoteDiorama3D) {
+          if (wrap) wrap.hidden = true;
+          st.plant = null;
+          return;
+        }
+        var renderer = ensureLifecycle3DRenderer();
+        if (!renderer) {
+          wrap.hidden = true;
+          return;
+        }
+        wrap.hidden = false;
+        var D = window.LoteDiorama3D;
+        var sched = D.parsePlantingSchedule ? D.parsePlantingSchedule(plantObj, pinIdx || 0) : { plantYr: Number(plantObj.ano_base) || 2026 };
+        var pYr = Math.max(2020, Math.min(2035, Number(sched.plantYr) || Number(plantObj.ano_base) || 2026));
+        var endYr = pYr + 11; // 12 steps (3 full 4-season cycles across 12 years!)
+        var matureOnto = D.computeTreeOntogeny ? D.computeTreeOntogeny(plantObj, endYr, pinIdx || 0) : { heightM: 3.5 };
+        st.plant = plantObj;
+        st.pinIdx = pinIdx || 0;
+        st.startYear = pYr;
+        st.endYear = endYr;
+        st.curYear = pYr;
+        st.curMonth = 9;
+        st.stageIdx = 0;
+        st.stepAccSec = 0;
+        st.meshKey = '';
+        st.matureHeightM = Math.max(1.85, Number(matureOnto.heightM) || 3.2);
+        st.smoothSpan = 0;
+        st.playing = true;
+        st.lastWallMs = 0;
+
+        syncLifecycle3DMeshAndHUD();
+        requestAnimationFrame(function (ts) {
+          syncLifecycle3DMeshAndHUD();
+          tickPlantLifecycle3D(ts);
+        });
+      }
+
+      (function wirePlantLifecycleControls() {
+        if (plantDetailDialog) {
+          plantDetailDialog.addEventListener('close', function () {
+            startOrStopPlantLifecycle3D(null, 0);
+          });
+        }
+      })();
+
       function openPlantDetailDialog(plantId, pinIdx) {
         var pObj = plants.find(function (pl) { return pl.id === plantId; });
         if (!pObj) return;
@@ -11190,15 +11792,24 @@ permalink: /lote/
         if (coordsBadge) {
           if (activePin) {
             var distC = Math.hypot(Number(activePin.x) - 92.3, Number(activePin.y) - 22.8).toFixed(1);
-            coordsBadge.textContent = 'X ' + activePin.x + 'm, Y ' + activePin.y + 'm • ' + distC + 'm da Casa';
+            var showTechCoords = document.body.classList.contains('is-builder-mode') && !document.body.classList.contains('is-game-mode');
+            coordsBadge.textContent = showTechCoords
+              ? ('X ' + activePin.x + 'm, Y ' + activePin.y + 'm • ' + distC + 'm da Casa')
+              : (distC + ' m da Casa');
           } else {
-            coordsBadge.textContent = 'No inventário';
+            coordsBadge.textContent = 'No pomar';
           }
         }
         if (titleEl) {
           titleEl.textContent = pObj.nome_popular + (pObj.nota_variedade ? ' (' + pObj.nota_variedade + ')' : '');
         }
         if (sciEl) sciEl.textContent = pObj.nome_cientifico + ' • ' + pObj.familia;
+        var plantingMiniEl = document.getElementById('plant-detail-planting-mini');
+        if (plantingMiniEl) {
+          var pLabel = lines.line4 || (pObj.plantio ? ('Plantio: ' + pObj.plantio) : '');
+          plantingMiniEl.textContent = pLabel;
+          plantingMiniEl.hidden = !pLabel;
+        }
         if (l1El) l1El.textContent = lines.line1;
         if (l2El) l2El.textContent = lines.line2;
         if (l3El) l3El.textContent = lines.line3;
@@ -11261,6 +11872,8 @@ permalink: /lote/
         if (!plantDetailDialog.open) {
           plantDetailDialog.showModal();
         }
+        // Start 3D rotating growth, age & 4-seasons animation AFTER showModal() so dialog.open is true & canvas has full layout size!
+        startOrStopPlantLifecycle3D(relPhotos.length === 0 ? pObj : null, pinIdx || 0);
         announceStatus('Detalhes de ' + pObj.nome_popular + ' abertos');
       }
 
@@ -11322,6 +11935,10 @@ permalink: /lote/
             observation: null
           });
           syncDioramaWorldState();
+        }
+        if (structureId === 'garage-arches-2027' && garageUiCtrl) {
+          garageUiCtrl.openDrawer(null, false);
+          return;
         }
         if (structureId === 'atelie') {
           openAtelieShowcaseDialog('all', 'atelie-oficina-domo-suspenso');
@@ -11494,8 +12111,12 @@ permalink: /lote/
               bObj.mapa_y = String(payload.z);
               bObj.rotacao_deg = payload.rotDeg ? String(payload.rotDeg) : '';
             }
-            // If an attached flower/fruit was deliberately moved >2.2m away from its host tree, detach so it stays where dropped
-            if (persist && bObj.planta_id) {
+            // Immediate live & persisted destination-surface heuristic:
+            // detaches moved flower/fruit smoothly onto destination surface when dragged >1.35m from host pins,
+            // and restores original planta_id if move is cancelled (Esc / isRevert)!
+            if (payload.isRevert && payload.origPlantaId !== undefined) {
+              bObj.planta_id = payload.origPlantaId;
+            } else if (bObj.planta_id) {
               var hostP = plants.find(function (p) { return p.id === bObj.planta_id; });
               if (hostP) {
                 var hPins = Lote.parsePlantPins(hostP);
@@ -11504,7 +12125,7 @@ permalink: /lote/
                   var dd = Math.hypot(hPins[hi].x - payload.x, hPins[hi].y - payload.z);
                   if (dd < minD) minD = dd;
                 }
-                if (minD > 2.2) bObj.planta_id = '';
+                if (minD > 1.35) bObj.planta_id = '';
               }
             }
             renderBiodiversityMapPins();
@@ -11567,12 +12188,29 @@ permalink: /lote/
           });
         }
 
-        // Populate Walk Viewpoint Teleport buttons safely without innerHTML
+        // Populate Walk Viewpoint Teleport buttons safely without innerHTML (separating Água & Salto into its own clean quick-jump row!)
+        var dioramaWaterWorldGroup = document.getElementById('diorama-water-world-group');
+        var WATER_WORLD_IDS = {
+          'lake-kayak-dock': 'Cais & Caiaque',
+          'dam-spillway': 'Barragem',
+          'dam-rock-apron': 'Lajeado',
+          'salto-marmitas': 'Cach. 1 · Marmitas',
+          'salto-lagoa': 'Cach. 2 · Lagoa',
+          'salto-veu-duplo': 'Cach. 3 · Véu Duplo',
+          'salto-ofuro': 'Mirante & Ofurô'
+        };
         if (dioramaWalkPresetsGroup && Array.isArray(Diorama3D.WALK_PRESETS)) {
           while (dioramaWalkPresetsGroup.firstChild) {
             dioramaWalkPresetsGroup.removeChild(dioramaWalkPresetsGroup.firstChild);
           }
+          if (dioramaWaterWorldGroup) {
+            while (dioramaWaterWorldGroup.children.length > 1) {
+              dioramaWaterWorldGroup.removeChild(dioramaWaterWorldGroup.lastChild);
+            }
+          }
+          var allPresetBtns = [];
           Diorama3D.WALK_PRESETS.forEach(function (preset, idx) {
+            var isWaterPreset = Boolean(WATER_WORLD_IDS[preset.id]);
             var btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'diorama-ctrl-btn walk-preset-chip lote-pressable';
@@ -11582,13 +12220,13 @@ permalink: /lote/
             ic.className = 'bi ' + (preset.icon || 'bi-geo-alt-fill');
             ic.setAttribute('aria-hidden', 'true');
             var sp = document.createElement('span');
-            sp.textContent = preset.label;
+            sp.textContent = isWaterPreset ? WATER_WORLD_IDS[preset.id] : preset.label;
+            btn.title = preset.label;
             btn.appendChild(ic);
             btn.appendChild(sp);
             btn.addEventListener('click', function () {
-              var chips = dioramaWalkPresetsGroup.children;
-              for (var k = 0; k < chips.length; k++) {
-                chips[k].setAttribute('aria-pressed', chips[k] === btn ? 'true' : 'false');
+              for (var k = 0; k < allPresetBtns.length; k++) {
+                allPresetBtns[k].setAttribute('aria-pressed', allPresetBtns[k] === btn ? 'true' : 'false');
               }
               dioramaViewer.teleportWalkPreset(preset.id);
               setExploredLocation(preset.x, preset.z, {
@@ -11602,7 +12240,12 @@ permalink: /lote/
               announceStatus('Ponto de partida · ' + preset.label);
               if (dioramaCanvasFocus) dioramaCanvasFocus.focus({ preventScroll: true });
             });
-            dioramaWalkPresetsGroup.appendChild(btn);
+            allPresetBtns.push(btn);
+            if (isWaterPreset && dioramaWaterWorldGroup) {
+              dioramaWaterWorldGroup.appendChild(btn);
+            } else {
+              dioramaWalkPresetsGroup.appendChild(btn);
+            }
           });
         }
 
@@ -11612,9 +12255,6 @@ permalink: /lote/
       var btnHudTime = document.getElementById('btn-hud-time');
       var hudTimeIcon = document.getElementById('hud-time-icon');
       var hudTimePopover = document.getElementById('hud-time-popover');
-      var btnHudSeason = document.getElementById('btn-hud-season');
-      var hudSeasonIcon = document.getElementById('hud-season-icon');
-      var hudSeasonPopover = document.getElementById('hud-season-popover');
       var btnHudSoundscape = document.getElementById('btn-hud-soundscape');
       var hudSoundscapePopover = document.getElementById('hud-soundscape-popover');
       var hudSoundscapeIcon = document.getElementById('hud-soundscape-icon');
@@ -11624,8 +12264,7 @@ permalink: /lote/
       var hudOptionsPopover = document.getElementById('hud-options-popover');
 
       var HUD_POPOVERS = [
-        { name: 'time', btn: btnHudTime, panel: hudTimePopover, label: 'Hora do dia' },
-        { name: 'season', btn: btnHudSeason, panel: hudSeasonPopover, label: 'Estação do ano' },
+        { name: 'time', btn: btnHudTime, panel: hudTimePopover, label: 'Data, hora e linha do tempo' },
         { name: 'soundscape', btn: btnHudSoundscape, panel: hudSoundscapePopover, label: 'Paisagem sonora' },
         { name: 'layers', btn: btnHudLayers, panel: hudLayersPopover, label: 'Camadas' },
         { name: 'options', btn: playSettings, panel: hudOptionsPopover, label: 'Opções' }
@@ -11784,6 +12423,9 @@ permalink: /lote/
           if (dioramaWalkControls) dioramaWalkControls.hidden = true;
           if (dioramaWalkDpad) dioramaWalkDpad.hidden = true;
           if (dioramaViewer) dioramaViewer.stop();
+          if (typeof paraisoGameController !== 'undefined' && paraisoGameController && typeof paraisoGameController.syncViewMode === 'function') {
+            paraisoGameController.syncViewMode('satellite');
+          }
           if (focusPlan && focusPlan.shouldFocus) {
             requestAnimationFrame(function () {
               panAndZoomMapToMeters(focusPlan.x, focusPlan.y, focusPlan.satelliteZoom, false);
@@ -11836,6 +12478,9 @@ permalink: /lote/
           if (dioramaCanvasFocus && document.activeElement !== mapCmdkInput) {
             dioramaCanvasFocus.focus({ preventScroll: true });
           }
+        }
+        if (typeof paraisoGameController !== 'undefined' && paraisoGameController && typeof paraisoGameController.syncViewMode === 'function') {
+          paraisoGameController.syncViewMode(mode);
         }
         syncUrlWithShareState();
       }
@@ -11974,40 +12619,10 @@ permalink: /lote/
           }
         }
         if (btnHudTime) {
-          btnHudTime.setAttribute('aria-label', 'Hora do dia (' + timeLbl + ')');
-          btnHudTime.setAttribute('title', 'Hora do dia · ' + timeLbl);
-        }
-
-        var md = (dioramaSolarDate || '2026-12-21').slice(5);
-        var seasonName = 'Verão';
-        var sIconClass = 'bi bi-calendar3';
-        var sColor = '#34d399';
-        var mNum = parseInt(md.slice(0, 2), 10) || 12;
-        if (md === '12-21' || mNum === 12 || mNum <= 2) {
-          seasonName = 'Verão';
-          sIconClass = 'bi bi-sun-fill';
-          sColor = '#34d399';
-        } else if (md === '03-20' || (mNum >= 3 && mNum <= 5 && md !== '06-21')) {
-          seasonName = 'Outono';
-          sIconClass = 'bi bi-cloud-sun-fill';
-          sColor = '#fb923c';
-        } else if (md === '06-21' || (mNum >= 6 && mNum <= 8 && md !== '09-22')) {
-          seasonName = 'Inverno';
-          sIconClass = 'bi bi-snow';
-          sColor = '#38bdf8';
-        } else if (md === '09-22' || (mNum >= 9 && mNum <= 11 && md !== '12-21')) {
-          seasonName = 'Primavera';
-          sIconClass = 'bi bi-tree-fill';
-          sColor = '#f472b6';
-        }
-        if (hudSeasonIcon) {
-          hudSeasonIcon.className = sIconClass;
-          hudSeasonIcon.style.color = sColor;
-        }
-        if (btnHudSeason) {
-          var sTitle = 'Estação: ' + seasonName + ' (' + dioramaSolarDate + ') · Porte ' + dioramaGrowthYear;
-          btnHudSeason.setAttribute('aria-label', sTitle);
-          btnHudSeason.setAttribute('title', sTitle);
+          var mdTooltip = (dioramaSolarDate || '2026-12-21');
+          var tSummary = 'Data & Hora (' + mdTooltip + ' · ' + timeLbl + ')';
+          btnHudTime.setAttribute('aria-label', tSummary);
+          btnHudTime.setAttribute('title', tSummary);
         }
       }
 
@@ -12074,6 +12689,17 @@ permalink: /lote/
           if (seasonSelect) {
             seasonSelect.value = ['12-21', '03-20', '06-21', '09-22'].indexOf(monthDay) >= 0 ? monthDay : 'custom';
           }
+          // Bidirectional Time-Machine sync: picking a past or future date year also updates tree growth year!
+          var pickedYr = parseInt(solarDateInput.value.slice(0, 4), 10);
+          if (Number.isFinite(pickedYr) && dioramaGrowthSlider) {
+            var clampedYr = Math.max(Number(dioramaGrowthSlider.min) || 2020, Math.min(Number(dioramaGrowthSlider.max) || 2045, pickedYr));
+            if (clampedYr !== dioramaGrowthYear) {
+              dioramaGrowthYear = clampedYr;
+              dioramaGrowthSlider.value = String(clampedYr);
+              if (dioramaGrowthReadout) dioramaGrowthReadout.textContent = String(clampedYr);
+              syncBrandSlider(dioramaGrowthSlider, 'Porte estimado no fim de ' + clampedYr);
+            }
+          }
           updateSolarControls();
         });
       }
@@ -12093,10 +12719,19 @@ permalink: /lote/
         var onGrowthSliderInput = function () {
           dioramaGrowthYear = parseInt(dioramaGrowthSlider.value, 10) || 2026;
           if (dioramaGrowthReadout) dioramaGrowthReadout.textContent = String(dioramaGrowthYear);
+          // Keep timestamp date year synchronized with Past/Future year slider
+          if (solarDateInput && solarDateInput.value && solarDateInput.value.length >= 10) {
+            var nextDateStr = String(dioramaGrowthYear) + solarDateInput.value.slice(4);
+            if (solarDateInput.value !== nextDateStr) {
+              solarDateInput.value = nextDateStr;
+              dioramaSolarDate = nextDateStr;
+            }
+          }
           syncBrandSlider(dioramaGrowthSlider, 'Porte estimado no fim de ' + dioramaGrowthYear);
           updateGrowthReadout(plants.find(function (item) { return item.id === selectedSpotlightPlantId; }));
           if (activeLayerState.canopies && !calibratorActive && refreshCanopyRings) refreshCanopyRings();
           updateHudEnvironmentIcons(Diorama3D ? Diorama3D.computeSunState(dioramaSunHour, dioramaSolarDate) : null);
+          if (garageUiCtrl) garageUiCtrl.sync();
           syncDioramaWorldState();
         };
         onGrowthSliderInput();
@@ -12104,16 +12739,58 @@ permalink: /lote/
         dioramaGrowthSlider.addEventListener('change', function () { syncUrlWithShareState(); });
       }
 
+      if (window.LoteGarageUI && window.LoteGarageProposals) {
+        var focusGarageArches3D = function () {
+          closeAllHudPopovers(false);
+          if (activeBaseView === 'satellite') setBaseViewMode('diorama');
+          if (dioramaViewer && dioramaViewer.focusWorldPoint) {
+            dioramaViewer.focusWorldPoint(102.55, 39.49, 11.2, {
+              syncBothModes: true,
+              standDistanceM: 7.2,
+              walkPose: { x: 98.4, z: 33.8, floorLevel: 0, pitchRad: 0.14 }
+            });
+          }
+        };
+        garageUiCtrl = window.LoteGarageUI.createController({
+          eventStripEl: document.getElementById('hud-year-events-wrap'),
+          drawerEl: document.getElementById('garage-specs-drawer'),
+          getYear: function () { return dioramaGrowthYear; },
+          setYear: function (yr) {
+            var clamped = Math.max(2020, Math.min(2045, Math.round(Number(yr) || 2026)));
+            dioramaGrowthYear = clamped;
+            if (dioramaGrowthSlider) {
+              dioramaGrowthSlider.value = String(clamped);
+              dioramaGrowthSlider.dispatchEvent(new Event('input', { bubbles: true }));
+            } else {
+              syncDioramaWorldState();
+            }
+            syncUrlWithShareState();
+          },
+          getProposalId: function () { return activeGarageProposalId; },
+          setProposalId: function (pid) {
+            activeGarageProposalId = window.LoteGarageProposals.getProposalById(pid).id;
+            syncDioramaWorldState();
+            syncUrlWithShareState();
+          },
+          onFocusGarage: focusGarageArches3D,
+          onFocusZone: function (zone) {
+            closeAllHudPopovers(false);
+            if (activeBaseView === 'satellite') setBaseViewMode('diorama');
+            if (dioramaViewer && dioramaViewer.focusWorldPoint && zone && zone.focus) {
+              dioramaViewer.focusWorldPoint(zone.focus.x, zone.focus.z, zone.focus.zoomHalfH || 10.5, {
+                syncBothModes: true,
+                standDistanceM: zone.focus.standDistanceM || 11.5
+              });
+            }
+          },
+          announce: announceStatus
+        });
+      }
+
       if (btnHudTime) {
         btnHudTime.addEventListener('click', function () {
           if (activeBaseView === 'satellite') setBaseViewMode('diorama');
           toggleHudPopover('time');
-        });
-      }
-      if (btnHudSeason) {
-        btnHudSeason.addEventListener('click', function () {
-          if (activeBaseView === 'satellite') setBaseViewMode('diorama');
-          toggleHudPopover('season');
         });
       }
       if (btnHudSoundscape) {
@@ -12135,9 +12812,11 @@ permalink: /lote/
           parsedSound = { stems: [] };
         }
         var stemsList = Array.isArray(parsedSound.stems) ? parsedSound.stems : [];
+        var themesList = Array.isArray(parsedSound.themes) ? parsedSound.themes : [];
         var powerBtn = document.getElementById('btn-soundscape-power');
         var volSlider = document.getElementById('soundscape-volume-slider');
         var volReadout = document.getElementById('soundscape-volume-readout');
+        var themeSelect = document.getElementById('soundscape-theme-select');
         var activeVoicesEl = document.getElementById('soundscape-active-voices');
         var catalogEl = document.getElementById('soundscape-stem-catalog');
         var layerChips = document.querySelectorAll('.soundscape-layer-chip');
@@ -12199,10 +12878,22 @@ permalink: /lote/
 
         soundscapeEngine = SoundMod.createEngine({
           stems: stemsList,
+          themes: themesList,
           getListenerPose: resolveCurrentListenerPose,
           getSunState: resolveCurrentSunState,
           onVoicesChanged: renderActiveVoices
         });
+
+        if (themeSelect) {
+          themeSelect.addEventListener('change', function () {
+            var chosen = soundscapeEngine.setBackgroundTheme(themeSelect.value);
+            if (chosen !== 'spatial-auto' && !soundscapeEngine.isEnabled()) {
+              var on = soundscapeEngine.start();
+              syncPowerUI(on);
+            }
+            announceStatus('Tema acústico alterado: ' + (themeSelect.options[themeSelect.selectedIndex] ? themeSelect.options[themeSelect.selectedIndex].text : chosen));
+          });
+        }
 
         function syncPowerUI(isOn) {
           if (powerBtn) {
@@ -12494,6 +13185,11 @@ permalink: /lote/
           compareSnapshotId: compareSnapshotId && compareSnapshotId.indexOf('local-preview-') !== 0 ? compareSnapshotId : '',
           splitPercent: snapshotSplitPercent
         });
+        if (dioramaGrowthYear >= 2027 && activeGarageProposalId) {
+          var gspParams = new URLSearchParams(nextSearch || '');
+          gspParams.set('gprop', activeGarageProposalId);
+          nextSearch = '?' + gspParams.toString();
+        }
         var nextUrl = window.location.pathname + nextSearch + (window.location.hash || '');
         if (window.history && window.history.replaceState) {
           window.history.replaceState(null, '', nextUrl);
@@ -13998,19 +14694,50 @@ permalink: /lote/
 
         applyFilters();
         syncLayerToolbarAndSections();
-        setBaseViewMode((parsed.view === 'diorama' || parsed.view === 'walk') ? parsed.view : 'satellite');
+        var rawBootParams = new URLSearchParams(window.location.search);
+        var bootGprop = (rawBootParams.get('gprop') || '').trim();
+        if (bootGprop && window.LoteGarageProposals) {
+          activeGarageProposalId = window.LoteGarageProposals.getProposalById(bootGprop).id;
+        }
+        var explicitViewParam = (rawBootParams.get('view') || '').trim().toLowerCase();
+        var has2dSnapshotParam = Boolean(rawBootParams.get('snap') || rawBootParams.get('cmp'));
+        var bootBuilderParam = rawBootParams.get('builder') === '1';
+        if (bootBuilderParam) {
+          document.body.classList.add('is-builder-mode');
+        }
+        var initialViewMode = (explicitViewParam === 'satellite' || explicitViewParam === '2d' || (!explicitViewParam && has2dSnapshotParam))
+          ? 'satellite'
+          : ((explicitViewParam === 'diorama' || explicitViewParam === 'iso') ? 'diorama' : 'walk');
+        setBaseViewMode(initialViewMode);
         refreshEmbeddedMapMenus();
         isRestoringUrlState = false;
+        if (rawBootParams.get('obra') === 'garagem-2027' && garageUiCtrl) {
+          setTimeout(function () { garageUiCtrl.openDrawer(null, true); }, 250);
+        }
 
-        // Direct walking links may start at a named viewpoint. A selected
-        // plant or observation still takes priority over the starting point.
-        if (activeBaseView === 'walk' && !selectedPlantIds.length && !selectedBioIds.length && dioramaWalkPresetsGroup) {
-          var start = new URLSearchParams(window.location.search).get('start');
-          if (start) {
-            var button = Array.from(dioramaWalkPresetsGroup.children).find(function (btn) {
+        // Default clean /lote entry: unified Explorer experience seats the child directly on the front
+        // sandstone steps facing Casa A-Frame (no auto-walk overriding the seated start pose).
+
+        // Direct walking links may start at a named viewpoint, inside the kayak, or with the Salto Flight Map Portal open!
+        // A selected plant or observation still takes priority over the starting point.
+        if (!selectedPlantIds.length && !selectedBioIds.length && dioramaWalkPresetsGroup) {
+          var start = rawBootParams.get('start');
+          var wantKayak = rawBootParams.get('kayak') === '1';
+          var wantPortal = rawBootParams.get('portal') === '1';
+          if (wantKayak && dioramaViewer && typeof dioramaViewer.startKayakMode === 'function') {
+            setBaseViewMode('walk');
+            dioramaViewer.startKayakMode();
+          } else if (start && (activeBaseView === 'walk' || bootPlayGame)) {
+            var presetPool = Array.from(dioramaWalkPresetsGroup.children);
+            var waterGrp = document.getElementById('diorama-water-world-group');
+            if (waterGrp) presetPool = presetPool.concat(Array.from(waterGrp.querySelectorAll('button[data-walk-preset]')));
+            var button = presetPool.find(function (btn) {
               return btn.dataset.walkPreset === start;
             });
             if (button) button.click();
+          }
+          if (wantPortal && typeof window.openSaltoFlightPortal === 'function') {
+            setTimeout(function () { window.openSaltoFlightPortal(); }, 250);
           }
         }
 
@@ -14039,8 +14766,51 @@ permalink: /lote/
 
       restoreStateFromUrlOnBoot();
 
-      // Paradise Explorer (paradise-explorer) — Cozy EN/PT organism shapeshifting & nature card game
-      var btnHudPlayGame = document.getElementById('btn-hud-play-game');
+      // Config Gear & Builder Mode toggle (collapses all post-game widgets into ⚙ and hides builder chrome by default)
+      var btnHudConfigGear = document.getElementById('btn-hud-config-gear');
+      var hudPostgameGearTray = document.getElementById('hud-postgame-gear-tray');
+      var btnToggleBuilderMode = document.getElementById('btn-toggle-builder-mode');
+      function syncBuilderModeUI(isBuilder) {
+        document.body.classList.toggle('is-builder-mode', Boolean(isBuilder));
+        if (btnToggleBuilderMode) {
+          btnToggleBuilderMode.setAttribute('aria-pressed', isBuilder ? 'true' : 'false');
+        }
+        if (isBuilder && hudPostgameGearTray) {
+          hudPostgameGearTray.hidden = false;
+          if (btnHudConfigGear) btnHudConfigGear.setAttribute('aria-expanded', 'true');
+        }
+        if (!isBuilder && dioramaViewer && dioramaViewer.cancelMoveMode) {
+          dioramaViewer.cancelMoveMode();
+        }
+        if (dioramaViewer && dioramaViewer.renderOnce) {
+          requestAnimationFrame(function () { dioramaViewer.renderOnce(); });
+        }
+      }
+      if (document.body.classList.contains('is-builder-mode')) {
+        syncBuilderModeUI(true);
+      }
+      if (btnHudConfigGear && hudPostgameGearTray) {
+        btnHudConfigGear.addEventListener('click', function () {
+          var nextOpen = Boolean(hudPostgameGearTray.hidden);
+          if (!nextOpen) closeAllHudPopovers(false);
+          hudPostgameGearTray.hidden = !nextOpen;
+          btnHudConfigGear.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+          announceStatus(nextOpen ? 'Menu de configurações e Modo Construtor aberto' : 'Menu de configurações recolhido');
+        });
+      }
+      if (btnToggleBuilderMode) {
+        btnToggleBuilderMode.addEventListener('click', function () {
+          var nextBuilder = !document.body.classList.contains('is-builder-mode');
+          syncBuilderModeUI(nextBuilder);
+          announceStatus(nextBuilder
+            ? 'Modo Construtor ativado: painéis de edição, CSV, catálogo e Mover/Girar [M] visíveis'
+            : 'Modo Construtor ocultado: visualização limpa em 3D');
+        });
+      }
+
+      // Unified Paradise Explorer & Lot Experience (🎯 Experiences/Stages + ? How to Start & Shortcuts)
+      var btnHudExperiences = document.getElementById('btn-hud-experiences');
+      var btnHudHelp = document.getElementById('btn-hud-help');
       var cutawayBarEl = document.getElementById('diorama-cutaway-bar');
       var cutawayBtns = cutawayBarEl ? Array.prototype.slice.call(cutawayBarEl.querySelectorAll('[data-cutaway-floor]')) : [];
       if (cutawayBtns.length > 0) {
@@ -14059,8 +14829,11 @@ permalink: /lote/
       var btnHudBinoculars = document.getElementById('btn-hud-binoculars');
       var stdBinocOn = false;
       function toggleStdBinoculars() {
+        if (paraisoGameController && typeof paraisoGameController.isActive === 'function' && paraisoGameController.isActive() && typeof paraisoGameController.toggleOptics === 'function') {
+          paraisoGameController.toggleOptics();
+          return;
+        }
         if (!dioramaViewer || typeof dioramaViewer.setOpticalZoom !== 'function') return;
-        if (paraisoGameController && typeof paraisoGameController.isActive === 'function' && paraisoGameController.isActive()) return;
         stdBinocOn = !stdBinocOn;
         if (!stdBinocOn && typeof dioramaViewer.clearOpticsTargetLock === 'function') {
           dioramaViewer.clearOpticsTargetLock();
@@ -14093,13 +14866,102 @@ permalink: /lote/
         if (spClose && spActive && !spActive.hidden) spClose.click();
       });
       var paraisoGameController = null;
+      // Always-accessible Go-To popover, Kayak HUD & Salto Flight Map Portal wiring
+      (function wireWaterWorldNavigation() {
+        var btnGoto = document.getElementById('btn-hud-goto');
+        var popGoto = document.getElementById('hud-goto-popover');
+        var portalModal = document.getElementById('salto-flight-portal-modal');
+        var btnClosePortal = document.getElementById('btn-close-flight-portal');
+        var kayakPill = document.getElementById('kayak-hud-pill');
+        var kayakDist = document.getElementById('kayak-hud-dist');
+        var btnKayakLand = document.getElementById('btn-kayak-land');
+        var btnKayakPortal = document.getElementById('btn-kayak-portal');
+
+        function closeGoto() {
+          if (popGoto) popGoto.hidden = true;
+          if (btnGoto) btnGoto.setAttribute('aria-expanded', 'false');
+        }
+        window.openSaltoFlightPortal = function () {
+          closeGoto();
+          if (portalModal) portalModal.hidden = false;
+        };
+        function closePortal() {
+          if (portalModal) portalModal.hidden = true;
+        }
+        function runQuickPreset(pid) {
+          closeGoto();
+          closePortal();
+          if (activeBaseView !== 'walk') setBaseViewMode('walk');
+          if (dioramaViewer && typeof dioramaViewer.teleportWalkPreset === 'function') {
+            dioramaViewer.teleportWalkPreset(pid);
+          }
+          if (dioramaCanvasFocus) dioramaCanvasFocus.focus({ preventScroll: true });
+        }
+        function runQuickKayak() {
+          closeGoto();
+          closePortal();
+          if (activeBaseView !== 'walk') setBaseViewMode('walk');
+          if (dioramaViewer && typeof dioramaViewer.startKayakMode === 'function') {
+            dioramaViewer.startKayakMode();
+          }
+          if (dioramaCanvasFocus) dioramaCanvasFocus.focus({ preventScroll: true });
+        }
+
+        if (btnGoto && popGoto) {
+          btnGoto.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            var willOpen = Boolean(popGoto.hidden);
+            closeAllHudPopovers(false);
+            popGoto.hidden = !willOpen;
+            btnGoto.setAttribute('aria-expanded', String(willOpen));
+          });
+          popGoto.addEventListener('click', function (ev) {
+            var pb = ev.target.closest('[data-quick-preset]');
+            var ab = ev.target.closest('[data-quick-action]');
+            if (pb) runQuickPreset(pb.getAttribute('data-quick-preset'));
+            else if (ab) {
+              var act = ab.getAttribute('data-quick-action');
+              if (act === 'kayak') runQuickKayak();
+              else if (act === 'portal') window.openSaltoFlightPortal();
+            }
+          });
+          document.addEventListener('click', function (ev) {
+            if (!popGoto.hidden && !popGoto.contains(ev.target) && !btnGoto.contains(ev.target)) closeGoto();
+          });
+        }
+        if (btnClosePortal) btnClosePortal.addEventListener('click', closePortal);
+        if (portalModal) {
+          portalModal.addEventListener('click', function (ev) {
+            if (ev.target === portalModal) { closePortal(); return; }
+            var pn = ev.target.closest('[data-portal-preset]');
+            var pa = ev.target.closest('[data-portal-action]');
+            if (pn) runQuickPreset(pn.getAttribute('data-portal-preset'));
+            else if (pa && pa.getAttribute('data-portal-action') === 'kayak') runQuickKayak();
+          });
+        }
+        if (btnKayakLand) {
+          btnKayakLand.addEventListener('click', function () {
+            if (dioramaViewer && typeof dioramaViewer.stopKayakMode === 'function') dioramaViewer.stopKayakMode(false);
+          });
+        }
+        if (btnKayakPortal) btnKayakPortal.addEventListener('click', window.openSaltoFlightPortal);
+
+        setInterval(function () {
+          if (!kayakPill || !dioramaViewer || typeof dioramaViewer.getKayakState !== 'function') return;
+          var ks = dioramaViewer.getKayakState();
+          kayakPill.hidden = !ks.active;
+          if (ks.active && kayakDist) kayakDist.textContent = ks.distToDamM + ' m';
+        }, 250);
+      })();
+
       if (window.LoteGame && dioramaStageEl && mapStudioPanel) {
         var preGameViewMode = 'diorama';
         paraisoGameController = window.LoteGame.mount({
           stageEl: dioramaStageEl,
           panelEl: mapStudioPanel,
-          toggleBtn: btnHudPlayGame,
+          unifiedMode: true,
           initialStage: bootStage,
+          onSetBuilderMode: syncBuilderModeUI,
           getViewer: function () { return dioramaViewer; },
           getSunHour: function () { return dioramaSunHour; },
           getSunsetHour: function () {
@@ -14143,15 +15005,21 @@ permalink: /lote/
             if (mode === 'diorama' || mode === 'walk') setBaseViewMode(mode);
           },
           getBioRecords: function () { return biodiversityItems; },
-          enterWalkMode: function () {
+          enterWalkMode: function (walkOpts) {
+            var skipFocus = Boolean(walkOpts && walkOpts.skipDefaultFocus);
+            var savedPose = (dioramaViewer && typeof dioramaViewer.getWalkState === 'function') ? dioramaViewer.getWalkState() : null;
             preGameViewMode = activeBaseView || 'diorama';
             closeAllHudPopovers(false);
             if (mapCmdkPanel && !mapCmdkPanel.hidden) setCmdkPanelOpen(false);
-            if (activeBaseView !== 'walk') setBaseViewMode('walk');
-            if (!isMapFullscreen() && dioramaStageEl && dioramaStageEl.scrollIntoView) {
+            var wasWalk = activeBaseView === 'walk';
+            if (!wasWalk) setBaseViewMode('walk');
+            if (savedPose && dioramaViewer && typeof dioramaViewer.setWalkState === 'function') {
+              dioramaViewer.setWalkState(savedPose);
+            }
+            if (!isMapFullscreen() && dioramaStageEl && dioramaStageEl.scrollIntoView && !skipFocus) {
               dioramaStageEl.scrollIntoView({ block: 'center' });
             }
-            if (dioramaViewer && dioramaViewer.focusWorldPoint) {
+            if (!savedPose && !skipFocus && !wasWalk && dioramaViewer && dioramaViewer.focusWorldPoint) {
               dioramaViewer.focusWorldPoint(84.5, 22.0, 10, { syncBothModes: true, standDistanceM: 7.5 });
             }
           },
@@ -14162,8 +15030,33 @@ permalink: /lote/
           },
           announce: announceStatus
         });
-        if (paraisoGameController && bootPlayGame) {
-          paraisoGameController.start(bootStage);
+        if (btnHudExperiences && paraisoGameController) {
+          btnHudExperiences.addEventListener('click', function () {
+            closeAllHudPopovers(false);
+            if (!paraisoGameController.isActive()) paraisoGameController.start('', { seatOnStairs: false });
+            paraisoGameController.openExperiencesModal();
+          });
+        }
+        if (btnHudHelp && paraisoGameController) {
+          btnHudHelp.addEventListener('click', function () {
+            closeAllHudPopovers(false);
+            if (!paraisoGameController.isActive()) paraisoGameController.start('', { seatOnStairs: false });
+            paraisoGameController.openShortcutsModal();
+          });
+        }
+        if (paraisoGameController) {
+          var shouldSeatDefaultStairs = activeBaseView === 'walk' &&
+            !bootStage &&
+            !bootQs.get('start') &&
+            !bootQs.get('kayak') &&
+            !bootQs.get('portal') &&
+            !selectedPlantIds.length &&
+            !selectedBioIds.length;
+          paraisoGameController.start(bootStage, {
+            isolatedFullscreen: bootPlayGame,
+            seatOnStairs: shouldSeatDefaultStairs
+          });
+          paraisoGameController.syncViewMode(activeBaseView);
         }
       }
 

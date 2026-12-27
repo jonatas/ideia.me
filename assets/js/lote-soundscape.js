@@ -41,6 +41,9 @@
       ? Number(sunElevationDeg)
       : (sunHour >= 6.0 && sunHour <= 18.5 ? 25.0 : -15.0);
 
+    if (period === 'continuo' || period === 'sempre') {
+      return 1.0;
+    }
     if (period === 'noturno') {
       // Full chorus below -3° solar elevation; smooth dusk/dawn wake-up starting at +5°
       return Number((1.0 - smoothstep(-3.0, 5.5, elev)).toFixed(3));
@@ -62,7 +65,10 @@
    * naturally hand off across the 24-hour clock.
    */
   function computeHourlyActivityWeight(stem, sunHour) {
-    if (!stem || (!Number.isFinite(Number(stem.peakHour)) && !Number.isFinite(Number(stem.recordedHour)))) {
+    if (!stem) return 1.0;
+    var p = String(stem.periodoAtivo || '').toLowerCase();
+    if (p === 'continuo' || p === 'sempre') return 1.0;
+    if (!Number.isFinite(Number(stem.peakHour)) && !Number.isFinite(Number(stem.recordedHour))) {
       return 1.0;
     }
     var targetHr = Number.isFinite(Number(stem.peakHour)) ? Number(stem.peakHour) : Number(stem.recordedHour);
@@ -77,6 +83,22 @@
   }
 
   /**
+   * Returns true ONLY when the listener is actively walking OUTSIDE the Paraíso lot proper
+   * toward the kayak dock, basalt dam, or Salto do Rio das Flores waterfall canyon.
+   * Inside the lot (x in [2..120], z in [0..60]) or in overview/satellite modes, returns false.
+   */
+  function isOutsideLotRiverTrailPose(pose) {
+    if (!pose || pose.mode !== 'walk') return false;
+    var lx = Number(pose.x);
+    var lz = Number(pose.z);
+    if (!Number.isFinite(lx) || !Number.isFinite(lz)) return false;
+    if (lx >= 2.0 && lx <= 120.0 && lz >= 0.0 && lz <= 60.0) return false;
+    var towardKayakOrRiver = (lz < 0.0 && lx <= 115.0 && lx >= -420.0);
+    var towardDamOrSalto = (lx < -20.0 && lz <= 20.0 && lz >= -200.0);
+    return towardKayakOrRiver || towardDamOrSalto;
+  }
+
+  /**
    * Compute 3D spatial gain [0..1], stereo pan [-1..+1], air-absorption lowpass cutoff (Hz),
    * and horizontal/3D distance (meters) from listenerPose { x, y, z, yawRad, zoomHalfH, mode }
    * to a soundscape stem.
@@ -86,6 +108,12 @@
       return { gain: 0, pan: 0, distanceM: Infinity, lowpassHz: 12000, circadian: 0 };
     }
     var filters = filterState || {};
+    var pose = listenerPose || { x: 92.0, y: 3.5, z: 22.0, yawRad: 0, mode: 'walk' };
+    // Strict zone gate: river/dam/waterfall trail stems play ONLY when walking outside the lot
+    // heading toward the kayak dock, basalt dam, or Salto do Rio das Flores!
+    if (stem.outsideZone === 'river_dam_salto' && !isOutsideLotRiverTrailPose(pose)) {
+      return { gain: 0, pan: 0, distanceM: Infinity, lowpassHz: 12000, circadian: 0, hourlyWeight: 0 };
+    }
     var taxon = String(stem.taxonGroup || 'aves').toLowerCase();
     if (taxon === 'aves' && filters.aves === false) {
       return { gain: 0, pan: 0, distanceM: Infinity, lowpassHz: 12000, circadian: 0 };
@@ -96,8 +124,9 @@
     if (taxon === 'insetos' && filters.insetos === false) {
       return { gain: 0, pan: 0, distanceM: Infinity, lowpassHz: 12000, circadian: 0 };
     }
-
-    var pose = listenerPose || { x: 92.0, y: 3.5, z: 22.0, yawRad: 0, mode: 'walk' };
+    if (taxon === 'agua' && filters.aguaVento === false) {
+      return { gain: 0, pan: 0, distanceM: Infinity, lowpassHz: 12000, circadian: 0 };
+    }
     var sx = Number.isFinite(Number(stem.mapaX)) ? Number(stem.mapaX) : 92.0;
     var sz = Number.isFinite(Number(stem.mapaY)) ? Number(stem.mapaY) : 22.0;
     var sy = Number.isFinite(Number(stem.elevM)) ? Number(stem.elevM) : 2.8;
@@ -169,6 +198,8 @@
   function createEngine(options) {
     var opts = options || {};
     var stems = Array.isArray(opts.stems) ? opts.stems.slice() : [];
+    var themes = Array.isArray(opts.themes) ? opts.themes.slice() : [];
+    var activeThemeId = 'spatial-auto';
     var getListenerPose = typeof opts.getListenerPose === 'function'
       ? opts.getListenerPose
       : function () { return { x: 92.0, y: 3.5, z: 22.0, yawRad: 0, mode: 'satellite' }; };
@@ -430,16 +461,26 @@
         nextMusicNoteAt = nowMs + baseBeatMs + Math.round(Math.random() * 1400);
       }
 
-      // 3. Schedule spatial wildlife calls from real stems
+      // 3. Schedule spatial wildlife calls from real stems (or prioritize selected realistic background theme)
+      var pinnedTheme = activeThemeId !== 'spatial-auto'
+        ? themes.find(function (t) { return t && t.id === activeThemeId && t.stemId; })
+        : null;
       var candidates = [];
       for (var i = 0; i < stems.length; i++) {
         var st = stems[i];
         var mix = computeSpatialStemMix(st, pose, sun, filterState);
+        var outsideBlocked = st.outsideZone === 'river_dam_salto' && !isOutsideLotRiverTrailPose(pose);
+        if (pinnedTheme && st.id === pinnedTheme.stemId && !outsideBlocked) {
+          mix = Object.assign({}, mix, { gain: 0.92, lowpassHz: 17500, distanceM: 0 });
+        }
         if (mix.gain >= 0.045) {
-          candidates.push({ stem: st, mix: mix });
+          candidates.push({ stem: st, mix: mix, isPinnedTheme: Boolean(pinnedTheme && st.id === pinnedTheme.stemId) });
         }
       }
-      candidates.sort(function (a, b) { return b.mix.gain - a.mix.gain; });
+      candidates.sort(function (a, b) {
+        if (a.isPinnedTheme !== b.isPinnedTheme) return a.isPinnedTheme ? -1 : 1;
+        return b.mix.gain - a.mix.gain;
+      });
 
       // Cap concurrent wildlife voices to 4 clearest nearby species so the mix stays crystalline
       var activeCount = Object.keys(activeVoicesMap).length;
@@ -451,9 +492,9 @@
           triggerWildlifeStem(item.stem, item.mix, false);
           activeCount += 1;
           var range = Array.isArray(item.stem.intervalRangeS) ? item.stem.intervalRangeS : [8, 16];
-          var minS = Number(range[0]) || 8;
-          var maxS = Number(range[1]) || 16;
-          var waitMs = (minS + Math.random() * Math.max(1, maxS - minS)) * 1000;
+          var minS = item.isPinnedTheme ? Math.max(3.5, (Number(item.stem.durationS) || 10) - 1.2) : (Number(range[0]) || 8);
+          var maxS = item.isPinnedTheme ? (minS + 0.6) : (Number(range[1]) || 16);
+          var waitMs = (minS + Math.random() * Math.max(0.2, maxS - minS)) * 1000;
           nextStemPlayAt[sid] = nowMs + Math.round(waitMs);
         }
       }
@@ -552,6 +593,17 @@
       return false;
     }
 
+    function setBackgroundTheme(themeId) {
+      var nextId = String(themeId || 'spatial-auto');
+      var found = themes.find(function (t) { return t && t.id === nextId; });
+      activeThemeId = found ? found.id : 'spatial-auto';
+      if (found && found.stemId) {
+        nextStemPlayAt[found.stemId] = 0;
+      }
+      if (enabled) tickScheduler();
+      return activeThemeId;
+    }
+
     return {
       start: start,
       stop: stop,
@@ -561,6 +613,9 @@
       getVolume: function () { return masterVolume; },
       setLayerEnabled: setLayerEnabled,
       getFilterState: function () { return Object.assign({}, filterState); },
+      setBackgroundTheme: setBackgroundTheme,
+      getBackgroundTheme: function () { return activeThemeId; },
+      getThemes: function () { return themes.slice(); },
       playStemPreview: playStemPreview,
       refreshNow: tickScheduler
     };
@@ -569,6 +624,7 @@
   return {
     computeCircadianWeight: computeCircadianWeight,
     computeHourlyActivityWeight: computeHourlyActivityWeight,
+    isOutsideLotRiverTrailPose: isOutsideLotRiverTrailPose,
     computeSpatialStemMix: computeSpatialStemMix,
     DAY_ATELIE_NOTES_HZ: DAY_ATELIE_NOTES_HZ,
     NIGHT_ATELIE_NOTES_HZ: NIGHT_ATELIE_NOTES_HZ,

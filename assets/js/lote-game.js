@@ -138,6 +138,7 @@
       topoDeck: '🪵 Deck',
       topoStairs: '🪜 Ramp/Stairs',
       topoSlope: '⛰️ Slope',
+      topoWater: '🌊 Water',
       topoGrass: '🌿 Grass',
       legendDrum: 'Slit Drum: [1–6] when open',
       legendSunset: 'Sunset Quest: Fly high as Butterfly/Toucan!',
@@ -154,7 +155,11 @@
       sunsetToucanAction: 'Fly as Toucan',
       sunsetCardLockedTitle: 'Secret Sunset Drone Photo',
       sunsetCardLockedHint: 'Morph into a Butterfly, Bee, or Toucan at sunset and fly above {goal}m to unlock!',
-      sunsetCardOpenBtn: 'View Photo',
+      sunsetCardOpenBtn: 'View Fullscreen HD Photo',
+      sunsetFullscreenBtn: 'Fullscreen HD · Zoom & Explore',
+      sunsetZoomHint: 'Scroll or pinch to zoom (up to 6×) · Drag or use arrows to navigate the original HD photo · Double-click to zoom',
+      sunsetZoomFit: 'Fit',
+      sunsetZoom1to1: '2.5× Detail',
       newSticker: 'New Card!',
       alreadyFound: 'In Your Deck',
       awesomeBtn: 'Keep Exploring!',
@@ -360,6 +365,7 @@
       topoDeck: '🪵 Deck',
       topoStairs: '🪜 Rampa/Degrau',
       topoSlope: '⛰️ Subida',
+      topoWater: '🌊 Água',
       topoGrass: '🌿 Grama',
       legendDrum: 'Tambor: [1–6] quando aberto',
       legendSunset: 'Missão Pôr do Sol: Voe alto de Borboleta/Tucano!',
@@ -376,7 +382,11 @@
       sunsetToucanAction: 'Voar de Tucano',
       sunsetCardLockedTitle: 'Foto Secreta do Pôr do Sol',
       sunsetCardLockedHint: 'Vire Borboleta, Abelha ou Tucano no pôr do sol e suba acima de {goal}m para desbloquear!',
-      sunsetCardOpenBtn: 'Ver Foto',
+      sunsetCardOpenBtn: 'Ver Foto em Tela Cheia HD',
+      sunsetFullscreenBtn: 'Tela Cheia HD · Zoom & Navegar',
+      sunsetZoomHint: 'Role ou faça pinça p/ dar zoom (até 6×) · Arraste ou use as setas p/ navegar na foto original HD · Duplo clique p/ aproximar',
+      sunsetZoomFit: 'Ajustar',
+      sunsetZoom1to1: '2.5× Detalhe',
       newSticker: 'Nova Carta!',
       alreadyFound: 'No seu Baralho',
       awesomeBtn: 'Continuar Explorando!',
@@ -760,6 +770,24 @@
     { id: 'yoga-bambu', emoji: '🧘', en: 'Yoga Sheet · Bambu & Redes', pt: 'Yoga no Lençol · Bambu & Redes', desc: { en: 'Practice guided poses projected directly onto the hanging sheet in 3D.', pt: 'Pratique posturas guiadas projetadas direto no lençol do Bambu & Redes.' } }
   ];
 
+  var EXPERIENCE_MODES = [
+    { id: 'explorer', emoji: '🧒', title: { en: 'Explorer', pt: 'Explorador' }, desc: { en: 'Explore freely in 3D starting as the child seated on the front house steps.', pt: 'Explore livremente em 3D começando como a criança sentada na escada da casa.' } },
+    { id: 'naturalist', emoji: '🔍', title: { en: 'Naturalist', pt: 'Naturalista' }, desc: { en: 'Observe flora, insects & birds with binoculars/loupe [B], field guide & photos [P].', pt: 'Observe árvores, insetos e aves com binóculo/lupa [B], guia de campo e fotos [P].' } },
+    { id: 'astronomer', emoji: '🌌', title: { en: 'Astronomer', pt: 'Astrônomo' }, desc: { en: 'Starry night sky with Southern Cross constellations & Moon phases enabled.', pt: 'Céu noturno estrelado com constelações do Cruzeiro do Sul e fases da Lua.' } },
+    { id: 'gamer', emoji: '🕹️', title: { en: 'Gamer', pt: 'Gamer' }, desc: { en: 'Active quest compass, 14 nature cards, 3D Mandala turntable & Ateliê drum memory.', pt: 'Bússola de missões, 14 cartas da natureza, Toca-Disco Mandala 3D e Tambor do Ateliê.' } },
+    { id: 'builder', emoji: '🛠️', title: { en: 'Builder', pt: 'Construtor' }, desc: { en: 'Build the Tile Dome 3D roof and manage lot placement & maintenance tools.', pt: 'Construa o Domo de Telhas 3D e acesse as ferramentas de manutenção do lote.' } }
+  ];
+
+  function getExperienceMode(modeId) {
+    var found = EXPERIENCE_MODES.find(function (m) { return m.id === modeId; });
+    return found || EXPERIENCE_MODES[0];
+  }
+
+  function setExperienceModeState(state, modeId) {
+    if (!state) return state;
+    return Object.assign({}, state, { experienceMode: getExperienceMode(modeId).id });
+  }
+
   var ACHIEVEMENTS = [
     { id: 'first-card', emoji: '🌱', title: { en: 'First Discovery', pt: 'Primeira Descoberta' }, req: { en: 'Collect 1 nature card', pt: 'Colete 1 carta da natureza' }, check: function (s) { return (s.foundIds || []).length >= 1; } },
     { id: 'explorer-5', emoji: '🧭', title: { en: 'Trail Scout', pt: 'Explorador das Trilhas' }, req: { en: 'Collect 5 nature cards', pt: 'Colete 5 cartas da natureza' }, check: function (s) { return (s.foundIds || []).length >= 5; } },
@@ -959,6 +987,15 @@
       story: {
         en: 'Cacao, cupuaçu, guaraná, miracle fruit, coffee, spices, berries, and purple-stem kale inside the 6m Dome!',
         pt: 'Cacau, cupuaçu, guaraná, fruta-do-milagre, café, especiarias, berries e couves no Domo de 6m!'
+      }
+    },
+    {
+      year: 2027,
+      emoji: '🏗️',
+      title: { en: 'Garage Arches Renewal (Proposal)', pt: 'Nova Garagem em Arcos (Proposta)' },
+      story: {
+        en: 'Planned construction replacing the cracked wooden posts and high-tension cables with strong structural arches to hold the growing jasmine safely!',
+        pt: 'Obra planejada para trocar os postes de madeira fissurados e cabos tensos por arcos estruturais firmes para sustentar o jasmim por décadas!'
       }
     },
     {
@@ -1836,8 +1873,9 @@
     return {
       version: 1,
       lang: defaultLang === 'pt' ? 'pt' : 'en',
-      creatureId: 'ghost',
+      creatureId: 'explorer',
       explorerOutfit: 'bear-jacket',
+      experienceMode: 'explorer',
       foundIds: [],
       mosaicFoundIds: [],
       pollinations: 0,
@@ -1849,7 +1887,7 @@
       sunsetPhotoUnlocked: false,
       constellationsUnlocked: false,
       observationPhotos: [],
-      thirdPerson: false,
+      thirdPerson: true,
       mandalaBestScore: 0,
       soundEnabled: true,
       seenWelcome: false,
@@ -1979,11 +2017,14 @@
       var cleanQuizzes = Array.isArray(parsed.quizzesSolvedIds)
         ? Array.from(new Set(parsed.quizzesSolvedIds.filter(function (id) { return validIds[id]; })))
         : [];
+      var validModes = {};
+      EXPERIENCE_MODES.forEach(function (m) { validModes[m.id] = true; });
       return {
         version: 1,
         lang: parsed.lang === 'pt' ? 'pt' : (parsed.lang === 'en' ? 'en' : fallback.lang),
-        creatureId: validCreatures[parsed.creatureId] ? parsed.creatureId : 'ghost',
+        creatureId: validCreatures[parsed.creatureId] ? parsed.creatureId : 'explorer',
         explorerOutfit: validOutfits[parsed.explorerOutfit] ? parsed.explorerOutfit : 'bear-jacket',
+        experienceMode: validModes[parsed.experienceMode] ? parsed.experienceMode : 'explorer',
         foundIds: cleanFound,
         mosaicFoundIds: cleanMosaic,
         pollinations: Math.max(0, Math.floor(Number(parsed.pollinations) || 0)),
@@ -1995,7 +2036,7 @@
         sunsetPhotoUnlocked: Boolean(parsed.sunsetPhotoUnlocked),
         constellationsUnlocked: Boolean(parsed.constellationsUnlocked),
         observationPhotos: sanitizePhotos(parsed.observationPhotos),
-        thirdPerson: Boolean(parsed.thirdPerson),
+        thirdPerson: parsed.thirdPerson !== undefined ? Boolean(parsed.thirdPerson) : true,
         mandalaBestScore: Math.max(0, Math.floor(Number(parsed.mandalaBestScore) || 0)),
         soundEnabled: parsed.soundEnabled !== false,
         seenWelcome: Boolean(parsed.seenWelcome),
@@ -2012,8 +2053,9 @@
       storage.setItem(STORAGE_KEY, JSON.stringify({
         version: 1,
         lang: state.lang === 'pt' ? 'pt' : 'en',
-        creatureId: state.creatureId || 'ghost',
+        creatureId: state.creatureId || 'explorer',
         explorerOutfit: getExplorerOutfit(state.explorerOutfit).id,
+        experienceMode: getExperienceMode(state.experienceMode).id,
         foundIds: Array.isArray(state.foundIds) ? state.foundIds : [],
         mosaicFoundIds: Array.isArray(state.mosaicFoundIds) ? state.mosaicFoundIds : [],
         pollinations: Math.max(0, Math.floor(Number(state.pollinations) || 0)),
@@ -2481,6 +2523,8 @@
     var getBioRecords = config.getBioRecords || function () { return []; };
     var enterWalkMode = config.enterWalkMode || function () {};
     var exitWalkMode = config.exitWalkMode || function () {};
+    var onSetBuilderMode = config.onSetBuilderMode || function () {};
+    var unifiedMode = config.unifiedMode !== false;
     var announce = config.announce || function () {};
 
     var browserLang = (typeof navigator !== 'undefined' && String(navigator.language || '').toLowerCase().startsWith('pt')) ? 'pt' : 'en';
@@ -2489,6 +2533,10 @@
     toyAudio.setEnabled(state.soundEnabled);
 
     var active = false;
+    var mayaEngaged = false;
+    var outfitDrawerOpen = false;
+    var headlampOn = false;
+    var opticsLightMode = 'off'; // 'off' | 'torch' | 'nightvision'
     var pollTimer = 0;
     var mayaTimer = 0;
     var currentNearby = null;
@@ -2592,10 +2640,19 @@
     var langLabel = el('span', null, '');
     btnLang.appendChild(langLabel);
 
-    topRight.appendChild(btnMenu);
-    topRight.appendChild(btnTime);
-    topRight.appendChild(btnSound);
-    topRight.appendChild(btnLang);
+    if (!unifiedMode) {
+      topRight.appendChild(btnMenu);
+      topRight.appendChild(btnTime);
+      topRight.appendChild(btnSound);
+      topRight.appendChild(btnLang);
+    } else {
+      btnExit.hidden = true;
+      btnTime.hidden = true;
+      btnSound.hidden = true;
+      btnLang.hidden = true;
+      questChip.hidden = true;
+      topBar.classList.add('is-unified-top');
+    }
     topBar.appendChild(topLeft);
     topBar.appendChild(topRight);
     root.appendChild(topBar);
@@ -2778,18 +2835,58 @@
     btnCamMode.appendChild(camLabel);
     btnCamMode.addEventListener('click', function () { toggleThirdPerson(); });
 
+    var btnOutfitToggle = el('button', {
+      type: 'button',
+      className: 'pg-morph-btn pg-cam-btn',
+      'aria-pressed': 'false',
+      title: 'Roupas do Explorador',
+      hidden: state.creatureId !== 'explorer'
+    }, '👕');
+    btnOutfitToggle.addEventListener('click', function () {
+      outfitDrawerOpen = !outfitDrawerOpen;
+      btnOutfitToggle.setAttribute('aria-pressed', String(outfitDrawerOpen));
+      outfitDock.hidden = morphDock.hidden || state.creatureId !== 'explorer' || !outfitDrawerOpen;
+    });
+
+    var btnHeadlamp = el('button', {
+      type: 'button',
+      className: 'pg-morph-btn pg-cam-btn pg-headlamp-btn',
+      'aria-pressed': 'false',
+      title: 'Lanterna de Cabeça [H]',
+      hidden: state.creatureId !== 'explorer'
+    }, '🔦');
+    function toggleHeadlamp() {
+      headlampOn = !headlampOn;
+      btnHeadlamp.setAttribute('aria-pressed', String(headlampOn));
+      btnHeadlamp.classList.toggle('is-lit', headlampOn);
+      var vwH = getViewer();
+      if (vwH && typeof vwH.setHeadlampEnabled === 'function') vwH.setHeadlampEnabled(headlampOn);
+      toyAudio.playMorph(headlampOn ? 780 : 440);
+      showShortMayaToast(headlampOn
+        ? ('🔦 ' + (state.lang === 'pt' ? 'Lanterna de cabeça ligada! Explore o lote à noite.' : 'Headlamp ON! Explore the lot at night.'))
+        : ('🔦 ' + (state.lang === 'pt' ? 'Lanterna de cabeça desligada.' : 'Headlamp OFF.')));
+    }
+    btnHeadlamp.addEventListener('click', toggleHeadlamp);
+
+    if (unifiedMode) {
+      btnOptics.hidden = true;
+      btnMenu.className = 'pg-morph-btn pg-cam-btn pg-pill-album';
+    }
     morphDock.appendChild(morphToggleBtn);
-    morphDock.appendChild(btnOptics);
+    morphDock.appendChild(btnOutfitToggle);
+    morphDock.appendChild(btnHeadlamp);
+    if (!unifiedMode) morphDock.appendChild(btnOptics);
     morphDock.appendChild(btnCamMode);
+    if (unifiedMode) morphDock.appendChild(btnMenu);
     morphDock.appendChild(morphMenu);
     root.appendChild(morphDock);
 
-    // Translucent outfit switcher for the unisex Explorador Mirim (visible only when playing as Explorer)
+    // Translucent outfit switcher for the unisex Explorador Mirim (toggled cleanly via 👕)
     var outfitDock = el('div', {
       className: 'pg-outfit-dock',
       role: 'group',
       'aria-label': tr('outfitDockLabel'),
-      hidden: state.creatureId !== 'explorer'
+      hidden: true
     });
     var outfitBtns = {};
     EXPLORER_OUTFITS.forEach(function (outfit) {
@@ -2875,12 +2972,16 @@
     var opticsZoomOut = el('button', { type: 'button', className: 'pg-btn-mini' }, '−');
     var opticsZoomIn = el('button', { type: 'button', className: 'pg-btn-mini' }, '+');
     var opticsLockBtn = el('button', { type: 'button', className: 'pg-btn-mini', 'aria-pressed': 'false' }, '🎯 Fixar [L]');
+    var opticsTorchBtn = el('button', { type: 'button', className: 'pg-btn-mini', 'aria-pressed': 'false' }, '🔦 Luz [H]');
+    var opticsNvBtn = el('button', { type: 'button', className: 'pg-btn-mini', 'aria-pressed': 'false' }, '🟢 Noturno [N]');
     var opticsSnapBtn = el('button', { type: 'button', className: 'pg-btn-mini is-ride' }, '📸 Foto [P]');
     var opticsCloseBtn = el('button', { type: 'button', className: 'pg-btn-mini' }, '✕');
     opticsBar.appendChild(opticsTitle);
     opticsBar.appendChild(opticsSwapBtn);
     opticsBar.appendChild(opticsZoomOut);
     opticsBar.appendChild(opticsZoomIn);
+    opticsBar.appendChild(opticsTorchBtn);
+    opticsBar.appendChild(opticsNvBtn);
     opticsBar.appendChild(opticsLockBtn);
     opticsBar.appendChild(opticsSnapBtn);
     opticsBar.appendChild(opticsCloseBtn);
@@ -2888,14 +2989,27 @@
     opticsOverlay.appendChild(opticsBar);
     root.appendChild(opticsOverlay);
 
+    function setOpticsLight(nextMode) {
+      opticsLightMode = (opticsLightMode === nextMode) ? 'off' : nextMode;
+      var v = getViewer();
+      if (v && typeof v.setOpticsLightMode === 'function') v.setOpticsLightMode(opticsLightMode);
+      syncOpticsUi();
+    }
+    opticsTorchBtn.addEventListener('click', function () { setOpticsLight('torch'); });
+    opticsNvBtn.addEventListener('click', function () { setOpticsLight('nightvision'); });
+
     function syncOpticsUi() {
       var v = getViewer();
       if (!opticsMode) {
+        opticsLightMode = 'off';
         opticsOverlay.hidden = true;
-        opticsOverlay.classList.remove('is-binoculars', 'is-loupe');
+        opticsOverlay.classList.remove('is-binoculars', 'is-loupe', 'is-night-vision');
         btnOptics.setAttribute('aria-pressed', 'false');
         opticsLockBtn.setAttribute('aria-pressed', 'false');
         opticsLockBtn.classList.remove('is-locked-target');
+        opticsTorchBtn.setAttribute('aria-pressed', 'false');
+        opticsNvBtn.setAttribute('aria-pressed', 'false');
+        if (v && typeof v.setOpticsLightMode === 'function') v.setOpticsLightMode('off');
         if (v && typeof v.clearOpticsTargetLock === 'function') v.clearOpticsTargetLock();
         if (v && typeof v.setOpticalZoom === 'function') v.setOpticalZoom(1.0);
         return;
@@ -2903,12 +3017,18 @@
       opticsOverlay.hidden = false;
       opticsOverlay.classList.toggle('is-binoculars', opticsMode === 'binoculars');
       opticsOverlay.classList.toggle('is-loupe', opticsMode === 'loupe');
+      opticsOverlay.classList.toggle('is-night-vision', opticsLightMode === 'nightvision');
+      if (v && typeof v.setOpticsLightMode === 'function') v.setOpticsLightMode(opticsLightMode);
       buildOpticsMask(opticsMode);
       btnOptics.setAttribute('aria-pressed', 'true');
       var isPt = state.lang === 'pt';
       var lockInfo = (v && typeof v.getOpticsTargetLock === 'function') ? v.getOpticsTargetLock() : { locked: false, label: '' };
       opticsTitle.textContent = (opticsMode === 'binoculars' ? '🔭 ' + (isPt ? 'Binóculo' : 'Binoculars') : '🔍 ' + (isPt ? 'Lupa' : 'Loupe')) + ' ' + opticsZoomLevel.toFixed(1) + '×';
       opticsSwapBtn.textContent = opticsMode === 'binoculars' ? ('🔍 ' + (isPt ? 'Lupa' : 'Loupe')) : ('🔭 ' + (isPt ? 'Binóculo' : 'Binoculars'));
+      opticsTorchBtn.textContent = '🔦 ' + (isPt ? 'Luz [H]' : 'Light [H]');
+      opticsTorchBtn.setAttribute('aria-pressed', String(opticsLightMode === 'torch'));
+      opticsNvBtn.textContent = '🟢 ' + (isPt ? 'Noturno [N]' : 'Night [N]');
+      opticsNvBtn.setAttribute('aria-pressed', String(opticsLightMode === 'nightvision'));
       opticsLockBtn.setAttribute('aria-pressed', String(Boolean(lockInfo && lockInfo.locked)));
       opticsLockBtn.classList.toggle('is-locked-target', Boolean(lockInfo && lockInfo.locked));
       opticsLockBtn.textContent = (lockInfo && lockInfo.locked)
@@ -3001,7 +3121,17 @@
       if (!v) return;
       closeModal();
       closeBuildPanel();
-      if (stageId === 'sunset-butterfly') {
+      if (stageId === 'front-stairs-kid') {
+        enterWalkMode({ skipDefaultFocus: true });
+        state = Object.assign({}, state, { thirdPerson: true });
+        persist();
+        if (typeof v.setThirdPersonMode === 'function') v.setThirdPersonMode(true);
+        applyCreature('explorer', false);
+        if (typeof v.seatExplorerOnFrontStairs === 'function') v.seatExplorerOnFrontStairs();
+        showShortMayaToast('🪜 ' + (state.lang === 'pt'
+          ? 'Sentado na escada em frente à Casa A-Frame! Use WASD/Setas ou Espaço para levantar.'
+          : 'Seated on the steps in front of Casa A-Frame! Press WASD/Arrows or Space to stand up.'));
+      } else if (stageId === 'sunset-butterfly') {
         enterWalkMode();
         setSunHour(DEFAULT_SUNSET_HOUR);
         applyCreature('butterfly', false);
@@ -3040,6 +3170,46 @@
         openInWorldYoga('yoga');
       }
       syncStaticLabels();
+    }
+
+    function applyExperienceMode(modeId, announceIt) {
+      var mode = getExperienceMode(modeId);
+      state = setExperienceModeState(state, mode.id);
+      persist();
+      closeModal();
+      var v = getViewer();
+      if (mode.id === 'builder') {
+        onSetBuilderMode(true);
+        openBuildPanel();
+      } else {
+        onSetBuilderMode(false);
+        closeBuildPanel();
+        if (mode.id === 'explorer') {
+          enterWalkMode({ skipDefaultFocus: true });
+          if (state.creatureId !== 'explorer') {
+            state = Object.assign({}, state, { thirdPerson: true });
+            persist();
+            if (v && typeof v.setThirdPersonMode === 'function') v.setThirdPersonMode(true);
+            applyCreature('explorer', false);
+          }
+        } else if (mode.id === 'naturalist') {
+          enterWalkMode({ skipDefaultFocus: true });
+          if (!opticsMode) toggleOptics('binoculars');
+        } else if (mode.id === 'astronomer') {
+          state = Object.assign({}, state, { constellationsUnlocked: true });
+          persist();
+          enterWalkMode({ skipDefaultFocus: true });
+          setSunHour(21.75);
+          if (v && typeof v.setShowConstellations === 'function') v.setShowConstellations(true);
+        } else if (mode.id === 'gamer') {
+          enterWalkMode({ skipDefaultFocus: true });
+        }
+      }
+      syncStaticLabels();
+      if (announceIt) {
+        var msg = mode.emoji + ' ' + (state.lang === 'pt' ? 'Modo ' : 'Mode: ') + mode.title[state.lang] + ' — ' + mode.desc[state.lang];
+        showShortMayaToast(msg);
+      }
     }
 
     // Sense readout pill (shows real eye height & pace + Giant Kale quick jump for Ant/Caterpillar)
@@ -3344,7 +3514,7 @@
     btnMaya.appendChild(mayaLabel);
     btnMaya.appendChild(el('kbd', { className: 'pg-discover-kbd', 'aria-hidden': 'true' }, 'F'));
 
-    var btnMoves = el('button', { type: 'button', className: 'pg-pill pg-pill-moves', 'aria-pressed': 'false' });
+    var btnMoves = el('button', { type: 'button', className: 'pg-pill pg-pill-moves', 'aria-pressed': 'false', hidden: true });
     btnMoves.appendChild(el('span', { 'aria-hidden': 'true' }, '🎭'));
     var movesLabel = el('span', null, state.lang === 'pt' ? 'Movimentos' : 'Moves');
     btnMoves.appendChild(movesLabel);
@@ -3358,6 +3528,14 @@
     actionDock.appendChild(mayaBubble);
     actionDock.appendChild(dockRow);
     root.appendChild(actionDock);
+
+    // Subtle non-blocking 1-line intro whisper pill when seated on the front stairs
+    var stairsIntroPill = el('div', { className: 'pg-stairs-intro-pill', hidden: true });
+    var stairsIntroText = el('span', null, '');
+    var stairsIntroHelpBtn = el('button', { type: 'button', className: 'pg-btn-mini' }, '?');
+    stairsIntroPill.appendChild(stairsIntroText);
+    stairsIntroPill.appendChild(stairsIntroHelpBtn);
+    root.appendChild(stairsIntroPill);
 
     // Non-blocking side Diorama Builder panel (leaves center 3D dome wide open!)
     var buildPanel = el('div', { className: 'pg-build-panel', role: 'region', 'aria-label': tr('buildTitle'), hidden: true });
@@ -3776,7 +3954,7 @@
       var rd = recordDanceTried(state, danceId);
       if (rd.isNew) { state = rd.state; persist(); }
       if (v && typeof v.setDanceMode === 'function') v.setDanceMode(danceId, true);
-      if (v && typeof v.summonMaya === 'function') v.summonMaya();
+      if (mayaEngaged && v && typeof v.summonMaya === 'function') v.summonMaya();
       if (!reducedMotionQuery || !reducedMotionQuery.matches) startDanceLoop(danceId);
       var dm = MotionLib && MotionLib.getDanceMeta(danceId);
       var dMsg = (dm ? dm.emoji + ' ' + dm.label[state.lang] : danceId) + ' (' + (dm ? dm.bpm : 100) + ' BPM)';
@@ -3851,20 +4029,30 @@
       var v = getViewer();
 
       if (motionTab === 'maya') {
-        var callM = el('button', { type: 'button', className: 'pg-world-dock-btn' }, lang === 'pt' ? '📍 Chamar Maya' : '📍 Call Maya');
-        callM.addEventListener('click', function () {
-          if (v && typeof v.summonMaya === 'function') v.summonMaya();
-          ensureSoundActiveForInstrument();
-          if (typeof toyAudio.playMayaYip === 'function') toyAudio.playMayaYip();
-          announce(lang === 'pt' ? 'Maya está vindo!' : 'Maya is coming!');
-        });
-        actRow.appendChild(callM);
-        var mActs = mLib ? mLib.MAYA_ACTIONS : [];
-        mActs.forEach(function (act, idx) {
-          var ab = el('button', { type: 'button', className: 'pg-world-dock-btn', title: idx < 5 ? ('Tecla ' + (idx + 1)) : '' }, act.emoji + ' ' + act.label[lang]);
-          ab.addEventListener('click', function () { triggerMayaTrickUi(act.id); });
-          actRow.appendChild(ab);
-        });
+        if (!mayaEngaged) {
+          var wakeMayaBtn = el('button', { type: 'button', className: 'pg-world-dock-btn' },
+            lang === 'pt' ? '🐕 Chamar Maya [F] para brincar' : '🐕 Call Maya [F] to engage');
+          wakeMayaBtn.addEventListener('click', function () {
+            engageMaya(true);
+            renderMotionDock();
+          });
+          actRow.appendChild(wakeMayaBtn);
+        } else {
+          var callM = el('button', { type: 'button', className: 'pg-world-dock-btn' }, lang === 'pt' ? '📍 Chamar Maya' : '📍 Call Maya');
+          callM.addEventListener('click', function () {
+            if (v && typeof v.summonMaya === 'function') v.summonMaya();
+            ensureSoundActiveForInstrument();
+            if (typeof toyAudio.playMayaYip === 'function') toyAudio.playMayaYip();
+            announce(lang === 'pt' ? 'Maya está vindo!' : 'Maya is coming!');
+          });
+          actRow.appendChild(callM);
+          var mActs = mLib ? mLib.MAYA_ACTIONS : [];
+          mActs.forEach(function (act, idx) {
+            var ab = el('button', { type: 'button', className: 'pg-world-dock-btn', title: idx < 5 ? ('Tecla ' + (idx + 1)) : '' }, act.emoji + ' ' + act.label[lang]);
+            ab.addEventListener('click', function () { triggerMayaTrickUi(act.id); });
+            actRow.appendChild(ab);
+          });
+        }
       } else if (motionTab === 'kid') {
         if (state.creatureId !== 'explorer') {
           var morphK = el('button', { type: 'button', className: 'pg-world-dock-btn' }, lang === 'pt' ? '🧒 Virar Criança (3ª pessoa)' : '🧒 Play as Kid (3rd person)');
@@ -4009,6 +4197,7 @@
         return;
       }
       if (tab) motionTab = tab;
+      else if (!mayaEngaged && motionTab === 'maya') motionTab = 'kid';
       closeModal();
       closeBuildPanel();
       closeAllWorldDocks('motion');
@@ -4519,7 +4708,7 @@
         if (v && typeof v.projectWorldPoint === 'function' && !activeModal) {
           var arrowPos = null;
           var arrowTxt = '';
-          if (!mayaBubble.hidden && typeof v.getMayaWorldPose === 'function') {
+          if (mayaEngaged && !mayaBubble.hidden && typeof v.getMayaWorldPose === 'function') {
             var mp = v.getMayaWorldPose();
             if (mp && mp.found) {
               arrowPos = v.projectWorldPoint(mp.x, mp.y + 0.92, mp.z, rectW, rectH);
@@ -4602,10 +4791,11 @@
         morphToggleLabel.textContent = creature.name[state.lang];
       }
       var vwCheck = getViewer();
-      if (vwCheck && typeof vwCheck.getMode === 'function') {
-        morphDock.hidden = (vwCheck.getMode() === 'isometric' && !mandala3dActive);
-      }
-      outfitDock.hidden = morphDock.hidden || creature.id !== 'explorer';
+      var inIso = (vwCheck && typeof vwCheck.getMode === 'function' && vwCheck.getMode() === 'isometric') || getViewMode() === 'diorama';
+      morphDock.hidden = Boolean(inIso && !mandala3dActive);
+      btnOutfitToggle.hidden = morphDock.hidden || creature.id !== 'explorer';
+      btnHeadlamp.hidden = morphDock.hidden || creature.id !== 'explorer';
+      outfitDock.hidden = morphDock.hidden || creature.id !== 'explorer' || !outfitDrawerOpen;
 
       var activeScale = getActiveCreatureScale(creature.id);
       if (typeof syncMorphScaleUi === 'function') syncMorphScaleUi();
@@ -4642,6 +4832,9 @@
         var msg = crRoleBadge
           ? baseMsg + ' — ' + crRoleBadge.emoji + ' ' + crRoleBadge.label[state.lang] + ': ' + crRoleInfo.tip[state.lang]
           : baseMsg;
+        mayaAvatar.hidden = !mayaEngaged;
+        mayaNameEl.textContent = mayaEngaged ? tr('mayaTitle') : (state.lang === 'pt' ? '🌿 Paraíso' : '🌿 Paradise');
+        mayaDirPill.hidden = true;
         mayaMsg.textContent = msg;
         clearNode(mayaActions);
         if (creature.showKaleShortcut) {
@@ -4677,6 +4870,8 @@
       else if (activeModal === 'timeline') openTimelineModal();
       else if (activeModal === 'build-tab') openBuildTabModal();
       else if (activeModal === 'sunset') openSunsetPhotoModal(false);
+      else if (activeModal === 'experiences') openExperiencesModal();
+      else if (activeModal === 'shortcuts') openShortcutsIntroModal();
       else if (activeModal === 'reveal' && revealedSticker) openRevealModal(revealedSticker, revealedIsNew);
       if (buildOpen) renderBuildPanel();
       if (!mayaBubble.hidden) showMayaHint(false);
@@ -4733,8 +4928,22 @@
         entry.label.textContent = (lock ? '🔒 ' : '') + c.name[state.lang];
       });
       var activeOutfit = getExplorerOutfit(state.explorerOutfit).id;
+      var inDioramaNow = getViewMode() === 'diorama';
+      morphDock.hidden = Boolean(inDioramaNow && !mandala3dActive);
+      actionDock.hidden = Boolean(inDioramaNow && !mandala3dActive);
+      btnOutfitToggle.hidden = morphDock.hidden || creature.id !== 'explorer';
+      btnHeadlamp.hidden = morphDock.hidden || creature.id !== 'explorer';
+      btnHeadlamp.title = state.lang === 'pt' ? 'Lanterna de Cabeça [H]' : 'Headlamp [H]';
+      btnHeadlamp.setAttribute('aria-label', btnHeadlamp.title);
       outfitDock.setAttribute('aria-label', tr('outfitDockLabel'));
-      outfitDock.hidden = morphDock.hidden || creature.id !== 'explorer';
+      outfitDock.hidden = morphDock.hidden || creature.id !== 'explorer' || !outfitDrawerOpen;
+      btnMoves.hidden = !mayaEngaged;
+      btnMenu.hidden = unifiedMode && !(state.experienceMode === 'gamer' || state.foundIds.length > 0 || mayaEngaged);
+      questChip.hidden = (unifiedMode && !(state.experienceMode === 'gamer' || mayaEngaged)) || Boolean(mandala3dActive) || inDioramaNow;
+      stairsIntroText.textContent = state.lang === 'pt'
+        ? '🧒 Sentado na escada da Casa · WASD/Setas para levantar · [F] Chamar Maya · [🎯] Experiências'
+        : '🧒 Seated on the House Steps · WASD/Arrows to stand · [F] Call Maya · [🎯] Experiences';
+      stairsIntroHelpBtn.textContent = state.lang === 'pt' ? '? Atalhos' : '? Shortcuts';
       EXPLORER_OUTFITS.forEach(function (o) {
         var oEntry = outfitBtns[o.id];
         if (!oEntry) return;
@@ -4847,7 +5056,7 @@
           if (newPhase !== lastAutoPhase) {
             lastAutoPhase = newPhase;
             trackEvent('time_cycle', { phase: newPhase, trigger: 'auto' });
-            if (newPhase === 'sunset' && !sunsetAutoPrompted && !state.sunsetPhotoUnlocked && !mandala3dActive && !activeWorldDockMode && !mandalaHdOpen) {
+            if (mayaEngaged && newPhase === 'sunset' && !sunsetAutoPrompted && !state.sunsetPhotoUnlocked && !mandala3dActive && !activeWorldDockMode && !mandalaHdOpen) {
               sunsetAutoPrompted = true;
               mayaNameEl.textContent = tr('mayaTitle');
               mayaMsg.textContent = tr('sunsetAutoInvite');
@@ -4904,7 +5113,8 @@
       if (cInfo.id === 'explorer' && v && typeof v.getExplorerTopology === 'function') {
         var tp = v.getExplorerTopology();
         if (tp && tp.surface) {
-          var tKey = tp.surface === 'path' ? 'topoPath'
+          var tKey = tp.surface === 'water' ? 'topoWater'
+            : tp.surface === 'path' ? 'topoPath'
             : tp.surface === 'deck' ? 'topoDeck'
             : tp.surface === 'stairs' ? 'topoStairs'
             : tp.surface === 'slope' ? 'topoSlope'
@@ -4912,11 +5122,25 @@
           topoLabel = tr(tKey) + ' · ';
         }
       }
+      var trStNow = (cInfo.id === 'explorer' && v && typeof v.getTraversalState === 'function') ? v.getTraversalState() : null;
+      var livePace = cInfo.paceLabel[state.lang];
+      var liveEmoji = cInfo.emoji;
+      if (trStNow) {
+        if (trStNow.gliding) {
+          livePace = state.lang === 'pt' ? 'Planando' : 'Gliding';
+          liveEmoji = '🪂';
+        } else if (trStNow.mode === 'fall') {
+          livePace = state.lang === 'pt' ? 'No ar' : 'Airborne';
+        } else if (trStNow.sprinting) {
+          livePace = state.lang === 'pt' ? 'Corrida!' : 'Running!';
+          liveEmoji = '🏃';
+        }
+      }
       senseText.textContent = (vs && vs.isClimbing ? tr('climbingBadge') + ' · ' : '') + topoLabel + tr('senseFormat', {
-        emoji: cInfo.emoji,
+        emoji: liveEmoji,
         name: cInfo.name[state.lang],
         height: cInfo.heightLabel[state.lang],
-        pace: cInfo.paceLabel[state.lang]
+        pace: livePace
       });
 
       var insideDome = Math.hypot(pose.x - 100.15, pose.z - 18.85) <= 3.35;
@@ -4990,7 +5214,7 @@
       }
 
       var mayaSticker = STICKERS.find(function (s) { return s.id === 'maya'; });
-      if (!mayaBubble.hidden && mayaSticker) {
+      if (mayaEngaged && !mayaBubble.hidden && mayaSticker) {
         var mayaGuide = computeCompassGuidance(pose, getCoords(mayaSticker, livePos));
         if (mayaGuide) {
           mayaDirPill.hidden = false;
@@ -5115,6 +5339,9 @@
         discoverPrompt.hidden = true;
       }
       lastActiveBioGuide = activeBioGuide;
+
+      var isSeatedIntro = Boolean(v && typeof v.isExplorerSeatedOnStairs === 'function' && v.isExplorerSeatedOnStairs());
+      stairsIntroPill.hidden = !isSeatedIntro || mayaEngaged || Boolean(activeModal) || buildOpen || Boolean(mandala3dActive) || getViewMode() !== 'walk';
 
       currentQuest = computeNextQuest(state.foundIds, STICKERS, sunHour, pose, livePos);
       if (currentQuest.complete) {
@@ -5503,12 +5730,197 @@
       return bar;
     }
 
+    var sunsetFsOverlay = null;
+
+    function closeSunsetFullscreenViewer() {
+      if (sunsetFsOverlay && sunsetFsOverlay.parentNode) {
+        if (typeof sunsetFsOverlay._cleanup === 'function') sunsetFsOverlay._cleanup();
+        sunsetFsOverlay.parentNode.removeChild(sunsetFsOverlay);
+      }
+      sunsetFsOverlay = null;
+    }
+
+    function openSunsetFullscreenViewer() {
+      closeSunsetFullscreenViewer();
+      var overlay = el('div', {
+        className: 'pg-sunset-fs-overlay',
+        role: 'dialog',
+        'aria-modal': 'true',
+        'aria-label': tr('sunsetModalTitle')
+      });
+      var topBar = el('div', { className: 'pg-sunset-fs-topbar' });
+      var titlePill = el('div', { className: 'pg-sunset-fs-title' }, '🌅 ' + tr('sunsetModalStamp') + ' (2000×1500 HD)');
+      var ctrls = el('div', { className: 'pg-sunset-fs-controls' });
+      var btnOut = el('button', { type: 'button', className: 'pg-sunset-fs-btn', 'aria-label': 'Zoom out' }, '−');
+      var zoomReadout = el('span', { className: 'pg-sunset-fs-readout' }, '100%');
+      var btnIn = el('button', { type: 'button', className: 'pg-sunset-fs-btn', 'aria-label': 'Zoom in' }, '+');
+      var btnDetail = el('button', { type: 'button', className: 'pg-sunset-fs-btn' }, tr('sunsetZoom1to1'));
+      var btnFit = el('button', { type: 'button', className: 'pg-sunset-fs-btn' }, tr('sunsetZoomFit'));
+      var btnClose = el('button', { type: 'button', className: 'pg-sunset-fs-btn is-close', 'aria-label': 'Close' }, '✕');
+      ctrls.appendChild(btnOut);
+      ctrls.appendChild(zoomReadout);
+      ctrls.appendChild(btnIn);
+      ctrls.appendChild(btnDetail);
+      ctrls.appendChild(btnFit);
+      ctrls.appendChild(btnClose);
+      topBar.appendChild(titlePill);
+      topBar.appendChild(ctrls);
+
+      var stage = el('div', { className: 'pg-sunset-fs-stage', tabIndex: 0 });
+      var img = el('img', {
+        src: SUNSET_PHOTO_URL,
+        alt: tr('sunsetModalStamp'),
+        className: 'pg-sunset-fs-img',
+        draggable: false
+      });
+      stage.appendChild(img);
+
+      var hintBar = el('div', { className: 'pg-sunset-fs-hint' }, tr('sunsetZoomHint'));
+      overlay.appendChild(topBar);
+      overlay.appendChild(stage);
+      overlay.appendChild(hintBar);
+      (document.body || rootEl).appendChild(overlay);
+      sunsetFsOverlay = overlay;
+
+      var zScale = 1.0, panX = 0, panY = 0;
+      var dragging = false, lastX = 0, lastY = 0;
+      var pointers = {};
+      var lastPinch = 0;
+
+      function clampPan() {
+        var sw = stage.clientWidth || window.innerWidth || 1280;
+        var sh = stage.clientHeight || window.innerHeight || 800;
+        var maxX = Math.max(0, (sw * zScale - sw) * 0.52);
+        var maxY = Math.max(0, (sh * zScale - sh) * 0.52);
+        panX = Math.max(-maxX, Math.min(maxX, panX));
+        panY = Math.max(-maxY, Math.min(maxY, panY));
+      }
+
+      function applyTransform() {
+        clampPan();
+        img.style.transform = 'translate3d(' + panX.toFixed(1) + 'px, ' + panY.toFixed(1) + 'px, 0) scale(' + zScale.toFixed(3) + ')';
+        stage.classList.toggle('is-zoomed', zScale > 1.02);
+        zoomReadout.textContent = Math.round(zScale * 100) + '%';
+      }
+
+      function zoomAt(nextScale, focalClientX, focalClientY) {
+        var clamped = Math.max(1.0, Math.min(6.0, nextScale));
+        var rect = stage.getBoundingClientRect();
+        var cx = (Number.isFinite(focalClientX) ? focalClientX : (rect.left + rect.width * 0.5)) - (rect.left + rect.width * 0.5);
+        var cy = (Number.isFinite(focalClientY) ? focalClientY : (rect.top + rect.height * 0.5)) - (rect.top + rect.height * 0.5);
+        var ratio = clamped / zScale;
+        panX = cx - (cx - panX) * ratio;
+        panY = cy - (cy - panY) * ratio;
+        zScale = clamped;
+        if (zScale <= 1.01) { zScale = 1.0; panX = 0; panY = 0; }
+        applyTransform();
+      }
+
+      btnIn.addEventListener('click', function () { zoomAt(zScale * 1.35); });
+      btnOut.addEventListener('click', function () { zoomAt(zScale / 1.35); });
+      btnDetail.addEventListener('click', function () {
+        // Focus zoom onto the Paraíso homestead (A-Frame, Geodesic Dome & Bambu structure in lower center!)
+        zScale = 1.0; panX = 0; panY = 0;
+        var rect = stage.getBoundingClientRect();
+        zoomAt(2.6, rect.left + rect.width * 0.46, rect.top + rect.height * 0.78);
+      });
+      btnFit.addEventListener('click', function () { zScale = 1.0; panX = 0; panY = 0; applyTransform(); });
+      btnClose.addEventListener('click', closeSunsetFullscreenViewer);
+
+      stage.addEventListener('wheel', function (ev) {
+        ev.preventDefault();
+        var factor = Math.exp(-ev.deltaY * 0.0022);
+        zoomAt(zScale * factor, ev.clientX, ev.clientY);
+      }, { passive: false });
+
+      stage.addEventListener('dblclick', function (ev) {
+        ev.preventDefault();
+        if (zScale > 1.35) {
+          zScale = 1.0; panX = 0; panY = 0; applyTransform();
+        } else {
+          zoomAt(2.6, ev.clientX, ev.clientY);
+        }
+      });
+
+      stage.addEventListener('pointerdown', function (ev) {
+        pointers[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+        var keys = Object.keys(pointers);
+        if (keys.length === 2) {
+          var a = pointers[keys[0]], b = pointers[keys[1]];
+          lastPinch = Math.hypot(a.x - b.x, a.y - b.y);
+          dragging = false;
+        } else {
+          dragging = true;
+          lastX = ev.clientX;
+          lastY = ev.clientY;
+        }
+        try { stage.setPointerCapture(ev.pointerId); } catch (_e) {}
+      });
+
+      stage.addEventListener('pointermove', function (ev) {
+        if (!pointers[ev.pointerId]) return;
+        pointers[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+        var keys = Object.keys(pointers);
+        if (keys.length >= 2) {
+          var a = pointers[keys[0]], b = pointers[keys[1]];
+          var dist = Math.hypot(a.x - b.x, a.y - b.y);
+          if (lastPinch > 10 && dist > 10) {
+            zoomAt(zScale * (dist / lastPinch), (a.x + b.x) * 0.5, (a.y + b.y) * 0.5);
+          }
+          lastPinch = dist;
+          return;
+        }
+        if (!dragging) return;
+        var dx = ev.clientX - lastX, dy = ev.clientY - lastY;
+        lastX = ev.clientX; lastY = ev.clientY;
+        if (zScale <= 1.01 && Math.hypot(dx, dy) > 2) {
+          // Gentle auto-zoom if user starts dragging right away to pan around the original photo!
+          zScale = 1.85;
+        }
+        panX += dx;
+        panY += dy;
+        applyTransform();
+      });
+
+      function endPtr(ev) {
+        delete pointers[ev.pointerId];
+        if (Object.keys(pointers).length < 2) lastPinch = 0;
+        if (Object.keys(pointers).length === 0) dragging = false;
+      }
+      stage.addEventListener('pointerup', endPtr);
+      stage.addEventListener('pointercancel', endPtr);
+
+      function onFsKey(ev) {
+        if (!sunsetFsOverlay) return;
+        if (ev.key === 'Escape') {
+          ev.preventDefault();
+          ev.stopPropagation();
+          closeSunsetFullscreenViewer();
+          return;
+        }
+        var panStep = 64;
+        if (ev.key === '+' || ev.key === '=') { ev.preventDefault(); zoomAt(zScale * 1.28); }
+        else if (ev.key === '-') { ev.preventDefault(); zoomAt(zScale / 1.28); }
+        else if (ev.key === '0') { ev.preventDefault(); zScale = 1.0; panX = 0; panY = 0; applyTransform(); }
+        else if (ev.key === 'ArrowLeft' || ev.code === 'KeyA') { ev.preventDefault(); if (zScale <= 1.01) zScale = 1.8; panX += panStep; applyTransform(); }
+        else if (ev.key === 'ArrowRight' || ev.code === 'KeyD') { ev.preventDefault(); if (zScale <= 1.01) zScale = 1.8; panX -= panStep; applyTransform(); }
+        else if (ev.key === 'ArrowUp' || ev.code === 'KeyW') { ev.preventDefault(); if (zScale <= 1.01) zScale = 1.8; panY += panStep; applyTransform(); }
+        else if (ev.key === 'ArrowDown' || ev.code === 'KeyS') { ev.preventDefault(); if (zScale <= 1.01) zScale = 1.8; panY -= panStep; applyTransform(); }
+      }
+      window.addEventListener('keydown', onFsKey, true);
+      overlay._cleanup = function () {
+        window.removeEventListener('keydown', onFsKey, true);
+      };
+      applyTransform();
+      stage.focus({ preventScroll: true });
+    }
+
     function openSunsetPhotoModal(isJustUnlocked) {
       openModal('sunset', false);
       modalCard.appendChild(makeModalHeader('🌅 ' + tr('sunsetModalTitle'), true));
 
       var frame = el('div', { className: 'pg-poke-frame pg-sunset-frame' });
-      var media = el('div', { className: 'pg-reveal-media pg-sunset-media' });
+      var media = el('div', { className: 'pg-reveal-media pg-sunset-media pg-sunset-clickable-media', title: tr('sunsetFullscreenBtn') });
       var img = el('img', {
         src: SUNSET_PHOTO_URL,
         alt: tr('sunsetModalStamp')
@@ -5516,11 +5928,24 @@
       media.appendChild(img);
       media.appendChild(el('span', { className: 'pg-reveal-stamp pg-sunset-stamp' },
         isJustUnlocked ? '✨ ' + tr('sunsetModalStamp') : tr('sunsetModalStamp')));
+      var zoomPill = el('button', { type: 'button', className: 'pg-sunset-zoom-badge' }, '🔍 ' + tr('sunsetFullscreenBtn'));
+      zoomPill.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        openSunsetFullscreenViewer();
+      });
+      media.appendChild(zoomPill);
+      media.addEventListener('click', function () {
+        openSunsetFullscreenViewer();
+      });
       frame.appendChild(media);
       frame.appendChild(el('div', { className: 'pg-fact-box' }, tr('sunsetModalSubtitle')));
       modalCard.appendChild(frame);
 
       var actions = el('div', { className: 'pg-sunset-actions' });
+      var fsBtn = el('button', { type: 'button', className: 'pg-secondary-btn' }, '🔍 ' + tr('sunsetFullscreenBtn'));
+      fsBtn.addEventListener('click', function () {
+        openSunsetFullscreenViewer();
+      });
       var lookBtn = el('button', { type: 'button', className: 'pg-secondary-btn' }, '🌅 ' + tr('sunsetModalLookBtn'));
       lookBtn.addEventListener('click', function () {
         closeModal();
@@ -5531,6 +5956,7 @@
       });
       var okBtn = el('button', { type: 'button', className: 'pg-primary-cta' }, tr('awesomeBtn'));
       okBtn.addEventListener('click', closeModal);
+      actions.appendChild(fsBtn);
       actions.appendChild(lookBtn);
       actions.appendChild(okBtn);
       modalCard.appendChild(actions);
@@ -5783,6 +6209,153 @@
       modalCard.appendChild(sGrid);
     }
 
+    function openExperiencesModal() {
+      if (activeModal === 'experiences') {
+        closeModal();
+        return;
+      }
+      openModal('experiences', true);
+      var isPt = state.lang === 'pt';
+      modalCard.appendChild(makeModalHeader('🎯 ' + (isPt ? 'Experiências & Fases' : 'Experiences & Stages'), true));
+
+      modalCard.appendChild(el('p', { className: 'small opacity-75 mb-2' }, isPt
+        ? 'Explorar e jogar agora são uma única experiência no Paraíso. Escolha seu modo ou pule direto para qualquer lugar:'
+        : 'Exploring and playing are unified into one seamless experience. Pick a mode or jump straight to any place:'));
+
+      modalCard.appendChild(el('h3', { className: 'h6 mt-2 mb-2' }, '🧭 ' + (isPt ? 'Modo de Experiência' : 'Experience Mode')));
+      var modeGrid = el('div', { className: 'pg-exp-mode-grid' });
+      var curMode = getExperienceMode(state.experienceMode).id;
+      EXPERIENCE_MODES.forEach(function (m) {
+        var isCur = m.id === curMode;
+        var mBtn = el('button', {
+          type: 'button',
+          className: 'pg-exp-mode-card' + (isCur ? ' is-active' : ''),
+          'aria-pressed': String(isCur)
+        });
+        var head = el('div', { className: 'pg-exp-mode-head' });
+        head.appendChild(el('span', { className: 'pg-exp-mode-emoji', 'aria-hidden': 'true' }, m.emoji));
+        head.appendChild(el('strong', null, m.title[state.lang]));
+        if (isCur) head.appendChild(el('span', { className: 'pg-exp-mode-badge' }, isPt ? 'Ativo' : 'Active'));
+        mBtn.appendChild(head);
+        mBtn.appendChild(el('div', { className: 'pg-exp-mode-desc' }, m.desc[state.lang]));
+        mBtn.addEventListener('click', function () { applyExperienceMode(m.id, true); });
+        modeGrid.appendChild(mBtn);
+      });
+      modalCard.appendChild(modeGrid);
+
+      modalCard.appendChild(el('h3', { className: 'h6 mt-3 mb-2' }, '🎯 ' + (isPt ? 'Mudar de Fase ou Lugar' : 'Jump to Stage or Place')));
+      var sGrid = el('div', { className: 'pg-stage-grid' });
+
+      var homeCard = el('div', { className: 'pg-stage-card pg-stage-card-home' });
+      homeCard.appendChild(el('strong', null, '🪜 ' + (isPt ? 'Criança na Escada da Casa (Início)' : 'Child on Front House Steps (Start)')));
+      homeCard.appendChild(el('div', { className: 'small opacity-75 mb-1' }, isPt
+        ? 'Volte ao ponto inicial sentado nos degraus de arenito em frente à Casa A-Frame.'
+        : 'Return to the starting point seated on the sandstone steps facing Casa A-Frame.'));
+      var homeBtn = el('button', { type: 'button', className: 'pg-btn-mini is-ride' }, isPt ? 'Ir agora' : 'Go now');
+      homeBtn.addEventListener('click', function () { applyStageJump('front-stairs-kid'); });
+      homeCard.appendChild(homeBtn);
+      sGrid.appendChild(homeCard);
+
+      STAGE_LINKS.forEach(function (st) {
+        var card = el('div', { className: 'pg-stage-card' });
+        card.appendChild(el('strong', null, st.emoji + ' ' + st[state.lang]));
+        card.appendChild(el('div', { className: 'small opacity-75 mb-1' }, st.desc[state.lang]));
+        var row = el('div', { className: 'd-flex gap-2 flex-wrap' });
+        var goBtn = el('button', { type: 'button', className: 'pg-btn-mini is-ride' }, isPt ? 'Ir agora' : 'Go now');
+        goBtn.addEventListener('click', function () { applyStageJump(st.id); });
+        row.appendChild(goBtn);
+        card.appendChild(row);
+        sGrid.appendChild(card);
+      });
+      modalCard.appendChild(sGrid);
+
+      var footerRow = el('div', { className: 'd-flex gap-2 flex-wrap mt-3 pt-2 border-top border-secondary border-opacity-25' });
+      var albumBtn = el('button', { type: 'button', className: 'pg-btn-mini' },
+        '🎒 ' + (isPt ? 'Coleção & Guia (' + state.foundIds.length + '/' + STICKERS.length + ')' : 'Collection & Guide (' + state.foundIds.length + '/' + STICKERS.length + ')'));
+      albumBtn.addEventListener('click', function () { openAlbumModal(); });
+      var helpBtn = el('button', { type: 'button', className: 'pg-btn-mini' },
+        '❓ ' + (isPt ? 'Como Começar & Atalhos [?]' : 'How to Start & Shortcuts [?]'));
+      helpBtn.addEventListener('click', function () { openShortcutsIntroModal(); });
+      footerRow.appendChild(albumBtn);
+      footerRow.appendChild(helpBtn);
+      modalCard.appendChild(footerRow);
+    }
+
+    function openShortcutsIntroModal() {
+      if (activeModal === 'shortcuts') {
+        closeModal();
+        return;
+      }
+      openModal('shortcuts', true);
+      var isPt = state.lang === 'pt';
+      modalCard.appendChild(makeModalHeader('❓ ' + (isPt ? 'Como Começar, Ícones & Atalhos' : 'How to Start, Icons & Shortcuts'), true));
+
+      var introBox = el('div', { className: 'pg-rank-banner mb-3' });
+      introBox.appendChild(el('strong', null, isPt ? '🌿 Bem-vindo ao Paraíso!' : '🌿 Welcome to Paradise!'));
+      var ul = el('ul', { className: 'pg-intro-steps mb-0 mt-2 ps-3 small' });
+      [
+        isPt
+          ? '🪜 Você começa como o menino sentado na escada em frente à Casa A-Frame. Use WASD, Setas ou Espaço para levantar e caminhar, ou troque de ser vivo (Formiga, Borboleta, Sapo, Tucano...) no seletor abaixo do topo.'
+          : '🪜 You start as the child seated on the steps in front of Casa A-Frame. Press WASD, Arrows or Space to stand up and roam, or morph into any creature from the character pill.',
+        isPt
+          ? '🐕 A Maya passeia livre pelo lote! Todas as ações de engajamento com ela (truques, carona, dicas e dança) só começam quando você chama a Maya com [F] ou no botão 🐕 Maya.'
+          : '🐕 Maya roams freely across the lot! All Maya engagement (tricks, head-ride, clues & dance) starts only when you call her with [F] or the 🐕 Maya button.',
+        isPt
+          ? '🎯 Clique no alvo no topo para mudar de modo (Explorador, Naturalista, Astrônomo, Gamer ou Construtor) ou pular direto para qualquer fase e minijogo 3D.'
+          : '🎯 Click the target icon at the top to switch experience mode (Explorer, Naturalist, Astronomer, Gamer or Builder) or jump straight to any stage.'
+      ].forEach(function (line) {
+        ul.appendChild(el('li', { className: 'mb-1' }, line));
+      });
+      introBox.appendChild(ul);
+      modalCard.appendChild(introBox);
+
+      modalCard.appendChild(el('h3', { className: 'h6 mt-2 mb-2' }, '🧭 ' + (isPt ? 'Ícones da Barra Superior' : 'Top Bar Icons')));
+      var iconGrid = el('div', { className: 'pg-shortcut-grid mb-3' });
+      [
+        ['🌍 / 📦 / 🚶', isPt ? 'Alternar visão 2D Satélite, Maquete Diorama (corte dos andares) e Caminhada 3D.' : 'Switch 2D Satellite, Diorama Cutaway, and 3D Walk view.'],
+        ['🔭 Binóculo [B]', isPt ? 'Ativar binóculo ou lupa macro ([L] travar em ave/bicho, [P] salvar foto).' : 'Toggle binoculars or macro loupe ([L] lock onto bird/bug, [P] snap photo).'],
+        ['📖 Catálogo 3D', isPt ? 'Inspecionar árvores, flores, frutos, fungos e construções do lote em 3D.' : 'Inspect lot trees, flowers, fruits, fungi & structures in 3D.'],
+        ['🎯 Experiências', isPt ? 'Mudar entre Explorador, Naturalista, Astrônomo, Gamer, Construtor ou fases.' : 'Switch Explorer, Naturalist, Astronomer, Gamer, Builder or stages.'],
+        ['❓ Ajuda [?]', isPt ? 'Abrir este guia rápido de como começar, ícones e atalhos.' : 'Open this quick guide of how to start, icons and shortcuts.'],
+        ['⚙ Configurações', isPt ? 'Data/hora e estrelas, áudio noturno real, camadas e Modo Manutenção.' : 'Date/time & stars, real night audio, layers & Maintenance Mode.']
+      ].forEach(function (pair) {
+        var c = el('div', { className: 'pg-shortcut-item' });
+        c.appendChild(el('strong', null, pair[0]));
+        c.appendChild(el('div', { className: 'small opacity-75' }, pair[1]));
+        iconGrid.appendChild(c);
+      });
+      modalCard.appendChild(iconGrid);
+
+      modalCard.appendChild(el('h3', { className: 'h6 mt-2 mb-2' }, '⌨️ ' + (isPt ? 'Atalhos de Teclado' : 'Keyboard Shortcuts')));
+      var keyGrid = el('div', { className: 'pg-shortcut-grid' });
+      [
+        ['WASD / Setas', isPt ? 'Levantar da escada e andar / voar' : 'Stand up from steps & walk / fly'],
+        ['Espaço / Shift', isPt ? 'Pular / Subir voo · Shift: correr ou descer' : 'Jump / Fly up · Shift: sprint or descend'],
+        ['[F]', isPt ? 'Chamar a Maya e ativar engajamento com ela' : 'Call Maya & activate Maya engagement'],
+        ['[H]', isPt ? 'Lanterna de cabeça do menino (ou Farol no Binóculo)' : 'Boy headlamp (or Torch inside Binoculars)'],
+        ['[V] ou [O]', isPt ? 'Alternar câmera entre 1ª e 3ª pessoa' : 'Toggle 1st / 3rd person camera'],
+        ['[C]', isPt ? 'Trocar de criatura / personagem 3D' : 'Cycle 3D creature / character'],
+        ['[B] · [N] · [L] · [P]', isPt ? 'Binóculo · Visão Noturna [N] · Travar [L] · Foto [P]' : 'Binoculars · Night Vision [N] · Lock [L] · Photo [P]'],
+        ['[E] · [R]', isPt ? 'Interagir / Coletar · [R] Girar Mandala no Ateliê' : 'Interact / Collect · [R] Spin Ateliê Mandala'],
+        ['[X] · [Esc]', isPt ? 'Movimentos & Dança · [Esc] Fechar janelas' : 'Moves & Dance · [Esc] Dismiss popups']
+      ].forEach(function (pair) {
+        var k = el('div', { className: 'pg-shortcut-item' });
+        k.appendChild(el('kbd', { className: 'pg-discover-kbd me-1' }, pair[0]));
+        k.appendChild(el('span', { className: 'small' }, pair[1]));
+        keyGrid.appendChild(k);
+      });
+      modalCard.appendChild(keyGrid);
+
+      var foot = el('div', { className: 'd-flex gap-2 flex-wrap mt-3 pt-2 border-top border-secondary border-opacity-25' });
+      var expBtn = el('button', { type: 'button', className: 'pg-btn-mini is-ride' }, '🎯 ' + (isPt ? 'Mudar Experiência ou Fase' : 'Switch Experience or Stage'));
+      expBtn.addEventListener('click', function () { openExperiencesModal(); });
+      var achBtn = el('button', { type: 'button', className: 'pg-btn-mini' }, '🏆 ' + (isPt ? 'Ver Conquistas & Cartas' : 'View Achievements & Cards'));
+      achBtn.addEventListener('click', function () { openHelpModal(); });
+      foot.appendChild(expBtn);
+      foot.appendChild(achBtn);
+      modalCard.appendChild(foot);
+    }
+
     function openGuideModal(roleFilter) {
       if (!BioEdu) return;
       guideFilterRole = roleFilter || 'all';
@@ -5921,7 +6494,8 @@
       sunsetBanner.appendChild(sMeta);
       sunsetBanner.addEventListener('click', function () {
         if (state.sunsetPhotoUnlocked) {
-          openSunsetPhotoModal(false);
+          // Clicking the unlocked sunset picture thumbnail jumps straight into fullscreen high-resolution zoom & pan!
+          openSunsetFullscreenViewer();
         } else {
           closeModal();
           launchSunsetChallenge();
@@ -7774,7 +8348,35 @@
       updateProximityAndQuest();
     }
 
+    function engageMaya(playBark, forcedSticker) {
+      mayaEngaged = true;
+      mayaAvatar.hidden = false;
+      btnMoves.hidden = false;
+      stairsIntroPill.hidden = true;
+      syncStaticLabels();
+      showMayaHint(playBark !== false, forcedSticker);
+    }
+
+    function releaseMaya() {
+      mayaEngaged = false;
+      stopMayaHeadRide();
+      var v = getViewer();
+      if (v && typeof v.triggerMayaAction === 'function') v.triggerMayaAction('auto');
+      mayaBubble.hidden = true;
+      btnMoves.hidden = true;
+      worldArrowEl.hidden = true;
+      if (activeWorldDockMode === 'motion' && motionTab === 'maya') {
+        closeAllWorldDocks('');
+      }
+      syncStaticLabels();
+    }
+
     function showMayaHint(playBark, forcedSticker) {
+      if (!mayaEngaged) {
+        mayaEngaged = true;
+        btnMoves.hidden = false;
+      }
+      mayaAvatar.hidden = false;
       if (playBark) {
         toyAudio.playMayaYip();
         var vSummon = getViewer();
@@ -7884,13 +8486,19 @@
         mayaMsg.textContent = mayaMsg.textContent + '\n💡 ' + tipObj[state.lang];
       }
 
+      var freeBtn = el('button', { type: 'button', className: 'pg-btn-mini' },
+        state.lang === 'pt' ? '🐾 Deixar livre' : '🐾 Let roam free');
+      freeBtn.addEventListener('click', function () { releaseMaya(); });
+      mayaActions.appendChild(freeBtn);
+
       if (mayaTimer) window.clearTimeout(mayaTimer);
       mayaTimer = window.setTimeout(function () { mayaBubble.hidden = true; }, 22000);
       announce(mayaMsg.textContent + (mayaDirPill.hidden ? '' : ' ' + mayaDirText.textContent));
     }
 
     function showShortMayaToast(msg) {
-      mayaNameEl.textContent = tr('mayaTitle');
+      mayaAvatar.hidden = !mayaEngaged;
+      mayaNameEl.textContent = mayaEngaged ? tr('mayaTitle') : (state.lang === 'pt' ? '🌿 Paraíso' : '🌿 Paradise');
       mayaMsg.textContent = msg;
       mayaDirPill.hidden = true;
       clearNode(mayaActions);
@@ -8033,15 +8641,38 @@
 
     var lastClockTickMs = 0;
 
-    function start(requestedStage) {
-      if (active) return;
+    function start(requestedStage, startOpts) {
+      var opts = startOpts && typeof startOpts === 'object' ? startOpts : {};
+      if (active) {
+        if (requestedStage) applyStageJump(requestedStage);
+        return;
+      }
       active = true;
-      document.body.classList.add('is-game-mode');
-      panelEl.classList.add('is-game-mode');
-      root.hidden = false;
+      mayaEngaged = false;
+      outfitDrawerOpen = false;
+      mayaBubble.hidden = true;
+      btnMoves.hidden = true;
+      worldArrowEl.hidden = true;
+      if (!unifiedMode || opts.isolatedFullscreen) {
+        document.body.classList.add('is-game-mode');
+        panelEl.classList.add('is-game-mode');
+      }
+      root.hidden = getViewMode() === 'satellite';
       startWorldOverlayLoop();
       if (toggleBtn) toggleBtn.setAttribute('aria-pressed', 'true');
-      enterWalkMode();
+      var urlStage = String(requestedStage || config.initialStage || '');
+      if (!urlStage) {
+        try { urlStage = new URLSearchParams(window.location.search).get('stage') || ''; } catch (_) {}
+      }
+      var hasExplicitUrlTarget = false;
+      try {
+        var qsBoot = new URLSearchParams(window.location.search);
+        hasExplicitUrlTarget = Boolean(qsBoot.get('start') || qsBoot.get('x') || qsBoot.get('wx') || qsBoot.get('kayak') || qsBoot.get('portal') || qsBoot.get('plant') || qsBoot.get('bio'));
+      } catch (_) {}
+      var shouldSeatOnStairs = !urlStage && !hasExplicitUrlTarget && opts.seatOnStairs !== false && getViewMode() === 'walk';
+      if (getViewMode() === 'walk') {
+        enterWalkMode({ skipDefaultFocus: true });
+      }
       onCompanionCrittersChange(true);
       onCustomSeedsChange(state.customSeeds || []);
       onTileDomeStageChange(state.tileDomeRoofStage || 0);
@@ -8051,19 +8682,24 @@
       lastAutoPhase = isSunsetHour(getSunHour(), getSunsetHour()) ? 'sunset' : (isNightHour(getSunHour()) ? 'night' : 'day');
       lastHeartbeatSec = 0;
       sunsetAutoPrompted = false;
+      // Default /lote/ always starts as the boy (explorer) in 3rd-person seated on the stairs facing Casa A-Frame!
+      if (!urlStage) {
+        state = Object.assign({}, state, { creatureId: 'explorer', thirdPerson: true });
+        persist();
+      }
       var vStart = getViewer();
       if (vStart && typeof vStart.setThirdPersonMode === 'function') vStart.setThirdPersonMode(Boolean(state.thirdPerson));
       if (vStart && typeof vStart.setExplorerOutfit === 'function') vStart.setExplorerOutfit(getExplorerOutfit(state.explorerOutfit).id);
       trackEvent('game_start', { lang: state.lang, returning: Boolean(state.seenWelcome) });
-      applyCreature(state.seenWelcome ? state.creatureId : 'ghost', false);
+      applyCreature(state.creatureId || 'explorer', false);
+      if (shouldSeatOnStairs && vStart && typeof vStart.seatExplorerOnFrontStairs === 'function') {
+        vStart.seatExplorerOnFrontStairs();
+        stairsIntroPill.hidden = false;
+      }
       if (pollTimer) window.clearInterval(pollTimer);
       pollTimer = window.setInterval(updateProximityAndQuest, 280);
-      announce(tr('gameStartedStatus'));
-      var urlStage = String(requestedStage || config.initialStage || '');
-      if (!urlStage) {
-        try { urlStage = new URLSearchParams(window.location.search).get('stage') || ''; } catch (_) {}
-      }
-      var stageAllowed = STAGE_LINKS.some(function (x) { return x.id === urlStage; }) || urlStage === 'mandala-islands';
+      syncStaticLabels();
+      var stageAllowed = STAGE_LINKS.some(function (x) { return x.id === urlStage; }) || urlStage === 'mandala-islands' || urlStage === 'front-stairs-kid';
       if (urlStage && stageAllowed) {
         var tries = 0;
         var tryJump = function () {
@@ -8075,7 +8711,7 @@
           }
         };
         tryJump();
-      } else {
+      } else if (!unifiedMode) {
         openWelcomeModal();
       }
     }
@@ -8158,10 +8794,47 @@
     function performJump() {
       var v = getViewer();
       if (!v || typeof v.jump !== 'function') return;
+      var before = (typeof v.getTraversalState === 'function') ? v.getTraversalState() : null;
       if (v.jump()) {
-        toyAudio.playJump(getCreature(state.creatureId).soundPitch);
+        var after = (typeof v.getTraversalState === 'function') ? v.getTraversalState() : null;
+        var basePitch = getCreature(state.creatureId).soundPitch;
+        if (after && after.gliding && (!before || !before.gliding)) {
+          toyAudio.playJump(basePitch * 1.48);
+        } else {
+          toyAudio.playJump(basePitch);
+        }
       }
     }
+
+    window.addEventListener('paraiso:traversal-state', function (ev) {
+      if (!active) return;
+      var trSt = ev && ev.detail;
+      if (!trSt) return;
+      var cCur = getCreature(state.creatureId);
+      if (!cCur || cCur.id !== 'explorer') return;
+      var isPt = state.lang === 'pt';
+      var paceNow = trSt.gliding
+        ? (isPt ? 'Planando' : 'Gliding')
+        : (trSt.mode === 'fall'
+          ? (isPt ? 'No ar' : 'Airborne')
+          : (trSt.sprinting ? (isPt ? 'Corrida!' : 'Running!') : cCur.paceLabel[state.lang]));
+      senseText.textContent = tr('senseFormat', {
+        emoji: trSt.gliding ? '🪂' : (trSt.sprinting ? '🏃' : cCur.emoji),
+        name: cCur.name[state.lang],
+        height: cCur.heightLabel[state.lang],
+        pace: paceNow
+      });
+      if (!mandala3dActive) {
+        if (trSt.gliding) {
+          jumpLabel.textContent = isPt ? 'Fechar Capa' : 'Fold Cape';
+        } else if (trSt.airborne && trSt.glideEnergy > 0.12) {
+          jumpLabel.textContent = isPt ? 'Planar!' : 'Glide!';
+        } else {
+          jumpLabel.textContent = tr('jumpBtn');
+        }
+        btnJump.setAttribute('aria-label', jumpLabel.textContent + ' (Space)');
+      }
+    });
 
     function setVertHold(dir) {
       var v = getViewer();
@@ -8184,8 +8857,9 @@
     btnDown.addEventListener('pointerup', function () { setVertHold(0); });
     btnDown.addEventListener('pointercancel', function () { setVertHold(0); });
     btnDown.addEventListener('pointerleave', function () { setVertHold(0); });
-    btnMaya.addEventListener('click', function () { showMayaHint(true); });
+    btnMaya.addEventListener('click', function () { engageMaya(true); });
     btnMoves.addEventListener('click', function () { toggleMotionDock(); });
+    stairsIntroHelpBtn.addEventListener('click', function () { openShortcutsIntroModal(); });
     modalBackdrop.addEventListener('click', function (ev) {
       if (ev.target === modalBackdrop) closeModal();
     });
@@ -8236,6 +8910,12 @@
       if (!active) return;
       if (activeModal) {
         var mk = String(ev.key || '').toLowerCase();
+        if ((ev.key === '?' || (ev.shiftKey && ev.key === '/')) && activeModal === 'shortcuts') {
+          ev.preventDefault();
+          ev.stopPropagation();
+          closeModal();
+          return;
+        }
         if (mk === 'e' &&
           (activeModal === 'reveal' || activeModal === 'biofact' || activeModal === 'sunset')) {
           ev.preventDefault();
@@ -8257,10 +8937,15 @@
           return;
         }
       }
+      if (ev.key === '?' || (ev.shiftKey && ev.key === '/')) {
+        ev.preventDefault(); ev.stopPropagation();
+        openShortcutsIntroModal();
+        return;
+      }
       if (lower === 'f') {
         if (mandala3dActive) return;
         ev.preventDefault(); ev.stopPropagation();
-        showMayaHint(true);
+        engageMaya(true);
       } else if (lower === 'x') {
         if (mandala3dActive) return;
         ev.preventDefault(); ev.stopPropagation();
@@ -8296,7 +8981,8 @@
         }
       } else if (lower === 'n') {
         ev.preventDefault(); ev.stopPropagation();
-        toggleDayNight();
+        if (opticsMode) setOpticsLight('nightvision');
+        else toggleDayNight();
       } else if (lower === 'o') {
         ev.preventDefault(); ev.stopPropagation();
         toggleThirdPerson();
@@ -8304,7 +8990,7 @@
         ev.preventDefault(); ev.stopPropagation();
         var curC = getCreature(state.creatureId);
         if (curC.canFly) setVertHold(1);
-        else performJump();
+        else if (!ev.repeat) performJump();
       } else if (ev.key === 'Shift') {
         var curCs = getCreature(state.creatureId);
         if (curCs.canFly || curCs.canClimb) setVertHold(-1);
@@ -8318,12 +9004,18 @@
           }
         }
       } else if (lower === 'h') {
-        if (!mandala3dActive) {
+        if (opticsMode) {
+          ev.preventDefault(); ev.stopPropagation();
+          setOpticsLight('torch');
+        } else if (!mandala3dActive) {
           var vHdNow = getViewer();
           var pHd = vHdNow && typeof vHdNow.getAtelieMandalaPortalWorldPos === 'function' ? vHdNow.getAtelieMandalaPortalWorldPos() : null;
           if (!mandalaPortalDock.hidden || mandalaHdOpen || (pHd && pHd.distM <= 5.5)) {
             ev.preventDefault(); ev.stopPropagation();
             toggleMandalaHdPanel();
+          } else if (state.creatureId === 'explorer') {
+            ev.preventDefault(); ev.stopPropagation();
+            toggleHeadlamp();
           }
         }
       } else if (lower === 'e') {
@@ -8358,6 +9050,20 @@
       start: start,
       stop: stop,
       toggle: toggle,
+      openExperiencesModal: openExperiencesModal,
+      openShortcutsModal: openShortcutsIntroModal,
+      toggleOptics: toggleOptics,
+      toggleHeadlamp: toggleHeadlamp,
+      setOpticsLight: setOpticsLight,
+      engageMaya: engageMaya,
+      releaseMaya: releaseMaya,
+      isMayaEngaged: function () { return mayaEngaged; },
+      setExperienceMode: function (id) { applyExperienceMode(id, true); },
+      syncViewMode: function (mode) {
+        if (!active) return;
+        root.hidden = (mode === 'satellite');
+        syncStaticLabels();
+      },
       morphTo: function (id) { applyCreature(id, false); },
       isActive: function () { return active; },
       sync: syncStaticLabels,
@@ -8371,6 +9077,9 @@
     I18N: I18N,
     CREATURES: CREATURES,
     EXPLORER_OUTFITS: EXPLORER_OUTFITS,
+    EXPERIENCE_MODES: EXPERIENCE_MODES,
+    getExperienceMode: getExperienceMode,
+    setExperienceModeState: setExperienceModeState,
     getExplorerOutfit: getExplorerOutfit,
     setExplorerOutfitState: setExplorerOutfitState,
     SEED_TYPES: SEED_TYPES,

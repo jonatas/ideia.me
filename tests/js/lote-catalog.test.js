@@ -41,10 +41,10 @@ test('Catalog and worker modules have matching offline cache keys', () => {
 
 test('The map has a dedicated catalog opener independent of the seasonal icon and filters', () => {
   const page = fs.readFileSync(path.join(root, 'lote.html'), 'utf8');
-  const move = page.indexOf('id="btn-hud-move-3d"');
-  assert.ok(move > 0);
-  const afterMove = page.slice(page.indexOf('</button>', move) + 9);
-  const opener = afterMove.match(/^\s*<button[^>]*id="btn-hud-catalog"[^>]*>[\s\S]*?<\/button>/)?.[0];
+  const gearTrayIdx = page.indexOf('id="hud-postgame-gear-tray"');
+  const catIdx = page.indexOf('id="btn-hud-catalog"');
+  assert.ok(catIdx > 0 && (gearTrayIdx < 0 || catIdx < gearTrayIdx), 'catalog must stay in primary top bar outside collapsed gear tray');
+  const opener = page.slice(page.lastIndexOf('<button', catIdx)).match(/^<button[^>]*id="btn-hud-catalog"[^>]*>[\s\S]*?<\/button>/)?.[0];
   assert.ok(opener, 'catalog must be accessible without expanding Layers');
   assert.match(opener, /aria-controls="lote-catalog"/);
   assert.match(opener, /aria-haspopup="dialog"/);

@@ -48,7 +48,8 @@
     { id: 'stretch',     code: 13, emoji: '🙌', duration: 4.8, label: { en: 'Stretch',     pt: 'Espreguiçar' }, activity: { en: 'reaching up to stretch!',      pt: 'espreguiçando até o céu!' } },
     { id: 'kick-pebble', code: 14, emoji: '👟', duration: 4.4, label: { en: 'Kick Pebble', pt: 'Chutinho' },    activity: { en: 'kicking an imaginary pebble',  pt: 'chutando uma pedrinha imaginária' } },
     { id: 'spin-peek',   code: 15, emoji: '🌀', duration: 3.8, label: { en: 'Twirl',       pt: 'Girinho' },     activity: { en: 'twirling happily!',            pt: 'dando um girinho feliz!' } },
-    { id: 'arm-swing',   code: 16, emoji: '💫', duration: 4.6, label: { en: 'Arm Swing',   pt: 'Balanço' },     activity: { en: 'swinging arms playfully',      pt: 'balançando os braços alegre' } }
+    { id: 'arm-swing',   code: 16, emoji: '💫', duration: 4.6, label: { en: 'Arm Swing',   pt: 'Balanço' },     activity: { en: 'swinging arms playfully',      pt: 'balançando os braços alegre' } },
+    { id: 'sit-stairs',  code: 17, emoji: '🪜', duration: 999, label: { en: 'Sit on Steps', pt: 'Sentar na Escada' }, activity: { en: 'sitting on the steps in front of the house', pt: 'sentado na escada em frente à casa' } }
   ];
 
   var KID_IDLE_CYCLE = ['look-around', 'toe-bounce', 'wave', 'stretch', 'kick-pebble', 'arm-swing', 'spin-peek'];

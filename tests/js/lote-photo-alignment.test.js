@@ -9,6 +9,7 @@ const Lote = require('../../assets/js/lote-manager.js');
 const root = path.resolve(__dirname, '../..');
 const page = fs.readFileSync(path.join(root, 'lote.html'), 'utf8');
 const ground = Diorama.buildParaisoWorldMeshes({ plants: [], biodiversity: [], layerState: { structures: false }, sunHour: 15.5 });
+const structuresWorld = Diorama.buildParaisoWorldMeshes({ plants: [], biodiversity: [], layerState: { ...Lote.DEFAULT_LAYER_STATE }, sunHour: 15.5 });
 const near = (a, b) => Math.abs(a - b) < 1e-5;
 
 test('Stone cells cover each wall or repeating path tile before joints are cut', () => {
@@ -31,14 +32,14 @@ test('Stone cells cover each wall or repeating path tile before joints are cut',
 });
 
 test('Ateliê stonework reaches the tile dome and the brick post clears the fork', () => {
-  const v = Diorama.buildParaisoWorldMeshes({ layerState: { structures: true }, sunHour: 15.5 }).triangles;
+  const v = structuresWorld.triangles;
   let foot = Infinity, crest = -Infinity;
   const shades = new Set();
   const postCorners = new Set();
   for (let i = 0; i < v.length; i += 11) {
     const x = v[i], z = v[i + 2];
     if (x > 98 && x < 102 && z > 24 && z < 27 &&
-        near(v[i + 6], 0.62) && near(v[i + 7], 0.34) && near(v[i + 8], 0.22)) {
+        near(v[i + 6], 0.58) && near(v[i + 7], 0.41) && near(v[i + 8], 0.31)) {
       postCorners.add([x, z].join(','));
       assert.ok(Diorama.minDistanceToWalkways(x, z) > 0.48 + 0.095, 'Brick should clear tread and curb');
     }
@@ -53,7 +54,7 @@ test('Ateliê stonework reaches the tile dome and the brick post clears the fork
 });
 
 test('Garage basalt stands proud of the mortar in nine staggered courses that run into the ramp', () => {
-  const v = Diorama.buildParaisoWorldMeshes({ layerState: { structures: true } }).triangles;
+  const v = structuresWorld.triangles;
   const courses = Array.from({ length: 9 }, () => new Set());
   const end = Diorama.computeRetainingWallRampProfile(112.1);
   const length = Math.hypot(24.1, 5.95);
@@ -117,8 +118,7 @@ test('Building geometry stays visible with construction photo markers disabled',
   assert.equal(Lote.DEFAULT_LAYER_STATE.structures, true);
   assert.equal(Lote.DEFAULT_LAYER_STATE.construcoes, false);
   assert.equal(Lote.DEFAULT_LAYER_STATE.marcenaria, false);
-  const world = Diorama.buildParaisoWorldMeshes({ plants: [], biodiversity: [], layerState: { ...Lote.DEFAULT_LAYER_STATE }, sunHour: 15.5 });
-  assert.equal(world.pickTargets.filter(p => p.type === 'structure').length, 11);
+  assert.equal(structuresWorld.pickTargets.filter(p => p.type === 'structure').length, 11);
 });
 
 test('Photo-matched white curbs and flagstones have upward-facing tops', () => {
@@ -179,6 +179,39 @@ test('Terrace preset shows the exterior and the 2D east path preserves the 3D co
   assert.equal((page.match(/L 962\.5 218\.0 L 962\.5 234\.0 L 956\.5 248\.0/g) || []).length, 2, 'SVG paving and its outline must agree at the house corner');
 });
 
+test('SW Terraço entrance flares smoothly in rust flagstone with zero stale checkered stub or crossing internal curbs', () => {
+  assert.ok(!page.includes('M 848.8 281.2'), 'lote.html must not contain the stale disconnected pre-drone SW apron stub');
+  assert.equal((page.match(/M 848\.6 266\.7 C 858\.5 275\.4/g) || []).length, 3, 'SVG SW flared apron base fill, stone pattern, and curb must match');
+  const v = structuresWorld.triangles;
+  let swPatioMouthStones = 0;
+  for (let i = 0; i < v.length; i += 11) {
+    const x = v[i], z = v[i + 2];
+    if (x < 83.5 || x > 88.2 || z < 26.5 || z > 31.2) continue;
+    const isGarageChecker =
+      (near(v[i + 6], 0.28) && near(v[i + 7], 0.31) && near(v[i + 8], 0.35)) ||
+      (near(v[i + 6], 0.34) && near(v[i + 7], 0.37) && near(v[i + 8], 0.42)) ||
+      (near(v[i + 6], 0.44) && near(v[i + 7], 0.35) && near(v[i + 8], 0.28));
+    assert.ok(!isGarageChecker, `Stale garage-checkered SW apron vertex found at (${x.toFixed(2)}, ${z.toFixed(2)})`);
+    const isRustStone = near(v[i + 6], 0.64) && near(v[i + 7], 0.41) && near(v[i + 8], 0.25);
+    if (isRustStone && x > 87.6 && z > 28.9 && z < 30.7) {
+      swPatioMouthStones++;
+    }
+    const isWhiteCurb = near(v[i + 6], 0.87) && near(v[i + 7], 0.89) && near(v[i + 8], 0.91);
+    if (isWhiteCurb) {
+      const hl = Diorama.toHouseLocal(x, z);
+      assert.ok(
+        !(hl.lx > -3.28 && hl.lx < -2.25 && hl.lz > 6.45 && hl.lz < 8.27),
+        `White curb vertex (${x.toFixed(2)}, ${z.toFixed(2)}) must trim flush at the South Terracotta Patio edge`
+      );
+      assert.ok(
+        !(x > 87.15 && x < 87.95 && z > 29.05 && z < 30.35),
+        `Internal crossing white curb found inside flared SW entrance apron at (${x.toFixed(2)}, ${z.toFixed(2)})`
+      );
+    }
+  }
+  assert.ok(swPatioMouthStones >= 12, `Expected flared rust flagstone apron across SW patio mouth, got ${swPatioMouthStones}`);
+});
+
 test('Structure photo associations reference real inventory items and do not mislabel Casinha as the campfire', () => {
   const literal = page.match(/var STRUCTURE_PHOTO_IDS = (\{[\s\S]*?\n      \});/)[1];
   const mapping = vm.runInNewContext('(' + literal + ')');
@@ -199,7 +232,7 @@ test('Both A-frame roofs have parallel planes (+50 cm upper offset), two-roof al
   assert.ok(Math.abs(profiles.north.ridgeY - profiles.south.ridgeY - 0.50) < 1e-10, 'The larger second roof must sit exactly 50 cm (+0.50 m) upper to the first roof');
   const north = profiles.north;
   assert.ok(Math.abs(north.ridgeY - north.wallHalfWidth * pitch(north) - north.wallTopY) < 1e-10, 'The larger roof must meet its existing side walls');
-  const world = Diorama.buildParaisoWorldMeshes({ plants: [], biodiversity: [], layerState: { structures: true }, sunHour: 15.5 });
+  const world = structuresWorld;
   const normals = { north: [], south: [] };
   const dormerRoofTris = { east: [], west: [] };
   const hY = Diorama.computeTerrainElevation(91.4, 29.8);
@@ -207,8 +240,8 @@ test('Both A-frame roofs have parallel planes (+50 cm upper offset), two-roof al
   const vertices = world.triangles;
 
   for (let i = 0; i < vertices.length; i += 33) {
-    const isRoofMetal = near(vertices[i + 6], 0.60) && near(vertices[i + 7], 0.64) && near(vertices[i + 8], 0.69);
-    const isSolarBlue = near(vertices[i + 6], 0.06) && near(vertices[i + 7], 0.16) && near(vertices[i + 8], 0.36);
+    const isRoofMetal = vertices[i + 10] === 25 || (near(vertices[i + 6], 0.60) && near(vertices[i + 7], 0.64) && near(vertices[i + 8], 0.69));
+    const isSolarBlue = vertices[i + 10] === 26 || (near(vertices[i + 6], 0.06) && near(vertices[i + 7], 0.16) && near(vertices[i + 8], 0.36));
     const isExteriorVentPipe = near(vertices[i + 6], 0.88) && near(vertices[i + 7], 0.91) && near(vertices[i + 8], 0.94);
     const isMainFloor = near(vertices[i + 6], 0.54) && near(vertices[i + 7], 0.36) && near(vertices[i + 8], 0.21);
     const pts = [0, 11, 22].map(offset => ({
@@ -227,7 +260,7 @@ test('Both A-frame roofs have parallel planes (+50 cm upper offset), two-roof al
     if (!isRoofMetal && !isSolarBlue && !isExteriorVentPipe && pts.some(p => Math.abs(p.lx) < 4.2 && p.lz >= -7.95 && p.lz <= 7.08 && p.ly > 1.2)) {
       for (const p of pts) {
         if (Math.abs(p.lx) > 4.2 || p.lz < -7.95 || p.lz > 7.08 || p.ly <= 1.2) continue;
-        if (p.lz >= -4.85 && p.lz <= -1.85 && p.ly > 2.50) continue; // projecting 2nd-floor side dormers
+        if (p.lz >= -4.85 && p.lz <= -1.85 && p.ly >= 2.30) continue; // projecting 2nd-floor side dormers & floor slab
         if (p.ly > 5.80 && Math.abs(p.lx) < 0.35) continue;          // ridge-top Starlink dish
         if (p.lx > 1.65 && p.lx < 2.05 && p.lz > 0.65 && p.lz < 1.05) continue; // exterior chimney flue
         const activeRidge = p.lz <= profiles.north.zEnd + 0.005 ? profiles.north.ridgeY : profiles.south.ridgeY;

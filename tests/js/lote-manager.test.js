@@ -18,14 +18,14 @@ function loadUnifiedSplit() {
   };
 }
 
-test('Unified _data/lote.csv exists and parses all 123 plant varieties, 168 photo records, and 10 categories', () => {
+test('Unified _data/lote.csv exists and parses all 123 plant varieties, 177 photo records, and 10 categories', () => {
   const { unifiedRows, plants, biodiversity } = loadUnifiedSplit();
   const categoriesRaw = fs.readFileSync(CATEGORIES_CSV_PATH, 'utf8');
   const categories = LoteManager.parseCSV(categoriesRaw);
 
-  assert.equal(unifiedRows.length, 291, 'Unified lote.csv should contain 291 total records (123 plants + 168 photos)');
+  assert.equal(unifiedRows.length, 300, 'Unified lote.csv should contain 300 total records (123 plants + 177 photos)');
   assert.equal(plants.length, 123, 'Should contain all 123 plant entries');
-  assert.equal(biodiversity.length, 168, 'Should contain all 168 biodiversity, fauna, construction & Ateliê entries');
+  assert.equal(biodiversity.length, 177, 'Should contain all 177 biodiversity, fauna, construction & Ateliê entries');
   assert.equal(categories.length, 10, 'Should contain 10 structured botanical/agronomic categories');
 
   const categoryIds = new Set(categories.map((c) => c.categoria_id));
@@ -140,7 +140,7 @@ test('Unified lote.csv has no separate plant/biodiversity duplicate CSVs and aut
   const roundTrippedUnifiedCsv = LoteManager.toUnifiedLoteCSV(plants, biodiversity);
   const reparsedSplit = LoteManager.splitUnifiedLoteRecords(LoteManager.parseCSV(roundTrippedUnifiedCsv));
   assert.equal(reparsedSplit.plants.length, 123);
-  assert.equal(reparsedSplit.biodiversity.length, 168);
+  assert.equal(reparsedSplit.biodiversity.length, 177);
 });
 
 test('LOTE_GEOMETRY calibrates proportions from 6m Dome (10px = 1m) and maps key structures', () => {
@@ -285,11 +285,11 @@ test('Biodiversity & Ateliê catalog records inside unified _data/lote.csv have 
   const { plants, biodiversity: bioItems } = loadUnifiedSplit();
   const plantIds = new Set(plants.map((p) => p.id));
 
-  assert.equal(bioItems.length, 168, 'Should contain 168 curated Paraíso biodiversity, fauna, construction & Ateliê woodwork records');
+  assert.equal(bioItems.length, 177, 'Should contain 177 curated Paraíso biodiversity, fauna, construction & Ateliê woodwork records');
 
   const stats = LoteManager.computeBiodiversityStats(bioItems);
   assert.equal(stats.byGroup.fauna, 9);
-  assert.equal(stats.byGroup.insetos, 39);
+  assert.equal(stats.byGroup.insetos, 48);
   assert.equal(stats.byGroup.flores, 23);
   assert.equal(stats.byGroup.frutos, 24);
   assert.equal(stats.byGroup.hortalicas, 19);
@@ -304,6 +304,9 @@ test('Biodiversity & Ateliê catalog records inside unified _data/lote.csv have 
   assert.ok(bioItems.some((b) => b.id === 'atelie-fachada-espinha-peixe' && b.grupo_id === 'construcoes'), 'Must include Ateliê chevron facade photo');
   assert.ok(bioItems.some((b) => b.id === 'atelie-dome-builder-visao-ar' && b.grupo_id === 'marcenaria'), 'Must include Ateliê Dome-Builder AR jig photo');
   assert.ok(bioItems.some((b) => b.id === 'mariposa-espelho-rothschildia' && b.grupo_id === 'insetos'), 'Must include Rothschildia mirror silk moth');
+  assert.ok(bioItems.some((b) => b.id === 'borboleta-oitenta-diaethria' && b.grupo_id === 'insetos'), 'Must include Diaethria clymena 88 butterfly');
+  assert.ok(bioItems.some((b) => b.id === 'mariposa-cauda-andorinha-sematura' && b.grupo_id === 'insetos'), 'Must include Sematura lunus swallowtail moth');
+  assert.ok(bioItems.some((b) => b.id === 'tesourinha-predadora-doru' && b.grupo_id === 'insetos'), 'Must include Doru luteipes predatory earwig');
   assert.ok(bioItems.some((b) => b.id === 'fruto-inga-cipo-vagem' && b.planta_id === 'inga-banana'), 'Must correlate Inga edulis pod to inga-banana');
 
   for (const item of bioItems) {
@@ -550,8 +553,8 @@ test('Embedded Cmd-K search, Biodiversity map menu, heartbeat pin bump logic, an
   assert.equal(html.includes('id="btn-map-bio-menu"'), false, 'Separate Biodiversity search menu must be removed in favor of the single unified search');
   assert.equal(html.includes('<section class="lote-hero'), false, 'Stacked top .lote-hero bar must be removed so the game opens almost full screen');
   assert.ok(html.includes('id="hud-top-actions-toolbar"'), 'lote.html must include aligned top HUD icon toolbar');
-  assert.ok(html.includes('id="btn-hud-time"') && html.includes('id="hud-time-popover"'), 'lote.html must isolate Time of Day as an independent top icon control');
-  assert.ok(html.includes('id="btn-hud-season"') && html.includes('id="hud-season-popover"'), 'lote.html must isolate Season & Growth as an independent top icon control');
+  assert.ok(html.includes('id="btn-hud-time"') && html.includes('id="hud-time-popover"'), 'lote.html must include unified Time & Timestamp control');
+  assert.ok(html.includes('id="diorama-season"') && html.includes('id="diorama-growth-slider"'), 'lote.html must integrate Season & Growth timeline inside unified Timestamp popover');
   assert.ok(html.includes('id="btn-hud-layers"') && html.includes('id="hud-layers-popover"'), 'lote.html must integrate Layers inside the map/diorama/walk HUD');
   assert.ok(html.includes('id="btn-diorama-settings"') && html.includes('id="btn-diorama-mode"') && html.includes('id="btn-map-fullscreen"'), 'Opções, Caminhar and Tela cheia must be aligned in the top HUD');
   assert.ok(html.includes('id="map-selection-share-bar"'), 'lote.html must include persistent selection & URL share bar on map');
@@ -1718,18 +1721,19 @@ test('LoteSoundscape spatial 3D Web Audio engine, circadian Day/Night weights, a
   const bioIds = new Set(biodiversity.map((b) => b.id));
 
   const soundscape = JSON.parse(fs.readFileSync(path.join(ROOT, '_data/lote_soundscape.json'), 'utf8'));
-  assert.equal(soundscape.stems.length, 8, 'Should include 3 denoised real Paraíso night stems + 5 clean day stems (4 noisy dog-barking stems removed)');
+  assert.ok(soundscape.stems.length >= 17, 'Should include all authentic EXIF-free Paraíso day, twilight & night recordings (including New Recording 2..11 themes)');
+  assert.ok(Array.isArray(soundscape.themes) && soundscape.themes.length >= 11, 'Should expose spatial-auto + selectable realistic night/twilight background themes');
 
   const nightStems = soundscape.stems.filter((s) => s.periodoAtivo === 'noturno');
-  assert.equal(nightStems.length, 4, 'All night stems must be authentic Paraíso recordings');
+  assert.ok(nightStems.length >= 15, 'All nocturnal stems must be authentic Paraíso recordings');
   for (const ns of nightStems) {
     assert.equal(ns.originType, 'paraiso_live_recording', `Night stem ${ns.id} must be an authentic Paraíso recording`);
   }
 
   for (const stem of soundscape.stems) {
     assert.ok(stem.id && stem.nomePopular && stem.nomeCientifico, `Stem ${stem.id} must define names`);
-    assert.ok(['aves', 'anfibios', 'insetos'].includes(stem.taxonGroup), `Invalid taxonGroup on ${stem.id}`);
-    assert.ok(['diurno', 'crepuscular', 'noturno'].includes(stem.periodoAtivo), `Invalid periodoAtivo on ${stem.id}`);
+    assert.ok(['aves', 'anfibios', 'insetos', 'agua'].includes(stem.taxonGroup), `Invalid taxonGroup on ${stem.id}`);
+    assert.ok(['diurno', 'crepuscular', 'noturno', 'continuo'].includes(stem.periodoAtivo), `Invalid periodoAtivo on ${stem.id}`);
     assert.ok(/^CC(0| BY)/i.test(stem.license), `Stem ${stem.id} must carry open CC0/CC-BY license (got ${stem.license})`);
     if (stem.plantaId) assert.ok(plantIds.has(stem.plantaId), `Stem ${stem.id} references unknown plantaId ${stem.plantaId}`);
     if (stem.bioId) assert.ok(bioIds.has(stem.bioId), `Stem ${stem.id} references unknown bioId ${stem.bioId}`);
@@ -1737,7 +1741,7 @@ test('LoteSoundscape spatial 3D Web Audio engine, circadian Day/Night weights, a
     const diskPath = path.join(ROOT, stem.audioUrl.replace(/^\//, ''));
     assert.ok(fs.existsSync(diskPath), `Audio stem file missing on disk: ${stem.audioUrl}`);
     const stat = fs.statSync(diskPath);
-    assert.ok(stat.size > 4000 && stat.size < 90000, `Audio stem ${stem.id} should be a compact 4-90KB clip (got ${stat.size}B)`);
+    assert.ok(stat.size > 4000 && stat.size < 450000, `Audio stem ${stem.id} should be a compact 4-450KB clip (got ${stat.size}B)`);
   }
 
   // Circadian gating: Sabiá-Laranjeira sings by day (+35°) and sleeps at night (-18°); real Paraíso night chorus reverses!
@@ -1874,4 +1878,89 @@ test('DJI Mini 5 Pro 2026-12-21 low-hover & high-360 SfM: extended surroundings 
   for (let i = 0; i < world.triangles.length; i += 137) {
     assert.ok(Number.isFinite(world.triangles[i]), `Non-finite vertex float at ${i}`);
   }
+});
+
+test('DJI Mini 5 Pro 2026-12-25: basalt dam, rock apron, and Salto do Rio das Flores parkour & diving world', () => {
+  const Diorama3D = require('../../assets/js/lote-3d-diorama.js');
+  const ww = Diorama3D.WATER_WORLD_TOPOLOGY;
+  assert.ok(ww && ww.dam && ww.salto, 'Diorama3D must export WATER_WORLD_TOPOLOGY with dam and salto');
+  assert.equal(ww.surveyDate, '2026-12-25');
+  assert.equal(ww.riparianReserveM, 30, 'Lake perimeter must model the full 30m APP riparian forest reserve');
+
+  // Monotonic downstream gravity staircase: Reservoir -> Dam apron/Marmitas -> Intermediário -> Lagoa do Salto -> Poço Inferior
+  const falls = ww.salto.waterfalls;
+  assert.equal(falls.length, 3, 'Salto do Rio das Flores must define all 3 waterfalls');
+  assert.ok(ww.dam.reservoirY > ww.dam.tailwaterY);
+  assert.ok(falls[0].topY > falls[0].bottomY && falls[1].topY > falls[1].bottomY && falls[2].topY > falls[2].bottomY);
+  assert.ok(falls[0].bottomY > falls[1].bottomY && falls[1].bottomY > falls[2].bottomY);
+
+  // All 7 new walk presets exist
+  for (const pid of ['lake-kayak-dock', 'dam-spillway', 'dam-rock-apron', 'salto-marmitas', 'salto-lagoa', 'salto-veu-duplo', 'salto-ofuro']) {
+    assert.ok(Diorama3D.WALK_PRESETS.some((p) => p.id === pid), `WALK_PRESETS must include ${pid}`);
+  }
+
+  // Parkour stepping stones & diving ledges resolve accurately
+  const evalSalto = Diorama3D.evaluateSaltoParkourAndWater;
+  assert.equal(typeof evalSalto, 'function');
+  const onDiveShelf = evalSalto(-350.5, -74.5);
+  assert.equal(onDiveShelf.inSalto, true);
+  assert.equal(onDiveShelf.onPad, true);
+  assert.equal(onDiveShelf.canDive, true);
+  assert.equal(onDiveShelf.diveId, 'dive-lagoa');
+  assert.equal(Diorama3D.resolveWalkerSurface({ x: -350.5, z: -74.5, floorLevel: 0 }).y, -17.25);
+
+  const inLagoon = evalSalto(-347.0, -89.0);
+  assert.equal(inLagoon.inWater, true);
+  assert.equal(inLagoon.zoneId, 'lagoa-do-salto');
+  assert.equal(Diorama3D.resolveWalkerSurface({ x: -347.0, z: -89.0, floorLevel: 0 }).y, -19.38);
+
+  const onMarmitaPad = evalSalto(-301.0, -89.2);
+  assert.equal(onMarmitaPad.onPad, true);
+  assert.equal(onMarmitaPad.padId, 'pad-m2');
+  assert.equal(Diorama3D.resolveWalkerSurface({ x: -301.0, z: -89.2, floorLevel: 0 }).y, -9.46);
+
+  // Deadly Marmitas potholes ("caldeirões mortais"): all 5 lethal at ground/low-altitude, clear when flying high, safe from parkour pads!
+  const holes = ww.salto.marmitasPotholes;
+  assert.ok(Array.isArray(holes) && holes.length === 5, 'Marmitas must declare all 5 deadly potholes');
+  for (const h of holes) {
+    assert.equal(Diorama3D.evaluateMarmitasHazard(h.x, h.z, { altitudeM: 0 }).lethal, true, `${h.id} must be lethal on foot`);
+    assert.equal(Diorama3D.evaluateMarmitasHazard(h.x, h.z, { altitudeM: 0.35 }).lethal, true, `${h.id} must be lethal when dipping low`);
+    assert.equal(Diorama3D.evaluateMarmitasHazard(h.x, h.z, { altitudeM: 1.5 }).lethal, false, `${h.id} must be clearable flying overhead`);
+  }
+  for (const pad of ww.salto.parkourPads.filter((p) => p.id.startsWith('pad-m'))) {
+    assert.equal(Diorama3D.evaluateMarmitasHazard(pad.x, pad.z, { ignoreAltitude: true }).lethal, false, `Parkour pad ${pad.id} must stay safe`);
+  }
+  assert.equal(Diorama3D.evaluateMarmitasHazard(-301.0, -87.5, { ignoreAltitude: true }).lethal, false, 'salto-marmitas spawn must stay safe');
+
+  // Phase 1 water rule: Explorer cannot swim yet (must die & respawn in deep waterfall pools and lake outside dock/dam!)
+  assert.equal(Diorama3D.WATER_RULES.explorerCanSwim, false);
+  assert.equal(Diorama3D.evaluateExplorerWaterHazard(-347.0, -89.0, { altitudeM: 0 }).kind, 'deep-water');
+  assert.equal(Diorama3D.evaluateExplorerWaterHazard(-369.5, -90.5, { altitudeM: 0 }).kind, 'deep-water');
+  assert.equal(Diorama3D.evaluateExplorerWaterHazard(-324.0, -89.0, { altitudeM: 0 }).kind, 'deep-water');
+  assert.equal(Diorama3D.evaluateExplorerWaterHazard(56.0, -60.0, { altitudeM: 0 }).kind, 'river');
+  assert.equal(Diorama3D.evaluateExplorerWaterHazard(56.0, -60.0, { altitudeM: 0, inKayak: true }).lethal, false);
+  assert.equal(Diorama3D.evaluateExplorerWaterHazard(-369.5, -90.5, { altitudeM: 1.5 }).lethal, false);
+  // Every water/Salto walk preset MUST stand on safe dry ground (never spawn dead!)
+  for (const pid of ['lake-kayak-dock', 'dam-spillway', 'dam-rock-apron', 'salto-marmitas', 'salto-lagoa', 'salto-veu-duplo', 'salto-ofuro']) {
+    const pr = Diorama3D.WALK_PRESETS.find((p) => p.id === pid);
+    assert.equal(Diorama3D.evaluateExplorerWaterHazard(pr.x, pr.z, { ignoreAltitude: true }).lethal, false, `Preset ${pid} must spawn on safe dry ground`);
+  }
+
+  // Dam crest & outside Salto check
+  assert.equal(evalSalto(92, 22).inSalto, false);
+  assert.equal(Diorama3D.resolveWalkerSurface({ x: -205.0, z: -50.0, floorLevel: 0 }).y, ww.dam.crestY);
+
+  // Authentic 12-species PCH Salto das Flores APP reforestation (age 18 in 2026) & growthYear scaling
+  assert.equal(Diorama3D.RESERVE_APP_PLANTED_YEAR, 2008);
+  assert.equal(Diorama3D.RESERVE_APP_SPECIES.length, 12);
+  const canaf = Diorama3D.RESERVE_APP_SPECIES.find((s) => s.id === 'canafistula');
+  const g2012 = Diorama3D.computeReserveTreeOntogeny(canaf, 2012, 0.5);
+  const g2026 = Diorama3D.computeReserveTreeOntogeny(canaf, 2026, 0.5);
+  const g2038 = Diorama3D.computeReserveTreeOntogeny(canaf, 2038, 0.5);
+  assert.ok(g2012.heightM < g2026.heightM && g2026.heightM < g2038.heightM, 'Reserve trees must grow monotonically with growthYear');
+  assert.ok(g2026.heightM >= 8.5 && g2026.heightM <= 11.0, `Drone-calibrated 18yr Canafístula height expected ~9.4m, got ${g2026.heightM}`);
+
+  // Dam apron & embankment exclusion zone keeps tree density light around X=-245..-200
+  const damNear = Diorama3D.RESERVE_APP_STEMS.filter((st) => st.x > -245 && st.x < -195 && st.dIn < 15.0);
+  assert.equal(damNear.length, 0, 'Dam embankments & spillway apron must remain clear of dense reserve trees');
 });

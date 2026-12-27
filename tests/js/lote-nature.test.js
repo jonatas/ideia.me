@@ -74,10 +74,11 @@ test('Each recorded butterfly and moth has its own tile and two wings hinged on 
     const tile = tiles(world, 7, 8);
     assert.equal(tile.size, 1);
     const [index] = tile;
-    assert.ok(index >= 32 && index < 48 && !seen.has(index), b.id);
+    const validWingTile = (index >= 32 && index < 48) || [52, 53, 60, 61, 63].includes(index);
+    assert.ok(validWingTile && !seen.has(index), b.id);
     seen.add(index);
   }
-  assert.ok(seen.size >= 15);
+  assert.ok(seen.size >= 20);
 });
 
 test('Wildlife retains the observation position and unmapped records stay off the lot', () => {
@@ -239,4 +240,31 @@ test('3D Move & Rotate [M]: plants, flowers, and drawn structures transform clea
   assert.ok(Math.abs(movedDome.x - (dome.cx / scale + 2.5)) < 0.01);
   assert.ok(Math.abs(movedDome.z - (dome.cy / scale - 1.2)) < 0.01);
   assert.equal(movedDome.rotDeg, 45);
+
+  // 5. Destination surface attachment lifts flowers & seedlings onto Courtyard Flower Island, cushions, Dome beds & steps
+  const islX = 97.90, islZ = 37.10;
+  const rawIslY = Diorama.computeTerrainElevation(islX, islZ);
+  const surfIslY = Diorama.computeSurfaceAttachmentY(islX, islZ);
+  assert.ok(surfIslY >= rawIslY + 0.22, `Courtyard Island center must sit >=22cm above raw terrain (${surfIslY} vs ${rawIslY})`);
+  const cushionY = Diorama.computeSurfaceAttachmentY(98.55, 35.75);
+  assert.ok(cushionY >= Diorama.computeTerrainElevation(98.55, 35.75) + 0.50, 'Planter cushion must sit >=50cm above raw terrain');
+  const domeBedY = Diorama.computeSurfaceAttachmentY(102.20, 18.85);
+  assert.ok(Math.abs(domeBedY - 2.86) < 0.02, `Geodesic Dome raised bed must attach at ~2.86m, got ${domeBedY}`);
+
+  // Freestanding flower & headlamp-equipped Explorer Kid mesh build cleanly with finite vertices
+  const mirraMoved = Object.assign({}, biodiversity.find(b => b.grupo_id === 'flores' && !b.planta_id), {
+    id: 'mirra-ilha-test',
+    mapa_x: String(islX),
+    mapa_y: String(islZ)
+  });
+  const worldIsland = Diorama.buildParaisoWorldMeshes({
+    plants: [],
+    biodiversity: [mirraMoved],
+    loteManager: Lote,
+    companionCritters: true,
+    headlampEnabled: true
+  });
+  const mirraTarget = worldIsland.pickTargets.find(t => t.id === 'mirra-ilha-test');
+  assert.ok(mirraTarget && Math.abs(mirraTarget.baseY - surfIslY) < 0.01, 'Moved flower on Courtyard Island must root on top of the green mound, never buried');
+  assert.ok(worldIsland.triangles.every(Number.isFinite));
 });
