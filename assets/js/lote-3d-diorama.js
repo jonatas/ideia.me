@@ -2440,20 +2440,22 @@
     if (WATER_WORLD_TOPOLOGY && WATER_WORLD_TOPOLOGY.salto && x <= -285.0 && x >= -392.0 && z >= -120.0 && z <= -52.0) {
       var slPhys = WATER_WORLD_TOPOLOGY.salto;
       var slBounds = slPhys.bounds;
-      if (slBounds && x < slBounds.xMax && footWorldY < -4.0) {
+      if (slBounds && x < slBounds.xMax && footWorldY < -2.0) {
         if (x < slBounds.xMin + r) { x = slBounds.xMin + r; recordHit(1, 0, 0, 'wall', 0.38); }
         if (z < slBounds.zMin + r) { z = slBounds.zMin + r; recordHit(0, 0, 1, 'wall', 0.38); }
         if (z > slBounds.zMax - r) { z = slBounds.zMax - r; recordHit(0, 0, -1, 'wall', 0.38); }
       }
       var maxRockStep = o.canClimb ? 0.85 : (o.species === 'explorer' && o.allowRimHop ? 0.52 : 0.44);
-      // Solid 3D basalt stacks (2 iterative passes prevent corner push-out into an adjacent cliff; 1.06x matches lower-layer flare!)
+      // Solid full-depth 3D basalt stacks, waterfall-gap cliff barriers & stepped slabs
+      // (2 iterative passes prevent corner push-out into an adjacent cliff; no underside skip so actors can never slip beneath rocks!)
       var slStacks = slPhys.rockStacks || [];
+      var slBarriers = slPhys.cliffBarriers || [];
+      var slSlabs = slPhys.rockSlabs || [];
       for (var passS = 0; passS < 2; passS++) {
         for (var ssi = 0; ssi < slStacks.length; ssi++) {
           var sk = slStacks[ssi];
           if (!sk.solid) continue;
           if (footWorldY >= sk.topY - (sk.walkable ? maxRockStep : 0.02)) continue;
-          if (footWorldY + actorHeightM <= sk.yBase) continue;
           var radScale = (sk.kind === 'cliff' || sk.kind === 'monolith' || !sk.walkable) ? 1.06 : 1.00;
           var erxS = Math.max(0.25, sk.rx * radScale + r);
           var erzS = Math.max(0.25, sk.rz * radScale + r);
@@ -2469,20 +2471,16 @@
             recordHit((dxs / (erxS * erxS)), 0, (dzs / (erzS * erzS)), 'wall', 0.44);
           }
         }
-      }
-      // Solid waterfall-gap cliff barriers (prevents walking behind waterfall curtains into hollow rock gaps!)
-      var slBarriers = slPhys.cliffBarriers || [];
-      for (var cbi = 0; cbi < slBarriers.length; cbi++) {
-        var cb = slBarriers[cbi];
-        if (footWorldY >= cb.topY - 0.08 || footWorldY + actorHeightM <= cb.yBase) continue;
-        pushObb(cb.x, cb.z, cb.sx * 0.5, cb.sz * 0.5, 0, 'wall', 0.44);
-      }
-      // Solid vertical cliff faces of the 3 main stepped rock slabs (Marmitas / Intermediário / Lagoa)
-      var slSlabs = slPhys.rockSlabs || [];
-      for (var sli = 0; sli < slSlabs.length; sli++) {
-        var sb = slSlabs[sli];
-        if (footWorldY >= sb.topY - maxRockStep || footWorldY + actorHeightM <= sb.yBase) continue;
-        pushObb(sb.x, sb.z, sb.sx * 0.5, sb.sz * 0.5, 0, 'wall', 0.42);
+        for (var cbi = 0; cbi < slBarriers.length; cbi++) {
+          var cb = slBarriers[cbi];
+          if (footWorldY >= cb.topY - 0.08) continue;
+          pushObb(cb.x, cb.z, cb.sx * 0.5, cb.sz * 0.5, 0, 'wall', 0.44);
+        }
+        for (var sli = 0; sli < slSlabs.length; sli++) {
+          var sb = slSlabs[sli];
+          if (footWorldY >= sb.topY - maxRockStep) continue;
+          pushObb(sb.x, sb.z, sb.sx * 0.5, sb.sz * 0.5, 0, 'wall', 0.42);
+        }
       }
       // Solid parkour pad sides (allow stepping onto/jumping over smoothly, block walking straight through tall pads)
       var slPads = slPhys.parkourPads || [];
@@ -6007,6 +6005,8 @@
           return rsl.topY;
         }
       }
+      // Unconditional stepped canyon safety floor: NEVER return null inside Salto so actors can never drop beneath rock slabs!
+      return wx > -312.0 ? -9.75 : wx > -334.0 ? -14.85 : wx > -356.0 ? -19.30 : -25.26;
     }
     return null;
   }
@@ -15412,6 +15412,47 @@
             animal.lineEnd = (groundMesh.lines.length + mb.lineData.length) / 7;
             animals.push(animal);
           }
+        } else if (bio.id === 'horta-aboboras-morangas') {
+          // Grounded low-poly pumpkin & moranga squash patch (2 ribbed orange morangas + 1 golden abóbora-pescoço + 3 leaves)
+          var leafColP = [0.16, 0.48, 0.21, 1.0];
+          var morangaCol = [0.89, 0.37, 0.11, 1.0];
+          var morangaRib = [0.95, 0.47, 0.16, 1.0];
+          var neckCol = [0.86, 0.57, 0.19, 1.0];
+          var stemColP = [0.34, 0.29, 0.16, 1.0];
+          // Broad trailing squash leaves hugging soil
+          mb.addLowPolySphere(bx - 0.34, by + 0.035, bz + 0.16, 0.24, 0.035, 0.20, 2, 6, leafColP, 0);
+          mb.addLowPolySphere(bx + 0.28, by + 0.035, bz - 0.22, 0.22, 0.032, 0.19, 2, 6, [0.20, 0.54, 0.23, 1.0], 0);
+          mb.addLowPolySphere(bx + 0.08, by + 0.030, bz + 0.30, 0.20, 0.030, 0.16, 2, 6, leafColP, 0);
+          // Moranga 1 (flattened ribbed orange squash)
+          mb.addCylinder(bx - 0.18, by + 0.01, bz - 0.04, 0.21, 0.17, 0.17, 8, morangaCol, 0);
+          mb.addLowPolySphere(bx - 0.18, by + 0.10, bz - 0.04, 0.22, 0.105, 0.21, 3, 8, morangaRib, 0);
+          mb.addCylinder(bx - 0.18, by + 0.19, bz - 0.04, 0.028, 0.018, 0.06, 5, stemColP, 0);
+          // Moranga 2 (smaller terracotta-orange companion squash)
+          mb.addCylinder(bx + 0.22, by + 0.01, bz + 0.12, 0.16, 0.13, 0.13, 8, [0.82, 0.33, 0.12, 1.0], 0);
+          mb.addLowPolySphere(bx + 0.22, by + 0.08, bz + 0.12, 0.17, 0.085, 0.16, 3, 8, morangaCol, 0);
+          mb.addCylinder(bx + 0.22, by + 0.15, bz + 0.12, 0.022, 0.014, 0.05, 5, stemColP, 0);
+          // Abóbora-pescoço (golden elongated neck squash resting on its side)
+          mb.addLowPolySphere(bx + 0.02, by + 0.095, bz - 0.22, 0.145, 0.10, 0.14, 3, 7, neckCol, 0);
+          mb.addLowPolySphere(bx - 0.16, by + 0.085, bz - 0.27, 0.15, 0.075, 0.085, 3, 6, [0.91, 0.64, 0.24, 1.0], 0);
+          mb.addCylinder(bx - 0.29, by + 0.08, bz - 0.30, 0.022, 0.016, 0.05, 5, stemColP, 0);
+          markerY = by + 0.42;
+        } else if (bio.id === 'horta-rabanete-flor-aframe') {
+          // Grounded flowering radish tuft (green leaves + slender stalks + tiny lilac/white blossoms)
+          for (var rfI = 0; rfI < 5; rfI++) {
+            var rfA = (rfI / 5) * Math.PI * 2;
+            mb.addLeafCluster(bx + Math.cos(rfA) * 0.12, by + 0.06, bz + Math.sin(rfA) * 0.12, 0.14, 0.045, 0.09, rfA, -0.18, [0.18, 0.54, 0.24, 1.0], [0.28, 0.68, 0.30, 1.0]);
+          }
+          mb.addCylinder(bx, by + 0.02, bz, 0.016, 0.010, 0.34, 5, [0.24, 0.56, 0.24, 1.0], 0);
+          mb.addLowPolySphere(bx + 0.04, by + 0.34, bz + 0.03, 0.045, 0.035, 0.045, 2, 5, [0.96, 0.90, 0.98, 1.0], 0);
+          mb.addLowPolySphere(bx - 0.05, by + 0.30, bz - 0.04, 0.040, 0.030, 0.040, 2, 5, [0.90, 0.72, 0.94, 1.0], 0);
+          markerY = by + 0.44;
+        } else if (bio.id === 'horta-babosa-aloe') {
+          // Grounded Aloe vera succulent rosette
+          for (var alI = 0; alI < 7; alI++) {
+            var alA = (alI / 7) * Math.PI * 2;
+            mb.addBox(bx + Math.cos(alA) * 0.13, by + 0.11, bz + Math.sin(alA) * 0.13, 0.28, 0.045, 0.065, -alA, [0.24, 0.58, 0.36, 1.0], 0);
+          }
+          markerY = by + 0.36;
         } else {
           // Compact glowing floating diamond/gemstone photo beacon (kept sleek so close-up Dome/Ateliê walk interiors stay unobstructed)
           mb.addLowPolySphere(bx, by + 0.68, bz, 0.12, 0.16, 0.12, 2, 4, gRgb, 2.0);
@@ -17091,12 +17132,16 @@
     '        p.z -= 0.032 * (1.0 - bnc) * (bLegL + bLegR) * mb;',
     '        p.yz = rotYZ(p.yz, vec2(0.558, 0.0), (0.35 + 0.3 * bnc) * bArmAny * mb);',
     '      } else if (mAct > 12.5 && mAct < 13.5) {',
-    '        // 13: Big sky stretch!',
-    '        float sway = sin(mPh * 1.4) * 0.14 * mb;',
-    '        p.yz = rotYZ(p.yz, vec2(0.558, 0.0), 2.88 * bArmAny * mb);',
+    '        // 13: Wide V sky stretch (outward in p.xy so arms clear the wide Scout hat brim cleanly!)',
+    '        float sway = sin(mPh * 1.4) * 0.10 * mb;',
+    '        float stretchAmt = 2.18 + sin(mPh * 1.4) * 0.08;',
+    '        vec2 lShS = vec2(-0.104, 0.558);',
+    '        vec2 rShS = vec2(0.104, 0.558);',
+    '        p.xy = lShS + rot2D(p.xy - lShS, -stretchAmt * bArmL * mb);',
+    '        p.xy = rShS + rot2D(p.xy - rShS, stretchAmt * bArmR * mb);',
     '        p.xy = rot2D(p.xy - vec2(0.0, 0.35), sway * bUpper) + vec2(0.0, 0.35);',
-    '        p.yz = rotYZ(p.yz, vec2(0.60, 0.0), -0.26 * bHead * mb);',
-    '        p.y += 0.025 * (0.5 + 0.5 * sin(mPh * 1.4)) * mb;',
+    '        p.yz = rotYZ(p.yz, vec2(0.60, 0.0), -0.18 * bHead * mb);',
+    '        p.y += 0.022 * (0.5 + 0.5 * sin(mPh * 1.4)) * mb;',
     '      } else if (mAct > 13.5 && mAct < 14.5) {',
     '        // 14: Kick imaginary pebble playfully',
     '        float kAng = sin(mPh * 3.2) * 0.56 * mb;',
@@ -17330,6 +17375,12 @@
     '      float wbN = clamp(uMotion.y, 0.0, 1.0);',
     '      if (boneId > 5.5 && boneId < 6.5) vNormal.xy = rot2D(vNormal.xy, (-0.18 + sin(uMotion.z * 5.2) * 0.26) * wbN);',
     '      if (boneId > 4.5 && boneId < 6.5) vNormal.xy = rot2D(vNormal.xy, (2.12 + sin(uMotion.z * 5.2) * 0.16) * wbN);',
+    '    }',
+    '    if (uOrigin.w == 6.0 && uMotion.y > 0.001 && uMotion.x > 12.5 && uMotion.x < 13.5) {',
+    '      float stN = clamp(uMotion.y, 0.0, 1.0);',
+    '      float stAngN = (2.18 + sin(uMotion.z * 1.4) * 0.08) * stN;',
+    '      if (boneId > 2.5 && boneId < 4.5) vNormal.xy = rot2D(vNormal.xy, -stAngN);',
+    '      else if (boneId > 4.5 && boneId < 6.5) vNormal.xy = rot2D(vNormal.xy, stAngN);',
     '    }',
     '    if (uOrigin.w == 6.0 && uYogaD.y > 0.001) {',
     '      float ybN = clamp(uYogaD.y, 0.0, 1.0);',
@@ -18253,6 +18304,18 @@
       arrived: false
     };
     var mayaSummon = { active: false, arrived: false, headNodSec: 0, waypoints: null, wpIdx: 1, targetX: 0, targetZ: 0 };
+    var mayaStartPinned = false;
+    var MAYA_START_GREETING_SPOT = { x: 92.50, z: 33.40 };
+    function placeMayaNearStairs(a) {
+      if (!a || a.mode !== 'dog') return;
+      a.x = MAYA_START_GREETING_SPOT.x;
+      a.z = MAYA_START_GREETING_SPOT.z;
+      a.y = resolveWalkerFloorY(a.x, a.z);
+      a.yaw = Math.atan2(95.25 - a.x, -(37.52 - a.z));
+      a.effort = 0.0;
+      a.activity = 'esperando você na escada';
+      mayaLastActivity = a.activity;
+    }
     var cachedDogObstaclesMesh = null;
     var cachedDogObstaclesList = null;
     function getDogObstacleList() {
@@ -18917,6 +18980,11 @@
           a.elapsed = prior.elapsed;
           var source = prior.legs.findIndex(function (l) { return l.from === prior.pollen; });
           if (source >= 0) a.pollen = a.legs[source].from;
+          if (a.mode === 'dog' && mayaStartPinned) {
+            placeMayaNearStairs(a);
+          }
+        } else if (a.mode === 'dog' && (mayaStartPinned || motionState.kid.seatedOnStairs)) {
+          placeMayaNearStairs(a);
         } else if (!worldConfig.reducedMotion && id !== inspectedId) {
           wildlife.advance(a, (sessionSeed + a.seed) % 1 * a.duration);
         }
@@ -19161,6 +19229,9 @@
             }
           }
           mayaLastActivity = a.activity;
+        } else if (a.mode === 'dog' && mayaStartPinned && !mayaSummon.active && !mayaRide.active) {
+          placeMayaNearStairs(a);
+          a.effort = 0.0;
         } else {
           var holdMayaOverride = a.mode === 'dog' && Boolean(motionState.maya.overrideId);
           wildlife.advance(a, (examining || a.sleeping || holdMayaOverride || motionState.dance.active || (motionState.mirror.active && isSpeciesMirrored('dog'))) ? 0 : dt);
@@ -19735,6 +19806,14 @@
       var prevFl = walkState.floorLevel || 0;
       var prevFloorY = resolveWalkerFloorY(walkState.x, walkState.z);
       var prevFootWorldY = prevFloorY + creatureClimbY + creatureJumpY;
+      // Anti-under-rock rescue inside Salto canyon bounds (never let player remain beneath basalt slabs; preserves -26.60m poco-cascata-ofuro)
+      if (walkState.x <= -288.0 && walkState.x >= -386.0 && walkState.z >= -114.0 && walkState.z <= -58.0 && prevFootWorldY < -27.0) {
+        creatureJumpY = 0;
+        creatureJumpVy = 0;
+        creatureClimbY = 0;
+        walkGroundYSmoothed = prevFloorY;
+        prevFootWorldY = prevFloorY;
+      }
       var actCid = (creatureProfile && creatureProfile.id) || 'ghost';
       var isFlyer = Boolean(creatureProfile && creatureProfile.canFly);
       var isGlidingNow = Boolean(hoverCapeState.active && creatureJumpY > 0.03);
@@ -20052,8 +20131,8 @@
           // Elevated 3rd-Person Top-Down 3D Arena View: frames the ENTIRE 3D Mandala turntable + hopping 3D Sapo Cururu!
           var arCenterY = computeTerrainElevation(arenaConfinement.x, arenaConfinement.z) + 0.12;
           target = [arenaConfinement.x, arCenterY, arenaConfinement.z];
-          var arPitch = clamp(walkState.pitchRad, -1.25, -0.38);
-          var arDist = 5.45;
+          var arPitch = clamp(walkState.pitchRad, -1.25, -0.36);
+          var arDist = 7.85;
           var arHoriz = Math.cos(arPitch) * arDist;
           var arUp = -Math.sin(arPitch) * arDist;
           var arEyeX = arenaConfinement.x - Math.sin(walkState.yawRad) * arHoriz;
@@ -20315,6 +20394,7 @@
       if (moving) {
         if (lens) closeLens();
         inspectedId = '';
+        mayaStartPinned = false;
       }
       walking = moving;
       var turnRate = (creatureProfile && Number(creatureProfile.turnSpeed)) || 1.65;
@@ -20959,6 +21039,34 @@
           });
         } else {
           onProximityDetail(null, null);
+        }
+
+        // Subtle named sub-landmark pills (preserves exact 11 structure pickTargets invariant!)
+        var namedSpots = [
+          { label: 'Casinha da Maya', x: 100.75, y: computeTerrainElevation(100.75, 32.60) + 1.15, z: 32.60, r: 7.5, color: '#38bdf8' }
+        ];
+        for (var nsi = 0; nsi < namedSpots.length; nsi++) {
+          var ns = namedSpots[nsi];
+          var nsDist = Math.hypot(ns.x - walkState.x, ns.z - walkState.z);
+          if (nsDist > ns.r) continue;
+          var nsScr = projectWorldToScreen(viewProj, ns.x, ns.y, ns.z, cssW, cssH);
+          if (!onScreen(nsScr, cssW, cssH)) continue;
+          ctx2d.font = '600 10px system-ui, -apple-system, sans-serif';
+          var nsTxt = ns.label + ' · ' + nsDist.toFixed(1) + 'm';
+          var nsW = Math.min(cssW - 14, ctx2d.measureText(nsTxt).width + 14);
+          var nsH = 19;
+          var nsX = clamp(nsScr.x - nsW * 0.5, 8, Math.max(8, cssW - nsW - 8));
+          var nsY = clamp(nsScr.y - nsH - 6, touchControls ? 126 : 56, cssH - nsH - 48);
+          if (!canPlaceBox(nsX - 2, nsY - 2, nsW + 4, nsH + 4)) continue;
+          ctx2d.fillStyle = 'rgba(15, 23, 42, 0.80)';
+          ctx2d.strokeStyle = ns.color;
+          ctx2d.lineWidth = 1.1;
+          ctx2d.beginPath();
+          ctx2d.roundRect(nsX, nsY, nsW, nsH, 999);
+          ctx2d.fill();
+          ctx2d.stroke();
+          ctx2d.fillStyle = '#e0f2fe';
+          ctx2d.fillText(nsTxt, nsX + 7, nsY + nsH * 0.5 + 0.5, nsW - 14);
         }
       } else {
         onProximityDetail(null, null);
@@ -22524,6 +22632,87 @@
           return '';
         }
       },
+      captureContextScreenshotDataUrl: function (maxW, maxH) {
+        try {
+          if (!glCanvas || !gl || !triProg) return '';
+          var dims = resizeCanvases();
+          var aspect = dims.cssW / Math.max(1, dims.cssH);
+          var cam = computeViewProj(aspect);
+          var sun = (meshCache && meshCache.sun) || computeSunState(worldConfig.sunHour, worldConfig.solarDate);
+          gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+          gl.clearColor(sun.skyBg[0], sun.skyBg[1], sun.skyBg[2], 1.0);
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          drawSky(sun, aspect, cam);
+          if (meshCache && meshCache.triVertexCount > 0) {
+            gl.useProgram(triProg);
+            gl.bindBuffer(gl.ARRAY_BUFFER, triBuf);
+            var st = 11 * 4;
+            gl.enableVertexAttribArray(triLoc.aPos);
+            gl.vertexAttribPointer(triLoc.aPos, 3, gl.FLOAT, false, st, 0);
+            gl.enableVertexAttribArray(triLoc.aNormal);
+            gl.vertexAttribPointer(triLoc.aNormal, 3, gl.FLOAT, false, st, 3 * 4);
+            gl.enableVertexAttribArray(triLoc.aColor);
+            gl.vertexAttribPointer(triLoc.aColor, 4, gl.FLOAT, false, st, 6 * 4);
+            gl.enableVertexAttribArray(triLoc.aMatFlag);
+            gl.vertexAttribPointer(triLoc.aMatFlag, 1, gl.FLOAT, false, st, 10 * 4);
+            gl.uniformMatrix4fv(triLoc.uViewProj, false, cam.viewProj);
+            gl.uniform3fv(triLoc.uEye, cam.eye);
+            var snapCut = computeActiveCutaway();
+            var snapCutVec = snapCut.cut;
+            var snapCutShape = snapCut.shape;
+            if (triLoc.uInspect) {
+              if (inspection && cameraMode === 'walk') gl.uniform4f(triLoc.uInspect, inspection.x, inspection.bodyY, inspection.z, 0.38);
+              else gl.uniform4f(triLoc.uInspect, 0, 0, 0, 0);
+            }
+            if (triLoc.uCutaway) gl.uniform4f(triLoc.uCutaway, snapCutVec[0], snapCutVec[1], snapCutVec[2], snapCutVec[3]);
+            if (triLoc.uCutawayShape) gl.uniform4f(triLoc.uCutawayShape, snapCutShape[0], snapCutShape[1], snapCutShape[2], snapCutShape[3]);
+            gl.uniform3fv(triLoc.uSunDir, sun.dir);
+            gl.uniform3fv(triLoc.uSunColor, sun.sunColor);
+            gl.uniform3fv(triLoc.uSkyBg, sun.skyBg);
+            if (triLoc.uSkyMid) gl.uniform3fv(triLoc.uSkyMid, sun.skyMid || sun.skyBg);
+            if (triLoc.uSkyHorizon) gl.uniform3fv(triLoc.uSkyHorizon, sun.skyHorizon || sun.skyBg);
+            if (triLoc.uSunGlow) gl.uniform3fv(triLoc.uSunGlow, sun.sunGlowColor || [1.0, 0.70, 0.26]);
+            if (triLoc.uTwilightGlow) gl.uniform1f(triLoc.uTwilightGlow, sun.twilightGlow || 0);
+            gl.uniform1f(triLoc.uNightBlend, sun.nightBlend);
+            if (triLoc.uTime) gl.uniform1f(triLoc.uTime, animationTime);
+            var snapFl = computeActiveFlashlightUniforms(cam, sun);
+            if (triLoc.uFlashlightPos) gl.uniform4fv(triLoc.uFlashlightPos, snapFl.pos);
+            if (triLoc.uFlashlightDir) gl.uniform4fv(triLoc.uFlashlightDir, snapFl.dir);
+            if (triLoc.uFlashlightCone) gl.uniform3fv(triLoc.uFlashlightCone, snapFl.cone);
+            drawTriangles(cam.viewProj, snapCut.hideLoftStairs);
+            if (meshCache.lineVertexCount > 0 && lineProg) {
+              gl.useProgram(lineProg);
+              gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf);
+              var ls = 7 * 4;
+              gl.enableVertexAttribArray(lineLoc.aPos);
+              gl.vertexAttribPointer(lineLoc.aPos, 3, gl.FLOAT, false, ls, 0);
+              gl.enableVertexAttribArray(lineLoc.aColor);
+              gl.vertexAttribPointer(lineLoc.aColor, 4, gl.FLOAT, false, ls, 12);
+              gl.uniformMatrix4fv(lineLoc.uViewProj, false, cam.viewProj);
+              if (lineLoc.uCutaway) gl.uniform4f(lineLoc.uCutaway, snapCutVec[0], snapCutVec[1], snapCutVec[2], snapCutVec[3]);
+              if (lineLoc.uCutawayShape) gl.uniform4f(lineLoc.uCutawayShape, snapCutShape[0], snapCutShape[1], snapCutShape[2], snapCutShape[3]);
+              drawLines(snapCut.hideLoftStairs);
+            }
+          }
+          renderHudOverlay(cam.viewProj, cam.eye, dims.cssW, dims.cssH, dims.dpr);
+          drawConstellationsOverlay(cam, sun, dims.cssW, dims.cssH);
+          var limW = Math.min(960, Math.max(240, Number(maxW) || 720));
+          var limH = Math.min(640, Math.max(160, Number(maxH) || 440));
+          var scale = Math.min(1, limW / Math.max(1, glCanvas.width), limH / Math.max(1, glCanvas.height));
+          var tw = Math.max(1, Math.round(glCanvas.width * scale));
+          var th = Math.max(1, Math.round(glCanvas.height * scale));
+          var off = document.createElement('canvas');
+          off.width = tw; off.height = th;
+          var octx = off.getContext('2d');
+          octx.drawImage(glCanvas, 0, 0, tw, th);
+          if (hudCanvas && hudCanvas.width > 0 && hudCanvas.height > 0) {
+            octx.drawImage(hudCanvas, 0, 0, tw, th);
+          }
+          return off.toDataURL('image/jpeg', 0.78);
+        } catch (_) {
+          return '';
+        }
+      },
       jump: function () {
         if (cameraMode !== 'walk' && cameraMode !== 'isometric') return false;
         var prof = creatureProfile;
@@ -22627,6 +22816,7 @@
         return { found: false, x: 76.15, y: computeTerrainElevation(76.15, 10.65), z: 10.65, yawRad: 0, headX: 76.15, headY: computeTerrainElevation(76.15, 10.65) + 0.56, headZ: 10.65, activity: '', summonActive: false, arrived: false, distM: 0 };
       },
       summonMaya: function () {
+        mayaStartPinned = false;
         mayaSummon.active = true;
         mayaSummon.arrived = false;
         mayaSummon.headNodSec = 1.6;
@@ -23029,6 +23219,15 @@
         motionState.kid.actionId = 'sit-stairs';
         motionState.kid.phase = 0;
         motionState.kid.blend = 1.0;
+        mayaStartPinned = true;
+        if (meshCache && Array.isArray(meshCache.animals)) {
+          for (var msI = 0; msI < meshCache.animals.length; msI++) {
+            if (meshCache.animals[msI] && meshCache.animals[msI].mode === 'dog') {
+              placeMayaNearStairs(meshCache.animals[msI]);
+              break;
+            }
+          }
+        }
         isoState.targetX = 94.0;
         isoState.targetZ = 31.0;
         sceneChanged = true;

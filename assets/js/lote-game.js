@@ -2503,6 +2503,92 @@
     }).catch(function () { return false; });
   }
 
+  // Offline IndexedDB voice feedback store (audio + attached context screenshot + game telemetry, 100% local)
+  var FEEDBACK_DB_NAME = 'paradise_explorer_feedback_v1';
+  var FEEDBACK_ENTRY_STORE = 'entries';
+  var FEEDBACK_AUDIO_STORE = 'audio';
+
+  function openFeedbackDB() {
+    return new Promise(function (resolve, reject) {
+      if (typeof indexedDB === 'undefined') { reject(new Error('no-idb')); return; }
+      var req = indexedDB.open(FEEDBACK_DB_NAME, 1);
+      req.onupgradeneeded = function () {
+        var db = req.result;
+        if (!db.objectStoreNames.contains(FEEDBACK_ENTRY_STORE)) db.createObjectStore(FEEDBACK_ENTRY_STORE, { keyPath: 'id' });
+        if (!db.objectStoreNames.contains(FEEDBACK_AUDIO_STORE)) db.createObjectStore(FEEDBACK_AUDIO_STORE);
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+    });
+  }
+
+  function saveFeedbackEntry(entry, audioBlob) {
+    return openFeedbackDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction([FEEDBACK_ENTRY_STORE, FEEDBACK_AUDIO_STORE], 'readwrite');
+        tx.objectStore(FEEDBACK_ENTRY_STORE).put(entry);
+        if (audioBlob) tx.objectStore(FEEDBACK_AUDIO_STORE).put(audioBlob, entry.id);
+        tx.oncomplete = function () { db.close(); resolve(true); };
+        tx.onerror = function () { db.close(); reject(tx.error); };
+      });
+    });
+  }
+
+  function listFeedbackEntries() {
+    return openFeedbackDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(FEEDBACK_ENTRY_STORE, 'readonly');
+        var req = tx.objectStore(FEEDBACK_ENTRY_STORE).getAll();
+        req.onsuccess = function () {
+          db.close();
+          var items = Array.isArray(req.result) ? req.result : [];
+          items.sort(function (a, b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); });
+          resolve(items);
+        };
+        req.onerror = function () { db.close(); reject(req.error); };
+      });
+    }).catch(function () { return []; });
+  }
+
+  function getFeedbackAudioBlob(entryId) {
+    return openFeedbackDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(FEEDBACK_AUDIO_STORE, 'readonly');
+        var req = tx.objectStore(FEEDBACK_AUDIO_STORE).get(entryId);
+        req.onsuccess = function () { db.close(); resolve(req.result || null); };
+        req.onerror = function () { db.close(); reject(req.error); };
+      });
+    }).catch(function () { return null; });
+  }
+
+  function deleteFeedbackEntry(entryId) {
+    return openFeedbackDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction([FEEDBACK_ENTRY_STORE, FEEDBACK_AUDIO_STORE], 'readwrite');
+        tx.objectStore(FEEDBACK_ENTRY_STORE).delete(entryId);
+        tx.objectStore(FEEDBACK_AUDIO_STORE).delete(entryId);
+        tx.oncomplete = function () { db.close(); resolve(true); };
+        tx.onerror = function () { db.close(); reject(tx.error); };
+      });
+    }).catch(function () { return false; });
+  }
+
+  function classifyFeedbackZone(pose) {
+    if (!pose || !Number.isFinite(pose.x) || !Number.isFinite(pose.z)) return 'Lote Paraíso';
+    var x = pose.x, z = pose.z;
+    if (x <= -288 && x >= -386 && z >= -114 && z <= -58) return 'Salto do Rio das Flores';
+    if (x <= -200 && x > -288 && z >= -168 && z <= -18) return 'Barragem PCH';
+    if (z < 0 && x > -200) return 'Lago / Rio das Flores';
+    if (Math.hypot(x - 100.15, z - 18.85) < 4.5) return 'Domo Geodésico';
+    if (Math.hypot(x - 66.0, z - 22.55) < 4.5) return 'Domo de Telhas';
+    if (Math.hypot(x - 62.64, z - 10.33) < 7.0) return 'Ateliê & Mandala';
+    if (Math.hypot(x - 79.35, z - 9.75) < 6.5) return 'Casinha';
+    if (Math.hypot(x - 70.65, z - 13.85) < 5.5) return 'Fogueira & Meia-Lua';
+    if (Math.hypot(x - 100.75, z - 32.60) < 3.5) return 'Casinha da Maya';
+    if (Math.hypot(x - 91.85, z - 22.75) < 9.5) return 'Casa A-Frame';
+    return 'Lote Paraíso';
+  }
+
   function mount(config) {
     if (!config || !config.stageEl || !config.panelEl) return null;
 
@@ -3528,6 +3614,492 @@
     actionDock.appendChild(mayaBubble);
     actionDock.appendChild(dockRow);
     root.appendChild(actionDock);
+
+    // Voice Feedback Microphone + Context Screenshot Widget (accessible across Walk, Diorama, Salto, Dam & Mandala!)
+    var feedbackEntries = [];
+    var feedbackDrawerOpen = false;
+    var feedbackShowHistory = false;
+    var feedbackRecording = false;
+    var feedbackRecorder = null;
+    var feedbackStream = null;
+    var feedbackSpeech = null;
+    var feedbackRecTimer = null;
+    var feedbackRecStartMs = 0;
+    var feedbackDraft = null; // { screenshotDataUrl, context, audioBlob, audioMime, transcript, text }
+
+    var feedbackDock = el('div', { className: 'pg-feedback-dock' });
+    var btnFeedback = el('button', {
+      type: 'button',
+      className: 'pg-feedback-btn',
+      'aria-label': state.lang === 'pt' ? 'Gravar feedback por voz com screenshot do jogo' : 'Record voice feedback with game screenshot',
+      title: state.lang === 'pt' ? 'Feedback por voz (captura screenshot do jogo)' : 'Voice feedback (captures game screenshot)'
+    });
+    var feedbackBtnIcon = el('span', { 'aria-hidden': 'true' }, '🎙');
+    var feedbackBtnCount = el('span', { className: 'pg-feedback-count', hidden: true }, '0');
+    btnFeedback.appendChild(feedbackBtnIcon);
+    btnFeedback.appendChild(feedbackBtnCount);
+
+    var feedbackDrawer = el('div', {
+      className: 'pg-feedback-drawer',
+      role: 'dialog',
+      'aria-label': state.lang === 'pt' ? 'Feedback do Jogo' : 'Game Feedback',
+      hidden: true
+    });
+    feedbackDock.appendChild(feedbackDrawer);
+    feedbackDock.appendChild(btnFeedback);
+    root.appendChild(feedbackDock);
+
+    function formatFeedbackDuration(ms) {
+      var sec = Math.max(0, Math.floor((ms || 0) / 1000));
+      var mm = String(Math.floor(sec / 60)).padStart(2, '0');
+      var ss = String(sec % 60).padStart(2, '0');
+      return mm + ':' + ss;
+    }
+
+    function captureGameContextSnapshot() {
+      var v = getViewer();
+      var pose = (v && typeof v.getWalkPosition === 'function') ? v.getWalkPosition() : null;
+      var sunH = getSunHour();
+      var hStr = String(Math.floor(sunH) % 24).padStart(2, '0') + ':' + String(Math.round((sunH % 1) * 60) % 60).padStart(2, '0');
+      var zone = mandala3dActive ? 'Arena da Mandala 3D' : classifyFeedbackZone(pose);
+      var screenshotDataUrl = '';
+      if (v && typeof v.captureContextScreenshotDataUrl === 'function') {
+        screenshotDataUrl = v.captureContextScreenshotDataUrl(720, 440) || '';
+      }
+      if (!screenshotDataUrl && v && typeof v.captureSnapshotDataUrl === 'function') {
+        screenshotDataUrl = v.captureSnapshotDataUrl(360, 240) || '';
+      }
+      return {
+        screenshotDataUrl: screenshotDataUrl,
+        context: {
+          timestamp: new Date().toISOString(),
+          url: window.location.href,
+          viewMode: getViewMode(),
+          zone: zone,
+          creatureId: state.creatureId || 'explorer',
+          thirdPerson: Boolean(v && typeof v.getThirdPersonMode === 'function' ? v.getThirdPersonMode() : state.thirdPerson),
+          outfit: state.explorerOutfit || '',
+          sunHour: Math.round(sunH * 100) / 100,
+          clockLabel: hStr,
+          mandala3dActive: Boolean(mandala3dActive),
+          activeModal: activeModal || '',
+          viewport: window.innerWidth + 'x' + window.innerHeight,
+          walkPose: pose ? {
+            x: Math.round(pose.x * 100) / 100,
+            z: Math.round(pose.z * 100) / 100,
+            y: Number.isFinite(pose.elevation) ? Math.round(pose.elevation * 100) / 100 : null,
+            floorLevel: pose.floorLevel || 0,
+            yawDeg: Math.round((pose.yawRad || 0) * (180 / Math.PI))
+          } : null
+        }
+      };
+    }
+
+    function stopFeedbackRecording() {
+      if (feedbackRecTimer) { window.clearInterval(feedbackRecTimer); feedbackRecTimer = null; }
+      if (feedbackSpeech) {
+        try { feedbackSpeech.stop(); } catch (_) {}
+        feedbackSpeech = null;
+      }
+      if (feedbackRecorder && feedbackRecorder.state === 'recording') {
+        try { feedbackRecorder.stop(); } catch (_) {}
+      } else if (feedbackStream) {
+        feedbackStream.getTracks().forEach(function (t) { t.stop(); });
+        feedbackStream = null;
+      }
+      feedbackRecording = false;
+      btnFeedback.classList.remove('is-recording');
+    }
+
+    function refreshFeedbackBadge() {
+      var n = feedbackEntries.length;
+      feedbackBtnCount.textContent = String(n);
+      feedbackBtnCount.hidden = n <= 0;
+    }
+
+    function loadFeedbackEntries() {
+      return listFeedbackEntries().then(function (items) {
+        feedbackEntries = items || [];
+        refreshFeedbackBadge();
+        if (feedbackDrawerOpen && feedbackShowHistory) renderFeedbackDrawer();
+      });
+    }
+
+    function downloadFeedbackBlob(blob, filename) {
+      try {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      } catch (_) {}
+    }
+
+    function buildFeedbackSummaryText(entry) {
+      var c = entry.context || {};
+      var pos = c.walkPose ? ('(' + c.walkPose.x + ', ' + c.walkPose.z + ')') : '-';
+      return [
+        '[Feedback Lote] ' + (c.zone || 'Lote Paraíso') + ' • ' + pos + ' • ' + (c.creatureId || '') + ' • ' + (c.clockLabel || ''),
+        'Data: ' + (entry.createdAt || ''),
+        'Nota: ' + (entry.text || entry.transcript || '(áudio anexo)'),
+        'Screenshot: ' + (entry.screenshotDataUrl ? 'anexado' : 'indisponível')
+      ].join('\n');
+    }
+
+    function closeFeedbackDrawer() {
+      stopFeedbackRecording();
+      feedbackDrawerOpen = false;
+      feedbackDrawer.hidden = true;
+      btnFeedback.setAttribute('aria-expanded', 'false');
+    }
+
+    function openScreenshotPreviewModal(dataUrl, title) {
+      if (!dataUrl) return;
+      var ov = el('div', { className: 'pg-feedback-lightbox', role: 'dialog', 'aria-label': title || 'Screenshot' });
+      var img = el('img', { src: dataUrl, alt: title || 'Screenshot do contexto do jogo' });
+      var closeB = el('button', { type: 'button', className: 'pg-btn-mini' }, state.lang === 'pt' ? 'Fechar ×' : 'Close ×');
+      closeB.addEventListener('click', function () { if (ov.parentNode) ov.parentNode.removeChild(ov); });
+      ov.addEventListener('click', function (ev) { if (ev.target === ov && ov.parentNode) ov.parentNode.removeChild(ov); });
+      ov.appendChild(img);
+      ov.appendChild(closeB);
+      root.appendChild(ov);
+    }
+
+    function startFeedbackRecording() {
+      if (feedbackRecording) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+        if (feedbackDraft) {
+          feedbackDraft.statusMsg = state.lang === 'pt'
+            ? 'Microfone indisponível neste navegador — screenshot capturado, escreva sua nota abaixo.'
+            : 'Microphone unavailable — screenshot captured, type your note below.';
+        }
+        renderFeedbackDrawer();
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        feedbackStream = stream;
+        var chunks = [];
+        var rec = new MediaRecorder(stream);
+        feedbackRecorder = rec;
+        feedbackRecording = true;
+        feedbackRecStartMs = Date.now();
+        btnFeedback.classList.add('is-recording');
+        if (feedbackDraft) feedbackDraft.statusMsg = '';
+        var autoStop = window.setTimeout(function () {
+          if (rec.state === 'recording') { try { rec.stop(); } catch (_) {} }
+        }, 60000);
+        rec.ondataavailable = function (ev) { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+        rec.onstop = function () {
+          window.clearTimeout(autoStop);
+          if (feedbackRecTimer) { window.clearInterval(feedbackRecTimer); feedbackRecTimer = null; }
+          if (feedbackStream) {
+            feedbackStream.getTracks().forEach(function (t) { t.stop(); });
+            feedbackStream = null;
+          }
+          feedbackRecording = false;
+          feedbackRecorder = null;
+          btnFeedback.classList.remove('is-recording');
+          if (chunks.length > 0 && feedbackDraft) {
+            var mime = rec.mimeType || 'audio/webm';
+            feedbackDraft.audioBlob = new Blob(chunks, { type: mime });
+            feedbackDraft.audioMime = mime;
+          }
+          if (feedbackDrawerOpen) renderFeedbackDrawer();
+        };
+        rec.start();
+        // Optional live speech-to-text transcription (gracefully skipped if browser lacks Web Speech API)
+        var SpeechCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechCtor) {
+          try {
+            var sr = new SpeechCtor();
+            sr.lang = state.lang === 'pt' ? 'pt-BR' : 'en-US';
+            sr.continuous = true;
+            sr.interimResults = true;
+            sr.onresult = function (ev) {
+              var out = '';
+              for (var i = 0; i < ev.results.length; i++) {
+                out += ev.results[i][0].transcript;
+              }
+              if (feedbackDraft) {
+                feedbackDraft.transcript = out.trim();
+                var ta = feedbackDrawer.querySelector('.pg-feedback-textarea');
+                if (ta && !ta.dataset.userEdited) {
+                  ta.value = feedbackDraft.transcript;
+                  feedbackDraft.text = feedbackDraft.transcript;
+                }
+              }
+            };
+            sr.onerror = function () {};
+            sr.start();
+            feedbackSpeech = sr;
+          } catch (_) {}
+        }
+        if (feedbackRecTimer) window.clearInterval(feedbackRecTimer);
+        feedbackRecTimer = window.setInterval(function () {
+          var timerEl = feedbackDrawer.querySelector('.pg-feedback-timer');
+          if (timerEl) timerEl.textContent = formatFeedbackDuration(Date.now() - feedbackRecStartMs);
+        }, 250);
+        if (feedbackDrawerOpen) renderFeedbackDrawer();
+      }).catch(function () {
+        feedbackRecording = false;
+        btnFeedback.classList.remove('is-recording');
+        if (feedbackDraft) {
+          feedbackDraft.statusMsg = state.lang === 'pt'
+            ? 'Permissão de microfone negada — screenshot anexado! Escreva o feedback abaixo.'
+            : 'Microphone denied — screenshot attached! Type your feedback below.';
+        }
+        if (feedbackDrawerOpen) renderFeedbackDrawer();
+      });
+    }
+
+    function renderFeedbackDrawer() {
+      clearNode(feedbackDrawer);
+      var hdr = el('div', { className: 'pg-feedback-hdr' });
+      hdr.appendChild(el('span', { className: 'pg-feedback-title' },
+        feedbackShowHistory
+          ? (state.lang === 'pt' ? '📋 Feedbacks salvos (' + feedbackEntries.length + ')' : '📋 Saved feedback (' + feedbackEntries.length + ')')
+          : (state.lang === 'pt' ? '🎙 Novo feedback' : '🎙 New feedback')));
+      var hdrBtns = el('div', { className: 'd-flex gap-1' });
+      var histToggle = el('button', { type: 'button', className: 'pg-btn-mini' },
+        feedbackShowHistory
+          ? (state.lang === 'pt' ? 'Voltar' : 'Back')
+          : ((state.lang === 'pt' ? 'Salvos' : 'Saved') + ' (' + feedbackEntries.length + ')'));
+      histToggle.addEventListener('click', function () {
+        feedbackShowHistory = !feedbackShowHistory;
+        renderFeedbackDrawer();
+      });
+      var closeBtn = el('button', { type: 'button', className: 'pg-btn-mini', 'aria-label': tr('close') }, '×');
+      closeBtn.addEventListener('click', closeFeedbackDrawer);
+      hdrBtns.appendChild(histToggle);
+      hdrBtns.appendChild(closeBtn);
+      hdr.appendChild(hdrBtns);
+      feedbackDrawer.appendChild(hdr);
+
+      if (feedbackShowHistory) {
+        var list = el('div', { className: 'pg-feedback-list' });
+        if (!feedbackEntries.length) {
+          list.appendChild(el('div', { className: 'pg-feedback-empty' },
+            state.lang === 'pt' ? 'Nenhum feedback salvo ainda.' : 'No saved feedback yet.'));
+        } else {
+          feedbackEntries.forEach(function (entry) {
+            var card = el('div', { className: 'pg-feedback-item' });
+            var top = el('div', { className: 'pg-feedback-item-top' });
+            if (entry.screenshotDataUrl) {
+              var th = el('img', { src: entry.screenshotDataUrl, className: 'pg-feedback-thumb-sm', alt: 'Screenshot' });
+              th.addEventListener('click', function () { openScreenshotPreviewModal(entry.screenshotDataUrl, entry.context && entry.context.zone); });
+              top.appendChild(th);
+            }
+            var meta = el('div', { className: 'pg-feedback-item-meta' });
+            var c = entry.context || {};
+            meta.appendChild(el('div', { className: 'pg-feedback-zone' },
+              (c.zone || 'Lote') + (c.walkPose ? ' · (' + c.walkPose.x + ', ' + c.walkPose.z + ')' : '')));
+            meta.appendChild(el('div', { className: 'pg-feedback-time' },
+              (entry.createdAt || '').replace('T', ' ').slice(0, 19)));
+            if (entry.text || entry.transcript) {
+              meta.appendChild(el('div', { className: 'pg-feedback-note' }, entry.text || entry.transcript));
+            }
+            top.appendChild(meta);
+            card.appendChild(top);
+
+            var acts = el('div', { className: 'pg-feedback-item-acts' });
+            if (entry.hasAudio) {
+              var playB = el('button', { type: 'button', className: 'pg-btn-mini' }, '▶ ' + (state.lang === 'pt' ? 'Ouvir' : 'Play'));
+              playB.addEventListener('click', function () {
+                getFeedbackAudioBlob(entry.id).then(function (blob) {
+                  if (!blob) return;
+                  stopActiveMedia();
+                  var url = URL.createObjectURL(blob);
+                  var a = new Audio(url);
+                  activeAudioEl = a;
+                  a.onended = function () { URL.revokeObjectURL(url); activeAudioEl = null; };
+                  a.play().catch(function () { URL.revokeObjectURL(url); });
+                });
+              });
+              acts.appendChild(playB);
+              var dlAud = el('button', { type: 'button', className: 'pg-btn-mini' }, '⬇ Áudio');
+              dlAud.addEventListener('click', function () {
+                getFeedbackAudioBlob(entry.id).then(function (blob) {
+                  if (!blob) return;
+                  var ext = (entry.audioMime || '').indexOf('mp4') >= 0 ? 'm4a' : 'webm';
+                  downloadFeedbackBlob(blob, 'feedback-lote-' + entry.id + '.' + ext);
+                });
+              });
+              acts.appendChild(dlAud);
+            }
+            var dlJson = el('button', { type: 'button', className: 'pg-btn-mini' }, '⬇ JSON');
+            dlJson.addEventListener('click', function () {
+              var jsonBlob = new Blob([JSON.stringify(entry, null, 2)], { type: 'application/json' });
+              downloadFeedbackBlob(jsonBlob, 'feedback-lote-' + entry.id + '.json');
+            });
+            acts.appendChild(dlJson);
+            var delB = el('button', { type: 'button', className: 'pg-btn-mini is-danger' }, '🗑');
+            delB.addEventListener('click', function () {
+              deleteFeedbackEntry(entry.id).then(loadFeedbackEntries);
+            });
+            acts.appendChild(delB);
+            card.appendChild(acts);
+            list.appendChild(card);
+          });
+        }
+        feedbackDrawer.appendChild(list);
+        return;
+      }
+
+      var draft = feedbackDraft;
+      if (!draft) return;
+      var shotWrap = el('div', { className: 'pg-feedback-shot-wrap' });
+      if (draft.screenshotDataUrl) {
+        var shotImg = el('img', { src: draft.screenshotDataUrl, className: 'pg-feedback-shot', alt: 'Screenshot do contexto do jogo' });
+        shotImg.addEventListener('click', function () { openScreenshotPreviewModal(draft.screenshotDataUrl, draft.context && draft.context.zone); });
+        shotWrap.appendChild(shotImg);
+        shotWrap.appendChild(el('span', { className: 'pg-feedback-shot-badge' },
+          state.lang === 'pt' ? '📸 Screenshot anexado' : '📸 Screenshot attached'));
+      } else {
+        shotWrap.appendChild(el('div', { className: 'pg-feedback-empty' },
+          state.lang === 'pt' ? 'Sem screenshot disponível.' : 'No screenshot available.'));
+      }
+      feedbackDrawer.appendChild(shotWrap);
+
+      var ctx = draft.context || {};
+      feedbackDrawer.appendChild(el('div', { className: 'pg-feedback-ctx' },
+        (ctx.zone || 'Lote') +
+        (ctx.walkPose ? ' · (' + ctx.walkPose.x + ', ' + ctx.walkPose.z + ')' : '') +
+        ' · ' + (ctx.creatureId || '') + ' · ' + (ctx.clockLabel || '')));
+
+      var recBar = el('div', { className: 'pg-feedback-recbar' });
+      if (feedbackRecording) {
+        var dot = el('span', { className: 'pg-feedback-dot', 'aria-hidden': 'true' });
+        var timer = el('span', { className: 'pg-feedback-timer' }, formatFeedbackDuration(Date.now() - feedbackRecStartMs));
+        var stopBtn = el('button', { type: 'button', className: 'pg-btn-mini is-recording-btn' },
+          '⏹ ' + (state.lang === 'pt' ? 'Parar' : 'Stop'));
+        stopBtn.addEventListener('click', stopFeedbackRecording);
+        recBar.appendChild(dot);
+        recBar.appendChild(el('span', null, state.lang === 'pt' ? 'Gravando...' : 'Recording...'));
+        recBar.appendChild(timer);
+        recBar.appendChild(stopBtn);
+      } else {
+        var reRecBtn = el('button', { type: 'button', className: 'pg-btn-mini' },
+          '🎙 ' + (draft.audioBlob
+            ? (state.lang === 'pt' ? 'Regravar áudio' : 'Re-record')
+            : (state.lang === 'pt' ? 'Gravar áudio' : 'Record audio')));
+        reRecBtn.addEventListener('click', startFeedbackRecording);
+        recBar.appendChild(reRecBtn);
+        if (draft.audioBlob) {
+          var playDraftBtn = el('button', { type: 'button', className: 'pg-btn-mini' },
+            '▶ ' + (state.lang === 'pt' ? 'Ouvir' : 'Play'));
+          playDraftBtn.addEventListener('click', function () {
+            stopActiveMedia();
+            var url = URL.createObjectURL(draft.audioBlob);
+            var a = new Audio(url);
+            activeAudioEl = a;
+            a.onended = function () { URL.revokeObjectURL(url); activeAudioEl = null; };
+            a.play().catch(function () { URL.revokeObjectURL(url); });
+          });
+          recBar.appendChild(playDraftBtn);
+        }
+      }
+      feedbackDrawer.appendChild(recBar);
+
+      if (draft.statusMsg) {
+        feedbackDrawer.appendChild(el('div', { className: 'pg-feedback-status' }, draft.statusMsg));
+      }
+
+      var textarea = el('textarea', {
+        className: 'pg-feedback-textarea',
+        rows: '2',
+        placeholder: state.lang === 'pt'
+          ? 'Observação ou bug (transcrição automática ou digite aqui)...'
+          : 'Note or bug (auto-transcript or type here)...'
+      });
+      textarea.value = draft.text || draft.transcript || '';
+      textarea.addEventListener('input', function () {
+        textarea.dataset.userEdited = '1';
+        draft.text = textarea.value;
+      });
+      feedbackDrawer.appendChild(textarea);
+
+      var foot = el('div', { className: 'pg-feedback-foot' });
+      var copyBtn = el('button', { type: 'button', className: 'pg-btn-mini' },
+        state.lang === 'pt' ? 'Copiar contexto' : 'Copy context');
+      copyBtn.addEventListener('click', function () {
+        var txt = buildFeedbackSummaryText({ createdAt: new Date().toISOString(), text: draft.text, transcript: draft.transcript, context: draft.context, screenshotDataUrl: draft.screenshotDataUrl });
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).catch(function () {});
+        }
+        copyBtn.textContent = state.lang === 'pt' ? '✓ Copiado!' : '✓ Copied!';
+      });
+      var discBtn = el('button', { type: 'button', className: 'pg-btn-mini' },
+        state.lang === 'pt' ? 'Descartar' : 'Discard');
+      discBtn.addEventListener('click', function () {
+        feedbackDraft = null;
+        closeFeedbackDrawer();
+      });
+      var saveBtn = el('button', { type: 'button', className: 'pg-btn-mini is-save' },
+        state.lang === 'pt' ? '💾 Salvar feedback' : '💾 Save feedback');
+      saveBtn.addEventListener('click', function () {
+        stopFeedbackRecording();
+        var id = 'fb-' + Date.now();
+        var entry = {
+          id: id,
+          createdAt: new Date().toISOString(),
+          text: (draft.text || textarea.value || '').trim(),
+          transcript: draft.transcript || '',
+          screenshotDataUrl: draft.screenshotDataUrl || '',
+          audioMime: draft.audioMime || '',
+          hasAudio: Boolean(draft.audioBlob),
+          context: draft.context || {}
+        };
+        saveFeedbackEntry(entry, draft.audioBlob || null).then(function () {
+          feedbackDraft = null;
+          feedbackShowHistory = true;
+          return loadFeedbackEntries();
+        }).then(function () {
+          showShortMayaToast(state.lang === 'pt'
+            ? '🎙 Feedback + screenshot salvos localmente!'
+            : '🎙 Feedback + screenshot saved locally!');
+          renderFeedbackDrawer();
+        }).catch(function () {
+          draft.statusMsg = state.lang === 'pt' ? 'Falha ao salvar no navegador.' : 'Failed to save locally.';
+          renderFeedbackDrawer();
+        });
+      });
+      foot.appendChild(copyBtn);
+      foot.appendChild(discBtn);
+      foot.appendChild(saveBtn);
+      feedbackDrawer.appendChild(foot);
+    }
+
+    function openFeedbackRecorder() {
+      // Toggle stop if currently recording
+      if (feedbackRecording) {
+        stopFeedbackRecording();
+        return;
+      }
+      // 1) Capture the clean game screenshot + context FIRST (before opening the drawer!)
+      var snap = captureGameContextSnapshot();
+      feedbackDraft = {
+        screenshotDataUrl: snap.screenshotDataUrl,
+        context: snap.context,
+        audioBlob: null,
+        audioMime: '',
+        transcript: '',
+        text: '',
+        statusMsg: ''
+      };
+      feedbackShowHistory = false;
+      feedbackDrawerOpen = true;
+      feedbackDrawer.hidden = false;
+      btnFeedback.setAttribute('aria-expanded', 'true');
+      renderFeedbackDrawer();
+      // 2) Immediately start microphone recording + optional live transcription
+      startFeedbackRecording();
+    }
+
+    btnFeedback.addEventListener('click', openFeedbackRecorder);
+    loadFeedbackEntries();
 
     // Subtle non-blocking 1-line intro whisper pill when seated on the front stairs
     var stairsIntroPill = el('div', { className: 'pg-stairs-intro-pill', hidden: true });
@@ -5344,19 +5916,24 @@
       stairsIntroPill.hidden = !isSeatedIntro || mayaEngaged || Boolean(activeModal) || buildOpen || Boolean(mandala3dActive) || getViewMode() !== 'walk';
 
       currentQuest = computeNextQuest(state.foundIds, STICKERS, sunHour, pose, livePos);
+      var baseQuestHidden = (unifiedMode && !(state.experienceMode === 'gamer' || mayaEngaged)) || Boolean(mandala3dActive) || getViewMode() === 'diorama';
       if (currentQuest.complete) {
+        questChip.hidden = baseQuestHidden;
         compassArrow.textContent = '⭐';
         compassArrow.style.transform = 'none';
         questText.textContent = tr('questAllDone');
         questDist.textContent = state.foundIds.length + '/' + STICKERS.length;
       } else if (currentQuest.needsTimeFlip) {
         var needNight = currentQuest.sticker.timeWindow === 'night';
+        questChip.hidden = baseQuestHidden;
         compassArrow.textContent = needNight ? '🌙' : '☀️';
         compassArrow.style.transform = 'none';
         questText.textContent = tr(needNight ? 'questTimeTipNight' : 'questTimeTipDay');
         questDist.textContent = currentQuest.sticker.emoji;
       } else {
         var guidance = computeCompassGuidance(pose, { x: currentQuest.x, z: currentQuest.z });
+        // Hide off-zone quest nagging when exploring far-away areas (e.g. Dam or Salto > 80m from core lot)
+        questChip.hidden = baseQuestHidden || guidance.distanceM > 80;
         compassArrow.textContent = '↑';
         compassArrow.style.transform = 'rotate(' + Math.round(guidance.relDeg) + 'deg)';
         questText.textContent = tr('questFindPrefix') + ' ' + currentQuest.sticker.emoji + ' ' + currentQuest.sticker.title[state.lang];
@@ -6986,6 +7563,7 @@
     var wallPortalCooldownUntil = 0;
     var lastM3dFrameMs = 0;
     var prevMandalaReturnCreature = 'ghost';
+    var prevMandalaThirdPerson = true;
     var mandalaSamplerCanvas = document.createElement('canvas');
     mandalaSamplerCanvas.width = 128;
     mandalaSamplerCanvas.height = 128;
@@ -7405,10 +7983,10 @@
         : 0;
       var usePitch = (preserveSavedAngles && savedMandalaCamPose && Number.isFinite(savedMandalaCamPose.pitchRad))
         ? savedMandalaCamPose.pitchRad
-        : (mode === 'top' ? -0.78 : (mode === '3p' ? -0.42 : -0.22));
+        : (mode === 'top' ? -0.74 : (mode === '3p' ? -0.40 : -0.22));
       var standPose = {
         x: ax,
-        z: az + r * 0.68,
+        z: az + r * 0.54,
         floorLevel: 0,
         yawRad: useYaw,
         pitchRad: usePitch
@@ -7447,6 +8025,9 @@
       closeBuildPanel();
       if (!mandala3dActive) {
         prevMandalaReturnCreature = state.creatureId || 'ghost';
+        prevMandalaThirdPerson = (vPre && typeof vPre.getThirdPersonMode === 'function')
+          ? Boolean(vPre.getThirdPersonMode())
+          : (state.thirdPerson !== false);
       }
       mandala3dActive = true;
       root.classList.add('is-mandala-arena');
@@ -7505,11 +8086,13 @@
       }
       if (!skipReturnToPortal) {
         triggerPortalFlash();
+        state = Object.assign({}, state, { thirdPerson: prevMandalaThirdPerson });
+        persist();
         applyCreature(prevMandalaReturnCreature || 'ghost', false);
         var portal = v && typeof v.getAtelieMandalaPortalWorldPos === 'function' ? v.getAtelieMandalaPortalWorldPos() : null;
         if (portal && typeof v.focusWorldPoint === 'function') {
           setViewMode('walk');
-          if (typeof v.setThirdPersonMode === 'function') v.setThirdPersonMode(false);
+          if (typeof v.setThirdPersonMode === 'function') v.setThirdPersonMode(prevMandalaThirdPerson);
           v.focusWorldPoint(portal.x, portal.z, 6.8, {
             syncBothModes: true,
             walkPose: {
@@ -8731,6 +9314,7 @@
       }
       closeModal();
       closeBuildPanel();
+      closeFeedbackDrawer();
       closeMandala3dArena();
       stopBreatheLoop();
       stopDanceLoop();
@@ -8875,6 +9459,7 @@
         ev.preventDefault();
         ev.stopPropagation();
         if (activeModal) closeModal();
+        else if (feedbackDrawerOpen) closeFeedbackDrawer();
         else if (buildOpen) closeBuildPanel();
         else if (mandala3dActive) closeMandala3dArena();
         else if (activeWorldDockMode || !mandalaPortalDock.hidden) closeAllWorldDocks('');
@@ -9065,6 +9650,8 @@
         syncStaticLabels();
       },
       morphTo: function (id) { applyCreature(id, false); },
+      openFeedbackRecorder: openFeedbackRecorder,
+      getFeedbackCount: function () { return feedbackEntries.length; },
       isActive: function () { return active; },
       sync: syncStaticLabels,
       getState: function () { return Object.assign({}, state); }

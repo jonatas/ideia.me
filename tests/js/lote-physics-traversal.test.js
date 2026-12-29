@@ -554,3 +554,57 @@ test('Unified Salto & Marmitas single-source-of-truth physics covers slabs, mono
   assert.ok(dioramaSrc.includes('uMotion.x > 10.5 && uMotion.x < 11.5'), 'VERT_SRC must rotate waving arm normals to prevent inverted shading');
   assert.ok(!dioramaSrc.includes('mb.addJewel(bxD, ringY + 0.55, bzD'), 'Non-interactive floating dive crystals must be removed');
 });
+
+test('Maura bug fixes: Salto floor seals under-rock holes, stretch clears Scout hat, Mandala exit restores 3rd-person, pumpkins grounded, Maya greets at stairs & off-zone quest hidden', () => {
+  const sl = Diorama.WATER_WORLD_TOPOLOGY.salto;
+  // 1) Zero under-rock surface holes anywhere inside Salto canyon bounds
+  let underRockCount = 0;
+  for (let x = -384; x <= -290; x += 2) {
+    for (let z = -106; z <= -62; z += 2) {
+      const sy = Diorama.resolveWalkerSurface({ x, z, floorLevel: 0 }).y;
+      assert.ok(sy >= -26.7, `Salto floor dropped to ${sy} at (${x}, ${z}) — must never fall beneath canyon slabs`);
+      for (const sk of sl.rockStacks) {
+        if (sk.solid && sk.walkable && Math.hypot((x - sk.x) / sk.rx, (z - sk.z) / sk.rz) <= 0.90 && sy < sk.yBase - 0.1) {
+          underRockCount++;
+        }
+      }
+      for (const sb of sl.rockSlabs) {
+        if (Math.abs(x - sb.x) <= sb.sx * 0.5 && Math.abs(z - sb.z) <= sb.sz * 0.5 && sy < sb.yBase - 0.1) {
+          underRockCount++;
+        }
+      }
+    }
+  }
+  assert.equal(underRockCount, 0, 'No walkable coordinate may sit beneath a Salto rockStack or rockSlab');
+
+  // 2) Full-depth rock stack/slab collision blocks entry even when footWorldY is artificially low
+  const lowHitMono = Diorama.resolveAnthropodeCollisions(-363.2, -82.0, -363.2, -84.2, 0, {
+    species: 'explorer', radius: 0.22, footWorldY: -27.5, allowDrop: true
+  });
+  assert.equal(lowHitMono.hitWall, true, 'Full-depth rock monolith must block entry even below yBase');
+
+  // 3) Stretch pose (mAct === 13) uses outward V-stretch in p.xy clear of Scout hat brim + rotated normals
+  assert.ok(dioramaSrc.includes('float stretchAmt = 2.18'), 'Stretch pose must flare arms outward in p.xy');
+  assert.ok(dioramaSrc.includes('uMotion.x > 12.5 && uMotion.x < 13.5'), 'VERT_SRC must rotate stretch arm normals');
+
+  // 4) Grounded pumpkin & moranga patch replaces glowing green prism for horta-aboboras-morangas
+  assert.ok(dioramaSrc.includes("bio.id === 'horta-aboboras-morangas'"), 'Pumpkins & morangas must have dedicated grounded patch mesh');
+
+  // 5) Maya greeting spot at game start is clear of all obstacles & Casinha da Maya pill exists
+  const Wildlife = require('../../assets/js/lote-wildlife.js');
+  assert.ok(dioramaSrc.includes('var MAYA_START_GREETING_SPOT = { x: 92.50, z: 33.40 };'), 'Maya must start near the front stairs');
+  assert.ok(Wildlife.minPointClearance(92.50, 33.40, Wildlife.PARAISO_DOG_OBSTACLES, 0.34) > 1.0, 'Maya greeting spot must stay clear of obstacles');
+  assert.ok(dioramaSrc.includes("label: 'Casinha da Maya'"), 'Casinha da Maya named landmark pill must be rendered in Walk mode');
+
+  // 6) Mandala Arena exit restores saved thirdPerson mode, starts pulled back & off-zone quest pill hides > 80m
+  const gameSrc = fs.readFileSync(path.join(__dirname, '../../assets/js/lote-game.js'), 'utf8');
+  assert.ok(gameSrc.includes('prevMandalaThirdPerson'), 'Mandala Arena must save & restore thirdPerson mode on exit');
+  assert.ok(!gameSrc.includes('v.setThirdPersonMode(false);\n          v.focusWorldPoint(portal.x'), 'Mandala exit must not hardcode setThirdPersonMode(false)');
+  assert.ok(dioramaSrc.includes('var arDist = 7.85;'), 'Mandala Arena camera must start pulled back cleanly');
+  assert.ok(gameSrc.includes('guidance.distanceM > 80'), 'Off-zone quest encouragement pill must hide when > 80m away');
+
+  // 7) Voice Feedback microphone captures composited game context screenshot & persists locally in IndexedDB
+  assert.ok(dioramaSrc.includes('captureContextScreenshotDataUrl: function'), 'Diorama must expose composite WebGL+HUD screenshot capture');
+  assert.ok(gameSrc.includes('paradise_explorer_feedback_v1'), 'Feedback widget must persist entries locally in IndexedDB');
+  assert.ok(gameSrc.includes('var snap = captureGameContextSnapshot();'), 'Activating feedback mic must capture screenshot & context before opening drawer');
+});
