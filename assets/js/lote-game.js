@@ -241,8 +241,10 @@
       labyrinthTitle: 'Waimiri Atroari Jamaxi Backpack',
       labyrinthOpenApp: 'Weaving Loom ↗',
       labyrinthWallBtn: 'Jump into Jamaxi Backpack [Space / E]',
-      labyrinthHint: 'Ant inside the Jamaxi backpack! White = arumã path · Black = 3D wall. Cross to the Flag (WASD / Arrows / Tap Radar)!',
+      labyrinthHint: 'Ant inside the Jamaxi backpack! Hover the 3D piece or thumb map to trace paths, scroll/drag or [Space] to hover over the whole weave!',
       labyrinthSteps: '{steps} steps',
+      labyrinthHoverBtn: 'Hover Piece [Space]',
+      labyrinthExpandMapBtn: 'Big Map [M]',
       labyrinthHintBtn: 'Path Hint',
       labyrinthRestart: 'Restart [R]',
       labyrinthExitBtn: 'Exit Bag [Esc]',
@@ -486,8 +488,10 @@
       labyrinthTitle: 'Mochila Jamaxi Waimiri Atroari',
       labyrinthOpenApp: 'Tear Waimiri ↗',
       labyrinthWallBtn: 'Pular na Mochila Jamaxi [Espaço / E]',
-      labyrinthHint: 'Formiga dentro da mochila Jamaxi! Branco = caminho · Preto = parede 3D. Atravesse até a Bandeira (WASD / Setas / Radar)!',
+      labyrinthHint: 'Formiga na mochila Jamaxi! Passe o mouse na peça 3D ou no mapa para traçar rotas, role/arraste ou [Espaço] para sobrevoar toda a peça!',
       labyrinthSteps: '{steps} passos',
+      labyrinthHoverBtn: 'Pairar Peça [Espaço]',
+      labyrinthExpandMapBtn: 'Mapa Grande [M]',
       labyrinthHintBtn: 'Dica',
       labyrinthRestart: 'Reiniciar [R]',
       labyrinthExitBtn: 'Sair [Esc]',
@@ -9016,6 +9020,10 @@
     var labWallDismissedUntilLookAway = false;
     var labWallTouchCooldownUntil = 0;
     var jamaxiCamMode = 'follow-top'; // 'follow-top' | 'full-top' | 'ant-chase' | 'ant-1p'
+    var jamaxiHoverActive = false;
+    var labMapPinnedExpanded = false;
+    var labHoverCell = null;
+    var labHoverPath = [];
     var prevJamaxiReturnState = null;
     var jamaxiJumpPortalTimer = 0;
 
@@ -9073,9 +9081,13 @@
       labPhaseTabBtns.push(b);
     });
     var labQuickBtns = el('div', { className: 'd-flex flex-wrap align-items-center gap-1' });
+    var labHover3dBtn = el('button', { type: 'button', className: 'pg-pill', 'aria-pressed': 'false' }, '🦅 Pairar [Espaço]');
+    var labExpandMapBtn = el('button', { type: 'button', className: 'pg-pill', 'aria-pressed': 'false' }, '⤢ Mapa [M]');
     var labCamBtn = el('button', { type: 'button', className: 'pg-pill' }, '🎥 Seguir 3D');
     var labHintBtn = el('button', { type: 'button', className: 'pg-pill' }, '');
     var labRestartBtn = el('button', { type: 'button', className: 'pg-pill' }, '');
+    labQuickBtns.appendChild(labHover3dBtn);
+    labQuickBtns.appendChild(labExpandMapBtn);
     labQuickBtns.appendChild(labCamBtn);
     labQuickBtns.appendChild(labHintBtn);
     labQuickBtns.appendChild(labRestartBtn);
@@ -9227,6 +9239,7 @@
     var lastM3dFrameMs = 0;
     var prevMandalaReturnCreature = 'ghost';
     var prevMandalaThirdPerson = true;
+    var mandalaFrogPredator = { active: false, x: 0, z: 0, hopPhase: 0 };
     var mandalaSamplerCanvas = document.createElement('canvas');
     mandalaSamplerCanvas.width = 128;
     mandalaSamplerCanvas.height = 128;
@@ -9239,7 +9252,6 @@
     function sampleMandalaPaletteFromImage(img) {
       mandalaPalette = buildFallbackMandalaPalette(MANDALA_ARENA.petalCount);
       if (!mandalaSamplerCtx || !img || !img.complete || img.naturalWidth <= 0) return;
-    var mandalaFrogPredator = { active: false, x: 0, z: 0, hopPhase: 0 };
       try {
         mandalaSamplerCtx.clearRect(0, 0, 128, 128);
         mandalaSamplerCtx.save();
@@ -9977,11 +9989,92 @@
       var order = ['follow-top', 'full-top', 'ant-chase', 'ant-1p'];
       var curIdx = order.indexOf(jamaxiCamMode);
       jamaxiCamMode = order[(curIdx + 1) % order.length];
+      if (jamaxiCamMode === 'ant-chase' || jamaxiCamMode === 'ant-1p') {
+        jamaxiHoverActive = false;
+      }
       var v = getViewer();
       if (v && typeof v.setJamaxiCamMode === 'function') {
         v.setJamaxiCamMode(jamaxiCamMode);
       }
       syncLabyrinthUi();
+    }
+
+    function toggleJamaxiHoverMode(forceVal) {
+      jamaxiHoverActive = typeof forceVal === 'boolean' ? forceVal : !jamaxiHoverActive;
+      var v = getViewer();
+      if (v && typeof v.setJamaxiHoverMode === 'function') {
+        v.setJamaxiHoverMode(jamaxiHoverActive);
+      }
+      syncLabyrinthUi();
+    }
+
+    function toggleLabMapExpanded(forceVal) {
+      labMapPinnedExpanded = typeof forceVal === 'boolean' ? forceVal : !labMapPinnedExpanded;
+      labyrinthPanel.classList.toggle('is-map-expanded', labMapPinnedExpanded);
+      syncLabyrinthUi();
+    }
+
+    function updateJamaxiHoverPreview(rawR, rawC) {
+      if (!labyrinthOpen || !labyrinthState) return;
+      if (!Number.isFinite(rawR) || !Number.isFinite(rawC)) {
+        if (labHoverCell !== null) {
+          labHoverCell = null;
+          labHoverPath = [];
+          var vClear = getViewer();
+          if (vClear && typeof vClear.setJamaxiHoverInspect === 'function') vClear.setJamaxiHoverInspect(null);
+        }
+        return;
+      }
+      var lvData = buildWaimiriLabyrinthLevel(labyrinthState.level);
+      var bestR = -1, bestC = -1, bestD = 99;
+      for (var sr = Math.max(0, rawR - 1); sr <= Math.min(lvData.rows - 1, rawR + 1); sr++) {
+        for (var sc = Math.max(0, rawC - 1); sc <= Math.min(lvData.cols - 1, rawC + 1); sc++) {
+          if (lvData.grid[sr] && lvData.grid[sr][sc] === 0) {
+            var d = Math.abs(sr - rawR) + Math.abs(sc - rawC);
+            if (d < bestD) { bestD = d; bestR = sr; bestC = sc; }
+          }
+        }
+      }
+      if (bestR < 0) {
+        if (!labHoverCell || labHoverCell.r !== rawR || labHoverCell.c !== rawC) {
+          labHoverCell = { r: rawR, c: rawC, walkable: false };
+          labHoverPath = [];
+          var vWall = getViewer();
+          if (vWall && typeof vWall.setJamaxiHoverInspect === 'function') {
+            vWall.setJamaxiHoverInspect({ r: rawR, c: rawC, path: null });
+          }
+        }
+        return;
+      }
+      if (labHoverCell && labHoverCell.r === bestR && labHoverCell.c === bestC && labHoverCell.walkable) return;
+      var path = findLabyrinthShortestPath(lvData, labyrinthState.r, labyrinthState.c, bestR, bestC);
+      labHoverCell = { r: bestR, c: bestC, walkable: true };
+      labHoverPath = path.length > 1 ? path : [];
+      var vNow = getViewer();
+      if (vNow && typeof vNow.setJamaxiHoverInspect === 'function') {
+        vNow.setJamaxiHoverInspect({ r: bestR, c: bestC, path: labHoverPath });
+      }
+    }
+
+    function walkAntTowardGridTarget(rawR, rawC) {
+      if (!labyrinthOpen || !labyrinthState || labyrinthState.won) return;
+      var lvData = buildWaimiriLabyrinthLevel(labyrinthState.level);
+      var bestR = -1, bestC = -1, bestD = 99;
+      for (var sr = Math.max(0, rawR - 2); sr <= Math.min(lvData.rows - 1, rawR + 2); sr++) {
+        for (var sc = Math.max(0, rawC - 2); sc <= Math.min(lvData.cols - 1, rawC + 2); sc++) {
+          if (lvData.grid[sr] && lvData.grid[sr][sc] === 0) {
+            var d = Math.abs(sr - rawR) + Math.abs(sc - rawC);
+            if (d < bestD) { bestD = d; bestR = sr; bestC = sc; }
+          }
+        }
+      }
+      if (bestR >= 0) {
+        var path = findLabyrinthShortestPath(lvData, labyrinthState.r, labyrinthState.c, bestR, bestC);
+        if (path.length > 1) {
+          labAutoQueue = path.slice(1, 55);
+          labAutoNextAtMs = performance.now();
+        }
+      }
     }
 
     function syncLabyrinthUi() {
@@ -9998,6 +10091,10 @@
       labWallAppLink.href = lvData.appUrl;
       labWallAppLink.textContent = '🧶 ' + tr('labyrinthOpenApp');
       labWallPlayBtn.textContent = '🎒 ' + tr('labyrinthWallBtn');
+      labHover3dBtn.textContent = '🦅 ' + tr('labyrinthHoverBtn');
+      labHover3dBtn.setAttribute('aria-pressed', String(Boolean(jamaxiHoverActive)));
+      labExpandMapBtn.textContent = '⤢ ' + tr('labyrinthExpandMapBtn');
+      labExpandMapBtn.setAttribute('aria-pressed', String(Boolean(labMapPinnedExpanded)));
       labCamBtn.textContent = getJamaxiCamLabel(jamaxiCamMode, isPt);
       labHintBtn.textContent = '💡 ' + tr('labyrinthHintBtn');
       labRestartBtn.textContent = '↺ ' + tr('labyrinthRestart');
@@ -10029,6 +10126,8 @@
       labAutoQueue = [];
       labHintPath = [];
       labHintUntilMs = 0;
+      labHoverCell = null;
+      labHoverPath = [];
       bakeLabyrinthTapestryOffscreen(lvData);
       var v = getViewer();
       if (labyrinthOpen && v && typeof v.setJamaxiLabyrinthRealm === 'function') {
@@ -10041,8 +10140,12 @@
           start: lvData.start,
           flag: lvData.flag,
           camMode: jamaxiCamMode,
+          keepHoverState: jamaxiHoverActive,
           cellSizeM: lvData.cols > 60 ? 0.24 : 0.28
         });
+        if (jamaxiHoverActive && typeof v.setJamaxiHoverMode === 'function') {
+          v.setJamaxiHoverMode(true);
+        }
       }
       syncChillBgmPlayback();
       syncLabyrinthUi();
@@ -10111,6 +10214,10 @@
       }
       if (!labyrinthOpen) return;
       labyrinthOpen = false;
+      jamaxiHoverActive = false;
+      labHoverCell = null;
+      labHoverPath = [];
+      labyrinthPanel.classList.remove('is-map-hovered');
       root.classList.remove('is-jamaxi-realm');
       labyrinthPanel.hidden = true;
       labAutoQueue = [];
@@ -10244,6 +10351,7 @@
       var antSt = v.getJamaxiAntGridState();
       if (!antSt || !antSt.active) return;
       if (antSt.row !== labyrinthState.r || antSt.col !== labyrinthState.c) {
+        labHoverCell = null;
         var dr = antSt.row - labyrinthState.r;
         var dc = antSt.col - labyrinthState.c;
         var facing = Math.abs(dc) >= Math.abs(dr)
@@ -10334,6 +10442,35 @@
           var hy = pad + (labHintPath[hi].r + 0.5) * cellPx;
           if (hi === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
         }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Live Hover-Inspect Path Trace across the Thumb Map (synced with 3D hover!)
+      if (labHoverPath.length > 1) {
+        ctx.save();
+        ctx.strokeStyle = '#2dd4bf';
+        ctx.lineWidth = Math.max(2.4, cellPx * 0.38);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.globalAlpha = 0.88;
+        ctx.beginPath();
+        for (var hpi = 0; hpi < labHoverPath.length; hpi++) {
+          var hpx = pad + (labHoverPath[hpi].c + 0.5) * cellPx;
+          var hpy = pad + (labHoverPath[hpi].r + 0.5) * cellPx;
+          if (hpi === 0) ctx.moveTo(hpx, hpy); else ctx.lineTo(hpx, hpy);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (labHoverCell) {
+        var hcx = pad + (labHoverCell.c + 0.5) * cellPx;
+        var hcy = pad + (labHoverCell.r + 0.5) * cellPx;
+        ctx.save();
+        ctx.strokeStyle = labHoverCell.walkable ? '#fde047' : 'rgba(248, 113, 113, 0.75)';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(hcx, hcy, Math.max(4.5, cellPx * 0.62), 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
@@ -10433,6 +10570,8 @@
     labWallPlayBtn.addEventListener('click', function () {
       openWaimiriLabyrinthPanel((labyrinthState && labyrinthState.level) || 1);
     });
+    labHover3dBtn.addEventListener('click', function () { toggleJamaxiHoverMode(); });
+    labExpandMapBtn.addEventListener('click', function () { toggleLabMapExpanded(); });
     labCamBtn.addEventListener('click', cycleJamaxiCamMode);
     labCloseBtn.addEventListener('click', closeWaimiriLabyrinthPanel);
     labRestartBtn.addEventListener('click', function () {
@@ -10467,33 +10606,47 @@
       var nextLv = labyrinthState.level < 3 ? (labyrinthState.level + 1) : 1;
       loadWaimiriLabyrinthLevel(nextLv, true);
     });
-    labCanvas.addEventListener('pointerdown', function (ev) {
-      if (!labyrinthState || labyrinthState.won) return;
+    function clientPointToLabyrinthGrid(ev) {
       var rect = labCanvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
+      if (!rect.width || !rect.height || !labyrinthState) return null;
       var lvData = buildWaimiriLabyrinthLevel(labyrinthState.level);
       var cellPx = lvData.cols > 60 ? 8 : 11;
       var pad = 12;
       var cx = ((ev.clientX - rect.left) / rect.width) * labCanvas.width;
       var cy = ((ev.clientY - rect.top) / rect.height) * labCanvas.height;
-      var targetC = Math.max(0, Math.min(lvData.cols - 1, Math.floor((cx - pad) / cellPx)));
-      var targetR = Math.max(0, Math.min(lvData.rows - 1, Math.floor((cy - pad) / cellPx)));
-      var bestR = -1, bestC = -1, bestD = 99;
-      for (var sr = Math.max(0, targetR - 2); sr <= Math.min(lvData.rows - 1, targetR + 2); sr++) {
-        for (var sc = Math.max(0, targetC - 2); sc <= Math.min(lvData.cols - 1, targetC + 2); sc++) {
-          if (lvData.grid[sr][sc] === 0) {
-            var d = Math.abs(sr - targetR) + Math.abs(sc - targetC);
-            if (d < bestD) { bestD = d; bestR = sr; bestC = sc; }
-          }
-        }
+      return {
+        r: Math.max(0, Math.min(lvData.rows - 1, Math.floor((cy - pad) / cellPx))),
+        c: Math.max(0, Math.min(lvData.cols - 1, Math.floor((cx - pad) / cellPx)))
+      };
+    }
+
+    labCanvasWrap.addEventListener('pointerenter', function (ev) {
+      if (ev.pointerType !== 'touch') {
+        labyrinthPanel.classList.add('is-map-hovered');
       }
-      if (bestR >= 0) {
-        var path = findLabyrinthShortestPath(lvData, labyrinthState.r, labyrinthState.c, bestR, bestC);
-        if (path.length > 1) {
-          labAutoQueue = path.slice(1, 45);
-          labAutoNextAtMs = performance.now();
-        }
-      }
+    });
+    labCanvasWrap.addEventListener('pointerleave', function () {
+      labyrinthPanel.classList.remove('is-map-hovered');
+      updateJamaxiHoverPreview(NaN, NaN);
+    });
+    labCanvas.addEventListener('pointermove', function (ev) {
+      var cell = clientPointToLabyrinthGrid(ev);
+      if (cell) updateJamaxiHoverPreview(cell.r, cell.c);
+    });
+    labCanvas.addEventListener('pointerdown', function (ev) {
+      var cell = clientPointToLabyrinthGrid(ev);
+      if (cell) walkAntTowardGridTarget(cell.r, cell.c);
+    });
+    window.addEventListener('paraiso:jamaxi-3d-hover', function (ev) {
+      if (!labyrinthOpen) return;
+      var d = ev && ev.detail;
+      if (d && Number.isFinite(d.r) && Number.isFinite(d.c)) updateJamaxiHoverPreview(d.r, d.c);
+      else updateJamaxiHoverPreview(NaN, NaN);
+    });
+    window.addEventListener('paraiso:jamaxi-3d-cell-click', function (ev) {
+      if (!labyrinthOpen) return;
+      var d = ev && ev.detail;
+      if (d && Number.isFinite(d.r) && Number.isFinite(d.c)) walkAntTowardGridTarget(d.r, d.c);
     });
 
     function renderMandalaWorldAndArena(v, rectW, rectH, dtSec) {
@@ -10710,6 +10863,54 @@
       });
 
       var s = mandala3dState;
+      // Risk-reward Predator Frog ("Sapo Caçador"): switching to a flyer inside Mandala Arena summons a leaping frog predator!
+      var curCrM = getCreature(state.creatureId);
+      if (s.phase === 'playing' && curCrM && curCrM.canFly) {
+        if (!mandalaFrogPredator.active) {
+          mandalaFrogPredator.active = true;
+          mandalaFrogPredator.x = MANDALA_ARENA.x + MANDALA_ARENA.radiusM * 0.85;
+          mandalaFrogPredator.z = MANDALA_ARENA.z - MANDALA_ARENA.radiusM * 0.45;
+          mandalaFrogPredator.hopPhase = 0;
+          showShortMayaToast(state.lang === 'pt'
+            ? '🐸 Sapo Caçador apareceu! Você pode voar, mas fuja dele!'
+            : '🐸 Predator Frog appeared! Keep moving or get caught!');
+        }
+        var fdx = pose.x - mandalaFrogPredator.x, fdz = pose.z - mandalaFrogPredator.z;
+        var fDist = Math.hypot(fdx, fdz) || 1;
+        var fStep = Math.min(fDist, 2.35 * Math.min(0.08, dtSec || 0.016));
+        mandalaFrogPredator.x += (fdx / fDist) * fStep;
+        mandalaFrogPredator.z += (fdz / fDist) * fStep;
+        mandalaFrogPredator.hopPhase += (dtSec || 0.016) * 7.5;
+        var pfSc = v.projectWorldPoint(mandalaFrogPredator.x, (pose.elevation || 2.44) + 0.35 + Math.abs(Math.sin(mandalaFrogPredator.hopPhase)) * 0.65, mandalaFrogPredator.z, rectW, rectH);
+        if (pfSc) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(248, 113, 113, 0.9)';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(pfSc.x, pfSc.y, 20, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.font = '700 22px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🐸', pfSc.x, pfSc.y);
+          ctx.restore();
+        }
+        if (fDist < 0.72 && (vert.jumpY || 0) < 2.4) {
+          mandalaFrogPredator.active = false;
+          s.lives = 0;
+          s.phase = 'gameover';
+          if (s.score > (state.mandalaBestScore || 0)) {
+            state = Object.assign({}, state, { mandalaBestScore: s.score });
+            persist();
+          }
+          showShortMayaToast(state.lang === 'pt'
+            ? '🐸 O Sapo Caçador pegou você! Voar também tem perigo!'
+            : '🐸 Caught by the Predator Frog!');
+          syncMandala3dHud();
+        }
+      } else {
+        mandalaFrogPredator.active = false;
+      }
       var phaseNum = Math.min(3, s.round || 1);
       var phaseShade = getMandalaPhaseShade(phaseNum);
       var beatPulse = toyAudio.getChillBeatPulse();
@@ -10863,54 +11064,6 @@
           ctx.fillStyle = fShade.facetColor;
           ctx.beginPath();
           ctx.moveTo(basePts[si].x, basePts[si].y);
-      // Risk-reward Predator Frog ("Sapo Caçador"): switching to a flyer inside Mandala Arena summons a leaping frog predator!
-      var curCrM = getCreature(state.creatureId);
-      if (s.phase === 'playing' && curCrM && curCrM.canFly) {
-        if (!mandalaFrogPredator.active) {
-          mandalaFrogPredator.active = true;
-          mandalaFrogPredator.x = MANDALA_ARENA.x + MANDALA_ARENA.radiusM * 0.85;
-          mandalaFrogPredator.z = MANDALA_ARENA.z - MANDALA_ARENA.radiusM * 0.45;
-          mandalaFrogPredator.hopPhase = 0;
-          showShortMayaToast(state.lang === 'pt'
-            ? '🐸 Sapo Caçador apareceu! Você pode voar, mas fuja dele!'
-            : '🐸 Predator Frog appeared! Keep moving or get caught!');
-        }
-        var fdx = pose.x - mandalaFrogPredator.x, fdz = pose.z - mandalaFrogPredator.z;
-        var fDist = Math.hypot(fdx, fdz) || 1;
-        var fStep = Math.min(fDist, 2.35 * Math.min(0.08, dtSec || 0.016));
-        mandalaFrogPredator.x += (fdx / fDist) * fStep;
-        mandalaFrogPredator.z += (fdz / fDist) * fStep;
-        mandalaFrogPredator.hopPhase += (dtSec || 0.016) * 7.5;
-        var pfSc = v.projectWorldPoint(mandalaFrogPredator.x, (pose.elevation || 2.44) + 0.35 + Math.abs(Math.sin(mandalaFrogPredator.hopPhase)) * 0.65, mandalaFrogPredator.z, rectW, rectH);
-        if (pfSc) {
-          ctx.save();
-          ctx.strokeStyle = 'rgba(248, 113, 113, 0.9)';
-          ctx.lineWidth = 2.4;
-          ctx.beginPath();
-          ctx.arc(pfSc.x, pfSc.y, 20, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.font = '700 22px system-ui, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('🐸', pfSc.x, pfSc.y);
-          ctx.restore();
-        }
-        if (fDist < 0.72 && (vert.jumpY || 0) < 2.4) {
-          mandalaFrogPredator.active = false;
-          s.lives = 0;
-          s.phase = 'gameover';
-          if (s.score > (state.mandalaBestScore || 0)) {
-            state = Object.assign({}, state, { mandalaBestScore: s.score });
-            persist();
-          }
-          showShortMayaToast(state.lang === 'pt'
-            ? '🐸 O Sapo Caçador pegou você! Voar também tem perigo!'
-            : '🐸 Caught by the Predator Frog!');
-          syncMandala3dHud();
-        }
-      } else {
-        mandalaFrogPredator.active = false;
-      }
           ctx.lineTo(basePts[sn].x, basePts[sn].y);
           ctx.lineTo(topPts[sn].x, topPts[sn].y);
           ctx.lineTo(topPts[si].x, topPts[si].y);
@@ -12009,8 +12162,14 @@
           loadWaimiriLabyrinthLevel(nextWinLv, true);
           return;
         }
-        if (ev.key === ' ') {
+        if (ev.key === ' ' || lk === 'h') {
           ev.preventDefault(); ev.stopPropagation();
+          if (!ev.repeat) toggleJamaxiHoverMode();
+          return;
+        }
+        if (lk === 'm') {
+          ev.preventDefault(); ev.stopPropagation();
+          if (!ev.repeat) toggleLabMapExpanded();
           return;
         }
         // Cancel any queued mini-map path when manual WASD/Arrows are pressed, and let WebGL drive the 3D Ant directly!

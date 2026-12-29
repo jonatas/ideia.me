@@ -3916,16 +3916,16 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
 .pg-labyrinth-panel {
   --lab-accent: #fbbf24;
   --lab-accent-2: #2dd4bf;
-  --lab-surface: rgba(11, 18, 30, 0.72);
+  --lab-surface: rgba(11, 18, 30, 0.76);
   --lab-border: rgba(251, 191, 36, 0.56);
   position: absolute;
   right: max(0.75rem, env(safe-area-inset-right, 0px));
   top: 50%;
   transform: translateY(-50%);
   z-index: 49;
-  width: min(268px, 46vw);
-  max-height: min(84vh, 660px);
-  padding: 0.65rem 0.72rem;
+  width: min(396px, 50vw);
+  max-height: min(88vh, 720px);
+  padding: 0.68rem 0.78rem;
   border-radius: 20px;
   border: 1.5px solid var(--lab-border);
   background: var(--lab-surface);
@@ -3937,7 +3937,13 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
   gap: 0.45rem;
   color: #f8fafc;
   pointer-events: auto;
-  transition: border-color 0.35s ease, background 0.35s ease;
+  transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, background 0.35s ease;
+}
+
+.pg-labyrinth-panel.is-map-expanded,
+.pg-labyrinth-panel.is-map-hovered {
+  width: min(680px, 84vw);
+  background: rgba(9, 15, 26, 0.90);
 }
 
 .pg-labyrinth-panel[data-phase="2"] {
@@ -4034,22 +4040,28 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(7, 10, 17, 0.76);
-  border: 1px solid rgba(148, 163, 184, 0.26);
+  background: rgba(7, 10, 17, 0.80);
+  border: 1px solid rgba(148, 163, 184, 0.32);
   border-radius: 12px;
-  padding: 0.3rem;
+  padding: 0.35rem;
   overflow: hidden;
-  min-height: 92px;
+  min-height: 128px;
 }
 
 .pg-lab-canvas {
   display: block;
   width: 100%;
-  max-height: 155px;
+  max-height: 215px;
   height: auto;
   border-radius: 6px;
-  cursor: pointer;
+  cursor: crosshair;
   touch-action: none;
+  transition: max-height 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pg-labyrinth-panel.is-map-expanded .pg-lab-canvas,
+.pg-labyrinth-panel.is-map-hovered .pg-lab-canvas {
+  max-height: 325px;
 }
 
 .pg-lab-footer {
@@ -4060,10 +4072,17 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
   gap: 0.45rem;
 }
 
+.pg-labyrinth-panel .pg-pill[aria-pressed="true"] {
+  border-color: var(--lab-accent) !important;
+  background: rgba(251, 191, 36, 0.24) !important;
+  color: #fef08a !important;
+}
+
 .pg-lab-hint {
   font-size: 0.76rem;
-  color: #e2e8f0;
+  color: #f8fafc;
   font-weight: 600;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.80);
 }
 
 .pg-lab-dpad {

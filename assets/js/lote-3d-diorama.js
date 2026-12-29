@@ -1502,6 +1502,82 @@
   }
 
   /**
+   * Pure wheel/trackpad scroll -> WASD-equivalent locomotion impulse state machine.
+   * Ensures scroll navigation respects ALL walls & physics and animates Walk -> Run smoothly (never frozen teleport!).
+   */
+  function createScrollWalkState() {
+    return {
+      remainingSec: 0,
+      dir: 0,
+      intensity: 0,
+      streak: 0,
+      lastWheelMs: -99999
+    };
+  }
+
+  function resetScrollWalkImpulse(scrollState) {
+    if (!scrollState) return scrollState;
+    scrollState.remainingSec = 0;
+    scrollState.dir = 0;
+    scrollState.intensity = 0;
+    scrollState.streak = 0;
+    scrollState.lastWheelMs = -99999;
+    return scrollState;
+  }
+
+  function queueScrollWalkImpulse(scrollState, clampedDy, ctrlBoost, nowMs) {
+    var st = scrollState || createScrollWalkState();
+    var dy = Number(clampedDy) || 0;
+    if (Math.abs(dy) < 0.05) return st;
+    var now = Number.isFinite(Number(nowMs)) ? Number(nowMs) : 0;
+    var dir = dy < 0 ? 1 : -1;
+    var mag = clamp(Math.abs(dy) / 28, 0.25, 1.0);
+    var gapMs = now - (Number.isFinite(st.lastWheelMs) ? st.lastWheelMs : -99999);
+    if (st.dir !== 0 && st.dir !== dir) {
+      st.streak = 0;
+      st.remainingSec = 0.16;
+    } else if (gapMs >= 0 && gapMs <= 220) {
+      st.streak = Math.min(1.0, st.streak + 0.18 + mag * 0.08);
+      st.remainingSec = clamp(Math.max(st.remainingSec, 0.16) + 0.055 + mag * 0.045, 0.18, 0.34);
+    } else {
+      st.streak = 0;
+      st.remainingSec = clamp(0.15 + mag * 0.07, 0.16, 0.24);
+    }
+    st.dir = dir;
+    st.lastWheelMs = now;
+    st.intensity = clamp(Math.max(mag * 0.68, st.streak) + (ctrlBoost ? 0.38 : 0), 0.35, 1.0);
+    return st;
+  }
+
+  function stepScrollWalkImpulse(scrollState, dtSec) {
+    if (!scrollState || scrollState.remainingSec <= 0 || scrollState.dir === 0) {
+      if (scrollState && scrollState.intensity > 0) {
+        scrollState.intensity = 0;
+        scrollState.streak = 0;
+        scrollState.dir = 0;
+      }
+      return { forward: 0, intensity: 0, sprint: false, active: false };
+    }
+    var dt = Math.max(0, Math.min(0.1, Number(dtSec) || 0));
+    scrollState.remainingSec = Math.max(0, scrollState.remainingSec - dt);
+    var fade = scrollState.remainingSec < 0.08 ? clamp(scrollState.remainingSec / 0.08, 0, 1) : 1;
+    var activeIntensity = clamp(scrollState.intensity * fade, 0, 1);
+    var forward = scrollState.dir * clamp(activeIntensity, 0.35, 1.0);
+    var sprint = Boolean(scrollState.dir > 0 && activeIntensity >= 0.72);
+    if (scrollState.remainingSec <= 0) {
+      scrollState.dir = 0;
+      scrollState.intensity = 0;
+      scrollState.streak = 0;
+    }
+    return {
+      forward: scrollState.remainingSec > 0 ? forward : 0,
+      intensity: activeIntensity,
+      sprint: sprint,
+      active: scrollState.remainingSec > 0
+    };
+  }
+
+  /**
    * Pure double-tap W (or ArrowUp) sprint state machine (<= 340 ms tap window, hold second tap to keep running).
    */
   function updateDoubleTapSprint(tapState, eventType, code, nowMs, isRepeat) {
@@ -5652,6 +5728,7 @@
         { id: 'pad-l3', labelPt: 'Pedra do Canal Lateral II', x: -351.8, z: -66.8, r: 1.45, y: -18.68 },
         { id: 'pad-l4', labelPt: 'Mirante do Véu Duplo', x: -357.5, z: -76.5, r: 1.65, y: -18.55 },
         // Dry shoreline rock at Poço Inferior (Photo 3 framing — safe spawn outside deep water!)
+        { id: 'pad-v0', labelPt: 'Pedra do Poço Inferior', x: -380.4, z: -88.2, r: 1.65, y: -25.12 },
         { id: 'pad-v1', labelPt: 'Pedra da Margem · Véu Duplo', x: -377.4, z: -93.8, r: 2.05, y: -25.02 },
         { id: 'pad-c1', labelPt: 'Pedra Solitária do Canal Lateral', x: -369.8, z: -69.2, r: 1.38, y: -24.65 }
       ],
@@ -5728,7 +5805,6 @@
     for (var pi = 0; pi < pads.length; pi++) {
       var pp = pads[pi];
       var pnx = (x - pp.x) / (pp.r * 0.90), pnz = (z - pp.z) / (pp.r * 0.86);
-        { id: 'pad-v0', labelPt: 'Pedra do Poço Inferior', x: -380.4, z: -88.2, r: 1.65, y: -25.12 },
       if (pnx * pnx + pnz * pnz <= 1.0 || Math.hypot(x - pp.x, z - pp.z) <= pp.r) {
         take(pp.id, 'pad', pp.y);
       }
@@ -18519,6 +18595,7 @@
     };
     var explorerJumpAnim = { airBlend: 0, windupSec: 0, windupVy: 0, landPulse: 0, stretchPulse: 0, stepDownDip: 0, hopCooldown: 0 };
     var sprintTapState = { active: false, lastWDownMs: -99999, wHeld: false, upHeld: false };
+    var scrollMoveState = createScrollWalkState();
     var hoverCapeState = { active: false, energy: 1.0, maxDurationSec: 3.6, rechargeRate: 0.9, glideBlend: 0, wavePhase: 0, swoopEnergy: 0 };
     var flightPhys = {
       vx: 0, vy: 0, vz: 0,
@@ -18849,6 +18926,14 @@
       antCol: 1,
       steps: 0,
       reachedFlag: false,
+      hoverActive: false,
+      hoverHeightM: 2.75,
+      panOffsetX: 0,
+      panOffsetZ: 0,
+      hoverFocusX: 64.0,
+      hoverFocusZ: 30.0,
+      hoverCell: null,
+      hoverPathCells: null,
       triBuf: null,
       triVertCount: 0,
       lineBuf: null,
@@ -20738,12 +20823,21 @@
         if (jamaxiRealm.active && !lens) {
           var jmFy = jamaxiRealm.floorY;
           var jmMode = jamaxiRealm.camMode || 'follow-top';
-          if (jmMode === 'full-top') {
-            var jmSpanW = jamaxiRealm.cols * jamaxiRealm.cellSizeM;
-            var jmSpanD = jamaxiRealm.rows * jamaxiRealm.cellSizeM;
+          var jmSpanW = jamaxiRealm.cols * jamaxiRealm.cellSizeM;
+          var jmSpanD = jamaxiRealm.rows * jamaxiRealm.cellSizeM;
+          if (jamaxiRealm.hoverActive) {
+            var hvH = clamp(Math.max(jamaxiRealm.hoverHeightM, 7.6), 2.0, 18.5);
+            var hvFx = clamp(jamaxiRealm.hoverFocusX + jamaxiRealm.panOffsetX, jamaxiRealm.centerX - jmSpanW * 0.52, jamaxiRealm.centerX + jmSpanW * 0.52);
+            var hvFz = clamp(jamaxiRealm.hoverFocusZ + jamaxiRealm.panOffsetZ, jamaxiRealm.centerZ - jmSpanD * 0.52, jamaxiRealm.centerZ + jmSpanD * 0.52);
+            eye = [hvFx, jmFy + hvH, hvFz + hvH * 0.30];
+            target = [hvFx, jmFy + 0.04, hvFz - 0.08];
+            nearPlane = 0.10;
+          } else if (jmMode === 'full-top') {
             var jmFullH = Math.max(jmSpanW / Math.max(0.75, aspect), jmSpanD * 1.18) * 0.62 + 2.2;
-            eye = [jamaxiRealm.centerX, jmFy + jmFullH, jamaxiRealm.centerZ + jmFullH * 0.32];
-            target = [jamaxiRealm.centerX, jmFy + 0.04, jamaxiRealm.centerZ - 0.12];
+            var ftX = clamp(jamaxiRealm.centerX + jamaxiRealm.panOffsetX, jamaxiRealm.centerX - jmSpanW * 0.45, jamaxiRealm.centerX + jmSpanW * 0.45);
+            var ftZ = clamp(jamaxiRealm.centerZ + jamaxiRealm.panOffsetZ, jamaxiRealm.centerZ - jmSpanD * 0.45, jamaxiRealm.centerZ + jmSpanD * 0.45);
+            eye = [ftX, jmFy + jmFullH, ftZ + jmFullH * 0.32];
+            target = [ftX, jmFy + 0.04, ftZ - 0.12];
             nearPlane = 0.12;
           } else if (jmMode === 'ant-chase') {
             var jmYaw = walkState.yawRad;
@@ -20757,9 +20851,12 @@
             target = [eye[0] + Math.sin(walkState.yawRad) * jmCp, eye[1] + Math.sin(jmP), eye[2] - Math.cos(walkState.yawRad) * jmCp];
             nearPlane = 0.02;
           } else {
-            // 'follow-top' (default): crisp elevated 3D view tracking the 6-legged Ant across the extruded woven corridors!
-            eye = [walkState.x, jmFy + 2.75, walkState.z + 1.32];
-            target = [walkState.x, jmFy + 0.05, walkState.z - 0.10];
+            // 'follow-top' (default): crisp elevated 3D view tracking the 6-legged Ant (+ smooth wheel zoom & drag pan!)
+            var flwH = clamp(jamaxiRealm.hoverHeightM || 2.75, 1.15, 17.5);
+            var flwX = clamp(walkState.x + jamaxiRealm.panOffsetX, jamaxiRealm.centerX - jmSpanW * 0.55, jamaxiRealm.centerX + jmSpanW * 0.55);
+            var flwZ = clamp(walkState.z + jamaxiRealm.panOffsetZ, jamaxiRealm.centerZ - jmSpanD * 0.55, jamaxiRealm.centerZ + jmSpanD * 0.55);
+            eye = [flwX, jmFy + flwH, flwZ + flwH * 0.44];
+            target = [flwX, jmFy + 0.05, flwZ - 0.10];
             nearPlane = 0.08;
           }
         } else if (thirdPersonMode && arenaConfinement && arenaConfinement.elevatedTop3d && !lens) {
@@ -20935,7 +21032,25 @@
       if (cameraMode !== 'walk' && !isIsoWalk) return;
       lastStepDtSec = Math.max(0.004, Math.min(0.08, dtSec));
       if (jamaxiRealm.active) {
-        var jTopCam = (jamaxiRealm.camMode === 'follow-top' || jamaxiRealm.camMode === 'full-top');
+        if (jamaxiRealm.hoverActive && pointerLocal && hudCanvas) {
+          var hCw = Math.max(320, hudCanvas.clientWidth || 1280);
+          var hCh = Math.max(240, hudCanvas.clientHeight || 720);
+          // Map pointer across the active 3D viewport (accounting for the right-side Pattern Radar dock) across the entire woven piece!
+          var usableW = Math.max(260, hCw - 360);
+          var uNorm = clamp(pointerLocal.sx / usableW, 0, 1);
+          var vNorm = clamp((pointerLocal.sy - 48) / Math.max(180, hCh - 96), 0, 1);
+          var spW = jamaxiRealm.cols * jamaxiRealm.cellSizeM;
+          var spD = jamaxiRealm.rows * jamaxiRealm.cellSizeM;
+          var wantHx = jamaxiRealm.originX + uNorm * spW;
+          var wantHz = jamaxiRealm.originZ + vNorm * spD;
+          var hLerp = Math.min(1, dtSec * 8.5);
+          if (Math.hypot(wantHx - jamaxiRealm.hoverFocusX, wantHz - jamaxiRealm.hoverFocusZ) > 0.004) {
+            jamaxiRealm.hoverFocusX += (wantHx - jamaxiRealm.hoverFocusX) * hLerp;
+            jamaxiRealm.hoverFocusZ += (wantHz - jamaxiRealm.hoverFocusZ) * hLerp;
+            sceneChanged = true;
+          }
+        }
+        var jTopCam = (jamaxiRealm.hoverActive || jamaxiRealm.camMode === 'follow-top' || jamaxiRealm.camMode === 'full-top');
         var jSpeed = ((pressedKeys.ShiftLeft || pressedKeys.ShiftRight) ? 2.15 : 1.38);
         var jMoveX = 0, jMoveZ = 0;
         if (jTopCam) {
@@ -20973,6 +21088,11 @@
         creatureJumpY = 0;
         creatureJumpVy = 0;
         if (jMoving) {
+          if (!jamaxiRealm.hoverActive && (Math.abs(jamaxiRealm.panOffsetX) > 0.005 || Math.abs(jamaxiRealm.panOffsetZ) > 0.005)) {
+            var pDecay = Math.exp(-6.5 * dtSec);
+            jamaxiRealm.panOffsetX *= pDecay;
+            jamaxiRealm.panOffsetZ *= pDecay;
+          }
           creatureWalkPhase += dtSec * 1.45;
           var prevCellKey = jamaxiRealm.antRow + ':' + jamaxiRealm.antCol;
           var slid = slideJamaxiAntOnGrid(jamaxiRealm, walkState.x, walkState.z, walkState.x + jMoveX, walkState.z + jMoveZ);
@@ -20993,9 +21113,11 @@
         return;
       }
       if (kayakState.active) {
-        var kFwd = (pressedKeys.KeyW || pressedKeys.ArrowUp ? 1 : 0) - (pressedKeys.KeyS || pressedKeys.ArrowDown ? 1 : 0) + virtualMove.forward;
+        var scrollKayak = stepScrollWalkImpulse(scrollMoveState, dtSec);
+        var kKeyFwd = (pressedKeys.KeyW || pressedKeys.ArrowUp ? 1 : 0) - (pressedKeys.KeyS || pressedKeys.ArrowDown ? 1 : 0) + virtualMove.forward;
+        var kFwd = kKeyFwd !== 0 ? kKeyFwd : scrollKayak.forward;
         var kTurn = (pressedKeys.KeyD || pressedKeys.ArrowRight ? 1 : 0) - (pressedKeys.KeyA || pressedKeys.ArrowLeft ? 1 : 0) + virtualMove.turn;
-        var kBoost = (pressedKeys.ShiftLeft || pressedKeys.ShiftRight) ? 1.65 : 1.0;
+        var kBoost = (pressedKeys.ShiftLeft || pressedKeys.ShiftRight || scrollKayak.sprint) ? 1.65 : 1.0;
         if (kTurn !== 0) {
           kayakState.yawRad += kTurn * 1.45 * dtSec;
           sceneChanged = true;
@@ -21042,7 +21164,9 @@
         }
         return;
       }
-      var fwd = (pressedKeys.KeyW || pressedKeys.ArrowUp ? 1 : 0) - (pressedKeys.KeyS || pressedKeys.ArrowDown ? 1 : 0) + virtualMove.forward;
+      var scrollDrive = stepScrollWalkImpulse(scrollMoveState, dtSec);
+      var keyFwd = (pressedKeys.KeyW || pressedKeys.ArrowUp ? 1 : 0) - (pressedKeys.KeyS || pressedKeys.ArrowDown ? 1 : 0) + virtualMove.forward;
+      var fwd = keyFwd !== 0 ? keyFwd : scrollDrive.forward;
       var str = (pressedKeys.KeyD || (isIsoWalk && pressedKeys.ArrowRight) ? 1 : 0) - (pressedKeys.KeyA || (isIsoWalk && pressedKeys.ArrowLeft) ? 1 : 0) + virtualMove.strafe;
       var turn = isIsoWalk ? virtualMove.turn : ((pressedKeys.ArrowRight ? 1 : 0) - (pressedKeys.ArrowLeft ? 1 : 0) + virtualMove.turn);
       var moving = !!(turn || fwd || str);
@@ -21096,8 +21220,11 @@
       var holdingSpace = Boolean(pressedKeys.Space || creatureVertInput > 0);
       var holdingShift = Boolean(pressedKeys.ShiftLeft || pressedKeys.ShiftRight || creatureVertInput < 0);
       var doubleWSprint = Boolean(sprintTapState.active && fwd > 0);
-      var isSprintNow = Boolean((holdingShift || doubleWSprint) && fwd >= 0 && moving && !(creatureProfile && (creatureProfile.canFly || creatureProfile.canClimb)));
-      var targetRunB = (creatureProfile && creatureProfile.id === 'explorer' && isSprintNow && creatureJumpY <= 0.05) ? 1.0 : 0.0;
+      var scrollSprint = Boolean(scrollDrive.sprint && keyFwd === 0);
+      var isSprintNow = Boolean((holdingShift || doubleWSprint || scrollSprint) && fwd >= 0 && moving && !(creatureProfile && (creatureProfile.canFly || creatureProfile.canClimb)));
+      var targetRunB = (creatureProfile && creatureProfile.id === 'explorer' && isSprintNow && creatureJumpY <= 0.05)
+        ? (scrollSprint && !holdingShift && !doubleWSprint ? clamp((scrollDrive.intensity - 0.62) / 0.38, 0.45, 1.0) : 1.0)
+        : 0.0;
       explorerRunBlend += (targetRunB - explorerRunBlend) * Math.min(1, dtSec * (targetRunB > explorerRunBlend ? 8.0 : 6.5));
       if (explorerRunBlend < 0.008 && targetRunB === 0) explorerRunBlend = 0;
       if (moving && creatureProfile) {
@@ -21494,6 +21621,53 @@
       if (jamaxiRealm.active) {
         if (talksLink) talksLink.hidden = true;
         onProximityDetail(null, null);
+        // Project 3D live reachable hover-path ribbon & hovered white cell highlight directly onto the woven 3D floor!
+        var jCs = jamaxiRealm.cellSizeM;
+        var jOx = jamaxiRealm.originX, jOz = jamaxiRealm.originZ, jFy = jamaxiRealm.floorY + 0.012;
+        if (Array.isArray(jamaxiRealm.hoverPathCells) && jamaxiRealm.hoverPathCells.length > 1) {
+          ctx2d.save();
+          ctx2d.strokeStyle = 'rgba(45, 212, 191, 0.88)';
+          ctx2d.lineWidth = 3.2;
+          ctx2d.lineCap = 'round';
+          ctx2d.lineJoin = 'round';
+          ctx2d.shadowColor = 'rgba(16, 185, 129, 0.7)';
+          ctx2d.shadowBlur = 8;
+          ctx2d.beginPath();
+          var started3dPath = false;
+          for (var hpI = 0; hpI < jamaxiRealm.hoverPathCells.length; hpI++) {
+            var hpC = jamaxiRealm.hoverPathCells[hpI];
+            var prHp = projectWorldToScreen(viewProj, jOx + (hpC.c + 0.5) * jCs, jFy, jOz + (hpC.r + 0.5) * jCs, cssW, cssH);
+            if (prHp && prHp.visible) {
+              if (!started3dPath) { ctx2d.moveTo(prHp.x, prHp.y); started3dPath = true; }
+              else ctx2d.lineTo(prHp.x, prHp.y);
+            }
+          }
+          if (started3dPath) ctx2d.stroke();
+          ctx2d.restore();
+        }
+        if (jamaxiRealm.hoverCell) {
+          var hcR = jamaxiRealm.hoverCell.r, hcC = jamaxiRealm.hoverCell.c;
+          var isWalkableHov = jamaxiRealm.grid && jamaxiRealm.grid[hcR] && jamaxiRealm.grid[hcR][hcC] === 0;
+          var c00 = projectWorldToScreen(viewProj, jOx + hcC * jCs, jFy, jOz + hcR * jCs, cssW, cssH);
+          var c10 = projectWorldToScreen(viewProj, jOx + (hcC + 1) * jCs, jFy, jOz + hcR * jCs, cssW, cssH);
+          var c11 = projectWorldToScreen(viewProj, jOx + (hcC + 1) * jCs, jFy, jOz + (hcR + 1) * jCs, cssW, cssH);
+          var c01 = projectWorldToScreen(viewProj, jOx + hcC * jCs, jFy, jOz + (hcR + 1) * jCs, cssW, cssH);
+          if (c00 && c10 && c11 && c01 && c00.visible && c11.visible) {
+            ctx2d.save();
+            ctx2d.beginPath();
+            ctx2d.moveTo(c00.x, c00.y);
+            ctx2d.lineTo(c10.x, c10.y);
+            ctx2d.lineTo(c11.x, c11.y);
+            ctx2d.lineTo(c01.x, c01.y);
+            ctx2d.closePath();
+            ctx2d.fillStyle = isWalkableHov ? 'rgba(251, 191, 36, 0.28)' : 'rgba(248, 113, 113, 0.16)';
+            ctx2d.fill();
+            ctx2d.strokeStyle = isWalkableHov ? '#fde047' : 'rgba(248, 113, 113, 0.55)';
+            ctx2d.lineWidth = 2.0;
+            ctx2d.stroke();
+            ctx2d.restore();
+          }
+        }
         ctx2d.restore();
         return;
       }
@@ -22054,6 +22228,7 @@
         var rgTooFar = Boolean(rgTarget0 && !routeGuideState.manualEscape && Math.hypot(rgTarget0.x - walkState.x, rgTarget0.z - walkState.z) > 65.0);
         if (arenaConfinement !== null || rgTooFar || (!routeGuideState.pinned && animationTime > routeGuideState.expiresAtSec)) {
           routeGuideState.active = false;
+          routeGuideState.pinned = false;
         } else {
           if (!routeGuideState.manualEscape) {
             var rgLive = computeRouteArrowGuide(walkState.x, walkState.z, null);
@@ -22228,7 +22403,6 @@
               ctx2d.stroke();
               ctx2d.fillStyle = '#fef08a';
               ctx2d.textAlign = 'center';
-          routeGuideState.pinned = false;
               ctx2d.textBaseline = 'middle';
               ctx2d.fillText(edgeTxt, eX + eW * 0.5, eY + 14, eW - 14);
               ctx2d.textAlign = 'start';
@@ -22694,6 +22868,31 @@
         }
       }
       if (!dragInfo || dragInfo.pointerId !== e.pointerId) {
+        if (jamaxiRealm.active) {
+          var hitJ = raycastClientToGround(e.clientX, e.clientY, jamaxiRealm.floorY);
+          var nextCell = null;
+          if (hitJ) {
+            var hCol = Math.floor((hitJ.x - jamaxiRealm.originX) / jamaxiRealm.cellSizeM);
+            var hRow = Math.floor((hitJ.z - jamaxiRealm.originZ) / jamaxiRealm.cellSizeM);
+            if (hRow >= 0 && hRow < jamaxiRealm.rows && hCol >= 0 && hCol < jamaxiRealm.cols) {
+              nextCell = { r: hRow, c: hCol };
+            }
+          }
+          var prevCell = jamaxiRealm.hoverCell;
+          var changedCell = (!prevCell && nextCell) || (prevCell && !nextCell) ||
+            (prevCell && nextCell && (prevCell.r !== nextCell.r || prevCell.c !== nextCell.c));
+          if (changedCell) {
+            jamaxiRealm.hoverCell = nextCell;
+            sceneChanged = true;
+            if (typeof window !== 'undefined' && window.dispatchEvent) {
+              window.dispatchEvent(new CustomEvent('paraiso:jamaxi-3d-hover', { detail: nextCell }));
+            }
+          }
+          var isWalkCell = Boolean(nextCell && jamaxiRealm.grid && jamaxiRealm.grid[nextCell.r] && jamaxiRealm.grid[nextCell.r][nextCell.c] === 0);
+          hudCanvas.style.cursor = isWalkCell ? 'pointer' : 'grab';
+          if (jamaxiRealm.hoverActive) sceneChanged = true;
+          return;
+        }
         var hit = pickProjectedItemAtClientPoint(e.clientX, e.clientY);
         var nextHov = hit ? hit.target : null;
         if (nextHov && !isSamePickTarget(hoveredTarget, nextHov)) {
@@ -22734,8 +22933,19 @@
       }
 
       if (cameraMode === 'walk') {
-        walkState.yawRad += dx * 0.0045;
-        walkState.pitchRad = clamp(walkState.pitchRad - dy * 0.0038, -1.48, 1.48);
+        if (jamaxiRealm.active && (jamaxiRealm.hoverActive || jamaxiRealm.camMode === 'follow-top' || jamaxiRealm.camMode === 'full-top')) {
+          var jSpanW = jamaxiRealm.cols * jamaxiRealm.cellSizeM;
+          var jSpanD = jamaxiRealm.rows * jamaxiRealm.cellSizeM;
+          var effH = jamaxiRealm.hoverActive
+            ? Math.max(jamaxiRealm.hoverHeightM, 7.6)
+            : (jamaxiRealm.camMode === 'full-top' ? 9.5 : (jamaxiRealm.hoverHeightM || 2.75));
+          var mPerPx = (effH * 1.45) / Math.max(320, hudCanvas.clientHeight || 640);
+          jamaxiRealm.panOffsetX = clamp(jamaxiRealm.panOffsetX - dx * mPerPx, -jSpanW * 0.55, jSpanW * 0.55);
+          jamaxiRealm.panOffsetZ = clamp(jamaxiRealm.panOffsetZ - dy * mPerPx, -jSpanD * 0.55, jSpanD * 0.55);
+        } else {
+          walkState.yawRad += dx * 0.0045;
+          walkState.pitchRad = clamp(walkState.pitchRad - dy * 0.0038, -1.48, 1.48);
+        }
       } else if (e.shiftKey || dragInfo.button === 2) {
         // Orbit isometric angle
         isoState.yawRad -= dx * 0.0065;
@@ -22996,6 +23206,18 @@
         return;
       }
       if (!wasMoved) {
+        if (jamaxiRealm.active) {
+          var hitJClick = raycastClientToGround(e.clientX, e.clientY, jamaxiRealm.floorY);
+          if (hitJClick) {
+            var cCol = Math.floor((hitJClick.x - jamaxiRealm.originX) / jamaxiRealm.cellSizeM);
+            var cRow = Math.floor((hitJClick.z - jamaxiRealm.originZ) / jamaxiRealm.cellSizeM);
+            if (cRow >= 0 && cRow < jamaxiRealm.rows && cCol >= 0 && cCol < jamaxiRealm.cols &&
+                typeof window !== 'undefined' && window.dispatchEvent) {
+              window.dispatchEvent(new CustomEvent('paraiso:jamaxi-3d-cell-click', { detail: { r: cRow, c: cCol } }));
+              return;
+            }
+          }
+        }
         if (tryStarPuzzleClick(e.clientX, e.clientY)) return;
         if (tryAtelieInteractiveClick(e.clientX, e.clientY)) return;
         var picked = pressedTarget || pickAtClientPoint(e.clientX, e.clientY);
@@ -23051,6 +23273,12 @@
         // Lock mouse wheel so player doesn't accidentally zoom/scroll outside the active Mandala Arena!
         return;
       }
+      if (jamaxiRealm.active) {
+        // Smoothly zoom camera elevation above the 3D woven Waimiri Atroari tapestry (from close 1.15m Ant view to 17.5m full-piece view!)
+        jamaxiRealm.hoverHeightM = clamp((jamaxiRealm.hoverHeightM || 2.75) * Math.exp(clampedDy * 0.0045), 1.15, 17.5);
+        sceneChanged = true;
+        return;
+      }
       var isIsoWalk = (cameraMode === 'isometric' && isoWalkMode && !kayakState.active);
       if (cameraMode === 'isometric' && !isIsoWalk) {
         var zoomRate = e.ctrlKey ? 0.0032 : 0.0014;
@@ -23061,9 +23289,9 @@
           isoState.orthoHalfH = clamp(isoState.orthoHalfH * Math.exp(clampedDy * zoomRate), ISO_ZOOM_LIMITS.min, ISO_ZOOM_LIMITS.max);
         }
       } else {
-        var sinY = Math.sin(walkState.yawRad), cosY = Math.cos(walkState.yawRad);
-        var stepM = -clampedDy * (e.ctrlKey ? 0.020 : 0.011);
-        applyWalkerMove(walkState.x + sinY * stepM, walkState.z - cosY * stepM);
+        // Route wheel/trackpad scroll through the exact same WASD/Arrow locomotion, wall-collision & walk/run animation pipeline!
+        queueScrollWalkImpulse(scrollMoveState, clampedDy, Boolean(e.ctrlKey), performance.now());
+        sceneChanged = true;
       }
     }, { passive: false });
 
@@ -23230,6 +23458,7 @@
     function resetInput() {
       pressedKeys = {};
       updateDoubleTapSprint(sprintTapState, 'reset', 'KeyW', performance.now(), false);
+      resetScrollWalkImpulse(scrollMoveState);
       virtualMove.forward = virtualMove.strafe = virtualMove.turn = 0;
       activeTouches = {};
       dragInfo = null;
@@ -23258,6 +23487,7 @@
         virtualMove.forward = 0;
         virtualMove.strafe = 0;
         virtualMove.turn = 0;
+        resetScrollWalkImpulse(scrollMoveState);
         if (rafId) {
           window.cancelAnimationFrame(rafId);
           rafId = 0;
@@ -23268,6 +23498,7 @@
       },
       setMode: function (mode) {
         closeLens();
+        resetScrollWalkImpulse(scrollMoveState);
         inspectedId = '';
         cameraMode = mode === 'walk' ? 'walk' : 'isometric';
         resetInput();
@@ -23398,6 +23629,11 @@
           return t.type === 'bio' && t.id === inspectedId && t.bodyY !== undefined;
         });
         if (live) { nx = live.x; nz = live.z; }
+        if (routeGuideState.active && routeGuideState.nextTarget && Math.hypot(routeGuideState.nextTarget.x - nx, routeGuideState.nextTarget.z - nz) > 12.0) {
+          routeGuideState.active = false;
+          routeGuideState.pinned = false;
+          routeGuideState.manualEscape = false;
+        }
         isoState.targetX = nx;
         isoState.targetZ = nz;
         if (zoomHalfH) {
@@ -23629,11 +23865,6 @@
           'red-jacket': true,
           builder: true,
           'helmet-stripes': true,
-        if (routeGuideState.active && routeGuideState.nextTarget && Math.hypot(routeGuideState.nextTarget.x - nx, routeGuideState.nextTarget.z - nz) > 12.0) {
-          routeGuideState.active = false;
-          routeGuideState.pinned = false;
-          routeGuideState.manualEscape = false;
-        }
           stargazer: true
         };
         explorerOutfit = valid[outfitId] ? outfitId : 'bear-jacket';
@@ -24419,6 +24650,10 @@
         return { x: wx, y: computeTerrainElevation(wx, wz) + 0.94, z: wz, distM: Math.hypot(walkState.x - wx, walkState.z - wz) };
       },
       setArenaConfinement: function (cfg) {
+        // Clear any leftover Salto/PCH/lot route arrows whenever entering OR leaving Mandala Arena!
+        routeGuideState.active = false;
+        routeGuideState.pinned = false;
+        routeGuideState.manualEscape = false;
         if (cfg && Number.isFinite(Number(cfg.x)) && Number.isFinite(Number(cfg.z))) {
           arenaConfinement = {
             x: Number(cfg.x),
@@ -24489,6 +24724,11 @@
           jamaxiRealm.active = false;
           jamaxiRealm.grid = null;
           jamaxiRealm.hintCells = null;
+          jamaxiRealm.hoverCell = null;
+          jamaxiRealm.hoverPathCells = null;
+          jamaxiRealm.hoverActive = false;
+          jamaxiRealm.panOffsetX = 0;
+          jamaxiRealm.panOffsetZ = 0;
           jamaxiRealm.reachedFlag = false;
           if (wasActive && jamaxiRealm.prevCameraMode) {
             cameraMode = jamaxiRealm.prevCameraMode;
@@ -24525,8 +24765,18 @@
         jamaxiRealm.antCol = jamaxiRealm.start.c;
         jamaxiRealm.steps = 0;
         jamaxiRealm.reachedFlag = false;
+        jamaxiRealm.hoverCell = null;
+        jamaxiRealm.hoverPathCells = null;
+        jamaxiRealm.panOffsetX = 0;
+        jamaxiRealm.panOffsetZ = 0;
+        if (!cfg.keepHoverState) {
+          jamaxiRealm.hoverActive = false;
+          jamaxiRealm.hoverHeightM = 2.75;
+        }
         walkState.x = jamaxiRealm.originX + (jamaxiRealm.antCol + 0.5) * jamaxiRealm.cellSizeM;
         walkState.z = jamaxiRealm.originZ + (jamaxiRealm.antRow + 0.5) * jamaxiRealm.cellSizeM;
+        jamaxiRealm.hoverFocusX = jamaxiRealm.centerX;
+        jamaxiRealm.hoverFocusZ = jamaxiRealm.centerZ;
         walkState.yawRad = Math.PI * 0.5; // Facing East (+X) toward the woven corridors & bottom-right Flag!
         walkState.pitchRad = -0.10;
         playerBodyYaw = walkState.yawRad;
@@ -24548,11 +24798,42 @@
         var allowed = ['follow-top', 'full-top', 'ant-chase', 'ant-1p'];
         var nextM = allowed.indexOf(mode) >= 0 ? mode : 'follow-top';
         jamaxiRealm.camMode = nextM;
+        jamaxiRealm.panOffsetX = 0;
+        jamaxiRealm.panOffsetZ = 0;
+        if (nextM === 'ant-chase' || nextM === 'ant-1p') {
+          jamaxiRealm.hoverActive = false;
+        }
         if (jamaxiRealm.active) {
           thirdPersonMode = (nextM !== 'ant-1p');
           sceneChanged = true;
         }
         return nextM;
+      },
+      setJamaxiHoverMode: function (activeFlag) {
+        var nextH = typeof activeFlag === 'boolean' ? activeFlag : !jamaxiRealm.hoverActive;
+        jamaxiRealm.hoverActive = nextH;
+        jamaxiRealm.panOffsetX = 0;
+        jamaxiRealm.panOffsetZ = 0;
+        if (nextH) {
+          jamaxiRealm.hoverFocusX = walkState.x;
+          jamaxiRealm.hoverFocusZ = walkState.z;
+          thirdPersonMode = true;
+        } else {
+          thirdPersonMode = (jamaxiRealm.camMode !== 'ant-1p');
+        }
+        sceneChanged = true;
+        return nextH;
+      },
+      setJamaxiHoverInspect: function (info) {
+        if (!jamaxiRealm.active) return false;
+        jamaxiRealm.hoverCell = (info && Number.isFinite(info.r) && Number.isFinite(info.c))
+          ? { r: info.r, c: info.c }
+          : null;
+        jamaxiRealm.hoverPathCells = (info && Array.isArray(info.path) && info.path.length > 1)
+          ? info.path
+          : null;
+        sceneChanged = true;
+        return true;
       },
       setJamaxiAntGridCell: function (r, c) {
         if (!jamaxiRealm.active || !jamaxiRealm.grid) return null;
@@ -24585,6 +24866,8 @@
           active: true,
           level: jamaxiRealm.level,
           camMode: jamaxiRealm.camMode,
+          hoverActive: jamaxiRealm.hoverActive,
+          hoverHeightM: jamaxiRealm.hoverHeightM,
           row: jamaxiRealm.antRow,
           col: jamaxiRealm.antCol,
           steps: jamaxiRealm.steps,
@@ -24650,10 +24933,6 @@
       },
       getPoraoHatchWorldPos: function () {
         return getPoraoHatchWorldPosInfo();
-        // Clear any leftover Salto/PCH/lot route arrows whenever entering OR leaving Mandala Arena!
-        routeGuideState.active = false;
-        routeGuideState.pinned = false;
-        routeGuideState.manualEscape = false;
       },
       startWelcomeWalk: function () {
         cameraMode = 'walk';
@@ -24822,6 +25101,10 @@
     computeTrailSegmentYaw: computeTrailSegmentYaw,
     classifyStepTransition: classifyStepTransition,
     updateDoubleTapSprint: updateDoubleTapSprint,
+    createScrollWalkState: createScrollWalkState,
+    resetScrollWalkImpulse: resetScrollWalkImpulse,
+    queueScrollWalkImpulse: queueScrollWalkImpulse,
+    stepScrollWalkImpulse: stepScrollWalkImpulse,
     stepHoverCapePhysics: stepHoverCapePhysics,
     stepFlightDynamics: stepFlightDynamics,
     computeObstacleBounce: computeObstacleBounce,

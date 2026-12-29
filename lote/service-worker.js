@@ -6,8 +6,8 @@ const cacheName = 'ideia-lote-v153';
 const page = '/lote/index.html';
 const core = [
   '/assets/css/lote-catalog.css?v=5', '/assets/js/lote-catalog.js?v=5',
-  '/assets/css/lote-boot-loader.css?v=2', '/assets/js/lote-boot-loader.js?v=2',
-  '/assets/css/lote-game.css?v=47', '/assets/js/lote-bio-edu.js?v=3', '/assets/js/lote-motion.js?v=5', '/assets/js/weaving-patterns.js?v=1', '/assets/js/lote-game.js?v=64',
+  '/assets/css/lote-boot-loader.css?v=3', '/assets/js/lote-boot-loader.js?v=3',
+  '/assets/css/lote-game.css?v=48', '/assets/js/lote-bio-edu.js?v=3', '/assets/js/lote-motion.js?v=5', '/assets/js/weaving-patterns.js?v=1', '/assets/js/lote-game.js?v=64',
   '/js/yoga-poses.js?v=1', '/js/breathe-configs.js?v=1',
   '/talks.html', '/assets/css/talks.css', '/assets/js/talks.js',
   page, '/lote/mesh-worker.js', '/assets/js/lote-wildlife.js?v=6',
