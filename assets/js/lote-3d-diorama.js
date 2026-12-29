@@ -113,12 +113,13 @@
     { id: 'orchard-west', label: 'Pomar & Estrada', x: 75.0, z: 25.5, yawDeg: 62, pitchDeg: 2, floorLevel: 0 },
     { id: 'casinha-kayak-trail', label: 'Escada & Trilha S → Caiaque', icon: 'bi-signpost-split', x: 74.62, z: 4.45, yawDeg: -8, pitchDeg: -14, floorLevel: 0 },
     { id: 'lake-kayak-dock', label: 'Cais & Caiaque no Lago', icon: 'bi-water', x: 56.0, z: -26.8, yawDeg: 0, pitchDeg: -10, floorLevel: 0 },
-    { id: 'dam-spillway', label: 'Barragem & Vertedouro', icon: 'bi-building', x: -203.4, z: -72.2, yawDeg: -128, pitchDeg: -14, floorLevel: 0 },
-    { id: 'dam-rock-apron', label: 'Lajeado Além da Barragem', icon: 'bi-layers', x: -236.0, z: -87.0, yawDeg: 90, pitchDeg: -6, floorLevel: 0 },
+    { id: 'dam-spillway', label: 'Barragem & Vertedouro', icon: 'bi-building', x: -204.2, z: -67.8, yawDeg: -118, pitchDeg: -14, floorLevel: 0 },
+    { id: 'dam-rock-apron', label: 'Lajeado Além da Barragem', icon: 'bi-layers', x: -236.5, z: -87.0, yawDeg: 90, pitchDeg: -5, floorLevel: 0 },
     { id: 'salto-marmitas', label: 'Salto das Marmitas (Cach. 1)', icon: 'bi-droplet-half', x: -301.0, z: -87.5, yawDeg: -92, pitchDeg: -10, floorLevel: 0 },
-    { id: 'salto-lagoa', label: 'Lagoa do Salto & Fenda (Cach. 2)', icon: 'bi-water', x: -350.5, z: -74.5, yawDeg: 24, pitchDeg: -10, floorLevel: 0 },
-    { id: 'salto-veu-duplo', label: 'Salto Principal · Véu Duplo (Cach. 3)', icon: 'bi-stars', x: -377.4, z: -93.8, yawDeg: 80, pitchDeg: 8, floorLevel: 0 },
-    { id: 'salto-ofuro', label: 'Mirante do Ofurô & Monólito', icon: 'bi-gem', x: -380.4, z: -91.8, yawDeg: 108, pitchDeg: -24, floorLevel: 0 }
+    { id: 'salto-lagoa', label: 'Lagoa do Salto & Fenda (Cach. 2)', icon: 'bi-water', x: -350.2, z: -73.8, yawDeg: 18, pitchDeg: -12, floorLevel: 0 },
+    { id: 'salto-veu-duplo', label: 'Salto Principal · Véu Duplo (Cach. 3)', icon: 'bi-stars', x: -375.8, z: -94.0, yawDeg: 82, pitchDeg: 5, floorLevel: 0 },
+    { id: 'salto-ofuro', label: 'Mirante do Ofurô & Monólito', icon: 'bi-gem', x: -380.4, z: -91.8, yawDeg: 108, pitchDeg: -24, floorLevel: 0 },
+    { id: 'salto-subida', label: 'Subida do Saltão (Escalada)', icon: 'bi-signpost-2', x: -370.6, z: -77.6, yawDeg: 78, pitchDeg: 12, floorLevel: 0 }
   ];
 
   // Exact Estrada Leste centerline polyline in meters (from lote.html line 3408, extended to SE corner)
@@ -2435,6 +2436,78 @@
       }
     }
 
+    // J) Unified Salto do Rio das Flores & Marmitas 3D Solids (cliffs, monolith, boulders, slabs, canyon trees & bounds!)
+    if (WATER_WORLD_TOPOLOGY && WATER_WORLD_TOPOLOGY.salto && x <= -285.0 && x >= -392.0 && z >= -120.0 && z <= -52.0) {
+      var slPhys = WATER_WORLD_TOPOLOGY.salto;
+      var slBounds = slPhys.bounds;
+      if (slBounds && x < slBounds.xMax && footWorldY < -4.0) {
+        if (x < slBounds.xMin + r) { x = slBounds.xMin + r; recordHit(1, 0, 0, 'wall', 0.38); }
+        if (z < slBounds.zMin + r) { z = slBounds.zMin + r; recordHit(0, 0, 1, 'wall', 0.38); }
+        if (z > slBounds.zMax - r) { z = slBounds.zMax - r; recordHit(0, 0, -1, 'wall', 0.38); }
+      }
+      var maxRockStep = o.canClimb ? 0.85 : (o.species === 'explorer' && o.allowRimHop ? 0.52 : 0.44);
+      // Solid 3D basalt stacks (2 iterative passes prevent corner push-out into an adjacent cliff; 1.06x matches lower-layer flare!)
+      var slStacks = slPhys.rockStacks || [];
+      for (var passS = 0; passS < 2; passS++) {
+        for (var ssi = 0; ssi < slStacks.length; ssi++) {
+          var sk = slStacks[ssi];
+          if (!sk.solid) continue;
+          if (footWorldY >= sk.topY - (sk.walkable ? maxRockStep : 0.02)) continue;
+          if (footWorldY + actorHeightM <= sk.yBase) continue;
+          var radScale = (sk.kind === 'cliff' || sk.kind === 'monolith' || !sk.walkable) ? 1.06 : 1.00;
+          var erxS = Math.max(0.25, sk.rx * radScale + r);
+          var erzS = Math.max(0.25, sk.rz * radScale + r);
+          var dxs = x - sk.x, dzs = z - sk.z;
+          var qs = Math.hypot(dxs / erxS, dzs / erzS);
+          if (qs < 1.0) {
+            if (qs < 1e-4) {
+              dxs = prevX - sk.x; dzs = prevZ - sk.z;
+              qs = Math.hypot(dxs / erxS, dzs / erzS) || 1.0;
+            }
+            x = sk.x + (dxs / qs);
+            z = sk.z + (dzs / qs);
+            recordHit((dxs / (erxS * erxS)), 0, (dzs / (erzS * erzS)), 'wall', 0.44);
+          }
+        }
+      }
+      // Solid waterfall-gap cliff barriers (prevents walking behind waterfall curtains into hollow rock gaps!)
+      var slBarriers = slPhys.cliffBarriers || [];
+      for (var cbi = 0; cbi < slBarriers.length; cbi++) {
+        var cb = slBarriers[cbi];
+        if (footWorldY >= cb.topY - 0.08 || footWorldY + actorHeightM <= cb.yBase) continue;
+        pushObb(cb.x, cb.z, cb.sx * 0.5, cb.sz * 0.5, 0, 'wall', 0.44);
+      }
+      // Solid vertical cliff faces of the 3 main stepped rock slabs (Marmitas / Intermediário / Lagoa)
+      var slSlabs = slPhys.rockSlabs || [];
+      for (var sli = 0; sli < slSlabs.length; sli++) {
+        var sb = slSlabs[sli];
+        if (footWorldY >= sb.topY - maxRockStep || footWorldY + actorHeightM <= sb.yBase) continue;
+        pushObb(sb.x, sb.z, sb.sx * 0.5, sb.sz * 0.5, 0, 'wall', 0.42);
+      }
+      // Solid parkour pad sides (allow stepping onto/jumping over smoothly, block walking straight through tall pads)
+      var slPads = slPhys.parkourPads || [];
+      for (var spi = 0; spi < slPads.length; spi++) {
+        var sp = slPads[spi];
+        if (Math.abs(x - sp.x) > sp.r + r + 0.5 || Math.abs(z - sp.z) > sp.r + r + 0.5) continue;
+        if (footWorldY >= sp.y - maxRockStep || footWorldY + actorHeightM <= sp.y - 0.90) continue;
+        pushCircle(sp.x, sp.z, sp.r * 0.94, 'rock', 0.40);
+      }
+      // V-gorge Atlantic Forest canyon trees (trunks + 3D springy leafy crowns!)
+      var slTrees = slPhys.canyonTrees || [];
+      for (var sti = 0; sti < slTrees.length; sti++) {
+        var tr = slTrees[sti];
+        if (Math.abs(x - tr.x) > tr.r + 1.2 || Math.abs(z - tr.z) > tr.r + 1.2) continue;
+        var trTrunk = clamp(0.20 + tr.h * 0.015, 0.22, 0.42);
+        if (footWorldY < tr.y + tr.h * 0.58 && footWorldY + actorHeightM > tr.y - 2.2) {
+          pushCircle(tr.x, tr.z, trTrunk, 'tree-trunk', 0.48);
+        }
+        if (isAirActor || footWorldY > tr.y + 0.5) {
+          var tcMid = tr.y + tr.h * 0.64;
+          pushEllipsoid3D(tr.x, tcMid, tr.z, tr.r * 0.78, tr.r * 0.62, tr.r * 0.78, actorMidY, 'tree-canopy', 0.66);
+        }
+      }
+    }
+
     // Soft actor separation (e.g. Player Kid vs autonomous Maya standing side-by-side mirroring yoga)
     if (o.otherActors && Array.isArray(o.otherActors)) {
       for (var oi = 0; oi < o.otherActors.length; oi++) {
@@ -2877,6 +2950,19 @@
         var ang = (Math.atan2(hz - 22.55, hx - 66.00) * 180 / Math.PI + 360) % 360;
         return Math.abs(((ang - 28.0 + 540) % 360) - 180) <= 13.0;
       }));
+    }
+
+    // 7) Salto Basalt Monolith & Canyon Cliff Walls (prevents 3rd-person camera swinging behind solid cliffs!)
+    if (fl === 0 && WATER_WORLD_TOPOLOGY && WATER_WORLD_TOPOLOGY.salto && minX <= -288.0 && maxX >= -388.0) {
+      var slCamStacks = WATER_WORLD_TOPOLOGY.salto.rockStacks || [];
+      for (var scI = 0; scI < slCamStacks.length; scI++) {
+        var stk = slCamStacks[scI];
+        if (!stk.solid || stk.h < 2.2) continue;
+        if (Math.min(ay, ey) >= stk.topY - 0.15) continue;
+        var stkR = Math.min(stk.rx, stk.rz) * 0.85;
+        if (maxX < stk.x - stk.rx || minX > stk.x + stk.rx || maxZ < stk.z - stk.rz || minZ > stk.z + stk.rz) continue;
+        takeT(rayCircleWalls2D(stk.x, stk.z, stkR));
+      }
     }
 
     var tClip = 1.0;
@@ -5012,12 +5098,19 @@
           return Math.round((chanFloor - 0.55) * 100) / 100;
         }
         var dBank = z > zSD ? (z - zSD) : (zND - z);
-        var rimTarget = x < -265 ? (chanFloor + 12.0 + 4.5 * Math.sin(x * 0.04 + z * 0.03)) : lerp(2.2, 13.5, smoothstep(0, 65, dBank));
+        var canyonMix = smoothstep(-262, -290, x);
+        // Salto do Rio das Flores gorge rises ~50-58 m above the river/waterfall floors on BOTH forested walls!
+        var southSeamFade = z > zSD ? smoothstep(0, -24, z) : 1.0;
+        var gorgeRidgeWave = 5.4 * Math.sin(x * 0.045 + z * 0.032) + 2.8 * Math.cos(x * 0.092 - z * 0.061);
+        var gorgeClimb = Math.pow(smoothstep(0, 42, dBank), 0.72);
+        var gorgeHeight = lerp(chanFloor + 12.0, chanFloor + 53.5 + gorgeRidgeWave, gorgeClimb * southSeamFade);
+        var damWingTarget = lerp(2.2, 13.5, smoothstep(0, 65, dBank));
+        var rimTarget = lerp(damWingTarget, gorgeHeight, canyonMix);
         if (x < -205 && z > zSD && dBank < 26 && x > -275) {
           // Flat bright green pasture behind the South side of the dam (frame_006!)
           rimTarget = lerp(chanFloor + 3.2, chanFloor + 5.4, smoothstep(6, 26, dBank));
         }
-        var bankY = lerp(chanFloor + 0.6, rimTarget, smoothstep(0, 18, dBank));
+        var bankY = lerp(chanFloor + 0.6, rimTarget, smoothstep(0, canyonMix > 0.25 ? 12 : 18, dBank));
         if (x >= -205 && z > zSD) {
           var tRep = smoothstep(0, zSD, z);
           bankY = lerp(edgeY, yRiver, Math.pow(tRep, 0.88));
@@ -5090,6 +5183,21 @@
    * Reforestation planted ~2008 (age 18 in 2026); h18/d18 calibrated directly to Dec-2026 DJI Mini 5 Pro
    * drone frames beside Casa A-Frame & dam embankments, growing dynamically with state.growthYear!
    */
+  var PCH_SALTO_DAS_FLORES_INFO = {
+    name: 'PCH Salto das Flores',
+    ceg: 'PCH.PH.SC.028831-4.01',
+    operator: 'Central Hidrelétrica Salto das Flores S.A.',
+    cnpj: '05.330.489/0001-83',
+    river: 'Rio das Flores (bacia do Rio Peperi-Guaçu)',
+    municipality: 'Paraíso – SC',
+    installedCapacityMW: 6.70,
+    regime: 'Fio d\'água (run-of-river · PROINFA)',
+    commercialOperation: '2011-10',
+    damHeightM: 20,
+    reservoirLengthKm: 6,
+    appReserveWidthM: 30,
+    biome: 'Floresta Estacional Decidual (Mata Atlântica)'
+  };
   var RESERVE_APP_PLANTED_YEAR = 2008;
   var RESERVE_APP_SPECIES = [
     // Band 1 — Aluvial / Waterline (0–10 m)
@@ -5224,6 +5332,72 @@
     return stems;
   })();
 
+  // Shared organic leafy forest tree generator: curved trunk + splayed boughs + inner shadow core + cutout leaf-card sprays (uNature)!
+  function addLeafyForestCrown(mb, tx, ty, tz, rad, h, seed, opts) {
+    var o = opts || {};
+    var bark = o.bark || [0.27, 0.20, 0.14, 1.0];
+    var cD = o.dark || [0.11, 0.25, 0.10, 1.0];
+    var cB = o.bright || [0.22, 0.42, 0.15, 1.0];
+    var leafType = o.leafType || 'broad';
+    var trunkR = o.trunkR || clamp(0.11 + h * 0.015, 0.12, 0.34);
+    var sprayCount = o.sprays || (mb.mobile ? 3 : 4);
+    var tint = o.tint || 0;
+    var leanX = (seed - 0.5) * 0.65;
+    var leanZ = (((seed * 7.13) % 1) - 0.5) * 0.65;
+    var cTopY = ty + h * (o.crownStart || 0.56);
+    var cy = ty + h * (o.crownCenter || 0.72);
+    var flatY = o.flatY || 0.68;
+
+    // 2-segment slightly organic trunk anchored cleanly below slope surface (deep drop option for overhanging canyon trees!)
+    var baseDrop = o.trunkDrop || 2.4;
+    var midX = tx + leanX * 0.42, midY = lerp(ty, cTopY, 0.52), midZ = tz + leanZ * 0.42;
+    mb.addBranch([tx, ty - baseDrop, tz], [midX, midY, midZ], trunkR, trunkR * 0.76, 5, bark);
+    mb.addBranch([midX, midY, midZ], [tx + leanX, cTopY, tz + leanZ], trunkR * 0.76, trunkR * 0.44, 4, bark);
+
+    // Extra central cutout leaf-card burst replaces solid dark octahedron core (zero black chunks when looking straight up from canyon floor!)
+    if (!o.skipCore) {
+      nature.addSprays(mb, o.altLeafType || leafType, [tx + leanX, cy - rad * 0.04, tz + leanZ],
+        [rad * 0.80, Math.max(0.6, rad * flatY * 0.72), rad * 0.80], seed * 4.9 + 1.3, seed + 0.43, tint, -0.14);
+    }
+
+    // Splayed secondary boughs + feathered cutout leaf-card sprays (nature.addSprays -> matFlag=4 uNature!)
+    for (var bi = 0; bi < sprayCount; bi++) {
+      var ba = (bi / sprayCount) * Math.PI * 2 + seed * 5.7;
+      var reach = rad * (o.spread || 0.52) * (0.78 + hashString01('lfb-' + seed + '-' + bi) * 0.42);
+      var bx = tx + leanX + Math.cos(ba) * reach;
+      var bz = tz + leanZ + Math.sin(ba) * reach;
+      var by = cy + (bi % 2 === 0 ? rad * 0.16 : -rad * 0.06) + (hashString01('lfy-' + seed + '-' + bi) - 0.45) * rad * 0.24;
+      mb.addBranch([tx + leanX, cTopY - 0.15, tz + leanZ], [bx, by - rad * 0.14, bz], trunkR * 0.34, trunkR * 0.14, 3, bark);
+      var sr = rad * (0.64 + (bi === 0 ? 0.12 : 0));
+      var sy = Math.max(0.55, sr * flatY);
+      nature.addSprays(mb, (bi % 3 === 2 && o.altLeafType) ? o.altLeafType : leafType,
+        [bx, by, bz], [sr, sy, sr], ba, seed + bi * 0.19, tint, (bi % 2 === 0) ? 0.08 : -0.10);
+    }
+    // Sunlit crown apex spray
+    nature.addSprays(mb, leafType, [tx + leanX, cy + rad * flatY * 0.32, tz + leanZ],
+      [rad * 0.78, Math.max(0.6, rad * flatY * 0.62), rad * 0.78], seed * 6.28, seed + 0.71, tint, 0.18);
+  }
+
+  // Iconic Southern Brazil Araucária angustifolia ridge silhouette (candelabra tiers w/ cutout needle sprays)
+  function addCanyonAraucaria(mb, tx, ty, tz, rad, h, seed) {
+    var bark = [0.28, 0.21, 0.16, 1.0];
+    var topY = ty + h * 0.92;
+    var trunkR = clamp(0.18 + h * 0.012, 0.20, 0.38);
+    mb.addBranch([tx, ty - 2.6, tz], [tx, topY, tz], trunkR, trunkR * 0.42, 5, bark);
+    for (var tier = 0; tier < 2; tier++) {
+      var tY = ty + h * (tier === 0 ? 0.76 : 0.92);
+      var tR = rad * (tier === 0 ? 0.85 : 1.05);
+      var arms = tier === 0 ? 4 : 5;
+      for (var ai = 0; ai < arms; ai++) {
+        var aa = (ai / arms) * Math.PI * 2 + seed * 4.5 + tier * 0.6;
+        var ax = tx + Math.cos(aa) * tR, az = tz + Math.sin(aa) * tR;
+        var ay = tY + (tier === 0 ? 0.45 : 0.85);
+        mb.addBranch([tx, tY - 0.35, tz], [ax, ay, az], 0.09, 0.04, 3, bark);
+        nature.addSprays(mb, 'araucaria', [ax, ay + 0.32, az], [tR * 0.48, 0.78, tR * 0.48], aa, seed + ai * 0.17 + tier * 0.4, 0, 0.28);
+      }
+    }
+  }
+
   function addReserveSpeciesTree(mb, stem, growthYear) {
     var sp = stem.spec;
     var onto = computeReserveTreeOntogeny(sp, growthYear, stem.vig);
@@ -5240,20 +5414,24 @@
       var topY = ty + h * 0.88;
       mb.addBranch([tx, ty - 2.0, tz], [tx + swayX * 0.5, ty + h * 0.44, tz + swayZ * 0.5], trunkR * 0.85, trunkR * 0.65, 5, bark);
       mb.addBranch([tx + swayX * 0.5, ty + h * 0.44, tz + swayZ * 0.5], [tx + swayX, topY, tz + swayZ], trunkR * 0.65, trunkR * 0.48, 5, bark);
-      var fronds = 6;
+      var fronds = 7;
       for (var f = 0; f < fronds; f++) {
         var fa = (f / fronds) * Math.PI * 2 + s * 3.1;
-        var fx = tx + swayX + Math.cos(fa) * rad * 0.92;
-        var fz = tz + swayZ + Math.sin(fa) * rad * 0.92;
-        mb.addTri([tx + swayX, topY + 0.15, tz + swayZ],
-          [tx + swayX + Math.cos(fa + 0.28) * rad * 0.46, topY + rad * 0.22, tz + swayZ + Math.sin(fa + 0.28) * rad * 0.46],
-          [fx, topY - rad * 0.26, fz], (f % 2 === 0 ? cB : cD), 0);
+        var fx = tx + swayX + Math.cos(fa) * rad * 0.96;
+        var fz = tz + swayZ + Math.sin(fa) * rad * 0.96;
+        mb.addTri([tx + swayX, topY + 0.18, tz + swayZ],
+          [tx + swayX + Math.cos(fa + 0.28) * rad * 0.48, topY + rad * 0.28, tz + swayZ + Math.sin(fa + 0.28) * rad * 0.48],
+          [fx, topY - rad * 0.28, fz], (f % 2 === 0 ? cB : cD), 0);
+        mb.addTri([tx + swayX, topY + 0.18, tz + swayZ],
+          [fx, topY - rad * 0.28, fz],
+          [tx + swayX + Math.cos(fa - 0.26) * rad * 0.46, topY + rad * 0.24, tz + swayZ + Math.sin(fa - 0.26) * rad * 0.46],
+          (f % 2 === 0 ? cD : cB), 0);
       }
       return;
     }
 
     if (sp.arch === 'umbrella-candelabra') {
-      // Embaúba (Cecropia pachystachya): tall straight pale trunk + open candelabra whorls + wide silvery leaf discs!
+      // Embaúba (Cecropia pachystachya): tall straight pale trunk + open candelabra whorls + wide leafy sprays!
       var cTop = ty + h * 0.72;
       mb.addBranch([tx, ty - 2.0, tz], [tx, cTop, tz], trunkR * 0.85, trunkR * 0.52, 4, bark);
       for (var br = 0; br < 3; br++) {
@@ -5261,46 +5439,55 @@
         var bx = tx + Math.cos(ba) * rad * 0.68, bz = tz + Math.sin(ba) * rad * 0.68;
         var by = ty + h * (0.86 + (br % 2) * 0.06);
         mb.addBranch([tx, cTop, tz], [bx, by, bz], trunkR * 0.40, trunkR * 0.22, 3, bark);
-        mb.addLowPolySphere(bx, by + 0.12, bz, rad * 0.56, rad * 0.22, rad * 0.56, 2, 6, br === 0 ? cB : cD, 0);
+        nature.addSprays(mb, 'broad', [bx, by + 0.18, bz], [rad * 0.64, Math.max(0.45, rad * 0.36), rad * 0.64], ba, s + br * 0.21, 0, 0.24);
       }
       return;
     }
 
     if (sp.arch === 'broad-umbrella') {
-      // Canafístula / Angico-vermelho / Ingá-feijão: wide flat-topped layered horizontal crown!
-      var uTop = ty + h * 0.68;
-      mb.addBranch([tx, ty - 2.0, tz], [tx, uTop, tz], trunkR, trunkR * 0.55, 4, bark);
-      mb.addLowPolySphere(tx, ty + h * 0.78, tz, rad * 0.98, Math.max(0.5, rad * 0.34), rad * 0.98, 3, 7, cD, 0);
-      mb.addLowPolySphere(tx + rad * 0.34 * Math.cos(s * 6.0), ty + h * 0.86, tz + rad * 0.34 * Math.sin(s * 6.0), rad * 0.70, Math.max(0.4, rad * 0.26), rad * 0.70, 2, 6, (stem.showAccent && sp.accent) ? sp.accent : cB, 0);
+      // Canafístula / Angico-vermelho / Ingá-feijão: wide flat-topped layered horizontal leafy crown!
+      addLeafyForestCrown(mb, tx, ty, tz, rad, h, s, {
+        bark: bark, dark: cD, bright: (stem.showAccent && sp.accent) ? sp.accent : cB,
+        trunkR: trunkR, leafType: 'pinnate', altLeafType: 'guava',
+        crownStart: 0.62, crownCenter: 0.78, flatY: 0.44, spread: 0.58,
+        sprays: mb.mobile ? 3 : 4, tint: (stem.showAccent && sp.accent) ? 0.16 : 0.02
+      });
       return;
     }
 
     if (sp.arch === 'drooping') {
-      // Branquilho (Sebastiania commersoniana): dense elongated crown with drooping riparian side clusters!
-      mb.addBranch([tx, ty - 2.0, tz], [tx, ty + h * 0.62, tz], trunkR * 0.82, trunkR * 0.40, 4, bark);
-      mb.addLowPolySphere(tx, ty + h * 0.68, tz, rad * 0.78, h * 0.28, rad * 0.78, 3, 6, cD, 0);
-      mb.addLowPolySphere(tx + rad * 0.44 * Math.cos(s * 5.3), ty + h * 0.54, tz + rad * 0.44 * Math.sin(s * 5.3), rad * 0.56, h * 0.22, rad * 0.56, 2, 5, cB, 0);
+      // Branquilho (Sebastiania commersoniana): dense elongated crown with drooping riparian leafy sprays!
+      addLeafyForestCrown(mb, tx, ty, tz, rad * 0.88, h, s, {
+        bark: bark, dark: cD, bright: cB,
+        trunkR: trunkR * 0.84, leafType: 'mango', altLeafType: 'myrtle',
+        crownStart: 0.52, crownCenter: 0.68, flatY: 0.76, spread: 0.48,
+        sprays: mb.mobile ? 3 : 4, tint: 0.0
+      });
       return;
     }
 
     if (sp.arch === 'tiered-accent') {
-      // Ipê-roxo / Aroeira-vermelha: slightly sinuous trunk + airy tiered clusters w/ seasonal blooms or berries!
-      var tMid = ty + h * 0.58;
-      mb.addBranch([tx, ty - 2.0, tz], [tx + (s - 0.5) * 0.4, tMid, tz], trunkR * 0.9, trunkR * 0.48, 4, bark);
-      var colTop = (stem.showAccent && sp.accent) ? sp.accent : cB;
-      mb.addLowPolySphere(tx + (s - 0.5) * 0.4, ty + h * 0.72, tz, rad * 0.82, rad * 0.48, rad * 0.82, 3, 6, colTop, 0);
-      mb.addLowPolySphere(tx - rad * 0.38 * Math.sin(s * 4.8), ty + h * 0.60, tz + rad * 0.36 * Math.cos(s * 4.8), rad * 0.62, rad * 0.40, rad * 0.62, 2, 5, cD, 0);
+      // Ipê-roxo / Aroeira-vermelha: slightly sinuous trunk + airy leafy tiers w/ seasonal accent!
+      addLeafyForestCrown(mb, tx, ty, tz, rad * 0.92, h, s, {
+        bark: bark, dark: cD, bright: (stem.showAccent && sp.accent) ? sp.accent : cB,
+        trunkR: trunkR * 0.90, leafType: 'pinnate', altLeafType: 'pitanga',
+        crownStart: 0.56, crownCenter: 0.72, flatY: 0.62, spread: 0.52,
+        sprays: mb.mobile ? 3 : 4, tint: (stem.showAccent && sp.accent) ? 0.22 : 0.03
+      });
       return;
     }
 
     // Default: layered-dome (Cedro-rosa / Grápia / Açoita-cavalo / Guabiroba)
-    mb.addBranch([tx, ty - 2.0, tz], [tx, ty + h * 0.62, tz], trunkR, trunkR * 0.50, 4, bark);
-    mb.addLowPolySphere(tx, ty + h * 0.74, tz, rad * 0.88, Math.max(0.6, h * 0.24), rad * 0.88, 3, 7, cD, 0);
-    mb.addLowPolySphere(tx + rad * 0.32 * Math.cos(s * 6.2), ty + h * 0.86, tz + rad * 0.32 * Math.sin(s * 6.2), rad * 0.62, Math.max(0.45, h * 0.16), rad * 0.62, 2, 6, (stem.showAccent && sp.accent) ? sp.accent : cB, 0);
+    addLeafyForestCrown(mb, tx, ty, tz, rad, h, s, {
+      bark: bark, dark: cD, bright: (stem.showAccent && sp.accent) ? sp.accent : cB,
+      trunkR: trunkR, leafType: 'broad', altLeafType: 'myrtle',
+      crownStart: 0.56, crownCenter: 0.74, flatY: 0.64, spread: 0.52,
+      sprays: mb.mobile ? 3 : 4, tint: (stem.showAccent && sp.accent) ? 0.14 : 0.0
+    });
   }
 
   var WATER_WORLD_TOPOLOGY = {
-    surveyDate: '2026-12-25',
+    surveyDate: '2026-12-28',
     riparianReserveM: 30,
     kayakDock: { x: 56.0, z: -28.0, y: -3.52, waterY: -3.80 },
     // S-shaped stepped trail descending from the left (West) side of Casinha (walkway #9 end: 74.62, 4.25)
@@ -5341,13 +5528,103 @@
       ],
       sideChannel: { xStart: -342.0, xEnd: -362.0, zOffset: 15.5, waterY: -19.20 },
       grutaAlcove: { x: -360.5, z: -99.5, y: -23.5 },
-      // Deadly potholes ("caldeirões mortais") on Lajeado das Marmitas — stepping or descending into one respawns safely!
+      // Single source of truth for ALL Salto & Marmitas 3D solid rocks, cliff walls, monoliths, water slide, potholes & trees.
+      // Drives BOTH WebGL mesh generation AND unified physics (elevation, 3D collision/bounce, camera ray-clipping, water/hazards)!
+      bounds: { xMin: -384.5, xMax: -290.0, zMin: -108.0, zMax: -60.0 },
+      rockSlabs: [
+        { id: 'slab-marmitas', x: -300.5, z: -89.0, sx: 21.0, sz: 25.0, yBase: -14.8, h: 5.05, topY: -9.75, color: 'rust' },
+        { id: 'slab-intermediario', x: -323.5, z: -89.0, sx: 20.0, sz: 24.0, yBase: -19.2, h: 4.35, topY: -14.85, color: 'blackWet' },
+        { id: 'slab-lagoa', x: -345.0, z: -89.5, sx: 19.0, sz: 21.0, yBase: -25.4, h: 6.10, topY: -19.30, color: 'ochre' }
+      ],
+      // Solid cliff walls sealing the waterfall chutes so players can NEVER slip behind curtains or inside rock corners!
+      cliffBarriers: [
+        { id: 'wall-marmitas-chute', x: -312.4, z: -89.0, sx: 2.8, sz: 18.5, yBase: -15.4, topY: -9.90 },
+        { id: 'wall-fenda-chute', x: -334.6, z: -89.0, sx: 2.6, sz: 18.0, yBase: -19.8, topY: -15.00 },
+        { id: 'wall-veu-chute', x: -356.6, z: -90.5, sx: 4.0, sz: 20.0, yBase: -26.0, topY: -19.35 },
+        // Outer North & South canyon gorge containment walls behind cliffs
+        { id: 'wall-gorge-north', x: -342.0, z: -107.2, sx: 92.0, sz: 4.0, yBase: -28.0, topY: -8.0 },
+        { id: 'wall-gorge-south', x: -342.0, z: -61.8, sx: 92.0, sz: 4.0, yBase: -28.0, topY: -11.0 }
+      ],
+      rockStacks: [
+        // Cachoeira 1 — Salto das Marmitas flanking buttresses & wet black fractured splash apron
+        { id: 'marm-buttress-n', kind: 'cliff', x: -313.4, z: -79.4, yBase: -14.8, h: 5.8, topY: -9.00, rx: 5.6, rz: 6.4, layers: 4, seed: 0.14, color: 'lichen', walkable: true, solid: true },
+        { id: 'marm-buttress-s', kind: 'cliff', x: -313.4, z: -98.8, yBase: -14.8, h: 6.1, topY: -8.70, rx: 6.2, rz: 6.6, layers: 4, seed: 0.62, color: 'ochre', walkable: true, solid: true },
+        { id: 'marm-apron-1', kind: 'boulder', x: -317.8, z: -89.2, yBase: -15.3, h: 0.76, topY: -14.54, rx: 3.8, rz: 6.2, layers: 2, seed: 0.77, color: 'blackWet', walkable: true, solid: true },
+        { id: 'marm-apron-2', kind: 'boulder', x: -320.2, z: -86.4, yBase: -15.3, h: 0.58, topY: -14.72, rx: 2.8, rz: 4.6, layers: 2, seed: 0.31, color: 'blackWet', walkable: true, solid: true },
+        // Level 2 — Poço Intermediário stepping boulders
+        { id: 'inter-boulder-1', kind: 'boulder', x: -321.5, z: -93.0, yBase: -15.0, h: 1.15, topY: -13.85, rx: 2.4, rz: 2.1, layers: 2, seed: 0.35, color: 'rust', walkable: true, solid: true },
+        { id: 'inter-boulder-2', kind: 'boulder', x: -327.0, z: -85.0, yBase: -15.0, h: 1.05, topY: -13.95, rx: 2.0, rz: 1.8, layers: 2, seed: 0.72, color: 'blackWet', walkable: true, solid: true },
+        { id: 'inter-boulder-3', kind: 'boulder', x: -329.5, z: -92.5, yBase: -15.0, h: 1.35, topY: -13.65, rx: 2.5, rz: 2.2, layers: 2, seed: 0.18, color: 'rust', walkable: true, solid: true },
+        // Cachoeira 2 — Salto da Fenda buttresses
+        { id: 'fenda-buttress-n', kind: 'cliff', x: -335.0, z: -79.8, yBase: -19.2, h: 8.2, topY: -11.00, rx: 6.4, rz: 7.0, layers: 5, seed: 0.22, color: 'ochre', walkable: true, solid: true },
+        { id: 'fenda-buttress-s', kind: 'cliff', x: -335.0, z: -98.2, yBase: -19.2, h: 8.9, topY: -10.30, rx: 6.2, rz: 7.0, layers: 5, seed: 0.88, color: 'ochre', walkable: true, solid: true },
+        // Level 3 — Lagoa Superior amphitheater cliffs, weathered outcrop, curved Véu Duplo buttresses, sun-deck & diving shelf
+        { id: 'lagoa-cliff-s1', kind: 'cliff', x: -343.0, z: -104.8, yBase: -19.6, h: 10.6, topY: -9.00, rx: 7.2, rz: 5.2, layers: 5, seed: 0.11, color: 'ochre', walkable: false, solid: true },
+        { id: 'lagoa-cliff-s2', kind: 'cliff', x: -351.8, z: -105.2, yBase: -19.6, h: 11.2, topY: -8.40, rx: 7.8, rz: 5.4, layers: 5, seed: 0.44, color: 'rust', walkable: false, solid: true },
+        { id: 'lagoa-cliff-n', kind: 'cliff', x: -342.5, z: -73.0, yBase: -19.6, h: 7.8, topY: -11.80, rx: 6.0, rz: 4.8, layers: 4, seed: 0.32, color: 'lichen', walkable: false, solid: true },
+        { id: 'lagoa-outcrop', kind: 'boulder', x: -341.0, z: -80.2, yBase: -19.6, h: 2.1, topY: -17.50, rx: 3.2, rz: 2.6, layers: 3, seed: 0.65, color: 'rust', walkable: true, solid: true },
+        { id: 'veu-buttress-s', kind: 'cliff', x: -357.2, z: -96.6, yBase: -25.6, h: 6.6, topY: -19.00, rx: 4.2, rz: 4.4, layers: 5, seed: 0.21, color: 'lichen', walkable: true, solid: true },
+        { id: 'veu-buttress-n1', kind: 'cliff', x: -357.6, z: -86.2, yBase: -25.6, h: 6.2, topY: -19.40, rx: 3.6, rz: 3.8, layers: 4, seed: 0.53, color: 'rust', walkable: true, solid: true },
+        { id: 'veu-buttress-n2', kind: 'cliff', x: -358.0, z: -82.4, yBase: -25.6, h: 6.0, topY: -19.60, rx: 3.4, rz: 3.2, layers: 4, seed: 0.84, color: 'ochre', walkable: true, solid: true },
+        { id: 'lagoa-sundeck', kind: 'shelf', x: -353.0, z: -80.2, yBase: -25.4, h: 6.38, topY: -19.02, rx: 5.6, rz: 6.8, layers: 3, seed: 0.56, color: 'rust', walkable: true, solid: true },
+        { id: 'lagoa-dive-shelf', kind: 'shelf', x: -351.0, z: -74.5, yBase: -19.5, h: 2.25, topY: -17.25, rx: 4.8, rz: 4.2, layers: 3, seed: 0.58, color: 'rust', walkable: true, solid: true },
+        // Cachoeira 3 — Véu Duplo center splitting rib & North/South canyon wall
+        { id: 'veu-center-rib', kind: 'cliff', x: -358.8, z: -91.7, yBase: -25.4, h: 6.25, topY: -19.15, rx: 1.35, rz: 0.72, layers: 4, seed: 0.41, color: 'blackWet', walkable: false, solid: true },
+        { id: 'veu-cliff-s', kind: 'cliff', x: -358.4, z: -101.6, yBase: -25.4, h: 9.8, topY: -15.60, rx: 7.2, rz: 7.8, layers: 5, seed: 0.67, color: 'lichen', walkable: false, solid: true },
+        // HERO TOWERING STRATIFIED BASALT MONOLITH ("Saltão") — recalibrated 1:1 from 2026-12-28 4K video (hi_v2_10s..jump_88s!)
+        // 8.0m mossy overhanging left spire nose + exact 8-step diagonal basalt staircase climbed by Lorenzo w/ Vanessa boost!
+        { id: 'monolith-main', kind: 'monolith', x: -363.2, z: -79.4, yBase: -25.6, h: 8.35, topY: -17.25, rx: 4.1, rz: 2.9, layers: 6, seed: 0.27, color: 'lichen', walkable: true, solid: true },
+        { id: 'monolith-toe', kind: 'monolith', x: -366.8, z: -81.0, yBase: -25.6, h: 6.40, topY: -19.20, rx: 1.8, rz: 1.4, layers: 5, seed: 0.63, color: 'ochre', walkable: true, solid: true },
+        // Subida do Saltão — Step 0 wet toe ledge (+0.35m above water) -> Boost notch -> Steps 1..7 -> Laje do Salto (6.15m jump lip!)
+        { id: 'saltao-step-0', kind: 'step', x: -369.6, z: -78.0, yBase: -25.6, h: 0.75, topY: -24.85, rx: 2.9, rz: 2.2, layers: 2, seed: 0.14, color: 'rust', walkable: true, solid: true },
+        { id: 'saltao-step-0-side', kind: 'step', x: -368.0, z: -76.0, yBase: -25.6, h: 1.30, topY: -24.30, rx: 1.5, rz: 1.3, layers: 2, seed: 0.22, color: 'lichen', walkable: true, solid: true },
+        { id: 'saltao-boost-notch', kind: 'step', x: -368.1, z: -77.1, yBase: -25.6, h: 1.55, topY: -24.05, rx: 0.92, rz: 0.85, layers: 2, seed: 0.31, color: 'ochre', walkable: true, solid: true },
+        { id: 'saltao-step-1', kind: 'step', x: -366.8, z: -77.5, yBase: -25.6, h: 2.40, topY: -23.20, rx: 1.65, rz: 1.55, layers: 3, seed: 0.38, color: 'lichen', walkable: true, solid: true },
+        { id: 'saltao-step-2', kind: 'step', x: -365.4, z: -77.1, yBase: -25.6, h: 3.00, topY: -22.60, rx: 1.55, rz: 1.50, layers: 3, seed: 0.45, color: 'rust', walkable: true, solid: true },
+        { id: 'saltao-step-3', kind: 'step', x: -363.8, z: -76.9, yBase: -25.6, h: 3.65, topY: -21.95, rx: 1.85, rz: 1.65, layers: 4, seed: 0.52, color: 'lichen', walkable: true, solid: true },
+        { id: 'saltao-step-4', kind: 'step', x: -362.0, z: -76.8, yBase: -25.6, h: 4.35, topY: -21.25, rx: 1.85, rz: 1.65, layers: 4, seed: 0.59, color: 'rust', walkable: true, solid: true },
+        { id: 'saltao-step-5', kind: 'step', x: -360.1, z: -76.9, yBase: -25.6, h: 5.10, topY: -20.50, rx: 2.15, rz: 1.95, layers: 4, seed: 0.66, color: 'ochre', walkable: true, solid: true },
+        { id: 'saltao-step-6', kind: 'step', x: -358.0, z: -77.6, yBase: -25.6, h: 5.85, topY: -19.75, rx: 2.30, rz: 2.15, layers: 5, seed: 0.73, color: 'rust', walkable: true, solid: true },
+        { id: 'saltao-step-7', kind: 'step', x: -355.8, z: -79.0, yBase: -25.6, h: 6.55, topY: -19.05, rx: 3.80, rz: 3.50, layers: 5, seed: 0.81, color: 'rust', walkable: true, solid: true },
+        { id: 'saltao-jump-lip', kind: 'shelf', x: -357.8, z: -85.6, yBase: -25.6, h: 6.55, topY: -19.05, rx: 2.25, rz: 1.85, layers: 5, seed: 0.88, color: 'rust', walkable: true, solid: true },
+        // Canal Lateral cliffs & Mirante do Ofurô & wet Ofurô shelf
+        { id: 'canal-cliff-1', kind: 'cliff', x: -362.5, z: -60.0, yBase: -25.8, h: 9.8, topY: -16.00, rx: 12.8, rz: 5.0, layers: 5, seed: 0.52, color: 'ochre', walkable: false, solid: true },
+        { id: 'canal-cliff-2', kind: 'cliff', x: -374.0, z: -62.2, yBase: -25.8, h: 9.2, topY: -16.60, rx: 9.4, rz: 4.6, layers: 5, seed: 0.89, color: 'rust', walkable: false, solid: true },
+        { id: 'mirante-ofuro', kind: 'overlook', x: -380.8, z: -92.0, yBase: -26.0, h: 5.20, topY: -20.80, rx: 2.5, rz: 2.5, layers: 3, seed: 0.71, color: 'ochre', walkable: true, solid: true },
+        { id: 'ofuro-shelf', kind: 'shelf', x: -371.0, z: -81.8, yBase: -26.8, h: 1.54, topY: -25.26, rx: 3.8, rz: 3.3, layers: 2, seed: 0.19, color: 'blackWet', walkable: true, solid: true }
+      ],
+      waterSlide: {
+        id: 'toboagua-natural',
+        xTop: -340.6, yTop: -18.75,
+        xBot: -346.2, yBot: -19.22,
+        zMin: -78.2, zMax: -74.5
+      },
+      canyonTrees: [
+        // Upstream back wall behind Véu Duplo & Lagoa Superior
+        { x: -342.0, y: -10.5, z: -109.5, r: 6.2, h: 11.5, tint: 'deep' }, { x: -350.5, y: -9.8, z: -110.2, r: 6.8, h: 12.8, tint: 'mid' },
+        { x: -359.0, y: -10.2, z: -109.8, r: 6.6, h: 12.2, tint: 'lime' }, { x: -347.5, y: -11.0, z: -115.5, r: 7.2, h: 13.5, tint: 'deep' },
+        { x: -334.0, y: -9.5, z: -108.5, r: 6.4, h: 12.0, tint: 'mid' }, { x: -324.0, y: -9.0, z: -106.5, r: 6.0, h: 11.2, tint: 'lime' },
+        { x: -313.5, y: -8.5, z: -106.8, r: 6.2, h: 11.5, tint: 'deep' }, { x: -302.0, y: -7.8, z: -106.2, r: 5.8, h: 10.8, tint: 'mid' },
+        // V-gorge ridge behind Lagoa right rim
+        { x: -343.5, y: -11.5, z: -67.8, r: 5.8, h: 11.0, tint: 'lime' }, { x: -352.0, y: -12.0, z: -64.0, r: 6.4, h: 12.2, tint: 'mid' },
+        { x: -361.0, y: -14.8, z: -56.5, r: 6.8, h: 13.0, tint: 'deep' }, { x: -371.5, y: -15.2, z: -57.2, r: 6.6, h: 12.6, tint: 'lime' },
+        { x: -335.5, y: -10.8, z: -71.5, r: 5.8, h: 11.2, tint: 'deep' }, { x: -323.5, y: -9.6, z: -71.2, r: 5.6, h: 10.8, tint: 'mid' },
+        { x: -312.5, y: -8.8, z: -71.8, r: 5.8, h: 11.0, tint: 'lime' }, { x: -301.5, y: -8.2, z: -71.5, r: 5.5, h: 10.5, tint: 'deep' },
+        // Framing Poço Inferior North wall
+        { x: -367.5, y: -16.5, z: -106.8, r: 6.5, h: 12.4, tint: 'deep' }, { x: -376.0, y: -17.2, z: -107.2, r: 7.0, h: 13.2, tint: 'mid' },
+        { x: -382.5, y: -17.5, z: -102.0, r: 6.2, h: 11.8, tint: 'lime' }, { x: -379.5, y: -16.8, z: -61.5, r: 6.4, h: 12.0, tint: 'mid' },
+        // Upper V-gorge forest backdrop right behind Véu Duplo horizon
+        { x: -328.0, y: -8.2, z: -96.5, r: 6.8, h: 12.6, tint: 'mid' }, { x: -326.0, y: -7.8, z: -87.5, r: 7.2, h: 13.2, tint: 'lime' },
+        { x: -329.0, y: -8.4, z: -79.5, r: 6.6, h: 12.4, tint: 'deep' }, { x: -338.0, y: -9.8, z: -99.5, r: 6.2, h: 11.8, tint: 'mid' },
+        { x: -339.0, y: -9.6, z: -77.8, r: 6.0, h: 11.6, tint: 'lime' }
+      ],
+      // Deadly potholes ("caldeirões mortais") on Lajeado das Marmitas — exact visual collar & abyssal ellipse bounds!
       marmitasPotholes: [
-        { id: 'pothole-m1', labelPt: 'Caldeirão Norte-Oeste das Marmitas', x: -309.5, z: -84.2, r: 1.35, hitR: 1.22, waterY: -9.56 },
-        { id: 'pothole-m2', labelPt: 'Caldeirão Fundo Sul-Oeste', x: -310.2, z: -95.0, r: 1.65, hitR: 1.48, waterY: -9.56 },
-        { id: 'pothole-m3', labelPt: 'Caldeirão Sul das Marmitas', x: -304.2, z: -97.5, r: 1.15, hitR: 1.05, waterY: -9.56 },
-        { id: 'pothole-m4', labelPt: 'Buraco Central da Garganta', x: -307.4, z: -87.4, r: 0.95, hitR: 0.85, waterY: -9.56 },
-        { id: 'pothole-m5', labelPt: 'Caldeirão da Curva das Marmitas', x: -306.0, z: -92.5, r: 1.45, hitR: 1.32, waterY: -9.56 }
+        { id: 'pothole-m1', labelPt: 'Caldeirão Norte-Oeste das Marmitas', x: -309.5, z: -84.2, r: 1.35, hitR: 1.22, waterRx: 1.16, waterRz: 1.11, collarRx: 1.92, collarRz: 1.85, collarTopY: -9.54, waterY: -9.49, warnY: -9.42 },
+        { id: 'pothole-m2', labelPt: 'Caldeirão Fundo Sul-Oeste', x: -310.2, z: -95.0, r: 1.65, hitR: 1.48, waterRx: 1.42, waterRz: 1.35, collarRx: 2.22, collarRz: 2.15, collarTopY: -9.54, waterY: -9.49, warnY: -9.42 },
+        { id: 'pothole-m3', labelPt: 'Caldeirão Sul das Marmitas', x: -304.2, z: -97.5, r: 1.15, hitR: 1.05, waterRx: 0.99, waterRz: 0.94, collarRx: 1.72, collarRz: 1.65, collarTopY: -9.54, waterY: -9.49, warnY: -9.42 },
+        { id: 'pothole-m4', labelPt: 'Buraco Central da Garganta', x: -307.4, z: -87.4, r: 0.95, hitR: 0.85, waterRx: 0.82, waterRz: 0.78, collarRx: 1.52, collarRz: 1.45, collarTopY: -9.54, waterY: -9.49, warnY: -9.42 },
+        { id: 'pothole-m5', labelPt: 'Caldeirão da Curva das Marmitas', x: -306.0, z: -92.5, r: 1.45, hitR: 1.32, waterRx: 1.25, waterRz: 1.19, collarRx: 2.02, collarRz: 1.95, collarTopY: -9.54, waterY: -9.49, warnY: -9.42 }
       ],
       parkourPads: [
         // Level 1: Lajeado das Marmitas stepping-stone route across potholes to Cachoeira 1 lip
@@ -5372,7 +5649,20 @@
       divingZones: [
         { id: 'dive-marmitas', labelPt: 'Salto das Marmitas (5,0 m)', x: -310.6, z: -88.8, r: 2.6, dropM: 5.0, poolId: 'poco-intermediario', depthM: 2.8 },
         { id: 'dive-lagoa', labelPt: 'Prancha da Lagoa do Salto (2,0 m)', x: -350.5, z: -74.5, r: 3.1, dropM: 2.0, poolId: 'lagoa-do-salto', depthM: 3.4 },
-        { id: 'dive-veu-duplo', labelPt: 'Salto Principal · Véu Duplo (8,0 m)', x: -357.5, z: -86.5, r: 2.5, dropM: 8.0, poolId: 'poco-inferior', depthM: 3.8 }
+        { id: 'dive-veu-duplo', labelPt: 'Laje do Saltão · Véu Duplo (6,2 m)', x: -357.8, z: -85.6, r: 2.5, dropM: 6.2, poolId: 'poco-inferior', depthM: 3.8 }
+      ],
+      // Single source of truth: exact step-by-step climbing route calibrated from 2026-12-28 4K video (hi_v2_10s..jump_88s!)
+      climbRoute: [
+        { id: 'saltao-step-0', labelPt: 'Base Molhada (apoio)', x: -369.6, z: -78.0, y: -24.85, deltaM: 0.35 },
+        { id: 'saltao-boost-notch', labelPt: 'Apoio de Pé · Impulso', x: -368.1, z: -77.1, y: -24.05, deltaM: 0.80 },
+        { id: 'saltao-step-1', labelPt: 'Parede do Impulso (1,65 m)', x: -366.8, z: -77.5, y: -23.20, deltaM: 0.85 },
+        { id: 'saltao-step-2', labelPt: 'Sela de Basalto', x: -365.4, z: -77.1, y: -22.60, deltaM: 0.60 },
+        { id: 'saltao-step-3', labelPt: 'Degrau sob o Musgo', x: -363.8, z: -76.9, y: -21.95, deltaM: 0.65 },
+        { id: 'saltao-step-4', labelPt: 'Rampa Diagonal', x: -362.0, z: -76.8, y: -21.25, deltaM: 0.70 },
+        { id: 'saltao-step-5', labelPt: 'Patamar Fraturado', x: -360.1, z: -76.9, y: -20.50, deltaM: 0.75 },
+        { id: 'saltao-step-6', labelPt: 'Crista da Subida', x: -358.0, z: -77.6, y: -19.75, deltaM: 0.75 },
+        { id: 'saltao-step-7', labelPt: 'Platô Superior da Lagoa', x: -355.8, z: -79.0, y: -19.05, deltaM: 0.70 },
+        { id: 'saltao-jump-lip', labelPt: 'Laje do Salto (6,2 m)', x: -357.8, z: -85.6, y: -19.05, deltaM: 0.00 }
       ]
     }
   };
@@ -5401,12 +5691,71 @@
     var holes = (WATER_WORLD_TOPOLOGY.salto && WATER_WORLD_TOPOLOGY.salto.marmitasPotholes) || [];
     for (var hi = 0; hi < holes.length; hi++) {
       var h = holes[hi];
-      var d = Math.hypot(x - h.x, z - h.z);
-      if (d <= h.hitR) {
-        return { lethal: true, kind: 'pothole', potholeId: h.id, labelPt: h.labelPt, distM: Math.round(d * 100) / 100, x: h.x, z: h.z, r: h.r };
+      // Exact visual abyssal water ellipse match (single source of truth with addPotholeRing!)
+      var rx = h.waterRx || h.hitR || (h.r * 0.86);
+      var rz = h.waterRz || h.hitR || (h.r * 0.82);
+      var nx = (x - h.x) / rx, nz = (z - h.z) / rz;
+      if (nx * nx + nz * nz <= 1.0) {
+        return { lethal: true, kind: 'pothole', potholeId: h.id, labelPt: h.labelPt, distM: Math.round(Math.hypot(x - h.x, z - h.z) * 100) / 100, x: h.x, z: h.z, r: h.r };
       }
     }
     return out;
+  }
+
+  /**
+   * Unified 3D solid rock surface evaluator for ALL Marmitas & Salto geometry.
+   * Returns highest dry walkable solid (parkour pad, water slide, pothole collar rim, or basalt stack) above any pool water.
+   */
+  function evaluateSaltoSolidAt(wx, wz) {
+    var x = Number(wx) || 0, z = Number(wz) || 0;
+    var best = null;
+    if (x < -386.0 || x > -288.0 || z < -114.0 || z > -58.0) return best;
+    var sl = WATER_WORLD_TOPOLOGY.salto;
+    function take(id, kind, topY) {
+      if (!best || topY > best.topY) best = { id: id, kind: kind, topY: topY };
+    }
+    // 1) Parkour pads (exact radius match with addStratifiedBasaltStack cap!)
+    var pads = sl.parkourPads || [];
+    for (var pi = 0; pi < pads.length; pi++) {
+      var pp = pads[pi];
+      var pnx = (x - pp.x) / (pp.r * 0.90), pnz = (z - pp.z) / (pp.r * 0.86);
+      if (pnx * pnx + pnz * pnz <= 1.0 || Math.hypot(x - pp.x, z - pp.z) <= pp.r) {
+        take(pp.id, 'pad', pp.y);
+      }
+    }
+    // 2) Natural sloped water slide (Toboágua)
+    var ws = sl.waterSlide;
+    if (ws && z >= ws.zMin && z <= ws.zMax) {
+      var xMinW = Math.min(ws.xTop, ws.xBot), xMaxW = Math.max(ws.xTop, ws.xBot);
+      if (x >= xMinW && x <= xMaxW) {
+        var wt = clamp((x - ws.xTop) / (ws.xBot - ws.xTop), 0, 1);
+        take(ws.id, 'slide', lerp(ws.yTop, ws.yBot, wt));
+      }
+    }
+    // 3) Marmitas pothole outer stone collars (strictly outside lethal abyssal water ellipse!)
+    var holes = sl.marmitasPotholes || [];
+    for (var hi = 0; hi < holes.length; hi++) {
+      var h = holes[hi];
+      var cxn = (x - h.x) / h.collarRx, czn = (z - h.z) / h.collarRz;
+      var wxn = (x - h.x) / h.waterRx, wzn = (z - h.z) / h.waterRz;
+      if (cxn * cxn + czn * czn <= 1.0 && wxn * wxn + wzn * wzn > 1.0) {
+        take(h.id + '-collar', 'collar', h.collarTopY);
+      }
+    }
+    // 4) Walkable stratified basalt stacks (diving shelf, sun-deck, monolith tops, Mirante, Ofurô shelf, boulders!)
+    var inOfuroWater = (Math.hypot((x + 370.6) / 1.42, (z + 81.8) / 1.24) <= 1.0);
+    var stacks = sl.rockStacks || [];
+    for (var si = 0; si < stacks.length; si++) {
+      var st = stacks[si];
+      if (!st.walkable) continue;
+      if (st.id === 'ofuro-shelf' && inOfuroWater) continue;
+      var srx = st.rx * 0.90, srz = st.rz * 0.90;
+      var snx = (x - st.x) / srx, snz = (z - st.z) / srz;
+      if (snx * snx + snz * snz <= 1.0) {
+        take(st.id, st.kind, st.topY);
+      }
+    }
+    return best;
   }
 
   function evaluateExplorerWaterHazard(wx, wz, opts) {
@@ -5635,24 +5984,29 @@
       }
       return -9.52;
     }
-    // 5) Salto do Rio das Flores circular/elliptical basalt stacks, parkour pads & buoyant swimming pools (zero protruding rectangular air/grass ledges!)
-    // Elevated dry circular basalt rim overlook (Mirante do Ofurô — exact Ø 4.36m stack at (-380.8, -92.0)!)
-    if (Math.hypot(wx + 380.8, wz + 92.0) <= 2.18) return -20.80;
-    if (wx >= -385.0 && wx <= -288.0 && wz >= -114.0 && wz <= -58.0) {
+    // 5) Salto do Rio das Flores unified 3D solid rocks, parkour pads, water slide, collars & buoyant swimming pools
+    if (wx >= -386.0 && wx <= -288.0 && wz >= -114.0 && wz <= -58.0) {
       var saltoInfo = evaluateSaltoParkourAndWater(wx, wz);
-      if (saltoInfo.onPad && saltoInfo.padY !== null) return saltoInfo.padY;
-      // Sunlit elliptical basalt lounging/diving rock shelf overlooking Lagoa do Salto (-351.0, -74.5, rx=4.25, rz=3.70)
-      if (Math.hypot((wx + 351.0) / 4.25, (wz + 74.5) / 3.70) <= 1.0) return -17.25;
+      var solidTop = evaluateSaltoSolidAt(wx, wz);
+      // Parkour pads & dry elevated rock stacks strictly above water surface override underlying pools!
+      if (saltoInfo.onPad && saltoInfo.padY !== null) {
+        return (solidTop && solidTop.topY > saltoInfo.padY) ? solidTop.topY : saltoInfo.padY;
+      }
+      if (solidTop && (!saltoInfo.inWater || saltoInfo.waterY === null || solidTop.topY > saltoInfo.waterY - 0.08)) {
+        return Math.round(solidTop.topY * 1000) / 1000;
+      }
       // Buoyant swimming/wading height strictly below pool surface (-0.18 m, never standing dry on top of water!)
       if (saltoInfo.inWater && saltoInfo.waterY !== null) {
         return saltoInfo.waterY - 0.18;
       }
-      // Actual 3D basalt terrace rock boxes around the pools (strictly matching mb.addBox dimensions so canyon grass rims never get flat invisible shelves!)
-      if (wx >= -311.0 && wx <= -290.0 && wz >= -101.5 && wz <= -76.5) return -9.75;
-      if (wx >= -333.5 && wx <= -313.5 && wz >= -101.0 && wz <= -77.0) return -14.85;
-      if (wx >= -354.5 && wx <= -335.5 && wz >= -100.0 && wz <= -79.0) return -19.30;
-      if (Math.hypot((wx + 353.0) / 5.3, (wz + 80.2) / 6.4) <= 1.0) return -19.02;
-      if (Math.hypot((wx + 371.0) / 3.6, (wz + 81.8) / 3.1) <= 1.0) return -25.26;
+      // Main stepped canyon rock slabs (single source of truth with mb.addBox!)
+      var slabs = WATER_WORLD_TOPOLOGY.salto.rockSlabs || [];
+      for (var rslI = 0; rslI < slabs.length; rslI++) {
+        var rsl = slabs[rslI];
+        if (Math.abs(wx - rsl.x) <= rsl.sx * 0.5 && Math.abs(wz - rsl.z) <= rsl.sz * 0.5) {
+          return rsl.topY;
+        }
+      }
     }
     return null;
   }
@@ -6756,13 +7110,23 @@
     var sDomX = SURROUNDINGS_TOPOLOGY.domainX;
     var sDomZ = SURROUNDINGS_TOPOLOGY.domainZ;
     var yRiver = SURROUNDINGS_TOPOLOGY.yRiverM;
-    var sXs = [-390, -366, -346, -326, -304, -278, -248, -220, -205, -182, -150, -110, -90, -70, -50, -32, -16, 2, 16, 32, 48, 52, 56, 60, 64, 68, 72, 76, 80, 96, 112, 119, 136, 156, 178, 204, 230];
-    var sZs = [-175, -158, -142, -120, -104, -90, -72, -60, -44, -30, -26, -22, -18, -14, -10, -5, 0, 15, 30, 45, 60, 78, 98, 122, 148, 175];
+    var sXs = [-390, -378, -366, -359, -358, -356, -346, -336, -335, -334, -326, -315, -313, -312, -304, -290, -276, -262, -248, -220, -205, -182, -150, -110, -90, -70, -50, -32, -16, 2, 16, 32, 48, 52, 56, 60, 64, 68, 72, 76, 80, 96, 112, 119, 136, 156, 178, 204, 230];
+    var sZs = [-175, -158, -142, -130, -118, -108, -98, -90, -82, -72, -66, -54, -42, -30, -26, -22, -18, -14, -10, -5, 0, 15, 30, 45, 60, 78, 98, 122, 148, 175];
 
     function surrColorAt(x, z, y) {
+      var zS = SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(x);
+      var zN = SURROUNDINGS_TOPOLOGY.riverShoreNorthZ(x);
       // Riverbed submerged silt
-      if (z < SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(x) && z > SURROUNDINGS_TOPOLOGY.riverShoreNorthZ(x)) {
+      if (z < zS && z > zN) {
         return { col: [0.38, 0.29, 0.21, 1.0], flag: 15 };
+      }
+      // Steep Serra Geral volcanic basalt gorge lower walls inside Salto do Rio das Flores (x < -268)
+      if (x < -268 && z < -28) {
+        var dGorge = z > zS ? (z - zS) : (zN - z);
+        if (dGorge < 18) {
+          return { col: [0.32, 0.25, 0.20, 1.0], flag: 35 };
+        }
+        return { col: [0.11, 0.22, 0.10, 1.0], flag: 33 };
       }
       // Riparian Atlantic Forest belt along riverbanks & distant Peninsula + wooded mountain ridges (Z > 118)
       if (z < 0 || z > 118 || (x < -12 && z < 26)) {
@@ -7015,195 +7379,433 @@
       mb.addBox(hd[0] - 0.56, hdY + 1.18, hd[1] - 0.10, 0.62, 0.22, 0.05, 0.08, [0.58, 0.39, 0.22, 1.0], 22, [0.18, 0.12, 0.08, 0.85]);
     })();
 
-    // Barragem de Enrocamento de Basalto (frame_003, frame_006, frame_007, frame_008, frame_010!)
+    // Barragem de Enrocamento de Basalto — PCH Salto das Flores (matched 1:1 to 4K drone hi_dam_nadir.jpg, hi_dam_sluice_zoom.jpg & hi_dam_apron.jpg!)
     var dm = WATER_WORLD_TOPOLOGY.dam;
-    var basaltDark = [0.22, 0.16, 0.14, 1.0];
-    var basaltMid = [0.34, 0.24, 0.19, 1.0];
-    var basaltWarm = [0.48, 0.33, 0.24, 1.0];
-    var concLight = [0.54, 0.50, 0.46, 1.0];
-    var concWet = [0.40, 0.33, 0.27, 1.0];
-    var roadCrest = [0.48, 0.36, 0.28, 1.0];
+    var basaltDark = [0.21, 0.16, 0.15, 1.0];     // purplish-charcoal crushed basalt riprap
+    var basaltMid = [0.33, 0.25, 0.21, 1.0];
+    var basaltWarm = [0.49, 0.36, 0.28, 1.0];     // dusty salmon-taupe fractured apron plates
+    var basaltRosePlate = [0.55, 0.40, 0.31, 1.0];// sunlit salmon-terracotta flat plates (hi_dam_apron.jpg!)
+    var concWeathered = [0.46, 0.36, 0.29, 1.0];  // warm algae-stained weathered concrete spillway steps
+    var concDarkWet = [0.32, 0.26, 0.22, 1.0];    // damp vertical riser stains
+    var concLight = [0.50, 0.47, 0.44, 1.0];      // weathered grey concrete wingwalls & sluice pier
+    var roadCrest = [0.44, 0.36, 0.31, 1.0];      // compacted reddish-brown gravel dam crest road
+    var railBlack = [0.12, 0.13, 0.15, 1.0];      // slim black steel sluice deck railing (hi_dam_sluice_zoom.jpg!)
+    var safetyOrange = [0.90, 0.42, 0.12, 1.0];   // orange hydraulic winch box
+    var davitCream = [0.88, 0.85, 0.78, 1.0];     // cream-white hoist davit arm
+    var rustGrate = [0.42, 0.23, 0.16, 1.0];      // rusty steel floor hatch grating
+    var riverMudCol = [0.50, 0.39, 0.26, 0.96];   // turbid ochre-khaki tailwater channel
+
+    // Angular fractured volcanic basalt slab/wedge/plate (5-7 irregular faceted sides, zero boxes or black pyramids!)
+    function addAngularRockFragment(cx, yBase, cz, rx, h, rz, yaw, tiltX, tiltZ, seed, col, matFlag) {
+      var sides = 5 + (Math.floor(hashString01('afs-' + seed) * 3) % 3); // 5, 6 or 7 facets
+      var cY = Math.cos(yaw || 0), sY = Math.sin(yaw || 0);
+      var tx = tiltX || 0, tz = tiltZ || 0;
+      var mf = matFlag !== undefined ? matFlag : 35;
+      var taperTop = 0.72 + hashString01('aft-' + seed) * 0.24;
+      var bRing = [], tRing = [];
+      for (var si = 0; si < sides; si++) {
+        var ang = (si / sides) * Math.PI * 2 + hashString01('afa-' + seed + '-' + si) * 0.42;
+        var wob = 0.76 + hashString01('afw-' + seed + '-' + si) * 0.44;
+        var lx = Math.cos(ang) * rx * wob, lz = Math.sin(ang) * rz * wob;
+        var bx = cx + lx * cY - lz * sY;
+        var bz = cz + lx * sY + lz * cY;
+        var topTilt = lx * tx + lz * tz;
+        var bOff = (hashString01('afb-' + seed + '-' + si) - 0.5) * h * 0.08;
+        bRing.push([bx, yBase + bOff, bz]);
+        tRing.push([
+          cx + (lx * taperTop) * cY - (lz * taperTop) * sY,
+          yBase + h + topTilt + (hashString01('afh-' + seed + '-' + si) - 0.5) * h * 0.14,
+          cz + (lx * taperTop) * sY + (lz * taperTop) * cY
+        ]);
+      }
+      var topCenter = [cx, yBase + h + (hashString01('afc-' + seed) - 0.4) * h * 0.10, cz];
+      var tB = tRing[2] || tRing[1], tC = tRing[1];
+      var ux = tB[0] - tRing[0][0], uy = tB[1] - tRing[0][1], uz = tB[2] - tRing[0][2];
+      var vx = tC[0] - tRing[0][0], vy = tC[1] - tRing[0][1], vz = tC[2] - tRing[0][2];
+      var ntx = uy * vz - uz * vy, nty = uz * vx - ux * vz, ntz = ux * vy - uy * vx;
+      var ntl = Math.hypot(ntx, nty, ntz) || 1;
+      var topN = [ntx / ntl, nty / ntl, ntz / ntl];
+      if (topN[1] < 0) topN = [-topN[0], -topN[1], -topN[2]];
+      for (var fi = 0; fi < sides; fi++) {
+        var fn = (fi + 1) % sides;
+        mb.addQuad(bRing[fi], tRing[fi], tRing[fn], bRing[fn], col, mf);
+        mb.addTri(topCenter, tRing[fn], tRing[fi], col, mf, topN);
+      }
+    }
+
+    // Scatters natural clusters of polygonal basalt plates, sharp chips, tilted scree wedges & river-worn cobbles
+    function addBasaltFragmentCluster(cx, ySurface, cz, count, spreadX, spreadZ, scale, seed, colPrimary, colAlt, matFlag) {
+      var n = Math.max(1, count || 6);
+      var mf = matFlag !== undefined ? matFlag : 35;
+      for (var ci = 0; ci < n; ci++) {
+        var s = seed + ci * 0.37;
+        var rxP = (hashString01('bfx-' + s) - 0.5) * spreadX * 2.0;
+        var rzP = (hashString01('bfz-' + s) - 0.5) * spreadZ * 2.0;
+        var sz = scale * (0.42 + hashString01('bfs-' + s) * 0.88);
+        var flat = ci % 3 === 0 ? 0.38 : (ci % 3 === 1 ? 0.65 : 0.92);
+        var col = (colAlt && ci % 2 === 1) ? colAlt : colPrimary;
+        var tiltX = (hashString01('bftx-' + s) - 0.5) * 0.24;
+        var tiltZ = (hashString01('bftz-' + s) - 0.5) * 0.24;
+        addAngularRockFragment(cx + rxP, ySurface - sz * 0.14, cz + rzP,
+          sz * (0.85 + hashString01('bfrx-' + s) * 0.65),
+          sz * flat,
+          sz * (0.78 + hashString01('bfrz-' + s) * 0.62),
+          hashString01('bfy-' + s) * 6.28, tiltX, tiltZ, s, col, mf);
+      }
+    }
 
     function addDamWing(z0, z1) {
       var xC = dm.x, hwTop = 3.6, hwUp = 11.4, hwDn = 15.6;
       var yTop = dm.crestY, yUp = dm.reservoirY - 1.2, yDn = dm.tailwaterY - 1.0;
-      // Crest gravel road deck with crisp stone masonry shoulder curbs (muro de pedras!)
+      var wingLen = Math.abs(z1 - z0);
+      // Clean compacted dirt/gravel crest road (real dam wings have NO guardrails — open crushed-basalt rockfill shoulders!)
       mb.addQuad([xC + hwTop, yTop, z0], [xC + hwTop, yTop, z1], [xC - hwTop, yTop, z1], [xC - hwTop, yTop, z0], roadCrest, 31, [0, 1, 0]);
-      mb.addBox(xC + hwTop - 0.35, yTop - 0.2, (z0 + z1) * 0.5, 0.72, 0.52, Math.abs(z1 - z0), 0, basaltDark, 15);
-      mb.addBox(xC - hwTop + 0.35, yTop - 0.2, (z0 + z1) * 0.5, 0.72, 0.52, Math.abs(z1 - z0), 0, basaltMid, 15);
-      // Upstream riprap slope facing reservoir (+X)
+      // Rough basalt riprap shoulder berms along upstream & downstream crest edges (irregular polygonal stones!)
+      var nBerms = Math.max(8, Math.floor(wingLen / 2.6));
+      for (var bm = 0; bm < nBerms; bm++) {
+        var bS = hashString01('dam-brm-' + z0 + '-' + bm);
+        var bz = lerp(z0 + 1.0, z1 - 1.0, (bm + 0.5) / nBerms) + (bS - 0.5) * 0.65;
+        addAngularRockFragment(xC + hwTop - 0.42 + (bS - 0.5) * 0.25, yTop - 0.16, bz,
+          0.52 + bS * 0.34, 0.36 + bS * 0.26, 0.95 + bS * 0.72, (bS - 0.5) * 0.9, 0.04, (bS - 0.5) * 0.08, bS + bm * 0.17,
+          bm % 2 === 0 ? basaltDark : basaltMid, 15);
+        addAngularRockFragment(xC - hwTop + 0.42 + (0.5 - bS) * 0.25, yTop - 0.16, bz,
+          0.54 + (1 - bS) * 0.34, 0.38 + (1 - bS) * 0.28, 0.95 + (1 - bS) * 0.72, (0.5 - bS) * 0.9, -0.04, (0.5 - bS) * 0.08, bS + bm * 0.29 + 3.1,
+          bm % 2 === 0 ? basaltMid : basaltDark, 15);
+      }
+      // Upstream & downstream crushed-basalt rockfill embankment slopes
       mb.addQuad([xC + hwUp, yUp, z0], [xC + hwUp, yUp, z1], [xC + hwTop, yTop, z1], [xC + hwTop, yTop, z0], basaltDark, 15);
-      // Downstream riprap slope facing rock apron (-X)
-      mb.addQuad([xC - hwTop, yTop, z0], [xC - hwTop, yTop, z1], [xC - hwDn, yDn, z1], [xC - hwDn, yDn, z0], basaltMid, 15);
+      mb.addQuad([xC - hwTop, yTop, z0], [xC - hwTop, yTop, z1], [xC - hwDn, yDn, z1], [xC - hwDn, yDn, z0], basaltDark, 15);
+      // Dense angular purplish-charcoal basalt riprap rocks across embankment faces (hi_dam_apron.jpg bottom-left!)
+      var nRip = Math.max(18, Math.floor(wingLen / 1.9));
+      for (var ri = 0; ri < nRip; ri++) {
+        var rS = hashString01('dam-rip-' + z0 + '-' + ri);
+        var rzP = lerp(z0 + 1.2, z1 - 1.2, (ri + 0.5) / nRip) + (rS - 0.5) * 1.6;
+        var fSlope = 0.16 + hashString01('dam-ripf-' + z0 + '-' + ri) * 0.74;
+        var rxD = lerp(xC - hwTop, xC - hwDn, fSlope);
+        var ryD = lerp(yTop, yDn, fSlope);
+        addAngularRockFragment(rxD, ryD - 0.34, rzP, 0.62 + rS * 0.58, 0.62 + rS * 0.52, 0.68 + (1 - rS) * 0.54, rS * 3.1, 0.14, 0.0, rS + ri * 0.13,
+          ri % 3 === 0 ? basaltDark : (ri % 3 === 1 ? basaltMid : [0.27, 0.20, 0.19, 1.0]), 15);
+        var rxU = lerp(xC + hwTop, xC + hwUp, fSlope);
+        var ryU = lerp(yTop, yUp, fSlope);
+        addAngularRockFragment(rxU, ryU - 0.32, rzP, 0.60 + rS * 0.48, 0.55 + rS * 0.42, 0.64 + rS * 0.48, rS * 2.4, -0.14, 0.0, rS + ri * 0.21 + 5.7, basaltDark, 15);
+      }
       // Stepped basalt abutment shoulders grounding both ends seamlessly into hillsides
       mb.addBox(xC, yDn, z0, hwDn * 1.4, (yTop - yDn) + 0.4, 2.8, 0, basaltDark, 15);
       mb.addBox(xC, yDn, z1, hwDn * 1.4, (yTop - yDn) + 0.4, 2.8, 0, basaltDark, 15);
     }
     addDamWing(dm.zNorth - 4.0, dm.sluiceZMin); // North crushed-basalt rockfill embankment
     addDamWing(dm.spillwayZMax, dm.zSouth + 6.0); // South crushed-basalt rockfill embankment
-    // 3D Flight Map Portal Arch & glowing beacon right on the dam rock apron (fly to Salto do Rio das Flores!)
-    var pArchX = -222.0, pArchZ = -89.0, pArchY = dm.apronY + 0.1;
+
+    // 3D Flight Map Portal Arch seated cleanly on a weathered basalt plinth on the right apron edge (clear of river channel!)
+    var pArchX = -226.5, pArchZ = -84.0, pArchY = dm.apronY + 0.12;
     var pPortalCol = [0.22, 0.86, 0.82, 0.94];
-    mb.addCylinder(pArchX, pArchY - 0.4, pArchZ - 2.1, 0.22, 0.18, 3.8, 6, concLight, 14);
-    mb.addCylinder(pArchX, pArchY - 0.4, pArchZ + 2.1, 0.22, 0.18, 3.8, 6, concLight, 14);
-    mb.addBox(pArchX, pArchY + 3.2, pArchZ, 0.48, 0.48, 4.7, 0, concLight, 14);
+    mb.addBox(pArchX, pArchY - 0.55, pArchZ, 2.4, 0.72, 6.2, 0, basaltDark, 15);
+    mb.addCylinder(pArchX, pArchY, pArchZ - 2.1, 0.24, 0.20, 3.85, 6, concLight, 14);
+    mb.addCylinder(pArchX, pArchY, pArchZ + 2.1, 0.24, 0.20, 3.85, 6, concLight, 14);
+    mb.addBox(pArchX, pArchY + 3.25, pArchZ, 0.54, 0.50, 4.9, 0, concLight, 14);
+    mb.addBox(pArchX, pArchY + 3.72, pArchZ, 0.64, 0.14, 5.2, 0, basaltDark, 15);
     for (var paI = 0; paI < 12; paI++) {
       var paA0 = (paI / 12) * Math.PI * 2, paA1 = ((paI + 1) / 12) * Math.PI * 2;
-      mb.addLine([pArchX, pArchY + 1.6 + Math.sin(paA0) * 1.3, pArchZ + Math.cos(paA0) * 1.3],
-        [pArchX, pArchY + 1.6 + Math.sin(paA1) * 1.3, pArchZ + Math.cos(paA1) * 1.3], pPortalCol);
+      mb.addLine([pArchX, pArchY + 1.68 + Math.sin(paA0) * 1.32, pArchZ + Math.cos(paA0) * 1.32],
+        [pArchX, pArchY + 1.68 + Math.sin(paA1) * 1.32, pArchZ + Math.cos(paA1) * 1.32], pPortalCol);
     }
-    mb.addJewel(pArchX, pArchY + 1.6, pArchZ, 0.34, 1.35, pPortalCol, 0);
+    mb.addJewel(pArchX, pArchY + 1.68, pArchZ, 0.34, 1.38, pPortalCol, 0);
+    // Flanking wooden informational signpost (PCH Salto das Flores · 6,70 MW)
+    mb.addCylinder(pArchX + 0.5, pArchY, pArchZ + 3.85, 0.08, 0.07, 1.48, 6, [0.34, 0.22, 0.14, 1.0], 14);
+    mb.addBox(pArchX + 0.5, pArchY + 1.15, pArchZ + 3.85, 0.10, 0.52, 0.88, 0.12, [0.58, 0.39, 0.22, 1.0], 22, [0.18, 0.12, 0.08, 0.85]);
+
     // Green kayak parked beside the North dam wing bank (frame_007 bottom-right!)
     addLowPolyKayak(WATER_WORLD_TOPOLOGY.damKayakSpot.x, dm.reservoirY + 0.02, WATER_WORLD_TOPOLOGY.damKayakSpot.z, 0.92);
 
-    // Concrete Wingwalls flanking the spillway & sluice tower (seated firmly below apron!)
-    mb.addBox(dm.x - 2.2, dm.tailwaterY - 0.8, dm.spillwayZMax + 0.8, 19.6, 9.6, 1.6, 0, concLight, 14);
-    mb.addBox(dm.x - 2.2, dm.tailwaterY - 0.8, dm.sluiceZMin - 0.8, 19.6, 10.0, 1.6, 0, concLight, 14);
-    // Concrete Sluice Gate Pier & Operating Deck + Orange Winch Box (frame_008 & frame_010!)
-    mb.addBox(dm.x - 0.5, dm.tailwaterY - 0.8, dm.spillwayZMin - 0.5, 10.5, 10.2, 2.4, 0, concLight, 14);
-    mb.addBox(dm.x + 1.0, dm.crestY + 0.4, (dm.sluiceZMin + dm.sluiceZMax) * 0.5, 6.2, 0.65, 10.6, 0, concLight, 14);
-    mb.addBox(dm.x + 2.0, dm.crestY + 1.05, dm.spillwayZMin - 0.6, 1.1, 0.9, 1.1, 0, [0.86, 0.44, 0.12, 1.0], 14);
-    // Stepped Concrete Spillway (10 crisp horizontal steps descending -3.55 -> -9.60 m!)
-    for (var sIdx = 0; sIdx < dm.spillwaySteps; sIdx++) {
-      var stT = sIdx / dm.spillwaySteps;
-      var sx = dm.x - 1.0 - stT * 11.5;
-      var sy = lerp(-3.55, dm.apronY, stT);
-      mb.addBox(sx, dm.apronY - 0.4, (dm.spillwayZMin + dm.spillwayZMax) * 0.5,
-        1.35, sy - (dm.apronY - 0.4), (dm.spillwayZMax - dm.spillwayZMin) - 0.2, 0, (sIdx % 2 === 0 ? concWet : concLight), 14);
-    }
-    // Animated Foaming Sluice Discharge Jet curving into a bubbling splash pool (matFlag = 34!)
-    mb.addQuad(
-      [dm.x - 1.8, -4.4, dm.sluiceZMin + 2.2], [dm.x - 1.8, -4.4, dm.sluiceZMax - 2.2],
-      [dm.x - 9.0, -7.2, dm.sluiceZMax - 2.8], [dm.x - 9.0, -7.2, dm.sluiceZMin + 2.8],
-      [0.98, 1.0, 1.0, 0.98], 34, [-0.6, 0.8, 0.0]
-    );
-    mb.addQuad(
-      [dm.x - 9.0, -7.2, dm.sluiceZMin + 2.8], [dm.x - 9.0, -7.2, dm.sluiceZMax - 2.8],
-      [dm.x - 17.5, dm.tailwaterY + 0.10, dm.sluiceZMax - 3.6], [dm.x - 17.5, dm.tailwaterY + 0.10, dm.sluiceZMin + 3.6],
-      [0.98, 1.0, 1.0, 0.98], 34, [-0.4, 0.92, 0.0]
-    );
-    // Tailwater channel & fractured basalt rock apron + green rock pools below dam (frame_008 & frame_010!)
-    mb.addQuad(
-      [dm.apronXMax, dm.tailwaterY, dm.sluiceZMin - 1.5], [dm.apronXMax, dm.tailwaterY, dm.spillwayZMax + 2.0],
-      [dm.apronXMin - 28.0, dm.tailwaterY, dm.spillwayZMax - 2.0], [dm.apronXMin - 28.0, dm.tailwaterY, dm.sluiceZMin + 4.0],
-      [0.54, 0.43, 0.31, 0.95], 32, [0, 1, 0]
-    );
-    for (var rbI = 0; rbI < 28; rbI++) {
-      var rbS = hashString01('dam-slab-' + rbI);
-      var rbx = lerp(dm.apronXMax - 2.0, dm.apronXMin + 4.0, rbS);
-      var rbz = lerp(dm.spillwayZMin + 1.5, dm.spillwayZMax - 1.5, hashString01('dam-slab-z-' + rbI));
-      var rbw = 3.2 + rbS * 5.8, rbd = 2.6 + (1.0 - rbS) * 4.4;
-      mb.addBox(rbx, dm.apronY - 0.6, rbz, rbw, 0.72 + (rbI % 3) * 0.14, rbd, rbS * 1.4, (rbI % 3 === 0 ? basaltMid : basaltWarm), 15);
-    }
-    // Shallow greenish rock pools tucked between basalt slabs below the spillway
-    mb.addQuad([-228, dm.apronY + 0.14, -84], [-228, dm.apronY + 0.14, -77], [-237, dm.apronY + 0.14, -77], [-237, dm.apronY + 0.14, -84], [0.36, 0.44, 0.32, 0.92], 32, [0, 1, 0]);
-    mb.addQuad([-244, dm.apronY + 0.14, -95], [-244, dm.apronY + 0.14, -86], [-255, dm.apronY + 0.14, -86], [-255, dm.apronY + 0.14, -95], [0.42, 0.40, 0.28, 0.92], 32, [0, 1, 0]);
+    // Concrete Wingwalls flanking the spillway & sluice tower (with real subtle downstream angle bend per hi_dam_apron.jpg!)
+    mb.addBox(dm.x - 2.2, dm.tailwaterY - 0.8, dm.spillwayZMax + 0.8, 19.8, 9.6, 1.6, 0, concLight, 14);
+    mb.addBox(dm.x - 14.5, dm.tailwaterY - 0.8, dm.sluiceZMin - 0.8, 44.0, 10.0, 1.6, -0.05, concLight, 14);
+    mb.addBox(dm.x - 14.5, dm.crestY + 0.15, dm.sluiceZMin - 0.8, 44.0, 0.30, 1.75, -0.05, concDarkWet, 14);
 
-    // Salto do Rio das Flores — High-Fidelity Human-Scale Stratified Basalt Canyon (8 Ground Photos + 69 Dense Drone Frames!)
+    // Concrete Sluice Gate Pier & Authentic Operating Deck (matched 1:1 to zoomed hi_dam_sluice_zoom.jpg!)
+    var sluiceMidZ = (dm.sluiceZMin + dm.sluiceZMax) * 0.5;
+    mb.addBox(dm.x - 0.5, dm.tailwaterY - 0.8, dm.spillwayZMin - 0.5, 11.4, 10.4, 2.5, 0, concLight, 14);
+    mb.addBox(dm.x + 1.1, dm.crestY + 0.32, sluiceMidZ, 6.0, 0.62, 10.6, 0, [0.34, 0.33, 0.32, 1.0], 14);
+    // Rusty red-brown steel floor grating hatch right under the hoist winch
+    mb.addBox(dm.x + 1.6, dm.crestY + 0.95, dm.spillwayZMin - 2.2, 2.0, 0.08, 2.6, 0, rustGrate, 14);
+    // Orange hydraulic winch box + vertical orange actuator frame + cream-white davit pipe arm!
+    mb.addBox(dm.x + 1.9, dm.crestY + 0.98, dm.spillwayZMin - 1.1, 1.15, 0.86, 1.15, 0, safetyOrange, 14);
+    mb.addBox(dm.x + 0.9, dm.crestY + 0.98, dm.spillwayZMin - 1.9, 0.55, 1.15, 0.65, 0, safetyOrange, 14);
+    mb.addBranch([dm.x + 0.9, dm.crestY + 1.0, dm.spillwayZMin - 1.9], [dm.x + 2.6, dm.crestY + 2.05, dm.spillwayZMin - 3.6], 0.09, 0.07, 6, davitCream);
+    // Slim BLACK steel pipe railing wrapping upstream, south & north edges of the sluice deck (hi_dam_sluice_zoom.jpg!)
+    var sR0 = dm.sluiceZMin + 0.25, sR1 = dm.spillwayZMin + 0.55;
+    for (var sr = 0; sr <= 6; sr++) {
+      var szP = lerp(sR0, sR1, sr / 6);
+      mb.addCylinder(dm.x + 3.95, dm.crestY + 0.94, szP, 0.035, 0.032, 1.02, 4, railBlack, 14);
+      if (sr < 6) {
+        var szN = lerp(sR0, sR1, (sr + 1) / 6);
+        mb.addBranch([dm.x + 3.95, dm.crestY + 1.92, szP], [dm.x + 3.95, dm.crestY + 1.92, szN], 0.024, 0.024, 4, railBlack);
+        mb.addBranch([dm.x + 3.95, dm.crestY + 1.44, szP], [dm.x + 3.95, dm.crestY + 1.44, szN], 0.018, 0.018, 4, railBlack);
+      }
+    }
+    mb.addBranch([dm.x - 1.8, dm.crestY + 1.92, sR0], [dm.x + 3.95, dm.crestY + 1.92, sR0], 0.024, 0.024, 4, railBlack);
+    mb.addBranch([dm.x - 1.8, dm.crestY + 1.92, sR1], [dm.x + 3.95, dm.crestY + 1.92, sR1], 0.024, 0.024, 4, railBlack);
+    mb.addCylinder(dm.x - 1.8, dm.crestY + 0.94, sR0, 0.035, 0.032, 1.02, 4, railBlack, 14);
+    mb.addCylinder(dm.x - 1.8, dm.crestY + 0.94, sR1, 0.035, 0.032, 1.02, 4, railBlack, 14);
+
+    // Uninterrupted 28m Weathered Stepped Concrete Spillway (18 crisp steps, NO divider piers, NO footbridge — matches hi_dam_sluice_zoom.jpg!)
+    var spillMidZ = (dm.spillwayZMin + dm.spillwayZMax) * 0.5;
+    var spillWidth = dm.spillwayZMax - dm.spillwayZMin;
+    var nFineSteps = 18;
+    for (var sIdx = 0; sIdx < nFineSteps; sIdx++) {
+      var stT = sIdx / nFineSteps;
+      var sx = dm.x - 0.8 - stT * 12.2;
+      var sy = lerp(-3.55, dm.apronY, stT);
+      mb.addBox(sx, dm.apronY - 0.4, spillMidZ,
+        0.78, sy - (dm.apronY - 0.4), spillWidth - 0.12, 0, (sIdx % 2 === 0 ? concDarkWet : concWeathered), 14);
+    }
+    // Weathered broad upper ogee crest slab + ~14 natural snagged driftwood branches/sticks along the concrete lip (hi_dam_sluice_zoom.jpg!)
+    mb.addBox(dm.x + 0.8, dm.apronY - 0.4, spillMidZ, 2.8, (-3.50) - (dm.apronY - 0.4), spillWidth - 0.1, 0, concWeathered, 14);
+    var driftColA = [0.46, 0.36, 0.25, 1.0];
+    var driftColB = [0.34, 0.26, 0.18, 1.0];
+    for (var dwI = 0; dwI < 14; dwI++) {
+      var dwS = hashString01('dam-dw-' + dwI);
+      var dwZ = lerp(dm.spillwayZMin + 1.4, dm.spillwayZMax - 1.4, dwS);
+      var dwLen = 0.85 + hashString01('dam-dwl-' + dwI) * 1.45;
+      var dwAng = (hashString01('dam-dwa-' + dwI) - 0.5) * 1.1;
+      mb.addBranch(
+        [dm.x + 2.0, -3.44, dwZ],
+        [dm.x + 2.0 - Math.cos(dwAng) * dwLen, -3.46, dwZ + Math.sin(dwAng) * dwLen],
+        0.045, 0.025, 4, dwI % 2 === 0 ? driftColA : driftColB
+      );
+    }
+
+    // Narrow White-Turquoise Foaming Sluice Discharge Plume curving into a deep brown trench (hi_dam_sluice_zoom.jpg & hi_dam_apron.jpg!)
+    for (var sj = 0; sj < 6; sj++) {
+      var jt0 = sj / 6, jt1 = (sj + 1) / 6;
+      var jx0 = lerp(dm.x - 1.6, dm.x - 18.8, jt0), jx1 = lerp(dm.x - 1.6, dm.x - 18.8, jt1);
+      var jy0 = lerp(-4.4, dm.tailwaterY + 0.12, jt0 * jt0 * 0.76 + jt0 * 0.24);
+      var jy1 = lerp(-4.4, dm.tailwaterY + 0.12, jt1 * jt1 * 0.76 + jt1 * 0.24);
+      var jw0 = lerp(0.55, 2.35, jt0), jw1 = lerp(0.55, 2.35, jt1);
+      mb.addQuad([jx0, jy0, sluiceMidZ - jw0], [jx0, jy0, sluiceMidZ + jw0],
+        [jx1, jy1, sluiceMidZ + jw1], [jx1, jy1, sluiceMidZ - jw1], [0.90, 0.96, 1.0, 0.96], 34, [-0.55, 0.83, 0.0]);
+    }
+    // Churning aerated boil foam right inside the sluice outlet bay
+    for (var fbA = 0; fbA < 12; fbA++) {
+      var fa0j = (fbA / 12) * Math.PI * 2, fa1j = ((fbA + 1) / 12) * Math.PI * 2;
+      mb.addTri([dm.x - 18.5, dm.tailwaterY + 0.34, sluiceMidZ],
+        [dm.x - 18.5 + Math.cos(fa0j) * 4.4, dm.tailwaterY + 0.12, sluiceMidZ + Math.sin(fa0j) * 4.2],
+        [dm.x - 18.5 + Math.cos(fa1j) * 4.4, dm.tailwaterY + 0.12, sluiceMidZ + Math.sin(fa1j) * 4.2],
+        [0.93, 0.98, 1.0, 0.90], 34, [0, 1, 0]);
+    }
+
+    // Winding Muddy-Khaki Tailwater River Trench running strictly down the North side (hi_dam_apron.jpg!)
+    mb.addQuad(
+      [dm.apronXMax, dm.tailwaterY + 0.02, dm.sluiceZMin - 0.5], [dm.apronXMax, dm.tailwaterY + 0.02, -96.5],
+      [dm.apronXMin - 28.0, dm.tailwaterY + 0.02, -94.0], [dm.apronXMin - 28.0, dm.tailwaterY + 0.02, -110.5],
+      riverMudCol, 32, [0, 1, 0]
+    );
+    // Small organic olive-jade rock pools caught inside cracks of the salmon-basalt apron (hi_dam_apron.jpg!)
+    var apronPoolA = { x: -232.5, z: -80.5, rx: 4.8, rz: 3.6 };
+    var apronPoolB = { x: -249.5, z: -90.5, rx: 5.4, rz: 4.2 };
+    // Dry Fractured Salmon-Terracotta Polygonal Basalt Slab Field on South 2/3 of the apron (hi_dam_apron.jpg!)
+    for (var rbI = 0; rbI < 64; rbI++) {
+      var rbS = hashString01('dam-slab-' + rbI);
+      var rbx = lerp(-215.0, -264.0, rbS);
+      var rbz = lerp(-96.0, -73.0, hashString01('dam-slab-z-' + rbI));
+      if (Math.hypot(rbx - pArchX, rbz - pArchZ) < 4.5) continue;
+      if (Math.hypot((rbx - apronPoolA.x) / (apronPoolA.rx + 1.2), (rbz - apronPoolA.z) / (apronPoolA.rz + 1.2)) < 1.0) continue;
+      if (Math.hypot((rbx - apronPoolB.x) / (apronPoolB.rx + 1.2), (rbz - apronPoolB.z) / (apronPoolB.rz + 1.2)) < 1.0) continue;
+      var rbw = 1.4 + rbS * 2.6, rbd = 1.2 + (1.0 - rbS) * 2.1;
+      var plateCol = rbI % 3 === 0 ? basaltRosePlate : (rbI % 3 === 1 ? basaltWarm : basaltMid);
+      addAngularRockFragment(rbx, dm.apronY - 0.58, rbz, rbw, 0.68 + (rbI % 4) * 0.08, rbd, rbS * 3.1,
+        (hashString01('dtx-' + rbI) - 0.5) * 0.04, (hashString01('dtz-' + rbI) - 0.5) * 0.04, rbI * 0.41, plateCol, 15);
+    }
+    // Render irregular elliptical olive-jade apron rock pools cleanly nestled BETWEEN slabs!
+    for (var apIdx = 0; apIdx < 2; apIdx++) {
+      var apP = apIdx === 0 ? apronPoolA : apronPoolB;
+      var apC = apIdx === 0 ? [0.28, 0.36, 0.25, 0.94] : [0.34, 0.38, 0.24, 0.94];
+      var apSegs = 14;
+      for (var aps = 0; aps < apSegs; aps++) {
+        var aa0 = (aps / apSegs) * Math.PI * 2, aa1 = ((aps + 1) / apSegs) * Math.PI * 2;
+        var aj0 = 0.84 + hashString01('apj-' + apIdx + '-' + aps) * 0.28;
+        var aj1 = 0.84 + hashString01('apj-' + apIdx + '-' + ((aps + 1) % apSegs)) * 0.28;
+        mb.addTri([apP.x, dm.apronY + 0.14, apP.z],
+          [apP.x + Math.cos(aa0) * apP.rx * aj0, dm.apronY + 0.14, apP.z + Math.sin(aa0) * apP.rz * aj0],
+          [apP.x + Math.cos(aa1) * apP.rx * aj1, dm.apronY + 0.14, apP.z + Math.sin(aa1) * apP.rz * aj1],
+          apC, 32, [0, 1, 0]);
+      }
+    }
+    // Wet broken charcoal angular stones lining the North tailwater channel edge (hi_dam_apron.jpg!)
+    for (var tb = 0; tb < 26; tb++) {
+      var tbS = hashString01('dam-tb-' + tb);
+      addAngularRockFragment(lerp(-218, -263, tbS), dm.apronY - 0.30, -96.4 + (hashString01('dam-tbz-' + tb) - 0.5) * 2.6,
+        0.52 + tbS * 0.52, 0.44 + tbS * 0.32, 0.48 + tbS * 0.42, tbS * 3.8,
+        (tbS - 0.5) * 0.12, 0.0, tb * 0.53, tb % 3 === 0 ? basaltMid : basaltDark, 15);
+    }
+
+    // Salto do Rio das Flores — Calibrated 1:1 to 4K drone footage (hi_marmitas.jpg, hi_lagoa.jpg, hi_veu_duplo.jpg, hi_veu_nadir.jpg!)
     var sl = WATER_WORLD_TOPOLOGY.salto;
-    var mossCap = [0.20, 0.38, 0.12, 1.0];
-    var basaltBlackWet = [0.16, 0.15, 0.15, 1.0];
-    var basaltOchre = [0.56, 0.39, 0.27, 1.0];
-    var basaltRust = [0.50, 0.31, 0.21, 1.0];
-    var basaltLichen = [0.47, 0.43, 0.37, 1.0];
-    var jadeDeep = [0.14, 0.31, 0.24, 0.97];
-    var jadeClear = [0.20, 0.41, 0.31, 0.95];
-    var jadeTurq = [0.22, 0.48, 0.39, 0.94];
-    var jadeOlive = [0.24, 0.33, 0.22, 0.96];
+    var mossCap = [0.18, 0.34, 0.11, 1.0];
+    var basaltBlackWet = [0.12, 0.12, 0.13, 1.0];  // glossy wet black volcanic basalt beside waterfalls
+    var basaltOchre = [0.64, 0.46, 0.30, 1.0];     // warm sunlit golden-ochre back cliff (hi_veu_duplo.jpg!)
+    var basaltRust = [0.50, 0.37, 0.31, 1.0];      // dusty rose-taupe/cocoa sculpted Marmitas rock (hi_marmitas.jpg!)
+    var basaltLichen = [0.46, 0.41, 0.36, 1.0];
+    var jadeDeep = [0.24, 0.30, 0.25, 0.97];       // cool shaded slate-olive plunge pool
+    var jadeClear = [0.36, 0.48, 0.36, 0.95];      // translucent chartreuse-olive upstream pond (hi_marmitas.jpg!)
+    var jadeTurq = [0.38, 0.50, 0.44, 0.94];       // pale milky-jade sky-reflective ofurô pool
+    var jadeOlive = [0.46, 0.38, 0.24, 0.96];      // sunlit golden-khaki upper Lagoa water (hi_lagoa.jpg & hi_veu_duplo.jpg!)
     var riverGrass = [0.22, 0.46, 0.14, 1.0];
     var riverGrassLit = [0.34, 0.58, 0.18, 1.0];
 
     // Layered volcanic basalt rock pillar/shelf using stratified lichen+moss shader (matFlag = 35!)
-    // Every layer is capped top-and-sides so zero hollow interior gaps ever appear from overhead angles.
-    function addStratifiedBasaltStack(cx, yBase, cz, rx, h, rz, layers, seed, colMain) {
+    // Asymmetric 10-sided fractured strata + columnar side ribs + basal talus; exact flat top cap matches physics topY!
+    function addStratifiedBasaltStack(cx, yBase, cz, rx, h, rz, layers, seed, colMain, opts) {
+      var o = opts || {};
       var nL = Math.max(2, layers || 4);
       var lH = h / nL;
+      var segs = o.segs || 10;
       for (var li = 0; li < nL; li++) {
         var t = li / Math.max(1, nL - 1);
-        var ox = Math.cos(seed * 6.2 + li * 1.9) * rx * 0.06;
-        var oz = Math.sin(seed * 5.4 + li * 2.3) * rz * 0.06;
-        var scR = lerp(1.06, 0.84, t) * (0.94 + hashString01('bs-' + seed + '-' + li) * 0.12);
-        var segs = 8;
-        var y0 = yBase + li * lH - 0.14, y1 = yBase + (li + 1) * lH + 0.06;
-        var rxb = rx * scR, rzb = rz * scR, rxt = rx * scR * 0.95, rzt = rz * scR * 0.95;
+        var ox = Math.cos(seed * 6.2 + li * 1.9) * rx * 0.08;
+        var oz = Math.sin(seed * 5.4 + li * 2.3) * rz * 0.08;
+        var scR = lerp(1.10, 0.86, t) * (0.91 + hashString01('bs-' + seed + '-' + li) * 0.17);
+        var y0 = yBase + li * lH - 0.16;
+        var y1 = (li === nL - 1) ? (yBase + h) : (yBase + (li + 1) * lH + 0.05);
+        var rxb = rx * scR, rzb = rz * scR;
+        var rxt = rx * scR * (li === nL - 1 ? 0.96 : (0.92 + hashString01('bt-' + seed + '-' + li) * 0.12));
+        var rzt = rz * scR * (li === nL - 1 ? 0.96 : (0.92 + hashString01('bzt-' + seed + '-' + li) * 0.12));
+        var layerTwist = seed * 1.1 + li * 0.24;
+        var layerCol = (li === 0 && h > 2.8 && colMain !== basaltBlackWet && colMain !== mossCap)
+          ? [colMain[0] * 0.62, colMain[1] * 0.60, colMain[2] * 0.58, 1.0]
+          : (li % 2 === 1 && !o.flatTone ? [colMain[0] * 0.90, colMain[1] * 0.89, colMain[2] * 0.88, 1.0] : colMain);
         for (var si = 0; si < segs; si++) {
-          var a0 = (si / segs) * Math.PI * 2 + seed * 0.7;
-          var a1 = ((si + 1) / segs) * Math.PI * 2 + seed * 0.7;
-          var j0 = 0.88 + hashString01('bj-' + seed + '-' + li + '-' + si) * 0.24;
-          var j1 = 0.88 + hashString01('bj-' + seed + '-' + li + '-' + ((si + 1) % segs)) * 0.24;
+          var a0 = (si / segs) * Math.PI * 2 + layerTwist;
+          var a1 = ((si + 1) / segs) * Math.PI * 2 + layerTwist;
+          var j0 = 0.78 + hashString01('bj-' + seed + '-' + li + '-' + si) * 0.42;
+          var j1 = 0.78 + hashString01('bj-' + seed + '-' + li + '-' + ((si + 1) % segs)) * 0.42;
           var b0 = [cx + ox + Math.cos(a0) * rxb * j0, y0, cz + oz + Math.sin(a0) * rzb * j0];
           var b1 = [cx + ox + Math.cos(a1) * rxb * j1, y0, cz + oz + Math.sin(a1) * rzb * j1];
           var t1 = [cx + ox + Math.cos(a1) * rxt * j1, y1, cz + oz + Math.sin(a1) * rzt * j1];
           var t0 = [cx + ox + Math.cos(a0) * rxt * j0, y1, cz + oz + Math.sin(a0) * rzt * j0];
-          mb.addQuad(b0, t0, t1, b1, colMain, 35);
-          // Cap EVERY layer so overhead views see 100% solid stepped basalt ledges!
-          mb.addTri([cx + ox, y1 + 0.03, cz + oz], t1, t0, colMain, 35, [0, 1, 0]);
+          mb.addQuad(b0, t0, t1, b1, layerCol, 35);
+          // Exact flat top cap at yBase + h on final layer so visual stone top matches physics topY to 0.000m!
+          mb.addTri([cx + ox, y1, cz + oz], t1, t0, layerCol, 35, [0, 1, 0]);
+        }
+      }
+      // Serra Geral columnar vertical basalt ribs clinging to tall cliffs & monoliths (never sticking above topY!)
+      if (h > 3.2 && !o.skipRibs) {
+        var nRibs = h > 7.5 ? 4 : 3;
+        for (var rbi = 0; rbi < nRibs; rbi++) {
+          var ra = seed * 4.7 + (rbi / nRibs) * Math.PI * 2 + (hashString01('rba-' + seed + '-' + rbi) - 0.5) * 0.45;
+          var ribX = cx + Math.cos(ra) * rx * 0.90;
+          var ribZ = cz + Math.sin(ra) * rz * 0.90;
+          var ribH = h * (0.48 + hashString01('rbh-' + seed + '-' + rbi) * 0.42);
+          var ribCol = rbi % 2 === 0 ? basaltBlackWet : colMain;
+          addAngularRockFragment(ribX, yBase - 0.25, ribZ, 0.55 + rx * 0.14, ribH, 0.48 + rz * 0.14, ra, 0.0, 0.0, seed + rbi * 1.37, ribCol, 35);
+        }
+      }
+      // Grounded basal scree/talus fragments ringing tall cliff feet
+      if (h > 3.4 && !o.skipTalus) {
+        var nTal = h > 7.5 ? 5 : 3;
+        for (var ti = 0; ti < nTal; ti++) {
+          var ta = seed * 3.9 + (ti / nTal) * Math.PI * 2 + hashString01('tla-' + seed + '-' + ti) * 0.6;
+          var tDist = 0.96 + hashString01('tld-' + seed + '-' + ti) * 0.26;
+          var tSz = 0.58 + hashString01('tls-' + seed + '-' + ti) * 0.72;
+          addAngularRockFragment(
+            cx + Math.cos(ta) * rx * tDist,
+            yBase - 0.12,
+            cz + Math.sin(ta) * rz * tDist,
+            tSz * 1.15, tSz * (0.55 + (ti % 2) * 0.35), tSz * 0.95, ta,
+            (hashString01('tltx-' + seed + '-' + ti) - 0.5) * 0.25, 0.0, seed + ti * 2.13,
+            ti % 2 === 0 ? basaltBlackWet : colMain, 35
+          );
         }
       }
     }
 
-    // Small emerald river-grass tuft growing in rock fractures (s_090s, s_486s!)
+    // Lush natural riparian olive-emerald grass tuft growing in rock fractures (5 slender arching blades, zero neon triangles!)
     function addGrassTuft(gx, gy, gz, scale, seed) {
-      var s = scale || 0.45;
-      var blades = 3;
+      var s = scale || 0.42;
+      var blades = 5;
+      var oliveDark = [0.16, 0.31, 0.11, 1.0];
+      var oliveMid = [0.22, 0.40, 0.14, 1.0];
       for (var bi = 0; bi < blades; bi++) {
-        var ang = seed * 6.28 + bi * 2.09;
-        var dx = Math.cos(ang) * s * 0.85, dz = Math.sin(ang) * s * 0.85;
-        var px = -Math.sin(ang) * s * 0.26, pz = Math.cos(ang) * s * 0.26;
-        var h = s * (1.05 + hashString01('gt-' + seed + '-' + bi) * 0.45);
-        mb.addTri([gx - px, gy - 0.05, gz - pz], [gx + px, gy - 0.05, gz + pz], [gx + dx, gy + h, gz + dz], bi % 2 === 0 ? riverGrass : riverGrassLit, 0);
-        mb.addTri([gx + px, gy - 0.05, gz + pz], [gx - px, gy - 0.05, gz - pz], [gx + dx, gy + h, gz + dz], bi % 2 === 0 ? riverGrassLit : riverGrass, 0);
+        var ang = seed * 6.28 + (bi / blades) * Math.PI * 2 + (hashString01('gta-' + seed + '-' + bi) - 0.5) * 0.4;
+        var dx = Math.cos(ang) * s * 0.92, dz = Math.sin(ang) * s * 0.92;
+        var px = -Math.sin(ang) * s * 0.12, pz = Math.cos(ang) * s * 0.12;
+        var h = s * (0.72 + hashString01('gt-' + seed + '-' + bi) * 0.42);
+        var bCol = bi % 2 === 0 ? oliveDark : oliveMid;
+        mb.addTri([gx - px, gy - 0.05, gz - pz], [gx + px, gy - 0.05, gz + pz], [gx + dx, gy + h, gz + dz], bCol, 0);
+        mb.addTri([gx + px, gy - 0.05, gz + pz], [gx - px, gy - 0.05, gz - pz], [gx + dx, gy + h, gz + dz], bCol, 0);
       }
     }
 
-    // Overhanging darker olive-emerald arching cliff fern cluster (s_360s, Photos 0, 1, 3 — zero flat shark-teeth!)
+    // Overhanging double-sided olive-emerald arching cliff fern & vine cluster (visible from below AND above!)
     function addFernDrape(fx, fy, fz, dirX, dirZ, dropH, width, seed) {
       var tx = -dirZ, tz = dirX;
-      var fronds = 5;
+      var fronds = 6;
       for (var fi = 0; fi < fronds; fi++) {
         var frac = (fi / (fronds - 1)) - 0.5;
         var o = frac * width * 0.95;
-        var h = dropH * (0.55 + hashString01('fd-' + seed + '-' + fi) * 0.55);
+        var h = dropH * (0.58 + hashString01('fd-' + seed + '-' + fi) * 0.56);
         var px = fx + tx * o, pz = fz + tz * o;
-        var out = 0.55 + (fi % 2) * 0.35;
-        var tipCol = (fi % 2 === 0) ? [0.11, 0.27, 0.09, 1.0] : [0.16, 0.34, 0.11, 1.0];
+        var out = 0.62 + (fi % 2) * 0.42;
+        var baseCol = (fi % 2 === 0) ? [0.11, 0.27, 0.09, 1.0] : [0.16, 0.34, 0.11, 1.0];
+        var tipCol = [0.20, 0.42, 0.13, 1.0];
         var midX = px + dirX * out * 0.65, midZ = pz + dirZ * out * 0.65, midY = fy - h * 0.42;
-        var tipX = px + dirX * out * 1.15, tipZ = pz + dirZ * out * 1.15, tipY = fy - h;
-        var wB = 0.22;
-        mb.addTri([px - tx * wB, fy, pz - tz * wB], [px + tx * wB, fy, pz + tz * wB], [midX, midY, midZ], tipCol, 0);
-        mb.addTri([midX - tx * wB * 0.72, midY + 0.08, midZ - tz * wB * 0.72], [midX + tx * wB * 0.72, midY + 0.08, midZ + tz * wB * 0.72], [tipX, tipY, tipZ], [0.18, 0.38, 0.12, 1.0], 0);
+        var tipX = px + dirX * out * 1.18, tipZ = pz + dirZ * out * 1.18, tipY = fy - h;
+        var wB = 0.28 + Math.min(0.24, dropH * 0.03);
+        var a0 = [px - tx * wB, fy, pz - tz * wB], a1 = [px + tx * wB, fy, pz + tz * wB], am = [midX, midY, midZ];
+        var b0 = [midX - tx * wB * 0.72, midY + 0.08, midZ - tz * wB * 0.72], b1 = [midX + tx * wB * 0.72, midY + 0.08, midZ + tz * wB * 0.72], bt = [tipX, tipY, tipZ];
+        mb.addTri(a0, a1, am, baseCol, 0);
+        mb.addTri(a1, a0, am, baseCol, 0);
+        mb.addTri(b0, b1, bt, tipCol, 0);
+        mb.addTri(b1, b0, bt, tipCol, 0);
       }
     }
 
-    // Multi-crown Atlantic Forest V-gorge rim tree framing Salto canyon (s_468s, Photos 1, 3, 6, 7!)
+    // Lush leafy Atlantic Forest V-gorge tree (cutout uNature leaf-card sprays + lower dense crown — zero floating trunks or blobs!)
     function addCanyonTree(tx, ty, tz, rad, h, seed, tint) {
-      var cDark = tint === 'lime' ? [0.18, 0.36, 0.12, 1.0] : (tint === 'deep' ? [0.09, 0.22, 0.09, 1.0] : [0.13, 0.28, 0.11, 1.0]);
-      var cLit = tint === 'lime' ? [0.34, 0.56, 0.18, 1.0] : (tint === 'deep' ? [0.17, 0.36, 0.13, 1.0] : [0.25, 0.46, 0.16, 1.0]);
-      mb.addBranch([tx, ty - 2.2, tz], [tx, ty + h * 0.58, tz], 0.28, 0.11, 4, [0.26, 0.19, 0.14, 1.0]);
-      var cy = ty + h * 0.64;
-      mb.addLowPolySphere(tx, cy, tz, rad, rad * 0.68, rad, 4, 7, cDark, 0);
-      mb.addLowPolySphere(tx + rad * 0.42 * Math.cos(seed * 6.2), cy + rad * 0.24, tz + rad * 0.42 * Math.sin(seed * 6.2), rad * 0.74, rad * 0.56, rad * 0.74, 4, 6, cLit, 0);
-      mb.addLowPolySphere(tx - rad * 0.38 * Math.sin(seed * 5.1), cy + rad * 0.10, tz + rad * 0.36 * Math.cos(seed * 5.1), rad * 0.68, rad * 0.52, rad * 0.68, 4, 6, cDark, 0);
+      var cDark = tint === 'lime' ? [0.17, 0.35, 0.11, 1.0] : (tint === 'deep' ? [0.08, 0.21, 0.08, 1.0] : [0.12, 0.27, 0.10, 1.0]);
+      var cLit = tint === 'lime' ? [0.34, 0.56, 0.18, 1.0] : (tint === 'deep' ? [0.16, 0.35, 0.13, 1.0] : [0.24, 0.45, 0.15, 1.0]);
+      var leafType = tint === 'lime' ? 'guava' : (tint === 'deep' ? 'mango' : 'broad');
+      var altType = tint === 'lime' ? 'pinnate' : 'myrtle';
+      // Ensure backdrop trees near the stepped river channel never end in midair above a waterfall!
+      var groundFloor = tx < -358 ? -27.2 : (tx < -334 ? -19.8 : (tx < -312 ? -15.4 : -10.4));
+      var deepDrop = Math.max(3.2, ty - groundFloor + 1.2);
+      // Trees placed directly above the open river channel between pools skip exposed trunks and sit as distant forested ridge crowns
+      var overMidChannel = (tx > -332 && tx < -321 && tz > -99 && tz < -78);
+      if (overMidChannel) {
+        nature.addSprays(mb, leafType, [tx, ty + h * 0.44, tz], [rad * 0.98, rad * 0.68, rad * 0.98], seed * 6.1, seed, tint === 'lime' ? 0.06 : 0.0, 0.08);
+        nature.addSprays(mb, altType, [tx, ty + h * 0.36, tz], [rad * 0.84, rad * 0.56, rad * 0.84], seed * 4.2 + 1.1, seed + 0.31, tint === 'lime' ? 0.04 : 0.0, -0.10);
+        return;
+      }
+      addLeafyForestCrown(mb, tx, ty, tz, rad, h, seed, {
+        dark: cDark, bright: cLit, leafType: leafType, altLeafType: altType,
+        trunkR: clamp(0.18 + rad * 0.025, 0.20, 0.36), trunkDrop: Math.min(deepDrop, 12.0),
+        crownStart: 0.40, crownCenter: 0.60, flatY: 0.80, spread: 0.56,
+        sprays: mb.mobile ? 3 : 4,
+        tint: tint === 'lime' ? 0.06 : 0.0
+      });
     }
 
     function addWaterfallCurtain(xTop, xBot, yTop, yBot, z0, z1, segs) {
       var nS = Math.max(3, segs || 5);
+      // Aerated white crest lip along the plunge edge so every drop reads vividly from upstream!
+      mb.addQuad([xTop + 0.55, yTop + 0.05, z0], [xTop + 0.55, yTop + 0.05, z1],
+        [xTop - 0.15, yTop + 0.02, z1], [xTop - 0.15, yTop + 0.02, z0], [0.95, 0.99, 1.0, 0.92], 34, [0, 1, 0]);
       for (var wf = 0; wf < nS; wf++) {
         var t0 = wf / nS, t1 = (wf + 1) / nS;
         var xA = lerp(xTop, xBot, Math.pow(t0, 0.76)), xB = lerp(xTop, xBot, Math.pow(t1, 0.76));
-        var yA = lerp(yTop, yBot, Math.pow(t0, 1.42)), yB = lerp(yTop, yBot, Math.pow(t1, 1.42));
+        var yA = lerp(yTop, yBot - 0.14, Math.pow(t0, 1.42)), yB = lerp(yTop, yBot - 0.14, Math.pow(t1, 1.42));
         var zPad0 = t0 * 0.24, zPad1 = t1 * 0.24;
         // Outward-facing normal pointing downstream (-X) & up (+Y)
         mb.addQuad([xA, yA, z0 - zPad0], [xA, yA, z1 + zPad0], [xB, yB, z1 + zPad1], [xB, yB, z0 - zPad1], [0.92, 0.97, 0.99, 0.96], 34, [-0.88, 0.48, 0.0]);
       }
-      // Subtle churning white-water splash apron (flat horizontal fan, zero pole-NaN normals!)
-      var zMid = (z0 + z1) * 0.5, zSpan = Math.max(1.2, (z1 - z0) * 0.90);
+      // Subtle churning white-water splash apron seated tightly at the plunge impact line (zero gap!)
+      var zMid = (z0 + z1) * 0.5, zSpan = Math.max(1.3, (z1 - z0) * 0.98);
       var fSegs = 12;
       for (var fi = 0; fi < fSegs; fi++) {
         var fa0 = (fi / fSegs) * Math.PI * 2, fa1 = ((fi + 1) / fSegs) * Math.PI * 2;
-        mb.addTri([xBot - 0.35, yBot + 0.14, zMid],
-          [xBot - 0.35 + Math.cos(fa0) * 1.45, yBot + 0.05, zMid + Math.sin(fa0) * zSpan],
-          [xBot - 0.35 + Math.cos(fa1) * 1.45, yBot + 0.05, zMid + Math.sin(fa1) * zSpan],
+        mb.addTri([xBot + 0.10, yBot + 0.08, zMid],
+          [xBot + 0.10 + Math.cos(fa0) * 1.95, yBot + 0.01, zMid + Math.sin(fa0) * zSpan],
+          [xBot + 0.10 + Math.cos(fa1) * 1.95, yBot + 0.01, zMid + Math.sin(fa1) * zSpan],
           [0.92, 0.98, 0.99, 0.92], 34, [0, 1, 0]);
       }
     }
@@ -7235,146 +7837,248 @@
       addJadePool(px, pz, rx * 0.94, rz * 0.94, py + 0.16, waterCol);
     }
 
-    function addPotholeRing(px, py, pz, r, waterCol) {
-      addStratifiedBasaltStack(px, py - 0.34, pz, r + 0.68, 0.52, r + 0.60, 2, px * 0.13, basaltRust);
-      // Draw deep abyssal pothole water cleanly ABOVE the basalt collar cap (-9.51m center bump!) so every deadly hole reads clearly!
-      addJadePool(px, pz, r * 0.86, r * 0.82, py + 0.30, waterCol);
-      // Subtle crimson-amber danger telegraph ring around deadly Marmitas caldeirões
+    var saltoColorMap = { ochre: basaltOchre, rust: basaltRust, lichen: basaltLichen, blackWet: basaltBlackWet };
+
+    function addPotholeRing(mh, waterCol) {
+      var px = mh.x, pz = mh.z, py = mh.collarTopY;
+      addStratifiedBasaltStack(px, -10.09, pz, mh.collarRx + 0.16, py + 10.09, mh.collarRz + 0.16, 2, px * 0.13, basaltRust, { skipRibs: true, skipTalus: true });
+      // Sculpted volcanic basalt knuckle stones ringing each pothole rim (hi_marmitas.jpg Swiss-cheese rock!)
+      var knCount = 7;
+      for (var ki = 0; ki < knCount; ki++) {
+        var ka = (ki / knCount) * Math.PI * 2 + px * 0.41;
+        var kDist = 0.88 + hashString01('pkn-' + mh.id + '-' + ki) * 0.18;
+        var kx = px + Math.cos(ka) * (mh.collarRx + 0.08) * kDist;
+        var kz = pz + Math.sin(ka) * (mh.collarRz + 0.08) * kDist;
+        var kRad = 0.30 + hashString01('pkr-' + mh.id + '-' + ki) * 0.28;
+        var kH = 0.22 + hashString01('pkh-' + mh.id + '-' + ki) * 0.26;
+        addAngularRockFragment(kx, py - 0.14, kz, kRad * 1.15, kH, kRad * 0.92, ka, 0.06, 0.0, px + ki * 0.67,
+          ki % 3 === 0 ? basaltBlackWet : (ki % 2 === 0 ? basaltRust : basaltLichen), 35);
+      }
+      // Abyssal water surface sits cleanly above exact flat collarTopY (-9.54m) — zero center bump!
+      addJadePool(px, pz, mh.waterRx, mh.waterRz, mh.waterY, waterCol);
+      // Soft wet-basalt lip rim dashed amber shimmer ring
       var wSegs = 16;
-      var wCol = [0.98, 0.30, 0.22, 0.94];
+      var wCol = [0.94, 0.62, 0.24, 0.62];
       for (var wi = 0; wi < wSegs; wi++) {
         var wa0 = (wi / wSegs) * Math.PI * 2, wa1 = ((wi + 1) / wSegs) * Math.PI * 2;
-        mb.addLine(
-          [px + Math.cos(wa0) * (r * 0.90), py + 0.34, pz + Math.sin(wa0) * (r * 0.86)],
-          [px + Math.cos(wa1) * (r * 0.90), py + 0.34, pz + Math.sin(wa1) * (r * 0.86)],
-          wCol
-        );
+        if (wi % 2 === 0) {
+          mb.addLine(
+            [px + Math.cos(wa0) * (mh.waterRx * 1.05), mh.warnY, pz + Math.sin(wa0) * (mh.waterRz * 1.05)],
+            [px + Math.cos(wa1) * (mh.waterRx * 1.05), mh.warnY, pz + Math.sin(wa1) * (mh.waterRz * 1.05)],
+            wCol
+          );
+        }
       }
     }
 
-    // Level 1: Lajeado das Marmitas (Upper Rust-Brown Basalt Shelf & DEADLY Potholes, s_090s & s_150s!)
+    // 1) Main stepped basalt canyon slabs (single source of truth with physics!)
+    var slSlabsM = sl.rockSlabs || [];
+    for (var sbmI = 0; sbmI < slSlabsM.length; sbmI++) {
+      var sbm = slSlabsM[sbmI];
+      mb.addBox(sbm.x, sbm.yBase, sbm.z, sbm.sx, sbm.h, sbm.sz, 0, saltoColorMap[sbm.color] || basaltRust, 35);
+    }
+    // 2) All sculpted basalt cliffs, Hero Monolith, buttresses, outcrops, sun-deck, diving shelf, Mirante & Ofurô shelf
+    var slStacksM = sl.rockStacks || [];
+    for (var stmI = 0; stmI < slStacksM.length; stmI++) {
+      var stm = slStacksM[stmI];
+      addStratifiedBasaltStack(stm.x, stm.yBase, stm.z, stm.rx, stm.h, stm.rz, stm.layers, stm.seed, saltoColorMap[stm.color] || basaltOchre);
+    }
+    // 3) All 7 jade/emerald pools + 5 deadly Marmitas potholes
     var abyssHoleCol = [0.03, 0.08, 0.07, 0.99];
-    mb.addBox(-300.5, -14.8, -89.0, 21.0, 5.05, 25.0, 0, basaltRust, 35);
     addJadePool(-298.5, -85.0, 6.4, 5.2, -9.62, jadeOlive);
     var mHoles = sl.marmitasPotholes || [];
     for (var mhI = 0; mhI < mHoles.length; mhI++) {
-      var mh = mHoles[mhI];
-      addPotholeRing(mh.x, -9.75, mh.z, mh.r, abyssHoleCol);
+      addPotholeRing(mHoles[mhI], abyssHoleCol);
     }
     addGrassTuft(-308.2, -9.72, -82.8, 0.55, 0.12);
     addGrassTuft(-303.0, -9.72, -95.8, 0.62, 0.44);
     addGrassTuft(-310.4, -9.72, -91.8, 0.52, 0.77);
+    // Rich volcanic basalt fragment fields, sculpted Marmitas chute shoulders & submerged river pebbles (hi_marmitas.jpg!)
+    addBasaltFragmentCluster(-296.5, -9.74, -93.0, 12, 4.8, 4.2, 0.62, 1.13, basaltRust, basaltLichen, 35);
+    addBasaltFragmentCluster(-303.2, -9.74, -81.2, 10, 4.2, 2.8, 0.54, 2.41, basaltRust, basaltBlackWet, 35);
+    addBasaltFragmentCluster(-309.5, -9.74, -90.6, 10, 3.0, 5.2, 0.58, 3.77, basaltBlackWet, basaltRust, 35);
+    addBasaltFragmentCluster(-298.8, -9.72, -85.0, 14, 5.0, 4.0, 0.42, 4.91, basaltLichen, basaltBlackWet, 35);
+    // Sculpted wet glossy black basalt split fins bracketing Cachoeira 1 lip
+    addAngularRockFragment(-311.5, -11.4, -91.6, 1.45, 2.15, 1.15, 0.42, 0.08, -0.10, 5.1, basaltBlackWet, 35);
+    addAngularRockFragment(-311.3, -11.4, -86.1, 1.35, 2.05, 1.12, -0.55, -0.06, 0.08, 5.9, basaltBlackWet, 35);
+    addGrassTuft(-306.8, -9.72, -81.5, 0.48, 0.25);
+    addGrassTuft(-300.6, -9.72, -94.2, 0.58, 0.68);
+    addGrassTuft(-294.2, -9.72, -89.6, 0.46, 0.91);
+    // Upper cobble-boulder rapid bed leading into Marmitas (hi_v1_35s.jpg — clean jade/chartreuse water!)
+    for (var rapI = 0; rapI < 20; rapI++) {
+      var rpS = hashString01('rap-' + rapI);
+      var rpx = lerp(-290.8, -296.8, rpS);
+      var rpz = lerp(-93.2, -83.8, hashString01('rapz-' + rapI));
+      var rpRad = 0.34 + hashString01('rapr-' + rapI) * 0.42;
+      addAngularRockFragment(rpx, -9.88, rpz, rpRad * 1.15, 0.28 + rpRad * 0.46, rpRad * 0.94, rpS * 5.2,
+        (rpS - 0.5) * 0.14, (hashString01('rapt-' + rapI) - 0.5) * 0.14, rapI * 0.71,
+        rapI % 3 === 0 ? basaltBlackWet : (rapI % 2 === 0 ? basaltLichen : basaltRust), 35);
+    }
+    // Marmitas Swiss-cheese overhanging slot cheeks framing the jade river gorge (hi_v1_79s.jpg!)
+    addStratifiedBasaltStack(-314.8, -14.8, -84.2, 2.4, 5.4, 2.8, 4, 0.47, basaltRust, { skipTalus: true });
+    addStratifiedBasaltStack(-315.2, -14.8, -94.4, 2.5, 5.6, 2.9, 4, 0.81, basaltLichen, { skipTalus: true });
+    addJadePool(-314.6, -84.0, 0.52, 0.40, -9.36, jadeClear);
+    addJadePool(-315.0, -94.2, 0.58, 0.44, -9.16, jadeClear);
 
-    // Cachoeira 1 — Salto das Marmitas (-9.80 -> -14.70m, Photo 0 & s_090s.jpg!)
-    addStratifiedBasaltStack(-313.4, -14.8, -79.4, 5.6, 5.8, 6.4, 4, 0.14, basaltLichen);
-    addStratifiedBasaltStack(-313.4, -14.8, -98.8, 6.2, 6.1, 6.6, 4, 0.62, basaltOchre);
+    // 4) Three Waterfalls, Natural Water Slide, Ferns, Grass Tufts & Iconic Cobble Ofurô
     addWaterfallCurtain(-311.2, -315.4, -9.70, -14.62, -91.1, -86.8, 5);
-    addFernDrape(-314.8, -10.8, -92.8, -1, 0, 2.2, 2.6, 0.18);
-    addFernDrape(-314.6, -11.4, -84.5, -1, 0, 2.0, 2.4, 0.51);
-    // Wet black fractured basalt splash apron at base of Marmitas (Photo 0!)
-    addStratifiedBasaltStack(-317.8, -15.3, -89.2, 3.8, 0.76, 6.2, 2, 0.77, basaltBlackWet);
-    addStratifiedBasaltStack(-320.2, -15.3, -86.4, 2.8, 0.58, 4.6, 2, 0.31, basaltBlackWet);
-    // Perched Martim-pescador (kingfisher) on the pothole boulder
-    mb.addLowPolySphere(-311.5, -8.98, -85.9, 0.14, 0.22, 0.14, 3, 5, [0.16, 0.32, 0.46, 1.0], 0);
-    mb.addLowPolySphere(-311.42, -9.02, -85.9, 0.10, 0.12, 0.11, 3, 5, [0.76, 0.34, 0.16, 1.0], 0);
+    addFernDrape(-314.8, -10.8, -92.8, -1, 0, 2.4, 2.8, 0.18);
+    addFernDrape(-314.6, -11.4, -84.5, -1, 0, 2.2, 2.6, 0.51);
 
-    // Level 2: Poço & Lajeado Intermediário (-14.80m, smooth basalt stepping-stones & jade pools!)
-    mb.addBox(-323.5, -19.2, -89.0, 20.0, 4.35, 24.0, 0, basaltBlackWet, 35);
     addJadePool(-323.5, -89.0, 9.0, 9.4, -14.68, jadeOlive);
-    addStratifiedBasaltStack(-321.5, -15.0, -93.0, 2.4, 1.15, 2.1, 2, 0.35, basaltRust);
-    addStratifiedBasaltStack(-327.0, -15.0, -85.0, 2.0, 1.05, 1.8, 2, 0.72, basaltBlackWet);
-    addStratifiedBasaltStack(-329.5, -15.0, -92.5, 2.5, 1.35, 2.2, 2, 0.18, basaltRust);
-
-    // Cachoeira 2 — Salto da Fenda (-14.80 -> -19.20m between dramatic warm-ochre buttresses!)
-    addStratifiedBasaltStack(-335.0, -19.2, -79.8, 6.4, 8.2, 7.0, 5, 0.22, basaltOchre);
-    addStratifiedBasaltStack(-335.0, -19.2, -98.2, 6.2, 8.9, 7.0, 5, 0.88, basaltOchre);
+    addBasaltFragmentCluster(-317.8, -14.82, -84.0, 8, 3.2, 3.0, 0.68, 6.23, basaltBlackWet, basaltRust, 35);
+    addBasaltFragmentCluster(-326.5, -14.82, -95.2, 8, 4.0, 2.6, 0.72, 7.11, basaltRust, basaltOchre, 35);
+    addAngularRockFragment(-333.4, -16.8, -91.2, 1.32, 2.35, 1.05, 0.31, 0.05, 0.06, 7.8, basaltBlackWet, 35);
+    addAngularRockFragment(-333.4, -16.8, -86.6, 1.28, 2.25, 1.02, -0.44, -0.05, -0.04, 8.3, basaltBlackWet, 35);
+    // Salto da Fenda emerald-moss vertical cheek matching hi_v1_13s.jpg
+    addStratifiedBasaltStack(-335.6, -19.2, -93.0, 2.1, 7.6, 2.3, 4, 0.33, mossCap, { skipTalus: true });
     addWaterfallCurtain(-333.2, -337.0, -14.65, -19.16, -90.6, -87.4, 5);
     addFernDrape(-336.6, -13.2, -84.0, -1, 0, 2.8, 3.0, 0.33);
 
-    // Level 3: Lagoa do Salto — Wide Curved Kidney Swimming Pool (-19.20m, s_480s.jpg & Photo 1!)
-    // Narrowed back box + sculpted organic rock buttresses across the Véu Duplo face (eliminates flat ruler-wall!)
-    mb.addBox(-345.0, -25.4, -89.5, 19.0, 6.10, 21.0, 0, basaltOchre, 35);
     addJadePool(-346.5, -90.2, 11.0, 11.4, -19.20, jadeOlive);
-    // Warm-ochre stratified amphitheater cliff walls flanking Lagoa Superior
-    addStratifiedBasaltStack(-343.0, -19.6, -104.8, 7.2, 10.6, 5.2, 5, 0.11, basaltOchre);
-    addStratifiedBasaltStack(-351.8, -19.6, -105.2, 7.8, 11.2, 5.4, 5, 0.44, basaltRust);
-    addStratifiedBasaltStack(-342.5, -19.6, -73.0, 6.0, 7.8, 4.8, 4, 0.32, basaltLichen);
-    // Rugged curved basalt buttresses framing Véu Duplo so zero straight rectangular edge faces the swimmer!
-    addStratifiedBasaltStack(-357.2, -25.6, -96.6, 4.2, 6.6, 4.4, 5, 0.21, basaltLichen);
-    addStratifiedBasaltStack(-357.6, -25.6, -86.2, 3.6, 6.2, 3.8, 4, 0.53, basaltRust);
-    addStratifiedBasaltStack(-358.0, -25.6, -82.4, 3.4, 6.0, 3.2, 4, 0.84, basaltOchre);
-    // Terracotta-rust sun-deck terrace (s_480s & s_486s!) connecting right lip to Hero Monolith
-    addStratifiedBasaltStack(-353.0, -25.4, -80.2, 5.6, 6.38, 6.8, 3, 0.56, basaltRust);
+    // Keep sundeck & dive-shelf rock clusters strictly inside their solid stone tops so zero fragments overhang air!
+    addBasaltFragmentCluster(-350.2, -19.04, -79.4, 8, 2.4, 2.0, 0.44, 9.15, basaltRust, basaltOchre, 35);
+    addBasaltFragmentCluster(-349.4, -17.28, -74.6, 5, 2.0, 1.8, 0.34, 9.81, basaltLichen, basaltRust, 35);
+    addBasaltFragmentCluster(-343.0, -19.28, -98.8, 9, 3.8, 1.8, 0.72, 10.4, basaltBlackWet, mossCap, 35);
     addGrassTuft(-352.0, -19.00, -83.4, 0.42, 0.19);
     addGrassTuft(-354.5, -19.00, -81.0, 0.46, 0.41);
     addGrassTuft(-350.2, -19.00, -78.2, 0.38, 0.63);
     addGrassTuft(-355.8, -19.00, -77.6, 0.40, 0.85);
-    // Natural Smooth Rust-Orange Water Slide / Spillway Shelf (Photo 4!)
-    mb.addQuad([-344.2, -18.75, -77.5], [-344.2, -18.75, -73.8], [-349.8, -19.22, -73.8], [-349.8, -19.22, -77.5], basaltRust, 35);
-    addWaterfallCurtain(-346.5, -349.6, -18.78, -19.18, -76.4, -74.8, 3);
-    // Sunlit flat basalt lounging / diving rock shelf (Y = -17.25m, 2.0m above lagoon!)
-    addStratifiedBasaltStack(-351.0, -19.5, -74.5, 4.8, 2.25, 4.2, 3, 0.58, basaltRust);
+    var wsDef = sl.waterSlide;
+    if (wsDef) {
+      mb.addQuad([wsDef.xTop, wsDef.yTop, wsDef.zMin], [wsDef.xTop, wsDef.yTop, wsDef.zMax], [wsDef.xBot, wsDef.yBot, wsDef.zMax], [wsDef.xBot, wsDef.yBot, wsDef.zMin], basaltRust, 35);
+      addWaterfallCurtain(wsDef.xTop - 2.4, wsDef.xBot + 0.1, wsDef.yTop - 0.03, wsDef.yBot + 0.04, wsDef.zMin + 1.1, wsDef.zMax - 1.0, 3);
+    }
 
-    // Cachoeira 3 — Salto Principal / Véu Duplo (-19.18 -> -25.18m, TRUE human-calibrated 6.0m drop! Photos 1, 2, 3, 6, 7 & s_486s.jpg!)
-    // Placed cleanly IN FRONT of Lagoa lip (xTop = -358.5 -> xBot = -361.4) so ZERO clipping occurs!
-    // Left (-Z) = THIN straight ribbon (0.72m), Center = dark wet basalt nose (1.35m), Right (+Z) = WIDE frothy veil (1.85m)!
-    addStratifiedBasaltStack(-358.8, -25.4, -91.7, 1.35, 6.25, 0.72, 4, 0.41, basaltBlackWet);
-    addStratifiedBasaltStack(-358.4, -25.4, -101.6, 7.2, 9.8, 7.8, 5, 0.67, basaltLichen);
-    addWaterfallCurtain(-358.3, -361.2, -19.16, -25.16, -93.4, -92.65, 5); // thin left ribbon!
-    addWaterfallCurtain(-358.3, -361.5, -19.16, -25.16, -90.95, -89.05, 5); // wide frothy right veil!
-    addFernDrape(-360.8, -17.4, -96.5, -1, 0, 3.2, 3.4, 0.27);
-    addFernDrape(-362.5, -18.2, -101.0, -1, 0, 2.8, 3.0, 0.62);
+    // Cachoeira 3 — Salto Principal / Véu Duplo (matched 1:1 to 4K hi_veu_duplo.jpg & hi_veu_nadir.jpg!)
+    // Mossy emerald velvet cheek on shadowed North-left wall + delicate twin lacy left ribbons + wider right plume!
+    addStratifiedBasaltStack(-361.4, -25.6, -96.4, 3.2, 6.6, 3.6, 4, 0.17, mossCap);
+    addWaterfallCurtain(-358.3, -361.2, -19.16, -25.16, -93.65, -93.25, 5);
+    addWaterfallCurtain(-358.3, -361.2, -19.16, -25.16, -92.95, -92.60, 5);
+    addWaterfallCurtain(-358.3, -361.5, -19.16, -25.16, -90.95, -89.15, 5);
+    // Rich basalt talus, angular ledge plates & river shingle along Poço Inferior, Monolith base, Canal Lateral & Ofurô
+    addBasaltFragmentCluster(-361.2, -25.32, -84.2, 10, 4.2, 3.6, 0.72, 11.2, basaltBlackWet, basaltRust, 35);
+    addBasaltFragmentCluster(-366.8, -25.32, -83.8, 9, 4.0, 3.0, 0.65, 11.9, basaltBlackWet, basaltLichen, 35);
+    addBasaltFragmentCluster(-361.0, -25.32, -99.2, 8, 3.8, 3.2, 0.76, 12.6, basaltBlackWet, mossCap, 35);
+    addBasaltFragmentCluster(-375.8, -25.24, -84.8, 12, 4.6, 4.2, 0.56, 13.4, basaltRust, basaltLichen, 35);
+    addBasaltFragmentCluster(-363.2, -25.44, -64.4, 12, 7.2, 2.2, 0.62, 14.1, basaltOchre, basaltRust, 35);
+    addBasaltFragmentCluster(-371.0, -25.24, -81.8, 12, 3.2, 2.8, 0.34, 14.9, basaltLichen, basaltBlackWet, 35);
+    // Towering 50m+ Serra Geral basalt canyon massif buttresses flanking BOTH gorge walls (strictly outside sl.bounds!)
+    var canyonMassifs = [
+      // North wall (z <= -114, climbing up to +26..+36 m!)
+      { x: -302, z: -118, yB: -14.0, h: 36, rx: 14, rz: 10, c: basaltOchre, l: 6 },
+      { x: -322, z: -120, yB: -18.0, h: 42, rx: 16, rz: 11, c: basaltRust, l: 7 },
+      { x: -344, z: -121, yB: -22.0, h: 46, rx: 17, rz: 12, c: basaltOchre, l: 7 },
+      { x: -366, z: -122, yB: -26.5, h: 49, rx: 18, rz: 13, c: basaltLichen, l: 7 },
+      { x: -386, z: -118, yB: -27.5, h: 48, rx: 14, rz: 12, c: basaltRust, l: 6 },
+      // South wall (z >= -56, climbing up to +24..+35 m!)
+      { x: -302, z: -53, yB: -14.0, h: 34, rx: 14, rz: 10, c: basaltRust, l: 6 },
+      { x: -324, z: -52, yB: -18.0, h: 41, rx: 16, rz: 11, c: basaltOchre, l: 7 },
+      { x: -346, z: -51, yB: -22.0, h: 45, rx: 17, rz: 12, c: basaltRust, l: 7 },
+      { x: -368, z: -50, yB: -26.5, h: 48, rx: 18, rz: 12, c: basaltOchre, l: 7 },
+      // Far upstream gorge closure shoulder (seen behind Véu Duplo & Lagoa looking East!)
+      { x: -286, z: -115, yB: -13.0, h: 30, rx: 12, rz: 9, c: basaltLichen, l: 5 },
+      { x: -286, z: -58, yB: -13.0, h: 28, rx: 12, rz: 9, c: basaltRust, l: 5 }
+    ];
+    for (var cmI = 0; cmI < canyonMassifs.length; cmI++) {
+      var cm = canyonMassifs[cmI];
+      addStratifiedBasaltStack(cm.x, cm.yB, cm.z, cm.rx, cm.h, cm.rz, cm.l, 0.37 + cmI * 0.61, cm.c, { skipTalus: true });
+      var fDirZ = cm.z < -90 ? 1 : -1;
+      addFernDrape(cm.x - cm.rx * 0.25, cm.yB + cm.h * 0.72, cm.z + fDirZ * (cm.rz * 0.85), 0, fDirZ, 6.5, 5.5, cmI * 0.43 + 0.1);
+      addFernDrape(cm.x + cm.rx * 0.25, cm.yB + cm.h * 0.50, cm.z + fDirZ * (cm.rz * 0.90), 0, fDirZ, 5.8, 4.8, cmI * 0.43 + 0.6);
+    }
+    // Bleached leafless white snag tree perched on the forested North cliff ridge (hi_veu_nadir.jpg top-left!)
+    var snagCol = [0.76, 0.72, 0.64, 1.0];
+    mb.addBranch([-370.5, -14.5, -105.5], [-368.5, -7.2, -103.5], 0.24, 0.10, 5, snagCol);
+    mb.addBranch([-369.2, -9.8, -104.2], [-366.8, -7.6, -102.6], 0.11, 0.04, 4, snagCol);
+    mb.addBranch([-369.5, -10.8, -104.5], [-372.0, -8.6, -105.2], 0.10, 0.03, 4, snagCol);
+    mb.addBranch([-368.8, -8.2, -103.8], [-367.8, -5.8, -105.0], 0.08, 0.03, 4, snagCol);
+    // Mossy emerald velvet overhang cap on the Saltão left nose + iconic puddles & grass tufts on Subida do Saltão summit (hi_v2_10s..jump_87s!)
+    addStratifiedBasaltStack(-364.8, -20.2, -80.4, 2.6, 2.95, 2.3, 3, 0.24, mossCap, { skipTalus: true });
+    // Diagonal fractured basalt stratum shelf right below Lorenzo's take-off lip (hi_v1_112s.jpg!)
+    addAngularRockFragment(-358.8, -24.6, -83.8, 2.8, 5.2, 1.6, 0.28, 0.32, 0.14, 1.77, basaltRust, 35);
+    // Iconic tiny kidney-shaped rainwater puddles & emerald grass tufts beside the Laje do Salto lip (hi_v2_58s & hi_v2_70s!)
+    addJadePool(-357.1, -84.6, 0.44, 0.29, -19.01, jadeTurq);
+    addJadePool(-355.4, -79.4, 0.62, 0.38, -19.01, jadeTurq);
+    addJadePool(-356.2, -78.1, 0.48, 0.32, -19.01, jadeClear);
+    addGrassTuft(-356.6, -19.04, -82.8, 0.44, 0.21);
+    addGrassTuft(-355.2, -19.04, -81.4, 0.48, 0.54);
+    addGrassTuft(-354.6, -19.04, -79.8, 0.42, 0.87);
+    addGrassTuft(-357.4, -19.04, -78.2, 0.38, 0.39);
+    // Diegetic climbing path beacons along Subida do Saltão (warm amber stepping dots + boost ring at Vanessa's boost spot!)
+    var climbPts = sl.climbRoute || [];
+    for (var cpI = 0; cpI < climbPts.length; cpI++) {
+      var cp = climbPts[cpI];
+      var isBoost = (cp.id === 'saltao-step-0');
+      var isLip = (cp.id === 'saltao-jump-lip');
+      if (isBoost || isLip) {
+        var rCol = isBoost ? [0.98, 0.72, 0.24, 0.90] : [0.22, 0.86, 0.82, 0.92];
+        var rrB = isBoost ? 0.85 : 0.78;
+        for (var brs = 0; brs < 12; brs++) {
+          var ba0 = (brs / 12) * Math.PI * 2, ba1 = ((brs + 1) / 12) * Math.PI * 2;
+          mb.addLine([cp.x + Math.cos(ba0) * rrB, cp.y + 0.08, cp.z + Math.sin(ba0) * rrB],
+            [cp.x + Math.cos(ba1) * rrB, cp.y + 0.08, cp.z + Math.sin(ba1) * rrB], rCol);
+        }
+        mb.addJewel(cp.x, cp.y + 0.55, cp.z, 0.14, 1.35, rCol, 0);
+      } else {
+        mb.addJewel(cp.x, cp.y + 0.26, cp.z, 0.09, 1.0, [0.98, 0.78, 0.30, 0.85], 0);
+      }
+    }
+    addFernDrape(-360.8, -17.4, -96.5, -1, 0, 3.4, 3.6, 0.27);
+    addFernDrape(-362.5, -18.2, -101.0, -1, 0, 3.0, 3.2, 0.62);
+    addGrassTuft(-363.2, -17.24, -79.4, 0.58, 0.31);
+    addGrassTuft(-367.8, -19.79, -79.8, 0.50, 0.72);
+    addFernDrape(-364.9, -17.6, -82.6, 0, -1, 2.8, 3.2, 0.88);
+    addFernDrape(-343.2, -12.6, -100.4, 0, 1, 3.2, 3.8, 0.42);
+    addFernDrape(-351.2, -12.2, -100.8, 0, 1, 3.4, 4.0, 0.77);
+    addFernDrape(-339.2, -14.8, -76.5, -1, 0, 2.8, 3.0, 0.23);
 
-    // HERO TOWERING STRATIFIED BASALT MONOLITH (~11.4m tall above Poço Inferior, elongated E-W spine per s_468s.jpg & Photos 1, 2, 3, 6, 7!)
-    // Separates the pear-shaped jade Poço Inferior (North/left) from the curving Canal Lateral (South/right)!
-    addStratifiedBasaltStack(-363.2, -25.6, -79.4, 5.2, 11.4, 4.1, 6, 0.27, basaltLichen);
-    addStratifiedBasaltStack(-367.8, -25.6, -79.8, 4.5, 10.2, 3.6, 5, 0.63, basaltOchre);
-    addGrassTuft(-363.5, -14.2, -79.2, 0.62, 0.31);
-    addGrassTuft(-367.5, -15.4, -79.6, 0.54, 0.72);
-    addFernDrape(-364.8, -18.6, -83.2, 0, -1, 2.6, 2.8, 0.88);
-
-    // Curving deep jade-emerald Canal Lateral (right/South side behind the monolith, s_468s.jpg!)
     addJadePool(-363.5, -69.5, 13.5, 5.6, -25.42, jadeDeep);
-    // Solitary dark boulder sitting in middle of Canal Lateral (s_468s.jpg!)
-    addStratifiedBasaltStack(-369.8, -26.0, -69.2, 1.55, 1.35, 1.25, 2, 0.91, basaltBlackWet);
-    addStratifiedBasaltStack(-362.5, -25.8, -60.0, 12.8, 9.8, 5.0, 5, 0.52, basaltOchre);
-    addStratifiedBasaltStack(-374.0, -25.8, -62.2, 9.4, 9.2, 4.6, 5, 0.89, basaltRust);
-
-    // Lower Plunge Pool (Poço Inferior, -25.20m, wide pear/heart-shaped emerald basin per s_468s.jpg & Photos 1, 3, 7!)
     addJadePool(-370.4, -92.6, 12.4, 13.2, -25.20, jadeDeep);
-    // Elevated dry basalt rim overlook (Mirante do Ofurô — Photo 1 & 6 framing!)
-    addStratifiedBasaltStack(-380.8, -26.0, -92.0, 2.5, 5.12, 2.5, 3, 0.71, basaltOchre);
-
-    // ICONIC COBBLE-RIMMED NATURAL OFURÔ / CALDEIRÃO (Ø 2.6m, Photo 1, 5, 6, 7!) + 1.3m Mini-Cascade (Photo 2!)
-    // Seated on a dark wet brown-grey basalt shelf (zero green lawn halo!)
-    addStratifiedBasaltStack(-371.0, -26.8, -81.8, 3.8, 1.54, 3.3, 2, 0.19, basaltBlackWet);
     addCobbleOfuroPool(-370.6, -25.28, -81.8, 1.48, 1.28, jadeTurq);
     addWaterfallCurtain(-372.6, -374.8, -25.22, -26.42, -78.6, -75.6, 3);
     addJadePool(-378.2, -76.5, 5.4, 4.8, -26.42, jadeClear);
 
-    // Lush V-gorge Atlantic Forest canopy wrapping ALL rims of Salto do Rio das Flores (s_468s, Photos 1, 3, 6, 7!)
-    var gorgeTrees = [
-      // Upstream back wall behind Véu Duplo & Lagoa Superior (eliminates bare skyline!)
-      [-342.0, -10.5, -109.5, 6.2, 11.5, 'deep'], [-350.5, -9.8, -110.2, 6.8, 12.8, 'mid'],
-      [-359.0, -10.2, -109.8, 6.6, 12.2, 'lime'], [-347.5, -11.0, -115.5, 7.2, 13.5, 'deep'],
-      [-334.0, -9.5, -108.5, 6.4, 12.0, 'mid'], [-324.0, -9.0, -106.5, 6.0, 11.2, 'lime'],
-      [-313.5, -8.5, -106.8, 6.2, 11.5, 'deep'], [-302.0, -7.8, -106.2, 5.8, 10.8, 'mid'],
-      // Dramatic V-gorge ridge behind Lagoa right rim (Photo 3 & 6!)
-      [-343.5, -11.5, -67.8, 5.8, 11.0, 'lime'], [-352.0, -12.0, -64.0, 6.4, 12.2, 'mid'],
-      [-361.0, -14.8, -56.5, 6.8, 13.0, 'deep'], [-371.5, -15.2, -57.2, 6.6, 12.6, 'lime'],
-      [-335.5, -10.8, -71.5, 5.8, 11.2, 'deep'], [-323.5, -9.6, -71.2, 5.6, 10.8, 'mid'],
-      [-312.5, -8.8, -71.8, 5.8, 11.0, 'lime'], [-301.5, -8.2, -71.5, 5.5, 10.5, 'deep'],
-      // Framing Poço Inferior North (left) wall (Photos 1, 3, 6, 7!)
-      [-367.5, -16.5, -106.8, 6.5, 12.4, 'deep'], [-376.0, -17.2, -107.2, 7.0, 13.2, 'mid'],
-      [-382.5, -17.5, -102.0, 6.2, 11.8, 'lime'], [-379.5, -16.8, -61.5, 6.4, 12.0, 'mid'],
-      // Upper V-gorge forest backdrop right behind Véu Duplo horizon (Photo 3 & 6!)
-      [-328.0, -8.2, -96.5, 6.8, 12.6, 'mid'], [-326.0, -7.8, -87.5, 7.2, 13.2, 'lime'],
-      [-329.0, -8.4, -79.5, 6.6, 12.4, 'deep'], [-338.0, -9.8, -99.5, 6.2, 11.8, 'mid'],
-      [-339.0, -9.6, -77.8, 6.0, 11.6, 'lime']
-    ];
+    // 5) Lush V-gorge Atlantic Forest canopy (single source of truth with 3D tree collision!)
+    var gorgeTrees = sl.canyonTrees || [];
     for (var gtI = 0; gtI < gorgeTrees.length; gtI++) {
       var gt = gorgeTrees[gtI];
-      addCanyonTree(gt[0], gt[1], gt[2], gt[3], gt[4], gtI * 0.27, gt[5]);
+      addCanyonTree(gt.x, gt.y, gt.z, gt.r, gt.h, gtI * 0.27, gt.tint);
+    }
+    // Multi-tier lush leafy Atlantic Forest climbing BOTH 50m canyon walls + Araucária crest silhouettes (visual only!)
+    var canyonTints = ['deep', 'mid', 'lime'];
+    for (var cwI = 0; cwI < 34; cwI++) {
+      var cwS = hashString01('cw-x-' + cwI);
+      var cwT = (cwI % 3); // 3 elevation bands climbing from cliff mid-slope to 50m rim!
+      var cwx = lerp(-386, -268, cwI / 33) + (cwS - 0.5) * 4.5;
+      var zNorthWall = SURROUNDINGS_TOPOLOGY.riverShoreNorthZ(cwx) - (10 + cwT * 15 + hashString01('cw-zn-' + cwI) * 8);
+      var zSouthWall = SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(cwx) + (10 + cwT * 14 + hashString01('cw-zs-' + cwI) * 7);
+      var ynW = SURROUNDINGS_TOPOLOGY.computeElevation(cwx, zNorthWall);
+      var ysW = SURROUNDINGS_TOPOLOGY.computeElevation(cwx, zSouthWall);
+      addCanyonTree(cwx, ynW, zNorthWall, 5.4 + cwS * 2.2, 10.5 + cwS * 4.5, cwI * 0.31, canyonTints[cwI % 3]);
+      if (cwx < -274 && zSouthWall < -24) {
+        addCanyonTree(cwx + (cwS - 0.5) * 3.0, ysW, zSouthWall, 5.2 + (1 - cwS) * 2.2, 10.0 + (1 - cwS) * 4.2, cwI * 0.47 + 4.1, canyonTints[(cwI + 1) % 3]);
+      }
+    }
+    // Far downstream forested valley bend ridge closing the western horizon behind the waterfalls (clear of Mirante do Ofurô at -380.8!)
+    var westBackRidge = [
+      { x: -396, z: -104, yB: -28.0, h: 52, rx: 7, rz: 14, c: basaltLichen, l: 6 },
+      { x: -396, z: -82, yB: -28.0, h: 48, rx: 7, rz: 14, c: basaltRust, l: 6 },
+      { x: -396, z: -62, yB: -28.0, h: 54, rx: 7, rz: 14, c: basaltOchre, l: 6 }
+    ];
+    for (var wbI = 0; wbI < westBackRidge.length; wbI++) {
+      var wb = westBackRidge[wbI];
+      addStratifiedBasaltStack(wb.x, wb.yB, wb.z, wb.rx, wb.h, wb.rz, wb.l, 2.1 + wbI * 0.77, wb.c, { skipTalus: true });
+      addCanyonTree(wb.x + 1.5, wb.yB + wb.h - 2.0, wb.z, 7.6, 12.5, 3.3 + wbI * 0.4, wbI % 2 === 0 ? 'deep' : 'lime');
+    }
+    // Iconic Araucária pines crowning the soaring 50m+ western Santa Catarina canyon rims
+    var rimAraucarias = [
+      [-374, -148], [-348, -152], [-318, -146], [-292, -149],
+      [-364, -34], [-334, -32], [-304, -35]
+    ];
+    for (var arI = 0; arI < rimAraucarias.length; arI++) {
+      var arPt = rimAraucarias[arI];
+      addCanyonAraucaria(mb, arPt[0], SURROUNDINGS_TOPOLOGY.computeElevation(arPt[0], arPt[1]), arPt[1], 5.6 + (arI % 2) * 1.1, 18.5 + (arI % 3) * 2.5, arI * 0.53);
     }
 
     // Diegetic Parkour Stepping-Stones & Diving Ledge Visual Beacons (Salto do Rio das Flores!)
@@ -7385,19 +8089,21 @@
     var diveRingCol = [0.22, 0.86, 0.82, 0.92];
     for (var drI = 0; drI < sl.divingZones.length; drI++) {
       var dv = sl.divingZones[drI];
-      var ringY = (dv.id === 'dive-lagoa') ? -17.18 : (dv.id === 'dive-marmitas' ? -9.42 : -18.48);
+      // Offset visual beacon forward toward the lagoon lip on dive-lagoa so it frames the dive instead of clipping the Explorer's backpack!
+      var bxD = dv.id === 'dive-lagoa' ? dv.x - 0.4 : dv.x;
+      var bzD = dv.id === 'dive-lagoa' ? dv.z - 2.3 : dv.z;
+      var ringY = (dv.id === 'dive-lagoa') ? -17.18 : (dv.id === 'dive-marmitas' ? -9.42 : -18.96);
       for (var rs = 0; rs < 12; rs++) {
         var ra0 = (rs / 12) * Math.PI * 2;
         var ra1 = ((rs + 1) / 12) * Math.PI * 2;
         var rr = 0.82;
         mb.addLine(
-          [dv.x + Math.cos(ra0) * rr, ringY, dv.z + Math.sin(ra0) * rr],
-          [dv.x + Math.cos(ra1) * rr, ringY, dv.z + Math.sin(ra1) * rr],
+          [bxD + Math.cos(ra0) * rr, ringY, bzD + Math.sin(ra0) * rr],
+          [bxD + Math.cos(ra1) * rr, ringY, bzD + Math.sin(ra1) * rr],
           diveRingCol
         );
       }
-      // Subtle floating water drop diamond above dive spot
-      mb.addJewel(dv.x, ringY + 0.55, dv.z, 0.16, 1.45, diveRingCol, 0);
+      // Subtle ground ring marks diving ledges (floating cyan diamond crystals removed so they don't look like uncollectible items)
     }
 
     // Outer Valley Diorama Cutaway Rim at [-390..230] x [-175..175] (low base below Salto plunge pool!)
@@ -7423,11 +8129,11 @@
     // (incl. flowering Ipê-Amarelo!), Forested Peninsula across the River, South Ridge Forest, and Divisa Jair Neighbor Context!
     var barkDark = [0.27, 0.20, 0.14, 1.0];
     function addRoundedForestTree(tx, ty, tz, rad, h, seed, colDark, colBright) {
-      mb.addBranch([tx, ty - 2.0, tz], [tx, ty + h * 0.58, tz], 0.22, 0.09, 4, [0.27, 0.20, 0.14, 1.0]);
-      var cy = ty + h * 0.68;
-      mb.addLowPolySphere(tx, cy, tz, rad, rad * 0.68, rad, 4, 7, colDark, 0);
-      mb.addLowPolySphere(tx + rad * 0.42 * Math.cos(seed * 6.2), cy + rad * 0.22, tz + rad * 0.42 * Math.sin(seed * 6.2), rad * 0.72, rad * 0.56, rad * 0.72, 3, 6, colBright, 0);
-      mb.addLowPolySphere(tx - rad * 0.38 * Math.sin(seed * 5.1), cy + rad * 0.10, tz + rad * 0.36 * Math.cos(seed * 5.1), rad * 0.66, rad * 0.52, rad * 0.66, 3, 6, colDark, 0);
+      addLeafyForestCrown(mb, tx, ty, tz, rad, h, seed, {
+        dark: colDark, bright: colBright, leafType: 'broad', altLeafType: 'pinnate',
+        trunkR: clamp(0.16 + rad * 0.025, 0.18, 0.34),
+        sprays: mb.mobile ? 3 : 4, flatY: 0.68, spread: 0.52
+      });
     }
     // A/B/B2) Dynamic 18-yr PCH Salto das Flores 30m APP reserve trees are built in buildParaisoWorldMeshes(state)
     // so all 12 native FED species scale realistically with state.growthYear!
@@ -16372,12 +17078,12 @@
     '        p.xz = rot2D(p.xz, sin(mPh * 1.4) * 0.58 * bHead * mb);',
     '        p.xz = rot2D(p.xz, sin(mPh * 1.4 - 0.3) * 0.18 * bUpper * mb);',
     '      } else if (mAct > 10.5 && mAct < 11.5) {',
-    '        // 11: Friendly overhead wave with right arm (rigid elbow first, then rigid shoulder!)',
-    '        vec2 rElb = vec2(0.132, 0.460);',
-    '        p.xy = rElb + rot2D(p.xy - rElb, sin(mPh * 6.0) * 0.42 * bForeR * mb);',
+    '        // 11: Friendly overhead wave with right arm (aligned elbow pivot at 0.136,0.450; clear of wide Scout hat brim!)',
+    '        vec2 rElb = vec2(0.136, 0.450);',
+    '        p.xy = rElb + rot2D(p.xy - rElb, (-0.18 + sin(mPh * 5.2) * 0.26) * bForeR * mb);',
     '        vec2 rSh = vec2(0.104, 0.558);',
-    '        p.xy = rSh + rot2D(p.xy - rSh, (2.42 + sin(mPh * 6.0) * 0.24) * bArmR * mb);',
-    '        p.xy = rot2D(p.xy - vec2(0.0, 0.64), sin(mPh * 2.5) * 0.14 * bHead * mb) + vec2(0.0, 0.64);',
+    '        p.xy = rSh + rot2D(p.xy - rSh, (2.12 + sin(mPh * 5.2) * 0.16) * bArmR * mb);',
+    '        p.xy = rot2D(p.xy - vec2(0.0, 0.64), sin(mPh * 2.5) * 0.11 * bHead * mb) + vec2(0.0, 0.64);',
     '      } else if (mAct > 11.5 && mAct < 12.5) {',
     '        // 12: Playful toe bounce',
     '        float bnc = abs(sin(mPh * 3.8));',
@@ -16619,7 +17325,12 @@
     '      vColor.rgb = mix(vColor.rgb,vec3(1.0,0.69,0.09),0.78);',
     '    }',
     '    pos = moveBodyBone(pos, boneId);',
-    '    // Rotate Explorer bone normals cleanly in yoga poses so sunlight matches inverted/bent poses!',
+    '    // Rotate Explorer bone normals cleanly in yoga & waving idle poses so sunlight matches raised arms instead of looking inverted!',
+    '    if (uOrigin.w == 6.0 && uMotion.y > 0.001 && uMotion.x > 10.5 && uMotion.x < 11.5) {',
+    '      float wbN = clamp(uMotion.y, 0.0, 1.0);',
+    '      if (boneId > 5.5 && boneId < 6.5) vNormal.xy = rot2D(vNormal.xy, (-0.18 + sin(uMotion.z * 5.2) * 0.26) * wbN);',
+    '      if (boneId > 4.5 && boneId < 6.5) vNormal.xy = rot2D(vNormal.xy, (2.12 + sin(uMotion.z * 5.2) * 0.16) * wbN);',
+    '    }',
     '    if (uOrigin.w == 6.0 && uYogaD.y > 0.001) {',
     '      float ybN = clamp(uYogaD.y, 0.0, 1.0);',
     '      vec3 n = vNormal;',
@@ -16885,17 +17596,18 @@
     '        float warpB = (texture2D(uStone, vWorldPos.xy / 3.8 + vec2(0.0, vWorldPos.z * 0.12)).a - 0.5) * 0.9;',
     '        float bed1 = fract((vWorldPos.y + warpA) * 0.36);',
     '        float bed2 = fract((vWorldPos.y + warpB) * 0.92);',
-    '        float vJoint = abs(texture2D(uStone, vec2((vWorldPos.x + vWorldPos.z) / 2.6, vWorldPos.y / 8.5)).a - 0.5);',
-    '        float crackH = (1.0 - smoothstep(0.0, 0.09, min(bed1, 1.0 - bed1))) * 0.28 + (1.0 - smoothstep(0.0, 0.06, min(bed2, 1.0 - bed2))) * 0.16;',
-    '        float crackV = (1.0 - smoothstep(0.0, 0.055, vJoint)) * 0.24;',
+    '        float vJoint = abs(texture2D(uStone, vec2((vWorldPos.x + vWorldPos.z) / 2.2, vWorldPos.y / 11.0)).a - 0.5);',
+    '        float crackH = (1.0 - smoothstep(0.0, 0.09, min(bed1, 1.0 - bed1))) * 0.32 + (1.0 - smoothstep(0.0, 0.06, min(bed2, 1.0 - bed2))) * 0.18;',
+    '        float crackV = (1.0 - smoothstep(0.0, 0.06, vJoint)) * 0.30;',
+    '        float colShade = 0.88 + 0.20 * (texture2D(uStone, vec2((vWorldPos.x - vWorldPos.z) / 3.4, vWorldPos.y / 18.0)).a - 0.5);',
     '        float lichen = smoothstep(0.58, 0.84, texture2D(uStone, (vWorldPos.xz + vec2(vWorldPos.y * 0.55, -vWorldPos.y * 0.35)) / 3.1).a);',
     '        float mossN = texture2D(uStone, (vWorldPos.xz + vWorldPos.y * 0.42) / 2.9).a;',
     '        float sideMoss = smoothstep(0.15, 0.85, 1.0 - abs(n.y)) * smoothstep(0.54, 0.84, mossN) * 0.72;',
     '        float topMoss = smoothstep(0.65, 0.92, n.y) * smoothstep(0.76, 0.94, mossN) * 0.38;',
-    '        vec3 warmVar = mix(rock * 0.82, mix(rock, vec3(0.60, 0.40, 0.26), 0.34), smoothstep(0.28, 0.78, texture2D(uStone, vWorldPos.xz / 9.0 + vWorldPos.y * 0.12).a));',
+    '        vec3 warmVar = mix(rock * 0.80, mix(rock, vec3(0.62, 0.42, 0.27), 0.36), smoothstep(0.28, 0.78, texture2D(uStone, vWorldPos.xz / 9.0 + vWorldPos.y * 0.12).a)) * colShade;',
     '        vec3 wetDark = mix(warmVar, vec3(0.14, 0.13, 0.12), smoothstep(-25.6, -24.2, -vWorldPos.y) * 0.0);',
     '        wetDark = mix(wetDark, vec3(0.78, 0.77, 0.71), lichen * (1.0 - sideMoss * 0.7) * 0.52);',
-    '        wetDark *= clamp(1.0 - crackH - crackV, 0.48, 1.0);',
+    '        wetDark *= clamp(1.0 - crackH - crackV, 0.42, 1.0);',
     '        rock = mix(wetDark, vec3(0.18, 0.38, 0.11), clamp(sideMoss + topMoss, 0.0, 0.84));',
     '        grain = 0.38 * grit + 0.28 * detail;',
     '      } else {',
@@ -17588,7 +18300,7 @@
     var mayaLastActivity = '';
     var motionState = {
       maya: { actionId: 'downdog', overrideId: '', overrideSec: 0, blend: 0, phase: 0, circleAnchorX: null, circleAnchorZ: null, circleBaseYaw: 0, circleAngle: 0, barkEventCount: 0, barkPulseTimer: 0 },
-      kid: { actionId: 'look-around', overrideId: '', overrideSec: 0, idleIdx: 0, idleTimer: 0, blend: 0, phase: 0, seatedOnStairs: false },
+      kid: { actionId: 'look-around', overrideId: '', overrideSec: 0, idleIdx: 0, idleTimer: 0, stillSec: 0, restCooldown: 0, blend: 0, phase: 0, seatedOnStairs: false },
       ant: { actionId: 'antenna-scan', overrideId: '', overrideSec: 0, idleIdx: 0, idleTimer: 0, blend: 0, phase: 0 },
       mirror: { active: false, species: 'all', poseObj: null, allPoses: null, blend: 0, frames: { explorer: null, dog: null, ant: null } },
       dance: { active: false, id: '', timeSec: 0, blend: 0 }
@@ -18606,13 +19318,27 @@
               kSt.actionId = kSt.overrideId;
               kSt.blend += (1.0 - kSt.blend) * fadeRate;
             } else if (!rm && mLib) {
-              kSt.idleTimer += dt;
-              if (kSt.idleTimer > 5.4) {
+              // Wait at least 10.0 full seconds completely stationary before starting an idle animation,
+              // play only ONE calm animation (~4.2s), then rest neutrally for 12.0s before the next (no rapid sequences!).
+              kSt.stillSec = (Number(kSt.stillSec) || 0) + dt;
+              if (kSt.stillSec < 10.0) {
                 kSt.idleTimer = 0;
-                kSt.idleIdx = (kSt.idleIdx + 1) % mLib.KID_IDLE_CYCLE.length;
+                kSt.restCooldown = 0;
+                kSt.blend = Math.max(0, kSt.blend - dt * 6.0);
+              } else if ((Number(kSt.restCooldown) || 0) > 0) {
+                kSt.restCooldown = Math.max(0, kSt.restCooldown - dt);
+                kSt.idleTimer = 0;
+                kSt.blend = Math.max(0, kSt.blend - dt * 4.0);
+              } else {
+                kSt.idleTimer += dt;
+                kSt.actionId = mLib.KID_IDLE_CYCLE[kSt.idleIdx % mLib.KID_IDLE_CYCLE.length];
+                if (kSt.idleTimer > 4.2) {
+                  kSt.idleTimer = 0;
+                  kSt.restCooldown = 12.0;
+                  kSt.idleIdx = (kSt.idleIdx + 1) % mLib.KID_IDLE_CYCLE.length;
+                }
+                kSt.blend += (1.0 - kSt.blend) * fadeRate;
               }
-              kSt.actionId = mLib.KID_IDLE_CYCLE[kSt.idleIdx];
-              kSt.blend += (1.0 - kSt.blend) * fadeRate;
             } else {
               kSt.blend += (1.0 - kSt.blend) * fadeRate;
             }
@@ -18621,6 +19347,9 @@
             a.motionPhase = kSt.phase;
             if (!rm) sceneChanged = true;
           } else {
+            kSt.stillSec = 0;
+            kSt.idleTimer = 0;
+            kSt.restCooldown = 0;
             kSt.blend = rm ? 0 : Math.max(0, kSt.blend - dt * 7.5);
             if (kSt.blend > 0.01 && !kDance && !kMirror) {
               a.motionCode = mLib ? mLib.getActionCode(kSt.actionId) : 0;
@@ -22384,12 +23113,14 @@
     DRONE_DTM_TOPOLOGY: DRONE_DTM_TOPOLOGY,
     SURROUNDINGS_TOPOLOGY: SURROUNDINGS_TOPOLOGY,
     WATER_WORLD_TOPOLOGY: WATER_WORLD_TOPOLOGY,
+    PCH_SALTO_DAS_FLORES_INFO: PCH_SALTO_DAS_FLORES_INFO,
     RESERVE_APP_PLANTED_YEAR: RESERVE_APP_PLANTED_YEAR,
     RESERVE_APP_SPECIES: RESERVE_APP_SPECIES,
     RESERVE_APP_STEMS: RESERVE_APP_STEMS,
     computeReserveTreeOntogeny: computeReserveTreeOntogeny,
     WATER_RULES: WATER_RULES,
     evaluateSaltoParkourAndWater: evaluateSaltoParkourAndWater,
+    evaluateSaltoSolidAt: evaluateSaltoSolidAt,
     evaluateWaterBodyPhysicsAt: evaluateWaterBodyPhysicsAt,
     isInsidePondWaterBasin: isInsidePondWaterBasin,
     isInsidePavedFrontCourtyard: isInsidePavedFrontCourtyard,

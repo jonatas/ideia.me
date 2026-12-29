@@ -1884,7 +1884,7 @@ test('DJI Mini 5 Pro 2026-12-25: basalt dam, rock apron, and Salto do Rio das Fl
   const Diorama3D = require('../../assets/js/lote-3d-diorama.js');
   const ww = Diorama3D.WATER_WORLD_TOPOLOGY;
   assert.ok(ww && ww.dam && ww.salto, 'Diorama3D must export WATER_WORLD_TOPOLOGY with dam and salto');
-  assert.equal(ww.surveyDate, '2026-12-25');
+  assert.equal(ww.surveyDate, '2026-12-28');
   assert.equal(ww.riparianReserveM, 30, 'Lake perimeter must model the full 30m APP riparian forest reserve');
 
   // Monotonic downstream gravity staircase: Reservoir -> Dam apron/Marmitas -> Intermediário -> Lagoa do Salto -> Poço Inferior

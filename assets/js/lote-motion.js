@@ -52,7 +52,8 @@
     { id: 'sit-stairs',  code: 17, emoji: '🪜', duration: 999, label: { en: 'Sit on Steps', pt: 'Sentar na Escada' }, activity: { en: 'sitting on the steps in front of the house', pt: 'sentado na escada em frente à casa' } }
   ];
 
-  var KID_IDLE_CYCLE = ['look-around', 'toe-bounce', 'wave', 'stretch', 'kick-pebble', 'arm-swing', 'spin-peek'];
+  // Calm, minimal idle rotation (manual triggers still have access to all KID_IDLE_ACTIONS!)
+  var KID_IDLE_CYCLE = ['look-around', 'stretch', 'wave'];
 
   var ANT_IDLE_ACTIONS = [
     { id: 'antenna-scan', code: 18, emoji: '📡', duration: 4.4, label: { en: 'Feelers',    pt: 'Antenas' },    activity: { en: 'scanning scents with antennae', pt: 'farejando com as antenas' } },

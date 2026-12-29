@@ -446,3 +446,111 @@ test('3D aerodynamic flight, hover-cape swoop/flare, and elastic wall/tree-trunk
   assert.equal(crestEdge.steepEdge, true, 'Standing on basalt retaining wall coping must flag steepEdge');
   assert.ok(crestEdge.dropM > 2.5, `Retaining wall crest drop must exceed 2.5m, got ${crestEdge.dropM}`);
 });
+
+test('Unified Salto & Marmitas single-source-of-truth physics covers slabs, monolith, collars, water slide, canyon trees & camera clipping', () => {
+  const sl = Diorama.WATER_WORLD_TOPOLOGY.salto;
+  assert.ok(sl.bounds && Array.isArray(sl.rockSlabs) && sl.rockSlabs.length === 3);
+  assert.ok(Array.isArray(sl.rockStacks) && sl.rockStacks.length >= 20);
+  assert.ok(Array.isArray(sl.canyonTrees) && sl.canyonTrees.length >= 20);
+  assert.ok(sl.waterSlide && sl.waterSlide.id === 'toboagua-natural');
+
+  // 1) Exact topY surface parity on Mirante, Diving Shelf, Hero Monolith, Sun-deck & Ofurô shelf
+  const mirante = Diorama.evaluateSaltoSolidAt(-380.8, -92.0);
+  assert.equal(mirante.id, 'mirante-ofuro');
+  assert.equal(mirante.topY, -20.80);
+  assert.equal(Diorama.evaluateSurfaceAt(-380.8, -92.0, 0, { rawFloat: true }).y, -20.80);
+
+  const diveShelf = Diorama.evaluateSaltoSolidAt(-351.0, -74.5);
+  assert.equal(diveShelf.topY, -17.25);
+  assert.equal(Diorama.evaluateSurfaceAt(-351.0, -74.5, 0, { rawFloat: true }).y, -17.25);
+
+  // Hero Monolith ("Saltão") recalibrated from 2026-12-28 4K video (~8.0m mossy spire above Poço Inferior + 8-step Subida do Saltão!)
+  const monolithTop = Diorama.evaluateSaltoSolidAt(-363.2, -79.4);
+  assert.equal(monolithTop.id, 'monolith-main');
+  assert.equal(monolithTop.topY, -17.25);
+
+  assert.ok(Array.isArray(sl.climbRoute) && sl.climbRoute.length === 10, 'Subida do Saltão must expose all 10 calibrated climbing steps');
+  assert.equal(Diorama.evaluateSaltoSolidAt(-369.6, -78.6).id, 'saltao-step-0');
+  assert.equal(Diorama.evaluateSaltoSolidAt(-369.6, -78.6).topY, -24.85);
+  assert.equal(Diorama.evaluateSaltoSolidAt(-357.8, -85.6).id, 'saltao-jump-lip');
+  assert.equal(Diorama.evaluateSaltoSolidAt(-357.8, -85.6).topY, -19.05);
+  for (let ci = 1; ci < sl.climbRoute.length; ci++) {
+    const prevS = sl.climbRoute[ci - 1], curS = sl.climbRoute[ci];
+    assert.ok(curS.y >= prevS.y, `Climb step ${curS.id} must stay >= previous step (${curS.y} >= ${prevS.y})`);
+    assert.ok(curS.y - prevS.y <= 0.90, `Climb step delta ${curS.id} must stay playable (${curS.y - prevS.y}m)`);
+  }
+
+  // 2) Natural sloped water slide interpolates smoothly from yTop (-18.75) to yBot (-19.22)
+  const slideStart = Diorama.evaluateSaltoSolidAt(-340.6, -77.6);
+  const slideMid = Diorama.evaluateSaltoSolidAt(-343.4, -77.6);
+  const slideEnd = Diorama.evaluateSaltoSolidAt(-346.2, -77.6);
+  assert.equal(slideStart.id, 'toboagua-natural');
+  assert.ok(slideStart.topY > slideMid.topY && slideMid.topY > slideEnd.topY, 'Water slide must slope smoothly downstream');
+
+  // 3) Marmitas pothole collar (safe raised stone at -9.54) vs abyssal ellipse mouth (lethal!)
+  const h1 = sl.marmitasPotholes[0];
+  const collarPtX = h1.x + (h1.waterRx + h1.collarRx) * 0.5;
+  assert.equal(Diorama.evaluateMarmitasHazard(collarPtX, h1.z, { altitudeM: 0 }).lethal, false, 'Outer stone collar must stay safe');
+  assert.equal(Diorama.evaluateSaltoSolidAt(collarPtX, h1.z).topY, h1.collarTopY, 'Outer collar topY must match visual cap (-9.54)');
+  assert.equal(Diorama.evaluateMarmitasHazard(h1.x, h1.z, { altitudeM: 0 }).lethal, true, 'Inside abyssal water ellipse must be lethal');
+
+  // 4) Hero Monolith blocks horizontal walking/low-flight, bounces flyers elastically & allows soaring freely above -14.20m
+  const hitMono = Diorama.resolveAnthropodeCollisions(-363.2, -82.0, -363.2, -84.2, 0, {
+    species: 'toucan', radius: 0.22, footWorldY: -22.0, isFlying: true, allowDrop: true
+  });
+  assert.equal(hitMono.hitWall, true, 'Flying/swimming actor must collide with 11.4m Hero Monolith');
+  assert.equal(hitMono.hitKind, 'wall');
+  assert.ok(hitMono.normalZ < -0.5, `Expected outward -Z normal facing Poço Inferior, got nz=${hitMono.normalZ}`);
+  const monoBounce = Diorama.computeObstacleBounce({ vx: 0, vy: 0, vz: 5.0 }, hitMono, { isFlying: true, yawRad: 0 });
+  assert.equal(monoBounce.bounced, true);
+  assert.ok(monoBounce.vz < -1.0, 'Monolith impact must rebound cleanly back into Poço Inferior');
+
+  const overMono = Diorama.resolveAnthropodeCollisions(-363.2, -79.4, -363.2, -84.2, 0, {
+    species: 'toucan', radius: 0.22, footWorldY: -12.0, isFlying: true, allowDrop: true
+  });
+  assert.equal(overMono.hitWall, false, 'Flying cleanly above Hero Monolith top (-14.20m) must pass unobstructed');
+
+  // 5) Stepped rock slab cliff face blocks horizontal penetration at lower elevation
+  const hitSlab = Diorama.resolveAnthropodeCollisions(-310.5, -89.0, -312.5, -89.0, 0, {
+    species: 'explorer', radius: 0.22, footWorldY: -14.6, allowDrop: true
+  });
+  assert.equal(hitSlab.hitWall, true, '5m vertical cliff face of slab-marmitas must block horizontal entry');
+
+  // 6) Canyon rim bounds contain walkers inside Salto West/North/South while leaving East corridor to Dam open
+  const westClamp = Diorama.resolveAnthropodeCollisions(-390.0, -89.0, -383.0, -89.0, 0, {
+    species: 'explorer', radius: 0.22, footWorldY: -22.0, allowDrop: true
+  });
+  assert.ok(westClamp.x >= sl.bounds.xMin + 0.21, `West canyon bound must clamp (${westClamp.x} >= ${sl.bounds.xMin})`);
+  const eastOpen = Diorama.resolveAnthropodeCollisions(-285.0, -89.0, -291.0, -89.0, 0, {
+    species: 'explorer', radius: 0.22, footWorldY: -9.75, allowDrop: true
+  });
+  assert.ok(Math.abs(eastOpen.x - (-285.0)) < 1e-4, 'East corridor toward Dam must remain open');
+
+  // 7) V-gorge Atlantic Forest canyon trees collide & 3rd-person camera ray-clips against Hero Monolith!
+  const sampleTree = sl.canyonTrees[0];
+  const hitTree = Diorama.resolveAnthropodeCollisions(sampleTree.x + 0.1, sampleTree.z, sampleTree.x + 1.0, sampleTree.z, 0, {
+    species: 'toucan', radius: 0.20, footWorldY: sampleTree.y + 1.0, isFlying: true, allowDrop: true
+  });
+  assert.equal(hitTree.hitWall, true, 'Salto canyon trees must physically collide');
+
+  const clipMono = Diorama.clipCameraRayToWalls([-363.2, -23.0, -85.0], [-363.2, -22.5, -77.5], 0, { minClearanceM: 0.32, wallMarginM: 0.14 });
+  assert.equal(clipMono.clipped, true, '3rd-person chase camera must clip against the 11.4m Hero Monolith');
+  assert.ok(clipMono.eye[2] < -81.9, `Camera Z (${clipMono.eye[2]}) must stay outside recalibrated monolith (rz=2.9)`);
+
+  // 8) Waterfall chute barriers prevent walking behind curtains into hollow rock gaps
+  assert.ok(Array.isArray(sl.cliffBarriers) && sl.cliffBarriers.length >= 5, 'Waterfall chute & gorge cliff barriers must be defined');
+  const behindMarmitas = Diorama.resolveAnthropodeCollisions(-313.5, -89.0, -315.5, -89.0, 0, {
+    species: 'explorer', radius: 0.22, footWorldY: -14.5, allowDrop: true
+  });
+  assert.equal(behindMarmitas.hitWall, true, 'Solid waterfall-chute cliff barrier must block entering behind Salto das Marmitas');
+  assert.ok(behindMarmitas.x <= -313.9, `Explorer must stay outside Marmitas chute barrier, got x=${behindMarmitas.x}`);
+
+  // 9) Boy idle animation 10s delay + 12s rest cooldown, reduced 3-pose cycle, fixed wave arm pivot + normal rotation, and floating dive crystals removed
+  const Motion = require('../../assets/js/lote-motion.js');
+  assert.equal(Motion.KID_IDLE_CYCLE.length, 3, 'Boy idle rotation must be trimmed to 3 calm animations');
+  assert.ok(dioramaSrc.includes('kSt.stillSec < 10.0'), 'Explorer must wait 10 full seconds stationary before triggering idle animations');
+  assert.ok(dioramaSrc.includes('kSt.restCooldown = 12.0'), 'Explorer must rest neutrally 12 seconds between idle animations');
+  assert.ok(dioramaSrc.includes('vec2 rElb = vec2(0.136, 0.450);'), 'Wave animation elbow pivot must align with arm ring');
+  assert.ok(dioramaSrc.includes('uMotion.x > 10.5 && uMotion.x < 11.5'), 'VERT_SRC must rotate waving arm normals to prevent inverted shading');
+  assert.ok(!dioramaSrc.includes('mb.addJewel(bxD, ringY + 0.55, bzD'), 'Non-interactive floating dive crystals must be removed');
+});
