@@ -11477,26 +11477,55 @@
       // F) SOUTH-WEST BATHROOM ENCLOSURE, SCANNED GLASS PANTRY HUTCH, STAINLESS FRENCH-DOOR FRIDGE & SCULPTED AMAZON ARTS WALL (amazon_wall_ultra.jpg — ZERO blocky boxes!)
       if (mb.catalog) mb.catalog.begin('artes-amazonia');
       var awX = -2.93;
-      // 1. Amazon Backpacking Cargo Basket ("jamaxi" / cesto indígena cargueiro): curved wooden U-frame rails, open diagonal diamond twine lashings & black/cream geometric inner weave!
-      var jamZ = 0.68, jamY0 = 0.72, jamY1 = 1.54, jamHW = 0.14;
+      // 1. Waimiri Atroari Backpacking Cargo Basket Portal ("Mochila Jamaxi" / cesto cargueiro Kinja):
+      //    Curved wooden U-frame rails, terracotta-urucum selvedge bands, braided envira backpack shoulder straps,
+      //    crisp black-jenipapo & cream-arumã stepped diamond weave, and glowing emerald portal gem!
+      var jamZ = 0.68, jamY0 = 0.72, jamY1 = 1.56, jamHW = 0.16;
       [-jamHW, jamHW].forEach(function (dz) {
-        mb.addBranch(hPt(awX, jamY0 + 0.08, jamZ + dz), hPt(awX, jamY1, jamZ + dz), 0.014, 0.012, 5, [0.58, 0.40, 0.22, 1.0]);
-        mb.addBranch(hPt(awX + 0.15, jamY0 + 0.08, jamZ + dz), hPt(awX + 0.15, jamY1 - 0.03, jamZ + dz), 0.012, 0.010, 5, [0.50, 0.34, 0.18, 1.0]);
-        mb.addBranch(hPt(awX, jamY0 + 0.08, jamZ + dz), hPt(awX + 0.15, jamY0 + 0.08, jamZ + dz), 0.012, 0.012, 4, [0.46, 0.30, 0.16, 1.0]);
-        mb.addBranch(hPt(awX, jamY1, jamZ + dz), hPt(awX + 0.15, jamY1 - 0.03, jamZ + dz), 0.012, 0.010, 4, [0.46, 0.30, 0.16, 1.0]);
+        mb.addBranch(hPt(awX, jamY0 + 0.06, jamZ + dz), hPt(awX, jamY1, jamZ + dz), 0.016, 0.013, 5, [0.58, 0.40, 0.22, 1.0]);
+        mb.addBranch(hPt(awX + 0.165, jamY0 + 0.06, jamZ + dz), hPt(awX + 0.165, jamY1 - 0.03, jamZ + dz), 0.013, 0.011, 5, [0.50, 0.34, 0.18, 1.0]);
+        mb.addBranch(hPt(awX, jamY0 + 0.06, jamZ + dz), hPt(awX + 0.165, jamY0 + 0.06, jamZ + dz), 0.013, 0.013, 4, [0.46, 0.30, 0.16, 1.0]);
+        mb.addBranch(hPt(awX, jamY1, jamZ + dz), hPt(awX + 0.165, jamY1 - 0.03, jamZ + dz), 0.013, 0.011, 4, [0.46, 0.30, 0.16, 1.0]);
       });
-      // Geometric black-and-cream woven back mat inside the jamaxi cradle (double-sided so crisp from every angle!)
+      // Terracotta-urucum woven top & bottom selvedge bands on the Jamaxi backpack
+      var urucumBandCol = [0.78, 0.32, 0.18, 1.0];
+      mb.addQuad(hPt(awX + 0.024, jamY0 + 0.07, jamZ - jamHW + 0.01), hPt(awX + 0.024, jamY0 + 0.07, jamZ + jamHW - 0.01), hPt(awX + 0.024, jamY0 + 0.115, jamZ + jamHW - 0.01), hPt(awX + 0.024, jamY0 + 0.115, jamZ - jamHW + 0.01), urucumBandCol, 2.0);
+      mb.addQuad(hPt(awX + 0.024, jamY1 - 0.055, jamZ - jamHW + 0.01), hPt(awX + 0.024, jamY1 - 0.055, jamZ + jamHW - 0.01), hPt(awX + 0.024, jamY1 - 0.01, jamZ + jamHW - 0.01), hPt(awX + 0.024, jamY1 - 0.01, jamZ - jamHW + 0.01), urucumBandCol, 2.0);
+      // Geometric black-jenipapo & cream-arumã Kinja diamond inner weave (double-sided + subtle portal glow!)
       for (var jmS = 0; jmS < 6; jmS++) {
-        var jmy0 = jamY0 + 0.10 + jmS * 0.115, jmy1 = jmy0 + 0.105;
-        var jmCol = (jmS % 2 === 0) ? [0.16, 0.20, 0.18, 1.0] : [0.80, 0.74, 0.58, 1.0];
-        mb.addQuad(hPt(awX + 0.025, jmy0, jamZ - jamHW + 0.015), hPt(awX + 0.025, jmy0, jamZ + jamHW - 0.015), hPt(awX + 0.025, jmy1, jamZ + jamHW - 0.015), hPt(awX + 0.025, jmy1, jamZ - jamHW + 0.015), jmCol, 0);
-        mb.addQuad(hPt(awX + 0.025, jmy0, jamZ + jamHW - 0.015), hPt(awX + 0.025, jmy0, jamZ - jamHW + 0.015), hPt(awX + 0.025, jmy1, jamZ - jamHW + 0.015), hPt(awX + 0.025, jmy1, jamZ + jamHW - 0.015), jmCol, 0);
+        var jmy0 = jamY0 + 0.115 + jmS * 0.105, jmy1 = jmy0 + 0.098;
+        var jmCream = [0.92, 0.87, 0.75, 1.0];
+        var jmBlack = [0.10, 0.11, 0.14, 1.0];
+        var jmCol = (jmS % 2 === 0) ? jmBlack : jmCream;
+        var jmFlag = (jmS % 2 === 0) ? 0 : 2.0;
+        mb.addQuad(hPt(awX + 0.025, jmy0, jamZ - jamHW + 0.015), hPt(awX + 0.025, jmy0, jamZ + jamHW - 0.015), hPt(awX + 0.025, jmy1, jamZ + jamHW - 0.015), hPt(awX + 0.025, jmy1, jamZ - jamHW + 0.015), jmCol, jmFlag);
+        mb.addQuad(hPt(awX + 0.025, jmy0, jamZ + jamHW - 0.015), hPt(awX + 0.025, jmy0, jamZ - jamHW + 0.015), hPt(awX + 0.025, jmy1, jamZ - jamHW + 0.015), hPt(awX + 0.025, jmy1, jamZ + jamHW - 0.015), jmCol, jmFlag);
+        // Stepped Kinja diamond motif along the central spine of the backpack weave
+        var jmyMid = (jmy0 + jmy1) * 0.5;
+        var dCol = (jmS % 2 === 0) ? jmCream : jmBlack;
+        mb.addQuad(hPt(awX + 0.030, jmy0 + 0.012, jamZ), hPt(awX + 0.030, jmyMid, jamZ + 0.068), hPt(awX + 0.030, jmy1 - 0.012, jamZ), hPt(awX + 0.030, jmyMid, jamZ - 0.068), dCol, (jmS % 2 === 0) ? 2.0 : 0);
         // Open crisscross diamond twine lashings across front cradle sides
-        mb.addLine(hPt(awX + 0.155, jmy0, jamZ - jamHW), hPt(awX + 0.155, jmy1, jamZ + jamHW), [0.68, 0.54, 0.36, 0.92]);
-        mb.addLine(hPt(awX + 0.155, jmy0, jamZ + jamHW), hPt(awX + 0.155, jmy1, jamZ - jamHW), [0.68, 0.54, 0.36, 0.92]);
-        mb.addLine(hPt(awX + 0.005, jmy0, jamZ + jamHW), hPt(awX + 0.155, jmy1, jamZ + jamHW), [0.64, 0.48, 0.30, 0.9]);
-        mb.addLine(hPt(awX + 0.005, jmy1, jamZ + jamHW), hPt(awX + 0.155, jmy0, jamZ + jamHW), [0.64, 0.48, 0.30, 0.9]);
+        mb.addLine(hPt(awX + 0.168, jmy0, jamZ - jamHW), hPt(awX + 0.168, jmy1, jamZ + jamHW), [0.74, 0.58, 0.38, 0.94]);
+        mb.addLine(hPt(awX + 0.168, jmy0, jamZ + jamHW), hPt(awX + 0.168, jmy1, jamZ - jamHW), [0.74, 0.58, 0.38, 0.94]);
+        mb.addLine(hPt(awX + 0.005, jmy0, jamZ + jamHW), hPt(awX + 0.168, jmy1, jamZ + jamHW), [0.66, 0.50, 0.32, 0.9]);
+        mb.addLine(hPt(awX + 0.005, jmy1, jamZ + jamHW), hPt(awX + 0.168, jmy0, jamZ + jamHW), [0.66, 0.50, 0.32, 0.9]);
+        mb.addLine(hPt(awX + 0.005, jmy0, jamZ - jamHW), hPt(awX + 0.168, jmy1, jamZ - jamHW), [0.66, 0.50, 0.32, 0.9]);
+        mb.addLine(hPt(awX + 0.005, jmy1, jamZ - jamHW), hPt(awX + 0.168, jmy0, jamZ - jamHW), [0.66, 0.50, 0.32, 0.9]);
       }
+      // Braided bark/envira backpack shoulder straps ("alças da mochila Jamaxi") + forehead tumpline loop!
+      [-0.088, 0.088].forEach(function (sz) {
+        var sTop = hPt(awX + 0.155, jamY1 - 0.09, jamZ + sz);
+        var sUpper = hPt(awX + 0.235, jamY1 - 0.24, jamZ + sz * 1.08);
+        var sLower = hPt(awX + 0.230, jamY0 + 0.28, jamZ + sz * 1.08);
+        var sBot = hPt(awX + 0.155, jamY0 + 0.11, jamZ + sz);
+        var strapCol = [0.68, 0.52, 0.32, 1.0];
+        mb.addBranch(sTop, sUpper, 0.013, 0.015, 4, strapCol);
+        mb.addBranch(sUpper, sLower, 0.015, 0.015, 4, strapCol);
+        mb.addBranch(sLower, sBot, 0.015, 0.013, 4, strapCol);
+      });
+      // Subtle glowing emerald-gold Kinja portal spark inside the Jamaxi backpack opening
+      var jamGemP = hPt(awX + 0.105, (jamY0 + jamY1) * 0.5 + 0.04, jamZ);
+      mb.addJewel(jamGemP[0], jamGemP[1], jamGemP[2], 0.036, 1.15, [0.22, 0.92, 0.64, 1.0], 2.0);
 
       // 2. Forged Bearded Viking Axe ("machado viking" — curved crescent arch blade, bright honed steel bevel, dark forged socket collar & tapered ash haft!)
       var axeZ = 1.08;
@@ -14188,44 +14217,6 @@
       }
       var neLowWin = aPt(1.25, 0.52, -3.84);
       mb.addBox(neLowWin[0], aY + 0.48, neLowWin[2], 2.35, 1.32, 0.24, aYaw, [0.46, 0.35, 0.30, 1.0], 0, woodWarm);
-      // 3b) Sculpted 3D Waimiri Atroari Woven Arumã Tapestry Wall Panel ("Labirinto Benry Waimiri Atroari")
-      //     Mounted on the open NE interior wall bay (lx=-1.32, ly=1.54, lz=-3.68, 1.88m x 0.88m) directly across from Mother Mandala!
-      (function buildAtelieWaimiriWallPanel() {
-        var wpCx = -1.32, wpCy = 1.54, wpCz = -3.68, wpW = 1.86, wpH = 0.86;
-        var frameWood = [0.38, 0.22, 0.12, 1.0];
-        var urucumTrim = [0.78, 0.34, 0.18, 1.0];
-        var arumaCream = [0.92, 0.88, 0.78, 1.0];
-        var jenipapoBlack = [0.09, 0.10, 0.13, 1.0];
-        var wpFrameP = aPt(wpCx, wpCy - wpH * 0.5 - 0.05, wpCz);
-        mb.addBox(wpFrameP[0], aY + wpCy - wpH * 0.5 - 0.05, wpFrameP[2], wpW + 0.12, wpH + 0.10, 0.05, aYaw, frameWood, 0, woodDark);
-        var wpTrimP = aPt(wpCx, wpCy - wpH * 0.5 - 0.02, wpCz + 0.018);
-        mb.addBox(wpTrimP[0], aY + wpCy - wpH * 0.5 - 0.02, wpTrimP[2], wpW + 0.04, wpH + 0.04, 0.035, aYaw, urucumTrim, 2.0);
-        // Cream Arumã woven tapestry face (white walkable labyrinth paths!)
-        var fZ = wpCz + 0.042;
-        mb.addQuad(
-          aPt(wpCx - wpW * 0.5, wpCy - wpH * 0.5, fZ),
-          aPt(wpCx + wpW * 0.5, wpCy - wpH * 0.5, fZ),
-          aPt(wpCx + wpW * 0.5, wpCy + wpH * 0.5, fZ),
-          aPt(wpCx - wpW * 0.5, wpCy + wpH * 0.5, fZ),
-          arumaCream, 2.0
-        );
-        // Jenipapo-black 3x2 Kinja stepped diamond medallions & labyrinth borders in crisp low-poly relief
-        var rZ = wpCz + 0.048;
-        mb.addQuad(aPt(wpCx - wpW * 0.5, wpCy + wpH * 0.43, rZ), aPt(wpCx + wpW * 0.5, wpCy + wpH * 0.43, rZ), aPt(wpCx + wpW * 0.5, wpCy + wpH * 0.5, rZ), aPt(wpCx - wpW * 0.5, wpCy + wpH * 0.5, rZ), jenipapoBlack, 0);
-        mb.addQuad(aPt(wpCx - wpW * 0.5, wpCy - wpH * 0.5, rZ), aPt(wpCx + wpW * 0.5, wpCy - wpH * 0.5, rZ), aPt(wpCx + wpW * 0.5, wpCy - wpH * 0.43, rZ), aPt(wpCx - wpW * 0.5, wpCy - wpH * 0.43, rZ), jenipapoBlack, 0);
-        for (var dTx = -1; dTx <= 1; dTx++) {
-          for (var dTy = -0.5; dTy <= 0.5; dTy += 1.0) {
-            var mX = wpCx + dTx * 0.56, mY = wpCy + dTy * 0.34;
-            mb.addQuad(aPt(mX, mY - 0.14, rZ), aPt(mX + 0.21, mY, rZ), aPt(mX, mY + 0.14, rZ), aPt(mX - 0.21, mY, rZ), jenipapoBlack, 0);
-            mb.addQuad(aPt(mX, mY - 0.065, rZ + 0.004), aPt(mX + 0.095, mY, rZ + 0.004), aPt(mX, mY + 0.065, rZ + 0.004), aPt(mX - 0.095, mY, rZ + 0.004), arumaCream, 2.0);
-          }
-        }
-        // Top-left emerald Start beacon & bottom-right golden-crimson Flag emblem (as seen from inside the room facing NE wall: left is -lx, right is +lx!)
-        var stBeacon = aPt(wpCx - wpW * 0.42, wpCy + wpH * 0.32, rZ + 0.012);
-        var flBeacon = aPt(wpCx + wpW * 0.42, wpCy - wpH * 0.30, rZ + 0.012);
-        mb.addJewel(stBeacon[0], stBeacon[1], stBeacon[2], 0.048, 0.9, [0.20, 0.88, 0.60, 1.0], 2.0);
-        mb.addJewel(flBeacon[0], flBeacon[1], flBeacon[2], 0.055, 1.1, [0.98, 0.75, 0.18, 1.0], 2.0);
-      })();
       var nePostBack = aPt(-3.65, 2.15, -3.84), nePostFront = aPt(3.65, 2.15, -3.84), neTopBeam = aPt(0, 3.72, -3.84);
       mb.addBox(nePostBack[0], aY + 2.15, nePostBack[2], 0.32, 1.70, 0.18, aYaw, atWoodPier, 0);
       mb.addBox(nePostFront[0], aY + 2.15, nePostFront[2], 0.32, 1.70, 0.18, aYaw, atWoodPier, 0);
@@ -18821,9 +18812,180 @@
     var wallMandala3dVel = 0.14;
     var wallMandala3dOverride = null;
 
+    // --- 3D Waimiri Atroari Jamaxi Backpack Portal Realm (Ant Crossing Extruded 3D Woven Patterns) ---
+    var jamaxiRealm = {
+      active: false,
+      prevCameraMode: null,
+      camMode: 'follow-top', // 'follow-top' | 'full-top' | 'ant-chase' | 'ant-1p'
+      level: 1,
+      rows: 0,
+      cols: 0,
+      grid: null,
+      start: { r: 1, c: 1 },
+      flag: { r: 1, c: 1 },
+      hintCells: null,
+      centerX: 64.0,
+      centerZ: 30.0,
+      floorY: 46.0,
+      cellSizeM: 0.26,
+      wallH: 0.19,
+      originX: 50.0,
+      originZ: 24.0,
+      antRow: 1,
+      antCol: 1,
+      steps: 0,
+      reachedFlag: false,
+      triBuf: null,
+      triVertCount: 0,
+      lineBuf: null,
+      lineVertCount: 0
+    };
+
+    function rebuildJamaxiRealmBuffers() {
+      if (!jamaxiRealm.active || !jamaxiRealm.grid || !jamaxiRealm.rows || !jamaxiRealm.cols) return;
+      var mb = createMeshBuilder();
+      var rows = jamaxiRealm.rows;
+      var cols = jamaxiRealm.cols;
+      var cs = jamaxiRealm.cellSizeM;
+      var wH = jamaxiRealm.wallH;
+      var ox = jamaxiRealm.originX;
+      var oz = jamaxiRealm.originZ;
+      var fy = jamaxiRealm.floorY;
+      var spanW = cols * cs;
+      var spanD = rows * cs;
+      var cx = jamaxiRealm.centerX;
+      var cz = jamaxiRealm.centerZ;
+
+      var arumaCream = [0.94, 0.90, 0.80, 1.0];
+      var arumaFibLine = [0.76, 0.68, 0.54, 0.68];
+      var jenipapoBlack = [0.08, 0.09, 0.12, 1.0];
+      var jenipapoEdge = [0.22, 0.26, 0.34, 0.92];
+      var urucumRed = [0.80, 0.32, 0.17, 1.0];
+      var barkDark = [0.26, 0.16, 0.10, 1.0];
+      var frameWood = [0.54, 0.36, 0.20, 1.0];
+      var strapTan = [0.70, 0.54, 0.34, 1.0];
+
+      // 1) Outer Dark-Bark Backpack Alcove Base & Terracotta-Urucum Woven Selvedge Frame
+      mb.addBox(cx, fy - 0.16, cz, spanW + 1.50, 0.10, spanD + 1.50, 0, barkDark, 0);
+      mb.addBox(cx, fy - 0.06, cz, spanW + 0.56, 0.045, spanD + 0.56, 0, urucumRed, 2.0);
+
+      // 2) Walkable Cream Arumã Woven Floor Slab (white cells = walkable woven splints!)
+      mb.addBox(cx, fy - 0.018, cz, spanW + 0.08, 0.018, spanD + 0.08, 0, arumaCream, 0, arumaFibLine);
+      for (var gr = 0; gr <= rows; gr++) {
+        var lz = oz + gr * cs;
+        mb.addLine([ox, fy + 0.002, lz], [ox + spanW, fy + 0.002, lz], arumaFibLine);
+      }
+      for (var gc = 0; gc <= cols; gc++) {
+        var lx = ox + gc * cs;
+        mb.addLine([lx, fy + 0.002, oz], [lx, fy + 0.002, oz + spanD], arumaFibLine);
+      }
+
+      // 3) Extruded 3D Black Jenipapo Labyrinth Walls (horizontally run-merged for minimal triangles & 60+ FPS!)
+      var grid = jamaxiRealm.grid;
+      for (var r = 0; r < rows; r++) {
+        var rowArr = grid[r];
+        if (!rowArr) continue;
+        var c = 0;
+        while (c < cols) {
+          if (rowArr[c] !== 1) { c++; continue; }
+          var cEnd = c + 1;
+          while (cEnd < cols && rowArr[cEnd] === 1) cEnd++;
+          var runW = (cEnd - c) * cs;
+          var runCx = ox + (c + (cEnd - c) * 0.5) * cs;
+          var runCz = oz + (r + 0.5) * cs;
+          mb.addBox(runCx, fy, runCz, runW, wH, cs, 0, jenipapoBlack, 0, jenipapoEdge);
+          c = cEnd;
+        }
+      }
+      // Solid outer woven rim border around the 4 sides of the tapestry so the Ant stays inside the Jamaxi cradle
+      var rimT = cs * 0.85, rimH = wH + 0.09;
+      mb.addBox(cx, fy, oz - rimT * 0.5, spanW + rimT * 2, rimH, rimT, 0, barkDark, 0, urucumRed);
+      mb.addBox(cx, fy, oz + spanD + rimT * 0.5, spanW + rimT * 2, rimH, rimT, 0, barkDark, 0, urucumRed);
+      mb.addBox(ox - rimT * 0.5, fy, cz, rimT, rimH, spanD, 0, barkDark, 0, urucumRed);
+      mb.addBox(ox + spanW + rimT * 0.5, fy, cz, rimT, rimH, spanD, 0, barkDark, 0, urucumRed);
+
+      // 4) Giant Curved Jamaxi Backpack Hardwood U-Frame Rails, Crisscross Twine Cradle & Braided Shoulder Straps!
+      var fHalfW = spanW * 0.5 + 0.44;
+      var fHalfD = spanD * 0.5 + 0.44;
+      var cradleTopY = fy + 0.86;
+      [-fHalfD, fHalfD].forEach(function (dzSide) {
+        mb.addBranch([cx - fHalfW, fy - 0.05, cz + dzSide], [cx + fHalfW, fy - 0.05, cz + dzSide], 0.085, 0.085, 6, frameWood);
+        mb.addBranch([cx - fHalfW, cradleTopY, cz + dzSide * 1.06], [cx + fHalfW, cradleTopY, cz + dzSide * 1.06], 0.068, 0.068, 6, frameWood);
+        var nLash = Math.max(8, Math.min(22, Math.round(spanW / 1.25)));
+        for (var li = 0; li < nLash; li++) {
+          var lx0 = (cx - fHalfW) + (li / nLash) * (fHalfW * 2);
+          var lx1 = (cx - fHalfW) + ((li + 1) / nLash) * (fHalfW * 2);
+          mb.addLine([lx0, fy + 0.02, cz + dzSide], [lx1, cradleTopY, cz + dzSide * 1.06], [0.78, 0.62, 0.40, 0.85]);
+          mb.addLine([lx1, fy + 0.02, cz + dzSide], [lx0, cradleTopY, cz + dzSide * 1.06], [0.78, 0.62, 0.40, 0.85]);
+        }
+      });
+      [-fHalfW, fHalfW].forEach(function (dxSide) {
+        mb.addBranch([cx + dxSide, fy - 0.05, cz - fHalfD], [cx + dxSide, fy - 0.05, cz + fHalfD], 0.085, 0.085, 6, frameWood);
+        mb.addBranch([cx + dxSide * 1.03, cradleTopY, cz - fHalfD * 1.06], [cx + dxSide * 1.03, cradleTopY, cz + fHalfD * 1.06], 0.068, 0.068, 6, frameWood);
+        mb.addBranch([cx + dxSide, fy - 0.05, cz - fHalfD], [cx + dxSide * 1.03, cradleTopY, cz - fHalfD * 1.06], 0.075, 0.065, 5, frameWood);
+        mb.addBranch([cx + dxSide, fy - 0.05, cz + fHalfD], [cx + dxSide * 1.03, cradleTopY, cz + fHalfD * 1.06], 0.075, 0.065, 5, frameWood);
+      });
+      // Giant arching braided envira shoulder straps curving above the North (-Z) side of the Jamaxi backpack!
+      [-spanW * 0.24, spanW * 0.24].forEach(function (sxOff) {
+        var p0 = [cx + sxOff, cradleTopY - 0.05, cz - fHalfD * 1.04];
+        var p1 = [cx + sxOff * 1.04, cradleTopY + 1.15, cz - fHalfD * 1.32];
+        var p2 = [cx + sxOff * 1.04, cradleTopY + 1.85, cz - fHalfD * 0.75];
+        var p3 = [cx + sxOff, fy + 0.15, cz - fHalfD * 1.10];
+        mb.addBranch(p0, p1, 0.095, 0.11, 5, strapTan);
+        mb.addBranch(p1, p2, 0.11, 0.105, 5, strapTan);
+        mb.addBranch(p2, p3, 0.105, 0.09, 5, strapTan);
+      });
+
+      // 5) Optional 3D Golden-Emerald Path Hint Sparks along the white arumã floor
+      if (Array.isArray(jamaxiRealm.hintCells) && jamaxiRealm.hintCells.length > 0) {
+        for (var hi = 0; hi < jamaxiRealm.hintCells.length; hi += 2) {
+          var hc = jamaxiRealm.hintCells[hi];
+          if (!hc) continue;
+          var hx = ox + (hc.c + 0.5) * cs;
+          var hz = oz + (hc.r + 0.5) * cs;
+          mb.addJewel(hx, fy + 0.045, hz, cs * 0.16, 0.85, [0.98, 0.82, 0.24, 0.95], 2.0);
+        }
+      }
+
+      // 6) Top-Left 3D Emerald Start Pedestal (flush on the arumã floor so the 3D Ant is 100% unobstructed on spawn!)
+      var stX = ox + (jamaxiRealm.start.c + 0.5) * cs;
+      var stZ = oz + (jamaxiRealm.start.r + 0.5) * cs;
+      mb.addCylinder(stX, fy + 0.001, stZ, cs * 0.36, cs * 0.40, 0.008, 8, [0.12, 0.78, 0.52, 1.0], 2.0);
+      mb.addJewel(stX - cs * 0.30, fy + 0.045, stZ - cs * 0.30, cs * 0.11, 0.95, [0.22, 0.96, 0.68, 1.0], 2.0);
+
+      // 7) Bottom-Right 3D Bamboo Flagpole & Crimson/Gold Expedition Pennant Flag!
+      var flX = ox + (jamaxiRealm.flag.c + 0.5) * cs;
+      var flZ = oz + (jamaxiRealm.flag.r + 0.5) * cs;
+      mb.addCylinder(flX, fy + 0.002, flZ, cs * 0.38, cs * 0.42, 0.028, 8, [0.85, 0.62, 0.14, 1.0], 2.0);
+      mb.addCylinder(flX, fy + 0.028, flZ, 0.018, 0.022, 0.56, 6, [0.78, 0.66, 0.38, 1.0], 0);
+      mb.addJewel(flX, fy + 0.61, flZ, 0.036, 1.1, [0.99, 0.82, 0.20, 1.0], 2.0);
+      // Double-sided crimson & gold triangular expedition flag waving toward +X
+      var fP0 = [flX + 0.018, fy + 0.56, flZ];
+      var fP1 = [flX + 0.018, fy + 0.34, flZ];
+      var fTip = [flX + 0.34, fy + 0.45, flZ + 0.04];
+      mb.addTri(fP0, fP1, fTip, [0.94, 0.24, 0.24, 1.0], 2.0);
+      mb.addTri(fP0, fTip, fP1, [0.94, 0.24, 0.24, 1.0], 2.0);
+      mb.addLine(fP0, fTip, [0.99, 0.84, 0.24, 1.0]);
+      mb.addLine(fP1, fTip, [0.99, 0.84, 0.24, 1.0]);
+
+      var triArr = new Float32Array(mb.triData.length);
+      mb.triData.copyInto(triArr, 0);
+      var lineArr = new Float32Array(mb.lineData);
+      if (!jamaxiRealm.triBuf) jamaxiRealm.triBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, jamaxiRealm.triBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, triArr, gl.DYNAMIC_DRAW);
+      jamaxiRealm.triVertCount = Math.floor(triArr.length / 11);
+
+      if (!jamaxiRealm.lineBuf) jamaxiRealm.lineBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, jamaxiRealm.lineBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, lineArr, gl.DYNAMIC_DRAW);
+      jamaxiRealm.lineVertCount = Math.floor(lineArr.length / 7);
+      sceneChanged = true;
+    }
+
     function computeActiveCutaway() {
       var off = { cut: [HOUSE_ORIGIN_X, HOUSE_ORIGIN_Z, 99.0, 0.0], shape: [1.0, 0.0, 0.0, 0.0], kind: 'none', hideLoftStairs: false };
-      if (cameraMode !== 'isometric' || cutawayFloorMode === 'roof') return off;
+      if (jamaxiRealm.active || cameraMode !== 'isometric' || cutawayFloorMode === 'roof') return off;
       var tx = isoState.targetX, tz = isoState.targetZ;
       // Never divide by opticalZoom: activating or zooming Binoculars in Diorama MUST preserve the exact active floor cutaway (e.g. 2º Andar / Loft)!
       var effHalfH = (opticalZoom > 1.05 && opticsLockedHalfH !== null) ? opticsLockedHalfH : isoState.orthoHalfH;
@@ -19517,6 +19679,7 @@
         if (isPlayerAvatar) {
           claimedPlayerMesh = true;
           var mScale = clamp(Number(creatureProfile && creatureProfile.modelScale) || 1.0, 0.5, 16.0);
+          if (jamaxiRealm.active && activeCid === 'ant') mScale = Math.max(mScale, 3.1);
           a.scale = a.baseScale * mScale;
           var rawAvatarFloorY = resolveWalkerFloorY(walkState.x, walkState.z);
           // Strict zero-penetration invariant: avatar feet NEVER sit below the solid surface rawAvatarFloorY!
@@ -19524,7 +19687,7 @@
           var pEyeOff = Math.max(0.02, Number(creatureProfile.eyeHeightM) || 0.25);
           a.x = walkState.x;
           a.z = walkState.z;
-          a.y = pGround + creatureClimbY + Math.max(0, creatureJumpY) + (a.mode === 'bird' || a.mode === 'pollinator' ? (perchRestActive ? 0.04 : pEyeOff * 0.45) : 0);
+          a.y = pGround + creatureClimbY + Math.max(0, creatureJumpY) + (jamaxiRealm.active && activeCid === 'ant' ? 0.010 * a.scale : 0) + (a.mode === 'bird' || a.mode === 'pollinator' ? (perchRestActive ? 0.04 : pEyeOff * 0.45) : 0);
           // Only turn player creature body when actively moving — dragging the mouse orbits around Maya freely!
           if (playerBodyYaw === null) {
             playerBodyYaw = walkState.yawRad;
@@ -20053,6 +20216,16 @@
     function drawTriangles(matrix, hideLoftStairs) {
       setPlanes(matrix);
       pose(triLoc, null);
+      if (jamaxiRealm.active) {
+        for (var jb of meshCache.batches) {
+          if (jb.animal && jb.animal.isPlayerAvatar && !jb.animal.hidden) {
+            pose(triLoc, jb.animal);
+            gl.drawArrays(gl.TRIANGLES, jb.start, jb.end - jb.start);
+            pose(triLoc, null);
+          }
+        }
+        return;
+      }
       var start = 0, end = 0;
       for (var batch of meshCache.batches) {
         if (batch.walkOnly && cameraMode !== 'walk') continue;
@@ -20101,6 +20274,16 @@
 
     function drawLines(hideLoftStairs) {
       pose(lineLoc, null);
+      if (jamaxiRealm.active) {
+        for (var ja of meshCache.animals) {
+          if (ja.isPlayerAvatar && !ja.hidden && ja.lineEnd > ja.line) {
+            pose(lineLoc, ja);
+            gl.drawArrays(gl.LINES, ja.line, ja.lineEnd - ja.line);
+            pose(lineLoc, null);
+          }
+        }
+        return;
+      }
       var skipL = hideLoftStairs && meshCache.loftStairsLine && meshCache.loftStairsLine[1] > meshCache.loftStairsLine[0]
         ? meshCache.loftStairsLine
         : null;
@@ -20183,6 +20366,10 @@
     }
 
     function resolveWalkerFloorY(wx, wz) {
+      if (jamaxiRealm.active) {
+        walkState.eyeOffset = 0.085;
+        return jamaxiRealm.floorY;
+      }
       var actId = (creatureProfile && creatureProfile.id) || 'ghost';
       var bRad = actId === 'ant' || actId === 'caterpillar' ? 0.03 : (actId === 'toad' ? 0.08 : 0.20);
       var surf = resolveWalkerSurface({ x: wx, z: wz, floorLevel: walkState.floorLevel, bodyRadius: bRad });
@@ -20534,7 +20721,34 @@
           eye = [eye[0] + Math.sin(walkState.yawRad) * 0.68, eye[1] + 0.20, eye[2] - Math.cos(walkState.yawRad) * 0.68];
         }
         var target = [eye[0] + dir[0], eye[1] + dir[1], eye[2] + dir[2]];
-        if (thirdPersonMode && arenaConfinement && arenaConfinement.elevatedTop3d && !lens) {
+        if (jamaxiRealm.active && !lens) {
+          var jmFy = jamaxiRealm.floorY;
+          var jmMode = jamaxiRealm.camMode || 'follow-top';
+          if (jmMode === 'full-top') {
+            var jmSpanW = jamaxiRealm.cols * jamaxiRealm.cellSizeM;
+            var jmSpanD = jamaxiRealm.rows * jamaxiRealm.cellSizeM;
+            var jmFullH = Math.max(jmSpanW / Math.max(0.75, aspect), jmSpanD * 1.18) * 0.62 + 2.2;
+            eye = [jamaxiRealm.centerX, jmFy + jmFullH, jamaxiRealm.centerZ + jmFullH * 0.32];
+            target = [jamaxiRealm.centerX, jmFy + 0.04, jamaxiRealm.centerZ - 0.12];
+            nearPlane = 0.12;
+          } else if (jmMode === 'ant-chase') {
+            var jmYaw = walkState.yawRad;
+            eye = [walkState.x - Math.sin(jmYaw) * 0.62, jmFy + 0.36, walkState.z + Math.cos(jmYaw) * 0.62];
+            target = [walkState.x + Math.sin(jmYaw) * 0.34, jmFy + 0.08, walkState.z - Math.cos(jmYaw) * 0.34];
+            nearPlane = 0.025;
+          } else if (jmMode === 'ant-1p') {
+            var jmP = clamp(walkState.pitchRad, -0.55, 0.55);
+            var jmCp = Math.cos(jmP);
+            eye = [walkState.x, jmFy + 0.095, walkState.z];
+            target = [eye[0] + Math.sin(walkState.yawRad) * jmCp, eye[1] + Math.sin(jmP), eye[2] - Math.cos(walkState.yawRad) * jmCp];
+            nearPlane = 0.02;
+          } else {
+            // 'follow-top' (default): crisp elevated 3D view tracking the 6-legged Ant across the extruded woven corridors!
+            eye = [walkState.x, jmFy + 2.75, walkState.z + 1.32];
+            target = [walkState.x, jmFy + 0.05, walkState.z - 0.10];
+            nearPlane = 0.08;
+          }
+        } else if (thirdPersonMode && arenaConfinement && arenaConfinement.elevatedTop3d && !lens) {
           // Elevated 3rd-Person Top-Down 3D Arena View: frames the ENTIRE 3D Mandala turntable + hopping 3D Sapo Cururu!
           var arCenterY = computeTerrainElevation(arenaConfinement.x, arenaConfinement.z) + 0.12;
           target = [arenaConfinement.x, arCenterY, arenaConfinement.z];
@@ -20706,6 +20920,64 @@
 
       if (cameraMode !== 'walk' && !isIsoWalk) return;
       lastStepDtSec = Math.max(0.004, Math.min(0.08, dtSec));
+      if (jamaxiRealm.active) {
+        var jTopCam = (jamaxiRealm.camMode === 'follow-top' || jamaxiRealm.camMode === 'full-top');
+        var jSpeed = ((pressedKeys.ShiftLeft || pressedKeys.ShiftRight) ? 2.15 : 1.38);
+        var jMoveX = 0, jMoveZ = 0;
+        if (jTopCam) {
+          var jUp = (pressedKeys.KeyW || pressedKeys.ArrowUp ? 1 : 0) - (pressedKeys.KeyS || pressedKeys.ArrowDown ? 1 : 0) + virtualMove.forward;
+          var jRight = (pressedKeys.KeyD || pressedKeys.ArrowRight ? 1 : 0) - (pressedKeys.KeyA || pressedKeys.ArrowLeft ? 1 : 0) + virtualMove.strafe + virtualMove.turn;
+          if (jUp !== 0 || jRight !== 0) {
+            var jMag = Math.max(1, Math.hypot(jUp, jRight));
+            jMoveX = (jRight / jMag) * jSpeed * dtSec;
+            jMoveZ = (-jUp / jMag) * jSpeed * dtSec;
+            walkState.yawRad = Math.atan2(jMoveX, -jMoveZ);
+            playerBodyYaw = walkState.yawRad;
+          }
+        } else {
+          var jFwd = (pressedKeys.KeyW || pressedKeys.ArrowUp ? 1 : 0) - (pressedKeys.KeyS || pressedKeys.ArrowDown ? 1 : 0) + virtualMove.forward;
+          var jStr = (pressedKeys.KeyD ? 1 : 0) - (pressedKeys.KeyA ? 1 : 0) + virtualMove.strafe;
+          var jTurn = (pressedKeys.ArrowRight ? 1 : 0) - (pressedKeys.ArrowLeft ? 1 : 0) + virtualMove.turn;
+          if (jTurn !== 0) {
+            walkState.yawRad += jTurn * 2.1 * dtSec;
+            playerBodyYaw = walkState.yawRad;
+            sceneChanged = true;
+          }
+          if (jFwd !== 0 || jStr !== 0) {
+            var jMag2 = Math.max(1, Math.hypot(jFwd, jStr));
+            var cY = Math.cos(walkState.yawRad), sY = Math.sin(walkState.yawRad);
+            jMoveX = (sY * (jFwd / jMag2) + cY * (jStr / jMag2)) * jSpeed * dtSec;
+            jMoveZ = (-cY * (jFwd / jMag2) + sY * (jStr / jMag2)) * jSpeed * dtSec;
+            if (Math.hypot(jMoveX, jMoveZ) > 1e-4) playerBodyYaw = Math.atan2(jMoveX, -jMoveZ);
+          }
+        }
+        var jMoving = (Math.abs(jMoveX) > 1e-5 || Math.abs(jMoveZ) > 1e-5);
+        if (walking !== jMoving) sceneChanged = true;
+        walking = jMoving;
+        creatureClimbY = 0;
+        creatureIsClimbing = false;
+        creatureJumpY = 0;
+        creatureJumpVy = 0;
+        if (jMoving) {
+          creatureWalkPhase += dtSec * 1.45;
+          var prevCellKey = jamaxiRealm.antRow + ':' + jamaxiRealm.antCol;
+          var slid = slideJamaxiAntOnGrid(jamaxiRealm, walkState.x, walkState.z, walkState.x + jMoveX, walkState.z + jMoveZ);
+          walkState.x = slid.x;
+          walkState.z = slid.z;
+          jamaxiRealm.antRow = slid.row;
+          jamaxiRealm.antCol = slid.col;
+          if ((slid.row + ':' + slid.col) !== prevCellKey) {
+            jamaxiRealm.steps += 1;
+          }
+          if (slid.reachedFlag && !jamaxiRealm.reachedFlag) {
+            jamaxiRealm.reachedFlag = true;
+          }
+          walkGroundYSmoothed = jamaxiRealm.floorY;
+          sceneChanged = true;
+          onSceneMotion();
+        }
+        return;
+      }
       if (kayakState.active) {
         var kFwd = (pressedKeys.KeyW || pressedKeys.ArrowUp ? 1 : 0) - (pressedKeys.KeyS || pressedKeys.ArrowDown ? 1 : 0) + virtualMove.forward;
         var kTurn = (pressedKeys.KeyD || pressedKeys.ArrowRight ? 1 : 0) - (pressedKeys.KeyA || pressedKeys.ArrowLeft ? 1 : 0) + virtualMove.turn;
@@ -21164,7 +21436,7 @@
     function positionPasses(viewProj, eye, width, height) {
       if (!talksLink) return false;
       var local = toHouseLocal(eye[0], eye[2]);
-      var visible = cameraMode === 'walk' && walkState.floorLevel === 2 && !inspection && !seeking &&
+      var visible = !jamaxiRealm.active && cameraMode === 'walk' && walkState.floorLevel === 2 && !inspection && !seeking &&
         worldConfig.layerState.structures !== false && local.lz < 0.30 &&
         Math.hypot(local.lx + 3.42, local.lz - 0.32) < 3.9;
       if (visible) {
@@ -21205,6 +21477,12 @@
 
       projectedItems = [];
       recognizedHudItems = [];
+      if (jamaxiRealm.active) {
+        if (talksLink) talksLink.hidden = true;
+        onProximityDetail(null, null);
+        ctx2d.restore();
+        return;
+      }
       if (lens) {
         closestTarget = lens.target;
         onProximityDetail(null, null);
@@ -22229,22 +22507,42 @@
         // The overview's filled selection discs can bury a seedling at eye level.
         gl.uniform1f(triLoc.uHeartbeat, cameraMode === 'walk' ? 0 : beat);
         drawTriangles(cam.viewProj, cutawayState.hideLoftStairs);
+        if (jamaxiRealm.active && jamaxiRealm.triBuf && jamaxiRealm.triVertCount > 0) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, jamaxiRealm.triBuf);
+          gl.vertexAttribPointer(locPos, 3, gl.FLOAT, false, stride, 0);
+          gl.vertexAttribPointer(locNorm, 3, gl.FLOAT, false, stride, 12);
+          gl.vertexAttribPointer(locCol, 4, gl.FLOAT, false, stride, 24);
+          gl.vertexAttribPointer(locFlag, 1, gl.FLOAT, false, stride, 40);
+          gl.uniform4f(triLoc.uCutaway, HOUSE_ORIGIN_X, HOUSE_ORIGIN_Z, 99.0, 0.0);
+          pose(triLoc, null);
+          gl.drawArrays(gl.TRIANGLES, 0, jamaxiRealm.triVertCount);
+        }
 
         // 2. Draw crisp architectural ink outlines
-        if (meshCache.lineVertexCount > 0) {
+        if (meshCache.lineVertexCount > 0 || (jamaxiRealm.active && jamaxiRealm.lineVertCount > 0)) {
           gl.useProgram(lineProg);
-          gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf);
           var lStride = 7 * 4;
           var lPos = lineLoc.aPos;
           var lCol = lineLoc.aColor;
           gl.enableVertexAttribArray(lPos);
-          gl.vertexAttribPointer(lPos, 3, gl.FLOAT, false, lStride, 0);
           gl.enableVertexAttribArray(lCol);
-          gl.vertexAttribPointer(lCol, 4, gl.FLOAT, false, lStride, 12);
           gl.uniformMatrix4fv(lineLoc.uViewProj, false, cam.viewProj);
           gl.uniform4f(lineLoc.uCutaway, cutawayVec[0], cutawayVec[1], cutawayVec[2], cutawayVec[3]);
           if (lineLoc.uCutawayShape) gl.uniform4f(lineLoc.uCutawayShape, cutawayShape[0], cutawayShape[1], cutawayShape[2], cutawayShape[3]);
-          drawLines(cutawayState.hideLoftStairs);
+          if (meshCache.lineVertexCount > 0) {
+            gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf);
+            gl.vertexAttribPointer(lPos, 3, gl.FLOAT, false, lStride, 0);
+            gl.vertexAttribPointer(lCol, 4, gl.FLOAT, false, lStride, 12);
+            drawLines(cutawayState.hideLoftStairs);
+          }
+          if (jamaxiRealm.active && jamaxiRealm.lineBuf && jamaxiRealm.lineVertCount > 0) {
+            gl.bindBuffer(gl.ARRAY_BUFFER, jamaxiRealm.lineBuf);
+            gl.vertexAttribPointer(lPos, 3, gl.FLOAT, false, lStride, 0);
+            gl.vertexAttribPointer(lCol, 4, gl.FLOAT, false, lStride, 12);
+            gl.uniform4f(lineLoc.uCutaway, HOUSE_ORIGIN_X, HOUSE_ORIGIN_Z, 99.0, 0.0);
+            pose(lineLoc, null);
+            gl.drawArrays(gl.LINES, 0, jamaxiRealm.lineVertCount);
+          }
         }
       }
 
@@ -22645,22 +22943,23 @@
           }
         }
       }
-      // 3) Sculpted Waimiri Atroari Woven Labyrinth Panel on Ateliê NE wall — clickable in BOTH standard 3D/Diorama & Walk Mode!
-      var wCenter = aWorld(-1.32, 1.54, -3.62);
-      var wCorner = aWorld(-1.32 + 0.94, 1.54 + 0.44, -3.62);
-      var wDist = cameraMode === 'walk' ? Math.hypot(walkState.x - wCenter[0], walkState.z - wCenter[2]) : 0;
-      if ((cameraMode === 'walk' && wDist <= 7.5) || (cameraMode === 'isometric' && isoState.orthoHalfH <= 22)) {
-        var prWC = projectWorldToScreen(lastViewProj, wCenter[0], wCenter[1], wCenter[2], w, h);
-        var prWR = projectWorldToScreen(lastViewProj, wCorner[0], wCorner[1], wCorner[2], w, h);
-        if (prWC && prWC.visible && prWR && prWR.visible) {
-          var rxPx = Math.max(30, Math.abs(prWR.x - prWC.x) * 1.15);
-          var ryPx = Math.max(22, Math.abs(prWR.y - prWC.y) * 1.25);
-          if (Math.abs(prWC.x - sx) <= rxPx && Math.abs(prWC.y - sy) <= ryPx) {
-            playFree3dTone(440.0, 0.28, 'triangle');
-            if (typeof window !== 'undefined' && window.dispatchEvent) {
-              window.dispatchEvent(new CustomEvent('paraiso:atelier-labyrinth-touch'));
+      // 3) Waimiri Atroari Jamaxi Backpack Portal in Casa A-Frame 1º Andar (Instruments & Talk Crachás corner!)
+      if (!jamaxiRealm.active) {
+        var jbInfo = computeHouseJamaxiBackpackWorldPos(walkState);
+        var jbTop = [jbInfo.x, jbInfo.y + 0.42, jbInfo.z + jbInfo.rightZ * 0.18];
+        var jbCanClick = (cameraMode === 'walk' && jbInfo.onSameFloor && jbInfo.distM <= 5.5) || (cameraMode === 'isometric' && isoState.orthoHalfH <= 22);
+        if (jbCanClick) {
+          var prJC = projectWorldToScreen(lastViewProj, jbInfo.x, jbInfo.y, jbInfo.z, w, h);
+          var prJR = projectWorldToScreen(lastViewProj, jbTop[0], jbTop[1], jbTop[2], w, h);
+          if (prJC && prJC.visible && prJR && prJR.visible) {
+            var radJPx = Math.max(30, Math.hypot(prJR.x - prJC.x, prJR.y - prJC.y) * 1.25);
+            if (Math.hypot(prJC.x - sx, prJC.y - sy) <= radJPx) {
+              playFree3dTone(440.0, 0.28, 'triangle');
+              if (typeof window !== 'undefined' && window.dispatchEvent) {
+                window.dispatchEvent(new CustomEvent('paraiso:jamaxi-backpack-touch'));
+              }
+              return true;
             }
-            return true;
           }
         }
       }
@@ -24159,33 +24458,117 @@
           standYawRad: Math.atan2(wx - (wx + nX * 2.85), -(wz - (wz + nZ * 2.85)))
         };
       },
-      getAtelieLabyrinthPanelWorldPos: function () {
-        var aCx = 63.75, aCz = 10.90, aYaw = 0.475;
-        var aCos = Math.cos(aYaw), aSin = Math.sin(aYaw);
-        var lx = -1.32, ly = 1.54, lz = -3.68;
-        var wx = aCx + lx * aCos - lz * aSin;
-        var wz = aCz + lx * aSin + lz * aCos;
-        var floorY = computeTerrainElevation(aCx, aCz);
-        var wy = floorY + ly;
-        // NE wall faces inward along local +lz: (-sin(aYaw), +cos(aYaw))
-        var nX = -aSin, nZ = aCos;
-        var rX = aCos, rZ = aSin;
-        var toPanelX = wx - walkState.x;
-        var toPanelZ = wz - walkState.z;
-        var distHoriz = Math.hypot(toPanelX, toPanelZ) || 0.001;
-        var fwdX = Math.sin(walkState.yawRad), fwdZ = -Math.cos(walkState.yawRad);
-        var lookDot = (toPanelX / distHoriz) * fwdX + (toPanelZ / distHoriz) * fwdZ;
+      getHouseJamaxiBackpackWorldPos: function () {
+        return computeHouseJamaxiBackpackWorldPos(walkState);
+      },
+      setJamaxiLabyrinthRealm: function (cfg) {
+        if (!cfg || !cfg.active || !Array.isArray(cfg.grid) || !cfg.rows || !cfg.cols) {
+          var wasActive = jamaxiRealm.active;
+          jamaxiRealm.active = false;
+          jamaxiRealm.grid = null;
+          jamaxiRealm.hintCells = null;
+          jamaxiRealm.reachedFlag = false;
+          if (wasActive && jamaxiRealm.prevCameraMode) {
+            cameraMode = jamaxiRealm.prevCameraMode;
+            jamaxiRealm.prevCameraMode = null;
+          }
+          walkGroundYSmoothed = null;
+          droneCamY = null;
+          sceneChanged = true;
+          return false;
+        }
+        if (!jamaxiRealm.active) {
+          jamaxiRealm.prevCameraMode = cameraMode;
+        }
+        cameraMode = 'walk';
+        thirdPersonMode = (cfg.camMode !== 'ant-1p');
+        welcomeWalk.active = false;
+        mayaRide.active = false;
+        kayakState.active = false;
+        motionState.kid.seatedOnStairs = false;
+        closeLens();
+        jamaxiRealm.active = true;
+        jamaxiRealm.level = Number(cfg.level) || 1;
+        jamaxiRealm.rows = Number(cfg.rows) || cfg.grid.length;
+        jamaxiRealm.cols = Number(cfg.cols) || (cfg.grid[0] ? cfg.grid[0].length : 1);
+        jamaxiRealm.grid = cfg.grid;
+        jamaxiRealm.start = cfg.start || { r: 1, c: 1 };
+        jamaxiRealm.flag = cfg.flag || { r: jamaxiRealm.rows - 2, c: jamaxiRealm.cols - 2 };
+        jamaxiRealm.hintCells = Array.isArray(cfg.hintCells) ? cfg.hintCells : null;
+        jamaxiRealm.camMode = cfg.camMode || jamaxiRealm.camMode || 'follow-top';
+        jamaxiRealm.cellSizeM = clamp(Number(cfg.cellSizeM) || 0.26, 0.16, 0.45);
+        jamaxiRealm.originX = jamaxiRealm.centerX - (jamaxiRealm.cols * jamaxiRealm.cellSizeM) * 0.5;
+        jamaxiRealm.originZ = jamaxiRealm.centerZ - (jamaxiRealm.rows * jamaxiRealm.cellSizeM) * 0.5;
+        jamaxiRealm.antRow = jamaxiRealm.start.r;
+        jamaxiRealm.antCol = jamaxiRealm.start.c;
+        jamaxiRealm.steps = 0;
+        jamaxiRealm.reachedFlag = false;
+        walkState.x = jamaxiRealm.originX + (jamaxiRealm.antCol + 0.5) * jamaxiRealm.cellSizeM;
+        walkState.z = jamaxiRealm.originZ + (jamaxiRealm.antRow + 0.5) * jamaxiRealm.cellSizeM;
+        walkState.yawRad = Math.PI * 0.5; // Facing East (+X) toward the woven corridors & bottom-right Flag!
+        walkState.pitchRad = -0.10;
+        playerBodyYaw = walkState.yawRad;
+        creatureJumpY = 0;
+        creatureJumpVy = 0;
+        creatureClimbY = 0;
+        creatureIsClimbing = false;
+        walkGroundYSmoothed = jamaxiRealm.floorY;
+        rebuildJamaxiRealmBuffers();
+        return true;
+      },
+      setJamaxiHintCells: function (cells) {
+        if (!jamaxiRealm.active) return false;
+        jamaxiRealm.hintCells = Array.isArray(cells) && cells.length ? cells : null;
+        rebuildJamaxiRealmBuffers();
+        return true;
+      },
+      setJamaxiCamMode: function (mode) {
+        var allowed = ['follow-top', 'full-top', 'ant-chase', 'ant-1p'];
+        var nextM = allowed.indexOf(mode) >= 0 ? mode : 'follow-top';
+        jamaxiRealm.camMode = nextM;
+        if (jamaxiRealm.active) {
+          thirdPersonMode = (nextM !== 'ant-1p');
+          sceneChanged = true;
+        }
+        return nextM;
+      },
+      setJamaxiAntGridCell: function (r, c) {
+        if (!jamaxiRealm.active || !jamaxiRealm.grid) return null;
+        var rr = clamp(Math.round(Number(r) || 0), 0, jamaxiRealm.rows - 1);
+        var cc = clamp(Math.round(Number(c) || 0), 0, jamaxiRealm.cols - 1);
+        if (jamaxiRealm.grid[rr] && jamaxiRealm.grid[rr][cc] === 1) return null;
+        var prevX = walkState.x, prevZ = walkState.z;
+        walkState.x = jamaxiRealm.originX + (cc + 0.5) * jamaxiRealm.cellSizeM;
+        walkState.z = jamaxiRealm.originZ + (rr + 0.5) * jamaxiRealm.cellSizeM;
+        if (Math.hypot(walkState.x - prevX, walkState.z - prevZ) > 1e-4) {
+          walkState.yawRad = Math.atan2(walkState.x - prevX, -(walkState.z - prevZ));
+          playerBodyYaw = walkState.yawRad;
+          creatureWalkPhase += 0.28;
+        }
+        if (rr !== jamaxiRealm.antRow || cc !== jamaxiRealm.antCol) {
+          jamaxiRealm.steps += 1;
+        }
+        jamaxiRealm.antRow = rr;
+        jamaxiRealm.antCol = cc;
+        if (rr === jamaxiRealm.flag.r && cc === jamaxiRealm.flag.c) {
+          jamaxiRealm.reachedFlag = true;
+        }
+        walkGroundYSmoothed = jamaxiRealm.floorY;
+        sceneChanged = true;
+        return { row: rr, col: cc, steps: jamaxiRealm.steps, reachedFlag: jamaxiRealm.reachedFlag };
+      },
+      getJamaxiAntGridState: function () {
+        if (!jamaxiRealm.active) return { active: false };
         return {
-          x: wx, y: wy, z: wz, floorY: floorY,
-          normalX: nX, normalZ: nZ,
-          rightX: rX, rightZ: rZ,
-          widthM: 1.88,
-          heightM: 0.88,
-          distM: distHoriz,
-          lookDot: lookDot,
-          standX: wx + nX * 2.65,
-          standZ: wz + nZ * 2.65,
-          standYawRad: Math.atan2(wx - (wx + nX * 2.65), -(wz - (wz + nZ * 2.65)))
+          active: true,
+          level: jamaxiRealm.level,
+          camMode: jamaxiRealm.camMode,
+          row: jamaxiRealm.antRow,
+          col: jamaxiRealm.antCol,
+          steps: jamaxiRealm.steps,
+          reachedFlag: jamaxiRealm.reachedFlag,
+          x: walkState.x,
+          z: walkState.z
         };
       },
       seatExplorerOnFrontStairs: function () {
@@ -24273,7 +24656,112 @@
     };
   }
 
+  function computeHouseJamaxiBackpackWorldPos(ws) {
+    // Casa A-Frame 1º Andar (floorLevel === 2): corner of Wall of Instruments (lx=-3.60, lz=-2.24..+1.28),
+    // Talk Crachás / #diorama-talks (lx=-3.42, lz=0.32..0.44), and Waimiri Atroari Jamaxi Backpack (lx=-2.84, lz=0.68)!
+    var jb = fromHouseLocal(-2.84, 0.68);
+    var stand = fromHouseLocal(-1.52, 0.56);
+    var talks = fromHouseLocal(-3.42, 0.36);
+    var instruments = fromHouseLocal(-3.55, -0.45);
+    var floorY = computeTerrainElevation(91.4, 29.8);
+    var wy = floorY + 1.13;
+    var nX = HOUSE_COS, nZ = HOUSE_SIN;
+    var rX = -HOUSE_SIN, rZ = HOUSE_COS;
+    var wxCur = ws && Number.isFinite(Number(ws.x)) ? Number(ws.x) : stand.x;
+    var wzCur = ws && Number.isFinite(Number(ws.z)) ? Number(ws.z) : stand.z;
+    var yawCur = ws && Number.isFinite(Number(ws.yawRad)) ? Number(ws.yawRad) : Math.atan2(jb.x - stand.x, -(jb.z - stand.z));
+    var flCur = ws && Number.isFinite(Number(ws.floorLevel)) ? Number(ws.floorLevel) : 2;
+    var toX = jb.x - wxCur, toZ = jb.z - wzCur;
+    var distHoriz = Math.hypot(toX, toZ) || 0.001;
+    var fwdX = Math.sin(yawCur), fwdZ = -Math.cos(yawCur);
+    var lookDot = (toX / distHoriz) * fwdX + (toZ / distHoriz) * fwdZ;
+    return {
+      x: jb.x,
+      y: wy,
+      z: jb.z,
+      floorY: floorY,
+      floorLevel: 2,
+      onSameFloor: flCur === 2,
+      normalX: nX,
+      normalZ: nZ,
+      rightX: rX,
+      rightZ: rZ,
+      distM: distHoriz,
+      lookDot: lookDot,
+      standX: stand.x,
+      standZ: stand.z,
+      standFloorLevel: 2,
+      standYawRad: Math.atan2(jb.x - stand.x, -(jb.z - stand.z)),
+      talksX: talks.x,
+      talksZ: talks.z,
+      instrumentsX: instruments.x,
+      instrumentsZ: instruments.z
+    };
+  }
+
+  function slideJamaxiAntOnGrid(realm, prevX, prevZ, rawX, rawZ) {
+    var cs = Math.max(0.05, Number(realm && realm.cellSizeM) || 0.26);
+    var ox = Number(realm && realm.originX) || 0;
+    var oz = Number(realm && realm.originZ) || 0;
+    var rows = Number(realm && realm.rows) || 0;
+    var cols = Number(realm && realm.cols) || 0;
+    var grid = (realm && realm.grid) || [];
+    var rad = cs * 0.25;
+
+    function isPtWalkable(px, pz) {
+      var cc = Math.floor((px - ox) / cs);
+      var rr = Math.floor((pz - oz) / cs);
+      if (rr < 0 || rr >= rows || cc < 0 || cc >= cols) return false;
+      return !(grid[rr] && grid[rr][cc] === 1);
+    }
+
+    function isDiskClear(px, pz) {
+      return isPtWalkable(px, pz) &&
+        isPtWalkable(px - rad, pz - rad) &&
+        isPtWalkable(px + rad, pz - rad) &&
+        isPtWalkable(px - rad, pz + rad) &&
+        isPtWalkable(px + rad, pz + rad);
+    }
+
+    var nx = prevX, nz = prevZ;
+    if (isDiskClear(rawX, rawZ)) {
+      nx = rawX;
+      nz = rawZ;
+    } else {
+      var curCol = clamp(Math.floor((prevX - ox) / cs), 0, Math.max(0, cols - 1));
+      var curRow = clamp(Math.floor((prevZ - oz) / cs), 0, Math.max(0, rows - 1));
+      var centerColX = ox + (curCol + 0.5) * cs;
+      var centerRowZ = oz + (curRow + 0.5) * cs;
+      if (Math.abs(rawX - prevX) > 1e-6 && isDiskClear(rawX, prevZ)) {
+        nx = rawX;
+        var nudgeZ = prevZ + clamp(centerRowZ - prevZ, -0.025, 0.025);
+        nz = isDiskClear(nx, nudgeZ) ? nudgeZ : prevZ;
+      } else if (Math.abs(rawZ - prevZ) > 1e-6 && isDiskClear(prevX, rawZ)) {
+        nz = rawZ;
+        var nudgeX = prevX + clamp(centerColX - prevX, -0.025, 0.025);
+        nx = isDiskClear(nudgeX, nz) ? nudgeX : prevX;
+      } else if (Math.abs(rawX - prevX) > 1e-6 && isDiskClear(rawX, centerRowZ)) {
+        nx = rawX;
+        nz = prevZ + (centerRowZ - prevZ) * 0.45;
+        if (!isDiskClear(nx, nz)) nz = centerRowZ;
+      } else if (Math.abs(rawZ - prevZ) > 1e-6 && isDiskClear(centerColX, rawZ)) {
+        nz = rawZ;
+        nx = prevX + (centerColX - prevX) * 0.45;
+        if (!isDiskClear(nx, nz)) nx = centerColX;
+      }
+    }
+    var outCol = clamp(Math.floor((nx - ox) / cs), 0, Math.max(0, cols - 1));
+    var outRow = clamp(Math.floor((nz - oz) / cs), 0, Math.max(0, rows - 1));
+    var fl = (realm && realm.flag) || { r: rows - 2, c: cols - 2 };
+    var flX = ox + (fl.c + 0.5) * cs;
+    var flZ = oz + (fl.r + 0.5) * cs;
+    var reachedFlag = (outRow === fl.r && outCol === fl.c) || (Math.hypot(nx - flX, nz - flZ) <= cs * 0.68);
+    return { x: nx, z: nz, row: outRow, col: outCol, reachedFlag: reachedFlag };
+  }
+
   return {
+    computeHouseJamaxiBackpackWorldPos: computeHouseJamaxiBackpackWorldPos,
+    slideJamaxiAntOnGrid: slideJamaxiAntOnGrid,
     LOT_POLYGON_METERS: LOT_POLYGON_METERS,
     WALK_PRESETS: WALK_PRESETS,
     buildBatches: buildBatches,

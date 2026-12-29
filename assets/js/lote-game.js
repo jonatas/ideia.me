@@ -238,16 +238,17 @@
       chillBgmStyleBossa: 'Bossa Sol',
       chillBgmStyleEsquina: 'MPB Crepúsculo',
       chillBgmStyleSamba: 'Samba Astral',
-      labyrinthTitle: 'Waimiri Atroari Woven Labyrinth',
-      labyrinthOpenApp: 'Open Weaving Loom ↗',
-      labyrinthWallBtn: 'Play Waimiri Labyrinth [E]',
-      labyrinthHint: 'White arumã = path · Black jenipapo = wall! Walk from top-left to the bottom-right Flag (WASD / Arrows / Click)!',
+      labyrinthTitle: 'Waimiri Atroari Jamaxi Backpack',
+      labyrinthOpenApp: 'Weaving Loom ↗',
+      labyrinthWallBtn: 'Jump into Jamaxi Backpack [Space / E]',
+      labyrinthHint: 'Ant inside the Jamaxi backpack! White = arumã path · Black = 3D wall. Cross to the Flag (WASD / Arrows / Tap Radar)!',
       labyrinthSteps: '{steps} steps',
       labyrinthHintBtn: 'Path Hint',
       labyrinthRestart: 'Restart [R]',
+      labyrinthExitBtn: 'Exit Bag [Esc]',
       labyrinthNextLevel: 'Next Phase →',
-      labyrinthWinPhase: 'Flag reached in {steps} steps! (+2 ★) Ready for the next Kinja weave!',
-      labyrinthWinAll: 'Master of the 3 Waimiri Atroari Labyrinths in {steps} steps! (+3 ★)',
+      labyrinthWinPhase: 'Flag reached as an Ant in {steps} steps! (+2 ★) Ready for the next Kinja weave!',
+      labyrinthWinAll: 'Ant Master of all 3 Waimiri Atroari Backpack Patterns in {steps} steps! (+3 ★)',
       yogaTab: 'Yoga',
       yogaTitle: 'Bambu & Redes Yoga Stickman',
       yogaSubtitle: 'Follow our projected stickman teacher from beginner to advanced poses! Breathe deeply for 6 seconds each.',
@@ -482,16 +483,17 @@
       chillBgmStyleBossa: 'Bossa Sol',
       chillBgmStyleEsquina: 'MPB Crepúsculo',
       chillBgmStyleSamba: 'Samba Astral',
-      labyrinthTitle: 'Labirinto Trançado Waimiri Atroari',
-      labyrinthOpenApp: 'Abrir Tear de Grafismos ↗',
-      labyrinthWallBtn: 'Jogar Labirinto Waimiri [E]',
-      labyrinthHint: 'Branco (arumã) = caminho · Preto (jenipapo) = parede! Leve o mini explorador do topo esquerdo até a Bandeira embaixo à direita (WASD / Setas / Clique)!',
+      labyrinthTitle: 'Mochila Jamaxi Waimiri Atroari',
+      labyrinthOpenApp: 'Tear Waimiri ↗',
+      labyrinthWallBtn: 'Pular na Mochila Jamaxi [Espaço / E]',
+      labyrinthHint: 'Formiga dentro da mochila Jamaxi! Branco = caminho · Preto = parede 3D. Atravesse até a Bandeira (WASD / Setas / Radar)!',
       labyrinthSteps: '{steps} passos',
-      labyrinthHintBtn: 'Dica de Caminho',
+      labyrinthHintBtn: 'Dica',
       labyrinthRestart: 'Reiniciar [R]',
+      labyrinthExitBtn: 'Sair [Esc]',
       labyrinthNextLevel: 'Próxima Fase →',
-      labyrinthWinPhase: 'Bandeira alcançada em {steps} passos! (+2 ★) Pronto para o próximo grafismo Kinja!',
-      labyrinthWinAll: 'Mestre dos 3 Labirintos Waimiri Atroari em {steps} passos! (+3 ★)',
+      labyrinthWinPhase: 'Bandeira alcançada pela Formiga em {steps} passos! (+2 ★) Próximo grafismo Kinja!',
+      labyrinthWinAll: 'Formiga Mestre dos 3 Grafismos da Mochila Waimiri Atroari em {steps} passos! (+3 ★)',
       yogaTab: 'Yoga',
       yogaTitle: 'Yoga Stickman · Bambu & Redes',
       yogaSubtitle: 'Siga o instrutor stickman projetado no lençol do Bambu & Redes! Respire suavemente por 6 segundos em cada postura.',
@@ -836,7 +838,7 @@
     { id: 'fire-pit', emoji: '🔥', en: 'Campfire Circle', pt: 'Fogueira & Meia-Lua', desc: { en: 'Visit the stone fire pit ring and amphitheater bench.', pt: 'Visite o círculo de pedras da fogueira e a meia-lua.' } },
     { id: 'mandalas', emoji: '🌀', en: 'Ateliê Mandala Wall Portal', pt: 'Portal da Mandala · Ateliê', desc: { en: 'Spin the giant mandala on the Ateliê wall and step through the portal!', pt: 'Gire a mandala gigante na parede do Ateliê e atravesse o portal!' } },
     { id: 'mandala-3d', emoji: '🎵', en: 'Mandala 3D Turntable (Survival ↔ Islands)', pt: 'Toca-Disco Mandala 3D (Sobrevivência ↔ Ilhas)', desc: { en: 'Sprouting 3D turntable! Jump over sound waves, then hop across rotating islands.', pt: 'Mandala 3D brotando no chão! Pule a onda sonora e salte nas ilhas girando.' } },
-    { id: 'waimiri-labyrinth', emoji: '🧩', en: 'Waimiri Atroari Woven Labyrinth (3 Phases)', pt: 'Labirinto Waimiri Atroari · Ateliê (3 Fases)', desc: { en: 'Guide the miniature Explorer through authentic Kinja basketry patterns from top-left to the bottom-right flag!', pt: 'Guie o mini Explorador pelos grafismos Kinja (preto = parede, branco = caminho) até a bandeira!' } },
+    { id: 'waimiri-labyrinth', emoji: '🎒', en: 'Waimiri Atroari Jamaxi Backpack · Instruments Corner (3 Phases)', pt: 'Mochila Waimiri Atroari · Canto dos Instrumentos & Crachás (3 Fases)', desc: { en: 'Start at the Instruments & Talk Crachás corner in the House, jump inside the Waimiri Atroari Jamaxi backpack, and cross 3 woven 3D patterns as an Ant!', pt: 'Vá ao canto dos Instrumentos e Crachás na Casa, pule dentro da mochila Jamaxi Waimiri Atroari e atravesse 3 grafismos 3D como uma Formiga!' } },
     { id: 'yoga-bambu', emoji: '🧘', en: 'Yoga Sheet · Bambu & Redes', pt: 'Yoga no Lençol · Bambu & Redes', desc: { en: 'Practice guided poses projected directly onto the hanging sheet in 3D.', pt: 'Pratique posturas guiadas projetadas direto no lençol do Bambu & Redes.' } }
   ];
 
@@ -4336,7 +4338,7 @@
       } else if (stageId === 'mandala-3d' || stageId === 'mandala-islands') {
         openMandala3dArena('survival', true);
       } else if (stageId === 'waimiri-labyrinth') {
-        gotoAtelieWaimiriLabyrinth(true);
+        gotoHouseJamaxiCorner(false);
       } else if (stageId === 'yoga-bambu') {
         openInWorldYoga('yoga');
       }
@@ -5445,8 +5447,8 @@
         labyrinthWallDock.hidden = true;
       }
       if (exceptDock !== 'labyrinth' && typeof labyrinthPanel !== 'undefined') {
-        labyrinthPanel.hidden = true;
-        labyrinthOpen = false;
+        if (labyrinthOpen) closeWaimiriLabyrinthPanel();
+        else labyrinthPanel.hidden = true;
       }
       if (!exceptDock) {
         activeWorldDockMode = '';
@@ -6438,7 +6440,7 @@
         spinWallMandala();
         startWorldOverlayLoop();
       });
-      window.addEventListener('paraiso:atelier-labyrinth-touch', function () {
+      window.addEventListener('paraiso:jamaxi-backpack-touch', function () {
         if (!active) {
           playgroundPeekActive = true;
           root.classList.add('is-playground-peek');
@@ -8998,12 +9000,13 @@
     root.appendChild(mandalaHdPanel);
 
     // =========================================================================
-    // Ateliê Waimiri Atroari Woven Tapestry Wall Prompt & 3-Phase Labyrinth Panel
+    // Casa 1º Andar (Instruments & Talk Crachás Corner) Waimiri Atroari Jamaxi Backpack Portal & 3D Ant Realm
     // =========================================================================
     var labyrinthOpen = false;
     var labyrinthState = createWaimiriLabyrinthState(1);
     var labVisPos = { r: labyrinthState.r, c: labyrinthState.c, walkPhase: 0 };
     var labAutoQueue = [];
+    var labAutoNextAtMs = 0;
     var labHeldDir = { dr: 0, dc: 0, nextStepAtMs: 0 };
     var labHintPath = [];
     var labHintUntilMs = 0;
@@ -9012,9 +9015,12 @@
     var labWallPromptShownAtMs = 0;
     var labWallDismissedUntilLookAway = false;
     var labWallTouchCooldownUntil = 0;
+    var jamaxiCamMode = 'follow-top'; // 'follow-top' | 'full-top' | 'ant-chase' | 'ant-1p'
+    var prevJamaxiReturnState = null;
+    var jamaxiJumpPortalTimer = 0;
 
     var labyrinthWallDock = el('div', { className: 'pg-labyrinth-wall-dock', role: 'region', 'aria-label': tr('labyrinthTitle'), hidden: true });
-    var labWallPlayBtn = el('button', { type: 'button', className: 'pg-primary-cta pg-portal-enter-btn' }, '🧩 ' + tr('labyrinthWallBtn'));
+    var labWallPlayBtn = el('button', { type: 'button', className: 'pg-primary-cta pg-portal-enter-btn' }, '🎒 ' + tr('labyrinthWallBtn'));
     var labWallAppLink = el('a', {
       className: 'pg-pill pg-lab-app-link',
       href: WAIMIRI_LABYRINTH_LEVELS[0].appUrl,
@@ -9025,7 +9031,7 @@
     labyrinthWallDock.appendChild(labWallAppLink);
     root.appendChild(labyrinthWallDock);
 
-    var labyrinthPanel = el('div', { className: 'pg-labyrinth-panel', 'data-phase': '1', role: 'dialog', 'aria-modal': 'false', 'aria-label': tr('labyrinthTitle'), hidden: true });
+    var labyrinthPanel = el('div', { className: 'pg-labyrinth-panel', 'data-phase': '1', role: 'region', 'aria-label': tr('labyrinthTitle'), hidden: true });
     var labHeader = el('div', { className: 'pg-lab-header' });
     var labTitleGroup = el('div', { className: 'pg-lab-title-group' });
     var labTitleEl = el('h3', { className: 'pg-lab-title' }, '');
@@ -9034,7 +9040,7 @@
     labTitleGroup.appendChild(labSubEl);
 
     var labHeadActions = el('div', { className: 'd-flex flex-wrap align-items-center gap-1' });
-    var labStepsBadge = el('span', { className: 'pg-pill' }, '0 passos');
+    var labStepsBadge = el('span', { className: 'pg-pill' }, '🐜 0 passos');
     var labMusicBtn = el('button', { type: 'button', className: 'pg-pill', 'aria-pressed': 'true' }, '🎵 8-Bit');
     var labAppLink = el('a', {
       className: 'pg-pill pg-lab-app-link',
@@ -9042,7 +9048,7 @@
       target: '_blank',
       rel: 'noopener'
     }, '');
-    var labCloseBtn = el('button', { type: 'button', className: 'pg-pill pg-pill-exit', 'aria-label': tr('close') }, '✕ [Esc]');
+    var labCloseBtn = el('button', { type: 'button', className: 'pg-pill pg-pill-exit', 'aria-label': tr('close') }, '↩ Sair [Esc]');
     labHeadActions.appendChild(labStepsBadge);
     labHeadActions.appendChild(labMusicBtn);
     labHeadActions.appendChild(labAppLink);
@@ -9051,7 +9057,7 @@
     labHeader.appendChild(labHeadActions);
 
     var labPhasesBar = el('div', { className: 'pg-lab-phases-bar' });
-    var labPhaseTabs = el('div', { className: 'pg-lab-phase-tabs', role: 'group', 'aria-label': 'Fases do Labirinto Waimiri Atroari' });
+    var labPhaseTabs = el('div', { className: 'pg-lab-phase-tabs', role: 'group', 'aria-label': 'Fases da Mochila Jamaxi Waimiri Atroari' });
     var labPhaseTabBtns = [];
     WAIMIRI_LABYRINTH_LEVELS.forEach(function (lvCfg) {
       var b = el('button', {
@@ -9067,8 +9073,10 @@
       labPhaseTabBtns.push(b);
     });
     var labQuickBtns = el('div', { className: 'd-flex flex-wrap align-items-center gap-1' });
+    var labCamBtn = el('button', { type: 'button', className: 'pg-pill' }, '🎥 Seguir 3D');
     var labHintBtn = el('button', { type: 'button', className: 'pg-pill' }, '');
     var labRestartBtn = el('button', { type: 'button', className: 'pg-pill' }, '');
+    labQuickBtns.appendChild(labCamBtn);
     labQuickBtns.appendChild(labHintBtn);
     labQuickBtns.appendChild(labRestartBtn);
     labPhasesBar.appendChild(labPhaseTabs);
@@ -9084,7 +9092,7 @@
       'aria-label': tr('labyrinthTitle')
     });
     var labWinBanner = el('div', { className: 'pg-lab-win-banner', 'aria-live': 'polite', hidden: true });
-    var labWinText = el('strong', { style: 'font-size: 0.84rem; color: #fef08a;' }, '');
+    var labWinText = el('strong', { style: 'font-size: 0.78rem; color: #fef08a;' }, '');
     var labWinNextBtn = el('button', { type: 'button', className: 'pg-primary-cta' }, '');
     labWinBanner.appendChild(labWinText);
     labWinBanner.appendChild(labWinNextBtn);
@@ -9093,22 +9101,26 @@
 
     var labFooter = el('div', { className: 'pg-lab-footer' });
     var labHintText = el('div', { className: 'pg-lab-hint' }, '');
-    var labDpad = el('div', { className: 'pg-lab-dpad', role: 'group', 'aria-label': 'Controles direcionais do mini explorador' });
+    var labDpad = el('div', { className: 'pg-lab-dpad', role: 'group', 'aria-label': 'Controles direcionais da Formiga 3D' });
     [
-      { label: '◀', dr: 0, dc: -1, aria: 'Left' },
-      { label: '▲', dr: -1, dc: 0, aria: 'Up' },
-      { label: '▼', dr: 1, dc: 0, aria: 'Down' },
-      { label: '▶', dr: 0, dc: 1, aria: 'Right' }
+      { label: '◀', fwd: 0, str: -1, aria: 'Left' },
+      { label: '▲', fwd: 1, str: 0, aria: 'Up' },
+      { label: '▼', fwd: -1, str: 0, aria: 'Down' },
+      { label: '▶', fwd: 0, str: 1, aria: 'Right' }
     ].forEach(function (dObj) {
       var db = el('button', { type: 'button', className: 'pg-lab-dpad-btn', 'aria-label': dObj.aria }, dObj.label);
       db.addEventListener('pointerdown', function (ev) {
         ev.preventDefault();
-        triggerLabyrinthStepWithAssist(dObj.dr, dObj.dc);
-        labHeldDir = { dr: dObj.dr, dc: dObj.dc, nextStepAtMs: performance.now() + 170 };
+        labAutoQueue = [];
+        var v = getViewer();
+        if (v && typeof v.setVirtualMovement === 'function') {
+          v.setVirtualMovement(dObj.fwd, dObj.str, 0);
+        }
       });
       var stopHold = function () {
-        if (labHeldDir.dr === dObj.dr && labHeldDir.dc === dObj.dc) {
-          labHeldDir = { dr: 0, dc: 0, nextStepAtMs: 0 };
+        var v = getViewer();
+        if (v && typeof v.setVirtualMovement === 'function') {
+          v.setVirtualMovement(0, 0, 0);
         }
       };
       db.addEventListener('pointerup', stopHold);
@@ -9953,22 +9965,42 @@
       }
     }
 
+    function getJamaxiCamLabel(mode, isPt) {
+      if (mode === 'full-top') return isPt ? '🎥 Mochila 3D [C]' : '🎥 Full Bag 3D [C]';
+      if (mode === 'ant-chase') return isPt ? '🐜 Costas 3D [C]' : '🐜 Chase 3D [C]';
+      if (mode === 'ant-1p') return isPt ? '👁️ Olho 1P [C]' : '👁️ Ant Eye 1P [C]';
+      return isPt ? '🎥 Seguir 3D [C]' : '🎥 Follow 3D [C]';
+    }
+
+    function cycleJamaxiCamMode() {
+      var order = ['follow-top', 'full-top', 'ant-chase', 'ant-1p'];
+      var curIdx = order.indexOf(jamaxiCamMode);
+      jamaxiCamMode = order[(curIdx + 1) % order.length];
+      var v = getViewer();
+      if (v && typeof v.setJamaxiCamMode === 'function') {
+        v.setJamaxiCamMode(jamaxiCamMode);
+      }
+      syncLabyrinthUi();
+    }
+
     function syncLabyrinthUi() {
       if (!labyrinthState) return;
       var isPt = state.lang === 'pt';
       var lv = labyrinthState.level;
       var lvData = buildWaimiriLabyrinthLevel(lv);
       labyrinthPanel.setAttribute('data-phase', String(lv));
-      labTitleEl.textContent = '🧩 ' + lvData.title[isPt ? 'pt' : 'en'];
-      labSubEl.textContent = lvData.rows + '×' + lvData.cols + (isPt ? ' talas · Caminho mínimo: ' : ' splints · Shortest path: ') + lvData.shortestSteps + (isPt ? ' passos' : ' steps');
-      labStepsBadge.textContent = '👣 ' + tr('labyrinthSteps', { steps: labyrinthState.steps });
+      labTitleEl.textContent = '🎒 ' + lvData.title[isPt ? 'pt' : 'en'];
+      labSubEl.textContent = '🐜 ' + lvData.rows + '×' + lvData.cols + (isPt ? ' talas 3D · Mín: ' : ' 3D splints · Min: ') + lvData.shortestSteps;
+      labStepsBadge.textContent = '🐜 ' + tr('labyrinthSteps', { steps: labyrinthState.steps });
       labAppLink.href = lvData.appUrl;
       labAppLink.textContent = '🧶 ' + tr('labyrinthOpenApp');
       labWallAppLink.href = lvData.appUrl;
       labWallAppLink.textContent = '🧶 ' + tr('labyrinthOpenApp');
-      labWallPlayBtn.textContent = '🧩 ' + tr('labyrinthWallBtn');
+      labWallPlayBtn.textContent = '🎒 ' + tr('labyrinthWallBtn');
+      labCamBtn.textContent = getJamaxiCamLabel(jamaxiCamMode, isPt);
       labHintBtn.textContent = '💡 ' + tr('labyrinthHintBtn');
       labRestartBtn.textContent = '↺ ' + tr('labyrinthRestart');
+      labCloseBtn.textContent = '↩ ' + tr('labyrinthExitBtn');
       labHintText.textContent = tr('labyrinthHint');
       var curStyle = resolveChillBgmStyle(state.chillBgmStylePref || 'auto', { phaseNum: lv });
       var musicOn = state.soundEnabled && state.chillBgmArenaEnabled !== false;
@@ -9997,6 +10029,20 @@
       labHintPath = [];
       labHintUntilMs = 0;
       bakeLabyrinthTapestryOffscreen(lvData);
+      var v = getViewer();
+      if (labyrinthOpen && v && typeof v.setJamaxiLabyrinthRealm === 'function') {
+        v.setJamaxiLabyrinthRealm({
+          active: true,
+          level: lvData.level,
+          grid: lvData.grid,
+          rows: lvData.rows,
+          cols: lvData.cols,
+          start: lvData.start,
+          flag: lvData.flag,
+          camMode: jamaxiCamMode,
+          cellSizeM: lvData.cols > 60 ? 0.24 : 0.28
+        });
+      }
       syncChillBgmPlayback();
       syncLabyrinthUi();
       if (playChime && state.soundEnabled) {
@@ -10006,193 +10052,246 @@
     }
 
     function openWaimiriLabyrinthPanel(levelNum) {
+      if (jamaxiJumpPortalTimer) {
+        clearTimeout(jamaxiJumpPortalTimer);
+        jamaxiJumpPortalTimer = 0;
+      }
       if (!active) {
         playgroundPeekActive = true;
         root.classList.add('is-playground-peek');
         root.hidden = false;
       }
       if (mandala3dActive) closeMandala3dArena(true);
+      var v = getViewer();
+      if (!labyrinthOpen) {
+        var jb = (v && typeof v.getHouseJamaxiBackpackWorldPos === 'function') ? v.getHouseJamaxiBackpackWorldPos() : null;
+        var curW = (v && typeof v.getWalkPosition === 'function') ? v.getWalkPosition() : null;
+        var nearCorner = Boolean(jb && curW && jb.onSameFloor && jb.distM <= 4.8);
+        prevJamaxiReturnState = {
+          creatureId: (state.creatureId && state.creatureId !== 'ant' && state.creatureId !== 'ghost') ? state.creatureId : 'explorer',
+          thirdPerson: state.thirdPerson !== false,
+          walkPose: nearCorner ? {
+            x: curW.x,
+            z: curW.z,
+            floorLevel: 2,
+            yawRad: curW.yawRad,
+            pitchRad: -0.02
+          } : (jb ? {
+            x: jb.standX,
+            z: jb.standZ,
+            floorLevel: 2,
+            yawRad: jb.standYawRad,
+            pitchRad: 0.02
+          } : null)
+        };
+      }
       closeModal();
       closeBuildPanel();
       notifyCloseOuterPopups();
       closeAllWorldDocks('labyrinth');
+      triggerPortalFlash();
       labyrinthOpen = true;
+      root.classList.add('is-jamaxi-realm');
       labyrinthWallDock.hidden = true;
       labyrinthPanel.hidden = false;
+      // Morph into the real 3D 6-legged Ant inside the Waimiri Atroari Jamaxi Backpack!
+      applyCreature('ant', false);
+      if (v && typeof v.setThirdPerson === 'function') {
+        v.setThirdPerson(jamaxiCamMode !== 'ant-1p');
+      }
       loadWaimiriLabyrinthLevel(levelNum || (labyrinthState && labyrinthState.level) || 1, true);
       startWorldOverlayLoop();
-      window.setTimeout(function () {
-        try { labCanvas.focus(); } catch (_) {}
-      }, 40);
     }
 
     function closeWaimiriLabyrinthPanel() {
+      if (jamaxiJumpPortalTimer) {
+        clearTimeout(jamaxiJumpPortalTimer);
+        jamaxiJumpPortalTimer = 0;
+      }
       if (!labyrinthOpen) return;
       labyrinthOpen = false;
+      root.classList.remove('is-jamaxi-realm');
       labyrinthPanel.hidden = true;
       labAutoQueue = [];
       labHeldDir = { dr: 0, dc: 0, nextStepAtMs: 0 };
-      labWallTouchCooldownUntil = Date.now() + 2600;
+      labWallTouchCooldownUntil = Date.now() + 2800;
+      var v = getViewer();
+      if (v && typeof v.setVirtualMovement === 'function') v.setVirtualMovement(0, 0, 0);
+      if (v && typeof v.setJamaxiLabyrinthRealm === 'function') {
+        v.setJamaxiLabyrinthRealm(null);
+      }
+      triggerPortalFlash();
+      var ret = prevJamaxiReturnState;
+      prevJamaxiReturnState = null;
+      var restoreCid = (ret && ret.creatureId) ? ret.creatureId : 'explorer';
+      state = Object.assign({}, state, { thirdPerson: ret ? Boolean(ret.thirdPerson) : true });
+      applyCreature(restoreCid, false);
+      if (v && typeof v.setThirdPerson === 'function') v.setThirdPerson(state.thirdPerson);
+      var jb = (v && typeof v.getHouseJamaxiBackpackWorldPos === 'function') ? v.getHouseJamaxiBackpackWorldPos() : null;
+      var retPose = (ret && ret.walkPose) ? ret.walkPose : (jb ? {
+        x: jb.standX,
+        z: jb.standZ,
+        floorLevel: 2,
+        yawRad: jb.standYawRad,
+        pitchRad: 0.02
+      } : null);
+      if (v && jb && retPose && typeof v.focusWorldPoint === 'function') {
+        v.focusWorldPoint(jb.x, jb.z, 5.8, {
+          syncBothModes: true,
+          walkPose: retPose
+        });
+      }
       syncChillBgmPlayback();
     }
 
-    function gotoAtelieWaimiriLabyrinth(openImmediately) {
+    function gotoHouseJamaxiCorner(jumpInsideImmediately) {
       var v = getViewer();
       if (v) {
+        if (labyrinthOpen) closeWaimiriLabyrinthPanel();
         closeModal();
         closeBuildPanel();
         if (mandala3dActive) closeMandala3dArena(true);
-        enterWalkMode();
-        if (state.creatureId === 'ghost') applyCreature('explorer', false);
-        var panelPos = typeof v.getAtelieLabyrinthPanelWorldPos === 'function' ? v.getAtelieLabyrinthPanelWorldPos() : null;
-        if (panelPos && typeof v.focusWorldPoint === 'function') {
-          v.focusWorldPoint(panelPos.x, panelPos.z, 6.2, {
+        enterWalkMode({ skipDefaultFocus: true });
+        if (state.creatureId === 'ghost' || state.creatureId === 'ant') {
+          state = Object.assign({}, state, { thirdPerson: true });
+          applyCreature('explorer', false);
+        }
+        var jb = typeof v.getHouseJamaxiBackpackWorldPos === 'function' ? v.getHouseJamaxiBackpackWorldPos() : null;
+        if (jb && typeof v.focusWorldPoint === 'function') {
+          v.focusWorldPoint(jb.x, jb.z, 5.6, {
             syncBothModes: true,
             walkPose: {
-              x: panelPos.standX,
-              z: panelPos.standZ,
-              floorLevel: 0,
-              yawRad: panelPos.standYawRad,
-              pitchRad: 0.03
+              x: jb.standX,
+              z: jb.standZ,
+              floorLevel: 2,
+              yawRad: jb.standYawRad,
+              pitchRad: 0.02
             }
           });
         }
       }
-      if (openImmediately) {
+      labWallDismissedUntilLookAway = false;
+      labWallPromptShownAtMs = Date.now();
+      startWorldOverlayLoop();
+      if (jumpInsideImmediately) {
         openWaimiriLabyrinthPanel(1);
       } else {
         showShortMayaToast(state.lang === 'pt'
-          ? '🧩 Painel Waimiri Atroari no Ateliê! Pressione [E] para jogar o Labirinto!'
-          : '🧩 Ateliê Waimiri Atroari Panel! Press [E] to play the Labyrinth!');
+          ? '🎒 Canto dos Instrumentos & Crachás! Pule [Espaço] para entrar na Mochila Jamaxi como Formiga!'
+          : '🎒 Instruments & Talk Crachás Corner! Jump [Space] into the Jamaxi Backpack as an Ant!');
       }
     }
 
-    function handleLabyrinthMoveResult(res) {
-      labyrinthState = res.state;
-      if (res.moved) {
-        if (state.soundEnabled) {
-          var stepNotes = [329.63, 392.00, 440.00, 523.25];
-          toyAudio.playTone(stepNotes[labyrinthState.steps % stepNotes.length], 0.075, 0.045, 'triangle', 0);
-        }
-        if (res.wonNow) {
-          labAutoQueue = [];
-          labHeldDir = { dr: 0, dc: 0, nextStepAtMs: 0 };
-          var bonusStars = labyrinthState.level >= 3 ? 3 : 2;
-          state = awardStars(state, bonusStars);
-          persist();
-          ensureSoundActiveForInstrument();
-          toyAudio.playFanfare();
-        }
-      }
-      syncLabyrinthUi();
-    }
-
-    function triggerLabyrinthStepWithAssist(dr, dc) {
-      if (!labyrinthState || labyrinthState.won) return false;
-      labAutoQueue = [];
-      var direct = stepWaimiriLabyrinthMove(labyrinthState, dr, dc);
-      if (direct.moved) {
-        handleLabyrinthMoveResult(direct);
-        return true;
-      }
-      var lvData = buildWaimiriLabyrinthLevel(labyrinthState.level);
-      var g = lvData.grid, R = lvData.rows, C = lvData.cols;
-      var perpList = dr !== 0 ? [[0, 1], [0, -1]] : [[1, 0], [-1, 0]];
-      for (var pi = 0; pi < perpList.length; pi++) {
-        var sr = labyrinthState.r + perpList[pi][0];
-        var sc = labyrinthState.c + perpList[pi][1];
-        var tr2 = sr + dr, tc2 = sc + dc;
-        if (sr >= 0 && sr < R && sc >= 0 && sc < C && g[sr][sc] === 0 &&
-            tr2 >= 0 && tr2 < R && tc2 >= 0 && tc2 < C && g[tr2][tc2] === 0) {
-          var slide1 = stepWaimiriLabyrinthMove(labyrinthState, perpList[pi][0], perpList[pi][1]);
-          if (slide1.moved) {
-            handleLabyrinthMoveResult(slide1);
-            if (!labyrinthState.won) {
-              labAutoQueue.push({ r: tr2, c: tc2 });
-            }
-            return true;
-          }
-        }
-      }
-      labyrinthState = direct.state;
-      return false;
-    }
-
-    function drawMiniatureLabyrinthKid(ctx, cx, cy, cellPx, facing, walkPhase) {
+    function drawMiniatureLabyrinthAnt(ctx, cx, cy, cellPx, facing, walkPhase) {
       var scale = Math.max(0.85, cellPx / 8.0);
-      var swing = Math.sin(walkPhase) * 2.4 * scale;
-      var outfit = getExplorerOutfit(state.explorerOutfit);
-      var shirtColor = outfit.id === 'forest-cape' ? '#10b981'
-        : (outfit.id === 'star-pajamas' ? '#6366f1'
-        : (outfit.id === 'sun-overall' ? '#f59e0b' : '#ef4444'));
+      var rot = facing === 'right' ? Math.PI * 0.5
+        : (facing === 'left' ? -Math.PI * 0.5
+        : (facing === 'down' ? Math.PI : 0));
+      var legWiggle = Math.sin(walkPhase) * 1.3 * scale;
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.fillStyle = 'rgba(52, 211, 153, 0.28)';
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.28)';
       ctx.beginPath();
-      ctx.arc(0, 0, 7.8 * scale, 0, Math.PI * 2);
+      ctx.arc(0, 0, 7.6 * scale, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(16, 185, 129, 0.92)';
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.95)';
       ctx.lineWidth = 1.4;
       ctx.stroke();
 
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
-      ctx.beginPath();
-      ctx.ellipse(0, 4.6 * scale, 4.2 * scale, 2.0 * scale, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#1e3a8a';
-      ctx.beginPath();
-      ctx.arc(-1.6 * scale, (3.2 + swing * 0.28) * scale, 1.45 * scale, 0, Math.PI * 2);
-      ctx.arc(1.6 * scale, (3.2 - swing * 0.28) * scale, 1.45 * scale, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = shirtColor;
-      ctx.beginPath();
-      ctx.ellipse(0, 0.8 * scale, 3.3 * scale, 2.8 * scale, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#f6c8a8';
-      ctx.beginPath();
-      ctx.arc(-3.5 * scale, (0.8 - swing * 0.3) * scale, 1.15 * scale, 0, Math.PI * 2);
-      ctx.arc(3.5 * scale, (0.8 + swing * 0.3) * scale, 1.15 * scale, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#f6c8a8';
-      ctx.beginPath();
-      ctx.arc(0, -2.6 * scale, 3.1 * scale, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#4a2c18';
-      ctx.beginPath();
-      ctx.arc(0, -3.2 * scale, 3.05 * scale, Math.PI * 0.92, Math.PI * 2.08);
-      ctx.fill();
-      if (facing !== 'up') {
-        var eyeShiftX = facing === 'right' ? 0.9 * scale : (facing === 'left' ? -0.9 * scale : 0);
-        ctx.fillStyle = '#0f172a';
+      ctx.rotate(rot);
+      // 6 articulated Ant legs
+      ctx.strokeStyle = '#451a03';
+      ctx.lineWidth = Math.max(1.1, 1.15 * scale);
+      [-2.2, 0.0, 2.2].forEach(function (ly, idx) {
+        var wig = (idx % 2 === 0 ? 1 : -1) * legWiggle;
         ctx.beginPath();
-        ctx.arc(-1.0 * scale + eyeShiftX * 0.6, -2.3 * scale, 0.52 * scale, 0, Math.PI * 2);
-        ctx.arc(1.0 * scale + eyeShiftX * 0.6, -2.3 * scale, 0.52 * scale, 0, Math.PI * 2);
-        ctx.fill();
-      }
+        ctx.moveTo(-4.8 * scale, (ly + wig * 0.45) * scale);
+        ctx.lineTo(0, ly * scale);
+        ctx.lineTo(4.8 * scale, (ly - wig * 0.45) * scale);
+        ctx.stroke();
+      });
+      // Curved antennae pointing forward (-Y before rotation)
+      ctx.beginPath();
+      ctx.moveTo(-1.0 * scale, -3.5 * scale);
+      ctx.quadraticCurveTo(-2.6 * scale, -6.0 * scale, -3.4 * scale, -6.8 * scale);
+      ctx.moveTo(1.0 * scale, -3.5 * scale);
+      ctx.quadraticCurveTo(2.6 * scale, -6.0 * scale, 3.4 * scale, -6.8 * scale);
+      ctx.stroke();
+      // Gaster (abdomen), Thorax & Head in warm Amazonian chestnut-amber
+      ctx.fillStyle = '#7c2d12';
+      ctx.beginPath();
+      ctx.ellipse(0, 3.4 * scale, 2.3 * scale, 3.0 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#9a3412';
+      ctx.beginPath();
+      ctx.ellipse(0, 0.0, 1.65 * scale, 2.1 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#7c2d12';
+      ctx.beginPath();
+      ctx.arc(0, -3.1 * scale, 1.95 * scale, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
 
-    function renderWaimiriLabyrinthCanvas(dtSec) {
+    function sync3dAntToLabyrinthState(v, nowMs) {
+      if (!labyrinthOpen || !labyrinthState || !v || typeof v.getJamaxiAntGridState !== 'function') return;
+      if (!labyrinthState.won && labAutoQueue.length > 0 && nowMs >= labAutoNextAtMs && typeof v.setJamaxiAntGridCell === 'function') {
+        var nextCell = labAutoQueue.shift();
+        v.setJamaxiAntGridCell(nextCell.r, nextCell.c);
+        labAutoNextAtMs = nowMs + 68;
+      }
+      var antSt = v.getJamaxiAntGridState();
+      if (!antSt || !antSt.active) return;
+      if (antSt.row !== labyrinthState.r || antSt.col !== labyrinthState.c) {
+        var dr = antSt.row - labyrinthState.r;
+        var dc = antSt.col - labyrinthState.c;
+        var facing = Math.abs(dc) >= Math.abs(dr)
+          ? (dc >= 0 ? 'right' : 'left')
+          : (dr >= 0 ? 'down' : 'up');
+        var nextVisited = Object.assign({}, labyrinthState.visited);
+        nextVisited[antSt.row + ',' + antSt.col] = true;
+        labyrinthState = Object.assign({}, labyrinthState, {
+          r: antSt.row,
+          c: antSt.col,
+          steps: Math.max(labyrinthState.steps + 1, Number(antSt.steps) || 0),
+          facing: facing,
+          visited: nextVisited
+        });
+        if (state.soundEnabled) {
+          var stepNotes = [329.63, 392.00, 440.00, 523.25];
+          toyAudio.playTone(stepNotes[labyrinthState.steps % stepNotes.length], 0.065, 0.038, 'triangle', 0);
+        }
+        syncLabyrinthUi();
+      }
+      if (antSt.reachedFlag && !labyrinthState.won) {
+        labAutoQueue = [];
+        labyrinthState = Object.assign({}, labyrinthState, {
+          r: labyrinthState.flag.r,
+          c: labyrinthState.flag.c,
+          won: true
+        });
+        var bonusStars = labyrinthState.level >= 3 ? 3 : 2;
+        state = awardStars(state, bonusStars);
+        persist();
+        ensureSoundActiveForInstrument();
+        toyAudio.playFanfare();
+        syncLabyrinthUi();
+      }
+    }
+
+    function renderWaimiriLabyrinthCanvas(v, dtSec) {
       if (!labyrinthOpen || !labyrinthState) return;
+      var nowMs = performance.now();
+      sync3dAntToLabyrinthState(v, nowMs);
+
       var lvData = buildWaimiriLabyrinthLevel(labyrinthState.level);
       if (labOffscreenLevel !== lvData.level) bakeLabyrinthTapestryOffscreen(lvData);
       var ctx = labCanvas.getContext('2d');
       if (!ctx) return;
 
-      var nowMs = performance.now();
-      if (!labyrinthState.won) {
-        if ((labHeldDir.dr !== 0 || labHeldDir.dc !== 0) && nowMs >= labHeldDir.nextStepAtMs) {
-          triggerLabyrinthStepWithAssist(labHeldDir.dr, labHeldDir.dc);
-          labHeldDir.nextStepAtMs = nowMs + 78;
-        } else if (labAutoQueue.length > 0 && Math.hypot(labVisPos.r - labyrinthState.r, labVisPos.c - labyrinthState.c) < 0.32) {
-          var nextCell = labAutoQueue.shift();
-          var qRes = stepWaimiriLabyrinthMove(labyrinthState, nextCell.r - labyrinthState.r, nextCell.c - labyrinthState.c);
-          if (qRes.moved) handleLabyrinthMoveResult(qRes);
-          else labAutoQueue = [];
-        }
+      if (labHintPath.length > 0 && nowMs >= labHintUntilMs) {
+        labHintPath = [];
+        if (v && typeof v.setJamaxiHintCells === 'function') v.setJamaxiHintCells(null);
       }
 
       var lerpK = Math.min(1, dtSec * 18);
@@ -10200,7 +10299,7 @@
       if (dVis > 0.01) {
         labVisPos.r += (labyrinthState.r - labVisPos.r) * lerpK;
         labVisPos.c += (labyrinthState.c - labVisPos.c) * lerpK;
-        labVisPos.walkPhase += dtSec * 18;
+        labVisPos.walkPhase += dtSec * 20;
       }
 
       var cellPx = lvData.cols > 60 ? 8 : 11;
@@ -10280,39 +10379,39 @@
 
       var kx = pad + (labVisPos.c + 0.5) * cellPx;
       var ky = pad + (labVisPos.r + 0.5) * cellPx;
-      drawMiniatureLabyrinthKid(ctx, kx, ky, cellPx, labyrinthState.facing, labVisPos.walkPhase);
+      drawMiniatureLabyrinthAnt(ctx, kx, ky, cellPx, labyrinthState.facing, labVisPos.walkPhase);
     }
 
     function updateWaimiriLabyrinthWallAndGame(v, dtSec) {
       if (labyrinthOpen) {
         labyrinthWallDock.hidden = true;
-        renderWaimiriLabyrinthCanvas(dtSec);
+        renderWaimiriLabyrinthCanvas(v, dtSec);
         return;
       }
-      if (!v || mandala3dActive || activeModal || buildOpen || typeof v.getAtelieLabyrinthPanelWorldPos !== 'function') {
+      if (!v || mandala3dActive || activeModal || buildOpen || typeof v.getHouseJamaxiBackpackWorldPos !== 'function') {
         labyrinthWallDock.hidden = true;
         return;
       }
-      var panel = v.getAtelieLabyrinthPanelWorldPos();
-      if (!panel || panel.distM > 6.5) {
+      var jb = v.getHouseJamaxiBackpackWorldPos();
+      if (!jb || !jb.onSameFloor || jb.distM > 4.6) {
         labyrinthWallDock.hidden = true;
         return;
       }
       var poseNow = typeof v.getWalkPosition === 'function' ? v.getWalkPosition() : null;
-      var inFront = !poseNow || ((poseNow.x - panel.x) * panel.normalX + (poseNow.z - panel.z) * panel.normalZ) > -0.20;
+      var inFront = !poseNow || ((poseNow.x - jb.x) * jb.normalX + (poseNow.z - jb.z) * jb.normalZ) > -0.25;
       if (!inFront) {
         labyrinthWallDock.hidden = true;
         return;
       }
-      var lookDot = Number.isFinite(panel.lookDot) ? panel.lookDot : 1.0;
-      if (panel.distM > 4.4 || lookDot < 0.35) {
+      var lookDot = Number.isFinite(jb.lookDot) ? jb.lookDot : 1.0;
+      if (jb.distM > 3.4 || lookDot < 0.25) {
         labWallDismissedUntilLookAway = false;
         labWallPromptShownAtMs = 0;
       }
       var showWallPrompt = false;
-      if (panel.distM <= 4.1 && lookDot > 0.68 && !labWallDismissedUntilLookAway && !activeWorldDockMode) {
+      if (jb.distM <= 2.95 && lookDot > 0.45 && !labWallDismissedUntilLookAway && !activeWorldDockMode) {
         if (!labWallPromptShownAtMs) labWallPromptShownAtMs = Date.now();
-        if (Date.now() - labWallPromptShownAtMs <= 3400) {
+        if (Date.now() - labWallPromptShownAtMs <= 4500) {
           showWallPrompt = true;
         } else {
           labWallDismissedUntilLookAway = true;
@@ -10321,11 +10420,11 @@
       labyrinthWallDock.hidden = !showWallPrompt;
       if (showWallPrompt) {
         var curLv = buildWaimiriLabyrinthLevel((labyrinthState && labyrinthState.level) || 1);
-        labWallPlayBtn.textContent = '🧩 ' + tr('labyrinthWallBtn');
+        labWallPlayBtn.textContent = '🎒 ' + tr('labyrinthWallBtn');
         labWallAppLink.href = curLv.appUrl;
         labWallAppLink.textContent = '🧶 ' + tr('labyrinthOpenApp');
       }
-      if (panel.distM < 1.26 && Date.now() > labWallTouchCooldownUntil) {
+      if (jb.distM < 0.88 && Date.now() > labWallTouchCooldownUntil) {
         openWaimiriLabyrinthPanel((labyrinthState && labyrinthState.level) || 1);
       }
     }
@@ -10333,6 +10432,7 @@
     labWallPlayBtn.addEventListener('click', function () {
       openWaimiriLabyrinthPanel((labyrinthState && labyrinthState.level) || 1);
     });
+    labCamBtn.addEventListener('click', cycleJamaxiCamMode);
     labCloseBtn.addEventListener('click', closeWaimiriLabyrinthPanel);
     labRestartBtn.addEventListener('click', function () {
       loadWaimiriLabyrinthLevel((labyrinthState && labyrinthState.level) || 1, true);
@@ -10341,8 +10441,12 @@
       if (!labyrinthState) return;
       var lvData = buildWaimiriLabyrinthLevel(labyrinthState.level);
       var fullPath = findLabyrinthShortestPath(lvData, labyrinthState.r, labyrinthState.c, lvData.flag.r, lvData.flag.c);
-      labHintPath = fullPath.slice(0, 22);
-      labHintUntilMs = performance.now() + 2500;
+      labHintPath = fullPath.slice(0, 26);
+      labHintUntilMs = performance.now() + 3400;
+      var v = getViewer();
+      if (v && typeof v.setJamaxiHintCells === 'function') {
+        v.setJamaxiHintCells(labHintPath);
+      }
       if (state.soundEnabled) toyAudio.playTone(587.33, 0.16, 0.09, 'sine', 0);
     });
     labMusicBtn.addEventListener('click', function () {
@@ -10385,7 +10489,8 @@
       if (bestR >= 0) {
         var path = findLabyrinthShortestPath(lvData, labyrinthState.r, labyrinthState.c, bestR, bestC);
         if (path.length > 1) {
-          labAutoQueue = path.slice(1, 36);
+          labAutoQueue = path.slice(1, 45);
+          labAutoNextAtMs = performance.now();
         }
       }
     });
@@ -11728,6 +11833,23 @@
     function performJump() {
       var v = getViewer();
       if (!v || typeof v.jump !== 'function') return;
+      // Jumping [Space] near the Waimiri Atroari Jamaxi Backpack in the Instruments & Talk Crachás corner leaps INSIDE the backpack portal!
+      if (!mandala3dActive && !labyrinthOpen && !activeModal && !buildOpen && typeof v.getHouseJamaxiBackpackWorldPos === 'function') {
+        var jbJump = v.getHouseJamaxiBackpackWorldPos();
+        if (jbJump && jbJump.onSameFloor && jbJump.distM <= 2.65 && (jbJump.lookDot > 0.30 || !labyrinthWallDock.hidden)) {
+          v.jump();
+          toyAudio.playJump(getCreature(state.creatureId).soundPitch * 1.22);
+          if (!jamaxiJumpPortalTimer) {
+            jamaxiJumpPortalTimer = window.setTimeout(function () {
+              jamaxiJumpPortalTimer = 0;
+              if (!labyrinthOpen && !mandala3dActive) {
+                openWaimiriLabyrinthPanel((labyrinthState && labyrinthState.level) || 1);
+              }
+            }, 175);
+          }
+          return;
+        }
+      }
       var before = (typeof v.getTraversalState === 'function') ? v.getTraversalState() : null;
       if (v.jump()) {
         var after = (typeof v.getTraversalState === 'function') ? v.getTraversalState() : null;
@@ -11822,28 +11944,9 @@
       }
       if (labyrinthOpen) {
         var lk = String(ev.key || '').toLowerCase();
-        if (ev.key === 'ArrowUp' || lk === 'w') {
+        if (lk === 'c' || lk === 'v') {
           ev.preventDefault(); ev.stopPropagation();
-          if (!ev.repeat) triggerLabyrinthStepWithAssist(-1, 0);
-          labHeldDir = { dr: -1, dc: 0, nextStepAtMs: performance.now() + 145 };
-          return;
-        }
-        if (ev.key === 'ArrowDown' || lk === 's') {
-          ev.preventDefault(); ev.stopPropagation();
-          if (!ev.repeat) triggerLabyrinthStepWithAssist(1, 0);
-          labHeldDir = { dr: 1, dc: 0, nextStepAtMs: performance.now() + 145 };
-          return;
-        }
-        if (ev.key === 'ArrowLeft' || lk === 'a') {
-          ev.preventDefault(); ev.stopPropagation();
-          if (!ev.repeat) triggerLabyrinthStepWithAssist(0, -1);
-          labHeldDir = { dr: 0, dc: -1, nextStepAtMs: performance.now() + 145 };
-          return;
-        }
-        if (ev.key === 'ArrowRight' || lk === 'd') {
-          ev.preventDefault(); ev.stopPropagation();
-          if (!ev.repeat) triggerLabyrinthStepWithAssist(0, 1);
-          labHeldDir = { dr: 0, dc: 1, nextStepAtMs: performance.now() + 145 };
+          cycleJamaxiCamMode();
           return;
         }
         if (lk === 'r') {
@@ -11853,14 +11956,28 @@
         }
         if ((ev.key === 'Enter' || ev.key === ' ') && labyrinthState && labyrinthState.won) {
           ev.preventDefault(); ev.stopPropagation();
-          var nxt = labyrinthState.level < 3 ? (labyrinthState.level + 1) : 1;
-          loadWaimiriLabyrinthLevel(nxt, true);
+          var nextWinLv = labyrinthState.level < 3 ? (labyrinthState.level + 1) : 1;
+          loadWaimiriLabyrinthLevel(nextWinLv, true);
+          return;
+        }
+        if (ev.key === ' ') {
+          ev.preventDefault(); ev.stopPropagation();
+          return;
+        }
+        // Cancel any queued mini-map path when manual WASD/Arrows are pressed, and let WebGL drive the 3D Ant directly!
+        if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown' || ev.key === 'ArrowLeft' || ev.key === 'ArrowRight' ||
+            lk === 'w' || lk === 'a' || lk === 's' || lk === 'd') {
+          labAutoQueue = [];
           return;
         }
         if (/^[1-3]$/.test(ev.key)) {
           ev.preventDefault(); ev.stopPropagation();
           loadWaimiriLabyrinthLevel(Number(ev.key), true);
           return;
+        }
+        // Absorb any other outer lot hotkeys (M, F, B, P, etc.) while inside the Jamaxi Backpack Realm!
+        if (lk && lk.length === 1 && !ev.metaKey && !ev.ctrlKey) {
+          ev.preventDefault(); ev.stopPropagation();
         }
         return;
       }
@@ -12061,6 +12178,7 @@
       },
       morphTo: function (id) { applyCreature(id, false); },
       openFeedbackRecorder: openFeedbackRecorder,
+      gotoHouseJamaxiCorner: gotoHouseJamaxiCorner,
       openWaimiriLabyrinth: openWaimiriLabyrinthPanel,
       closeWaimiriLabyrinth: closeWaimiriLabyrinthPanel,
       getFeedbackCount: function () { return feedbackEntries.length; },

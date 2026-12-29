@@ -789,3 +789,52 @@ test('Basement hatch (tampao-porao): closed solid floor physics, hinged 95.5° s
   assert.ok(gameSrc.includes("Abrir tampão do porão") && gameSrc.includes("Fechar tampão do porão"), 'Prompt labels must cover open & close states');
   assert.ok(cssSrc.includes('bottom: max(10.8rem, calc(env(safe-area-inset-bottom, 0px) + 10.0rem));'), 'Feedback mic dock must clear Walk tip pill');
 });
+
+test('Waimiri Atroari Jamaxi Backpack Portal sits in Casa 1º Andar Instruments & Talk Crachás corner and 3D Ant slides across white patterns', () => {
+  const jb = Diorama.computeHouseJamaxiBackpackWorldPos();
+  assert.equal(jb.floorLevel, 2, 'Jamaxi backpack portal must sit on 1º Andar (floorLevel 2)');
+  assert.equal(jb.onSameFloor, true);
+  assert.ok(jb.lookDot > 0.99, `Standing pose must face the Jamaxi backpack directly (got lookDot=${jb.lookDot})`);
+  assert.ok(jb.distM > 1.1 && jb.distM < 1.6, `Standing pose should be ~1.33m from Jamaxi backpack (got ${jb.distM})`);
+  const distToTalks = Math.hypot(jb.x - jb.talksX, jb.z - jb.talksZ);
+  const distToInstruments = Math.hypot(jb.x - jb.instrumentsX, jb.z - jb.instrumentsZ);
+  assert.ok(distToTalks < 0.95, `Jamaxi backpack must be right beside Talk Crachás (got ${distToTalks.toFixed(2)}m)`);
+  assert.ok(distToInstruments < 1.45, `Jamaxi backpack must be in the Wall of Instruments corner (got ${distToInstruments.toFixed(2)}m)`);
+  const standSurf = Diorama.resolveWalkerSurface({ x: jb.standX, z: jb.standZ, floorLevel: 2, bodyRadius: 0.20 });
+  assert.equal(standSurf.floorLevel, 2, 'Corner standing pose must rest solidly on 1º Andar hardwood floor');
+
+  // 3D Ant pattern collision & sliding inside the Jamaxi Backpack Realm
+  const realm = {
+    rows: 4,
+    cols: 5,
+    cellSizeM: 0.26,
+    originX: 60.0,
+    originZ: 28.0,
+    flag: { r: 2, c: 3 },
+    grid: [
+      [1, 1, 1, 1, 1],
+      [1, 0, 0, 1, 1],
+      [1, 1, 0, 0, 1],
+      [1, 1, 1, 1, 1]
+    ]
+  };
+  const startX = realm.originX + 1.5 * realm.cellSizeM;
+  const startZ = realm.originZ + 1.5 * realm.cellSizeM;
+  // Moving left into black wall (1,0) must be blocked!
+  const hitBlack = Diorama.slideJamaxiAntOnGrid(realm, startX, startZ, startX - 0.24, startZ);
+  assert.equal(hitBlack.col, 1);
+  assert.equal(hitBlack.row, 1);
+  assert.equal(hitBlack.reachedFlag, false);
+  // Moving right along white arumã corridor (1,1) -> (1,2) must succeed!
+  const stepWhite = Diorama.slideJamaxiAntOnGrid(realm, startX, startZ, startX + 0.26, startZ);
+  assert.equal(stepWhite.col, 2);
+  assert.equal(stepWhite.row, 1);
+  // Moving down (1,2) -> (2,2) and right (2,2) -> (2,3) reaches the Flag!
+  const downWhite = Diorama.slideJamaxiAntOnGrid(realm, stepWhite.x, stepWhite.z, stepWhite.x, stepWhite.z + 0.26);
+  assert.equal(downWhite.row, 2);
+  assert.equal(downWhite.col, 2);
+  const atFlag = Diorama.slideJamaxiAntOnGrid(realm, downWhite.x, downWhite.z, downWhite.x + 0.26, downWhite.z);
+  assert.equal(atFlag.row, 2);
+  assert.equal(atFlag.col, 3);
+  assert.equal(atFlag.reachedFlag, true, '3D Ant must detect reaching the bottom-right Flag cell');
+});

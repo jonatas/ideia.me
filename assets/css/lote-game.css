@@ -3880,9 +3880,18 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
 }
 
 /* =========================================================================
-   Waimiri Atroari (Kinja) Woven Tapestry 3-Phase Labyrinth Panel
-   Translucent floating panel over the live 3D Ateliê scene (Phase 1..3 shades)
+   Waimiri Atroari (Kinja) 3D Jamaxi Backpack Portal & Ant Labyrinth HUD/Dock
+   Fullscreen 3D-First: Live WebGL 3D Ant crossing 3D woven Kinja patterns +
+   compact translucent top HUD & right-side Pattern Radar Dock!
    ========================================================================= */
+.paraiso-game-root.is-jamaxi-realm .pg-morph-dock,
+.paraiso-game-root.is-jamaxi-realm .pg-sense-badge,
+.paraiso-game-root.is-jamaxi-realm .pg-discover-prompt,
+.paraiso-game-root.is-jamaxi-realm .pg-outfit-dock,
+.paraiso-game-root.is-jamaxi-realm .pg-action-cluster {
+  display: none !important;
+}
+
 .pg-labyrinth-wall-dock {
   position: absolute;
   bottom: max(5.2rem, calc(env(safe-area-inset-bottom, 0px) + 4.8rem));
@@ -3896,8 +3905,8 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
   gap: 0.45rem;
   padding: 0.48rem 0.78rem;
   border-radius: 999px;
-  border: 1.5px solid rgba(251, 191, 36, 0.58);
-  background: rgba(12, 18, 30, 0.78);
+  border: 1.5px solid rgba(52, 211, 153, 0.65);
+  background: rgba(12, 18, 30, 0.80);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
@@ -3907,25 +3916,25 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
 .pg-labyrinth-panel {
   --lab-accent: #fbbf24;
   --lab-accent-2: #2dd4bf;
-  --lab-surface: rgba(12, 18, 30, 0.84);
+  --lab-surface: rgba(11, 18, 30, 0.72);
   --lab-border: rgba(251, 191, 36, 0.56);
   position: absolute;
+  right: max(0.75rem, env(safe-area-inset-right, 0px));
   top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 51;
-  width: min(94vw, 960px);
-  max-height: min(88vh, 720px);
-  padding: 0.82rem 1rem;
-  border-radius: 22px;
+  transform: translateY(-50%);
+  z-index: 49;
+  width: min(268px, 46vw);
+  max-height: min(84vh, 660px);
+  padding: 0.65rem 0.72rem;
+  border-radius: 20px;
   border: 1.5px solid var(--lab-border);
   background: var(--lab-surface);
-  backdrop-filter: blur(15px);
-  -webkit-backdrop-filter: blur(15px);
-  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.62), 0 0 28px rgba(251, 191, 36, 0.14);
+  backdrop-filter: blur(13px);
+  -webkit-backdrop-filter: blur(13px);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.52);
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.45rem;
   color: #f8fafc;
   pointer-events: auto;
   transition: border-color 0.35s ease, background 0.35s ease;
@@ -4025,21 +4034,20 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(7, 10, 17, 0.78);
+  background: rgba(7, 10, 17, 0.76);
   border: 1px solid rgba(148, 163, 184, 0.26);
-  border-radius: 14px;
-  padding: 0.45rem;
+  border-radius: 12px;
+  padding: 0.3rem;
   overflow: hidden;
-  min-height: 220px;
+  min-height: 92px;
 }
 
 .pg-lab-canvas {
   display: block;
-  max-width: 100%;
-  max-height: min(54vh, 430px);
-  width: auto;
+  width: 100%;
+  max-height: 155px;
   height: auto;
-  border-radius: 8px;
+  border-radius: 6px;
   cursor: pointer;
   touch-action: none;
 }
