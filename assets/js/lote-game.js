@@ -7,11 +7,11 @@
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
-    module.exports = factory(require('./lote-bio-edu.js'), require('./lote-motion.js'));
+    module.exports = factory(require('./lote-bio-edu.js'), require('./lote-motion.js'), require('./weaving-patterns.js'));
   } else {
-    root.LoteGame = factory(root.LoteBioEdu || null, root.LoteMotion || null);
+    root.LoteGame = factory(root.LoteBioEdu || null, root.LoteMotion || null, root.WeavingPatterns || null);
   }
-})(typeof self !== 'undefined' ? self : this, function (BioEdu, MotionLib) {
+})(typeof self !== 'undefined' ? self : this, function (BioEdu, MotionLib, WeavingLib) {
   'use strict';
 
   var STORAGE_KEY = 'paradise_explorer_state_v1';
@@ -238,6 +238,16 @@
       chillBgmStyleBossa: 'Bossa Sol',
       chillBgmStyleEsquina: 'MPB Crepúsculo',
       chillBgmStyleSamba: 'Samba Astral',
+      labyrinthTitle: 'Waimiri Atroari Woven Labyrinth',
+      labyrinthOpenApp: 'Open Weaving Loom ↗',
+      labyrinthWallBtn: 'Play Waimiri Labyrinth [E]',
+      labyrinthHint: 'White arumã = path · Black jenipapo = wall! Walk from top-left to the bottom-right Flag (WASD / Arrows / Click)!',
+      labyrinthSteps: '{steps} steps',
+      labyrinthHintBtn: 'Path Hint',
+      labyrinthRestart: 'Restart [R]',
+      labyrinthNextLevel: 'Next Phase →',
+      labyrinthWinPhase: 'Flag reached in {steps} steps! (+2 ★) Ready for the next Kinja weave!',
+      labyrinthWinAll: 'Master of the 3 Waimiri Atroari Labyrinths in {steps} steps! (+3 ★)',
       yogaTab: 'Yoga',
       yogaTitle: 'Bambu & Redes Yoga Stickman',
       yogaSubtitle: 'Follow our projected stickman teacher from beginner to advanced poses! Breathe deeply for 6 seconds each.',
@@ -472,6 +482,16 @@
       chillBgmStyleBossa: 'Bossa Sol',
       chillBgmStyleEsquina: 'MPB Crepúsculo',
       chillBgmStyleSamba: 'Samba Astral',
+      labyrinthTitle: 'Labirinto Trançado Waimiri Atroari',
+      labyrinthOpenApp: 'Abrir Tear de Grafismos ↗',
+      labyrinthWallBtn: 'Jogar Labirinto Waimiri [E]',
+      labyrinthHint: 'Branco (arumã) = caminho · Preto (jenipapo) = parede! Leve o mini explorador do topo esquerdo até a Bandeira embaixo à direita (WASD / Setas / Clique)!',
+      labyrinthSteps: '{steps} passos',
+      labyrinthHintBtn: 'Dica de Caminho',
+      labyrinthRestart: 'Reiniciar [R]',
+      labyrinthNextLevel: 'Próxima Fase →',
+      labyrinthWinPhase: 'Bandeira alcançada em {steps} passos! (+2 ★) Pronto para o próximo grafismo Kinja!',
+      labyrinthWinAll: 'Mestre dos 3 Labirintos Waimiri Atroari em {steps} passos! (+3 ★)',
       yogaTab: 'Yoga',
       yogaTitle: 'Yoga Stickman · Bambu & Redes',
       yogaSubtitle: 'Siga o instrutor stickman projetado no lençol do Bambu & Redes! Respire suavemente por 6 segundos em cada postura.',
@@ -754,6 +774,39 @@
     { id: 'cat',       emoji: '🐱', angleDeg: 74,  x: 100.64, z: 20.56, name: { en: 'Russet Cat', pt: 'Gatinho Ruivo' } }
   ];
 
+  var DOME_MOSAIC_RIDDLES = {
+    butterfly: { pt: 'Tenho asas laranjas e levo pólen entre as flores do domo!', en: 'Orange wings fluttering pollen across the dome flowers!' },
+    mushroom:  { pt: 'Meu chapéu é vermelho com pintinhas e adoro solo úmido!', en: 'Red speckled cap growing in damp living soil!' },
+    cactus:    { pt: 'Sou verde, cheio de espinhos e guardo água no calor!', en: 'Green, spiky, and stores water through hot days!' },
+    serpent:   { pt: 'Deslizo em curvas verdes e ajudo a equilibrar o jardim!', en: 'Gliding in green curves to balance the garden!' },
+    cat:       { pt: 'Tenho bigodes, pelo ruivo e observo tudo de cima!', en: 'Whiskered russet friend watching calmly over the dome!' }
+  };
+
+  function createDomeMosaicGameState() {
+    var order = MOSAIC_HUNT.map(function (m) {
+      return Object.assign({}, m, { riddle: DOME_MOSAIC_RIDDLES[m.id] || { pt: m.name.pt, en: m.name.en } });
+    });
+    return { active: true, order: order, currentIndex: 0, solvedIds: [] };
+  }
+
+  function checkDomeMosaicGuess(gs, motifId) {
+    if (!gs || !gs.active || !gs.order || !gs.order.length) return { correct: false, allDone: false, state: gs };
+    var cur = gs.order[gs.currentIndex];
+    if (!cur || cur.id !== motifId) return { correct: false, allDone: false, state: gs };
+    var solved = gs.solvedIds.indexOf(motifId) >= 0 ? gs.solvedIds.slice() : gs.solvedIds.concat([motifId]);
+    var nextIdx = gs.currentIndex + 1;
+    var allDone = nextIdx >= gs.order.length;
+    return {
+      correct: true,
+      allDone: allDone,
+      state: Object.assign({}, gs, {
+        solvedIds: solved,
+        currentIndex: allDone ? gs.currentIndex : nextIdx,
+        active: !allDone
+      })
+    };
+  }
+
   // Real flowering plants mapped in _data/lote.csv for Bee & Butterfly pollination!
   var POLLINATION_FLOWERS = [
     { id: 'flor-maracuja', emoji: '🌺', x: 98.5, z: 16.5, name: { en: 'Passionflower', pt: 'Flor de Maracujá' } },
@@ -777,10 +830,13 @@
     { id: 'ant-dome', emoji: '🐜', en: 'Ant Inside Dome', pt: 'Formiga no Domo', desc: { en: 'Explore under giant purple kale & trencadís mosaic.', pt: 'Explore embaixo das couves e mosaico no Domo.' } },
     { id: 'night-patrol', emoji: '🐸', en: 'Night Patrol', pt: 'Patrulha Noturna', desc: { en: 'Jump to nightfall when toads & giant moths wake up.', pt: 'Vá direto à noite com sapos e mariposas gigantes.' } },
     { id: 'winter-stars', emoji: '🌌', en: 'Winter Stars & Moon', pt: 'Inverno, Lua & Constelações', desc: { en: 'Special night sky with Moon phases & Southern Cross!', pt: 'Céu especial de inverno com fases da Lua e Cruzeiro do Sul!' } },
+    { id: 'dome-mosaic-mystery', emoji: '🧩', en: 'Dome Mosaic Mystery', pt: 'Mistério dos Mosaicos (Domo)', desc: { en: '3D riddle hunt inside the geodesic dome with live arrow hints!', pt: 'Caça às charadas 3D no domo com setas guias ao vivo!' } },
+    { id: 'star-puzzle', emoji: '✨', en: 'Connect the Stars', pt: 'Ligar as Estrelas & Planetas', desc: { en: 'Interactive night-sky constellation connect-the-dots & planets!', pt: 'Jogo interativo de ligar constelações e descobrir planetas!' } },
     { id: 'tile-dome-build', emoji: '🏛', en: 'Tile Dome Builder', pt: 'Construir Domo de Telhas', desc: { en: 'Open the isometric geodesic roof builder challenge.', pt: 'Abra o desafio isométrico de montar o teto do domo.' } },
     { id: 'fire-pit', emoji: '🔥', en: 'Campfire Circle', pt: 'Fogueira & Meia-Lua', desc: { en: 'Visit the stone fire pit ring and amphitheater bench.', pt: 'Visite o círculo de pedras da fogueira e a meia-lua.' } },
     { id: 'mandalas', emoji: '🌀', en: 'Ateliê Mandala Wall Portal', pt: 'Portal da Mandala · Ateliê', desc: { en: 'Spin the giant mandala on the Ateliê wall and step through the portal!', pt: 'Gire a mandala gigante na parede do Ateliê e atravesse o portal!' } },
     { id: 'mandala-3d', emoji: '🎵', en: 'Mandala 3D Turntable (Survival ↔ Islands)', pt: 'Toca-Disco Mandala 3D (Sobrevivência ↔ Ilhas)', desc: { en: 'Sprouting 3D turntable! Jump over sound waves, then hop across rotating islands.', pt: 'Mandala 3D brotando no chão! Pule a onda sonora e salte nas ilhas girando.' } },
+    { id: 'waimiri-labyrinth', emoji: '🧩', en: 'Waimiri Atroari Woven Labyrinth (3 Phases)', pt: 'Labirinto Waimiri Atroari · Ateliê (3 Fases)', desc: { en: 'Guide the miniature Explorer through authentic Kinja basketry patterns from top-left to the bottom-right flag!', pt: 'Guie o mini Explorador pelos grafismos Kinja (preto = parede, branco = caminho) até a bandeira!' } },
     { id: 'yoga-bambu', emoji: '🧘', en: 'Yoga Sheet · Bambu & Redes', pt: 'Yoga no Lençol · Bambu & Redes', desc: { en: 'Practice guided poses projected directly onto the hanging sheet in 3D.', pt: 'Pratique posturas guiadas projetadas direto no lençol do Bambu & Redes.' } }
   ];
 
@@ -2442,6 +2498,250 @@
     };
   }
 
+  // =========================================================================
+  // Waimiri Atroari (Kinja) 3-Phase Woven Tapestry Labyrinth Engine
+  // Reuses WeavingPatterns.CATALOG & WeavingPatterns.generateExpandedGrid:
+  //   0 = White/Cream Arumã Weft (Walkable Labyrinth Path)
+  //   1 = Black Jenipapo Warp (Solid Labyrinth Wall)
+  // =========================================================================
+  var WAIMIRI_LABYRINTH_LEVELS = [
+    {
+      level: 1,
+      patternId: 'weri-bixi',
+      repeatsX: 3,
+      repeatsY: 2,
+      unrollMode: 'seamless',
+      appUrl: '/waimiri-atroari-patterns/?p=weri-bixi&tab=unroll',
+      shortTab: { en: 'Phase 1 · Weri Bixi', pt: 'Fase 1 · Weri Bixi' },
+      title: {
+        en: "Phase 1 · WERI BIXI BENRY — Woman's skin design",
+        pt: 'Fase 1 · WERI BIXI BENRY — Desenho da pele da mulher'
+      }
+    },
+    {
+      level: 2,
+      patternId: 'nana-bixi',
+      repeatsX: 3,
+      repeatsY: 2,
+      unrollMode: 'seamless',
+      appUrl: '/waimiri-atroari-patterns/?p=nana-bixi&tab=unroll',
+      shortTab: { en: 'Phase 2 · Nana Bixi', pt: 'Fase 2 · Nana Bixi' },
+      title: {
+        en: 'Phase 2 · NANA BIXI BENRY — Pineapple peel design',
+        pt: 'Fase 2 · NANA BIXI BENRY — Desenho da casca do abacaxi'
+      }
+    },
+    {
+      level: 3,
+      patternId: 'weri-nahpy',
+      repeatsX: 1,
+      repeatsY: 2,
+      unrollMode: 'concentric',
+      appUrl: '/waimiri-atroari-patterns/?p=weri-nahpy&tab=unroll&umode=concentric&rx=1',
+      shortTab: { en: 'Phase 3 · Weri Nahpy', pt: 'Fase 3 · Weri Nahpy' },
+      title: {
+        en: 'Phase 3 · WERI NAHPY BENRY — Concentric Waves',
+        pt: 'Fase 3 · WERI NAHPY BENRY — Ondas Concêntricas'
+      }
+    }
+  ];
+
+  var labyrinthLevelCache = {};
+
+  function buildWaimiriLabyrinthLevel(levelNum) {
+    var lv = Math.max(1, Math.min(3, Math.floor(Number(levelNum) || 1)));
+    if (labyrinthLevelCache[lv]) return labyrinthLevelCache[lv];
+    var cfg = WAIMIRI_LABYRINTH_LEVELS[lv - 1] || WAIMIRI_LABYRINTH_LEVELS[0];
+    var grid, rows, cols, kinjaName = cfg.patternId.toUpperCase();
+    if (WeavingLib && Array.isArray(WeavingLib.CATALOG) && typeof WeavingLib.generateExpandedGrid === 'function') {
+      var pat = WeavingLib.CATALOG.find(function (p) { return p.id === cfg.patternId; }) || WeavingLib.CATALOG[0];
+      kinjaName = pat.kinjaName || kinjaName;
+      var exp = WeavingLib.generateExpandedGrid(pat.grid, {
+        repeatsX: cfg.repeatsX,
+        repeatsY: cfg.repeatsY,
+        unrollMode: cfg.unrollMode,
+        tilePeriod: pat.tilePeriod,
+        patternId: pat.id
+      });
+      grid = exp.grid;
+      rows = exp.rows;
+      cols = exp.cols;
+    } else {
+      rows = 15; cols = 25;
+      grid = [];
+      for (var fr = 0; fr < rows; fr++) {
+        var fRow = [];
+        for (var fc = 0; fc < cols; fc++) {
+          fRow.push((fr === 0 || fr === rows - 1) ? 1 : 0);
+        }
+        grid.push(fRow);
+      }
+    }
+
+    // Extract largest 4-connected white (0) path component so top-left Start & bottom-right Flag are 100% connected!
+    var vis = [];
+    for (var vr = 0; vr < rows; vr++) vis.push(new Uint8Array(cols));
+    var bestComp = [];
+    var dirs4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        if (grid[r][c] === 0 && !vis[r][c]) {
+          var q = [[r, c]];
+          vis[r][c] = 1;
+          var comp = [];
+          var head = 0;
+          while (head < q.length) {
+            var cur = q[head++];
+            comp.push(cur);
+            for (var di = 0; di < 4; di++) {
+              var nr = cur[0] + dirs4[di][0];
+              var nc = cur[1] + dirs4[di][1];
+              if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !vis[nr][nc] && grid[nr][nc] === 0) {
+                vis[nr][nc] = 1;
+                q.push([nr, nc]);
+              }
+            }
+          }
+          if (comp.length > bestComp.length) bestComp = comp;
+        }
+      }
+    }
+
+    var startPt = bestComp[0] || [1, 0];
+    var flagPt = bestComp[bestComp.length - 1] || [rows - 2, cols - 1];
+    var denomR = Math.max(1, rows - 1);
+    var denomC = Math.max(1, cols - 1);
+    var bestTlDist = Infinity;
+    var bestBrDist = Infinity;
+    for (var bi = 0; bi < bestComp.length; bi++) {
+      var pt = bestComp[bi];
+      var dTL = Math.hypot(pt[0] / denomR, pt[1] / denomC);
+      var dBR = Math.hypot(1 - pt[0] / denomR, 1 - pt[1] / denomC);
+      if (dTL < bestTlDist) { bestTlDist = dTL; startPt = pt; }
+      if (dBR < bestBrDist) { bestBrDist = dBR; flagPt = pt; }
+    }
+
+    var built = {
+      level: lv,
+      patternId: cfg.patternId,
+      kinjaName: kinjaName,
+      appUrl: cfg.appUrl,
+      title: cfg.title,
+      shortTab: cfg.shortTab,
+      repeatsX: cfg.repeatsX,
+      repeatsY: cfg.repeatsY,
+      unrollMode: cfg.unrollMode,
+      rows: rows,
+      cols: cols,
+      grid: grid,
+      start: { r: startPt[0], c: startPt[1] },
+      flag: { r: flagPt[0], c: flagPt[1] }
+    };
+    var shortest = findLabyrinthShortestPath(built, built.start.r, built.start.c, built.flag.r, built.flag.c);
+    built.shortestSteps = Math.max(0, shortest.length - 1);
+    labyrinthLevelCache[lv] = built;
+    return built;
+  }
+
+  function findLabyrinthShortestPath(levelData, fromR, fromC, toR, toC) {
+    if (!levelData || !levelData.grid) return [];
+    var R = levelData.rows, C = levelData.cols, g = levelData.grid;
+    if (fromR < 0 || fromR >= R || fromC < 0 || fromC >= C || toR < 0 || toR >= R || toC < 0 || toC >= C) return [];
+    if (g[fromR][fromC] !== 0 || g[toR][toC] !== 0) return [];
+    if (fromR === toR && fromC === toC) return [{ r: fromR, c: fromC }];
+    var prev = new Int32Array(R * C).fill(-2);
+    var startIdx = fromR * C + fromC;
+    var goalIdx = toR * C + toC;
+    prev[startIdx] = -1;
+    var q = [startIdx];
+    var head = 0;
+    var dirs4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    while (head < q.length) {
+      var curIdx = q[head++];
+      if (curIdx === goalIdx) break;
+      var cr = Math.floor(curIdx / C), cc = curIdx % C;
+      for (var d = 0; d < 4; d++) {
+        var nr = cr + dirs4[d][0], nc = cc + dirs4[d][1];
+        if (nr >= 0 && nr < R && nc >= 0 && nc < C && g[nr][nc] === 0) {
+          var nIdx = nr * C + nc;
+          if (prev[nIdx] === -2) {
+            prev[nIdx] = curIdx;
+            q.push(nIdx);
+          }
+        }
+      }
+    }
+    if (prev[goalIdx] === -2) return [];
+    var path = [];
+    var walk = goalIdx;
+    while (walk >= 0) {
+      path.push({ r: Math.floor(walk / C), c: walk % C });
+      walk = prev[walk];
+    }
+    path.reverse();
+    return path;
+  }
+
+  function createWaimiriLabyrinthState(levelNum) {
+    var lvData = buildWaimiriLabyrinthLevel(levelNum);
+    var startKey = lvData.start.r + ',' + lvData.start.c;
+    var visited = {};
+    visited[startKey] = true;
+    return {
+      level: lvData.level,
+      patternId: lvData.patternId,
+      appUrl: lvData.appUrl,
+      rows: lvData.rows,
+      cols: lvData.cols,
+      r: lvData.start.r,
+      c: lvData.start.c,
+      start: { r: lvData.start.r, c: lvData.start.c },
+      flag: { r: lvData.flag.r, c: lvData.flag.c },
+      steps: 0,
+      facing: 'right',
+      won: false,
+      visited: visited
+    };
+  }
+
+  function stepWaimiriLabyrinthMove(labState, dr, dc) {
+    if (!labState || labState.won) return { state: labState, moved: false, hitWall: false, wonNow: false };
+    var stepR = Math.sign(Number(dr) || 0);
+    var stepC = Math.sign(Number(dc) || 0);
+    if ((stepR === 0 && stepC === 0) || (stepR !== 0 && stepC !== 0)) {
+      return { state: labState, moved: false, hitWall: false, wonNow: false };
+    }
+    var lvData = buildWaimiriLabyrinthLevel(labState.level);
+    var nr = labState.r + stepR;
+    var nc = labState.c + stepC;
+    var facing = stepC > 0 ? 'right' : (stepC < 0 ? 'left' : (stepR > 0 ? 'down' : 'up'));
+    if (nr < 0 || nr >= lvData.rows || nc < 0 || nc >= lvData.cols || lvData.grid[nr][nc] !== 0) {
+      return {
+        state: Object.assign({}, labState, { facing: facing }),
+        moved: false,
+        hitWall: true,
+        wonNow: false
+      };
+    }
+    var nextVisited = Object.assign({}, labState.visited);
+    nextVisited[nr + ',' + nc] = true;
+    var reachedFlag = (nr === lvData.flag.r && nc === lvData.flag.c);
+    var nextState = Object.assign({}, labState, {
+      r: nr,
+      c: nc,
+      steps: (labState.steps || 0) + 1,
+      facing: facing,
+      won: reachedFlag,
+      visited: nextVisited
+    });
+    return {
+      state: nextState,
+      moved: true,
+      hitWall: false,
+      wonNow: reachedFlag
+    };
+  }
+
   function createToyAudio() {
     var ctx = null;
     var masterGain = null;
@@ -4021,6 +4321,10 @@
         if (typeof v.focusWorldPoint === 'function') v.focusWorldPoint(84.0, 24.0, 2.0, { syncBothModes: true });
         var sInfo = typeof v.getSkyInfo === 'function' ? v.getSkyInfo() : null;
         showShortMayaToast('🌌 ' + (state.lang === 'pt' ? 'Céu de Inverno! Fase da Lua: ' + ((sInfo && sInfo.moonLabel) || 'Cheia') + ' — olhe para cima!' : 'Winter Sky! Constellations & Moon Phase active — look up!'));
+      } else if (stageId === 'dome-mosaic-mystery') {
+        startDomeMosaicMystery();
+      } else if (stageId === 'star-puzzle') {
+        startStarPuzzleGame();
       } else if (stageId === 'tile-dome-build') {
         openBuildPanel();
       } else if (stageId === 'fire-pit') {
@@ -4031,6 +4335,8 @@
         gotoAtelieMandalaPortal();
       } else if (stageId === 'mandala-3d' || stageId === 'mandala-islands') {
         openMandala3dArena('survival', true);
+      } else if (stageId === 'waimiri-labyrinth') {
+        gotoAtelieWaimiriLabyrinth(true);
       } else if (stageId === 'yoga-bambu') {
         openInWorldYoga('yoga');
       }
@@ -5135,6 +5441,13 @@
         mandalaHdPanel.hidden = true;
         mandalaHdOpen = false;
       }
+      if (exceptDock !== 'labyrinth-wall' && typeof labyrinthWallDock !== 'undefined') {
+        labyrinthWallDock.hidden = true;
+      }
+      if (exceptDock !== 'labyrinth' && typeof labyrinthPanel !== 'undefined') {
+        labyrinthPanel.hidden = true;
+        labyrinthOpen = false;
+      }
       if (!exceptDock) {
         activeWorldDockMode = '';
         if (playgroundPeekActive && !active) {
@@ -6125,6 +6438,14 @@
         spinWallMandala();
         startWorldOverlayLoop();
       });
+      window.addEventListener('paraiso:atelier-labyrinth-touch', function () {
+        if (!active) {
+          playgroundPeekActive = true;
+          root.classList.add('is-playground-peek');
+          root.hidden = false;
+        }
+        openWaimiriLabyrinthPanel(labyrinthState ? labyrinthState.level : 1);
+      });
     }
 
     function startWorldOverlayLoop() {
@@ -6141,6 +6462,7 @@
           mandala3dHud.hidden = true;
           mandala3dDock.hidden = true;
           mandala3dGameOver.hidden = true;
+          if (typeof labyrinthWallDock !== 'undefined') labyrinthWallDock.hidden = true;
           return;
         }
         var dtSec = lastM3dFrameMs ? Math.min(0.08, Math.max(0.001, (nowMs - lastM3dFrameMs) / 1000)) : 0.016;
@@ -6150,6 +6472,7 @@
         var rectH = root.clientHeight || window.innerHeight || 720;
 
         renderMandalaWorldAndArena(v, rectW, rectH, dtSec);
+        updateWaimiriLabyrinthWallAndGame(v, dtSec);
 
         if (activeWorldDockMode === 'drum' && v && typeof v.getAtelieDrumWorldPos === 'function') {
           var dPos = v.getAtelieDrumWorldPos();
@@ -7843,6 +8166,141 @@
       openShortcutsIntroModal(true);
     });
 
+    // === Mini-Game 1: Dome Mosaic Mystery (100% in-scene 3D riddle hunt, ZERO blocking modals!) ===
+    var domeMysteryState = null;
+    var domeGameBar = el('div', { className: 'pg-coach-banner pg-dome-game-bar', role: 'status', 'aria-live': 'polite', hidden: true });
+    var domeGameText = el('span', { className: 'pg-coach-text' }, '');
+    var domeHintBtn = el('button', { type: 'button', className: 'pg-btn-mini', title: 'Apontar seta 3D' }, '🧭 ?');
+    var domeCloseBtn = el('button', { type: 'button', className: 'pg-btn-mini', title: 'Sair' }, '✕');
+    domeGameBar.appendChild(domeGameText);
+    domeGameBar.appendChild(domeHintBtn);
+    domeGameBar.appendChild(domeCloseBtn);
+    root.appendChild(domeGameBar);
+
+    function syncDomeGameBar() {
+      if (!domeMysteryState || !domeMysteryState.active) {
+        domeGameBar.hidden = true;
+        return;
+      }
+      var isPt = state.lang === 'pt';
+      var idx = Math.min(domeMysteryState.currentIndex, domeMysteryState.order.length - 1);
+      var item = domeMysteryState.order[idx];
+      domeGameText.textContent = '🧩 (' + (idx + 1) + '/' + domeMysteryState.order.length + ') ' + (item ? item.riddle[isPt ? 'pt' : 'en'] : '');
+      domeGameBar.hidden = false;
+    }
+
+    function stopDomeMosaicMystery() {
+      domeMysteryState = null;
+      domeGameBar.hidden = true;
+      var vNow = getViewer();
+      if (vNow && typeof vNow.setCustomRouteTarget === 'function') vNow.setCustomRouteTarget(null);
+    }
+
+    function startDomeMosaicMystery() {
+      stopStarPuzzleGame();
+      var vNow = getViewer();
+      domeMysteryState = createDomeMosaicGameState();
+      enterWalkMode();
+      if (vNow && typeof vNow.focusWorldPoint === 'function') {
+        vNow.focusWorldPoint(100.15, 19.85, 6.0, {
+          syncBothModes: true,
+          walkPose: { x: 99.65, z: 18.65, floorLevel: 0, yawRad: 2.65, pitchRad: -0.22 }
+        });
+      }
+      syncDomeGameBar();
+      showShortMayaToast(state.lang === 'pt'
+        ? '🧩 Mistério do Domo iniciado! Aproxime-se do mosaico certo e aperte [E].'
+        : '🧩 Dome Mystery started! Walk to the matching mosaic and press [E].');
+    }
+
+    domeHintBtn.addEventListener('click', function () {
+      if (!domeMysteryState || !domeMysteryState.active) return;
+      var cur = domeMysteryState.order[domeMysteryState.currentIndex];
+      var vNow = getViewer();
+      if (cur && vNow && typeof vNow.setCustomRouteTarget === 'function') {
+        vNow.setCustomRouteTarget({ id: 'mosaic-' + cur.id, labelPt: cur.emoji + ' ' + cur.name[state.lang], x: cur.x, z: cur.z, zoneKey: 'domo' });
+      }
+    });
+    domeCloseBtn.addEventListener('click', stopDomeMosaicMystery);
+
+    // === Mini-Game 2: Night Sky Connect-the-Dots Constellation Puzzle (100% in-scene 3D sky, ZERO modals!) ===
+    var skyGameBar = el('div', { className: 'pg-coach-banner pg-sky-game-bar', role: 'status', 'aria-live': 'polite', hidden: true });
+    var skyGameText = el('span', { className: 'pg-coach-text' }, '');
+    var skyLookBtn = el('button', { type: 'button', className: 'pg-btn-mini', title: 'Olhar para constelação' }, '👀 Céu');
+    var skyCloseBtn = el('button', { type: 'button', className: 'pg-btn-mini', title: 'Sair' }, '✕');
+    skyGameBar.appendChild(skyGameText);
+    skyGameBar.appendChild(skyLookBtn);
+    skyGameBar.appendChild(skyCloseBtn);
+    root.appendChild(skyGameBar);
+
+    function syncSkyGameBar(st) {
+      if (!st || !st.active) { skyGameBar.hidden = true; return; }
+      var isPt = state.lang === 'pt';
+      var con = st.constellation;
+      var name = con ? (isPt ? con.pt : con.en) : '';
+      var step = (st.nextStarIdx || 0) + 1;
+      var tot = con && con.stars ? con.stars.length : 0;
+      skyGameText.textContent = '✨ ' + name + ' (' + (st.completedIds ? st.completedIds.length : 0) + '/' + (st.totalCount || 4) + ') · ' +
+        (isPt ? ('Clique na estrela ' + step + '/' + tot) : ('Click star ' + step + '/' + tot));
+      skyGameBar.hidden = false;
+    }
+
+    function stopStarPuzzleGame() {
+      skyGameBar.hidden = true;
+      var vNow = getViewer();
+      if (vNow && typeof vNow.setStarPuzzle === 'function') vNow.setStarPuzzle(false);
+    }
+
+    function startStarPuzzleGame() {
+      stopDomeMosaicMystery();
+      state = Object.assign({}, state, { constellationsUnlocked: true });
+      persist();
+      enterWalkMode();
+      setSunHour(22.35);
+      var vNow = getViewer();
+      if (vNow && typeof vNow.focusWorldPoint === 'function') {
+        vNow.focusWorldPoint(84.0, 24.0, 2.0, { syncBothModes: true });
+      }
+      if (vNow && typeof vNow.setStarPuzzle === 'function') {
+        var st = vNow.setStarPuzzle(true);
+        syncSkyGameBar(st);
+      }
+    }
+
+    function handleStarPuzzleEvent(ev) {
+      if (!ev) return;
+      var isPt = state.lang === 'pt';
+      if (ev.kind === 'planet' && ev.planet) {
+        showShortMayaToast('🪐 ' + (isPt ? ev.planet.pt : ev.planet.en) + ': ' + ev.planet.tip[state.lang]);
+        return;
+      }
+      var vNow = getViewer();
+      var stNow = vNow && typeof vNow.getStarPuzzleState === 'function' ? vNow.getStarPuzzleState() : null;
+      if (ev.kind === 'star-hit') {
+        syncSkyGameBar(stNow);
+      } else if (ev.kind === 'wrong-star') {
+        showShortMayaToast(isPt ? ('Siga o círculo amarelo → estrela ' + ev.expectedIdx) : ('Follow the yellow ring → star ' + ev.expectedIdx));
+      } else if (ev.kind === 'constellation-complete') {
+        state = awardStars(state, 3);
+        persist();
+        toyAudio.playFanfare();
+        showShortMayaToast('✨ ' + (isPt ? ev.constellation.pt : ev.constellation.en) + '! (+3 ★) ' + ev.constellation.tip[state.lang]);
+        syncSkyGameBar(stNow);
+      } else if (ev.kind === 'all-complete') {
+        state = awardStars(state, 6);
+        persist();
+        toyAudio.playFanfare();
+        skyGameText.textContent = isPt ? '🏆 Todas as 4 constelações conectadas! (+6 ★)' : '🏆 All 4 constellations connected! (+6 ★)';
+        showShortMayaToast(isPt ? '🏆 Parabéns Astrônomo! Você conectou todo o céu de inverno! (+6 ★)' : '🏆 Amazing Astronomer! All winter constellations connected! (+6 ★)');
+      }
+    }
+
+    skyLookBtn.addEventListener('click', function () {
+      var vNow = getViewer();
+      if (vNow && typeof vNow.lookAtActiveConstellation === 'function') vNow.lookAtActiveConstellation();
+    });
+    skyCloseBtn.addEventListener('click', stopStarPuzzleGame);
+
     function showInSceneCoachBanner(sc, info, zoneCount) {
       var isPt = state.lang === 'pt';
       coachBannerZoneId = sc.id;
@@ -8539,6 +8997,134 @@
     mandalaHdPanel.appendChild(mandalaHdActions);
     root.appendChild(mandalaHdPanel);
 
+    // =========================================================================
+    // Ateliê Waimiri Atroari Woven Tapestry Wall Prompt & 3-Phase Labyrinth Panel
+    // =========================================================================
+    var labyrinthOpen = false;
+    var labyrinthState = createWaimiriLabyrinthState(1);
+    var labVisPos = { r: labyrinthState.r, c: labyrinthState.c, walkPhase: 0 };
+    var labAutoQueue = [];
+    var labHeldDir = { dr: 0, dc: 0, nextStepAtMs: 0 };
+    var labHintPath = [];
+    var labHintUntilMs = 0;
+    var labOffscreenCanvas = document.createElement('canvas');
+    var labOffscreenLevel = 0;
+    var labWallPromptShownAtMs = 0;
+    var labWallDismissedUntilLookAway = false;
+    var labWallTouchCooldownUntil = 0;
+
+    var labyrinthWallDock = el('div', { className: 'pg-labyrinth-wall-dock', role: 'region', 'aria-label': tr('labyrinthTitle'), hidden: true });
+    var labWallPlayBtn = el('button', { type: 'button', className: 'pg-primary-cta pg-portal-enter-btn' }, '🧩 ' + tr('labyrinthWallBtn'));
+    var labWallAppLink = el('a', {
+      className: 'pg-pill pg-lab-app-link',
+      href: WAIMIRI_LABYRINTH_LEVELS[0].appUrl,
+      target: '_blank',
+      rel: 'noopener'
+    }, '🧶 ' + tr('labyrinthOpenApp'));
+    labyrinthWallDock.appendChild(labWallPlayBtn);
+    labyrinthWallDock.appendChild(labWallAppLink);
+    root.appendChild(labyrinthWallDock);
+
+    var labyrinthPanel = el('div', { className: 'pg-labyrinth-panel', 'data-phase': '1', role: 'dialog', 'aria-modal': 'false', 'aria-label': tr('labyrinthTitle'), hidden: true });
+    var labHeader = el('div', { className: 'pg-lab-header' });
+    var labTitleGroup = el('div', { className: 'pg-lab-title-group' });
+    var labTitleEl = el('h3', { className: 'pg-lab-title' }, '');
+    var labSubEl = el('div', { className: 'pg-lab-subtitle' }, '');
+    labTitleGroup.appendChild(labTitleEl);
+    labTitleGroup.appendChild(labSubEl);
+
+    var labHeadActions = el('div', { className: 'd-flex flex-wrap align-items-center gap-1' });
+    var labStepsBadge = el('span', { className: 'pg-pill' }, '0 passos');
+    var labMusicBtn = el('button', { type: 'button', className: 'pg-pill', 'aria-pressed': 'true' }, '🎵 8-Bit');
+    var labAppLink = el('a', {
+      className: 'pg-pill pg-lab-app-link',
+      href: WAIMIRI_LABYRINTH_LEVELS[0].appUrl,
+      target: '_blank',
+      rel: 'noopener'
+    }, '');
+    var labCloseBtn = el('button', { type: 'button', className: 'pg-pill pg-pill-exit', 'aria-label': tr('close') }, '✕ [Esc]');
+    labHeadActions.appendChild(labStepsBadge);
+    labHeadActions.appendChild(labMusicBtn);
+    labHeadActions.appendChild(labAppLink);
+    labHeadActions.appendChild(labCloseBtn);
+    labHeader.appendChild(labTitleGroup);
+    labHeader.appendChild(labHeadActions);
+
+    var labPhasesBar = el('div', { className: 'pg-lab-phases-bar' });
+    var labPhaseTabs = el('div', { className: 'pg-lab-phase-tabs', role: 'group', 'aria-label': 'Fases do Labirinto Waimiri Atroari' });
+    var labPhaseTabBtns = [];
+    WAIMIRI_LABYRINTH_LEVELS.forEach(function (lvCfg) {
+      var b = el('button', {
+        type: 'button',
+        className: 'pg-lab-phase-tab',
+        'data-level': String(lvCfg.level),
+        'aria-pressed': String(lvCfg.level === 1)
+      }, lvCfg.shortTab[state.lang === 'pt' ? 'pt' : 'en']);
+      b.addEventListener('click', function () {
+        loadWaimiriLabyrinthLevel(lvCfg.level, true);
+      });
+      labPhaseTabs.appendChild(b);
+      labPhaseTabBtns.push(b);
+    });
+    var labQuickBtns = el('div', { className: 'd-flex flex-wrap align-items-center gap-1' });
+    var labHintBtn = el('button', { type: 'button', className: 'pg-pill' }, '');
+    var labRestartBtn = el('button', { type: 'button', className: 'pg-pill' }, '');
+    labQuickBtns.appendChild(labHintBtn);
+    labQuickBtns.appendChild(labRestartBtn);
+    labPhasesBar.appendChild(labPhaseTabs);
+    labPhasesBar.appendChild(labQuickBtns);
+
+    var labCanvasWrap = el('div', { className: 'pg-lab-canvas-wrap' });
+    var labCanvas = el('canvas', {
+      className: 'pg-lab-canvas',
+      width: 880,
+      height: 360,
+      tabindex: '0',
+      role: 'img',
+      'aria-label': tr('labyrinthTitle')
+    });
+    var labWinBanner = el('div', { className: 'pg-lab-win-banner', 'aria-live': 'polite', hidden: true });
+    var labWinText = el('strong', { style: 'font-size: 0.84rem; color: #fef08a;' }, '');
+    var labWinNextBtn = el('button', { type: 'button', className: 'pg-primary-cta' }, '');
+    labWinBanner.appendChild(labWinText);
+    labWinBanner.appendChild(labWinNextBtn);
+    labCanvasWrap.appendChild(labCanvas);
+    labCanvasWrap.appendChild(labWinBanner);
+
+    var labFooter = el('div', { className: 'pg-lab-footer' });
+    var labHintText = el('div', { className: 'pg-lab-hint' }, '');
+    var labDpad = el('div', { className: 'pg-lab-dpad', role: 'group', 'aria-label': 'Controles direcionais do mini explorador' });
+    [
+      { label: '◀', dr: 0, dc: -1, aria: 'Left' },
+      { label: '▲', dr: -1, dc: 0, aria: 'Up' },
+      { label: '▼', dr: 1, dc: 0, aria: 'Down' },
+      { label: '▶', dr: 0, dc: 1, aria: 'Right' }
+    ].forEach(function (dObj) {
+      var db = el('button', { type: 'button', className: 'pg-lab-dpad-btn', 'aria-label': dObj.aria }, dObj.label);
+      db.addEventListener('pointerdown', function (ev) {
+        ev.preventDefault();
+        triggerLabyrinthStepWithAssist(dObj.dr, dObj.dc);
+        labHeldDir = { dr: dObj.dr, dc: dObj.dc, nextStepAtMs: performance.now() + 170 };
+      });
+      var stopHold = function () {
+        if (labHeldDir.dr === dObj.dr && labHeldDir.dc === dObj.dc) {
+          labHeldDir = { dr: 0, dc: 0, nextStepAtMs: 0 };
+        }
+      };
+      db.addEventListener('pointerup', stopHold);
+      db.addEventListener('pointercancel', stopHold);
+      db.addEventListener('pointerleave', stopHold);
+      labDpad.appendChild(db);
+    });
+    labFooter.appendChild(labHintText);
+    labFooter.appendChild(labDpad);
+
+    labyrinthPanel.appendChild(labHeader);
+    labyrinthPanel.appendChild(labPhasesBar);
+    labyrinthPanel.appendChild(labCanvasWrap);
+    labyrinthPanel.appendChild(labFooter);
+    root.appendChild(labyrinthPanel);
+
     // Translucent Top HUD for the active 3D Mandala Turntable Arena
     var mandala3dHud = el('div', { className: 'pg-m3d-hud', role: 'region', 'aria-label': tr('mandala3dTitle'), hidden: true });
     var m3dRowTop = el('div', { className: 'pg-m3d-row' });
@@ -9015,7 +9601,7 @@
         emitChillBgmChange();
         return;
       }
-      var shouldPlay = mandala3dActive ? (state.chillBgmArenaEnabled !== false) : Boolean(state.chillBgmLotEnabled);
+      var shouldPlay = (mandala3dActive || labyrinthOpen) ? (state.chillBgmArenaEnabled !== false) : Boolean(state.chillBgmLotEnabled);
       if (!shouldPlay) {
         toyAudio.stopChillBgm();
         root.removeAttribute('data-chill-style');
@@ -9024,7 +9610,9 @@
       }
       var phaseCtx = mandala3dActive
         ? { phaseNum: Math.min(3, (mandala3dState && mandala3dState.round) || 1) }
-        : { sunHour: getSunHour(), sunsetHour: getSunsetHour() };
+        : (labyrinthOpen
+          ? { phaseNum: Math.min(3, (labyrinthState && labyrinthState.level) || 1) }
+          : { sunHour: getSunHour(), sunsetHour: getSunsetHour() });
       var chosen = resolveChillBgmStyle(state.chillBgmStylePref || 'auto', phaseCtx);
       toyAudio.startChillBgm(chosen.id);
       root.setAttribute('data-chill-style', chosen.id);
@@ -9287,6 +9875,520 @@
     m3dExitBtn.addEventListener('click', function () { closeMandala3dArena(false); });
     m3dGoExitBtn.addEventListener('click', function () { closeMandala3dArena(false); });
     m3dGoRestartBtn.addEventListener('click', function () { openMandala3dArena('survival', true, true); });
+
+    // =========================================================================
+    // Waimiri Atroari 3-Phase Labyrinth Renderer, Miniature Kid & Wall Trigger
+    // =========================================================================
+    function bakeLabyrinthTapestryOffscreen(lvData) {
+      var R = lvData.rows, C = lvData.cols, g = lvData.grid;
+      var cellPx = C > 60 ? 8 : 11;
+      var pad = 12;
+      var totalW = C * cellPx + pad * 2;
+      var totalH = R * cellPx + pad * 2;
+      labOffscreenCanvas.width = totalW;
+      labOffscreenCanvas.height = totalH;
+      labCanvas.width = totalW;
+      labCanvas.height = totalH;
+      labOffscreenLevel = lvData.level;
+
+      var octx = labOffscreenCanvas.getContext('2d');
+      if (!octx) return;
+      var shade = getMandalaPhaseShade(lvData.level);
+      octx.fillStyle = '#ece3cc';
+      octx.fillRect(0, 0, totalW, totalH);
+      octx.strokeStyle = shade.rimPrimary;
+      octx.lineWidth = 3;
+      octx.strokeRect(1.5, 1.5, totalW - 3, totalH - 3);
+
+      octx.fillStyle = 'rgba(168, 146, 108, 0.14)';
+      for (var gr = 0; gr < R; gr += 2) {
+        octx.fillRect(pad, pad + gr * cellPx, C * cellPx, 1);
+      }
+
+      var wallColor = '#14171d';
+      octx.fillStyle = wallColor;
+      var toothY = Math.min(2.3, cellPx * 0.24);
+      var toothX = Math.min(2.2, cellPx * 0.23);
+      for (var r = 0; r < R; r++) {
+        for (var c = 0; c < C; c++) {
+          if (g[r][c] !== 1) continue;
+          var x = pad + c * cellPx;
+          var y = pad + r * cellPx;
+          octx.fillRect(x, y, cellPx + 0.35, cellPx + 0.35);
+          if (r === 0 || g[r - 1][c] === 0) {
+            octx.beginPath();
+            octx.moveTo(x, y);
+            octx.lineTo(x + cellPx * 0.5, y - toothY);
+            octx.lineTo(x + cellPx, y);
+            octx.closePath();
+            octx.fill();
+          }
+          if (r === R - 1 || g[r + 1][c] === 0) {
+            octx.beginPath();
+            octx.moveTo(x, y + cellPx);
+            octx.lineTo(x + cellPx * 0.5, y + cellPx + toothY);
+            octx.lineTo(x + cellPx, y + cellPx);
+            octx.closePath();
+            octx.fill();
+          }
+          if (r % 2 === 1) {
+            if (c === 0 || g[r][c - 1] === 0) {
+              octx.beginPath();
+              octx.moveTo(x, y + cellPx * 0.16);
+              octx.lineTo(x - toothX, y + cellPx * 0.5);
+              octx.lineTo(x, y + cellPx * 0.84);
+              octx.closePath();
+              octx.fill();
+            }
+            if (c === C - 1 || g[r][c + 1] === 0) {
+              octx.beginPath();
+              octx.moveTo(x + cellPx, y + cellPx * 0.16);
+              octx.lineTo(x + cellPx + toothX, y + cellPx * 0.5);
+              octx.lineTo(x + cellPx, y + cellPx * 0.84);
+              octx.closePath();
+              octx.fill();
+            }
+          }
+        }
+      }
+    }
+
+    function syncLabyrinthUi() {
+      if (!labyrinthState) return;
+      var isPt = state.lang === 'pt';
+      var lv = labyrinthState.level;
+      var lvData = buildWaimiriLabyrinthLevel(lv);
+      labyrinthPanel.setAttribute('data-phase', String(lv));
+      labTitleEl.textContent = '🧩 ' + lvData.title[isPt ? 'pt' : 'en'];
+      labSubEl.textContent = lvData.rows + '×' + lvData.cols + (isPt ? ' talas · Caminho mínimo: ' : ' splints · Shortest path: ') + lvData.shortestSteps + (isPt ? ' passos' : ' steps');
+      labStepsBadge.textContent = '👣 ' + tr('labyrinthSteps', { steps: labyrinthState.steps });
+      labAppLink.href = lvData.appUrl;
+      labAppLink.textContent = '🧶 ' + tr('labyrinthOpenApp');
+      labWallAppLink.href = lvData.appUrl;
+      labWallAppLink.textContent = '🧶 ' + tr('labyrinthOpenApp');
+      labWallPlayBtn.textContent = '🧩 ' + tr('labyrinthWallBtn');
+      labHintBtn.textContent = '💡 ' + tr('labyrinthHintBtn');
+      labRestartBtn.textContent = '↺ ' + tr('labyrinthRestart');
+      labHintText.textContent = tr('labyrinthHint');
+      var curStyle = resolveChillBgmStyle(state.chillBgmStylePref || 'auto', { phaseNum: lv });
+      var musicOn = state.soundEnabled && state.chillBgmArenaEnabled !== false;
+      labMusicBtn.setAttribute('aria-pressed', String(musicOn));
+      labMusicBtn.textContent = (musicOn ? '🎵 ' : '🔇 ') + curStyle.name[isPt ? 'pt' : 'en'];
+      labPhaseTabBtns.forEach(function (btn, idx) {
+        var bLv = idx + 1;
+        var cfg = WAIMIRI_LABYRINTH_LEVELS[idx];
+        btn.textContent = cfg.shortTab[isPt ? 'pt' : 'en'];
+        btn.setAttribute('aria-pressed', String(bLv === lv));
+      });
+      if (labyrinthState.won) {
+        labWinBanner.hidden = false;
+        labWinText.textContent = '🚩 ' + tr(lv < 3 ? 'labyrinthWinPhase' : 'labyrinthWinAll', { steps: labyrinthState.steps });
+        labWinNextBtn.textContent = lv < 3 ? ('✨ ' + tr('labyrinthNextLevel')) : ('↻ ' + tr('labyrinthRestart'));
+      } else {
+        labWinBanner.hidden = true;
+      }
+    }
+
+    function loadWaimiriLabyrinthLevel(levelNum, playChime) {
+      var lvData = buildWaimiriLabyrinthLevel(levelNum);
+      labyrinthState = createWaimiriLabyrinthState(lvData.level);
+      labVisPos = { r: labyrinthState.r, c: labyrinthState.c, walkPhase: 0 };
+      labAutoQueue = [];
+      labHintPath = [];
+      labHintUntilMs = 0;
+      bakeLabyrinthTapestryOffscreen(lvData);
+      syncChillBgmPlayback();
+      syncLabyrinthUi();
+      if (playChime && state.soundEnabled) {
+        toyAudio.playTone(392.0, 0.16, 0.12, 'triangle', 0);
+        toyAudio.playTone(523.25, 0.22, 0.13, 'triangle', 0.08);
+      }
+    }
+
+    function openWaimiriLabyrinthPanel(levelNum) {
+      if (!active) {
+        playgroundPeekActive = true;
+        root.classList.add('is-playground-peek');
+        root.hidden = false;
+      }
+      if (mandala3dActive) closeMandala3dArena(true);
+      closeModal();
+      closeBuildPanel();
+      notifyCloseOuterPopups();
+      closeAllWorldDocks('labyrinth');
+      labyrinthOpen = true;
+      labyrinthWallDock.hidden = true;
+      labyrinthPanel.hidden = false;
+      loadWaimiriLabyrinthLevel(levelNum || (labyrinthState && labyrinthState.level) || 1, true);
+      startWorldOverlayLoop();
+      window.setTimeout(function () {
+        try { labCanvas.focus(); } catch (_) {}
+      }, 40);
+    }
+
+    function closeWaimiriLabyrinthPanel() {
+      if (!labyrinthOpen) return;
+      labyrinthOpen = false;
+      labyrinthPanel.hidden = true;
+      labAutoQueue = [];
+      labHeldDir = { dr: 0, dc: 0, nextStepAtMs: 0 };
+      labWallTouchCooldownUntil = Date.now() + 2600;
+      syncChillBgmPlayback();
+    }
+
+    function gotoAtelieWaimiriLabyrinth(openImmediately) {
+      var v = getViewer();
+      if (v) {
+        closeModal();
+        closeBuildPanel();
+        if (mandala3dActive) closeMandala3dArena(true);
+        enterWalkMode();
+        if (state.creatureId === 'ghost') applyCreature('explorer', false);
+        var panelPos = typeof v.getAtelieLabyrinthPanelWorldPos === 'function' ? v.getAtelieLabyrinthPanelWorldPos() : null;
+        if (panelPos && typeof v.focusWorldPoint === 'function') {
+          v.focusWorldPoint(panelPos.x, panelPos.z, 6.2, {
+            syncBothModes: true,
+            walkPose: {
+              x: panelPos.standX,
+              z: panelPos.standZ,
+              floorLevel: 0,
+              yawRad: panelPos.standYawRad,
+              pitchRad: 0.03
+            }
+          });
+        }
+      }
+      if (openImmediately) {
+        openWaimiriLabyrinthPanel(1);
+      } else {
+        showShortMayaToast(state.lang === 'pt'
+          ? '🧩 Painel Waimiri Atroari no Ateliê! Pressione [E] para jogar o Labirinto!'
+          : '🧩 Ateliê Waimiri Atroari Panel! Press [E] to play the Labyrinth!');
+      }
+    }
+
+    function handleLabyrinthMoveResult(res) {
+      labyrinthState = res.state;
+      if (res.moved) {
+        if (state.soundEnabled) {
+          var stepNotes = [329.63, 392.00, 440.00, 523.25];
+          toyAudio.playTone(stepNotes[labyrinthState.steps % stepNotes.length], 0.075, 0.045, 'triangle', 0);
+        }
+        if (res.wonNow) {
+          labAutoQueue = [];
+          labHeldDir = { dr: 0, dc: 0, nextStepAtMs: 0 };
+          var bonusStars = labyrinthState.level >= 3 ? 3 : 2;
+          state = awardStars(state, bonusStars);
+          persist();
+          ensureSoundActiveForInstrument();
+          toyAudio.playFanfare();
+        }
+      }
+      syncLabyrinthUi();
+    }
+
+    function triggerLabyrinthStepWithAssist(dr, dc) {
+      if (!labyrinthState || labyrinthState.won) return false;
+      labAutoQueue = [];
+      var direct = stepWaimiriLabyrinthMove(labyrinthState, dr, dc);
+      if (direct.moved) {
+        handleLabyrinthMoveResult(direct);
+        return true;
+      }
+      var lvData = buildWaimiriLabyrinthLevel(labyrinthState.level);
+      var g = lvData.grid, R = lvData.rows, C = lvData.cols;
+      var perpList = dr !== 0 ? [[0, 1], [0, -1]] : [[1, 0], [-1, 0]];
+      for (var pi = 0; pi < perpList.length; pi++) {
+        var sr = labyrinthState.r + perpList[pi][0];
+        var sc = labyrinthState.c + perpList[pi][1];
+        var tr2 = sr + dr, tc2 = sc + dc;
+        if (sr >= 0 && sr < R && sc >= 0 && sc < C && g[sr][sc] === 0 &&
+            tr2 >= 0 && tr2 < R && tc2 >= 0 && tc2 < C && g[tr2][tc2] === 0) {
+          var slide1 = stepWaimiriLabyrinthMove(labyrinthState, perpList[pi][0], perpList[pi][1]);
+          if (slide1.moved) {
+            handleLabyrinthMoveResult(slide1);
+            if (!labyrinthState.won) {
+              labAutoQueue.push({ r: tr2, c: tc2 });
+            }
+            return true;
+          }
+        }
+      }
+      labyrinthState = direct.state;
+      return false;
+    }
+
+    function drawMiniatureLabyrinthKid(ctx, cx, cy, cellPx, facing, walkPhase) {
+      var scale = Math.max(0.85, cellPx / 8.0);
+      var swing = Math.sin(walkPhase) * 2.4 * scale;
+      var outfit = getExplorerOutfit(state.explorerOutfit);
+      var shirtColor = outfit.id === 'forest-cape' ? '#10b981'
+        : (outfit.id === 'star-pajamas' ? '#6366f1'
+        : (outfit.id === 'sun-overall' ? '#f59e0b' : '#ef4444'));
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.28)';
+      ctx.beginPath();
+      ctx.arc(0, 0, 7.8 * scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.92)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
+      ctx.beginPath();
+      ctx.ellipse(0, 4.6 * scale, 4.2 * scale, 2.0 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#1e3a8a';
+      ctx.beginPath();
+      ctx.arc(-1.6 * scale, (3.2 + swing * 0.28) * scale, 1.45 * scale, 0, Math.PI * 2);
+      ctx.arc(1.6 * scale, (3.2 - swing * 0.28) * scale, 1.45 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = shirtColor;
+      ctx.beginPath();
+      ctx.ellipse(0, 0.8 * scale, 3.3 * scale, 2.8 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f6c8a8';
+      ctx.beginPath();
+      ctx.arc(-3.5 * scale, (0.8 - swing * 0.3) * scale, 1.15 * scale, 0, Math.PI * 2);
+      ctx.arc(3.5 * scale, (0.8 + swing * 0.3) * scale, 1.15 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#f6c8a8';
+      ctx.beginPath();
+      ctx.arc(0, -2.6 * scale, 3.1 * scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#4a2c18';
+      ctx.beginPath();
+      ctx.arc(0, -3.2 * scale, 3.05 * scale, Math.PI * 0.92, Math.PI * 2.08);
+      ctx.fill();
+      if (facing !== 'up') {
+        var eyeShiftX = facing === 'right' ? 0.9 * scale : (facing === 'left' ? -0.9 * scale : 0);
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(-1.0 * scale + eyeShiftX * 0.6, -2.3 * scale, 0.52 * scale, 0, Math.PI * 2);
+        ctx.arc(1.0 * scale + eyeShiftX * 0.6, -2.3 * scale, 0.52 * scale, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function renderWaimiriLabyrinthCanvas(dtSec) {
+      if (!labyrinthOpen || !labyrinthState) return;
+      var lvData = buildWaimiriLabyrinthLevel(labyrinthState.level);
+      if (labOffscreenLevel !== lvData.level) bakeLabyrinthTapestryOffscreen(lvData);
+      var ctx = labCanvas.getContext('2d');
+      if (!ctx) return;
+
+      var nowMs = performance.now();
+      if (!labyrinthState.won) {
+        if ((labHeldDir.dr !== 0 || labHeldDir.dc !== 0) && nowMs >= labHeldDir.nextStepAtMs) {
+          triggerLabyrinthStepWithAssist(labHeldDir.dr, labHeldDir.dc);
+          labHeldDir.nextStepAtMs = nowMs + 78;
+        } else if (labAutoQueue.length > 0 && Math.hypot(labVisPos.r - labyrinthState.r, labVisPos.c - labyrinthState.c) < 0.32) {
+          var nextCell = labAutoQueue.shift();
+          var qRes = stepWaimiriLabyrinthMove(labyrinthState, nextCell.r - labyrinthState.r, nextCell.c - labyrinthState.c);
+          if (qRes.moved) handleLabyrinthMoveResult(qRes);
+          else labAutoQueue = [];
+        }
+      }
+
+      var lerpK = Math.min(1, dtSec * 18);
+      var dVis = Math.hypot(labyrinthState.r - labVisPos.r, labyrinthState.c - labVisPos.c);
+      if (dVis > 0.01) {
+        labVisPos.r += (labyrinthState.r - labVisPos.r) * lerpK;
+        labVisPos.c += (labyrinthState.c - labVisPos.c) * lerpK;
+        labVisPos.walkPhase += dtSec * 18;
+      }
+
+      var cellPx = lvData.cols > 60 ? 8 : 11;
+      var pad = 12;
+      var shade = getMandalaPhaseShade(lvData.level);
+      var beatPulse = toyAudio.getChillBeatPulse();
+
+      ctx.clearRect(0, 0, labCanvas.width, labCanvas.height);
+      ctx.drawImage(labOffscreenCanvas, 0, 0);
+
+      ctx.fillStyle = lvData.level === 1
+        ? 'rgba(245, 158, 11, 0.34)'
+        : (lvData.level === 2 ? 'rgba(232, 121, 249, 0.34)' : 'rgba(52, 211, 153, 0.34)');
+      var vKeys = Object.keys(labyrinthState.visited || {});
+      for (var vk = 0; vk < vKeys.length; vk++) {
+        var parts = vKeys[vk].split(',');
+        var vr = parseInt(parts[0], 10), vc = parseInt(parts[1], 10);
+        ctx.fillRect(pad + vc * cellPx + 1, pad + vr * cellPx + 1, cellPx - 2, cellPx - 2);
+      }
+
+      if (labHintPath.length > 1 && nowMs < labHintUntilMs) {
+        ctx.save();
+        ctx.strokeStyle = shade.rimPrimary;
+        ctx.lineWidth = Math.max(2.5, cellPx * 0.42);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.globalAlpha = 0.55 + 0.35 * Math.sin(nowMs * 0.012);
+        ctx.beginPath();
+        for (var hi = 0; hi < labHintPath.length; hi++) {
+          var hx = pad + (labHintPath[hi].c + 0.5) * cellPx;
+          var hy = pad + (labHintPath[hi].r + 0.5) * cellPx;
+          if (hi === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      var sx = pad + (lvData.start.c + 0.5) * cellPx;
+      var sy = pad + (lvData.start.r + 0.5) * cellPx;
+      ctx.save();
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.92)';
+      ctx.beginPath();
+      ctx.arc(sx, sy, Math.max(4.5, cellPx * 0.52), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ecfdf5';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.restore();
+
+      var fx = pad + (lvData.flag.c + 0.5) * cellPx;
+      var fy = pad + (lvData.flag.r + 0.5) * cellPx;
+      var flagPulse = 0.5 + 0.5 * Math.sin(nowMs * 0.006);
+      ctx.save();
+      ctx.strokeStyle = shade.rimPrimary;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(fx, fy, 7 + flagPulse * 5 + beatPulse * 3, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(fx - 2, fy + 5);
+      ctx.lineTo(fx - 2, fy - 11);
+      ctx.stroke();
+      var waveY = Math.sin(nowMs * 0.009) * 1.8;
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.moveTo(fx - 1.5, fy - 11);
+      ctx.quadraticCurveTo(fx + 5, fy - 10 + waveY, fx + 11, fy - 7.5 - waveY * 0.5);
+      ctx.lineTo(fx - 1.5, fy - 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+
+      var kx = pad + (labVisPos.c + 0.5) * cellPx;
+      var ky = pad + (labVisPos.r + 0.5) * cellPx;
+      drawMiniatureLabyrinthKid(ctx, kx, ky, cellPx, labyrinthState.facing, labVisPos.walkPhase);
+    }
+
+    function updateWaimiriLabyrinthWallAndGame(v, dtSec) {
+      if (labyrinthOpen) {
+        labyrinthWallDock.hidden = true;
+        renderWaimiriLabyrinthCanvas(dtSec);
+        return;
+      }
+      if (!v || mandala3dActive || activeModal || buildOpen || typeof v.getAtelieLabyrinthPanelWorldPos !== 'function') {
+        labyrinthWallDock.hidden = true;
+        return;
+      }
+      var panel = v.getAtelieLabyrinthPanelWorldPos();
+      if (!panel || panel.distM > 6.5) {
+        labyrinthWallDock.hidden = true;
+        return;
+      }
+      var poseNow = typeof v.getWalkPosition === 'function' ? v.getWalkPosition() : null;
+      var inFront = !poseNow || ((poseNow.x - panel.x) * panel.normalX + (poseNow.z - panel.z) * panel.normalZ) > -0.20;
+      if (!inFront) {
+        labyrinthWallDock.hidden = true;
+        return;
+      }
+      var lookDot = Number.isFinite(panel.lookDot) ? panel.lookDot : 1.0;
+      if (panel.distM > 4.4 || lookDot < 0.35) {
+        labWallDismissedUntilLookAway = false;
+        labWallPromptShownAtMs = 0;
+      }
+      var showWallPrompt = false;
+      if (panel.distM <= 4.1 && lookDot > 0.68 && !labWallDismissedUntilLookAway && !activeWorldDockMode) {
+        if (!labWallPromptShownAtMs) labWallPromptShownAtMs = Date.now();
+        if (Date.now() - labWallPromptShownAtMs <= 3400) {
+          showWallPrompt = true;
+        } else {
+          labWallDismissedUntilLookAway = true;
+        }
+      }
+      labyrinthWallDock.hidden = !showWallPrompt;
+      if (showWallPrompt) {
+        var curLv = buildWaimiriLabyrinthLevel((labyrinthState && labyrinthState.level) || 1);
+        labWallPlayBtn.textContent = '🧩 ' + tr('labyrinthWallBtn');
+        labWallAppLink.href = curLv.appUrl;
+        labWallAppLink.textContent = '🧶 ' + tr('labyrinthOpenApp');
+      }
+      if (panel.distM < 1.26 && Date.now() > labWallTouchCooldownUntil) {
+        openWaimiriLabyrinthPanel((labyrinthState && labyrinthState.level) || 1);
+      }
+    }
+
+    labWallPlayBtn.addEventListener('click', function () {
+      openWaimiriLabyrinthPanel((labyrinthState && labyrinthState.level) || 1);
+    });
+    labCloseBtn.addEventListener('click', closeWaimiriLabyrinthPanel);
+    labRestartBtn.addEventListener('click', function () {
+      loadWaimiriLabyrinthLevel((labyrinthState && labyrinthState.level) || 1, true);
+    });
+    labHintBtn.addEventListener('click', function () {
+      if (!labyrinthState) return;
+      var lvData = buildWaimiriLabyrinthLevel(labyrinthState.level);
+      var fullPath = findLabyrinthShortestPath(lvData, labyrinthState.r, labyrinthState.c, lvData.flag.r, lvData.flag.c);
+      labHintPath = fullPath.slice(0, 22);
+      labHintUntilMs = performance.now() + 2500;
+      if (state.soundEnabled) toyAudio.playTone(587.33, 0.16, 0.09, 'sine', 0);
+    });
+    labMusicBtn.addEventListener('click', function () {
+      var nextOn = !(state.soundEnabled && state.chillBgmArenaEnabled !== false);
+      state = Object.assign({}, state, {
+        soundEnabled: nextOn ? true : state.soundEnabled,
+        chillBgmArenaEnabled: nextOn
+      });
+      toyAudio.setEnabled(state.soundEnabled);
+      persist();
+      syncChillBgmPlayback();
+      syncLabyrinthUi();
+      syncStaticLabels();
+    });
+    labWinNextBtn.addEventListener('click', function () {
+      if (!labyrinthState) return;
+      var nextLv = labyrinthState.level < 3 ? (labyrinthState.level + 1) : 1;
+      loadWaimiriLabyrinthLevel(nextLv, true);
+    });
+    labCanvas.addEventListener('pointerdown', function (ev) {
+      if (!labyrinthState || labyrinthState.won) return;
+      var rect = labCanvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      var lvData = buildWaimiriLabyrinthLevel(labyrinthState.level);
+      var cellPx = lvData.cols > 60 ? 8 : 11;
+      var pad = 12;
+      var cx = ((ev.clientX - rect.left) / rect.width) * labCanvas.width;
+      var cy = ((ev.clientY - rect.top) / rect.height) * labCanvas.height;
+      var targetC = Math.max(0, Math.min(lvData.cols - 1, Math.floor((cx - pad) / cellPx)));
+      var targetR = Math.max(0, Math.min(lvData.rows - 1, Math.floor((cy - pad) / cellPx)));
+      var bestR = -1, bestC = -1, bestD = 99;
+      for (var sr = Math.max(0, targetR - 2); sr <= Math.min(lvData.rows - 1, targetR + 2); sr++) {
+        for (var sc = Math.max(0, targetC - 2); sc <= Math.min(lvData.cols - 1, targetC + 2); sc++) {
+          if (lvData.grid[sr][sc] === 0) {
+            var d = Math.abs(sr - targetR) + Math.abs(sc - targetC);
+            if (d < bestD) { bestD = d; bestR = sr; bestC = sc; }
+          }
+        }
+      }
+      if (bestR >= 0) {
+        var path = findLabyrinthShortestPath(lvData, labyrinthState.r, labyrinthState.c, bestR, bestC);
+        if (path.length > 1) {
+          labAutoQueue = path.slice(1, 36);
+        }
+      }
+    });
 
     function renderMandalaWorldAndArena(v, rectW, rectH, dtSec) {
       if (!v || typeof v.projectWorldPoint !== 'function') return;
@@ -10329,6 +11431,34 @@
         return true;
       }
       if (activeMosaic) {
+        if (domeMysteryState && domeMysteryState.active) {
+          var gRes = checkDomeMosaicGuess(domeMysteryState, activeMosaic.id);
+          if (gRes.correct) {
+            domeMysteryState = gRes.state;
+            state = awardStars(state, gRes.allDone ? 5 : 2);
+            persist();
+            toyAudio.playFanfare();
+            var vDom = getViewer();
+            if (vDom && typeof vDom.setCustomRouteTarget === 'function') vDom.setCustomRouteTarget(null);
+            if (gRes.allDone) {
+              domeGameBar.hidden = true;
+              showShortMayaToast(state.lang === 'pt'
+                ? '🏆 Mistério do Domo completo! Você desvendou os 5 mosaicos! (+5 ★)'
+                : '🏆 Dome Mystery complete! All 5 mosaics solved! (+5 ★)');
+            } else {
+              syncDomeGameBar();
+              showShortMayaToast(activeMosaic.emoji + ' ' + (state.lang === 'pt'
+                ? ('Acertou! (+2 ★) Próxima charada no topo!')
+                : ('Correct! (+2 ★) Next riddle at the top!')));
+            }
+          } else {
+            showShortMayaToast(activeMosaic.emoji + ' ' + (state.lang === 'pt'
+              ? ('Essa é ' + activeMosaic.name.pt + ' — tente outra figura!')
+              : ('That is ' + activeMosaic.name.en + ' — try another motif!')));
+          }
+          updateProximityAndQuest();
+          return true;
+        }
         var mList = Array.isArray(state.mosaicFoundIds) ? state.mosaicFoundIds.slice() : [];
         var isNewMosaic = mList.indexOf(activeMosaic.id) === -1;
         if (isNewMosaic) {
@@ -10532,6 +11662,7 @@
       closeBuildPanel();
       closeFeedbackDrawer();
       closeMandala3dArena();
+      closeWaimiriLabyrinthPanel();
       toyAudio.stopChillBgm();
       stopBreatheLoop();
       stopDanceLoop();
@@ -10683,9 +11814,54 @@
         if (activeModal) closeModal();
         else if (feedbackDrawerOpen) closeFeedbackDrawer();
         else if (buildOpen) closeBuildPanel();
+        else if (labyrinthOpen) closeWaimiriLabyrinthPanel();
         else if (mandala3dActive) closeMandala3dArena();
-        else if (activeWorldDockMode || !mandalaPortalDock.hidden) closeAllWorldDocks('');
+        else if (activeWorldDockMode || !mandalaPortalDock.hidden || !labyrinthWallDock.hidden) closeAllWorldDocks('');
         else if (opticsMode) { opticsMode = ''; syncOpticsUi(); }
+        return;
+      }
+      if (labyrinthOpen) {
+        var lk = String(ev.key || '').toLowerCase();
+        if (ev.key === 'ArrowUp' || lk === 'w') {
+          ev.preventDefault(); ev.stopPropagation();
+          if (!ev.repeat) triggerLabyrinthStepWithAssist(-1, 0);
+          labHeldDir = { dr: -1, dc: 0, nextStepAtMs: performance.now() + 145 };
+          return;
+        }
+        if (ev.key === 'ArrowDown' || lk === 's') {
+          ev.preventDefault(); ev.stopPropagation();
+          if (!ev.repeat) triggerLabyrinthStepWithAssist(1, 0);
+          labHeldDir = { dr: 1, dc: 0, nextStepAtMs: performance.now() + 145 };
+          return;
+        }
+        if (ev.key === 'ArrowLeft' || lk === 'a') {
+          ev.preventDefault(); ev.stopPropagation();
+          if (!ev.repeat) triggerLabyrinthStepWithAssist(0, -1);
+          labHeldDir = { dr: 0, dc: -1, nextStepAtMs: performance.now() + 145 };
+          return;
+        }
+        if (ev.key === 'ArrowRight' || lk === 'd') {
+          ev.preventDefault(); ev.stopPropagation();
+          if (!ev.repeat) triggerLabyrinthStepWithAssist(0, 1);
+          labHeldDir = { dr: 0, dc: 1, nextStepAtMs: performance.now() + 145 };
+          return;
+        }
+        if (lk === 'r') {
+          ev.preventDefault(); ev.stopPropagation();
+          loadWaimiriLabyrinthLevel((labyrinthState && labyrinthState.level) || 1, true);
+          return;
+        }
+        if ((ev.key === 'Enter' || ev.key === ' ') && labyrinthState && labyrinthState.won) {
+          ev.preventDefault(); ev.stopPropagation();
+          var nxt = labyrinthState.level < 3 ? (labyrinthState.level + 1) : 1;
+          loadWaimiriLabyrinthLevel(nxt, true);
+          return;
+        }
+        if (/^[1-3]$/.test(ev.key)) {
+          ev.preventDefault(); ev.stopPropagation();
+          loadWaimiriLabyrinthLevel(Number(ev.key), true);
+          return;
+        }
         return;
       }
       if (activeWorldDockMode === 'drum' && /^[1-4]$/.test(ev.key)) {
@@ -10826,6 +12002,11 @@
           }
         }
       } else if (lower === 'e') {
+        if (!mandala3dActive && !labyrinthOpen && !labyrinthWallDock.hidden) {
+          ev.preventDefault(); ev.stopPropagation();
+          openWaimiriLabyrinthPanel((labyrinthState && labyrinthState.level) || 1);
+          return;
+        }
         if (!mandala3dActive && !mandalaPortalDock.hidden) {
           ev.preventDefault(); ev.stopPropagation();
           openMandala3dArena('survival', true);
@@ -10847,6 +12028,13 @@
     }, true);
 
     document.addEventListener('keyup', function (ev) {
+      if (labyrinthOpen) {
+        var uk = String(ev.key || '').toLowerCase();
+        if ((ev.key === 'ArrowUp' || uk === 'w') && labHeldDir.dr === -1) labHeldDir = { dr: 0, dc: 0, nextStepAtMs: 0 };
+        if ((ev.key === 'ArrowDown' || uk === 's') && labHeldDir.dr === 1) labHeldDir = { dr: 0, dc: 0, nextStepAtMs: 0 };
+        if ((ev.key === 'ArrowLeft' || uk === 'a') && labHeldDir.dc === -1) labHeldDir = { dr: 0, dc: 0, nextStepAtMs: 0 };
+        if ((ev.key === 'ArrowRight' || uk === 'd') && labHeldDir.dc === 1) labHeldDir = { dr: 0, dc: 0, nextStepAtMs: 0 };
+      }
       if (!active) return;
       if (ev.key === ' ' || ev.key === 'Shift') setVertHold(0);
     }, true);
@@ -10873,8 +12061,13 @@
       },
       morphTo: function (id) { applyCreature(id, false); },
       openFeedbackRecorder: openFeedbackRecorder,
+      openWaimiriLabyrinth: openWaimiriLabyrinthPanel,
+      closeWaimiriLabyrinth: closeWaimiriLabyrinthPanel,
       getFeedbackCount: function () { return feedbackEntries.length; },
       handleHazardRespawn: handleHazardRespawn,
+      handleStarPuzzleEvent: handleStarPuzzleEvent,
+      startDomeMosaicMystery: startDomeMosaicMystery,
+      startStarPuzzleGame: startStarPuzzleGame,
       getSessionHelpState: function () { return { byZone: Object.assign({}, sessionHelp.byZone), consecutiveFails: sessionHelp.consecutiveFails, mutedZones: Object.assign({}, sessionHelp.mutedZones) }; },
       toggleLotChillBgm: function (forceFlag) {
         var nextLot = typeof forceFlag === 'boolean' ? forceFlag : !state.chillBgmLotEnabled;
@@ -10928,6 +12121,9 @@
     SUNSET_ALTITUDE_M: SUNSET_ALTITUDE_M,
     SUNSET_FLYERS: SUNSET_FLYERS,
     getSceneHelpForPose: getSceneHelpForPose,
+    DOME_MOSAIC_RIDDLES: DOME_MOSAIC_RIDDLES,
+    createDomeMosaicGameState: createDomeMosaicGameState,
+    checkDomeMosaicGuess: checkDomeMosaicGuess,
     AUTO_DAY_MS: AUTO_DAY_MS,
     AUTO_SUNSET_MS: AUTO_SUNSET_MS,
     GAME_MINUTES_PER_10_SEC: GAME_MINUTES_PER_10_SEC,
@@ -10941,6 +12137,11 @@
     getMandalaPhaseShade: getMandalaPhaseShade,
     resolveChillBgmStyle: resolveChillBgmStyle,
     computePhaseIslandShades: computePhaseIslandShades,
+    WAIMIRI_LABYRINTH_LEVELS: WAIMIRI_LABYRINTH_LEVELS,
+    buildWaimiriLabyrinthLevel: buildWaimiriLabyrinthLevel,
+    findLabyrinthShortestPath: findLabyrinthShortestPath,
+    createWaimiriLabyrinthState: createWaimiriLabyrinthState,
+    stepWaimiriLabyrinthMove: stepWaimiriLabyrinthMove,
     normalizeAngleDiff: normalizeAngleDiff,
     petalIndexFromAngle: petalIndexFromAngle,
     buildFallbackMandalaPalette: buildFallbackMandalaPalette,

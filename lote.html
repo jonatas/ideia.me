@@ -7,7 +7,7 @@ permalink: /lote/
 ---
 
 <link rel="stylesheet" href="/assets/css/lote-catalog.css?v=5">
-<link rel="stylesheet" href="/assets/css/lote-game.css?v=45">
+<link rel="stylesheet" href="/assets/css/lote-game.css?v=46">
 <style>
   :root {
     --lote-card-bg: rgba(22, 27, 38, 0.88);
@@ -4042,7 +4042,7 @@ permalink: /lote/
                 </div>
 
                 <div class="mb-2">
-                  <label for="soundscape-theme-select" class="small text-white-50 d-block mb-1" style="font-size: 0.71rem;">Tema realista de fundo (Insetos, Pererecas &amp; Aves da Noite):</label>
+                  <label for="soundscape-theme-select" class="small text-white-50 d-block mb-1" style="font-size: 0.71rem;">Tema realista de fundo (Insetos &amp; Aves):</label>
                   <select id="soundscape-theme-select" class="lote-snapshot-select w-100" style="font-size: 0.74rem;">
                     {% if site.data.lote_soundscape.themes %}
                       {% for th in site.data.lote_soundscape.themes %}
@@ -4058,14 +4058,8 @@ permalink: /lote/
                   <button type="button" class="layer-toggle-chip soundscape-layer-chip lote-pressable" style="--layer-color: #10b981;" data-sound-layer="aves" aria-pressed="true">
                     <i class="bi bi-feather" aria-hidden="true"></i><span>Aves</span>
                   </button>
-                  <button type="button" class="layer-toggle-chip soundscape-layer-chip lote-pressable" style="--layer-color: #38bdf8;" data-sound-layer="anfibios" aria-pressed="true">
-                    <i class="bi bi-droplet-fill" aria-hidden="true"></i><span>Anfíbios</span>
-                  </button>
                   <button type="button" class="layer-toggle-chip soundscape-layer-chip lote-pressable" style="--layer-color: #f59e0b;" data-sound-layer="insetos" aria-pressed="true">
                     <i class="bi bi-bug-fill" aria-hidden="true"></i><span>Insetos</span>
-                  </button>
-                  <button type="button" class="layer-toggle-chip soundscape-layer-chip lote-pressable" style="--layer-color: #c084fc;" data-sound-layer="musicaAtelie" aria-pressed="true">
-                    <i class="bi bi-music-note-beamed" aria-hidden="true"></i><span>Luteria Ateliê</span>
                   </button>
                   <button type="button" class="layer-toggle-chip soundscape-layer-chip lote-pressable" style="--layer-color: #0ea5e9;" data-sound-layer="aguaVento" aria-pressed="true">
                     <i class="bi bi-water" aria-hidden="true"></i><span>Lago &amp; Brisa</span>
@@ -6396,15 +6390,16 @@ permalink: /lote/
 <script src="/assets/js/lote-stone.js?v=10"></script>
 <script src="/assets/js/lote-motion.js?v=4"></script>
 <script src="/assets/js/lote-garage-proposals.js?v=7"></script>
-<script src="/assets/js/lote-3d-diorama.js?v=166"></script>
+<script src="/assets/js/lote-3d-diorama.js?v=169"></script>
 <script src="/assets/js/lote-garage-ui.js?v=5"></script>
 <script src="/js/yoga-poses.js?v=1"></script>
 <script src="/js/breathe-configs.js?v=1"></script>
 <script src="/assets/js/lote-manager.js?v=53"></script>
 <script src="/assets/js/lote-catalog.js?v=5"></script>
 <script src="/assets/js/lote-bio-edu.js?v=3"></script>
-<script src="/assets/js/lote-game.js?v=59"></script>
-{% if site.data.lote_soundscape.stems %}<script src="/assets/js/lote-soundscape.js?v=2"></script>{% endif %}
+<script src="/assets/js/weaving-patterns.js?v=1"></script>
+<script src="/assets/js/lote-game.js?v=61"></script>
+{% if site.data.lote_soundscape.stems %}<script src="/assets/js/lote-soundscape.js?v=3"></script>{% endif %}
 <script>
   (function () {
     'use strict';
@@ -12094,6 +12089,11 @@ permalink: /lote/
               paraisoGameController.handleHazardRespawn(info);
             }
           },
+          onStarPuzzleEvent: function (ev) {
+            if (paraisoGameController && typeof paraisoGameController.handleStarPuzzleEvent === 'function') {
+              paraisoGameController.handleStarPuzzleEvent(ev);
+            }
+          },
           onTransformPreview: function (payload) {
             apply3DMoveTransform(payload, false);
           },
@@ -12930,7 +12930,7 @@ permalink: /lote/
             var listening = document.createElement('span');
             listening.className = 'small text-white-50';
             listening.style.fontSize = '0.72rem';
-            listening.textContent = 'Escutando brisa, Lago de Pedra e harmonia do Ateliê…';
+            listening.textContent = 'Escutando brisa, aves, insetos e Lago de Pedra…';
             activeVoicesEl.appendChild(listening);
             return;
           }

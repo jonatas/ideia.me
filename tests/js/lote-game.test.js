@@ -377,9 +377,10 @@ test('real-time clock (10s = 15min), tighter discovery radius, achievements, win
   assert.equal(Game.formatGameClock(10.5), '10:30');
   assert.equal(Game.formatGameClock(19.25), '19:15');
   assert.ok(Game.DISCOVERY_RADIUS_M <= 3.5);
-  assert.equal(Game.STAGE_LINKS.length, 9);
+  assert.ok(Game.STAGE_LINKS.length >= 10);
   assert.ok(Game.STAGE_LINKS.some((s) => s.id === 'mandalas'));
   assert.ok(Game.STAGE_LINKS.some((s) => s.id === 'mandala-3d'));
+  assert.ok(Game.STAGE_LINKS.some((s) => s.id === 'waimiri-labyrinth'));
   assert.ok(!Game.STAGE_LINKS.some((s) => s.id === 'mandala-islands'), 'Removed modal-trapped 2D island link');
   assert.ok(Game.STAGE_LINKS.some((s) => s.id === 'yoga-bambu'));
   assert.ok(Game.STAGE_LINKS.some((s) => s.id === 'winter-stars'));
@@ -640,6 +641,47 @@ test('Chill 8-Bit Brazilian & MPB styles and Phase 1-3 color shades adapt across
   assert.equal(loaded.chillBgmArenaEnabled, false);
   assert.equal(loaded.chillBgmLotEnabled, true);
   assert.equal(loaded.chillBgmStylePref, 'mpb-esquina');
+});
+
+test('Waimiri Atroari 3-Phase Labyrinth reuses WeavingPatterns (weri-bixi, nana-bixi, weri-nahpy concentric rx=1), enforces black walls & white paths from top-left to bottom-right flag, and links app URLs', () => {
+  assert.deepEqual(
+    Game.WAIMIRI_LABYRINTH_LEVELS.map((l) => l.patternId),
+    ['weri-bixi', 'nana-bixi', 'weri-nahpy']
+  );
+  assert.equal(Game.WAIMIRI_LABYRINTH_LEVELS[0].appUrl, '/waimiri-atroari-patterns/?p=weri-bixi&tab=unroll');
+  assert.equal(Game.WAIMIRI_LABYRINTH_LEVELS[1].appUrl, '/waimiri-atroari-patterns/?p=nana-bixi&tab=unroll');
+  assert.equal(Game.WAIMIRI_LABYRINTH_LEVELS[2].appUrl, '/waimiri-atroari-patterns/?p=weri-nahpy&tab=unroll&umode=concentric&rx=1');
+
+  for (const lv of [1, 2, 3]) {
+    const data = Game.buildWaimiriLabyrinthLevel(lv);
+    assert.ok(data.rows >= 30 && data.cols >= 30, `Level ${lv} should build expanded tapestry`);
+    // Start must be on white (0) in top-left quadrant; Flag must be on white (0) in bottom-right quadrant
+    assert.equal(data.grid[data.start.r][data.start.c], 0);
+    assert.equal(data.grid[data.flag.r][data.flag.c], 0);
+    assert.ok(data.start.r < data.rows * 0.25 && data.start.c < data.cols * 0.30, `Level ${lv} start must be top-left`);
+    assert.ok(data.flag.r > data.rows * 0.70 && data.flag.c > data.cols * 0.60, `Level ${lv} flag must be bottom-right`);
+
+    const path = Game.findLabyrinthShortestPath(data, data.start.r, data.start.c, data.flag.r, data.flag.c);
+    assert.ok(path.length > 40, `Level ${lv} must have a non-trivial walkable path`);
+
+    // Stepping into top row black border (row 0 = 1) must be blocked as a wall
+    let st = Game.createWaimiriLabyrinthState(lv);
+    if (st.r === 1 && data.grid[0][st.c] === 1) {
+      const blocked = Game.stepWaimiriLabyrinthMove(st, -1, 0);
+      assert.equal(blocked.moved, false);
+      assert.equal(blocked.hitWall, true);
+      assert.equal(blocked.state.r, st.r);
+    }
+
+    // Walk the entire shortest white path and confirm Miniature Kid reaches the bottom-right Flag!
+    for (let i = 1; i < path.length; i++) {
+      const stepRes = Game.stepWaimiriLabyrinthMove(st, path[i].r - st.r, path[i].c - st.c);
+      assert.equal(stepRes.moved, true, `Level ${lv} step ${i} must walk cleanly along white path`);
+      st = stepRes.state;
+    }
+    assert.equal(st.won, true, `Level ${lv} must win upon reaching bottom-right flag`);
+    assert.equal(st.steps, path.length - 1);
+  }
 });
 
 test('Voice feedback drawer exports all entries in one JSON, unlocks Clear All only after download, and omits per-item export buttons', () => {

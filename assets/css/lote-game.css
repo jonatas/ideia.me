@@ -3873,7 +3873,231 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
 .pg-m3d-gameover[hidden],
 .pg-portal-flash[hidden],
 .pg-outfit-dock[hidden],
-.pg-mandala-hd-panel[hidden] {
+.pg-mandala-hd-panel[hidden],
+.pg-labyrinth-wall-dock[hidden],
+.pg-labyrinth-panel[hidden] {
+  display: none !important;
+}
+
+/* =========================================================================
+   Waimiri Atroari (Kinja) Woven Tapestry 3-Phase Labyrinth Panel
+   Translucent floating panel over the live 3D Ateliê scene (Phase 1..3 shades)
+   ========================================================================= */
+.pg-labyrinth-wall-dock {
+  position: absolute;
+  bottom: max(5.2rem, calc(env(safe-area-inset-bottom, 0px) + 4.8rem));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 47;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.78rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(251, 191, 36, 0.58);
+  background: rgba(12, 18, 30, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+}
+
+.pg-labyrinth-panel {
+  --lab-accent: #fbbf24;
+  --lab-accent-2: #2dd4bf;
+  --lab-surface: rgba(12, 18, 30, 0.84);
+  --lab-border: rgba(251, 191, 36, 0.56);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 51;
+  width: min(94vw, 960px);
+  max-height: min(88vh, 720px);
+  padding: 0.82rem 1rem;
+  border-radius: 22px;
+  border: 1.5px solid var(--lab-border);
+  background: var(--lab-surface);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.62), 0 0 28px rgba(251, 191, 36, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  color: #f8fafc;
+  pointer-events: auto;
+  transition: border-color 0.35s ease, background 0.35s ease;
+}
+
+.pg-labyrinth-panel[data-phase="2"] {
+  --lab-accent: #f472b6;
+  --lab-accent-2: #fbbf24;
+  --lab-surface: rgba(25, 14, 42, 0.85);
+  --lab-border: rgba(244, 114, 182, 0.62);
+}
+
+.pg-labyrinth-panel[data-phase="3"] {
+  --lab-accent: #34d399;
+  --lab-accent-2: #38bdf8;
+  --lab-surface: rgba(8, 24, 34, 0.86);
+  --lab-border: rgba(52, 211, 153, 0.64);
+}
+
+.pg-lab-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.pg-lab-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.pg-lab-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--lab-accent);
+}
+
+.pg-lab-subtitle {
+  font-size: 0.75rem;
+  color: #cbd5e1;
+}
+
+.pg-lab-phases-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.pg-lab-phase-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+}
+
+.pg-lab-phase-tab {
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.38);
+  background: rgba(15, 23, 42, 0.72);
+  color: #e2e8f0;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.26rem 0.68rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+
+.pg-lab-phase-tab[aria-pressed="true"] {
+  border-color: var(--lab-accent);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(45, 212, 191, 0.18));
+  color: #fffbeb;
+}
+
+.pg-lab-app-link {
+  text-decoration: none !important;
+  border-color: var(--lab-accent) !important;
+  color: #fef08a !important;
+  font-size: 0.75rem !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.pg-lab-app-link:hover,
+.pg-lab-app-link:focus-visible {
+  background: rgba(251, 191, 36, 0.24) !important;
+  color: #ffffff !important;
+}
+
+.pg-lab-canvas-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(7, 10, 17, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  border-radius: 14px;
+  padding: 0.45rem;
+  overflow: hidden;
+  min-height: 220px;
+}
+
+.pg-lab-canvas {
+  display: block;
+  max-width: 100%;
+  max-height: min(54vh, 430px);
+  width: auto;
+  height: auto;
+  border-radius: 8px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.pg-lab-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.pg-lab-hint {
+  font-size: 0.76rem;
+  color: #e2e8f0;
+  font-weight: 600;
+}
+
+.pg-lab-dpad {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.pg-lab-dpad-btn {
+  min-width: 34px;
+  min-height: 32px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.36);
+  background: rgba(30, 41, 59, 0.82);
+  color: #f8fafc;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pg-lab-dpad-btn:active {
+  background: rgba(251, 191, 36, 0.35);
+  border-color: var(--lab-accent);
+}
+
+.pg-lab-win-banner {
+  position: absolute;
+  inset: auto 1rem 0.85rem 1rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--lab-accent);
+  background: rgba(9, 15, 26, 0.92);
+  backdrop-filter: blur(10px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+}
+
+.pg-lab-win-banner[hidden] {
   display: none !important;
 }
 
@@ -4384,4 +4608,14 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.pg-dome-game-bar {
+  border-color: rgba(52, 211, 153, 0.80);
+  color: #d1fae5;
+}
+
+.pg-sky-game-bar {
+  border-color: rgba(125, 211, 252, 0.84);
+  color: #e0f2fe;
 }

@@ -831,12 +831,12 @@ test('Walkable multi-floor doorways, decks, and internal staircases allow enteri
   }
   assert.equal(state.floorLevel, 2, 'Walking down the 95°-rotated Tansu stairs must return cleanly to 1º Andar (floorLevel 2)');
 
-  // Descend West Porão Stairs 50cm parallel to the West wall (lx = -2.56, lz: -1.32 -> -4.55) right from the bottom of the upstairs stairs into Subsolo (2.44m)!
+  // Descend West Porão Stairs 50cm parallel to the West wall (lx = -2.56, lz: -1.32 -> -4.55) with hinged hatch open into Subsolo (2.44m)!
   const topPoraoStair = Diorama3D.fromHouseLocal(-2.56, -1.32);
-  state = Diorama3D.stepWalkerState(state, topPoraoStair.x, topPoraoStair.z);
+  state = Diorama3D.stepWalkerState(state, topPoraoStair.x, topPoraoStair.z, { poraoHatchOpen: true });
   for (let lz = -1.75; lz >= -4.55; lz -= 0.50) {
     const pSub = Diorama3D.fromHouseLocal(-2.56, lz);
-    state = Diorama3D.stepWalkerState(state, pSub.x, pSub.z);
+    state = Diorama3D.stepWalkerState(state, pSub.x, pSub.z, { poraoHatchOpen: true });
   }
   assert.equal(state.floorLevel, 1, 'Descending West-wall-parallel interior staircase must arrive in Subsolo / Porão (floorLevel 1)');
   assert.ok(Math.abs(state.elevation - 2.44) < 0.05, `Subsolo / Porão floor must be flat at 2.44m, got ${state.elevation}m`);
@@ -844,12 +844,12 @@ test('Walkable multi-floor doorways, decks, and internal staircases allow enteri
   // Climb back UP from Subsolo (lx = -2.56, lz: -4.45 -> -1.35) to verify two-way Subsolo <-> 1º Andar traversal, then descend again!
   for (let lz = -4.35; lz <= -1.35; lz += 0.50) {
     const pUp1 = Diorama3D.fromHouseLocal(-2.56, lz);
-    state = Diorama3D.stepWalkerState(state, pUp1.x, pUp1.z);
+    state = Diorama3D.stepWalkerState(state, pUp1.x, pUp1.z, { poraoHatchOpen: true });
   }
   assert.equal(state.floorLevel, 2, 'Climbing up West-wall-parallel Subsolo stairs must return cleanly to 1º Andar (floorLevel 2)');
   for (let lz = -1.75; lz >= -4.55; lz -= 0.50) {
     const pSub2 = Diorama3D.fromHouseLocal(-2.56, lz);
-    state = Diorama3D.stepWalkerState(state, pSub2.x, pSub2.z);
+    state = Diorama3D.stepWalkerState(state, pSub2.x, pSub2.z, { poraoHatchOpen: true });
   }
   assert.equal(state.floorLevel, 1);
 
@@ -1721,18 +1721,20 @@ test('LoteSoundscape spatial 3D Web Audio engine, circadian Day/Night weights, a
   const bioIds = new Set(biodiversity.map((b) => b.id));
 
   const soundscape = JSON.parse(fs.readFileSync(path.join(ROOT, '_data/lote_soundscape.json'), 'utf8'));
-  assert.ok(soundscape.stems.length >= 17, 'Should include all authentic EXIF-free Paraíso day, twilight & night recordings (including New Recording 2..11 themes)');
-  assert.ok(Array.isArray(soundscape.themes) && soundscape.themes.length >= 11, 'Should expose spatial-auto + selectable realistic night/twilight background themes');
+  assert.ok(soundscape.stems.length >= 15, 'Should include authentic EXIF-free Paraíso bird, insect & water recordings with amphibians/Ateliê cleaned');
+  assert.ok(Array.isArray(soundscape.themes) && soundscape.themes.length >= 9, 'Should expose spatial-auto + selectable realistic night/twilight insect & bird themes');
+  assert.ok(!soundscape.stems.some((s) => s.taxonGroup === 'anfibios'), 'Amphibian stems must be removed from lote_soundscape.json');
+  assert.equal(LoteSoundscape.DAY_ATELIE_NOTES_HZ, undefined, 'Ateliê background notes must be removed from LoteSoundscape');
 
   const nightStems = soundscape.stems.filter((s) => s.periodoAtivo === 'noturno');
-  assert.ok(nightStems.length >= 15, 'All nocturnal stems must be authentic Paraíso recordings');
+  assert.ok(nightStems.length >= 9, 'All nocturnal stems must be authentic Paraíso recordings');
   for (const ns of nightStems) {
     assert.equal(ns.originType, 'paraiso_live_recording', `Night stem ${ns.id} must be an authentic Paraíso recording`);
   }
 
   for (const stem of soundscape.stems) {
     assert.ok(stem.id && stem.nomePopular && stem.nomeCientifico, `Stem ${stem.id} must define names`);
-    assert.ok(['aves', 'anfibios', 'insetos', 'agua'].includes(stem.taxonGroup), `Invalid taxonGroup on ${stem.id}`);
+    assert.ok(['aves', 'insetos', 'agua'].includes(stem.taxonGroup), `Invalid taxonGroup on ${stem.id}`);
     assert.ok(['diurno', 'crepuscular', 'noturno', 'continuo'].includes(stem.periodoAtivo), `Invalid periodoAtivo on ${stem.id}`);
     assert.ok(/^CC(0| BY)/i.test(stem.license), `Stem ${stem.id} must carry open CC0/CC-BY license (got ${stem.license})`);
     if (stem.plantaId) assert.ok(plantIds.has(stem.plantaId), `Stem ${stem.id} references unknown plantaId ${stem.plantaId}`);
@@ -1750,30 +1752,30 @@ test('LoteSoundscape spatial 3D Web Audio engine, circadian Day/Night weights, a
   assert.equal(LoteSoundscape.computeCircadianWeight('noturno', 22.0, -18.0), 1);
   assert.equal(LoteSoundscape.computeCircadianWeight('noturno', 12.5, 35.0), 0);
 
-  // Hourly circadian bell curve: tonight's real 21h Paraíso recordings peak at ~21.2h
-  const realDomo21h = soundscape.stems.find((s) => s.id === 'paraiso-real-coro-domo-21h');
-  assert.ok(realDomo21h && realDomo21h.originType === 'paraiso_live_recording', 'Must include integrated real Paraíso 21h nocturnal recording');
-  const weightAt21h = LoteSoundscape.computeHourlyActivityWeight(realDomo21h, 21.2);
-  const weightAt03h30 = LoteSoundscape.computeHourlyActivityWeight(realDomo21h, 3.5);
-  assert.ok(weightAt21h > 0.98, `21h Paraíso stem must peak at 21.2h (got ${weightAt21h})`);
+  // Hourly circadian bell curve: real 21h Paraíso cricket recording peaks at ~21.3h
+  const realAframe21h = soundscape.stems.find((s) => s.id === 'paraiso-real-grilos-aframe-21h');
+  assert.ok(realAframe21h && realAframe21h.originType === 'paraiso_live_recording', 'Must include integrated real Paraíso 21h nocturnal cricket recording');
+  const weightAt21h = LoteSoundscape.computeHourlyActivityWeight(realAframe21h, 21.3);
+  const weightAt03h30 = LoteSoundscape.computeHourlyActivityWeight(realAframe21h, 3.5);
+  assert.ok(weightAt21h > 0.98, `21h Paraíso stem must peak at 21.3h (got ${weightAt21h})`);
   assert.ok(weightAt03h30 < 0.25, `21h Paraíso stem must fade gently before dawn (got ${weightAt03h30})`);
 
-  // Spatial 3D distance & stereo azimuth check at Domo Geodésico (97.17, 18.85)
-  const nearDomoNight = LoteSoundscape.computeSpatialStemMix(
-    realDomo21h,
-    { x: 94.5, y: 2.4, z: 18.85, yawRad: 0, mode: 'walk' }, // Domo is +2.67m to the East (+X = right ear when yaw=0)
-    { hour: 21.2, elevationDeg: -16.0 },
+  // Spatial 3D distance & stereo azimuth check at Casa A-Frame (91.4, 29.8)
+  const nearAframeNight = LoteSoundscape.computeSpatialStemMix(
+    realAframe21h,
+    { x: 88.5, y: 5.4, z: 29.8, yawRad: 0, mode: 'walk' }, // A-Frame is +2.9m to the East (+X = right ear when yaw=0)
+    { hour: 21.3, elevationDeg: -16.0 },
     {}
   );
   const farWestNight = LoteSoundscape.computeSpatialStemMix(
-    realDomo21h,
-    { x: 52.0, y: 2.4, z: 15.0, yawRad: 0, mode: 'walk' },
-    { hour: 21.2, elevationDeg: -16.0 },
+    realAframe21h,
+    { x: 45.0, y: 2.4, z: 15.0, yawRad: 0, mode: 'walk' },
+    { hour: 21.3, elevationDeg: -16.0 },
     {}
   );
-  assert.ok(nearDomoNight.gain > 0.85, `Real Domo 21h chorus must be clear beside Domo at night (got ${nearDomoNight.gain})`);
-  assert.ok(nearDomoNight.pan > 0.5, `Domo to the right of walker (+X) must pan to right stereo channel (got ${nearDomoNight.pan})`);
-  assert.ok(farWestNight.gain < 0.22, `Real Domo 21h chorus must attenuate cleanly at 45m distance (got ${farWestNight.gain})`);
+  assert.ok(nearAframeNight.gain > 0.85, `Real A-Frame 21h crickets must be clear beside A-Frame at night (got ${nearAframeNight.gain})`);
+  assert.ok(nearAframeNight.pan > 0.5, `A-Frame to the right of walker (+X) must pan to right stereo channel (got ${nearAframeNight.pan})`);
+  assert.ok(farWestNight.gain < 0.22, `Real A-Frame 21h crickets must attenuate cleanly at 45m distance (got ${farWestNight.gain})`);
 
   // Service worker precaches lote-soundscape.js
   const loteHtml = fs.readFileSync(path.join(ROOT, 'lote.html'), 'utf8');

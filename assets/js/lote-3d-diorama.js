@@ -14188,6 +14188,44 @@
       }
       var neLowWin = aPt(1.25, 0.52, -3.84);
       mb.addBox(neLowWin[0], aY + 0.48, neLowWin[2], 2.35, 1.32, 0.24, aYaw, [0.46, 0.35, 0.30, 1.0], 0, woodWarm);
+      // 3b) Sculpted 3D Waimiri Atroari Woven Arumã Tapestry Wall Panel ("Labirinto Benry Waimiri Atroari")
+      //     Mounted on the open NE interior wall bay (lx=-1.32, ly=1.54, lz=-3.68, 1.88m x 0.88m) directly across from Mother Mandala!
+      (function buildAtelieWaimiriWallPanel() {
+        var wpCx = -1.32, wpCy = 1.54, wpCz = -3.68, wpW = 1.86, wpH = 0.86;
+        var frameWood = [0.38, 0.22, 0.12, 1.0];
+        var urucumTrim = [0.78, 0.34, 0.18, 1.0];
+        var arumaCream = [0.92, 0.88, 0.78, 1.0];
+        var jenipapoBlack = [0.09, 0.10, 0.13, 1.0];
+        var wpFrameP = aPt(wpCx, wpCy - wpH * 0.5 - 0.05, wpCz);
+        mb.addBox(wpFrameP[0], aY + wpCy - wpH * 0.5 - 0.05, wpFrameP[2], wpW + 0.12, wpH + 0.10, 0.05, aYaw, frameWood, 0, woodDark);
+        var wpTrimP = aPt(wpCx, wpCy - wpH * 0.5 - 0.02, wpCz + 0.018);
+        mb.addBox(wpTrimP[0], aY + wpCy - wpH * 0.5 - 0.02, wpTrimP[2], wpW + 0.04, wpH + 0.04, 0.035, aYaw, urucumTrim, 2.0);
+        // Cream Arumã woven tapestry face (white walkable labyrinth paths!)
+        var fZ = wpCz + 0.042;
+        mb.addQuad(
+          aPt(wpCx - wpW * 0.5, wpCy - wpH * 0.5, fZ),
+          aPt(wpCx + wpW * 0.5, wpCy - wpH * 0.5, fZ),
+          aPt(wpCx + wpW * 0.5, wpCy + wpH * 0.5, fZ),
+          aPt(wpCx - wpW * 0.5, wpCy + wpH * 0.5, fZ),
+          arumaCream, 2.0
+        );
+        // Jenipapo-black 3x2 Kinja stepped diamond medallions & labyrinth borders in crisp low-poly relief
+        var rZ = wpCz + 0.048;
+        mb.addQuad(aPt(wpCx - wpW * 0.5, wpCy + wpH * 0.43, rZ), aPt(wpCx + wpW * 0.5, wpCy + wpH * 0.43, rZ), aPt(wpCx + wpW * 0.5, wpCy + wpH * 0.5, rZ), aPt(wpCx - wpW * 0.5, wpCy + wpH * 0.5, rZ), jenipapoBlack, 0);
+        mb.addQuad(aPt(wpCx - wpW * 0.5, wpCy - wpH * 0.5, rZ), aPt(wpCx + wpW * 0.5, wpCy - wpH * 0.5, rZ), aPt(wpCx + wpW * 0.5, wpCy - wpH * 0.43, rZ), aPt(wpCx - wpW * 0.5, wpCy - wpH * 0.43, rZ), jenipapoBlack, 0);
+        for (var dTx = -1; dTx <= 1; dTx++) {
+          for (var dTy = -0.5; dTy <= 0.5; dTy += 1.0) {
+            var mX = wpCx + dTx * 0.56, mY = wpCy + dTy * 0.34;
+            mb.addQuad(aPt(mX, mY - 0.14, rZ), aPt(mX + 0.21, mY, rZ), aPt(mX, mY + 0.14, rZ), aPt(mX - 0.21, mY, rZ), jenipapoBlack, 0);
+            mb.addQuad(aPt(mX, mY - 0.065, rZ + 0.004), aPt(mX + 0.095, mY, rZ + 0.004), aPt(mX, mY + 0.065, rZ + 0.004), aPt(mX - 0.095, mY, rZ + 0.004), arumaCream, 2.0);
+          }
+        }
+        // Top-left emerald Start beacon & bottom-right golden-crimson Flag emblem (as seen from inside the room facing NE wall: left is -lx, right is +lx!)
+        var stBeacon = aPt(wpCx - wpW * 0.42, wpCy + wpH * 0.32, rZ + 0.012);
+        var flBeacon = aPt(wpCx + wpW * 0.42, wpCy - wpH * 0.30, rZ + 0.012);
+        mb.addJewel(stBeacon[0], stBeacon[1], stBeacon[2], 0.048, 0.9, [0.20, 0.88, 0.60, 1.0], 2.0);
+        mb.addJewel(flBeacon[0], flBeacon[1], flBeacon[2], 0.055, 1.1, [0.98, 0.75, 0.18, 1.0], 2.0);
+      })();
       var nePostBack = aPt(-3.65, 2.15, -3.84), nePostFront = aPt(3.65, 2.15, -3.84), neTopBeam = aPt(0, 3.72, -3.84);
       mb.addBox(nePostBack[0], aY + 2.15, nePostBack[2], 0.32, 1.70, 0.18, aYaw, atWoodPier, 0);
       mb.addBox(nePostFront[0], aY + 2.15, nePostFront[2], 0.32, 1.70, 0.18, aYaw, atWoodPier, 0);
@@ -18154,6 +18192,8 @@
     var onProximityDetail = options.onProximityDetail || function () {};
     var onSceneMotion = options.onSceneMotion || function () {};
     var onStatusAnnounce = options.onStatusAnnounce || function () {};
+    var onWorldReady = options.onWorldReady || function () {};
+    var worldReadyEmitted = false;
     var onFloorChange = options.onFloorChange || function () {};
     var onHazardRespawn = options.onHazardRespawn || function () {};
     var onTransformPreview = options.onTransformPreview || function () {};
@@ -18922,6 +18962,22 @@
         edges: [[0, 1], [0, 3], [3, 2], [1, 2]]
       }
     ];
+    var CELESTIAL_PLANETS = [
+      { id: 'venus',   pt: 'Vênus',   en: 'Venus',   dir: [-0.08, 0.34, 0.94], color: '#fef3c7', r: 5.0, tip: { pt: 'O planeta mais brilhante do céu — Estrela D\'alva!', en: 'Brightest planet in the sky — the Evening/Morning Star!' } },
+      { id: 'mars',    pt: 'Marte',   en: 'Mars',    dir: [0.42, 0.42, 0.80],  color: '#fb923c', r: 4.5, tip: { pt: 'O Planeta Vermelho, cheio de poeira de ferro!', en: 'The Red Planet, colored by iron oxide dust!' } },
+      { id: 'jupiter', pt: 'Júpiter', en: 'Jupiter', dir: [-0.50, 0.62, 0.60], color: '#fde68a', r: 6.2, tip: { pt: 'O gigante gasoso com a Grande Mancha Vermelha!', en: 'The gas giant with the Great Red Spot!' } },
+      { id: 'saturn',  pt: 'Saturno', en: 'Saturn',  dir: [-0.32, 0.58, -0.75], color: '#fcd34d', r: 5.5, ringed: true, tip: { pt: 'Famoso pelos seus belíssimos anéis de gelo e poeira!', en: 'Famous for its dazzling rings of ice and dust!' } }
+    ];
+    var starPuzzleState = {
+      active: false,
+      constellationIdx: 0,
+      nextStarIdx: 0,
+      completedIds: [],
+      hintPulse: false,
+      projectedStars: [],
+      projectedPlanets: []
+    };
+    var onStarPuzzleEvent = options.onStarPuzzleEvent || function () {};
 
     var worldConfig = {
       sunHour: 15.5,
@@ -19340,6 +19396,16 @@
         gl.bufferData(gl.ARRAY_BUFFER, mesh.lines, gl.STATIC_DRAW);
       }
       mesh.triangles = mesh.lines = null;
+      if (!worldReadyEmitted) {
+        worldReadyEmitted = true;
+        try {
+          onWorldReady({
+            viaWorker: Boolean(!workerFailed && worker),
+            hasWebGL: Boolean(gl),
+            animalCount: Array.isArray(mesh.animals) ? mesh.animals.length : 0
+          });
+        } catch (_) {}
+      }
       updateAnimals(0);
     }
 
@@ -21979,11 +22045,42 @@
         return { x: (nx * 0.5 + 0.5) * cssW, y: (0.5 - ny * 0.5) * cssH };
       }
       ctx2d.save();
-      ctx2d.globalAlpha = Math.min(0.92, nightVis);
+      ctx2d.globalAlpha = Math.min(0.95, nightVis);
+      starPuzzleState.projectedStars = [];
+      starPuzzleState.projectedPlanets = [];
+
+      // Draw named Southern-sky planets (Venus, Mars, Jupiter & ringed Saturn!)
+      CELESTIAL_PLANETS.forEach(function (pl) {
+        var pp = projectCelestial(pl.dir);
+        if (!pp || pp.x < 16 || pp.x > cssW - 16 || pp.y < 16 || pp.y > cssH - 16) return;
+        starPuzzleState.projectedPlanets.push({ planet: pl, x: pp.x, y: pp.y });
+        if (pl.ringed) {
+          ctx2d.save();
+          ctx2d.strokeStyle = 'rgba(253, 224, 71, 0.78)';
+          ctx2d.lineWidth = 1.6;
+          ctx2d.beginPath();
+          ctx2d.ellipse(pp.x, pp.y, pl.r * 2.1, pl.r * 0.62, -0.32, 0, Math.PI * 2);
+          ctx2d.stroke();
+          ctx2d.restore();
+        }
+        ctx2d.fillStyle = pl.color;
+        ctx2d.beginPath();
+        ctx2d.arc(pp.x, pp.y, pl.r, 0, Math.PI * 2);
+        ctx2d.fill();
+        ctx2d.font = '600 10.5px system-ui, sans-serif';
+        ctx2d.textAlign = 'center';
+        ctx2d.fillStyle = pl.color;
+        ctx2d.fillText('🪐 ' + pl.pt, pp.x, pp.y - pl.r - 6);
+      });
+
+      var activePuzCon = starPuzzleState.active ? CONSTELLATIONS[starPuzzleState.constellationIdx % CONSTELLATIONS.length] : null;
       CONSTELLATIONS.forEach(function (con) {
         var pts = con.stars.map(projectCelestial);
-        ctx2d.strokeStyle = 'rgba(147, 197, 253, 0.56)';
-        ctx2d.lineWidth = 1.5;
+        var isSolved = starPuzzleState.completedIds.indexOf(con.id) >= 0;
+        var isCurrent = Boolean(activePuzCon && activePuzCon.id === con.id && !isSolved);
+        // Draw completed/normal constellation lines (when puzzle is active, hide unsolved lines of active constellation!)
+        ctx2d.strokeStyle = isSolved ? 'rgba(56, 189, 248, 0.92)' : (isCurrent ? 'rgba(148, 163, 184, 0.22)' : 'rgba(147, 197, 253, 0.56)');
+        ctx2d.lineWidth = isSolved ? 2.4 : 1.5;
         ctx2d.beginPath();
         var visible = 0;
         con.edges.forEach(function (e) {
@@ -21995,23 +22092,53 @@
           }
         });
         ctx2d.stroke();
+        if (isCurrent && starPuzzleState.nextStarIdx > 0) {
+          // Luminous connected-so-far path!
+          ctx2d.strokeStyle = '#fde047';
+          ctx2d.lineWidth = 2.8;
+          ctx2d.beginPath();
+          for (var si = 1; si <= starPuzzleState.nextStarIdx && si < pts.length; si++) {
+            var pa = pts[si - 1], pb = pts[si];
+            if (pa && pb) { ctx2d.moveTo(pa.x, pa.y); ctx2d.lineTo(pb.x, pb.y); }
+          }
+          ctx2d.stroke();
+        }
         if (!visible) return;
         var cx = 0, cy = 0, nVis = 0;
-        pts.forEach(function (p) {
+        pts.forEach(function (p, idx) {
           if (!p) return;
-          ctx2d.fillStyle = '#fef9c3';
+          var isNextTarget = isCurrent && idx === starPuzzleState.nextStarIdx;
+          var isDoneStar = isCurrent && idx < starPuzzleState.nextStarIdx;
+          if (isCurrent) {
+            starPuzzleState.projectedStars.push({ conId: con.id, starIdx: idx, x: p.x, y: p.y });
+          }
+          if (isNextTarget) {
+            var pulseR = 10 + 4 * Math.sin(animationTime * 6.0);
+            ctx2d.strokeStyle = starPuzzleState.hintPulse ? '#fde047' : 'rgba(253, 224, 71, 0.85)';
+            ctx2d.lineWidth = 2.0;
+            ctx2d.beginPath();
+            ctx2d.arc(p.x, p.y, pulseR, 0, Math.PI * 2);
+            ctx2d.stroke();
+          }
+          ctx2d.fillStyle = isNextTarget ? '#fde047' : (isDoneStar ? '#38bdf8' : '#fef9c3');
           ctx2d.beginPath();
-          ctx2d.arc(p.x, p.y, 3.0, 0, Math.PI * 2);
+          ctx2d.arc(p.x, p.y, isCurrent ? 5.2 : 3.0, 0, Math.PI * 2);
           ctx2d.fill();
+          if (isCurrent) {
+            ctx2d.font = '700 10px system-ui, sans-serif';
+            ctx2d.textAlign = 'center';
+            ctx2d.fillStyle = isNextTarget ? '#fef08a' : '#e0f2fe';
+            ctx2d.fillText(String(idx + 1), p.x, p.y - 10);
+          }
           cx += p.x; cy += p.y; nVis += 1;
         });
         if (nVis > 0) {
-          var lx = cx / nVis, ly = cy / nVis - 14;
+          var lx = cx / nVis, ly = cy / nVis - 18;
           if (lx > 40 && lx < cssW - 40 && ly > 40 && ly < cssH - 40) {
             ctx2d.font = '600 12px system-ui, sans-serif';
             ctx2d.textAlign = 'center';
-            ctx2d.fillStyle = 'rgba(224, 242, 254, 0.94)';
-            ctx2d.fillText('✨ ' + con.pt, lx, ly);
+            ctx2d.fillStyle = isSolved ? '#7dd3fc' : 'rgba(224, 242, 254, 0.94)';
+            ctx2d.fillText((isSolved ? '✓ ' : '✨ ') + con.pt, lx, ly);
           }
         }
       });
@@ -22402,6 +22529,67 @@
       return false;
     }
 
+    function tryStarPuzzleClick(clientX, clientY) {
+      if (cameraMode !== 'walk' || !hudCanvas) return false;
+      var rect = hudCanvas.getBoundingClientRect();
+      var sx = clientX - rect.left, sy = clientY - rect.top;
+      // Planet info click works anytime at night!
+      for (var pi = 0; pi < (starPuzzleState.projectedPlanets || []).length; pi++) {
+        var pp = starPuzzleState.projectedPlanets[pi];
+        if (Math.hypot(sx - pp.x, sy - pp.y) <= 22) {
+          playFree3dTone(587.3, 0.24, 'sine');
+          onStarPuzzleEvent({ kind: 'planet', planet: pp.planet });
+          return true;
+        }
+      }
+      if (!starPuzzleState.active) return false;
+      var list = starPuzzleState.projectedStars || [];
+      var hit = null, bestD = 26;
+      for (var i = 0; i < list.length; i++) {
+        var d = Math.hypot(sx - list[i].x, sy - list[i].y);
+        if (d < bestD) { bestD = d; hit = list[i]; }
+      }
+      if (!hit) return false;
+      var con = CONSTELLATIONS[starPuzzleState.constellationIdx % CONSTELLATIONS.length];
+      if (hit.conId !== con.id) return false;
+      if (hit.starIdx === starPuzzleState.nextStarIdx) {
+        var notes = [392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0];
+        playFree3dTone(notes[hit.starIdx % notes.length], 0.28, 'triangle');
+        starPuzzleState.nextStarIdx += 1;
+        starPuzzleState.hintPulse = false;
+        if (starPuzzleState.nextStarIdx >= con.stars.length) {
+          if (starPuzzleState.completedIds.indexOf(con.id) === -1) {
+            starPuzzleState.completedIds.push(con.id);
+          }
+          var allDone = starPuzzleState.completedIds.length >= CONSTELLATIONS.length;
+          onStarPuzzleEvent({
+            kind: allDone ? 'all-complete' : 'constellation-complete',
+            constellation: con,
+            completedCount: starPuzzleState.completedIds.length,
+            totalCount: CONSTELLATIONS.length
+          });
+          if (!allDone) {
+            starPuzzleState.constellationIdx = (starPuzzleState.constellationIdx + 1) % CONSTELLATIONS.length;
+            starPuzzleState.nextStarIdx = 0;
+          }
+        } else {
+          onStarPuzzleEvent({
+            kind: 'star-hit',
+            constellation: con,
+            nextStarIdx: starPuzzleState.nextStarIdx,
+            totalStars: con.stars.length
+          });
+        }
+        sceneChanged = true;
+        return true;
+      }
+      playFree3dTone(220.0, 0.14, 'sine');
+      starPuzzleState.hintPulse = true;
+      onStarPuzzleEvent({ kind: 'wrong-star', expectedIdx: starPuzzleState.nextStarIdx + 1, constellation: con });
+      sceneChanged = true;
+      return true;
+    }
+
     function tryAtelieInteractiveClick(clientX, clientY) {
       if (!lastViewProj || !hudCanvas || moveMode.active) return false;
       if (tryPoraoHatchClick(clientX, clientY)) return true;
@@ -22457,6 +22645,25 @@
           }
         }
       }
+      // 3) Sculpted Waimiri Atroari Woven Labyrinth Panel on Ateliê NE wall — clickable in BOTH standard 3D/Diorama & Walk Mode!
+      var wCenter = aWorld(-1.32, 1.54, -3.62);
+      var wCorner = aWorld(-1.32 + 0.94, 1.54 + 0.44, -3.62);
+      var wDist = cameraMode === 'walk' ? Math.hypot(walkState.x - wCenter[0], walkState.z - wCenter[2]) : 0;
+      if ((cameraMode === 'walk' && wDist <= 7.5) || (cameraMode === 'isometric' && isoState.orthoHalfH <= 22)) {
+        var prWC = projectWorldToScreen(lastViewProj, wCenter[0], wCenter[1], wCenter[2], w, h);
+        var prWR = projectWorldToScreen(lastViewProj, wCorner[0], wCorner[1], wCorner[2], w, h);
+        if (prWC && prWC.visible && prWR && prWR.visible) {
+          var rxPx = Math.max(30, Math.abs(prWR.x - prWC.x) * 1.15);
+          var ryPx = Math.max(22, Math.abs(prWR.y - prWC.y) * 1.25);
+          if (Math.abs(prWC.x - sx) <= rxPx && Math.abs(prWC.y - sy) <= ryPx) {
+            playFree3dTone(440.0, 0.28, 'triangle');
+            if (typeof window !== 'undefined' && window.dispatchEvent) {
+              window.dispatchEvent(new CustomEvent('paraiso:atelier-labyrinth-touch'));
+            }
+            return true;
+          }
+        }
+      }
       return false;
     }
 
@@ -22473,6 +22680,7 @@
         return;
       }
       if (!wasMoved) {
+        if (tryStarPuzzleClick(e.clientX, e.clientY)) return;
         if (tryAtelieInteractiveClick(e.clientX, e.clientY)) return;
         var picked = pressedTarget || pickAtClientPoint(e.clientX, e.clientY);
         if (picked && !recognizedHudItems.some(function (p) { return p.target === picked; })) return;
@@ -23485,6 +23693,70 @@
           nextTarget: routeGuideState.nextTarget ? Object.assign({}, routeGuideState.nextTarget) : null
         };
       },
+      setCustomRouteTarget: function (target) {
+        if (!target || !Number.isFinite(Number(target.x)) || !Number.isFinite(Number(target.z))) {
+          routeGuideState.active = false;
+          routeGuideState.manualEscape = false;
+          routeGuideState.pinned = false;
+          sceneChanged = true;
+          return false;
+        }
+        var ty = Number.isFinite(Number(target.y)) ? Number(target.y) : (computeTerrainElevation(target.x, target.z) + 0.9);
+        var wp = { id: target.id || 'custom-target', labelPt: String(target.labelPt || 'Alvo'), x: Number(target.x), y: ty, z: Number(target.z) };
+        routeGuideState.active = true;
+        routeGuideState.manualEscape = true;
+        routeGuideState.pinned = true;
+        routeGuideState.expiresAtSec = Infinity;
+        routeGuideState.zoneKey = target.zoneKey || 'custom';
+        routeGuideState.titlePt = wp.labelPt;
+        routeGuideState.waypoints = [wp];
+        routeGuideState.nextTarget = wp;
+        sceneChanged = true;
+        return true;
+      },
+      setStarPuzzle: function (enabled) {
+        starPuzzleState.active = Boolean(enabled);
+        if (enabled) {
+          showConstellations = true;
+          starPuzzleState.hintPulse = false;
+          if (starPuzzleState.completedIds.length >= CONSTELLATIONS.length) {
+            starPuzzleState.completedIds = [];
+            starPuzzleState.constellationIdx = 0;
+            starPuzzleState.nextStarIdx = 0;
+          }
+          // Look up gently toward the active constellation!
+          var ac = CONSTELLATIONS[starPuzzleState.constellationIdx % CONSTELLATIONS.length];
+          var d0 = ac.stars[0];
+          walkState.yawRad = Math.atan2(d0[0], -d0[2]);
+          walkState.pitchRad = clamp(Math.asin(clamp(d0[1], -0.9, 0.9)) - 0.05, 0.25, 1.05);
+        }
+        sceneChanged = true;
+        return {
+          active: starPuzzleState.active,
+          constellation: CONSTELLATIONS[starPuzzleState.constellationIdx % CONSTELLATIONS.length],
+          nextStarIdx: starPuzzleState.nextStarIdx,
+          completedCount: starPuzzleState.completedIds.length,
+          totalCount: CONSTELLATIONS.length
+        };
+      },
+      lookAtActiveConstellation: function () {
+        var ac = CONSTELLATIONS[starPuzzleState.constellationIdx % CONSTELLATIONS.length];
+        var d0 = ac.stars[Math.min(starPuzzleState.nextStarIdx, ac.stars.length - 1)];
+        walkState.yawRad = Math.atan2(d0[0], -d0[2]);
+        walkState.pitchRad = clamp(Math.asin(clamp(d0[1], -0.9, 0.9)) - 0.04, 0.25, 1.05);
+        starPuzzleState.hintPulse = true;
+        sceneChanged = true;
+        return ac;
+      },
+      getStarPuzzleState: function () {
+        return {
+          active: starPuzzleState.active,
+          constellation: CONSTELLATIONS[starPuzzleState.constellationIdx % CONSTELLATIONS.length],
+          nextStarIdx: starPuzzleState.nextStarIdx,
+          completedIds: starPuzzleState.completedIds.slice(),
+          totalCount: CONSTELLATIONS.length
+        };
+      },
       getMayaWorldPose: function () {
         if (meshCache && Array.isArray(meshCache.animals)) {
           for (var mi = 0; mi < meshCache.animals.length; mi++) {
@@ -23887,6 +24159,35 @@
           standYawRad: Math.atan2(wx - (wx + nX * 2.85), -(wz - (wz + nZ * 2.85)))
         };
       },
+      getAtelieLabyrinthPanelWorldPos: function () {
+        var aCx = 63.75, aCz = 10.90, aYaw = 0.475;
+        var aCos = Math.cos(aYaw), aSin = Math.sin(aYaw);
+        var lx = -1.32, ly = 1.54, lz = -3.68;
+        var wx = aCx + lx * aCos - lz * aSin;
+        var wz = aCz + lx * aSin + lz * aCos;
+        var floorY = computeTerrainElevation(aCx, aCz);
+        var wy = floorY + ly;
+        // NE wall faces inward along local +lz: (-sin(aYaw), +cos(aYaw))
+        var nX = -aSin, nZ = aCos;
+        var rX = aCos, rZ = aSin;
+        var toPanelX = wx - walkState.x;
+        var toPanelZ = wz - walkState.z;
+        var distHoriz = Math.hypot(toPanelX, toPanelZ) || 0.001;
+        var fwdX = Math.sin(walkState.yawRad), fwdZ = -Math.cos(walkState.yawRad);
+        var lookDot = (toPanelX / distHoriz) * fwdX + (toPanelZ / distHoriz) * fwdZ;
+        return {
+          x: wx, y: wy, z: wz, floorY: floorY,
+          normalX: nX, normalZ: nZ,
+          rightX: rX, rightZ: rZ,
+          widthM: 1.88,
+          heightM: 0.88,
+          distM: distHoriz,
+          lookDot: lookDot,
+          standX: wx + nX * 2.65,
+          standZ: wz + nZ * 2.65,
+          standYawRad: Math.atan2(wx - (wx + nX * 2.65), -(wz - (wz + nZ * 2.65)))
+        };
+      },
       seatExplorerOnFrontStairs: function () {
         welcomeWalk.active = false;
         mayaRide.active = false;
@@ -24043,6 +24344,36 @@
     evaluateExplorerWaterHazard: evaluateExplorerWaterHazard,
     computeRouteArrowGuide: computeRouteArrowGuide,
     computeWallRescuePose: computeWallRescuePose,
+    createStarPuzzleState: function (list) {
+      var items = Array.isArray(list) ? list : [
+        { id: 'crux', starCount: 4 },
+        { id: 'orion', starCount: 7 },
+        { id: 'scorpius', starCount: 7 },
+        { id: 'canis-major', starCount: 4 }
+      ];
+      return { active: true, constellationIdx: 0, nextStarIdx: 0, completedIds: [], items: items };
+    },
+    stepStarPuzzleClick: function (st, starIdx) {
+      if (!st || !st.active || !st.items || !st.items.length) return { result: 'ignored', state: st };
+      var cur = st.items[st.constellationIdx % st.items.length];
+      if (starIdx !== st.nextStarIdx) return { result: 'wrong', expectedIdx: st.nextStarIdx, state: st };
+      var nextIdx = st.nextStarIdx + 1;
+      if (nextIdx >= cur.starCount) {
+        var done = st.completedIds.indexOf(cur.id) >= 0 ? st.completedIds.slice() : st.completedIds.concat([cur.id]);
+        var allDone = done.length >= st.items.length;
+        return {
+          result: allDone ? 'all-complete' : 'constellation-complete',
+          completedId: cur.id,
+          state: Object.assign({}, st, {
+            completedIds: done,
+            constellationIdx: allDone ? st.constellationIdx : (st.constellationIdx + 1) % st.items.length,
+            nextStarIdx: 0,
+            active: !allDone
+          })
+        };
+      }
+      return { result: 'hit', state: Object.assign({}, st, { nextStarIdx: nextIdx }) };
+    },
     sampleDroneDtmResidual: sampleDroneDtmResidual,
     computeTerrainElevation: computeTerrainElevation,
     computeHeartbeatScale: computeHeartbeatScale,

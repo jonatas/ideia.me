@@ -1,14 +1,12 @@
 /**
- * Paraíso Spatial Bioacoustics & Generative Ateliê Soundscape Engine (/lote)
+ * Paraíso Spatial Bioacoustics Soundscape Engine (/lote)
  *
  * Zero-dependency Web Audio API engine that blends:
  *   1. Real open-licensed (CC0 / CC-BY / CC-BY-SA) and Paraíso field-recorded
- *      audio stems of birds, amphibians, and insects from _data/lote_soundscape.json,
+ *      audio stems of birds, insects, and river trails from _data/lote_soundscape.json,
  *      positioned in 3D lot coordinates (X = mapa_x, Y = elev_m, Z = mapa_y) and
  *      modulated by circadian solar altitude (Diurno / Crepuscular / Noturno).
- *   2. Gentle generative acoustic music modeled after the handcrafted wooden Slit Drum
- *      (Tambor de Língua) and Bamboo Ukulele built in the Ateliê (63.4m, 11.2m), plus
- *      stepped basalt pond water ambience at Lago de Pedra (98.1m, 10.1m).
+ *   2. Stepped basalt pond water & bamboo breeze ambience at Lago de Pedra (98.1m, 10.1m).
  *
  * Compatible with both browser (window.LoteSoundscape) and Node.js unit testing.
  */
@@ -115,10 +113,10 @@
       return { gain: 0, pan: 0, distanceM: Infinity, lowpassHz: 12000, circadian: 0, hourlyWeight: 0 };
     }
     var taxon = String(stem.taxonGroup || 'aves').toLowerCase();
-    if (taxon === 'aves' && filters.aves === false) {
+    if (taxon === 'anfibios') {
       return { gain: 0, pan: 0, distanceM: Infinity, lowpassHz: 12000, circadian: 0 };
     }
-    if (taxon === 'anfibios' && filters.anfibios === false) {
+    if (taxon === 'aves' && filters.aves === false) {
       return { gain: 0, pan: 0, distanceM: Infinity, lowpassHz: 12000, circadian: 0 };
     }
     if (taxon === 'insetos' && filters.insetos === false) {
@@ -186,18 +184,11 @@
     };
   }
 
-  // Pentatonic frequencies (Hz) tuned to Ateliê Wooden Slit Drum & Bamboo Ukulele
-  // Day: Warm D Major Pentatonic (D3, F#3, A3, B3, D4, E4, F#4, A4)
-  // Night: Contemplative B Minor / Lydian Nocturne (B2, D3, F#3, A3, B3, C#4, D4, F#4)
-  var DAY_ATELIE_NOTES_HZ = [146.83, 185.00, 220.00, 246.94, 293.66, 329.63, 369.99, 440.00];
-  var NIGHT_ATELIE_NOTES_HZ = [123.47, 146.83, 185.00, 220.00, 246.94, 277.18, 293.66, 369.99];
-
-  var ATELIE_COORDS = { x: 63.4, y: 2.8, z: 11.2 };
   var POND_COORDS = { x: 98.1, y: 1.8, z: 10.1 };
 
   function createEngine(options) {
     var opts = options || {};
-    var stems = Array.isArray(opts.stems) ? opts.stems.slice() : [];
+    var stems = Array.isArray(opts.stems) ? opts.stems.filter(function (s) { return s && s.taxonGroup !== 'anfibios'; }) : [];
     var themes = Array.isArray(opts.themes) ? opts.themes.slice() : [];
     var activeThemeId = 'spatial-auto';
     var getListenerPose = typeof opts.getListenerPose === 'function'
@@ -218,9 +209,7 @@
     var masterVolume = 0.72;
     var filterState = {
       aves: true,
-      anfibios: true,
       insetos: true,
-      musicaAtelie: true,
       aguaVento: true
     };
 
@@ -229,8 +218,6 @@
     var nextStemPlayAt = {};
     var activeVoicesMap = {};
     var schedulerTimer = null;
-    var nextMusicNoteAt = 0;
-    var musicStepIdx = 0;
 
     function ensureContext() {
       if (ctx) return ctx;
@@ -361,76 +348,6 @@
       });
     }
 
-    /**
-     * Synthesizes a single organic note from the Ateliê Wooden Slit Drum (Tambor de Língua)
-     * or Bamboo Ukulele, blended softly as background harmony.
-     */
-    function triggerAtelieInstrumentNote(pose, sun) {
-      if (!ctx || !enabled || !filterState.musicaAtelie) return;
-      var now = ctx.currentTime;
-      var isNight = Boolean(sun && (sun.isNight || sun.elevationDeg < 0));
-      var scale = isNight ? NIGHT_ATELIE_NOTES_HZ : DAY_ATELIE_NOTES_HZ;
-
-      // Melodic walk across the pentatonic tongues
-      var stepChoices = [0, 1, 2, 4, 3, 5, 2, 6, 4, 7, 5, 3];
-      var noteIdx = stepChoices[musicStepIdx % stepChoices.length];
-      musicStepIdx += (Math.random() < 0.35 ? 2 : 1);
-      var freq = scale[noteIdx % scale.length];
-      var isUkulelePluck = (musicStepIdx % 3 === 0);
-
-      // Gentle global presence (0.11) + spatial bloom up to 0.30 when walking near Ateliê (63.4, 11.2)
-      var dAtelie = Math.hypot(ATELIE_COORDS.x - (pose.x || 92), ATELIE_COORDS.z - (pose.z || 22));
-      var nearBoost = 1.0 / (1.0 + Math.pow(dAtelie / 20.0, 1.6));
-      var noteGain = 0.055 + 0.11 * nearBoost;
-
-      var oscFund = ctx.createOscillator();
-      var oscOver = ctx.createOscillator();
-      oscFund.type = isUkulelePluck ? 'triangle' : 'sine';
-      oscOver.type = 'sine';
-      oscFund.frequency.setValueAtTime(freq, now);
-      oscOver.frequency.setValueAtTime(isUkulelePluck ? freq * 3.0 : freq * 2.0, now);
-
-      var lp = ctx.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(isUkulelePluck ? 1950 : 1150, now);
-      lp.frequency.exponentialRampToValueAtTime(340, now + 1.8);
-
-      var env = ctx.createGain();
-      var overGain = ctx.createGain();
-      overGain.gain.setValueAtTime(isUkulelePluck ? 0.16 : 0.24, now);
-      overGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-
-      var decayS = isUkulelePluck ? 1.55 : 2.35;
-      env.gain.setValueAtTime(0.0008, now);
-      env.gain.linearRampToValueAtTime(noteGain, now + (isUkulelePluck ? 0.012 : 0.022));
-      env.gain.exponentialRampToValueAtTime(0.0008, now + decayS);
-
-      oscFund.connect(lp);
-      oscOver.connect(overGain);
-      overGain.connect(lp);
-
-      if (ctx.createStereoPanner) {
-        var panNode = ctx.createStereoPanner();
-        var atelieMix = computeSpatialStemMix(
-          { mapaX: ATELIE_COORDS.x, mapaY: ATELIE_COORDS.z, elevM: ATELIE_COORDS.y, refDistM: 22, periodoAtivo: isNight ? 'noturno' : 'diurno' },
-          pose,
-          sun,
-          {}
-        );
-        panNode.pan.setValueAtTime(atelieMix.pan * 0.65, now);
-        lp.connect(panNode);
-        panNode.connect(env);
-      } else {
-        lp.connect(env);
-      }
-      env.connect(masterGain);
-
-      oscFund.start(now);
-      oscOver.start(now);
-      oscFund.stop(now + decayS + 0.05);
-      oscOver.stop(now + decayS + 0.05);
-    }
-
     function tickScheduler() {
       if (!enabled || !ctx) return;
       var nowMs = Date.now();
@@ -454,14 +371,7 @@
         }
       }
 
-      // 2. Schedule organic Ateliê Slit Drum & Bamboo Ukulele background notes
-      if (filterState.musicaAtelie && nowMs >= nextMusicNoteAt) {
-        triggerAtelieInstrumentNote(pose, sun);
-        var baseBeatMs = (sun && sun.isNight) ? 2350 : 1750;
-        nextMusicNoteAt = nowMs + baseBeatMs + Math.round(Math.random() * 1400);
-      }
-
-      // 3. Schedule spatial wildlife calls from real stems (or prioritize selected realistic background theme)
+      // 2. Schedule spatial wildlife calls from real stems (or prioritize selected realistic background theme)
       var pinnedTheme = activeThemeId !== 'spatial-auto'
         ? themes.find(function (t) { return t && t.id === activeThemeId && t.stemId; })
         : null;
@@ -534,7 +444,6 @@
       for (var i = 0; i < stems.length; i++) {
         nextStemPlayAt[stems[i].id] = nowMs + Math.round((i % 4) * 950 + Math.random() * 700);
       }
-      nextMusicNoteAt = nowMs + 300;
       if (!schedulerTimer) {
         schedulerTimer = setInterval(tickScheduler, 550);
       }
@@ -626,8 +535,6 @@
     computeHourlyActivityWeight: computeHourlyActivityWeight,
     isOutsideLotRiverTrailPose: isOutsideLotRiverTrailPose,
     computeSpatialStemMix: computeSpatialStemMix,
-    DAY_ATELIE_NOTES_HZ: DAY_ATELIE_NOTES_HZ,
-    NIGHT_ATELIE_NOTES_HZ: NIGHT_ATELIE_NOTES_HZ,
     createEngine: createEngine
   };
 });
