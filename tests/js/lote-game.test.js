@@ -574,3 +574,70 @@ test('Experience modes cover Explorer, Naturalist, Astronomer, Gamer, and Builde
   assert.equal(sitStairs.code, 17);
   assert.ok(!Motion.KID_IDLE_CYCLE.includes('sit-stairs'), 'sit-stairs must not randomly fire while standing on grass');
 });
+
+test('Chill 8-Bit Brazilian & MPB styles and Phase 1-3 color shades adapt across Mandala phases and circadian sun hours', () => {
+  assert.deepEqual(
+    Game.MPB_8BIT_STYLES.map((s) => s.id),
+    ['bossa-sol', 'mpb-esquina', 'samba-astral']
+  );
+  for (const style of Game.MPB_8BIT_STYLES) {
+    assert.ok(style.bpm >= 70 && style.bpm <= 92, `Style ${style.id} must stay chill`);
+    assert.equal(style.chords.length, 8);
+    assert.equal(style.bassSteps.length, 16);
+    assert.equal(style.compSteps.length, 16);
+    assert.equal(style.melodyBars.length, 8);
+    assert.ok(style.name.en && style.name.pt && style.subtitle.en && style.subtitle.pt);
+  }
+
+  // Auto phase & circadian resolution
+  assert.equal(Game.resolveChillBgmStyle('auto', { phaseNum: 1 }).id, 'bossa-sol');
+  assert.equal(Game.resolveChillBgmStyle('auto', { phaseNum: 2 }).id, 'mpb-esquina');
+  assert.equal(Game.resolveChillBgmStyle('auto', { phaseNum: 3 }).id, 'samba-astral');
+  assert.equal(Game.resolveChillBgmStyle('auto', { sunHour: 11.0, sunsetHour: 19.45 }).id, 'bossa-sol');
+  assert.equal(Game.resolveChillBgmStyle('auto', { sunHour: 19.3, sunsetHour: 19.45 }).id, 'mpb-esquina');
+  assert.equal(Game.resolveChillBgmStyle('auto', { sunHour: 22.0, sunsetHour: 19.45 }).id, 'samba-astral');
+  assert.equal(Game.resolveChillBgmStyle('mpb-esquina', { phaseNum: 1 }).id, 'mpb-esquina');
+
+  // Distinct phase shade palettes & directional 3D chiaroscuro facet shading across Phases 1, 2, and 3
+  const p1 = Game.getMandalaPhaseShade(1);
+  const p2 = Game.getMandalaPhaseShade(2);
+  const p3 = Game.getMandalaPhaseShade(3);
+  assert.notEqual(p1.discInner, p2.discInner);
+  assert.notEqual(p2.discInner, p3.discInner);
+  assert.notEqual(p1.rimPrimary, p2.rimPrimary);
+  assert.notEqual(p2.rimPrimary, p3.rimPrimary);
+
+  const sampleIsland = { r: 220, g: 130, b: 60 };
+  const facetLit = Game.computePhaseIslandShades(sampleIsland, 1, 6, 10, 0.5, false);
+  const facetShadow = Game.computePhaseIslandShades(sampleIsland, 1, 1, 10, 0.5, false);
+  assert.notEqual(facetLit.facetColor, facetShadow.facetColor, 'Opposite 3D cylinder facets must have distinct chiaroscuro shading');
+  const p1Top = Game.computePhaseIslandShades(sampleIsland, 1, 0, 10, 0, false).topColor;
+  const p2Top = Game.computePhaseIslandShades(sampleIsland, 2, 0, 10, 0, false).topColor;
+  const p3Top = Game.computePhaseIslandShades(sampleIsland, 3, 0, 10, 0, false).topColor;
+  assert.notEqual(p1Top, p2Top);
+  assert.notEqual(p2Top, p3Top);
+
+  // Node-safe createToyAudio lifecycle + state persistence
+  const audio = Game.createToyAudio();
+  assert.equal(audio.isChillBgmPlaying(), false);
+  assert.equal(audio.startChillBgm(1), true);
+  assert.equal(audio.isChillBgmPlaying(), true);
+  assert.equal(audio.getChillBgmStyle(), 'bossa-sol');
+  assert.equal(audio.setChillBgmPhase(2), 'mpb-esquina');
+  assert.equal(audio.cycleChillBgmStyle(), 'samba-astral');
+  const pulse = audio.getChillBeatPulse(Date.now() + 200);
+  assert.ok(pulse >= 0 && pulse <= 1);
+  audio.setEnabled(false);
+  assert.equal(audio.isChillBgmPlaying(), false);
+
+  const mem = createMemoryStorage();
+  Game.saveGameState(mem, Object.assign(Game.createInitialState('pt'), {
+    chillBgmArenaEnabled: false,
+    chillBgmLotEnabled: true,
+    chillBgmStylePref: 'mpb-esquina'
+  }));
+  const loaded = Game.loadGameState(mem, 'pt');
+  assert.equal(loaded.chillBgmArenaEnabled, false);
+  assert.equal(loaded.chillBgmLotEnabled, true);
+  assert.equal(loaded.chillBgmStylePref, 'mpb-esquina');
+});

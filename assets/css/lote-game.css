@@ -3512,6 +3512,11 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
 }
 
 .pg-m3d-hud {
+  --m3d-accent: #fbbf24;
+  --m3d-accent-2: #2dd4bf;
+  --m3d-surface: rgba(16, 23, 36, 0.76);
+  --m3d-badge-bg: rgba(245, 158, 11, 0.28);
+  --m3d-badge-border: rgba(251, 191, 36, 0.72);
   position: absolute;
   top: max(3.5rem, env(safe-area-inset-top, 0px));
   left: 50%;
@@ -3521,15 +3526,36 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
   max-width: 94vw;
   padding: 0.5rem 0.9rem;
   border-radius: 16px;
-  border: 1px solid rgba(253, 224, 71, 0.42);
-  background: rgba(11, 18, 30, 0.72);
+  border: 1px solid var(--m3d-badge-border);
+  background: var(--m3d-surface);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42), 0 0 22px rgba(251, 191, 36, 0.14);
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
   pointer-events: none;
+  transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.pg-m3d-hud[data-phase="2"],
+.pg-m3d-dock[data-phase="2"],
+.pg-m3d-gameover[data-phase="2"] {
+  --m3d-accent: #f472b6;
+  --m3d-accent-2: #fbbf24;
+  --m3d-surface: rgba(28, 15, 45, 0.78);
+  --m3d-badge-bg: rgba(192, 38, 211, 0.28);
+  --m3d-badge-border: rgba(244, 114, 182, 0.72);
+}
+
+.pg-m3d-hud[data-phase="3"],
+.pg-m3d-dock[data-phase="3"],
+.pg-m3d-gameover[data-phase="3"] {
+  --m3d-accent: #34d399;
+  --m3d-accent-2: #38bdf8;
+  --m3d-surface: rgba(8, 26, 36, 0.80);
+  --m3d-badge-bg: rgba(16, 185, 129, 0.28);
+  --m3d-badge-border: rgba(52, 211, 153, 0.74);
 }
 
 .pg-m3d-row {
@@ -3545,15 +3571,16 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
 .pg-m3d-mode-badge {
   padding: 0.18rem 0.6rem;
   border-radius: 999px;
-  background: rgba(244, 63, 94, 0.3);
-  border: 1px solid rgba(251, 113, 133, 0.65);
-  color: #ffe4e6;
+  background: var(--m3d-badge-bg, rgba(245, 158, 11, 0.28));
+  border: 1px solid var(--m3d-badge-border, rgba(251, 191, 36, 0.72));
+  color: #fffbeb;
+  transition: background 0.3s ease, border-color 0.3s ease;
 }
 
 .pg-m3d-mode-badge.is-trail {
-  background: rgba(16, 185, 129, 0.3);
-  border-color: rgba(52, 211, 153, 0.68);
-  color: #d1fae5;
+  background: var(--m3d-badge-bg, rgba(192, 38, 211, 0.28));
+  border-color: var(--m3d-badge-border, rgba(244, 114, 182, 0.72));
+  color: #fdf4ff;
 }
 
 .pg-m3d-score {
@@ -3586,12 +3613,12 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
   height: 100%;
   width: 0%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #fb7185, #facc15);
-  transition: width 0.14s linear;
+  background: linear-gradient(90deg, var(--m3d-accent, #fbbf24), var(--m3d-accent-2, #2dd4bf));
+  transition: width 0.14s linear, background 0.35s ease;
 }
 
 .pg-m3d-prog-fill.is-trail {
-  background: linear-gradient(90deg, #34d399, #fde047);
+  background: linear-gradient(90deg, var(--m3d-accent, #f472b6), var(--m3d-accent-2, #fbbf24));
 }
 
 .pg-m3d-hint {
@@ -3620,6 +3647,10 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
 }
 
 .pg-m3d-dock {
+  --m3d-accent: #fbbf24;
+  --m3d-accent-2: #2dd4bf;
+  --m3d-surface: rgba(14, 22, 34, 0.70);
+  --m3d-badge-border: rgba(251, 191, 36, 0.48);
   position: absolute;
   right: max(0.75rem, env(safe-area-inset-right, 0px));
   top: 50%;
@@ -3629,15 +3660,45 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
   flex-direction: column;
   align-items: stretch;
   gap: 0.48rem;
-  width: min(210px, 44vw);
+  width: min(218px, 46vw);
   padding: 0.62rem;
   border-radius: 18px;
-  border: 1px solid rgba(148, 163, 184, 0.34);
-  background: rgba(11, 18, 30, 0.66);
+  border: 1px solid var(--m3d-badge-border);
+  background: var(--m3d-surface);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
   pointer-events: auto;
+  transition: background 0.35s ease, border-color 0.35s ease;
+}
+
+.pg-m3d-music-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.28rem;
+}
+
+.pg-m3d-music-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: center;
+  font-size: 0.73rem !important;
+  padding: 0.32rem 0.48rem !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pg-m3d-music-btn[aria-pressed="true"] {
+  border-color: var(--m3d-accent, #fbbf24);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(45, 212, 191, 0.18));
+  color: #fef9c3;
+}
+
+.pg-m3d-music-next-btn {
+  flex: 0 0 auto;
+  padding: 0.32rem 0.5rem !important;
+  font-size: 0.74rem !important;
 }
 
 .pg-m3d-side-head {
@@ -3653,9 +3714,10 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
   height: 44px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid #fbbf24;
+  border: 2px solid var(--m3d-accent, #fbbf24);
   box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
   flex-shrink: 0;
+  transition: border-color 0.35s ease;
 }
 
 .pg-m3d-phase-col {
@@ -3666,7 +3728,7 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
 
 .pg-m3d-phase-title {
   font-size: 0.80rem;
-  color: #fef08a;
+  color: var(--m3d-accent, #fef08a);
   line-height: 1.15;
 }
 

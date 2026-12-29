@@ -13,13 +13,23 @@ const settings = { loteManager: Lote, growthYear: 2045, solarDate: '2026-10-10',
 const build = options => Diorama.buildParaisoWorldMeshes({ ...settings, ...options });
 const plant = id => plants.find(p => p.id === id);
 const atTestSite = item => ({ ...item, mapa_x: '78', mapa_y: '16' });
-const tree = (id, solarDate = settings.solarDate) => build({ plants: [atTestSite(plant(id))], solarDate });
+const baseByDate = new Map();
+function baseOffset(solarDate = settings.solarDate) {
+  if (!baseByDate.has(solarDate)) baseByDate.set(solarDate, build({ solarDate }).triangles.length);
+  return baseByDate.get(solarDate);
+}
+const tree = (id, solarDate = settings.solarDate) => {
+  const world = build({ plants: [atTestSite(plant(id))], solarDate });
+  world.addedOffset = baseOffset(solarDate);
+  return world;
+};
 
 // Position, normal, UV and two material parameters, followed by the material flag.
 function vertices(world, material) {
   const data = world.triangles;
+  const start = Number.isFinite(world.addedOffset) ? world.addedOffset : 0;
   const result = [];
-  for (let i = 0; i < data.length; i += 11) {
+  for (let i = start; i < data.length; i += 11) {
     if (data[i + 10] === material) result.push(data.subarray(i, i + 11));
   }
   return result;

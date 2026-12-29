@@ -7,7 +7,7 @@ permalink: /lote/
 ---
 
 <link rel="stylesheet" href="/assets/css/lote-catalog.css?v=5">
-<link rel="stylesheet" href="/assets/css/lote-game.css?v=41">
+<link rel="stylesheet" href="/assets/css/lote-game.css?v=42">
 <style>
   :root {
     --lote-card-bg: rgba(22, 27, 38, 0.88);
@@ -4072,6 +4072,23 @@ permalink: /lote/
                   </button>
                 </div>
 
+                <div class="mb-2 pt-2 border-top border-secondary border-opacity-25">
+                  <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                    <label for="chill-mpb-style-select" class="small text-white-50 mb-0" style="font-size: 0.71rem;">
+                      <i class="bi bi-music-note-list text-warning me-1" aria-hidden="true"></i>Trilha Chill 8-Bit Brasileira &amp; MPB:
+                    </label>
+                    <button type="button" id="btn-chill-mpb-toggle" class="btn btn-sm btn-outline-warning py-0 px-2 fw-bold" style="min-block-size: 26px; font-size: 0.72rem;" aria-pressed="false">
+                      🎵 Tocar 8-Bit
+                    </button>
+                  </div>
+                  <select id="chill-mpb-style-select" class="lote-snapshot-select w-100" style="font-size: 0.73rem;">
+                    <option value="auto">Automático (Fases &amp; Sol: Dia · Crepúsculo · Noite)</option>
+                    <option value="bossa-sol">Fase 1 · Bossa Sol 8-Bit (Violão Jobim · 74 BPM)</option>
+                    <option value="mpb-esquina">Fase 2 · MPB Crepúsculo &amp; Baião 8-Bit (82 BPM)</option>
+                    <option value="samba-astral">Fase 3 · Samba-Canção &amp; Choro Astral 8-Bit (88 BPM)</option>
+                  </select>
+                </div>
+
                 <div class="mb-2">
                   <div class="small text-white-50 mb-1" style="font-size: 0.71rem;">Vozes próximas no seu ponto atual:</div>
                   <div id="soundscape-active-voices" class="d-flex flex-wrap gap-1">
@@ -6386,7 +6403,7 @@ permalink: /lote/
 <script src="/assets/js/lote-manager.js?v=53"></script>
 <script src="/assets/js/lote-catalog.js?v=5"></script>
 <script src="/assets/js/lote-bio-edu.js?v=3"></script>
-<script src="/assets/js/lote-game.js?v=55"></script>
+<script src="/assets/js/lote-game.js?v=56"></script>
 {% if site.data.lote_soundscape.stems %}<script src="/assets/js/lote-soundscape.js?v=2"></script>{% endif %}
 <script>
   (function () {
@@ -12952,13 +12969,59 @@ permalink: /lote/
               ? 'btn btn-sm btn-success py-0 px-2 fw-bold'
               : 'btn btn-sm btn-outline-success py-0 px-2 fw-bold';
           }
+          var mpbNow = (paraisoGameController && typeof paraisoGameController.getChillBgmState === 'function')
+            ? Boolean(paraisoGameController.getChillBgmState().playing)
+            : false;
+          var anyAudioOn = Boolean(isOn || mpbNow);
           if (btnHudSoundscape) {
-            btnHudSoundscape.classList.toggle('is-sound-active', isOn);
+            btnHudSoundscape.classList.toggle('is-sound-active', anyAudioOn);
           }
           if (hudSoundscapeIcon) {
-            hudSoundscapeIcon.style.color = isOn ? '#10b981' : '#94a3b8';
+            hudSoundscapeIcon.style.color = isOn ? '#10b981' : (mpbNow ? '#fbbf24' : '#94a3b8');
           }
         }
+
+        var chillMpbBtn = document.getElementById('btn-chill-mpb-toggle');
+        var chillMpbSelect = document.getElementById('chill-mpb-style-select');
+        function syncChillMpbPopoverUI(detail) {
+          var st = detail || ((paraisoGameController && typeof paraisoGameController.getChillBgmState === 'function')
+            ? paraisoGameController.getChillBgmState()
+            : { playing: false, lotEnabled: false, stylePref: 'auto' });
+          var isOn = Boolean(st && (st.lotEnabled || st.playing));
+          if (chillMpbBtn) {
+            chillMpbBtn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+            chillMpbBtn.textContent = isOn ? '⏸ Pausar 8-Bit' : '🎵 Tocar 8-Bit';
+            chillMpbBtn.className = isOn
+              ? 'btn btn-sm btn-warning text-dark py-0 px-2 fw-bold'
+              : 'btn btn-sm btn-outline-warning py-0 px-2 fw-bold';
+          }
+          if (chillMpbSelect && st && st.stylePref) {
+            chillMpbSelect.value = st.stylePref;
+          }
+          syncPowerUI(soundscapeEngine && soundscapeEngine.isEnabled());
+        }
+        if (chillMpbBtn) {
+          chillMpbBtn.addEventListener('click', function () {
+            if (!paraisoGameController || typeof paraisoGameController.toggleLotChillBgm !== 'function') return;
+            var playing = paraisoGameController.toggleLotChillBgm();
+            syncChillMpbPopoverUI();
+            announceStatus(playing ? 'Trilha Chill 8-Bit Brasileira & MPB ativada.' : 'Trilha Chill 8-Bit Brasileira pausada.');
+          });
+        }
+        if (chillMpbSelect) {
+          chillMpbSelect.addEventListener('change', function () {
+            if (!paraisoGameController || typeof paraisoGameController.setChillBgmStylePref !== 'function') return;
+            paraisoGameController.setChillBgmStylePref(chillMpbSelect.value);
+            if (!paraisoGameController.getChillBgmState().lotEnabled) {
+              paraisoGameController.toggleLotChillBgm(true);
+            }
+            syncChillMpbPopoverUI();
+          });
+        }
+        window.addEventListener('paraiso:chill-bgm-state', function (ev) {
+          syncChillMpbPopoverUI(ev && ev.detail);
+        });
+        window.setTimeout(function () { syncChillMpbPopoverUI(); }, 250);
 
         if (powerBtn) {
           powerBtn.addEventListener('click', function () {

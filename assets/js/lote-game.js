@@ -231,6 +231,13 @@
       mandala3dOpenBtn: 'Play in Fullscreen 3D',
       mandala3dStayInside: 'Step onto the glowing mandala ring!',
       mandala3dNewBest: 'New Record!',
+      chillBgmToggleOn: '8-Bit MPB: {style}',
+      chillBgmToggleOff: '8-Bit MPB: Off',
+      chillBgmCycleLabel: 'Next 8-Bit Brazilian groove',
+      chillBgmStyleAuto: 'Auto Phase',
+      chillBgmStyleBossa: 'Bossa Sol',
+      chillBgmStyleEsquina: 'MPB Crepúsculo',
+      chillBgmStyleSamba: 'Samba Astral',
       yogaTab: 'Yoga',
       yogaTitle: 'Bambu & Redes Yoga Stickman',
       yogaSubtitle: 'Follow our projected stickman teacher from beginner to advanced poses! Breathe deeply for 6 seconds each.',
@@ -458,6 +465,13 @@
       mandala3dOpenBtn: 'Jogar em 3D (Tela Cheia)',
       mandala3dStayInside: 'Volte para dentro do anel da mandala!',
       mandala3dNewBest: 'Novo Recorde!',
+      chillBgmToggleOn: '8-Bit MPB: {style}',
+      chillBgmToggleOff: '8-Bit MPB: Mudo',
+      chillBgmCycleLabel: 'Próximo ritmo brasileiro 8-Bit',
+      chillBgmStyleAuto: 'Auto pelas Fases',
+      chillBgmStyleBossa: 'Bossa Sol',
+      chillBgmStyleEsquina: 'MPB Crepúsculo',
+      chillBgmStyleSamba: 'Samba Astral',
       yogaTab: 'Yoga',
       yogaTitle: 'Yoga Stickman · Bambu & Redes',
       yogaSubtitle: 'Siga o instrutor stickman projetado no lençol do Bambu & Redes! Respire suavemente por 6 segundos em cada postura.',
@@ -1890,6 +1904,9 @@
       thirdPerson: true,
       mandalaBestScore: 0,
       soundEnabled: true,
+      chillBgmArenaEnabled: true,
+      chillBgmLotEnabled: false,
+      chillBgmStylePref: 'auto',
       seenWelcome: false,
       motionMastery: { tricksDone: [], posesDone: [], dancesDone: [], allUnlocked: false }
     };
@@ -2039,6 +2056,9 @@
         thirdPerson: parsed.thirdPerson !== undefined ? Boolean(parsed.thirdPerson) : true,
         mandalaBestScore: Math.max(0, Math.floor(Number(parsed.mandalaBestScore) || 0)),
         soundEnabled: parsed.soundEnabled !== false,
+        chillBgmArenaEnabled: parsed.chillBgmArenaEnabled !== false,
+        chillBgmLotEnabled: Boolean(parsed.chillBgmLotEnabled),
+        chillBgmStylePref: (parsed.chillBgmStylePref === 'bossa-sol' || parsed.chillBgmStylePref === 'mpb-esquina' || parsed.chillBgmStylePref === 'samba-astral') ? parsed.chillBgmStylePref : 'auto',
         seenWelcome: Boolean(parsed.seenWelcome),
         motionMastery: sanitizeMotionMastery(parsed.motionMastery)
       };
@@ -2070,6 +2090,9 @@
         thirdPerson: Boolean(state.thirdPerson),
         mandalaBestScore: Math.max(0, Math.floor(Number(state.mandalaBestScore) || 0)),
         soundEnabled: state.soundEnabled !== false,
+        chillBgmArenaEnabled: state.chillBgmArenaEnabled !== false,
+        chillBgmLotEnabled: Boolean(state.chillBgmLotEnabled),
+        chillBgmStylePref: (state.chillBgmStylePref === 'bossa-sol' || state.chillBgmStylePref === 'mpb-esquina' || state.chillBgmStylePref === 'samba-astral') ? state.chillBgmStylePref : 'auto',
         seenWelcome: Boolean(state.seenWelcome),
         motionMastery: sanitizeMotionMastery(state.motionMastery)
       }));
@@ -2142,11 +2165,298 @@
     { key: '6', label: 'C5', freq: 523.25 }
   ];
 
+  // =========================================================================
+  // Chill 8-Bit Brazilian Beats & MPB Soundtrack + Harmonious Phase Shades
+  // Pure Web Audio API (Zero external assets, 100% offline, warm low-pass chiptune)
+  // =========================================================================
+  var MPB_8BIT_STYLES = [
+    {
+      id: 'bossa-sol',
+      phaseNum: 1,
+      bpm: 74,
+      swing: 0.16,
+      lowpassHz: 1850,
+      name: { en: 'Bossa Sol', pt: 'Bossa Sol' },
+      subtitle: { en: 'Jobim Nylon 8-Bit · 74 BPM', pt: 'Violão Bossa 8-Bit · 74 BPM' },
+      // Fmaj9 -> G13 -> Em7(9) -> Am9 -> Dm9 -> G7(b13) -> Cmaj9 -> C7(9)
+      chords: [
+        { bass: 87.31, fifth: 130.81, notes: [174.61, 220.00, 261.63, 329.63, 392.00] },
+        { bass: 98.00, fifth: 146.83, notes: [196.00, 246.94, 329.63, 349.23, 440.00] },
+        { bass: 82.41, fifth: 123.47, notes: [164.81, 246.94, 293.66, 392.00, 493.88] },
+        { bass: 110.00, fifth: 82.41, notes: [220.00, 261.63, 329.63, 392.00, 493.88] },
+        { bass: 73.42, fifth: 110.00, notes: [146.83, 220.00, 261.63, 329.63, 349.23] },
+        { bass: 98.00, fifth: 146.83, notes: [196.00, 246.94, 311.13, 349.23, 440.00] },
+        { bass: 65.41, fifth: 98.00, notes: [130.81, 196.00, 246.94, 293.66, 329.63] },
+        { bass: 65.41, fifth: 116.54, notes: [130.81, 220.00, 233.08, 293.66, 329.63] }
+      ],
+      // Classic 16-step João Gilberto Bossa Nova comping & 2-bar tamborim clave
+      bassSteps: [1, 0, 0, 0, 0, 0, 0.45, 0, 0.85, 0, 0, 0, 0, 0, 0.55, 0],
+      compSteps: [1, 0, 0, 0.82, 0, 0, 0.76, 0, 0, 0, 0.82, 0, 0.72, 0, 0, 0],
+      arpMode: false,
+      rimClaveA: [0.8, 0, 0, 0.65, 0, 0, 0.75, 0, 0, 0, 0.68, 0, 0, 0.62, 0, 0],
+      rimClaveB: [0, 0, 0.70, 0, 0, 0.65, 0, 0, 0.78, 0, 0, 0, 0.65, 0, 0, 0],
+      shakerSteps: [0.45, 0.22, 0.65, 0.25, 0.48, 0.22, 0.65, 0.25, 0.45, 0.22, 0.65, 0.25, 0.48, 0.22, 0.65, 0.28],
+      // Lyrical unhurried Bossa flute melody (0 = rest; positive = Hz)
+      melodyBars: [
+        [0, 0, 523.25, 0, 0, 0, 493.88, 0, 440.00, 0, 0, 0, 392.00, 0, 0, 0],
+        [0, 0, 440.00, 0, 0, 0, 392.00, 0, 329.63, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 493.88, 0, 0, 0, 587.33, 0, 523.25, 0, 0, 0, 392.00, 0, 0, 0],
+        [440.00, 0, 0, 0, 392.00, 0, 329.63, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 440.00, 0, 523.25, 0, 0, 0, 587.33, 0, 0, 0, 523.25, 0, 0, 0],
+        [493.88, 0, 0, 0, 440.00, 0, 392.00, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        [392.00, 0, 493.88, 0, 0, 0, 523.25, 0, 587.33, 0, 0, 0, 0, 0, 0, 0],
+        [523.25, 0, 0, 0, 440.00, 0, 0, 0, 392.00, 0, 0, 0, 0, 0, 0, 0]
+      ]
+    },
+    {
+      id: 'mpb-esquina',
+      phaseNum: 2,
+      bpm: 82,
+      swing: 0.12,
+      lowpassHz: 1980,
+      name: { en: 'MPB Crepúsculo', pt: 'MPB Crepúsculo' },
+      subtitle: { en: 'Clube da Esquina & Baião · 82 BPM', pt: 'Clube da Esquina & Baião · 82 BPM' },
+      // Dmaj9 -> Cmaj7(#11) -> G6/9 -> Gm6(9) -> Bm7(11) -> E7(9) -> Amaj9 -> A13sus4
+      chords: [
+        { bass: 73.42, fifth: 110.00, notes: [146.83, 220.00, 277.18, 329.63, 369.99] },
+        { bass: 65.41, fifth: 98.00, notes: [130.81, 196.00, 246.94, 329.63, 369.99] },
+        { bass: 98.00, fifth: 146.83, notes: [196.00, 246.94, 293.66, 329.63, 440.00] },
+        { bass: 98.00, fifth: 116.54, notes: [196.00, 233.08, 293.66, 329.63, 440.00] },
+        { bass: 61.74, fifth: 92.50, notes: [123.47, 220.00, 261.63, 293.66, 369.99] },
+        { bass: 82.41, fifth: 123.47, notes: [164.81, 246.94, 293.66, 369.99, 415.30] },
+        { bass: 55.00, fifth: 110.00, notes: [110.00, 220.00, 246.94, 329.63, 415.30] },
+        { bass: 55.00, fifth: 82.41, notes: [110.00, 196.00, 293.66, 369.99, 440.00] }
+      ],
+      // Gentle syncopated Baião zabumba heartbeat + rolling Minas Gerais arpeggio
+      bassSteps: [1, 0, 0, 0.78, 0, 0, 0.42, 0, 0.88, 0, 0, 0.72, 0, 0, 0.48, 0],
+      compSteps: [0.85, 0, 0.52, 0, 0.68, 0, 0.54, 0, 0.80, 0, 0.52, 0, 0.68, 0, 0.50, 0],
+      arpMode: true,
+      rimClaveA: [0, 0, 0.62, 0, 0, 0, 0.72, 0, 0, 0, 0.62, 0, 0, 0.58, 0, 0],
+      rimClaveB: [0.68, 0, 0, 0.62, 0, 0, 0.74, 0, 0, 0.58, 0, 0, 0.68, 0, 0, 0],
+      shakerSteps: [0.55, 0.24, 0.36, 0.58, 0.42, 0.24, 0.62, 0.28, 0.55, 0.24, 0.36, 0.58, 0.42, 0.24, 0.62, 0.30],
+      melodyBars: [
+        [0, 0, 554.37, 0, 659.25, 0, 0, 0, 587.33, 0, 0, 0, 440.00, 0, 0, 0],
+        [0, 0, 493.88, 0, 0, 0, 587.33, 0, 659.25, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 587.33, 0, 493.88, 0, 0, 0, 440.00, 0, 392.00, 0, 0, 0, 0, 0],
+        [466.16, 0, 0, 0, 440.00, 0, 0, 0, 392.00, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 493.88, 0, 587.33, 0, 0, 0, 659.25, 0, 0, 0, 554.37, 0, 0, 0],
+        [622.25, 0, 0, 0, 587.33, 0, 493.88, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        [554.37, 0, 0, 0, 493.88, 0, 440.00, 0, 0, 0, 554.37, 0, 0, 0, 0, 0],
+        [587.33, 0, 0, 0, 554.37, 0, 0, 0, 440.00, 0, 0, 0, 0, 0, 0, 0]
+      ]
+    },
+    {
+      id: 'samba-astral',
+      phaseNum: 3,
+      bpm: 88,
+      swing: 0.18,
+      lowpassHz: 2120,
+      name: { en: 'Samba Astral', pt: 'Samba Astral' },
+      subtitle: { en: 'Samba-Canção & Choro 8-Bit · 88 BPM', pt: 'Samba-Canção & Choro 8-Bit · 88 BPM' },
+      // Am9 -> Dm9 -> G13 -> Cmaj9 -> Fmaj7(#11) -> Bm7(b5) -> E7(b9) -> Am6/9
+      chords: [
+        { bass: 110.00, fifth: 82.41, notes: [220.00, 261.63, 329.63, 392.00, 493.88] },
+        { bass: 73.42, fifth: 110.00, notes: [146.83, 220.00, 261.63, 329.63, 349.23] },
+        { bass: 98.00, fifth: 146.83, notes: [196.00, 246.94, 329.63, 349.23, 440.00] },
+        { bass: 65.41, fifth: 98.00, notes: [130.81, 196.00, 246.94, 293.66, 329.63] },
+        { bass: 87.31, fifth: 130.81, notes: [174.61, 220.00, 261.63, 329.63, 493.88] },
+        { bass: 61.74, fifth: 87.31, notes: [123.47, 174.61, 220.00, 293.66, 349.23] },
+        { bass: 82.41, fifth: 123.47, notes: [164.81, 207.65, 293.66, 349.23, 493.88] },
+        { bass: 110.00, fifth: 92.50, notes: [220.00, 261.63, 329.63, 369.99, 493.88] }
+      ],
+      // Silky 7-string contrapuntal Samba-Canção bass & damped cavaquinho telecoteco
+      bassSteps: [0.95, 0, 0, 0, 0.48, 0, 0.62, 0, 0.90, 0, 0, 0, 0.52, 0, 0.72, 0],
+      compSteps: [0.80, 0, 0.58, 0.76, 0, 0.64, 0, 0.72, 0, 0.62, 0.78, 0, 0.68, 0, 0.54, 0],
+      arpMode: true,
+      rimClaveA: [0.76, 0, 0.55, 0, 0.68, 0, 0, 0.72, 0, 0.62, 0, 0.68, 0, 0, 0.70, 0],
+      rimClaveB: [0, 0.62, 0, 0.74, 0, 0, 0.72, 0, 0.68, 0, 0.58, 0, 0.74, 0, 0, 0],
+      shakerSteps: [0.58, 0.28, 0.68, 0.32, 0.56, 0.28, 0.68, 0.32, 0.58, 0.28, 0.68, 0.32, 0.56, 0.28, 0.70, 0.34],
+      melodyBars: [
+        [0, 0, 659.25, 0, 587.33, 0, 523.25, 0, 493.88, 0, 0, 0, 440.00, 0, 0, 0],
+        [0, 0, 587.33, 0, 523.25, 0, 440.00, 0, 523.25, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 587.33, 0, 659.25, 0, 587.33, 0, 493.88, 0, 0, 0, 392.00, 0, 0, 0],
+        [523.25, 0, 0, 0, 493.88, 0, 392.00, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 523.25, 0, 587.33, 0, 659.25, 0, 493.88, 0, 0, 0, 0, 0, 0, 0],
+        [587.33, 0, 0, 0, 523.25, 0, 440.00, 0, 349.23, 0, 0, 0, 0, 0, 0, 0],
+        [415.30, 0, 493.88, 0, 587.33, 0, 0, 0, 659.25, 0, 523.25, 0, 493.88, 0, 0, 0],
+        [440.00, 0, 0, 0, 523.25, 0, 493.88, 0, 440.00, 0, 0, 0, 0, 0, 0, 0]
+      ]
+    }
+  ];
+
+  // Rich Brazilian/MPB Phase Color Shade Profiles (3D chiaroscuro, multi-stop gradients & HUD accents)
+  var MANDALA_PHASE_SHADES = {
+    1: {
+      id: 'bossa-sol',
+      phaseNum: 1,
+      name: { en: 'Bossa Sol · Sunlit Amber & Seafoam', pt: 'Bossa Sol · Âmbar Dourado & Mar' },
+      lightAngleRad: -2.28, // Warm afternoon sun from NW
+      discInner: 'rgba(20, 74, 92, 0.94)',
+      discMid: 'rgba(15, 34, 52, 0.94)',
+      discOuter: 'rgba(11, 21, 36, 0.96)',
+      rimPrimary: '#fbbf24',
+      rimSecondary: '#2dd4bf',
+      petalStroke: 'rgba(254, 240, 138, 0.84)',
+      starStroke: '#fde68a',
+      jewelPrimary: '#fbbf24',
+      lavaInnerRgb: [234, 88, 12],
+      lavaMidRgb: [194, 65, 28],
+      lavaOuterRgb: [108, 34, 16],
+      trailFloorInner: 'rgba(22, 78, 99, 0.88)',
+      trailFloorOuter: 'rgba(12, 26, 44, 0.92)',
+      grooveRingColor: 'rgba(251, 191, 36, 0.56)',
+      outerRingColor: 'rgba(253, 224, 71, 0.92)',
+      hubWallRgb: [146, 64, 14],
+      tintRgb: [251, 191, 36],
+      shadowTintRgb: [15, 38, 58],
+      waveSafeStroke: '#5eead4',
+      waveDangerStroke: '#fde047',
+      waveDangerGlow: '#f97316',
+      beaconTopStop: 'rgba(45, 212, 191, 0)',
+      beaconMidStop: 'rgba(251, 191, 36, 0.42)',
+      beaconBaseStop: 'rgba(254, 240, 138, 0.78)'
+    },
+    2: {
+      id: 'mpb-esquina',
+      phaseNum: 2,
+      name: { en: 'MPB Crepúsculo · Minas Ochre & Twilight Violet', pt: 'MPB Crepúsculo · Ocre & Violeta' },
+      lightAngleRad: -1.65, // Golden-rose dusk horizon light
+      discInner: 'rgba(88, 28, 135, 0.92)',
+      discMid: 'rgba(46, 16, 78, 0.94)',
+      discOuter: 'rgba(22, 11, 42, 0.96)',
+      rimPrimary: '#f9a8d4',
+      rimSecondary: '#fbbf24',
+      petalStroke: 'rgba(249, 168, 212, 0.86)',
+      starStroke: '#fbcfe8',
+      jewelPrimary: '#f472b6',
+      lavaInnerRgb: [217, 70, 143],
+      lavaMidRgb: [180, 83, 9],
+      lavaOuterRgb: [76, 29, 115],
+      trailFloorInner: 'rgba(91, 33, 152, 0.88)',
+      trailFloorOuter: 'rgba(26, 13, 48, 0.94)',
+      grooveRingColor: 'rgba(232, 121, 249, 0.54)',
+      outerRingColor: 'rgba(249, 168, 212, 0.92)',
+      hubWallRgb: [109, 40, 135],
+      tintRgb: [232, 121, 249],
+      shadowTintRgb: [36, 14, 64],
+      waveSafeStroke: '#6ee7b7',
+      waveDangerStroke: '#f9a8d4',
+      waveDangerGlow: '#e879f9',
+      beaconTopStop: 'rgba(232, 121, 249, 0)',
+      beaconMidStop: 'rgba(244, 114, 182, 0.45)',
+      beaconBaseStop: 'rgba(254, 240, 138, 0.84)'
+    },
+    3: {
+      id: 'samba-astral',
+      phaseNum: 3,
+      name: { en: 'Tropicália Astral · Nocturnal Jade & Hibiscus', pt: 'Tropicália Astral · Jade & Hibisco' },
+      lightAngleRad: -0.92, // Astral moonlit NE rim light
+      discInner: 'rgba(6, 78, 59, 0.92)',
+      discMid: 'rgba(13, 38, 54, 0.95)',
+      discOuter: 'rgba(6, 15, 28, 0.97)',
+      rimPrimary: '#34d399',
+      rimSecondary: '#38bdf8',
+      petalStroke: 'rgba(110, 231, 183, 0.86)',
+      starStroke: '#a7f3d0',
+      jewelPrimary: '#34d399',
+      lavaInnerRgb: [225, 29, 116],
+      lavaMidRgb: [136, 19, 88],
+      lavaOuterRgb: [17, 24, 58],
+      trailFloorInner: 'rgba(6, 95, 70, 0.88)',
+      trailFloorOuter: 'rgba(7, 18, 34, 0.95)',
+      grooveRingColor: 'rgba(52, 211, 153, 0.56)',
+      outerRingColor: 'rgba(110, 231, 183, 0.94)',
+      hubWallRgb: [15, 82, 74],
+      tintRgb: [52, 211, 153],
+      shadowTintRgb: [7, 24, 38],
+      waveSafeStroke: '#6ee7b7',
+      waveDangerStroke: '#fda4af',
+      waveDangerGlow: '#f43f5e',
+      beaconTopStop: 'rgba(56, 189, 248, 0)',
+      beaconMidStop: 'rgba(52, 211, 153, 0.46)',
+      beaconBaseStop: 'rgba(254, 240, 138, 0.86)'
+    }
+  };
+
+  function getMandalaPhaseShade(phaseNum) {
+    var p = Math.max(1, Math.min(3, Math.floor(Number(phaseNum) || 1)));
+    return MANDALA_PHASE_SHADES[p] || MANDALA_PHASE_SHADES[1];
+  }
+
+  function resolveChillBgmStyle(stylePref, context) {
+    var ctxObj = context && typeof context === 'object' ? context : {};
+    if (stylePref === 'bossa-sol' || stylePref === 'mpb-esquina' || stylePref === 'samba-astral') {
+      return MPB_8BIT_STYLES.find(function (s) { return s.id === stylePref; }) || MPB_8BIT_STYLES[0];
+    }
+    if (Number.isFinite(Number(ctxObj.phaseNum)) && Number(ctxObj.phaseNum) >= 1) {
+      var p = Math.max(1, Math.min(3, Math.floor(Number(ctxObj.phaseNum))));
+      return MPB_8BIT_STYLES[p - 1] || MPB_8BIT_STYLES[0];
+    }
+    var hr = Number.isFinite(Number(ctxObj.sunHour)) ? Number(ctxObj.sunHour) : 10.5;
+    var sunsetHr = Number.isFinite(Number(ctxObj.sunsetHour)) ? Number(ctxObj.sunsetHour) : 19.45;
+    if (isSunsetHour(hr, sunsetHr)) return MPB_8BIT_STYLES[1];
+    if (isNightHour(hr)) return MPB_8BIT_STYLES[2];
+    return MPB_8BIT_STYLES[0];
+  }
+
+  // Computes directional 3D chiaroscuro facet shade + phase-harmonized top/rim shades for extruded 3D Mandala islands
+  function computePhaseIslandShades(baseItem, phaseNum, facetIdx, facetCount, beatPulse, isTarget) {
+    var shade = getMandalaPhaseShade(phaseNum);
+    var pulse = Math.max(0, Math.min(1, Number(beatPulse) || 0));
+    var br = Number.isFinite(Number(baseItem && baseItem.r)) ? Number(baseItem.r) : 245;
+    var bg = Number.isFinite(Number(baseItem && baseItem.g)) ? Number(baseItem.g) : 158;
+    var bb = Number.isFinite(Number(baseItem && baseItem.b)) ? Number(baseItem.b) : 11;
+    // Harmonize base mandala chroma subtly (22%) toward the active phase's Brazilian mood tint
+    var tr0 = Math.round(br * 0.78 + shade.tintRgb[0] * 0.22 + pulse * 10);
+    var tg0 = Math.round(bg * 0.78 + shade.tintRgb[1] * 0.22 + pulse * 8);
+    var tb0 = Math.round(bb * 0.78 + shade.tintRgb[2] * 0.22 + pulse * 10);
+    var clamp255 = function (v) { return Math.max(0, Math.min(255, Math.round(v))); };
+    var topR = clamp255(tr0), topG = clamp255(tg0), topB = clamp255(tb0);
+
+    var n = Math.max(3, Math.floor(Number(facetCount) || 10));
+    var fi = ((Math.floor(Number(facetIdx) || 0) % n) + n) % n;
+    var facetAngle = ((fi + 0.5) / n) * Math.PI * 2;
+    var lambert = 0.5 + 0.5 * Math.cos(facetAngle - shade.lightAngleRad); // 0 (deep shadow) .. 1 (sunlit crest)
+    var lit = Math.pow(lambert, 1.15);
+
+    var fR, fG, fB, fAlpha;
+    if (isTarget) {
+      // Glowing phase-accented golden-aurora target cylinder facets with real 3D curvature!
+      fR = clamp255(168 + 86 * lit + pulse * 10);
+      fG = clamp255(124 + 112 * lit + pulse * 10);
+      fB = clamp255(68 + 88 * lit + shade.tintRgb[2] * 0.16);
+      fAlpha = (0.86 + 0.12 * lit).toFixed(2);
+    } else {
+      fR = clamp255(shade.shadowTintRgb[0] * (1 - lit * 0.72) + topR * (0.28 + 0.64 * lit));
+      fG = clamp255(shade.shadowTintRgb[1] * (1 - lit * 0.72) + topG * (0.28 + 0.64 * lit));
+      fB = clamp255(shade.shadowTintRgb[2] * (1 - lit * 0.72) + topB * (0.28 + 0.64 * lit));
+      fAlpha = (0.80 + 0.14 * lit).toFixed(2);
+    }
+    var hiR = clamp255(topR + 46), hiG = clamp255(topG + 44), hiB = clamp255(topB + 46);
+    return {
+      facetColor: 'rgba(' + fR + ',' + fG + ',' + fB + ',' + fAlpha + ')',
+      topColor: 'rgb(' + topR + ',' + topG + ',' + topB + ')',
+      topHighlightColor: 'rgb(' + hiR + ',' + hiG + ',' + hiB + ')',
+      rimColor: isTarget ? '#fef08a' : ('rgba(' + hiR + ',' + hiG + ',' + hiB + ',0.84)'),
+      lambert: Math.round(lambert * 1000) / 1000
+    };
+  }
+
   function createToyAudio() {
     var ctx = null;
     var masterGain = null;
+    var bgmBusGain = null;
+    var bgmWarmFilter = null;
+    var ganzaNoiseBuf = null;
     var enabled = true;
     var unlocked = false;
+    var chillBgmPlaying = false;
+    var chillBgmStyleId = 'bossa-sol';
+    var chillBgmVolume = 0.23;
+    var chillBgmStep = 0;
+    var chillBgmNextNoteSec = 0;
+    var chillBgmTimer = null;
+    var chillBgmStartedAtMs = 0;
 
     function buildGraph() {
       var AudioCtor = window.AudioContext || window.webkitAudioContext;
@@ -2164,6 +2474,17 @@
         } else {
           masterGain.connect(ctx.destination);
         }
+        bgmBusGain = ctx.createGain();
+        bgmBusGain.gain.value = chillBgmVolume;
+        if (typeof ctx.createBiquadFilter === 'function') {
+          bgmWarmFilter = ctx.createBiquadFilter();
+          bgmWarmFilter.type = 'lowpass';
+          bgmWarmFilter.frequency.value = 1920;
+          bgmWarmFilter.Q.value = 0.65;
+          bgmWarmFilter.connect(bgmBusGain);
+        }
+        bgmBusGain.connect(masterGain);
+        ganzaNoiseBuf = null;
         unlocked = false;
       }
       if (!unlocked) {
@@ -2177,6 +2498,296 @@
         } catch (_) {}
       }
       return ctx;
+    }
+
+    function ensureGanzaNoiseBuffer(c) {
+      if (ganzaNoiseBuf) return ganzaNoiseBuf;
+      try {
+        var sr = c.sampleRate || 44100;
+        var len = Math.floor(sr * 0.08);
+        var buf = c.createBuffer(1, len, sr);
+        var ch = buf.getChannelData(0);
+        // Deterministic 8-bit LFSR-flavored soft shaker noise (zero Math.random jitter needed)
+        var lfsr = 0x5a3c;
+        for (var i = 0; i < len; i++) {
+          var bit = ((lfsr >> 0) ^ (lfsr >> 2) ^ (lfsr >> 3) ^ (lfsr >> 5)) & 1;
+          lfsr = (lfsr >> 1) | (bit << 15);
+          ch[i] = ((lfsr & 1) ? 0.55 : -0.55) * (1 - i / len);
+        }
+        ganzaNoiseBuf = buf;
+      } catch (_) {}
+      return ganzaNoiseBuf;
+    }
+
+    function getActiveChillStyleObj() {
+      return MPB_8BIT_STYLES.find(function (s) { return s.id === chillBgmStyleId; }) || MPB_8BIT_STYLES[0];
+    }
+
+    function schedule8BitSurdoBass(c, out, freq, when, vel) {
+      var osc = c.createOscillator();
+      var g = c.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq * 1.09, when);
+      osc.frequency.exponentialRampToValueAtTime(freq, when + 0.032);
+      var peak = 0.24 * Math.max(0.15, vel);
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.linearRampToValueAtTime(peak, when + 0.010);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + 0.36);
+      osc.connect(g);
+      g.connect(out);
+      osc.start(when);
+      osc.stop(when + 0.39);
+    }
+
+    function schedule8BitNylonPluck(c, out, freq, when, durSec, vel) {
+      var sq = c.createOscillator();
+      var tri = c.createOscillator();
+      var sqMix = c.createGain();
+      var triMix = c.createGain();
+      var env = c.createGain();
+      sq.type = 'square';
+      tri.type = 'triangle';
+      sq.frequency.setValueAtTime(freq, when);
+      tri.frequency.setValueAtTime(freq, when);
+      sqMix.gain.value = 0.28;
+      triMix.gain.value = 0.72;
+      var peak = 0.082 * Math.max(0.15, vel);
+      env.gain.setValueAtTime(0.0001, when);
+      env.gain.linearRampToValueAtTime(peak, when + 0.009);
+      env.gain.exponentialRampToValueAtTime(0.0001, when + durSec);
+      sq.connect(sqMix);
+      tri.connect(triMix);
+      if (typeof c.createBiquadFilter === 'function') {
+        var lp = c.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(1750, when);
+        lp.frequency.exponentialRampToValueAtTime(620, when + durSec);
+        sqMix.connect(lp);
+        triMix.connect(lp);
+        lp.connect(env);
+      } else {
+        sqMix.connect(env);
+        triMix.connect(env);
+      }
+      env.connect(out);
+      sq.start(when);
+      tri.start(when);
+      sq.stop(when + durSec + 0.03);
+      tri.stop(when + durSec + 0.03);
+    }
+
+    function schedule8BitRimOrAgogo(c, out, styleId, stepIdx, when, vel) {
+      var osc = c.createOscillator();
+      var g = c.createGain();
+      var isAgogo = styleId === 'mpb-esquina';
+      osc.type = isAgogo ? 'triangle' : 'square';
+      var baseF = isAgogo ? ((stepIdx % 4 === 0) ? 784 : 1046.5) : ((stepIdx % 6 === 0) ? 610 : 495);
+      osc.frequency.setValueAtTime(baseF, when);
+      osc.frequency.exponentialRampToValueAtTime(baseF * (isAgogo ? 0.99 : 0.72), when + 0.045);
+      var dur = isAgogo ? 0.11 : 0.048;
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.linearRampToValueAtTime((isAgogo ? 0.055 : 0.036) * vel, when + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      osc.connect(g);
+      g.connect(out);
+      osc.start(when);
+      osc.stop(when + dur + 0.02);
+    }
+
+    function schedule8BitGanza(c, out, when, vel) {
+      var buf = ensureGanzaNoiseBuffer(c);
+      if (!buf) return;
+      var src = c.createBufferSource();
+      var g = c.createGain();
+      src.buffer = buf;
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.linearRampToValueAtTime(0.024 * vel, when + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + 0.048);
+      if (typeof c.createBiquadFilter === 'function') {
+        var bp = c.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 3900;
+        bp.Q.value = 1.4;
+        src.connect(bp);
+        bp.connect(g);
+      } else {
+        src.connect(g);
+      }
+      g.connect(out);
+      src.start(when);
+      src.stop(when + 0.06);
+    }
+
+    function schedule8BitFluteLead(c, out, freq, when, durSec) {
+      var osc = c.createOscillator();
+      var sub = c.createOscillator();
+      var lfo = c.createOscillator();
+      var lfoGain = c.createGain();
+      var g = c.createGain();
+      osc.type = 'square';
+      sub.type = 'sine';
+      osc.frequency.setValueAtTime(freq, when);
+      sub.frequency.setValueAtTime(freq, when);
+      lfo.type = 'sine';
+      lfo.frequency.setValueAtTime(5.1, when);
+      lfoGain.gain.setValueAtTime(2.8, when);
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.frequency);
+      lfoGain.connect(sub.frequency);
+      var sqG = c.createGain();
+      var sinG = c.createGain();
+      sqG.gain.value = 0.25;
+      sinG.gain.value = 0.75;
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.linearRampToValueAtTime(0.062, when + 0.032);
+      g.gain.setValueAtTime(0.052, when + durSec * 0.55);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + durSec);
+      osc.connect(sqG);
+      sub.connect(sinG);
+      sqG.connect(g);
+      sinG.connect(g);
+      g.connect(out);
+      lfo.start(when);
+      osc.start(when);
+      sub.start(when);
+      lfo.stop(when + durSec + 0.04);
+      osc.stop(when + durSec + 0.04);
+      sub.stop(when + durSec + 0.04);
+    }
+
+    function scheduleChillBgmStep(c, absStep, when) {
+      var st = getActiveChillStyleObj();
+      var out = bgmWarmFilter || bgmBusGain || masterGain || c.destination;
+      if (bgmWarmFilter && bgmWarmFilter.frequency) {
+        bgmWarmFilter.frequency.setTargetAtTime(st.lowpassHz || 1920, when, 0.12);
+      }
+      var stepInBar = absStep % 16;
+      var barIdx = Math.floor(absStep / 16);
+      var chord = st.chords[barIdx % st.chords.length];
+      var stepDur = (60 / st.bpm) / 4;
+      var swingDelay = (stepInBar % 2 === 1) ? stepDur * (st.swing || 0.14) : 0;
+      var t = when + swingDelay;
+
+      // 1) NES Triangle Surdo / Zabumba / 7-String Bass
+      var bVel = st.bassSteps[stepInBar] || 0;
+      if (bVel > 0) {
+        var useFifth = (stepInBar >= 6 && stepInBar !== 8) || (barIdx % 2 === 1 && stepInBar === 8);
+        schedule8BitSurdoBass(c, out, useFifth ? chord.fifth : chord.bass, t, bVel);
+      }
+
+      // 2) Warm 8-Bit Nylon Violão / Rhodes / Cavaquinho Comping
+      var cVel = st.compSteps[stepInBar] || 0;
+      if (cVel > 0) {
+        if (st.arpMode && stepInBar % 4 !== 0) {
+          var arpNote = chord.notes[(stepInBar + barIdx) % chord.notes.length];
+          schedule8BitNylonPluck(c, out, arpNote, t, stepDur * 2.8, cVel * 0.85);
+        } else {
+          for (var ni = 0; ni < Math.min(4, chord.notes.length); ni++) {
+            schedule8BitNylonPluck(c, out, chord.notes[ni], t + ni * 0.013, stepDur * 3.4, cVel * (ni === 3 ? 0.95 : 0.78));
+          }
+        }
+      }
+
+      // 3) Soft 8-Bit Brazilian Tamborim Clave / Agogô & Whisper Ganzá
+      var claveArr = (barIdx % 2 === 0) ? st.rimClaveA : st.rimClaveB;
+      var rVel = claveArr[stepInBar] || 0;
+      if (rVel > 0) {
+        schedule8BitRimOrAgogo(c, out, st.id, stepInBar, t, rVel);
+      }
+      var sVel = st.shakerSteps[stepInBar] || 0;
+      if (sVel > 0) {
+        schedule8BitGanza(c, out, t, sVel);
+      }
+
+      // 4) Dreamy Lyrical MPB 8-Bit Flute Lead
+      var melBar = st.melodyBars[barIdx % st.melodyBars.length];
+      var melHz = melBar ? (melBar[stepInBar] || 0) : 0;
+      if (melHz > 0) {
+        schedule8BitFluteLead(c, out, melHz, t, stepDur * 3.8);
+      }
+    }
+
+    function tickChillBgmScheduler() {
+      if (!chillBgmPlaying || !enabled || typeof window === 'undefined') return;
+      var c = ensureContext();
+      if (!c) return;
+      var st = getActiveChillStyleObj();
+      var stepDur = (60 / st.bpm) / 4;
+      if (chillBgmNextNoteSec < c.currentTime - 0.12) {
+        chillBgmNextNoteSec = c.currentTime + 0.04;
+      }
+      while (chillBgmNextNoteSec < c.currentTime + 0.24) {
+        scheduleChillBgmStep(c, chillBgmStep, chillBgmNextNoteSec);
+        chillBgmNextNoteSec += stepDur;
+        chillBgmStep += 1;
+      }
+    }
+
+    function startChillBgm(styleOrPhase) {
+      if (styleOrPhase !== undefined && styleOrPhase !== null) {
+        if (typeof styleOrPhase === 'number' || /^[123]$/.test(String(styleOrPhase))) {
+          chillBgmStyleId = resolveChillBgmStyle('auto', { phaseNum: Number(styleOrPhase) }).id;
+        } else {
+          chillBgmStyleId = resolveChillBgmStyle(String(styleOrPhase), {}).id;
+        }
+      }
+      if (!enabled) return false;
+      var wasPlaying = chillBgmPlaying;
+      chillBgmPlaying = true;
+      if (!wasPlaying) {
+        chillBgmStartedAtMs = Date.now();
+        chillBgmStep = 0;
+      }
+      if (typeof window !== 'undefined') {
+        withReadyContext(function (c) {
+          if (bgmBusGain) {
+            bgmBusGain.gain.setTargetAtTime(chillBgmVolume, c.currentTime, 0.14);
+          }
+          if (!wasPlaying) {
+            chillBgmNextNoteSec = c.currentTime + 0.05;
+          }
+          tickChillBgmScheduler();
+        });
+        if (!chillBgmTimer) {
+          chillBgmTimer = window.setInterval(tickChillBgmScheduler, 85);
+        }
+      }
+      return true;
+    }
+
+    function stopChillBgm() {
+      chillBgmPlaying = false;
+      if (chillBgmTimer && typeof window !== 'undefined') {
+        window.clearInterval(chillBgmTimer);
+      }
+      chillBgmTimer = null;
+      if (ctx && bgmBusGain) {
+        try { bgmBusGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.16); } catch (_) {}
+      }
+      return false;
+    }
+
+    function setChillBgmPhase(phaseNum) {
+      var target = resolveChillBgmStyle('auto', { phaseNum: Number(phaseNum) || 1 });
+      chillBgmStyleId = target.id;
+      return chillBgmStyleId;
+    }
+
+    function cycleChillBgmStyle() {
+      var idx = MPB_8BIT_STYLES.findIndex(function (s) { return s.id === chillBgmStyleId; });
+      var next = MPB_8BIT_STYLES[(idx + 1) % MPB_8BIT_STYLES.length];
+      chillBgmStyleId = next.id;
+      if (chillBgmPlaying) tickChillBgmScheduler();
+      return chillBgmStyleId;
+    }
+
+    function getChillBeatPulse(nowMs) {
+      if (!chillBgmPlaying || !enabled) return 0;
+      var st = getActiveChillStyleObj();
+      var tMs = Math.max(0, (Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now()) - (chillBgmStartedAtMs || 0));
+      var beatPeriodMs = 60000 / st.bpm;
+      var phase = (tMs % beatPeriodMs) / beatPeriodMs;
+      return Math.round(Math.pow(0.5 + 0.5 * Math.cos(phase * Math.PI * 2), 1.6) * 1000) / 1000;
     }
 
     function withReadyContext(fn) {
@@ -2421,7 +3032,10 @@
     }
 
     return {
-      setEnabled: function (flag) { enabled = Boolean(flag); },
+      setEnabled: function (flag) {
+        enabled = Boolean(flag);
+        if (!enabled && chillBgmPlaying) stopChillBgm();
+      },
       isEnabled: function () { return enabled; },
       playMorph: playMorph,
       playJump: playJump,
@@ -2432,7 +3046,29 @@
       playFanfare: playFanfare,
       playMayaYip: playMayaYip,
       playMayaBark: playMayaBark,
-      playDanceBeatStep: playDanceBeatStep
+      playDanceBeatStep: playDanceBeatStep,
+      startChillBgm: startChillBgm,
+      stopChillBgm: stopChillBgm,
+      toggleChillBgm: function (styleOrPhase) {
+        if (chillBgmPlaying) return stopChillBgm();
+        return startChillBgm(styleOrPhase);
+      },
+      setChillBgmPhase: setChillBgmPhase,
+      setChillBgmStyle: function (styleId) {
+        chillBgmStyleId = resolveChillBgmStyle(styleId, {}).id;
+        return chillBgmStyleId;
+      },
+      cycleChillBgmStyle: cycleChillBgmStyle,
+      setChillBgmVolume: function (vol) {
+        chillBgmVolume = Math.max(0, Math.min(0.6, Number(vol) || 0));
+        if (ctx && bgmBusGain && chillBgmPlaying) {
+          try { bgmBusGain.gain.setTargetAtTime(chillBgmVolume, ctx.currentTime, 0.1); } catch (_) {}
+        }
+        return chillBgmVolume;
+      },
+      isChillBgmPlaying: function () { return chillBgmPlaying; },
+      getChillBgmStyle: function () { return chillBgmStyleId; },
+      getChillBeatPulse: getChillBeatPulse
     };
   }
 
@@ -7794,11 +8430,17 @@
     var m3dStrip = el('div', { className: 'pg-m3d-strip', role: 'list', 'aria-label': tr('mandalaTitle') });
     var m3dCtrlRow = el('div', { className: 'pg-m3d-ctrl-row' });
     var m3dJumpBtn = el('button', { type: 'button', className: 'pg-primary-cta pg-m3d-jump-btn' }, '');
+    var m3dMusicRow = el('div', { className: 'pg-m3d-music-row' });
+    var m3dMusicBtn = el('button', { type: 'button', className: 'pg-pill pg-m3d-music-btn', 'aria-pressed': String(state.chillBgmArenaEnabled !== false) }, '');
+    var m3dMusicNextBtn = el('button', { type: 'button', className: 'pg-pill pg-m3d-music-next-btn', 'aria-label': tr('chillBgmCycleLabel'), title: tr('chillBgmCycleLabel') }, '♫↻');
+    m3dMusicRow.appendChild(m3dMusicBtn);
+    m3dMusicRow.appendChild(m3dMusicNextBtn);
     var m3dAutoBtn = el('button', { type: 'button', className: 'pg-pill', 'aria-pressed': 'true', hidden: true }, '');
     var m3dModeBtn = el('button', { type: 'button', className: 'pg-pill', hidden: true }, '');
     var m3dCamBtn = el('button', { type: 'button', className: 'pg-pill' }, '');
     var m3dExitBtn = el('button', { type: 'button', className: 'pg-pill pg-pill-exit' }, '');
     m3dCtrlRow.appendChild(m3dJumpBtn);
+    m3dCtrlRow.appendChild(m3dMusicRow);
     m3dCtrlRow.appendChild(m3dCamBtn);
     m3dCtrlRow.appendChild(m3dExitBtn);
     mandala3dDock.appendChild(m3dPreviewHeader);
@@ -8014,40 +8656,52 @@
     }
 
     // Crisp Infinite-Resolution Procedural Sacred-Geometry 3D Mandala Projector (ZERO blurry stretched mini PNGs!)
-    // Generates distinct sculpted lotus/star/filigree archetypes driven by each Mandala's real harmonic color palette!
-    function drawWarpedMandalaDisc(ctx, centerPt, getRingPt, angleOffsetRad, radiusScale, alpha) {
+    // Generates distinct sculpted lotus/star/filigree archetypes harmonized with each Phase's Brazilian mood shades!
+    function drawWarpedMandalaDisc(ctx, centerPt, getRingPt, angleOffsetRad, radiusScale, alpha, phaseNum, beatPulse) {
       if (!centerPt) return;
+      var shade = getMandalaPhaseShade(phaseNum || 1);
+      var pulse = Math.max(0, Math.min(1, Number(beatPulse) || 0));
       var mIdx = Math.max(0, MANDALA_GALLERY.indexOf(selectedMandalaFile));
       var petals = [16, 12, 20, 24, 16, 18, 24, 12, 16, 20, 24, 16][mIdx % 12];
       var starSkip = [2, 3, 2, 4, 3, 2, 3, 4, 2, 3, 4, 3][mIdx % 12];
       ctx.save();
       ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
 
-      // 1) Deep Velvet Indigo Sacred Backing Disc + Golden Beaded Rim
+      // 1) Multi-Stop Phase-Graded Velvet Backing Disc + Dual Luminous Filigree Rim
       var rimPts = [];
+      var maxScreenR = 40;
       for (var ri = 0; ri < 36; ri++) {
         var ra = (ri / 36) * Math.PI * 2;
         var rp = getRingPt(ra, radiusScale);
-        if (rp) rimPts.push(rp);
+        if (rp) {
+          rimPts.push(rp);
+          var dScreen = Math.hypot(rp.x - centerPt.x, rp.y - centerPt.y);
+          if (dScreen > maxScreenR) maxScreenR = dScreen;
+        }
       }
       if (rimPts.length >= 12) {
         ctx.beginPath();
         ctx.moveTo(rimPts[0].x, rimPts[0].y);
         for (var rj = 1; rj < rimPts.length; rj++) ctx.lineTo(rimPts[rj].x, rimPts[rj].y);
         ctx.closePath();
-        ctx.fillStyle = 'rgba(13, 18, 36, 0.92)';
+        var discGrad = ctx.createRadialGradient(centerPt.x, centerPt.y, maxScreenR * 0.06, centerPt.x, centerPt.y, maxScreenR);
+        discGrad.addColorStop(0, shade.discInner);
+        discGrad.addColorStop(0.56, shade.discMid);
+        discGrad.addColorStop(1, shade.discOuter);
+        ctx.fillStyle = discGrad;
         ctx.fill();
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 3.2;
+        ctx.strokeStyle = shade.rimPrimary;
+        ctx.lineWidth = 3.2 + pulse * 0.9;
         ctx.stroke();
       }
 
-      // 2) Outer Sculpted Pointed Lotus Petals Ring (0.52 -> 0.96 R)
+      // 2) Outer Sculpted Pointed Lotus Petals Ring (0.52 -> 0.96 R) tinted smoothly by Phase palette
       for (var p = 0; p < petals; p++) {
         var a0 = (p / petals) * Math.PI * 2 + angleOffsetRad;
         var a1 = ((p + 1) / petals) * Math.PI * 2 + angleOffsetRad;
         var aMid = (a0 + a1) * 0.5;
         var palOut = mandalaPalette[p % mandalaPalette.length];
+        var pShades = computePhaseIslandShades(palOut, phaseNum || 1, p, petals, pulse, false);
         var b0 = getRingPt(a0, radiusScale * 0.52);
         var b1 = getRingPt(a1, radiusScale * 0.52);
         var sh0 = getRingPt(a0 + (a1 - a0) * 0.18, radiusScale * 0.78);
@@ -8061,10 +8715,10 @@
         ctx.lineTo(sh1.x, sh1.y);
         ctx.lineTo(b1.x, b1.y);
         ctx.closePath();
-        ctx.fillStyle = palOut.outerColor || palOut.color;
+        ctx.fillStyle = pShades.topColor;
         ctx.fill();
-        ctx.strokeStyle = 'rgba(254, 240, 138, 0.78)';
-        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = shade.petalStroke;
+        ctx.lineWidth = 1.45;
         ctx.stroke();
       }
 
@@ -8074,6 +8728,7 @@
         var sa1 = (((s + starSkip) % petals) / petals) * Math.PI * 2 + angleOffsetRad;
         var saMid = (sa0 + sa1) * 0.5;
         var palMid = mandalaPalette[(s + 2) % mandalaPalette.length];
+        var sShades = computePhaseIslandShades(palMid, phaseNum || 1, s, petals, pulse, false);
         var c0 = getRingPt(sa0, radiusScale * 0.30);
         var c1 = getRingPt(sa0 + (Math.PI * 2) / petals, radiusScale * 0.30);
         var sTip = getRingPt(saMid, radiusScale * 0.62);
@@ -8083,10 +8738,10 @@
         ctx.lineTo(sTip.x, sTip.y);
         ctx.lineTo(c1.x, c1.y);
         ctx.closePath();
-        ctx.fillStyle = palMid.color;
+        ctx.fillStyle = sShades.topHighlightColor;
         ctx.fill();
-        ctx.strokeStyle = '#fef08a';
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = shade.starStroke;
+        ctx.lineWidth = 1.25;
         ctx.stroke();
       }
 
@@ -8106,7 +8761,7 @@
         ctx.lineTo(iTip.x, iTip.y);
         ctx.lineTo(ic1.x, ic1.y);
         ctx.closePath();
-        ctx.fillStyle = (c % 2 === 0) ? '#fbbf24' : (palIn.innerColor || palIn.color);
+        ctx.fillStyle = (c % 2 === 0) ? shade.jewelPrimary : (palIn.innerColor || palIn.color);
         ctx.fill();
       }
       ctx.restore();
@@ -8187,22 +8842,71 @@
       m3dJumpBtn.appendChild(document.createTextNode(' ' + labelText));
     }
 
+    function emitChillBgmChange() {
+      if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+        try {
+          window.dispatchEvent(new CustomEvent('paraiso:chill-bgm-state', {
+            detail: {
+              playing: toyAudio.isChillBgmPlaying(),
+              lotEnabled: Boolean(state.chillBgmLotEnabled),
+              arenaEnabled: state.chillBgmArenaEnabled !== false,
+              stylePref: state.chillBgmStylePref || 'auto',
+              activeStyle: toyAudio.getChillBgmStyle()
+            }
+          }));
+        } catch (_) {}
+      }
+    }
+
+    function syncChillBgmPlayback() {
+      if (!state.soundEnabled) {
+        toyAudio.stopChillBgm();
+        root.removeAttribute('data-chill-style');
+        emitChillBgmChange();
+        return;
+      }
+      var shouldPlay = mandala3dActive ? (state.chillBgmArenaEnabled !== false) : Boolean(state.chillBgmLotEnabled);
+      if (!shouldPlay) {
+        toyAudio.stopChillBgm();
+        root.removeAttribute('data-chill-style');
+        emitChillBgmChange();
+        return;
+      }
+      var phaseCtx = mandala3dActive
+        ? { phaseNum: Math.min(3, (mandala3dState && mandala3dState.round) || 1) }
+        : { sunHour: getSunHour(), sunsetHour: getSunsetHour() };
+      var chosen = resolveChillBgmStyle(state.chillBgmStylePref || 'auto', phaseCtx);
+      toyAudio.startChillBgm(chosen.id);
+      root.setAttribute('data-chill-style', chosen.id);
+      emitChillBgmChange();
+    }
+
     function syncMandala3dHud() {
       if (!mandala3dActive || !mandala3dState) return;
       var s = mandala3dState;
       var isPt = state.lang === 'pt';
       var isSurv = s.mode === 'survival';
       var phaseNum = Math.min(3, s.round || 1);
-      var phaseNamePt = phaseNum === 1 ? 'Fase 1 · Degraus & Chão é Lava' : (phaseNum === 2 ? 'Fase 2 · Cilindros & Bônus de Tempo' : 'Fase 3 · Laser & Parkour Mestre');
-      var phaseNameEn = phaseNum === 1 ? 'Phase 1 · 3D Steps & Floor is Lava' : (phaseNum === 2 ? 'Phase 2 · Speed-Bonus Cylinders' : 'Phase 3 · Master Laser Parkour');
+      var shade = getMandalaPhaseShade(phaseNum);
+      mandala3dHud.setAttribute('data-phase', String(phaseNum));
+      mandala3dDock.setAttribute('data-phase', String(phaseNum));
+      mandala3dGameOver.setAttribute('data-phase', String(phaseNum));
+      var phaseNamePt = phaseNum === 1 ? 'Fase 1 · Bossa Sol · Degraus & Lava' : (phaseNum === 2 ? 'Fase 2 · Crepúsculo MPB · Cilindros' : 'Fase 3 · Tropicália Astral · Parkour');
+      var phaseNameEn = phaseNum === 1 ? 'Phase 1 · Bossa Sol · 3D Steps & Lava' : (phaseNum === 2 ? 'Phase 2 · MPB Twilight · Cylinders' : 'Phase 3 · Astral Tropicalia · Parkour');
       m3dModeBadge.textContent = '🌀 ' + (isPt ? phaseNamePt : phaseNameEn);
       m3dModeBadge.classList.toggle('is-trail', !isSurv);
       if (m3dPhaseTitle) m3dPhaseTitle.textContent = (isPt ? 'Fase ' : 'Phase ') + phaseNum + ' / 3';
       if (m3dPhaseSub) {
-        m3dPhaseSub.textContent = phaseNum === 1
-          ? (isPt ? 'Suba nos degraus 3D!' : 'Stay on 3D steps!')
-          : (phaseNum === 2 ? (isPt ? 'Alcance rápido = +Bônus!' : 'Reach fast = +Bonus!') : (isPt ? 'Onda Laser Paganini!' : 'Paganini Laser Wave!'));
+        m3dPhaseSub.textContent = shade.name[isPt ? 'pt' : 'en'];
       }
+      var curStyle = resolveChillBgmStyle(state.chillBgmStylePref || 'auto', { phaseNum: phaseNum });
+      var musicOn = state.soundEnabled && state.chillBgmArenaEnabled !== false;
+      m3dMusicBtn.setAttribute('aria-pressed', String(musicOn));
+      m3dMusicBtn.textContent = (musicOn ? '🎵 ' : '🔇 ') + (musicOn
+        ? tr('chillBgmToggleOn', { style: curStyle.name[isPt ? 'pt' : 'en'] })
+        : tr('chillBgmToggleOff'));
+      m3dMusicNextBtn.setAttribute('aria-label', tr('chillBgmCycleLabel'));
+      m3dMusicNextBtn.title = tr('chillBgmCycleLabel') + ' (' + curStyle.subtitle[isPt ? 'pt' : 'en'] + ')';
       m3dRoundEl.textContent = tr('mandala3dRound', { n: s.round });
       m3dScoreEl.textContent = tr('mandala3dScore', { score: s.score });
       m3dBestEl.textContent = tr('mandala3dBest', { best: s.bestScore });
@@ -8331,6 +9035,7 @@
         toyAudio.playTone(mandalaPalette[2].hz, 0.25, 0.14, 'triangle', 0.10);
         toyAudio.playTone(mandalaPalette[4].hz, 0.32, 0.16, 'triangle', 0.20);
       }
+      syncChillBgmPlayback();
       syncMandala3dHud();
       syncStaticLabels();
       startWorldOverlayLoop();
@@ -8351,6 +9056,7 @@
       mandala3dHud.hidden = true;
       mandala3dDock.hidden = true;
       mandala3dGameOver.hidden = true;
+      syncChillBgmPlayback();
       wallPortalCooldownUntil = Date.now() + 2600;
       clearMandala3dCanvas();
       if (mandala3dState && mandala3dState.bestScore > (state.mandalaBestScore || 0)) {
@@ -8384,6 +9090,32 @@
     portalSpinBtn.addEventListener('click', spinWallMandala);
     portalEnterBtn.addEventListener('click', function () { openMandala3dArena('survival', true); });
     m3dJumpBtn.addEventListener('click', function () { performJump(); });
+    m3dMusicBtn.addEventListener('click', function () {
+      var nextOn = !(state.soundEnabled && state.chillBgmArenaEnabled !== false);
+      state = Object.assign({}, state, {
+        soundEnabled: nextOn ? true : state.soundEnabled,
+        chillBgmArenaEnabled: nextOn
+      });
+      toyAudio.setEnabled(state.soundEnabled);
+      persist();
+      syncChillBgmPlayback();
+      syncMandala3dHud();
+      syncStaticLabels();
+    });
+    m3dMusicNextBtn.addEventListener('click', function () {
+      var order = ['auto', 'bossa-sol', 'mpb-esquina', 'samba-astral'];
+      var cur = state.chillBgmStylePref || 'auto';
+      var nextPref = cur === 'auto' ? toyAudio.cycleChillBgmStyle() : order[(order.indexOf(cur) + 1) % order.length];
+      state = Object.assign({}, state, {
+        soundEnabled: true,
+        chillBgmArenaEnabled: true,
+        chillBgmStylePref: nextPref
+      });
+      toyAudio.setEnabled(true);
+      persist();
+      syncChillBgmPlayback();
+      syncMandala3dHud();
+    });
     m3dAutoBtn.addEventListener('click', function () {
       if (!mandala3dState) return;
       mandala3dState.autoAlternate = !mandala3dState.autoAlternate;
@@ -8605,10 +9337,12 @@
             populateMandalaStrip(portalStrip);
             populateMandalaStrip(m3dStrip);
           }
-          mandala3dRipples.push({ x: MANDALA_ARENA.x, z: MANDALA_ARENA.z, r: 0.3, maxR: MANDALA_ARENA.radiusM + 1.4, life: 0.95, maxLife: 0.95, color: '#34d399' });
+          var nextShade = getMandalaPhaseShade(Math.min(3, ev.round));
+          syncChillBgmPlayback();
+          mandala3dRipples.push({ x: MANDALA_ARENA.x, z: MANDALA_ARENA.z, r: 0.3, maxR: MANDALA_ARENA.radiusM + 1.4, life: 0.95, maxLife: 0.95, color: nextShade.rimPrimary });
           showShortMayaToast(state.lang === 'pt'
-            ? ('🎉 Fase ' + Math.min(3, ev.round) + ' desbloqueada! Novas mandalas liberadas!')
-            : ('🎉 Phase ' + Math.min(3, ev.round) + ' unlocked! New mandalas available!'));
+            ? ('🎉 Fase ' + Math.min(3, ev.round) + ' (' + nextShade.name.pt + ') desbloqueada!')
+            : ('🎉 Phase ' + Math.min(3, ev.round) + ' (' + nextShade.name.en + ') unlocked!'));
         } else if (ev.type === 'gameover') {
           if (ev.bestScore > (state.mandalaBestScore || 0)) {
             state = Object.assign({}, state, { mandalaBestScore: ev.bestScore });
@@ -8618,6 +9352,9 @@
       });
 
       var s = mandala3dState;
+      var phaseNum = Math.min(3, s.round || 1);
+      var phaseShade = getMandalaPhaseShade(phaseNum);
+      var beatPulse = toyAudio.getChillBeatPulse();
       var ax = MANDALA_ARENA.x, az = MANDALA_ARENA.z, baseR = MANDALA_ARENA.radiusM;
       var groundY = (pose.elevation || 2.44) + 0.04;
       // Smooth spring-out sprouting scale animation when entering the portal!
@@ -8628,13 +9365,18 @@
       var pCenter = v.projectWorldPoint(ax, groundY, az, rectW, rectH);
       if (!pCenter) return;
 
-      // 1) Textured real Mandala PNG rotating flat on the grass + pulsing molten lava base ("o chão é lava"!)
-      var lavaPulse = 0.55 + 0.45 * Math.sin(performance.now() * 0.005);
+      // 1) Phase-Graded Floor Aura & Multi-Stop Molten/Twilight/Astral Radial Gradient (synced subtly with 8-Bit MPB beat!)
+      var lavaPulse = 0.48 + 0.36 * Math.sin(performance.now() * 0.0045) + 0.16 * beatPulse;
       var backPts = [];
+      var maxBackR = 48;
       for (var bk = 0; bk < 28; bk++) {
         var ba = (bk / 28) * Math.PI * 2;
-        var bp0 = v.projectWorldPoint(ax + Math.cos(ba) * r * 1.04, groundY - 0.01, az + Math.sin(ba) * r * 1.04, rectW, rectH);
-        if (bp0) backPts.push(bp0);
+        var bp0 = v.projectWorldPoint(ax + Math.cos(ba) * r * 1.05, groundY - 0.01, az + Math.sin(ba) * r * 1.05, rectW, rectH);
+        if (bp0) {
+          backPts.push(bp0);
+          var bd = Math.hypot(bp0.x - pCenter.x, bp0.y - pCenter.y);
+          if (bd > maxBackR) maxBackR = bd;
+        }
       }
       if (backPts.length >= 12) {
         ctx.save();
@@ -8642,17 +9384,26 @@
         ctx.moveTo(backPts[0].x, backPts[0].y);
         for (var bj = 1; bj < backPts.length; bj++) ctx.lineTo(backPts[bj].x, backPts[bj].y);
         ctx.closePath();
-        ctx.fillStyle = s.mode === 'survival'
-          ? ('rgba(' + Math.round(140 + 85 * lavaPulse) + ', ' + Math.round(38 + 25 * lavaPulse) + ', 14, 0.88)')
-          : 'rgba(15, 23, 42, 0.84)';
+        var floorGrad = ctx.createRadialGradient(pCenter.x, pCenter.y, maxBackR * 0.12, pCenter.x, pCenter.y, maxBackR);
+        if (s.mode === 'survival') {
+          var inC = phaseShade.lavaInnerRgb, midC = phaseShade.lavaMidRgb, outC = phaseShade.lavaOuterRgb;
+          var lift = Math.round(32 * lavaPulse);
+          floorGrad.addColorStop(0, 'rgba(' + Math.min(255, inC[0] + lift) + ',' + Math.min(255, inC[1] + Math.round(lift * 0.6)) + ',' + Math.min(255, inC[2] + Math.round(lift * 0.4)) + ',0.90)');
+          floorGrad.addColorStop(0.58, 'rgba(' + Math.min(255, midC[0] + Math.round(lift * 0.7)) + ',' + Math.min(255, midC[1] + Math.round(lift * 0.4)) + ',' + midC[2] + ',0.88)');
+          floorGrad.addColorStop(1, 'rgba(' + outC[0] + ',' + outC[1] + ',' + outC[2] + ',0.92)');
+        } else {
+          floorGrad.addColorStop(0, phaseShade.trailFloorInner);
+          floorGrad.addColorStop(1, phaseShade.trailFloorOuter);
+        }
+        ctx.fillStyle = floorGrad;
         ctx.fill();
         ctx.restore();
       }
       drawWarpedMandalaDisc(ctx, pCenter, function (a, sc) {
         return v.projectWorldPoint(ax + Math.cos(a) * r * sc, groundY, az + Math.sin(a) * r * sc, rectW, rectH);
-      }, spinA, 1.0, s.mode === 'survival' ? 0.78 : 0.92);
+      }, spinA, 1.0, s.mode === 'survival' ? 0.80 : 0.93, phaseNum, beatPulse);
 
-      // 2) Elevated Central Sanctuary Lotus Hub (r = 0.28 * r, height = 0.22 m) + concentric molten/gold grooves
+      // 2) Elevated Central Sanctuary Lotus Hub with 3D Directional Chiaroscuro Facets + Phase Rim
       (function drawCenterSanctuaryStep() {
         var hubR = r * 0.28, hubH = 0.22 * sproutScale;
         var hBase = [], hTop = [];
@@ -8663,10 +9414,12 @@
           if (hb && ht) { hBase.push(hb); hTop.push(ht); }
         }
         if (hBase.length >= 8) {
+          var hubBaseItem = { r: phaseShade.hubWallRgb[0], g: phaseShade.hubWallRgb[1], b: phaseShade.hubWallRgb[2] };
           ctx.save();
-          ctx.fillStyle = 'rgba(120, 53, 15, 0.86)';
           for (var hi = 0; hi < hBase.length; hi++) {
             var hn = (hi + 1) % hBase.length;
+            var hFacet = computePhaseIslandShades(hubBaseItem, phaseNum, hi, hBase.length, beatPulse, false);
+            ctx.fillStyle = hFacet.facetColor;
             ctx.beginPath();
             ctx.moveTo(hBase[hi].x, hBase[hi].y);
             ctx.lineTo(hBase[hn].x, hBase[hn].y);
@@ -8679,11 +9432,11 @@
           ctx.moveTo(hTop[0].x, hTop[0].y);
           for (var hj = 1; hj < hTop.length; hj++) ctx.lineTo(hTop[hj].x, hTop[hj].y);
           ctx.closePath();
-          ctx.fillStyle = mandalaCenterColor;
-          ctx.globalAlpha = 0.88;
+          ctx.fillStyle = phaseShade.jewelPrimary;
+          ctx.globalAlpha = 0.88 + 0.08 * beatPulse;
           ctx.fill();
-          ctx.strokeStyle = '#fef08a';
-          ctx.lineWidth = 2;
+          ctx.strokeStyle = phaseShade.rimPrimary;
+          ctx.lineWidth = 2.2;
           ctx.stroke();
           ctx.restore();
         }
@@ -8700,13 +9453,13 @@
           if (!started) { ctx.moveTo(kp.x, kp.y); started = true; } else ctx.lineTo(kp.x, kp.y);
         }
         ctx.closePath();
-        ctx.strokeStyle = gi === 2 ? 'rgba(253, 224, 71, 0.88)' : (s.mode === 'survival' ? 'rgba(251, 146, 60, 0.55)' : 'rgba(255, 255, 255, 0.24)');
-        ctx.lineWidth = gi === 2 ? 3.5 : 1.5;
+        ctx.strokeStyle = gi === 2 ? phaseShade.outerRingColor : phaseShade.grooveRingColor;
+        ctx.lineWidth = gi === 2 ? (3.4 + beatPulse * 1.1) : 1.6;
         ctx.stroke();
         ctx.restore();
       });
 
-      // 3) Multi-Height 3D Mandala Parkour Platforms & Phase 2 Tall Timed Cylinders!
+      // 3) Multi-Height 3D Mandala Parkour Platforms & Phase 2 Tall Timed Cylinders with 10-Facet 3D Chiaroscuro Shading!
       var islandOrbitR = r * 0.68;
       var islandPadR = 0.58 * sproutScale;
       var nowPulse = performance.now() * 0.006;
@@ -8717,7 +9470,6 @@
         var iz = az + Math.sin(iAng) * islandOrbitR;
         var isTarget = s.mode === 'trail' && ii === s.targetPetalIdx;
         var palItem = mandalaPalette[ii] || mandalaPalette[0];
-        // Varied real-color 3D step heights (14 cm / 24 cm / 36 cm parkour platforms, or 52 cm tall glowing cylinder in Phase 2!)
         var baseStepH = Number(palItem.stepHeightM) || (0.14 + (ii % 3) * 0.10);
         var padH = (isTarget ? (0.52 + 0.08 * Math.sin(nowPulse * 2.4)) : baseStepH) * sproutScale;
         var projBase = v.projectWorldPoint(ix, groundY, iz, rectW, rectH);
@@ -8736,11 +9488,21 @@
           if (bp && tp) { basePts.push(bp); topPts.push(tp); }
         }
         if (basePts.length < 6) return;
-        // Side extrusion wall
         ctx.save();
-        ctx.fillStyle = isl.isTarget ? '#fef08a' : 'rgba(15, 23, 42, 0.72)';
+        // Ambient floor contact shadow/glow beneath each 3D cylinder
+        ctx.beginPath();
+        ctx.moveTo(basePts[0].x, basePts[0].y);
+        for (var bsi = 1; bsi < basePts.length; bsi++) ctx.lineTo(basePts[bsi].x, basePts[bsi].y);
+        ctx.closePath();
+        ctx.strokeStyle = isl.isTarget ? 'rgba(254, 240, 138, 0.55)' : 'rgba(5, 10, 22, 0.52)';
+        ctx.lineWidth = isl.isTarget ? 4.5 : 3.0;
+        ctx.stroke();
+
+        // Directional 3D chiaroscuro side extrusion facets (sunlit crest -> midtone -> deep velvet shadow)
         for (var si = 0; si < basePts.length; si++) {
           var sn = (si + 1) % basePts.length;
+          var fShade = computePhaseIslandShades(isl.pal, phaseNum, si, basePts.length, beatPulse, isl.isTarget);
+          ctx.fillStyle = fShade.facetColor;
           ctx.beginPath();
           ctx.moveTo(basePts[si].x, basePts[si].y);
           ctx.lineTo(basePts[sn].x, basePts[sn].y);
@@ -8749,29 +9511,42 @@
           ctx.closePath();
           ctx.fill();
         }
-        // Glowing top island pad
+        // Phase-harmonized top island pad with subtle radial sheen
+        var topShade = computePhaseIslandShades(isl.pal, phaseNum, 0, basePts.length, beatPulse, isl.isTarget);
         ctx.beginPath();
         ctx.moveTo(topPts[0].x, topPts[0].y);
         for (var ti = 1; ti < topPts.length; ti++) ctx.lineTo(topPts[ti].x, topPts[ti].y);
         ctx.closePath();
-        ctx.fillStyle = isl.pal.color;
-        ctx.globalAlpha = isl.isTarget ? 0.98 : 0.78;
+        var padRScreen = Math.max(10, Math.hypot(topPts[0].x - isl.projTop.x, topPts[0].y - isl.projTop.y));
+        var topGrad = ctx.createRadialGradient(
+          isl.projTop.x - padRScreen * 0.25,
+          isl.projTop.y - padRScreen * 0.25,
+          padRScreen * 0.08,
+          isl.projTop.x,
+          isl.projTop.y,
+          padRScreen
+        );
+        topGrad.addColorStop(0, topShade.topHighlightColor);
+        topGrad.addColorStop(1, topShade.topColor);
+        ctx.fillStyle = topGrad;
+        ctx.globalAlpha = isl.isTarget ? 0.98 : (0.86 + 0.06 * beatPulse);
         ctx.fill();
-        ctx.strokeStyle = isl.isTarget ? '#fef08a' : 'rgba(255,255,255,0.65)';
-        ctx.lineWidth = isl.isTarget ? 3.5 : 1.5;
+        ctx.strokeStyle = topShade.rimColor;
+        ctx.lineWidth = isl.isTarget ? 3.5 : 1.75;
         ctx.stroke();
         ctx.restore();
 
-        // In Island Jump mode, project a luminous vertical beacon pillar on the target island!
+        // In Island Jump mode, project a phase-colored vertical aurora beacon pillar on the target cylinder!
         if (isl.isTarget) {
           var beamTop = v.projectWorldPoint(isl.ix, groundY + isl.padH + 2.6, isl.iz, rectW, rectH);
           if (beamTop) {
             var grad = ctx.createLinearGradient(isl.projTop.x, isl.projTop.y, beamTop.x, beamTop.y);
-            grad.addColorStop(0, 'rgba(254, 240, 138, 0.65)');
-            grad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+            grad.addColorStop(0, phaseShade.beaconBaseStop);
+            grad.addColorStop(0.45, phaseShade.beaconMidStop);
+            grad.addColorStop(1, phaseShade.beaconTopStop);
             ctx.save();
             ctx.strokeStyle = grad;
-            ctx.lineWidth = 22;
+            ctx.lineWidth = 22 + beatPulse * 4;
             ctx.beginPath();
             ctx.moveTo(isl.projTop.x, isl.projTop.y);
             ctx.lineTo(beamTop.x, beamTop.y);
@@ -8781,7 +9556,7 @@
           // Shrinking countdown ring on top of target island
           var ratio = Math.max(0.05, Math.min(1, s.targetTimeLeft / Math.max(0.5, s.targetTimeLimit)));
           ctx.save();
-          ctx.strokeStyle = ratio < 0.3 ? '#f87171' : '#fef08a';
+          ctx.strokeStyle = ratio < 0.3 ? '#f87171' : phaseShade.rimPrimary;
           ctx.lineWidth = 3.5;
           ctx.beginPath();
           ctx.arc(isl.projTop.x, isl.projTop.y, 14 + ratio * 22, 0, Math.PI * 2);
@@ -8790,13 +9565,14 @@
         }
       });
 
-      // 4) Survival Mode: Glowing vinyl tonearm / sound-wave needle sweeping across the grooves!
+      // 4) Survival Mode: Glowing vinyl tonearm / sound-wave needle sweeping across the grooves with phase shades!
       if (s.mode === 'survival') {
         var wa = s.waveAngleRad;
         var wTip = v.projectWorldPoint(ax + Math.cos(wa) * r * 1.04, groundY + 0.14, az + Math.sin(wa) * r * 1.04, rectW, rectH);
         var wTrailA = wa - 0.36;
         var wTrail = v.projectWorldPoint(ax + Math.cos(wTrailA) * r * 1.02, groundY + 0.06, az + Math.sin(wTrailA) * r * 1.02, rectW, rectH);
         if (wTip) {
+          var isSafeJump = (vert.jumpY || 0) >= MANDALA_ARENA.jumpClearM;
           if (wTrail) {
             ctx.save();
             ctx.beginPath();
@@ -8804,14 +9580,14 @@
             ctx.lineTo(wTrail.x, wTrail.y);
             ctx.lineTo(wTip.x, wTip.y);
             ctx.closePath();
-            ctx.fillStyle = (vert.jumpY || 0) >= MANDALA_ARENA.jumpClearM ? 'rgba(52, 211, 153, 0.35)' : 'rgba(251, 113, 133, 0.42)';
+            ctx.fillStyle = isSafeJump ? 'rgba(52, 211, 153, 0.35)' : phaseShade.grooveRingColor;
             ctx.fill();
             ctx.restore();
           }
           ctx.save();
-          ctx.strokeStyle = (vert.jumpY || 0) >= MANDALA_ARENA.jumpClearM ? '#6ee7b7' : '#fef08a';
+          ctx.strokeStyle = isSafeJump ? phaseShade.waveSafeStroke : phaseShade.waveDangerStroke;
           ctx.lineWidth = 5;
-          ctx.shadowColor = (vert.jumpY || 0) >= MANDALA_ARENA.jumpClearM ? '#34d399' : '#f43f5e';
+          ctx.shadowColor = isSafeJump ? '#34d399' : phaseShade.waveDangerGlow;
           ctx.shadowBlur = 16;
           ctx.beginPath();
           ctx.moveTo(pCenter.x, pCenter.y);
@@ -9555,7 +10331,16 @@
         stairsIntroPill.hidden = false;
       }
       if (pollTimer) window.clearInterval(pollTimer);
-      pollTimer = window.setInterval(updateProximityAndQuest, 280);
+      pollTimer = window.setInterval(function () {
+        updateProximityAndQuest();
+        if (state.chillBgmLotEnabled && !mandala3dActive && (state.chillBgmStylePref || 'auto') === 'auto') {
+          var autoTarget = resolveChillBgmStyle('auto', { sunHour: getSunHour(), sunsetHour: getSunsetHour() });
+          if (toyAudio.getChillBgmStyle() !== autoTarget.id) {
+            syncChillBgmPlayback();
+          }
+        }
+      }, 280);
+      syncChillBgmPlayback();
       syncStaticLabels();
       var stageAllowed = STAGE_LINKS.some(function (x) { return x.id === urlStage; }) || urlStage === 'mandala-islands' || urlStage === 'front-stairs-kid';
       if (urlStage && stageAllowed) {
@@ -9591,6 +10376,7 @@
       closeBuildPanel();
       closeFeedbackDrawer();
       closeMandala3dArena();
+      toyAudio.stopChillBgm();
       stopBreatheLoop();
       stopDanceLoop();
       activeDanceId = '';
@@ -9647,6 +10433,8 @@
       state = Object.assign({}, state, { soundEnabled: !state.soundEnabled });
       toyAudio.setEnabled(state.soundEnabled);
       persist();
+      syncChillBgmPlayback();
+      if (mandala3dActive) syncMandala3dHud();
       syncStaticLabels();
     });
     btnLang.addEventListener('click', toggleLanguage);
@@ -9929,6 +10717,35 @@
       getFeedbackCount: function () { return feedbackEntries.length; },
       handleHazardRespawn: handleHazardRespawn,
       getSessionHelpState: function () { return { byZone: Object.assign({}, sessionHelp.byZone), consecutiveFails: sessionHelp.consecutiveFails, mutedZones: Object.assign({}, sessionHelp.mutedZones) }; },
+      toggleLotChillBgm: function (forceFlag) {
+        var nextLot = typeof forceFlag === 'boolean' ? forceFlag : !state.chillBgmLotEnabled;
+        state = Object.assign({}, state, {
+          soundEnabled: nextLot ? true : state.soundEnabled,
+          chillBgmLotEnabled: nextLot
+        });
+        toyAudio.setEnabled(state.soundEnabled);
+        persist();
+        syncChillBgmPlayback();
+        if (mandala3dActive) syncMandala3dHud();
+        return toyAudio.isChillBgmPlaying();
+      },
+      setChillBgmStylePref: function (pref) {
+        var clean = (pref === 'bossa-sol' || pref === 'mpb-esquina' || pref === 'samba-astral') ? pref : 'auto';
+        state = Object.assign({}, state, { chillBgmStylePref: clean });
+        persist();
+        syncChillBgmPlayback();
+        if (mandala3dActive) syncMandala3dHud();
+        return clean;
+      },
+      getChillBgmState: function () {
+        return {
+          playing: toyAudio.isChillBgmPlaying(),
+          lotEnabled: Boolean(state.chillBgmLotEnabled),
+          arenaEnabled: state.chillBgmArenaEnabled !== false,
+          stylePref: state.chillBgmStylePref || 'auto',
+          activeStyle: toyAudio.getChillBgmStyle()
+        };
+      },
       isActive: function () { return active; },
       sync: syncStaticLabels,
       getState: function () { return Object.assign({}, state); }
@@ -9960,6 +10777,11 @@
     ACHIEVEMENTS: ACHIEVEMENTS,
     MANDALA_GALLERY: MANDALA_GALLERY,
     MANDALA_ARENA: MANDALA_ARENA,
+    MPB_8BIT_STYLES: MPB_8BIT_STYLES,
+    MANDALA_PHASE_SHADES: MANDALA_PHASE_SHADES,
+    getMandalaPhaseShade: getMandalaPhaseShade,
+    resolveChillBgmStyle: resolveChillBgmStyle,
+    computePhaseIslandShades: computePhaseIslandShades,
     normalizeAngleDiff: normalizeAngleDiff,
     petalIndexFromAngle: petalIndexFromAngle,
     buildFallbackMandalaPalette: buildFallbackMandalaPalette,
