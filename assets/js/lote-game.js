@@ -3458,6 +3458,12 @@
       { x: 70.65, z: 13.85, r: 0.9, c: '#fb923c' }         // Fogueira
     ];
 
+    function isOutsideCoreLot(pose) {
+      if (!pose || !Number.isFinite(pose.x) || !Number.isFinite(pose.z)) return false;
+      // Core Paraíso lot + immediate Kayak Dock approach vs Dam / Apron / Salto / Marmitas
+      return pose.x < -80 || pose.x > 165 || pose.z < -60 || pose.z > 120;
+    }
+
     function renderPacManMap(pose, mayaPose) {
       if (!miniMapOpen || !miniMapCanvas) return;
       miniMapWrap.hidden = Boolean(activeModal || buildOpen || opticsMode);
@@ -3465,6 +3471,44 @@
       var ctx = miniMapCanvas.getContext('2d');
       if (!ctx) return;
       var W = miniMapCanvas.width, H = miniMapCanvas.height;
+      // Switch minimap automatically to Water World / Barragem / Salto when exploring outside the lot!
+      if (pose && Number.isFinite(pose.x) && pose.x < -110) {
+        var wwMinX = -392, wwMaxX = -184, wwMinZ = -118, wwMaxZ = -56;
+        function wx(m) { return ((m - wwMinX) / (wwMaxX - wwMinX)) * W; }
+        function wz(m) { return ((m - wwMinZ) / (wwMaxZ - wwMinZ)) * H; }
+        ctx.fillStyle = '#04101c';
+        ctx.fillRect(0, 0, W, H);
+        // River / Reservoir channel & Dam crest
+        ctx.fillStyle = 'rgba(14, 116, 144, 0.42)';
+        ctx.fillRect(wx(-205), wz(-114), wx(-184) - wx(-205), wz(-64) - wz(-114));
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.34)';
+        var poolsWW = [
+          [-298.5, -85.0, 6.4, 5.2], [-323.5, -89.0, 9.0, 9.4],
+          [-346.5, -90.2, 11.0, 11.4], [-370.4, -92.6, 12.4, 13.2],
+          [-363.5, -69.5, 13.5, 5.6]
+        ];
+        poolsWW.forEach(function (pl) {
+          ctx.beginPath();
+          ctx.ellipse(wx(pl[0]), wz(pl[1]), Math.max(2, (pl[2] / (wwMaxX - wwMinX)) * W), Math.max(2, (pl[3] / (wwMaxZ - wwMinZ)) * H), 0, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(wx(-205), wz(-114)); ctx.lineTo(wx(-205), wz(-64)); ctx.stroke();
+        // Hero Monolith (Saltão) & staircase
+        ctx.fillStyle = 'rgba(180, 130, 95, 0.85)';
+        ctx.fillRect(wx(-369), wz(-82), Math.max(4, wx(-356) - wx(-369)), Math.max(3, wz(-75) - wz(-82)));
+        ctx.fillStyle = '#fde047';
+        var pxW = wx(pose.x), pzW = wz(pose.z);
+        var angW = Math.atan2(-Math.cos(pose.yawRad || 0), Math.sin(pose.yawRad || 0));
+        var mW = 0.42 + Math.sin(Date.now() * 0.01) * 0.14;
+        ctx.beginPath();
+        ctx.moveTo(pxW, pzW);
+        ctx.arc(pxW, pzW, 5.0, angW + mW, angW + Math.PI * 2 - mW);
+        ctx.closePath();
+        ctx.fill();
+        return;
+      }
       // Lot bounds focused on the playable core
       var minX = 42, maxX = 115, minZ = 3, maxZ = 48;
       function tx(wx) { return ((wx - minX) / (maxX - minX)) * W; }
@@ -5743,7 +5787,7 @@
           if (newPhase !== lastAutoPhase) {
             lastAutoPhase = newPhase;
             trackEvent('time_cycle', { phase: newPhase, trigger: 'auto' });
-            if (mayaEngaged && newPhase === 'sunset' && !sunsetAutoPrompted && !state.sunsetPhotoUnlocked && !mandala3dActive && !activeWorldDockMode && !mandalaHdOpen) {
+            if (mayaEngaged && !isOutsideCoreLot(getPlayerPose()) && newPhase === 'sunset' && !sunsetAutoPrompted && !state.sunsetPhotoUnlocked && !mandala3dActive && !activeWorldDockMode && !mandalaHdOpen) {
               sunsetAutoPrompted = true;
               mayaNameEl.textContent = tr('mayaTitle');
               mayaMsg.textContent = tr('sunsetAutoInvite');
@@ -5900,8 +5944,21 @@
         perchBtn.hidden = true;
       }
 
+      var awayFromLot = isOutsideCoreLot(pose);
       var mayaSticker = STICKERS.find(function (s) { return s.id === 'maya'; });
-      if (mayaEngaged && !mayaBubble.hidden && mayaSticker) {
+      // Suppress Maya companion HUD, bubble, compass, and lot-only prompts when exploring Barragem / Salto / Marmitas!
+      var isoWalkOn = Boolean(v && typeof v.getIsoWalkMode === 'function' && v.getIsoWalkMode());
+      btnMaya.hidden = Boolean(awayFromLot || mandala3dActive || (getViewMode() === 'diorama' && !isoWalkOn));
+      if (awayFromLot) {
+        mayaBubble.hidden = true;
+        mayaDirPill.hidden = true;
+        mayaEars.hidden = true;
+        rideBanner.hidden = true;
+        if (activeWorldDockMode === 'motion' && motionTab === 'maya') {
+          closeAllWorldDocks('');
+        }
+        if (btnMoves && !btnMoves.hidden && mayaEngaged) btnMoves.hidden = true;
+      } else if (mayaEngaged && !mayaBubble.hidden && mayaSticker) {
         var mayaGuide = computeCompassGuidance(pose, getCoords(mayaSticker, livePos));
         if (mayaGuide) {
           mayaDirPill.hidden = false;
@@ -5993,7 +6050,7 @@
         }
       }
       var popupBusy = Boolean(activeModal || buildOpen || opticsMode || !mayaBubble.hidden);
-      if (rideSt && rideSt.active) {
+      if (awayFromLot || (rideSt && rideSt.active)) {
         discoverPrompt.hidden = true;
       } else if (popupBusy) {
         discoverPrompt.hidden = true;
@@ -6028,10 +6085,10 @@
       lastActiveBioGuide = activeBioGuide;
 
       var isSeatedIntro = Boolean(v && typeof v.isExplorerSeatedOnStairs === 'function' && v.isExplorerSeatedOnStairs());
-      stairsIntroPill.hidden = !isSeatedIntro || mayaEngaged || Boolean(activeModal) || buildOpen || Boolean(mandala3dActive) || getViewMode() !== 'walk';
+      stairsIntroPill.hidden = awayFromLot || !isSeatedIntro || mayaEngaged || Boolean(activeModal) || buildOpen || Boolean(mandala3dActive) || getViewMode() !== 'walk';
 
       currentQuest = computeNextQuest(state.foundIds, STICKERS, sunHour, pose, livePos);
-      var baseQuestHidden = (unifiedMode && !(state.experienceMode === 'gamer' || mayaEngaged)) || Boolean(mandala3dActive) || getViewMode() === 'diorama';
+      var baseQuestHidden = awayFromLot || (unifiedMode && !(state.experienceMode === 'gamer' || mayaEngaged)) || Boolean(mandala3dActive) || getViewMode() === 'diorama';
       if (currentQuest.complete) {
         questChip.hidden = baseQuestHidden;
         compassArrow.textContent = '⭐';
@@ -6973,16 +7030,72 @@
       modalCard.appendChild(footerRow);
     }
 
-    function openShortcutsIntroModal() {
+    // Non-blocking in-scene 3D coach strip (replaces blurred modals so the player sees the real 3D rocks & arrows live!)
+    var coachBanner = el('div', { className: 'pg-coach-banner', role: 'status', 'aria-live': 'polite', hidden: true });
+    var coachText = el('span', { className: 'pg-coach-text' }, '');
+    var coachKeysBtn = el('button', { type: 'button', className: 'pg-btn-mini', title: 'Atalhos gerais' }, '⌨️');
+    var coachHideBtn = el('button', { type: 'button', className: 'pg-btn-mini', title: 'Fechar guia' }, '✓');
+    coachBanner.appendChild(coachText);
+    coachBanner.appendChild(coachKeysBtn);
+    coachBanner.appendChild(coachHideBtn);
+    root.appendChild(coachBanner);
+
+    var coachBannerZoneId = '';
+    function hideCoachBanner(alsoHideArrows) {
+      coachBanner.hidden = true;
+      if (alsoHideArrows) {
+        var vH = getViewer();
+        if (vH && typeof vH.setRouteGuide === 'function') vH.setRouteGuide(false);
+      }
+    }
+    coachHideBtn.addEventListener('click', function () {
+      if (coachBannerZoneId) sessionHelp.mutedZones[coachBannerZoneId] = true;
+      hideCoachBanner(false);
+    });
+    coachKeysBtn.addEventListener('click', function () {
+      hideCoachBanner(false);
+      openShortcutsIntroModal(true);
+    });
+
+    function showInSceneCoachBanner(sc, info, zoneCount) {
+      var isPt = state.lang === 'pt';
+      coachBannerZoneId = sc.id;
+      var nextName = (info && info.nextTarget && info.nextTarget.labelPt) ? info.nextTarget.labelPt : '';
+      var tipShort = (sc.tips && sc.tips[0]) ? sc.tips[0] : (isPt ? 'Siga as setas amarelas na tela.' : 'Follow the yellow arrows on screen.');
+      var head = sc.emoji + ' ' + sc.title + (zoneCount ? (' (' + zoneCount + '×)') : '');
+      if (info && info.kind === 'wall-stuck') {
+        coachText.textContent = isPt
+          ? ('🧭 Preso por 5s — reposicionei você e a câmera! Siga a seta amarela → ' + (nextName || 'área aberta'))
+          : ('🧭 Stuck 5s — repositioned you & camera! Follow the yellow arrow → ' + (nextName || 'open space'));
+      } else {
+        coachText.textContent = nextName
+          ? (head + ' → ' + nextName + ' · ' + (isPt ? 'Use [W] + [Espaço]' : 'Use [W] + [Space]'))
+          : (head + ' · ' + tipShort);
+      }
+      coachBanner.hidden = false;
+    }
+
+    function openShortcutsIntroModal(forceModal) {
+      var isPt = state.lang === 'pt';
+      var vNow = getViewer();
+      var curPose = vNow && typeof vNow.getWalkPosition === 'function' ? vNow.getWalkPosition() : null;
+      var sc = getSceneHelpForPose(curPose, { mandala3dActive: mandala3dActive }, state.lang);
+      // In active route-guided 3D scenes (Salto / PCH / Lago), clicking ? launches NON-BLOCKING in-scene 3D arrows + top coach strip!
+      if (!forceModal && !activeModal && sc.hasRouteGuide && vNow && typeof vNow.setRouteGuide === 'function') {
+        var rgSt0 = typeof vNow.getRouteGuideState === 'function' ? vNow.getRouteGuideState() : { active: false };
+        if (!rgSt0.active) {
+          vNow.setRouteGuide(true, { pinned: true });
+          showInSceneCoachBanner(sc, { nextTarget: vNow.getRouteGuideState().nextTarget }, 0);
+        } else {
+          hideCoachBanner(true);
+        }
+        return;
+      }
       if (activeModal === 'shortcuts') {
         closeModal();
         return;
       }
       openModal('shortcuts', true);
-      var isPt = state.lang === 'pt';
-      var vNow = getViewer();
-      var curPose = vNow && typeof vNow.getWalkPosition === 'function' ? vNow.getWalkPosition() : null;
-      var sc = getSceneHelpForPose(curPose, { mandala3dActive: mandala3dActive }, state.lang);
       modalCard.appendChild(makeModalHeader('❓ ' + (isPt ? 'Ajuda desta cena' : 'Help for this scene') + ' · ' + sc.emoji + ' ' + sc.title, true));
 
       // PRIMARY FOCUS: Current Scene Explanation & How to Use Here
@@ -7000,13 +7113,12 @@
         var rgBtn = el('button', { type: 'button', className: 'pg-btn-mini is-ride mt-1' },
           rgSt.active
             ? ('🧭 ' + (isPt ? 'Esconder setas do caminho' : 'Hide route arrows'))
-            : ('🧭 ' + (isPt ? 'Mostrar setas do caminho seguro' : 'Show safe route arrows')));
+            : ('🧭 ' + (isPt ? 'Mostrar setas 3D na cena' : 'Show 3D route arrows in scene')));
         rgBtn.addEventListener('click', function () {
           vNow.setRouteGuide(!rgSt.active, { pinned: true });
           closeModal();
-          showShortMayaToast(!rgSt.active
-            ? (isPt ? '🧭 Setas guias ativadas! Siga os marcadores amarelos.' : '🧭 Route arrows enabled! Follow the yellow markers.')
-            : (isPt ? 'Setas guias ocultadas.' : 'Route arrows hidden.'));
+          if (!rgSt.active) showInSceneCoachBanner(sc, { nextTarget: vNow.getRouteGuideState().nextTarget }, 0);
+          else hideCoachBanner(false);
         });
         sceneBox.appendChild(rgBtn);
       }
@@ -7065,52 +7177,8 @@
       modalCard.appendChild(foot);
     }
 
-    // Adaptive per-session mistake tracker (silent when player is doing fine, progressive guidance on repeated deaths!)
+    // Adaptive per-session mistake tracker: 100% NON-BLOCKING in-scene 3D guidance (zero blurred modal trap!)
     var sessionHelp = { byZone: {}, lastFailAtMs: 0, consecutiveFails: 0, mutedZones: {} };
-
-    function openAdaptiveHelpModal(info, zoneCount) {
-      openModal('adaptive-help', false);
-      var isPt = state.lang === 'pt';
-      var sc = getSceneHelpForPose({ x: info.respawnX, z: info.respawnZ }, { mandala3dActive: mandala3dActive }, state.lang);
-      modalCard.appendChild(makeModalHeader('🧭 ' + (isPt ? 'Precisa de uma mãozinha aqui?' : 'Need a quick hand here?'), true));
-
-      var box = el('div', { className: 'pg-rank-banner mb-3' });
-      box.appendChild(el('strong', null, sc.emoji + ' ' + sc.title + ' · ' + zoneCount + (isPt ? ' tentativas' : ' tries')));
-      box.appendChild(el('div', { className: 'small mt-1' },
-        info.kind === 'pothole'
-          ? (isPt
-            ? 'Você caiu em um caldeirão fundo (' + (info.labelPt || 'Marmita') + '). Ativamos as setas amarelas na tela para mostrar a sequência segura de pedras!'
-            : 'You fell into a deep pothole (' + (info.labelPt || 'Marmita') + '). Yellow directional arrows are now lit to show the safe rock sequence!')
-          : (isPt
-            ? 'O explorador ainda não nada em água funda (' + (info.labelPt || 'poço fundo') + '). Siga as setas amarelas para o apoio seguro mais próximo!'
-            : 'The explorer cannot swim in deep water yet (' + (info.labelPt || 'deep pool') + '). Follow the yellow arrows to the nearest safe ledge!')));
-      if (info.nextTarget && info.nextTarget.labelPt) {
-        box.appendChild(el('div', { className: 'small mt-2 fw-semibold text-warning' },
-          '➜ ' + (isPt ? 'Próximo passo seguro: ' : 'Next safe step: ') + info.nextTarget.labelPt));
-      }
-      var list = el('ul', { className: 'pg-intro-steps mb-0 mt-2 ps-3 small' });
-      sc.tips.slice(0, 3).forEach(function (tip) { list.appendChild(el('li', { className: 'mb-1' }, tip)); });
-      box.appendChild(list);
-      modalCard.appendChild(box);
-
-      var foot = el('div', { className: 'd-flex gap-2 flex-wrap justify-content-end' });
-      var muteBtn = el('button', { type: 'button', className: 'pg-btn-mini' },
-        isPt ? 'Já entendi (não pausar aqui)' : 'Got it (don\'t pause here)');
-      muteBtn.addEventListener('click', function () {
-        sessionHelp.mutedZones[sc.id] = true;
-        closeModal();
-      });
-      var goBtn = el('button', { type: 'button', className: 'pg-primary-cta' },
-        isPt ? '🧭 Continuar com setas guias' : '🧭 Continue with route arrows');
-      goBtn.addEventListener('click', function () {
-        var vNow = getViewer();
-        if (vNow && typeof vNow.setRouteGuide === 'function') vNow.setRouteGuide(true, { pinned: true });
-        closeModal();
-      });
-      foot.appendChild(muteBtn);
-      foot.appendChild(goBtn);
-      modalCard.appendChild(foot);
-    }
 
     function handleHazardRespawn(info) {
       if (!info) return;
@@ -7122,17 +7190,19 @@
       sessionHelp.lastFailAtMs = nowMs;
       var count = sessionHelp.byZone[zKey];
       var vNow = getViewer();
-      // 1st death: subtle 22s arrows already turned on by viewer (no popup interruption!)
-      // 2nd death: keep arrows pinned + brief Maya toast
-      if (count === 2 && vNow && typeof vNow.setRouteGuide === 'function') {
-        vNow.setRouteGuide(true, { pinned: true });
-        showShortMayaToast(state.lang === 'pt'
-          ? '🧭 Ativei as setas amarelas do caminho seguro! Aperte [?] se quiser ajuda da cena.'
-          : '🧭 Yellow route arrows pinned! Press [?] for scene help.');
-      } else if ((count >= 3 || sessionHelp.consecutiveFails >= 3) && !sessionHelp.mutedZones[zKey] && !activeModal) {
-        // 3rd+ death in same zone (or 3 quick consecutive fails): soft-pause & explain!
+      var sc = getSceneHelpForPose({ x: info.respawnX, z: info.respawnZ }, { mandala3dActive: mandala3dActive }, state.lang);
+      // Wall/corner stuck rescue (>5s): ALWAYS show slim non-blocking coach strip + 3D arrow (never a modal!)
+      if (info.kind === 'wall-stuck') {
+        showInSceneCoachBanner(sc, info, 0);
+        return;
+      }
+      // 1st death: subtle 22s 3D arrows + danger rings already turned on by viewer (no UI interruption!)
+      // 2nd+ death (or repeated quick fails): pin 3D arrows & show slim NON-BLOCKING top coach strip right inside the live 3D view!
+      if (count >= 2 || sessionHelp.consecutiveFails >= 2) {
         if (vNow && typeof vNow.setRouteGuide === 'function') vNow.setRouteGuide(true, { pinned: true });
-        openAdaptiveHelpModal(info, count);
+        if (!sessionHelp.mutedZones[sc.id]) {
+          showInSceneCoachBanner(sc, info, count);
+        }
       }
     }
 
@@ -9135,6 +9205,7 @@
     }
 
     function engageMaya(playBark, forcedSticker) {
+      if (isOutsideCoreLot(getPlayerPose())) return;
       mayaEngaged = true;
       mayaAvatar.hidden = false;
       btnMoves.hidden = false;
@@ -9158,6 +9229,7 @@
     }
 
     function showMayaHint(playBark, forcedSticker) {
+      if (isOutsideCoreLot(getPlayerPose())) return;
       if (!mayaEngaged) {
         mayaEngaged = true;
         btnMoves.hidden = false;
@@ -9731,7 +9803,7 @@
         return;
       }
       if (lower === 'f') {
-        if (mandala3dActive) return;
+        if (mandala3dActive || isOutsideCoreLot(getPlayerPose())) return;
         ev.preventDefault(); ev.stopPropagation();
         engageMaya(true);
       } else if (lower === 'x') {

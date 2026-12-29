@@ -4250,3 +4250,37 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
   border: 2px solid rgba(56, 189, 248, 0.55);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
 }
+
+/* === Non-Blocking In-Scene 3D Coach Strip (zero modal blur blocking the rocks!) === */
+.pg-coach-banner {
+  position: absolute;
+  top: max(4.2rem, calc(env(safe-area-inset-top, 0px) + 3.6rem));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 47;
+  max-width: min(680px, calc(100vw - 2rem));
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  padding: 0.36rem 0.72rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(253, 224, 71, 0.78);
+  background: rgba(15, 23, 42, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+  color: #fef08a;
+  font-size: 0.78rem;
+  font-weight: 700;
+  pointer-events: auto;
+}
+
+.pg-coach-banner[hidden] {
+  display: none !important;
+}
+
+.pg-coach-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

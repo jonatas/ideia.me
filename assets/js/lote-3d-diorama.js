@@ -5841,6 +5841,83 @@
     };
   }
 
+  /**
+   * Computes a safe open rescue position + overview camera yaw/pitch when a player stays
+   * stuck > 5 s against any wall, monolith, barrier, or corner (Salto, PCH, or core lot).
+   */
+  function computeWallRescuePose(wx, wz, normX, normZ, floorLevel) {
+    var x = Number(wx) || 0;
+    var z = Number(wz) || 0;
+    var fl = Number(floorLevel) || 0;
+    var nLen = Math.hypot(normX || 0, normZ || 0);
+    var ux = nLen > 1e-4 ? normX / nLen : 0;
+    var uz = nLen > 1e-4 ? normZ / nLen : 1;
+    var rg = computeRouteArrowGuide(x, z, null);
+    var inWaterZone = (rg.waypoints && rg.waypoints.length > 0 && rg.zoneKey !== 'lote');
+    if (inWaterZone) {
+      var anchor = rg.waypoints[0];
+      var nextT = rg.waypoints[1] || anchor;
+      var safeYaw = Math.atan2(nextT.x - anchor.x, -(nextT.z - anchor.z));
+      if (Math.hypot(nextT.x - anchor.x, nextT.z - anchor.z) < 0.4) {
+        safeYaw = Math.atan2(ux, -uz);
+      }
+      return {
+        x: anchor.x,
+        z: anchor.z,
+        floorLevel: 0,
+        yawRad: safeYaw,
+        pitchRad: -0.26,
+        zoneKey: rg.zoneKey,
+        titlePt: rg.titlePt,
+        nextTarget: nextT,
+        waypoints: rg.waypoints
+      };
+    }
+    // Core lot or upper floors: probe along outward wall normal first, then 8 radial escape angles
+    var dirs = [[ux, uz]];
+    for (var ai = 0; ai < 8; ai++) {
+      var ang = (ai / 8) * Math.PI * 2;
+      dirs.push([Math.cos(ang), Math.sin(ang)]);
+    }
+    var dists = [2.0, 3.2, 4.4];
+    var bestX = x + ux * 1.8, bestZ = z + uz * 1.8;
+    var foundOpen = false;
+    for (var di = 0; di < dists.length && !foundOpen; di++) {
+      for (var ri = 0; ri < dirs.length; ri++) {
+        var cx = x + dirs[ri][0] * dists[di];
+        var cz = z + dirs[ri][1] * dists[di];
+        if (cx < 4.5 || cx > 115.5 || cz < 3.0 || cz > 56.5) continue;
+        var col = resolveAnthropodeCollisions(cx, cz, cx, cz, fl, {
+          radius: 0.34,
+          species: 'explorer',
+          allowDrop: true
+        });
+        if (!col.hitWall && !evaluateExplorerWaterHazard(cx, cz, { ignoreAltitude: true }).lethal) {
+          bestX = cx;
+          bestZ = cz;
+          foundOpen = true;
+          break;
+        }
+      }
+    }
+    var lookX = bestX + (bestX - x);
+    var lookZ = bestZ + (bestZ - z);
+    var lookYaw = Math.atan2(lookX - bestX, -(lookZ - bestZ));
+    var outSurfY = resolveWalkerSurface({ x: bestX, z: bestZ, floorLevel: fl }).y;
+    var targetObj = { id: 'wall-escape-open', labelPt: 'Área aberta', x: lookX, y: outSurfY + 0.55, z: lookZ };
+    return {
+      x: bestX,
+      z: bestZ,
+      floorLevel: fl,
+      yawRad: lookYaw,
+      pitchRad: -0.22,
+      zoneKey: 'lote',
+      titlePt: 'Saída livre',
+      nextTarget: targetObj,
+      waypoints: [targetObj]
+    };
+  }
+
   function evaluateExplorerWaterHazard(wx, wz, opts) {
     var x = Number(wx) || 0;
     var z = Number(wz) || 0;
@@ -18110,6 +18187,14 @@
     });
 
     var cameraMode = 'isometric'; // 'isometric' | 'walk'
+    var ISO_WORLD_BOUNDS = {
+      minX: SURROUNDINGS_TOPOLOGY.domainX[0] + 6,
+      maxX: SURROUNDINGS_TOPOLOGY.domainX[1] - 6,
+      minZ: SURROUNDINGS_TOPOLOGY.domainZ[0] + 6,
+      maxZ: SURROUNDINGS_TOPOLOGY.domainZ[1] - 6
+    };
+    var ISO_ZOOM_LIMITS = { min: 3.2, max: 215.0 };
+    var isoWalkMode = false;
     var isoState = {
       targetX: 88.0,
       targetZ: 22.0,
@@ -18159,8 +18244,63 @@
       zoneKey: '',
       titlePt: '',
       waypoints: [],
-      nextTarget: null
+      nextTarget: null,
+      manualEscape: false
     };
+    var wallStuckState = {
+      anchorX: null,
+      anchorZ: null,
+      stuckSec: 0,
+      wallHits: 0,
+      lastNormX: 0,
+      lastNormZ: 1,
+      hitThisMove: false,
+      cooldownSec: 0
+    };
+    function rescueFromWallStuck() {
+      var rescue = computeWallRescuePose(walkState.x, walkState.z, wallStuckState.lastNormX, wallStuckState.lastNormZ, walkState.floorLevel || 0);
+      var failX = Math.round(walkState.x * 100) / 100;
+      var failZ = Math.round(walkState.z * 100) / 100;
+      walkState.x = rescue.x;
+      walkState.z = rescue.z;
+      walkState.floorLevel = rescue.floorLevel;
+      walkState.yawRad = rescue.yawRad;
+      walkState.pitchRad = rescue.pitchRad;
+      creatureJumpY = 0;
+      creatureJumpVy = 0;
+      creatureClimbY = 0;
+      walkGroundYSmoothed = null;
+      droneCamY = null;
+      routeGuideState.active = true;
+      routeGuideState.pinned = false;
+      routeGuideState.expiresAtSec = animationTime + 18.0;
+      routeGuideState.zoneKey = rescue.zoneKey;
+      routeGuideState.titlePt = rescue.titlePt;
+      routeGuideState.waypoints = rescue.waypoints;
+      routeGuideState.nextTarget = rescue.nextTarget;
+      routeGuideState.manualEscape = (rescue.zoneKey === 'lote');
+      wallStuckState.anchorX = rescue.x;
+      wallStuckState.anchorZ = rescue.z;
+      wallStuckState.stuckSec = 0;
+      wallStuckState.wallHits = 0;
+      wallStuckState.cooldownSec = 3.5;
+      sceneChanged = true;
+      onStatusAnnounce('🧭 Você ficou preso por 5s — reposicionei você e a câmera para a área livre!');
+      onHazardRespawn({
+        kind: 'wall-stuck',
+        zoneId: rescue.zoneKey,
+        zoneKey: rescue.zoneKey,
+        potholeId: null,
+        labelPt: rescue.titlePt || 'Parede / Canto',
+        fromFlight: false,
+        stuckSec: 5,
+        failX: failX,
+        failZ: failZ,
+        respawnX: Math.round(rescue.x * 100) / 100,
+        respawnZ: Math.round(rescue.z * 100) / 100,
+        nextTarget: rescue.nextTarget
+      });
+    }
     var hazardFlashMsg = '';
     function cloneWalkPose() {
       return {
@@ -18250,6 +18390,11 @@
         routeGuideState.waypoints = guideRes.waypoints;
         routeGuideState.nextTarget = guideRes.nextTarget;
         if (!routeGuideState.pinned) routeGuideState.expiresAtSec = animationTime + 22.0;
+        // Gently face the next safe rock/step with slightly elevated framing so the 3D path is unmistakable!
+        if (guideRes.nextTarget) {
+          walkState.yawRad = Math.atan2(guideRes.nextTarget.x - walkState.x, -(guideRes.nextTarget.z - walkState.z));
+          walkState.pitchRad = -0.26;
+        }
       }
       sceneChanged = true;
       onStatusAnnounce(hazardFlashMsg);
@@ -19984,6 +20129,12 @@
 
       // Elastic 3D Obstacle Bounce & Tangential Deflection (Walls, Tree Trunks, Springy 3D Tree Canopies, Domes, Rocks & Columns!)
       if (colRes.hitWall) {
+        wallStuckState.hitThisMove = true;
+        wallStuckState.wallHits += 1;
+        if (Number.isFinite(colRes.normalX) && Number.isFinite(colRes.normalZ)) {
+          wallStuckState.lastNormX = colRes.normalX;
+          wallStuckState.lastNormZ = colRes.normalZ;
+        }
         var bRes = computeObstacleBounce(
           { vx: currentStepVelocity.vx, vy: currentStepVelocity.vy, vz: currentStepVelocity.vz },
           colRes,
@@ -20340,8 +20491,8 @@
         return { viewProj: mat4Multiply(projP, viewP), eye: eye, target: target, fovTan: activeFovTan, isPersp: true };
       }
 
-      // Orthographic Isometric Diorama Camera (isomap.app style)
-      var dist = 95.0;
+      // Orthographic Isometric Diorama Camera (full 620m x 350m unified world!)
+      var dist = 185.0;
       var tY = (isoState.targetX < 2 || isoState.targetX > 119 || isoState.targetZ < 0 || isoState.targetZ > 60)
         ? SURROUNDINGS_TOPOLOGY.computeElevation(isoState.targetX, isoState.targetZ)
         : computeTerrainElevation(isoState.targetX, isoState.targetZ);
@@ -20353,7 +20504,7 @@
       ];
       var halfH = isoState.orthoHalfH / Math.max(1.0, opticalZoom);
       var halfW = halfH * aspect;
-      var projO = mat4Ortho(-halfW, halfW, -halfH, halfH, -380.0, 520.0);
+      var projO = mat4Ortho(-halfW, halfW, -halfH, halfH, -900.0, 900.0);
       var isoTarget = [isoState.targetX, tY + 1.0, isoState.targetZ];
       var viewO = mat4LookAt(eyeIso, isoTarget, [0, 1, 0]);
       return { viewProj: mat4Multiply(projO, viewO), eye: eyeIso, target: isoTarget, fovTan: WALK_TAN, isPersp: false };
@@ -20366,7 +20517,8 @@
         hazardFlashSec = Math.max(0, hazardFlashSec - dtSec);
         sceneChanged = true;
       }
-      if (cameraMode === 'isometric') {
+      var isIsoWalk = (cameraMode === 'isometric' && isoWalkMode && !kayakState.active);
+      if (cameraMode === 'isometric' && !isIsoWalk) {
         var isoFwd = (pressedKeys.KeyW || pressedKeys.ArrowUp ? 1 : 0) - (pressedKeys.KeyS || pressedKeys.ArrowDown ? 1 : 0) + virtualMove.forward;
         var isoStr = (pressedKeys.KeyD || pressedKeys.ArrowRight ? 1 : 0) - (pressedKeys.KeyA || pressedKeys.ArrowLeft ? 1 : 0) + virtualMove.strafe;
         // Also advance jump physics even when stationary in Diorama mode (no WASD pressed)!
@@ -20397,8 +20549,8 @@
         var cosIso = Math.cos(isoState.yawRad), sinIso = Math.sin(isoState.yawRad);
         var dIsoX = (sinIso * isoFwd + cosIso * isoStr) * isoSpeed * dtSec;
         var dIsoZ = (-cosIso * isoFwd + sinIso * isoStr) * isoSpeed * dtSec;
-        isoState.targetX = clamp(isoState.targetX + dIsoX, -382, 118);
-        isoState.targetZ = clamp(isoState.targetZ + dIsoZ, -168, 58);
+        isoState.targetX = clamp(isoState.targetX + dIsoX, ISO_WORLD_BOUNDS.minX, ISO_WORLD_BOUNDS.maxX);
+        isoState.targetZ = clamp(isoState.targetZ + dIsoZ, ISO_WORLD_BOUNDS.minZ, ISO_WORLD_BOUNDS.maxZ);
         // Also advance jump physics cleanly in Diorama/isometric mode (e.g. Mandala 3D Arena!)
         if (creatureJumpY > 0 || creatureJumpVy !== 0) {
           var isoGrav = (creatureProfile && Number(creatureProfile.gravity)) || 11.5;
@@ -20413,7 +20565,7 @@
         return;
       }
 
-      if (cameraMode !== 'walk') return;
+      if (cameraMode !== 'walk' && !isIsoWalk) return;
       lastStepDtSec = Math.max(0.004, Math.min(0.08, dtSec));
       if (kayakState.active) {
         var kFwd = (pressedKeys.KeyW || pressedKeys.ArrowUp ? 1 : 0) - (pressedKeys.KeyS || pressedKeys.ArrowDown ? 1 : 0) + virtualMove.forward;
@@ -20466,8 +20618,8 @@
         return;
       }
       var fwd = (pressedKeys.KeyW || pressedKeys.ArrowUp ? 1 : 0) - (pressedKeys.KeyS || pressedKeys.ArrowDown ? 1 : 0) + virtualMove.forward;
-      var str = (pressedKeys.KeyD ? 1 : 0) - (pressedKeys.KeyA ? 1 : 0) + virtualMove.strafe;
-      var turn = (pressedKeys.ArrowRight ? 1 : 0) - (pressedKeys.ArrowLeft ? 1 : 0) + virtualMove.turn;
+      var str = (pressedKeys.KeyD || (isIsoWalk && pressedKeys.ArrowRight) ? 1 : 0) - (pressedKeys.KeyA || (isIsoWalk && pressedKeys.ArrowLeft) ? 1 : 0) + virtualMove.strafe;
+      var turn = isIsoWalk ? virtualMove.turn : ((pressedKeys.ArrowRight ? 1 : 0) - (pressedKeys.ArrowLeft ? 1 : 0) + virtualMove.turn);
       var moving = !!(turn || fwd || str);
       if (welcomeWalk.active) {
         if (moving || pressedKeys.Space || pressedKeys.ShiftLeft || pressedKeys.ShiftRight || (dragInfo && dragInfo.moved)) {
@@ -20762,10 +20914,14 @@
           if (explorerTopo.onPath) speed *= 1.08;
           else if (explorerTopo.slopePitch > 0.14) speed *= 0.84;
         }
-        var sinY = Math.sin(walkState.yawRad), cosY = Math.cos(walkState.yawRad);
+        var moveRefYaw = isIsoWalk ? isoState.yawRad : walkState.yawRad;
+        var sinY = Math.sin(moveRefYaw), cosY = Math.cos(moveRefYaw);
         var driveScale = walkerBounceVel.cooldownSec > 0.04 ? 0.35 : 1.0;
         var cmdVx = (sinY * effFwd + cosY * str) * speed * driveScale;
         var cmdVz = (-cosY * effFwd + sinY * str) * speed * driveScale;
+        if (isIsoWalk && Math.hypot(cmdVx, cmdVz) > 0.05) {
+          walkState.yawRad = Math.atan2(cmdVx, -cmdVz);
+        }
         var totVx = cmdVx + walkerBounceVel.vx;
         var totVz = cmdVz + walkerBounceVel.vz;
         dx = totVx * dtSec;
@@ -20806,6 +20962,45 @@
         }
       }
       applyWalkerMove(walkState.x + dx, walkState.z + dz);
+      // 5-second wall/corner stuck rescue (reposition player + camera into open view + 3D arrows, ZERO modal!)
+      if (wallStuckState.cooldownSec > 0) wallStuckState.cooldownSec = Math.max(0, wallStuckState.cooldownSec - dtSec);
+      var trackStuck = (fwd || str) && !kayakState.active && !arenaConfinement && !(creatureProfile && creatureProfile.canClimb) && !hoverCapeState.active;
+      if (trackStuck) {
+        if (wallStuckState.anchorX === null) {
+          wallStuckState.anchorX = prevWx;
+          wallStuckState.anchorZ = prevWz;
+          wallStuckState.stuckSec = 0;
+          wallStuckState.wallHits = 0;
+        }
+        var dispFromAnchor = Math.hypot(walkState.x - wallStuckState.anchorX, walkState.z - wallStuckState.anchorZ);
+        var frameMoved = Math.hypot(walkState.x - prevWx, walkState.z - prevWz);
+        var expectMoved = Math.hypot(dx, dz);
+        var isBlockedFrame = wallStuckState.hitThisMove || (expectMoved > 0.01 && frameMoved < expectMoved * 0.42);
+        wallStuckState.hitThisMove = false;
+        if (dispFromAnchor >= 0.42 && !isBlockedFrame) {
+          wallStuckState.anchorX = walkState.x;
+          wallStuckState.anchorZ = walkState.z;
+          wallStuckState.stuckSec = 0;
+          wallStuckState.wallHits = 0;
+        } else {
+          wallStuckState.stuckSec += dtSec;
+          if (wallStuckState.stuckSec >= 5.0 && wallStuckState.cooldownSec <= 0) {
+            rescueFromWallStuck();
+          }
+        }
+      } else {
+        wallStuckState.anchorX = null;
+        wallStuckState.anchorZ = null;
+        wallStuckState.stuckSec = 0;
+        wallStuckState.wallHits = 0;
+        wallStuckState.hitThisMove = false;
+      }
+      if (isIsoWalk) {
+        var followIsoB = Math.min(1, Math.max(0.10, dtSec * 7.5));
+        isoState.targetX = clamp(lerp(isoState.targetX, walkState.x, followIsoB), ISO_WORLD_BOUNDS.minX, ISO_WORLD_BOUNDS.maxX);
+        isoState.targetZ = clamp(lerp(isoState.targetZ, walkState.z, followIsoB), ISO_WORLD_BOUNDS.minZ, ISO_WORLD_BOUNDS.maxZ);
+        sceneChanged = true;
+      }
 
       if (creatureProfile && creatureProfile.canClimb && Math.hypot(dx, dz) > 1e-4) {
         var movedDist = Math.hypot(walkState.x - prevWx, walkState.z - prevWz);
@@ -20895,7 +21090,10 @@
       var walkGroundY = inWalk ? resolveWalkerFloorY(walkState.x, walkState.z) : 0;
       // Tabletop rays are parallel. Only query nearby focus items and
       // visible landmarks, plus explicit selections on this overview.
-      var isoDY = inWalk ? 0 : eye[1] - computeTerrainElevation(isoState.targetX, isoState.targetZ) - 1;
+      var isoTargetElevY = (isoState.targetX < 2 || isoState.targetX > 119 || isoState.targetZ < 0 || isoState.targetZ > 60)
+        ? SURROUNDINGS_TOPOLOGY.computeElevation(isoState.targetX, isoState.targetZ)
+        : computeTerrainElevation(isoState.targetX, isoState.targetZ);
+      var isoDY = inWalk ? 0 : eye[1] - isoTargetElevY - 1;
       for (var i = 0; i < targets.length; i++) {
         var t = targets[i];
         if (t.type === 'avatar') continue;
@@ -21419,39 +21617,129 @@
         ctx2d.stroke();
       }
 
-      // Render pulsing 3D directional guide arrows after a death/mistake or when user asks for route help
+      // Render diegetic 3D directional guide trail (starts at player's feet -> stepping-stone landing rings -> flowing chevrons -> lethal pothole danger rings)
       if (cameraMode === 'walk' && routeGuideState.active) {
         if (!routeGuideState.pinned && animationTime > routeGuideState.expiresAtSec) {
           routeGuideState.active = false;
         } else {
-          var rgLive = computeRouteArrowGuide(walkState.x, walkState.z, null);
-          if (rgLive.waypoints.length > 0) {
-            routeGuideState.waypoints = rgLive.waypoints;
-            routeGuideState.nextTarget = rgLive.nextTarget;
-            routeGuideState.zoneKey = rgLive.zoneKey;
-            routeGuideState.titlePt = rgLive.titlePt;
+          if (!routeGuideState.manualEscape) {
+            var rgLive = computeRouteArrowGuide(walkState.x, walkState.z, null);
+            if (rgLive.waypoints.length > 0) {
+              routeGuideState.waypoints = rgLive.waypoints;
+              routeGuideState.nextTarget = rgLive.nextTarget;
+              routeGuideState.zoneKey = rgLive.zoneKey;
+              routeGuideState.titlePt = rgLive.titlePt;
+            }
           }
           var wps = routeGuideState.waypoints || [];
           var rgPulse = 0.5 + 0.5 * Math.sin(animationTime * 5.2);
-          var prevScr = null;
+
+          // A) Highlight nearby lethal Marmitas potholes with pulsing coral-red 3D ground rings (red = avoid!)
+          if (WATER_WORLD_TOPOLOGY && WATER_WORLD_TOPOLOGY.salto && Array.isArray(WATER_WORLD_TOPOLOGY.salto.marmitasPotholes)) {
+            var holesGuide = WATER_WORLD_TOPOLOGY.salto.marmitasPotholes;
+            for (var hgi = 0; hgi < holesGuide.length; hgi++) {
+              var hg = holesGuide[hgi];
+              if (Math.hypot(hg.x - walkState.x, hg.z - walkState.z) > 18.0) continue;
+              ctx2d.save();
+              ctx2d.strokeStyle = 'rgba(248, 113, 113, ' + (0.62 + 0.30 * rgPulse).toFixed(2) + ')';
+              ctx2d.lineWidth = 2.4;
+              ctx2d.setLineDash([5, 5]);
+              ctx2d.lineDashOffset = animationTime * 14;
+              ctx2d.beginPath();
+              var hDrawn = false;
+              for (var ha = 0; ha <= 14; ha++) {
+                var hang = (ha / 14) * Math.PI * 2;
+                var hp = projectWorldToScreen(viewProj, hg.x + Math.cos(hang) * (hg.waterRx + 0.14), hg.warnY + 0.08, hg.z + Math.sin(hang) * (hg.waterRz + 0.14), cssW, cssH);
+                if (onScreen(hp, cssW, cssH)) {
+                  if (!hDrawn) { ctx2d.moveTo(hp.x, hp.y); hDrawn = true; }
+                  else ctx2d.lineTo(hp.x, hp.y);
+                }
+              }
+              if (hDrawn) ctx2d.stroke();
+              ctx2d.restore();
+            }
+          }
+
+          // B) Draw flowing golden chevron path starting directly from the player's feet -> wp[0] -> wp[1] -> wp[2]!
+          var footScr = projectWorldToScreen(viewProj, walkState.x, walkGroundY + 0.18, walkState.z, cssW, cssH);
+          var prevScr = onScreen(footScr, cssW, cssH) ? footScr : null;
           for (var wi = 0; wi < wps.length; wi++) {
             var wp = wps[wi];
-            var bounceY = wp.y + 0.45 + 0.18 * Math.sin(animationTime * 4.5 - wi * 0.9);
-            var scr = projectWorldToScreen(viewProj, wp.x, bounceY, wp.z, cssW, cssH);
-            if (prevScr && onScreen(prevScr, cssW, cssH) && onScreen(scr, cssW, cssH)) {
+            var isNext = wi === 0;
+            var ringY = wp.y - 0.44;
+            var beaconTopY = wp.y + 0.55 + 0.16 * Math.sin(animationTime * 4.2 - wi * 0.85);
+            var ringScr = projectWorldToScreen(viewProj, wp.x, ringY, wp.z, cssW, cssH);
+            var scr = projectWorldToScreen(viewProj, wp.x, beaconTopY, wp.z, cssW, cssH);
+
+            // Flat 3D landing ring directly on the safe stepping stone surface!
+            var ringRad = isNext ? (1.02 + 0.10 * rgPulse) : 0.78;
+            ctx2d.save();
+            ctx2d.strokeStyle = isNext ? 'rgba(253, 224, 71, 0.94)' : 'rgba(56, 189, 248, 0.76)';
+            ctx2d.fillStyle = isNext ? 'rgba(253, 224, 71, 0.16)' : 'rgba(56, 189, 248, 0.10)';
+            ctx2d.lineWidth = isNext ? 2.8 : 2.0;
+            ctx2d.beginPath();
+            var rDrawn = false;
+            for (var ra = 0; ra <= 14; ra++) {
+              var rang = (ra / 14) * Math.PI * 2;
+              var rp = projectWorldToScreen(viewProj, wp.x + Math.cos(rang) * ringRad, ringY, wp.z + Math.sin(rang) * ringRad, cssW, cssH);
+              if (onScreen(rp, cssW, cssH)) {
+                if (!rDrawn) { ctx2d.moveTo(rp.x, rp.y); rDrawn = true; }
+                else ctx2d.lineTo(rp.x, rp.y);
+              }
+            }
+            if (rDrawn) { ctx2d.closePath(); ctx2d.fill(); ctx2d.stroke(); }
+            ctx2d.restore();
+
+            // Glowing vertical beam on the safe stepping stone center
+            if (onScreen(ringScr, cssW, cssH) && onScreen(scr, cssW, cssH)) {
               ctx2d.save();
-              ctx2d.setLineDash([7, 6]);
-              ctx2d.lineDashOffset = -animationTime * 28;
-              ctx2d.strokeStyle = 'rgba(56, 189, 248, ' + (0.65 + 0.25 * rgPulse).toFixed(2) + ')';
-              ctx2d.lineWidth = 2.6;
+              ctx2d.strokeStyle = isNext ? 'rgba(253, 224, 71, 0.72)' : 'rgba(56, 189, 248, 0.45)';
+              ctx2d.lineWidth = isNext ? 3.0 : 1.8;
               ctx2d.beginPath();
-              ctx2d.moveTo(prevScr.x, prevScr.y);
+              ctx2d.moveTo(ringScr.x, ringScr.y);
               ctx2d.lineTo(scr.x, scr.y);
               ctx2d.stroke();
               ctx2d.restore();
             }
+
+            // Continuous animated flowing arrow trail along the 3D segment
+            if (prevScr && onScreen(prevScr, cssW, cssH) && onScreen(ringScr, cssW, cssH)) {
+              var segDx = ringScr.x - prevScr.x;
+              var segDy = ringScr.y - prevScr.y;
+              var segLen = Math.hypot(segDx, segDy);
+              var segAng = Math.atan2(segDy, segDx);
+              ctx2d.save();
+              ctx2d.setLineDash([8, 6]);
+              ctx2d.lineDashOffset = -animationTime * 34;
+              ctx2d.strokeStyle = isNext ? 'rgba(253, 224, 71, 0.90)' : 'rgba(56, 189, 248, 0.72)';
+              ctx2d.lineWidth = isNext ? 3.4 : 2.4;
+              ctx2d.beginPath();
+              ctx2d.moveTo(prevScr.x, prevScr.y);
+              ctx2d.lineTo(ringScr.x, ringScr.y);
+              ctx2d.stroke();
+              ctx2d.setLineDash([]);
+              // Animated sliding directional chevrons pointing straight toward the safe rock!
+              var numChev = Math.max(1, Math.min(3, Math.floor(segLen / 58)));
+              for (var ci = 0; ci < numChev; ci++) {
+                var frac = ((ci / numChev) + (animationTime * 0.65)) % 1.0;
+                var chX = prevScr.x + segDx * frac;
+                var chY = prevScr.y + segDy * frac;
+                ctx2d.save();
+                ctx2d.translate(chX, chY);
+                ctx2d.rotate(segAng);
+                ctx2d.strokeStyle = isNext ? '#fef08a' : '#7dd3fc';
+                ctx2d.lineWidth = 2.6;
+                ctx2d.beginPath();
+                ctx2d.moveTo(-6, -6);
+                ctx2d.lineTo(4, 0);
+                ctx2d.lineTo(-6, 6);
+                ctx2d.stroke();
+                ctx2d.restore();
+              }
+              ctx2d.restore();
+            }
+
             if (onScreen(scr, cssW, cssH)) {
-              var isNext = wi === 0;
               var sz = isNext ? 14 : 10;
               ctx2d.fillStyle = isNext ? '#fde047' : '#38bdf8';
               ctx2d.strokeStyle = '#0f172a';
@@ -21512,7 +21800,7 @@
               ctx2d.textAlign = 'start';
               ctx2d.textBaseline = 'alphabetic';
             }
-            prevScr = scr;
+            prevScr = onScreen(ringScr, cssW, cssH) ? ringScr : scr;
           }
           sceneChanged = true;
         }
@@ -21875,10 +22163,11 @@
           dragInfo = null;
           var curPinchDist = getActiveTouchPairDistance();
           if (lastPinchDist > 12 && curPinchDist > 12) {
-            if (cameraMode === 'isometric') {
+            var isIsoWalk = (cameraMode === 'isometric' && isoWalkMode && !kayakState.active);
+      if (cameraMode === 'isometric' && !isIsoWalk) {
               // Dampened 2-finger pinch zoom (exponent 0.52 prevents overshooting across the lot)
               var pinchFactor = Math.pow(lastPinchDist / curPinchDist, 0.52);
-              isoState.orthoHalfH = clamp(isoState.orthoHalfH * pinchFactor, 3.2, 48.0);
+              isoState.orthoHalfH = clamp(isoState.orthoHalfH * pinchFactor, ISO_ZOOM_LIMITS.min, ISO_ZOOM_LIMITS.max);
             } else {
               var pinchStep = clamp((curPinchDist - lastPinchDist) * 0.028, -0.65, 0.65);
               var sinYP = Math.sin(walkState.yawRad), cosYP = Math.cos(walkState.yawRad);
@@ -21943,8 +22232,8 @@
         var panRightX = cosY, panRightZ = sinY;
         var panFwdX = sinY, panFwdZ = -cosY;
         var elevComp = 1.0 / Math.max(0.35, Math.sin(isoState.pitchRad));
-        isoState.targetX = clamp(isoState.targetX - dx * metersPerPx * panRightX + dy * metersPerPx * panFwdX * elevComp, -382, 118);
-        isoState.targetZ = clamp(isoState.targetZ - dx * metersPerPx * panRightZ + dy * metersPerPx * panFwdZ * elevComp, -168, 58);
+        isoState.targetX = clamp(isoState.targetX - dx * metersPerPx * panRightX + dy * metersPerPx * panFwdX * elevComp, ISO_WORLD_BOUNDS.minX, ISO_WORLD_BOUNDS.maxX);
+        isoState.targetZ = clamp(isoState.targetZ - dx * metersPerPx * panRightZ + dy * metersPerPx * panFwdZ * elevComp, ISO_WORLD_BOUNDS.minZ, ISO_WORLD_BOUNDS.maxZ);
       }
       sceneChanged = true;
     });
@@ -22104,13 +22393,14 @@
         // Lock mouse wheel so player doesn't accidentally zoom/scroll outside the active Mandala Arena!
         return;
       }
-      if (cameraMode === 'isometric') {
+      var isIsoWalk = (cameraMode === 'isometric' && isoWalkMode && !kayakState.active);
+      if (cameraMode === 'isometric' && !isIsoWalk) {
         var zoomRate = e.ctrlKey ? 0.0032 : 0.0014;
         if (opticalZoom > 1.05) {
           // While Binoculars are open in Diorama, scroll adjusts binocular magnification WITHOUT dropping the floor cutaway!
           opticalZoom = clamp(opticalZoom * Math.exp(-clampedDy * zoomRate * 1.15), 1.15, 6.0);
         } else {
-          isoState.orthoHalfH = clamp(isoState.orthoHalfH * Math.exp(clampedDy * zoomRate), 3.2, 48.0);
+          isoState.orthoHalfH = clamp(isoState.orthoHalfH * Math.exp(clampedDy * zoomRate), ISO_ZOOM_LIMITS.min, ISO_ZOOM_LIMITS.max);
         }
       } else {
         var sinY = Math.sin(walkState.yawRad), cosY = Math.cos(walkState.yawRad);
@@ -22336,8 +22626,32 @@
         isoState.yawRad += deltaRad;
       },
       zoomIsometricBy: function (factor) {
-        isoState.orthoHalfH = clamp(isoState.orthoHalfH * factor, 3.2, 48.0);
+        isoState.orthoHalfH = clamp(isoState.orthoHalfH * factor, ISO_ZOOM_LIMITS.min, ISO_ZOOM_LIMITS.max);
         sceneChanged = true;
+      },
+      focusFullWorldDiorama: function () {
+        isoState.targetX = -80.0;
+        isoState.targetZ = -32.0;
+        isoState.yawRad = -0.35;
+        isoState.pitchRad = 0.72;
+        isoState.orthoHalfH = 190.0;
+        sceneChanged = true;
+      },
+      setIsoWalkMode: function (on) {
+        isoWalkMode = Boolean(on);
+        if (isoWalkMode && cameraMode === 'isometric') {
+          isoState.targetX = clamp(walkState.x, ISO_WORLD_BOUNDS.minX, ISO_WORLD_BOUNDS.maxX);
+          isoState.targetZ = clamp(walkState.z, ISO_WORLD_BOUNDS.minZ, ISO_WORLD_BOUNDS.maxZ);
+          isoState.orthoHalfH = Math.min(isoState.orthoHalfH, 24.0);
+        }
+        sceneChanged = true;
+        return isoWalkMode;
+      },
+      getIsoWalkMode: function () {
+        return isoWalkMode;
+      },
+      getWorldBounds: function () {
+        return Object.assign({}, ISO_WORLD_BOUNDS, { zoomMin: ISO_ZOOM_LIMITS.min, zoomMax: ISO_ZOOM_LIMITS.max });
       },
       setCutawayFloor: function (mode) {
         var allowed = ['auto', 'roof', 'loft', 'main', 'porao'];
@@ -22417,8 +22731,8 @@
         var isRawObs = Boolean(fourthArg && (fourthArg.grupo_id !== undefined || fourthArg.foto_url !== undefined));
         var opts = (!isRawObs && fourthArg && typeof fourthArg === 'object') ? fourthArg : {};
         var observation = isRawObs ? fourthArg : (opts.observation || null);
-        var nx = clamp(Number(xm) || 88, 6, 116.5);
-        var nz = clamp(Number(zm) || 22, 3, 57.5);
+        var nx = clamp(Number(xm) || 88, ISO_WORLD_BOUNDS.minX, ISO_WORLD_BOUNDS.maxX);
+        var nz = clamp(Number(zm) || 22, ISO_WORLD_BOUNDS.minZ, ISO_WORLD_BOUNDS.maxZ);
         inspectedId = observation && observation.id || '';
         inspectUntil = animationTime + 2;
         sceneChanged = true;
@@ -22429,7 +22743,7 @@
         isoState.targetX = nx;
         isoState.targetZ = nz;
         if (zoomHalfH) {
-          isoState.orthoHalfH = clamp(zoomHalfH, 3.2, 48);
+          isoState.orthoHalfH = clamp(zoomHalfH, ISO_ZOOM_LIMITS.min, ISO_ZOOM_LIMITS.max);
         } else if (opts.syncBothModes) {
           isoState.orthoHalfH = Math.min(isoState.orthoHalfH, 10.2);
         }
@@ -22521,8 +22835,8 @@
         walkState.yawRad = (pr.yawDeg * Math.PI) / 180;
         walkState.pitchRad = (pr.pitchDeg * Math.PI) / 180;
         safeTrail.push(cloneWalkPose());
-        isoState.targetX = clamp(pr.x, -382, 118);
-        isoState.targetZ = clamp(pr.z, -168, 58);
+        isoState.targetX = clamp(pr.x, ISO_WORLD_BOUNDS.minX, ISO_WORLD_BOUNDS.maxX);
+        isoState.targetZ = clamp(pr.z, ISO_WORLD_BOUNDS.minZ, ISO_WORLD_BOUNDS.maxZ);
         sceneChanged = true;
         onFloorChange(walkState.floorLevel, surf.floorLabel);
         onStatusAnnounce('Caminhando a partir de: ' + pr.label);
@@ -23018,6 +23332,7 @@
         var rg = computeRouteArrowGuide(walkState.x, walkState.z, null);
         if (!rg.waypoints.length) return { active: false, pinned: false };
         routeGuideState.active = true;
+        routeGuideState.manualEscape = false;
         routeGuideState.pinned = Boolean(o.pinned !== false);
         routeGuideState.expiresAtSec = routeGuideState.pinned ? Infinity : (animationTime + (Number(o.durationSec) || 24.0));
         routeGuideState.zoneKey = rg.zoneKey;
@@ -23571,6 +23886,7 @@
     evaluateMarmitasHazard: evaluateMarmitasHazard,
     evaluateExplorerWaterHazard: evaluateExplorerWaterHazard,
     computeRouteArrowGuide: computeRouteArrowGuide,
+    computeWallRescuePose: computeWallRescuePose,
     sampleDroneDtmResidual: sampleDroneDtmResidual,
     computeTerrainElevation: computeTerrainElevation,
     computeHeartbeatScale: computeHeartbeatScale,

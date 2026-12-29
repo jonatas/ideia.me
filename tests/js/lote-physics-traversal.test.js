@@ -609,6 +609,31 @@ test('Maura bug fixes: Salto floor seals under-rock holes, stretch clears Scout 
   assert.ok(gameSrc.includes('var snap = captureGameContextSnapshot();'), 'Activating feedback mic must capture screenshot & context before opening drawer');
 });
 
+test('Outside-lot context suppression & unified full-world Diorama <-> 3D navigation work cleanly', () => {
+  const gameSrc = fs.readFileSync(path.join(__dirname, '../../assets/js/lote-game.js'), 'utf8');
+  const htmlSrc = fs.readFileSync(path.join(__dirname, '../../lote.html'), 'utf8');
+
+  // 1) Maya & lot-only stories are completely suppressed outside the core lot (Barragem / Lajeado / Salto / Marmitas)
+  assert.ok(gameSrc.includes('function isOutsideCoreLot(pose)'), 'lote-game.js must define canonical isOutsideCoreLot helper');
+  assert.ok(gameSrc.includes('btnMaya.hidden = Boolean(awayFromLot'), 'Maya HUD button must hide outside core lot');
+  assert.ok(gameSrc.includes('if (isOutsideCoreLot(getPlayerPose())) return;'), 'Maya summon/hint must no-op outside core lot');
+  assert.ok(gameSrc.includes('if (awayFromLot || (rideSt && rideSt.active))'), 'In-lot discovery prompts must hide outside core lot');
+  assert.ok(gameSrc.includes('var wwMinX = -392, wwMaxX = -184'), 'Minimap must switch to Water World view at Barragem/Salto');
+
+  // 2) Full-world Diorama bounds & zoom derive directly from SURROUNDINGS_TOPOLOGY with zero old lot-only clamps
+  assert.ok(dioramaSrc.includes('minX: SURROUNDINGS_TOPOLOGY.domainX[0] + 6'), 'ISO_WORLD_BOUNDS must derive from SURROUNDINGS_TOPOLOGY.domainX');
+  assert.ok(dioramaSrc.includes('var ISO_ZOOM_LIMITS = { min: 3.2, max: 215.0 };'), 'Full-world Diorama zoom must reach 215m');
+  assert.ok(dioramaSrc.includes('mat4Ortho(-halfW, halfW, -halfH, halfH, -900.0, 900.0)'), 'Ortho depth must not clip full 620m world or 50m canyon');
+  assert.ok(!dioramaSrc.includes('clamp(Number(xm) || 88, 6, 116.5)'), 'focusWorldPoint must allow focusing Dam & Salto outside lot');
+  assert.ok(dioramaSrc.includes('focusFullWorldDiorama: function ()'), 'Viewer must expose focusFullWorldDiorama()');
+  assert.ok(dioramaSrc.includes('setIsoWalkMode: function (on)'), 'Viewer must expose setIsoWalkMode() for walking directly on Diorama');
+
+  // 3) Single-source preset routing & full-map controls in lote.html
+  assert.ok(htmlSrc.includes('id="btn-diorama-full-map"'), 'Diorama toolbar must expose Mapa Total button');
+  assert.ok(htmlSrc.includes('id="btn-diorama-iso-walk"'), 'Diorama toolbar must expose Andar no Diorama toggle');
+  assert.ok(htmlSrc.includes('preset.x < -80 || preset.z < -15'), 'Presets outside lot must auto-route into Água & Salto row');
+});
+
 test('Directional arrow guides on Salto/PCH deaths, adaptive session help escalation & scene-first ? help modal', () => {
   const Game = require('../../assets/js/lote-game.js');
   // 1) Route arrows for Salto Marmitas, Subida do Saltão, PCH Barragem & Lago -> Kayak Dock
@@ -636,9 +661,24 @@ test('Directional arrow guides on Salto/PCH deaths, adaptive session help escala
   assert.equal(Game.getSceneHelpForPose({ x: 100.15, z: 18.85 }, {}, 'pt').id, 'domo');
   assert.equal(Game.getSceneHelpForPose({ x: 95, z: 37 }, { mandala3dActive: true }, 'pt').id, 'mandala-3d');
 
-  // 3) Adaptive progressive help wiring exists (1st silent arrows -> 2nd pinned -> 3rd soft-pause modal)
+  // 3) Adaptive help stays 100% NON-BLOCKING in-scene (no blurred modal covering the rocks!) with 3D foot trail + landing rings + danger rings
   const gameSrc = fs.readFileSync(path.join(__dirname, '../../assets/js/lote-game.js'), 'utf8');
-  assert.ok(gameSrc.includes('openAdaptiveHelpModal(info, count)'), '3rd+ death must open adaptive scene help modal');
-  assert.ok(gameSrc.includes('sessionHelp.mutedZones[sc.id] = true'), 'Player must be able to silence auto-pause per zone');
+  assert.ok(!gameSrc.includes('openAdaptiveHelpModal(info, count)'), 'Adaptive help must NOT block the 3D scene with a centered modal');
+  assert.ok(gameSrc.includes('showInSceneCoachBanner(sc, info, count)'), 'Repeated deaths must show the slim non-blocking top coach strip');
+  assert.ok(gameSrc.includes('sessionHelp.mutedZones[coachBannerZoneId] = true'), 'Player must be able to dismiss coach banner per zone');
   assert.ok(dioramaSrc.includes('onHazardRespawn({'), 'Diorama must notify game controller on hazard deaths');
+  assert.ok(dioramaSrc.includes('var footScr = projectWorldToScreen(viewProj, walkState.x'), '3D route trail must start directly from the player feet');
+  assert.ok(dioramaSrc.includes('var holesGuide = WATER_WORLD_TOPOLOGY.salto.marmitasPotholes'), 'In-scene 3D guide must highlight nearby lethal Marmitas potholes');
+
+  // 4) 5-second wall/corner stuck rescue repositions player + camera cleanly into open view with zero modal!
+  const saltoRescue = Diorama.computeWallRescuePose(-363.2, -82.0, 0, -1, 0);
+  assert.equal(saltoRescue.zoneKey, 'salto-veu-duplo');
+  assert.equal(saltoRescue.pitchRad, -0.26, 'Salto rescue must reframe camera slightly elevated to show path');
+  assert.ok(saltoRescue.nextTarget && Number.isFinite(saltoRescue.yawRad), 'Salto rescue must aim camera toward next safe rock');
+
+  const lotRescue = Diorama.computeWallRescuePose(91.85, 22.75, 0, 1, 0);
+  assert.equal(lotRescue.zoneKey, 'lote');
+  assert.ok(Math.hypot(lotRescue.x - 91.85, lotRescue.z - 22.75) >= 1.5, 'Lot wall rescue must move player cleanly away from wall');
+  assert.ok(dioramaSrc.includes('wallStuckState.stuckSec >= 5.0'), 'Must trigger rescue after 5 continuous seconds stuck');
+  assert.ok(gameSrc.includes("if (info.kind === 'wall-stuck')"), 'Wall-stuck rescue must display non-blocking coach strip without modal');
 });

@@ -7,7 +7,7 @@ permalink: /lote/
 ---
 
 <link rel="stylesheet" href="/assets/css/lote-catalog.css?v=5">
-<link rel="stylesheet" href="/assets/css/lote-game.css?v=40">
+<link rel="stylesheet" href="/assets/css/lote-game.css?v=41">
 <style>
   :root {
     --lote-card-bg: rgba(22, 27, 38, 0.88);
@@ -3916,6 +3916,7 @@ permalink: /lote/
                   <button type="button" class="diorama-ctrl-btn lote-pressable" data-quick-preset="salto-lagoa"><span>Cach. 2 · Lagoa</span></button>
                   <button type="button" class="diorama-ctrl-btn lote-pressable" data-quick-preset="salto-veu-duplo"><span>Cach. 3 · Véu Duplo</span></button>
                   <button type="button" class="diorama-ctrl-btn lote-pressable" data-quick-preset="salto-ofuro"><span>Mirante &amp; Ofurô</span></button>
+                  <button type="button" class="diorama-ctrl-btn lote-pressable" data-quick-preset="salto-subida"><span>Subida do Saltão</span></button>
                 </div>
                 <div class="small fw-bold text-success mb-1 pb-1 border-bottom border-secondary border-opacity-25">🏡 Lote &amp; Casa</div>
                 <div class="d-flex flex-wrap gap-1">
@@ -4218,9 +4219,17 @@ permalink: /lote/
                   <button type="button" id="btn-diorama-zoom-in" class="diorama-ctrl-btn lote-pressable" aria-label="Aproximar zoom do diorama" title="Aproximar zoom">
                     <i class="bi bi-plus-lg" aria-hidden="true"></i>
                   </button>
-                  <button type="button" id="btn-diorama-reset" class="diorama-ctrl-btn lote-pressable" title="Reenquadrar visão geral do Diorama">
+                  <button type="button" id="btn-diorama-reset" class="diorama-ctrl-btn lote-pressable" title="Reenquadrar visão geral do Lote">
                     <i class="bi bi-aspect-ratio" aria-hidden="true"></i>
-                    <span>Enquadrar</span>
+                    <span>Lote</span>
+                  </button>
+                  <button type="button" id="btn-diorama-full-map" class="diorama-ctrl-btn lote-pressable" title="Ver mapa completo no Diorama (Lote, Rio, Barragem &amp; Salto)">
+                    <i class="bi bi-globe-americas" aria-hidden="true"></i>
+                    <span>Mapa Total</span>
+                  </button>
+                  <button type="button" id="btn-diorama-iso-walk" class="diorama-ctrl-btn lote-pressable" aria-pressed="false" title="Andar com o Explorador diretamente sobre o Diorama (WASD/Setas, Espaço para pular)">
+                    <i class="bi bi-person-walking" aria-hidden="true"></i>
+                    <span>Andar</span>
                   </button>
                   <button type="button" id="btn-diorama-inspect-closest" class="diorama-ctrl-btn lote-pressable" style="border-color: rgba(250, 204, 21, 0.55); color: #fef08a;" title="Mostrar detalhes do objeto mais próximo no Diorama (atalho: tecla E)">
                     <kbd class="badge bg-warning text-dark font-monospace px-1 py-0" aria-hidden="true">E</kbd>
@@ -6370,14 +6379,14 @@ permalink: /lote/
 <script src="/assets/js/lote-stone.js?v=10"></script>
 <script src="/assets/js/lote-motion.js?v=3"></script>
 <script src="/assets/js/lote-garage-proposals.js?v=7"></script>
-<script src="/assets/js/lote-3d-diorama.js?v=160"></script>
+<script src="/assets/js/lote-3d-diorama.js?v=163"></script>
 <script src="/assets/js/lote-garage-ui.js?v=5"></script>
 <script src="/js/yoga-poses.js?v=1"></script>
 <script src="/js/breathe-configs.js?v=1"></script>
 <script src="/assets/js/lote-manager.js?v=53"></script>
 <script src="/assets/js/lote-catalog.js?v=5"></script>
 <script src="/assets/js/lote-bio-edu.js?v=3"></script>
-<script src="/assets/js/lote-game.js?v=52"></script>
+<script src="/assets/js/lote-game.js?v=55"></script>
 {% if site.data.lote_soundscape.stems %}<script src="/assets/js/lote-soundscape.js?v=2"></script>{% endif %}
 <script>
   (function () {
@@ -12201,14 +12210,16 @@ permalink: /lote/
 
         // Populate Walk Viewpoint Teleport buttons safely without innerHTML (separating Água & Salto into its own clean quick-jump row!)
         var dioramaWaterWorldGroup = document.getElementById('diorama-water-world-group');
-        var WATER_WORLD_IDS = {
+        // Single-source preset grouping: ANY place outside the lot (x < -80 or z < -15) automatically appears in Água & Salto!
+        var WATER_WORLD_LABELS = {
           'lake-kayak-dock': 'Cais & Caiaque',
           'dam-spillway': 'Barragem',
           'dam-rock-apron': 'Lajeado',
           'salto-marmitas': 'Cach. 1 · Marmitas',
           'salto-lagoa': 'Cach. 2 · Lagoa',
           'salto-veu-duplo': 'Cach. 3 · Véu Duplo',
-          'salto-ofuro': 'Mirante & Ofurô'
+          'salto-ofuro': 'Mirante & Ofurô',
+          'salto-subida': 'Subida do Saltão'
         };
         if (dioramaWalkPresetsGroup && Array.isArray(Diorama3D.WALK_PRESETS)) {
           while (dioramaWalkPresetsGroup.firstChild) {
@@ -12221,7 +12232,7 @@ permalink: /lote/
           }
           var allPresetBtns = [];
           Diorama3D.WALK_PRESETS.forEach(function (preset, idx) {
-            var isWaterPreset = Boolean(WATER_WORLD_IDS[preset.id]);
+            var isWaterPreset = Boolean(WATER_WORLD_LABELS[preset.id] || preset.x < -80 || preset.z < -15);
             var btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'diorama-ctrl-btn walk-preset-chip lote-pressable';
@@ -12231,7 +12242,7 @@ permalink: /lote/
             ic.className = 'bi ' + (preset.icon || 'bi-geo-alt-fill');
             ic.setAttribute('aria-hidden', 'true');
             var sp = document.createElement('span');
-            sp.textContent = isWaterPreset ? WATER_WORLD_IDS[preset.id] : preset.label;
+            sp.textContent = WATER_WORLD_LABELS[preset.id] || preset.label;
             btn.title = preset.label;
             btn.appendChild(ic);
             btn.appendChild(sp);
@@ -12239,7 +12250,15 @@ permalink: /lote/
               for (var k = 0; k < allPresetBtns.length; k++) {
                 allPresetBtns[k].setAttribute('aria-pressed', allPresetBtns[k] === btn ? 'true' : 'false');
               }
-              dioramaViewer.teleportWalkPreset(preset.id);
+              if (activeBaseView === 'diorama' && dioramaViewer && dioramaViewer.focusWorldPoint) {
+                dioramaViewer.teleportWalkPreset(preset.id);
+                dioramaViewer.focusWorldPoint(preset.x, preset.z, isWaterPreset ? 28.0 : 18.0, {
+                  syncBothModes: true,
+                  walkPose: { x: preset.x, z: preset.z, yawRad: preset.yawDeg * Math.PI / 180, pitchRad: -0.05, floorLevel: preset.floorLevel || 0 }
+                });
+              } else {
+                dioramaViewer.teleportWalkPreset(preset.id);
+              }
               setExploredLocation(preset.x, preset.z, {
                 label: preset.label,
                 kind: 'preset',
@@ -12585,8 +12604,27 @@ permalink: /lote/
           if (dioramaViewer && dioramaViewer.resetIsometric) {
             dioramaViewer.resetIsometric();
             syncDioramaWorldState();
-            announceStatus('Diorama 3D reenquadrado na visão geral');
+            announceStatus('Diorama 3D reenquadrado no lote');
           }
+        });
+      }
+      var btnDioramaFullMap = document.getElementById('btn-diorama-full-map');
+      if (btnDioramaFullMap) {
+        btnDioramaFullMap.addEventListener('click', function () {
+          if (dioramaViewer && dioramaViewer.focusFullWorldDiorama) {
+            dioramaViewer.focusFullWorldDiorama();
+            announceStatus('Diorama 3D enquadrado no mapa completo (Lote, Barragem e Salto)');
+          }
+        });
+      }
+      var btnDioramaIsoWalk = document.getElementById('btn-diorama-iso-walk');
+      if (btnDioramaIsoWalk) {
+        btnDioramaIsoWalk.addEventListener('click', function () {
+          if (!dioramaViewer || !dioramaViewer.setIsoWalkMode) return;
+          var nextOn = !dioramaViewer.getIsoWalkMode();
+          dioramaViewer.setIsoWalkMode(nextOn);
+          btnDioramaIsoWalk.setAttribute('aria-pressed', String(nextOn));
+          announceStatus(nextOn ? 'Andar no Diorama ativado — use WASD ou Setas' : 'Andar no Diorama desativado — câmera livre');
         });
       }
       if (btnDioramaEnterWalk) {
@@ -14902,6 +14940,19 @@ permalink: /lote/
         function runQuickPreset(pid) {
           closeGoto();
           closePortal();
+          var prMatch = (Diorama3D && Array.isArray(Diorama3D.WALK_PRESETS))
+            ? Diorama3D.WALK_PRESETS.find(function (p) { return p.id === pid; })
+            : null;
+          if (activeBaseView === 'diorama' && prMatch && dioramaViewer && typeof dioramaViewer.focusWorldPoint === 'function') {
+            if (typeof dioramaViewer.teleportWalkPreset === 'function') dioramaViewer.teleportWalkPreset(pid);
+            var isWater = prMatch.x < -80 || prMatch.z < -15;
+            dioramaViewer.focusWorldPoint(prMatch.x, prMatch.z, isWater ? 28.0 : 18.0, {
+              syncBothModes: true,
+              walkPose: { x: prMatch.x, z: prMatch.z, yawRad: prMatch.yawDeg * Math.PI / 180, pitchRad: -0.05, floorLevel: prMatch.floorLevel || 0 }
+            });
+            if (dioramaCanvasFocus) dioramaCanvasFocus.focus({ preventScroll: true });
+            return;
+          }
           if (activeBaseView !== 'walk') setBaseViewMode('walk');
           if (dioramaViewer && typeof dioramaViewer.teleportWalkPreset === 'function') {
             dioramaViewer.teleportWalkPreset(pid);
