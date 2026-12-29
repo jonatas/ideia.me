@@ -878,3 +878,53 @@ test('Waimiri Atroari Jamaxi Backpack Portal sits in Casa 1º Andar Instruments 
   assert.equal(atFlag.col, 3);
   assert.equal(atFlag.reachedFlag, true, '3D Ant must detect reaching the bottom-right Flag cell');
 });
+
+test('Wheel/scroll navigation routes through the WASD/Arrow physics & walk/run animation pipeline (no wall bypass or frozen slide)', () => {
+  // 1) Pure impulse state machine: gentle scroll = walk, rapid/sustained scroll = run, reverse flips cleanly, idle decays to 0
+  const st = Diorama.createScrollWalkState();
+  assert.equal(Diorama.stepScrollWalkImpulse(st, 0.016).active, false);
+
+  Diorama.queueScrollWalkImpulse(st, -12, false, 1000);
+  const gentle = Diorama.stepScrollWalkImpulse(st, 0.016);
+  assert.equal(gentle.active, true);
+  assert.ok(gentle.forward > 0, 'Scroll up (deltaY < 0) moves forward');
+  assert.equal(gentle.sprint, false, 'Gentle single wheel tick must walk, not sprint');
+
+  // Rapid repeated wheel ticks within 220ms ramp smoothly into run!
+  for (let i = 1; i <= 5; i++) {
+    Diorama.queueScrollWalkImpulse(st, -32, false, 1000 + i * 60);
+  }
+  const fast = Diorama.stepScrollWalkImpulse(st, 0.016);
+  assert.equal(fast.active, true);
+  assert.ok(fast.forward > 0.72, `Fast scroll should reach running throttle, got ${fast.forward}`);
+  assert.equal(fast.sprint, true, 'Fast continuous scroll must engage run animation/pace');
+
+  // Scrolling backward reverses direction cleanly and does NOT sprint backwards
+  Diorama.queueScrollWalkImpulse(st, 30, false, 1380);
+  const back = Diorama.stepScrollWalkImpulse(st, 0.016);
+  assert.ok(back.forward < 0, 'Scroll down (deltaY > 0) moves backward');
+  assert.equal(back.sprint, false, 'Backward scroll must not sprint');
+
+  // After impulse window elapses, stops cleanly back to idle
+  let after = back;
+  for (let i = 0; i < 30; i++) after = Diorama.stepScrollWalkImpulse(st, 0.02);
+  assert.equal(after.active, false);
+  assert.equal(after.forward, 0);
+
+  // Reset clears residual impulse safely
+  Diorama.queueScrollWalkImpulse(st, -30, true, 2000);
+  Diorama.resetScrollWalkImpulse(st);
+  assert.equal(Diorama.stepScrollWalkImpulse(st, 0.016).active, false);
+
+  // 2) Wheel listener MUST NOT bypass WASD pipeline via raw applyWalkerMove(walkState.x + sinY * stepM, ...)
+  assert.ok(dioramaSrc.includes('queueScrollWalkImpulse(scrollMoveState, clampedDy, Boolean(e.ctrlKey), performance.now());'),
+    'Wheel handler must enqueue locomotion impulse instead of teleporting');
+  assert.ok(!dioramaSrc.includes('applyWalkerMove(walkState.x + sinY * stepM, walkState.z - cosY * stepM);'),
+    'Raw wheel teleport bypassing WASD physics must be removed');
+  assert.ok(dioramaSrc.includes('var scrollDrive = stepScrollWalkImpulse(scrollMoveState, dtSec);'),
+    'Walk tick must consume scroll impulse through the exact WASD/Arrow pipeline');
+  assert.ok(dioramaSrc.includes('var scrollSprint = Boolean(scrollDrive.sprint && keyFwd === 0);'),
+    'Fast scroll must drive explorerRunBlend/sprint animation');
+  assert.ok(dioramaSrc.includes('resetScrollWalkImpulse(scrollMoveState);'),
+    'Mode switches/stop/blur must clear scroll impulse');
+});
