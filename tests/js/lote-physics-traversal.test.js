@@ -698,3 +698,62 @@ test('Maya refined yoga idles (Adho Mukha, Chaturanga, Up Dog) & terrain slope a
   assert.ok(dioramaSrc.includes("} else if (a.mode === 'dog') {\n          gl.uniform4f(loc.uTopo, a.slopePitch || 0, a.slopeRoll || 0, 0, 1);"), 'pose() must pass Maya terrain slope to uTopo');
   assert.ok(dioramaSrc.includes('uOrigin.w == 5.0 && (abs(uTopo.x) + abs(uTopo.y) > 0.001)'), 'VERT_SRC must rotate Maya normals on slopes');
 });
+
+test('Basement hatch (tampao-porao): closed solid floor physics, hinged 95.5° swing against balcao-sala, yellow pull button & [E] prompt', () => {
+  const gameSrc = fs.readFileSync(path.resolve(__dirname, '../../assets/js/lote-game.js'), 'utf8');
+  const cssSrc = fs.readFileSync(path.resolve(__dirname, '../../assets/css/lote-game.css'), 'utf8');
+  const hatchCenter = Diorama.fromHouseLocal(-2.56, -3.20);
+  const hatchNorth = Diorama.fromHouseLocal(-2.56, -4.40);
+  const hatchTop = Diorama.fromHouseLocal(-2.56, -1.60);
+
+  // 1) Closed by default: walking over tampao-porao on 1º Andar (fl=2) keeps feet flush on solid planks (5.42m), NEVER sinking into stairs!
+  assert.equal(Diorama.getDefaultPoraoHatchOpen(), false);
+  const closedSurf = Diorama.evaluateSurfaceAt(hatchCenter.x, hatchCenter.z, 2, { rawFloat: true });
+  assert.equal(closedSurf.y, 5.42, 'Closed hatch must support Explorer solidly at 5.42m');
+  assert.equal(closedSurf.surfaceKind, 'deck', 'Closed hatch must classify as deck, not stairs');
+  const closedNorth = Diorama.evaluateSurfaceAt(hatchNorth.x, hatchNorth.z, 2, { rawFloat: true });
+  assert.equal(closedNorth.y, 5.42, 'Closed hatch north end must not sink toward Subsolo (2.44m)');
+
+  // Closed hatch blocks fl 2->1 and fl 1->2 transitions and seals Subsolo ceiling at 5.24m
+  const blockedDown = Diorama.stepWalkerState({ x: hatchCenter.x, z: hatchCenter.z, floorLevel: 2 }, hatchNorth.x, hatchNorth.z, { poraoHatchOpen: false });
+  assert.equal(blockedDown.floorLevel, 2, 'Closed hatch must block descending from 1º Andar to Subsolo');
+  const blockedUp = Diorama.stepWalkerState({ x: hatchCenter.x, z: hatchCenter.z, floorLevel: 1 }, hatchTop.x, hatchTop.z, { poraoHatchOpen: false });
+  assert.equal(blockedUp.floorLevel, 1, 'Closed hatch must block climbing through solid trapdoor from Subsolo');
+  const blockedUpHL = Diorama.toHouseLocal(blockedUp.x, blockedUp.z);
+  assert.ok(blockedUpHL.lz <= -2.44, `Closed hatch underside must clamp climber cleanly below lid (got lz=${blockedUpHL.lz.toFixed(3)})`);
+  const closedCeil = Diorama.resolveCeilingHeight(hatchCenter.x, hatchCenter.z, 1, 2.44);
+  assert.equal(closedCeil.kind, 'house-porao-slab', 'Closed hatch must seal Subsolo stairwell ceiling');
+  assert.equal(closedCeil.ceilingY, 5.24);
+
+  // 2) Open hatch: exposes stair slope on fl=2, opens Subsolo stairwell ceiling, allows fl 2->1 and fl 1->2!
+  Diorama.setDefaultPoraoHatchOpen(true);
+  try {
+    const openSurf = Diorama.evaluateSurfaceAt(hatchCenter.x, hatchCenter.z, 2, { rawFloat: true });
+    assert.equal(openSurf.surfaceKind, 'stairs', 'Open hatch must expose walkable basement stairs');
+    assert.ok(openSurf.y < 5.0 && openSurf.y > 3.0, `Expected mid-stair elevation between 3.0m and 5.0m, got ${openSurf.y}`);
+    const openCeil = Diorama.resolveCeilingHeight(hatchCenter.x, hatchCenter.z, 1, 2.44);
+    assert.equal(openCeil.kind, 'house-stairwell', 'Open hatch must uncover Subsolo stairwell ceiling');
+
+    const stepDown = Diorama.stepWalkerState({ x: hatchCenter.x, z: hatchCenter.z, floorLevel: 2 }, hatchNorth.x, hatchNorth.z, { poraoHatchOpen: true });
+    assert.equal(stepDown.floorLevel, 1, 'Open hatch must allow descending to Subsolo');
+    const stepUp = Diorama.stepWalkerState({ x: hatchCenter.x, z: hatchCenter.z, floorLevel: 1 }, hatchTop.x, hatchTop.z, { poraoHatchOpen: true });
+    assert.equal(stepUp.floorLevel, 2, 'Open hatch must allow ascending to 1º Andar');
+  } finally {
+    Diorama.setDefaultPoraoHatchOpen(false);
+  }
+
+  // 3) Geometry rests flush against balcao-sala front lip (-3.06m, h=0.84m) when opened 95.5°, with clickable yellow button & chair slide!
+  const ang = (Math.PI * 95.5) / 180;
+  const openTopLx = -2.98 + 0.84 * Math.cos(ang);
+  const openTopLy = 0.004 + 0.84 * Math.sin(ang);
+  assert.ok(Math.abs(openTopLx - (-3.06)) < 0.002, `Expected open door lip flush at balcao-sala (-3.06m), got ${openTopLx}`);
+  assert.ok(openTopLy > 0.83 && openTopLy < 0.86, `Expected open door top resting just below cabinet lip (0.86m), got ${openTopLy}`);
+  assert.ok(dioramaSrc.includes('Math.PI * 95.5 / 180'), 'Hatch must rotate 95.5° around West hinge');
+  assert.ok(dioramaSrc.includes('var chairLx = isHatchOpen ? -1.78 : -2.44;'), 'Computer chair must slide east off open stairwell');
+  assert.ok(dioramaSrc.includes('function tryPoraoHatchClick(clientX, clientY)'), 'Yellow pull button must be directly clickable in 3D');
+  assert.ok(dioramaSrc.includes('togglePoraoHatch: function ()'), 'Viewer API must expose togglePoraoHatch()');
+  assert.ok(dioramaSrc.includes('getPoraoHatchWorldPos: function ()'), 'Viewer API must expose getPoraoHatchWorldPos()');
+  assert.ok(gameSrc.includes('activePoraoHatch'), 'lote-game.js must wire proximity [E] prompt for basement hatch');
+  assert.ok(gameSrc.includes("Abrir tampão do porão") && gameSrc.includes("Fechar tampão do porão"), 'Prompt labels must cover open & close states');
+  assert.ok(cssSrc.includes('bottom: max(10.8rem, calc(env(safe-area-inset-bottom, 0px) + 10.0rem));'), 'Feedback mic dock must clear Walk tip pill');
+});

@@ -4029,7 +4029,7 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
 .pg-feedback-dock {
   position: absolute;
   right: max(0.75rem, env(safe-area-inset-right, 0px));
-  bottom: max(8.1rem, calc(env(safe-area-inset-bottom, 0px) + 7.35rem));
+  bottom: max(10.8rem, calc(env(safe-area-inset-bottom, 0px) + 10.0rem));
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -4087,7 +4087,7 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
 
 .pg-feedback-drawer {
   width: min(336px, calc(100vw - 1.5rem));
-  max-height: min(68vh, 520px);
+  max-height: min(52vh, 390px, calc(100vh - 18.5rem));
   overflow-y: auto;
   padding: 0.72rem;
   border-radius: 16px;
@@ -4216,9 +4216,48 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
   margin-left: auto;
 }
 
+.pg-btn-mini.is-export {
+  border-color: rgba(56, 189, 248, 0.72);
+  background: rgba(12, 74, 110, 0.85);
+  color: #e0f2fe;
+}
+
+.pg-btn-mini:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .pg-btn-mini.is-danger {
   border-color: rgba(248, 113, 113, 0.55);
   color: #fca5a5;
+}
+
+.pg-feedback-bulkbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.5rem;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  background: rgba(15, 23, 42, 0.82);
+}
+
+.pg-feedback-bulk-hint {
+  width: 100%;
+  font-size: 0.68rem;
+  color: #93c5fd;
+  line-height: 1.25;
+}
+
+.pg-feedback-confirm {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.32rem;
+  font-size: 0.72rem;
+  color: #fecaca;
 }
 
 .pg-feedback-list {

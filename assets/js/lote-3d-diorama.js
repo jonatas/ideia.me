@@ -1056,6 +1056,8 @@
     return bestY > rawY + 1e-6 ? bestY : rawY;
   }
 
+  var defaultPoraoHatchOpen = false;
+
   /**
    * Unified 3D World Surface Abstraction (single source of truth for EVERY floor, deck, stone path,
    * cobblestone plaza, ramp, stair, physical stone, and water body across the lot & Water World).
@@ -1090,10 +1092,11 @@
     if (fl === 2) {
       var yF2 = 5.42;
       var kindF2 = 'deck';
+      var poraoHatchIsOpen = o.poraoHatchOpen !== undefined ? Boolean(o.poraoHatchOpen) : defaultPoraoHatchOpen;
       if (hl.lz >= -1.22 && hl.lz <= -0.18 && hl.lx >= -2.72 && hl.lx <= 0.24) {
         yF2 = lerp(5.42, 7.94, clamp((hl.lx - (-2.62)) / 2.80, 0, 1));
         kindF2 = 'stairs';
-      } else if (hl.lx >= -3.02 && hl.lx <= -2.10 && hl.lz >= -4.60 && hl.lz <= -1.30) {
+      } else if (poraoHatchIsOpen && hl.lx >= -3.02 && hl.lx <= -2.10 && hl.lz >= -4.60 && hl.lz <= -1.30) {
         yF2 = lerp(2.44, 5.42, clamp((hl.lz - (-4.52)) / 3.16, 0, 1));
         kindF2 = 'stairs';
       } else if (hl.lz > 6.44) {
@@ -1361,7 +1364,7 @@
 
     var hl = toHouseLocal(wx, wz);
     if (fl === 1 && Math.abs(hl.lx) <= 3.50 && hl.lz >= -6.82 && hl.lz <= 0.32) {
-      var inPoraoStair = (hl.lx >= -3.02 && hl.lx <= -2.10 && hl.lz >= -4.60 && hl.lz <= -1.30);
+      var inPoraoStair = defaultPoraoHatchOpen && (hl.lx >= -3.02 && hl.lx <= -2.10 && hl.lz >= -4.60 && hl.lz <= -1.30);
       if (!inPoraoStair) take(5.24, 'house-porao-slab');
       else take(7.76, 'house-stairwell');
     } else if (fl === 2 && Math.abs(hl.lx) <= 3.50 && hl.lz >= -6.82 && hl.lz <= 6.50) {
@@ -2567,10 +2570,11 @@
    * - Walking onto the East Porão Stairs climbs/descends smoothly between Subsolo (2.44 m) and 1º Andar (5.42 m).
    * - Upper-story walls & glass balcony railings gently prevent accidental 3 m / 5.5 m falls out of windows.
    */
-  function stepWalkerState(prevState, rawNextX, rawNextZ) {
+  function stepWalkerState(prevState, rawNextX, rawNextZ, opts) {
     var prevX = Number(prevState && prevState.x) || 91.85;
     var prevZ = Number(prevState && prevState.z) || 22.75;
     var fl = Number(prevState && prevState.floorLevel) || 0;
+    var stepHatchOpen = (opts && opts.poraoHatchOpen !== undefined) ? Boolean(opts.poraoHatchOpen) : defaultPoraoHatchOpen;
     var nx = clamp(Number(rawNextX), -385.0, 116.8);
     var nz = clamp(Number(rawNextZ), -168.0, 57.6);
     if (nx >= 2.0 && nz >= 4.5 && prevX >= 2.0 && prevZ >= 4.5) {
@@ -2653,8 +2657,8 @@
         nz = 22.55 + Math.sin(angTRad) * pushTileR;
       }
     } else if (fl === 1) {
-      // Inside Subsolo / Porão (2.44 m): check West-wall-parallel stairs UP (lx in [-3.02, -2.10], reaching lz >= -1.86) OR walk-out through ground doors!
-      if (hl.lx >= -3.02 && hl.lx <= -2.10 && hl.lz >= -1.86 && prevHL.lz <= -1.25 && prevHL.lx >= -3.10 && prevHL.lx <= -2.02) {
+      // Inside Subsolo / Porão (2.44 m): check West-wall-parallel stairs UP (lx in [-3.02, -2.10], reaching lz >= -1.86) ONLY when hatch is open!
+      if (stepHatchOpen && hl.lx >= -3.02 && hl.lx <= -2.10 && hl.lz >= -1.86 && prevHL.lz <= -1.25 && prevHL.lx >= -3.10 && prevHL.lx <= -2.02) {
         fl = 2;
         hl.lz = -1.24;
         announcedFloor = HOUSE_FLOOR_LABELS[2];
@@ -2665,6 +2669,9 @@
       } else if (hl.lx < -3.44 && hl.lz >= -2.28 && hl.lz <= -1.12) {
         fl = 0; // Walked out West Cellar Door onto West Path (2.40 m)
       } else {
+        if (!stepHatchOpen && hl.lx >= -3.02 && hl.lx <= -2.10 && hl.lz > -2.45 && prevHL.lz <= -1.25) {
+          hl.lz = -2.45;
+        }
         if (!(hl.lz >= -5.02 && hl.lz <= -1.88 && hl.lx > 3.25) && !(hl.lz >= -2.28 && hl.lz <= -1.12 && hl.lx < -3.25)) {
           hl.lx = clamp(hl.lx, -3.26, 3.26);
         }
@@ -2683,8 +2690,8 @@
         fl = 3;
         hl.lx = 0.34;
         announcedFloor = HOUSE_FLOOR_LABELS[3];
-      } else if (hl.lx >= -3.02 && hl.lx <= -2.10 && hl.lz <= -4.22 && prevHL.lz >= -4.60 && prevHL.lx >= -3.10 && prevHL.lx <= -2.02) {
-        // 2) Descending DOWN the West Porão Stairs (50cm parallel to West wall: lx in [-2.98, -2.14], reaching bottom at lz <= -4.22 -> Subsolo!)
+      } else if (stepHatchOpen && hl.lx >= -3.02 && hl.lx <= -2.10 && hl.lz <= -4.22 && prevHL.lz >= -4.60 && prevHL.lx >= -3.10 && prevHL.lx <= -2.02) {
+        // 2) Descending DOWN the West Porão Stairs ONLY when tampao-porao is open!
         fl = 1;
         hl.lz = -4.68;
         announcedFloor = HOUSE_FLOOR_LABELS[1];
@@ -10687,25 +10694,51 @@
       // South 6x6m cabin floor clipped strictly inside ±hwStepIn (±3.18m < 3.22m) so zero floor edge protrudes outside the cabin walls!
       mb.addQuad(hPt(-3.18, 0.0, zN1), hPt(-3.18, 0.0, 6.42), hPt(3.18, 0.0, 6.42), hPt(3.18, 0.0, zN1), mainFloorCol, 0, [0, 1, 0]);
 
-      // CLOSED FLUSH HARDWOOD FLOOR HATCH ("tampão do porão" — IMG_0769.jpg!) — replaces non-existent guardrail!
-      // The ergonomic computer chair rolls directly on top of this closed multi-plank trapdoor!
+      // HINGED HARDWOOD FLOOR HATCH ("tampão do porão" — IMG_0769.jpg!)
+      // Closed: flush walkable multi-plank trapdoor (y=5.42m).
+      // Open: swings 95.5° around West hinge line (-2.98, 0.004) so top edge rests flush against balcao-sala lip (-3.06m, h=0.84m)!
+      var isHatchOpen = Boolean(state && state.poraoHatchOpen);
+      var hatchHingeX = -2.98, hatchHingeY = 0.004, hatchThick = 0.026;
+      var hatchAng = isHatchOpen ? (Math.PI * 95.5 / 180) : 0;
+      var hatchCos = Math.cos(hatchAng), hatchSin = Math.sin(hatchAng);
+      function hatchPt(lx, ly, lz) {
+        var dX = lx - hatchHingeX;
+        var dY = ly - hatchHingeY;
+        return hPt(hatchHingeX + dX * hatchCos - dY * hatchSin, hatchHingeY + dX * hatchSin + dY * hatchCos, lz);
+      }
+      var hTopNorm = [-hatchSin, hatchCos, 0];
+      var hBotNorm = [hatchSin, -hatchCos, 0];
       if (mb.catalog) mb.catalog.begin('tampao-porao');
       var hPlanks = 18;
+      var hEdgeDark = [0.28, 0.18, 0.11, 1.0];
+      var hUnderCol = [0.34, 0.22, 0.14, 1.0];
       for (var hpi = 0; hpi < hPlanks; hpi++) {
         var hpz0 = lerp(-4.52, -1.36, hpi / hPlanks);
         var hpz1 = lerp(-4.52, -1.36, (hpi + 1) / hPlanks);
         var hpCol = (hpi % 4 === 0) ? [0.36, 0.24, 0.16, 1.0] : ((hpi % 3 === 0) ? [0.58, 0.38, 0.22, 1.0] : [0.46, 0.31, 0.20, 1.0]);
-        mb.addQuad(hPt(-2.98, 0.004, hpz0), hPt(-2.98, 0.004, hpz1 - 0.006), hPt(-2.14, 0.004, hpz1 - 0.006), hPt(-2.14, 0.004, hpz0), hpCol, 0, [0, 1, 0]);
+        mb.addQuad(hatchPt(-2.98, 0.004, hpz0), hatchPt(-2.98, 0.004, hpz1 - 0.006), hatchPt(-2.14, 0.004, hpz1 - 0.006), hatchPt(-2.14, 0.004, hpz0), hpCol, 0, hTopNorm);
+        // Underside planks visible from Subsolo or when leaned open against balcao-sala!
+        var hpBotCol = (hpi % 4 === 0) ? [0.28, 0.19, 0.12, 1.0] : ((hpi % 3 === 0) ? [0.42, 0.27, 0.16, 1.0] : hUnderCol);
+        mb.addQuad(hatchPt(-2.14, 0.004 - hatchThick, hpz0), hatchPt(-2.14, 0.004 - hatchThick, hpz1 - 0.006), hatchPt(-2.98, 0.004 - hatchThick, hpz1 - 0.006), hatchPt(-2.98, 0.004 - hatchThick, hpz0), hpBotCol, 0, hBotNorm);
       }
-      // Subtle recessed seam perimeter + 2 silver strap hinges on West edge + recessed brass pull ring on East edge!
-      mb.addLine(hPt(-2.98, 0.007, -4.52), hPt(-2.98, 0.007, -1.36), [0.16, 0.10, 0.06, 0.9]);
-      mb.addLine(hPt(-2.14, 0.007, -4.52), hPt(-2.14, 0.007, -1.36), [0.16, 0.10, 0.06, 0.9]);
-      mb.addLine(hPt(-2.98, 0.007, -4.52), hPt(-2.14, 0.007, -4.52), [0.16, 0.10, 0.06, 0.9]);
-      mb.addLine(hPt(-2.98, 0.007, -1.36), hPt(-2.14, 0.007, -1.36), [0.16, 0.10, 0.06, 0.9]);
+      // Solid 2.6cm hardwood perimeter edge skirts (North, South, East pull lip, West hinge spine)
+      mb.addQuad(hatchPt(-2.14, 0.004, -4.52), hatchPt(-2.14, 0.004, -1.36), hatchPt(-2.14, 0.004 - hatchThick, -1.36), hatchPt(-2.14, 0.004 - hatchThick, -4.52), hEdgeDark, 0);
+      mb.addQuad(hatchPt(-2.98, 0.004 - hatchThick, -4.52), hatchPt(-2.98, 0.004 - hatchThick, -1.36), hatchPt(-2.98, 0.004, -1.36), hatchPt(-2.98, 0.004, -4.52), hEdgeDark, 0);
+      mb.addQuad(hatchPt(-2.98, 0.004, -4.52), hatchPt(-2.14, 0.004, -4.52), hatchPt(-2.14, 0.004 - hatchThick, -4.52), hatchPt(-2.98, 0.004 - hatchThick, -4.52), hEdgeDark, 0);
+      mb.addQuad(hatchPt(-2.14, 0.004, -1.36), hatchPt(-2.98, 0.004, -1.36), hatchPt(-2.98, 0.004 - hatchThick, -1.36), hatchPt(-2.14, 0.004 - hatchThick, -1.36), hEdgeDark, 0);
+      // Recessed seam perimeter + 2 silver strap hinges on West edge + interactive yellow brass pull button on East edge!
+      mb.addLine(hatchPt(-2.98, 0.007, -4.52), hatchPt(-2.98, 0.007, -1.36), [0.16, 0.10, 0.06, 0.9]);
+      mb.addLine(hatchPt(-2.14, 0.007, -4.52), hatchPt(-2.14, 0.007, -1.36), [0.16, 0.10, 0.06, 0.9]);
+      mb.addLine(hatchPt(-2.98, 0.007, -4.52), hatchPt(-2.14, 0.007, -4.52), [0.16, 0.10, 0.06, 0.9]);
+      mb.addLine(hatchPt(-2.98, 0.007, -1.36), hatchPt(-2.14, 0.007, -1.36), [0.16, 0.10, 0.06, 0.9]);
       [-4.12, -1.82].forEach(function (hz) {
-        mb.addBox(hPt(-2.92, 0.005, hz)[0], hY + 0.005, hPt(-2.92, 0.005, hz)[2], 0.12, 0.010, 0.075, houseYaw, silverTrim, 0);
+        mb.addBranch(hatchPt(-2.98, 0.009, hz), hatchPt(-2.86, 0.009, hz), 0.026, 0.024, 4, silverTrim);
       });
-      mb.addCylinder(hPt(-2.30, 0.005, -2.92)[0], hY + 0.005, hPt(-2.30, 0.005, -2.92)[2], 0.048, 0.048, 0.012, 8, [0.76, 0.62, 0.28, 1.0], 0);
+      // Prominent interactive yellow brass pull button (rotates flush with the hinged door!)
+      mb.addBranch(hatchPt(-2.30, 0.004, -2.92), hatchPt(-2.30, 0.011, -2.92), 0.082, 0.078, 10, [0.58, 0.42, 0.12, 1.0]);
+      mb.addBranch(hatchPt(-2.30, 0.005, -2.92), hatchPt(-2.30, 0.032, -2.92), 0.068, 0.064, 10, [0.96, 0.80, 0.22, 1.0]);
+      // Underside pull lip accent visible from Subsolo/room when open
+      mb.addBranch(hatchPt(-2.30, 0.004 - hatchThick, -2.92), hatchPt(-2.30, -0.044, -2.92), 0.046, 0.042, 8, [0.92, 0.76, 0.20, 1.0]);
       if (mb.catalog) mb.catalog.end('tampao-porao');
 
       // Exposed timber ceiling beams (clipped to 5.76m span strictly inside Roof 2!)
@@ -10905,22 +10938,23 @@
       mb.addBox(kbLeft[0], hY + 0.785, kbLeft[2], 0.18, 0.02, 0.14, houseYaw - 0.18, [0.10, 0.11, 0.14, 1.0], 0);
       mb.addBox(kbRight[0], hY + 0.785, kbRight[2], 0.18, 0.02, 0.14, houseYaw + 0.22, [0.10, 0.11, 0.14, 1.0], 0);
       mb.addBox(monPos[0], hY + 0.82, monPos[2], 0.56, 0.34, 0.04, houseYaw + 0.04, [0.11, 0.16, 0.24, 1.0], 2.0, silverTrim);
-      // SINGLE Ergonomic Mesh Computer Chair (cadeira_computador_13_16_36 — 5-spoke base, armrests, tall mesh back & cream headrest throw!)
+      // SINGLE Ergonomic Mesh Computer Chair (slides east off hatch opening when tampao-porao is open!)
       if (mb.catalog) mb.catalog.begin('cadeira-computador');
-      var chairBase = hPt(-2.44, 0.0, -3.34), chairSeat = hPt(-2.44, 0.46, -3.34), chairBack = hPt(-2.44, 0.52, -3.14);
+      var chairLx = isHatchOpen ? -1.78 : -2.44;
+      var chairBase = hPt(chairLx, 0.0, -3.34), chairSeat = hPt(chairLx, 0.46, -3.34), chairBack = hPt(chairLx, 0.52, -3.14);
       for (var cSp = 0; cSp < 5; cSp++) {
         var cspA = (cSp / 5) * Math.PI * 2;
-        mb.addBranch(hPt(-2.44, 0.06, -3.34), hPt(-2.44 + Math.cos(cspA) * 0.27, 0.03, -3.34 + Math.sin(cspA) * 0.27), 0.020, 0.016, 4, [0.18, 0.20, 0.23, 1.0]);
+        mb.addBranch(hPt(chairLx, 0.06, -3.34), hPt(chairLx + Math.cos(cspA) * 0.27, 0.03, -3.34 + Math.sin(cspA) * 0.27), 0.020, 0.016, 4, [0.18, 0.20, 0.23, 1.0]);
       }
       mb.addCylinder(chairBase[0], hY + 0.06, chairBase[2], 0.032, 0.028, 0.40, 5, [0.22, 0.24, 0.27, 1.0], 0);
       mb.addBox(chairSeat[0], hY + 0.45, chairSeat[2], 0.50, 0.075, 0.48, houseYaw, [0.56, 0.58, 0.60, 1.0], 0, [0.36, 0.38, 0.40, 0.8]);
       // Curved side armrests
       [-0.25, 0.25].forEach(function (armDx) {
-        mb.addBranch(hPt(-2.44 + armDx, 0.49, -3.34), hPt(-2.44 + armDx, 0.66, -3.34), 0.018, 0.018, 4, [0.24, 0.26, 0.29, 1.0]);
-        mb.addBox(hPt(-2.44 + armDx, 0.66, -3.34)[0], hY + 0.66, hPt(-2.44 + armDx, 0.66, -3.34)[2], 0.065, 0.028, 0.26, houseYaw, [0.88, 0.88, 0.88, 1.0], 0);
+        mb.addBranch(hPt(chairLx + armDx, 0.49, -3.34), hPt(chairLx + armDx, 0.66, -3.34), 0.018, 0.018, 4, [0.24, 0.26, 0.29, 1.0]);
+        mb.addBox(hPt(chairLx + armDx, 0.66, -3.34)[0], hY + 0.66, hPt(chairLx + armDx, 0.66, -3.34)[2], 0.065, 0.028, 0.26, houseYaw, [0.88, 0.88, 0.88, 1.0], 0);
       });
       mb.addBox(chairBack[0], hY + 0.52, chairBack[2], 0.46, 0.56, 0.07, houseYaw, [0.64, 0.66, 0.68, 1.0], 0);
-      mb.addBox(hPt(-2.44, 0.96, -3.16)[0], hY + 0.96, hPt(-2.44, 0.96, -3.16)[2], 0.38, 0.16, 0.10, houseYaw, [0.86, 0.83, 0.76, 1.0], 0); // Cream throw/lumbar pillow
+      mb.addBox(hPt(chairLx, 0.96, -3.16)[0], hY + 0.96, hPt(chairLx, 0.96, -3.16)[2], 0.38, 0.16, 0.10, houseYaw, [0.86, 0.83, 0.76, 1.0], 0); // Cream throw/lumbar pillow
       if (mb.catalog) mb.catalog.end('cadeira-computador');
       var westAc = hPt(-3.48, 1.56, -2.68);
       mb.addBox(westAc[0], hY + 1.56, westAc[2], 0.21, 0.28, 0.67, houseYaw, [0.95, 0.96, 0.97, 1.0], 0, silverTrim);
@@ -18910,6 +18944,7 @@
       timeSec: 0,
       heartbeatStartSec: -99,
       houseBlinds: { forest: 0, dome: 0, atelie: 0 },
+      poraoHatchOpen: false,
       heartbeatToken: 0
     };
 
@@ -22307,8 +22342,69 @@
       } catch (_e) {}
     }
 
+    function getPoraoHatchWorldPosInfo() {
+      var open = Boolean(worldConfig.poraoHatchOpen);
+      var ang = open ? (Math.PI * 95.5 / 180) : 0;
+      var c = Math.cos(ang), s = Math.sin(ang);
+      var dX = -2.30 - (-2.98);
+      var dY = 0.025 - 0.004;
+      var btnLx = -2.98 + dX * c - dY * s;
+      var btnLy = 0.004 + dX * s + dY * c;
+      var wPt = fromHouseLocal(btnLx, -2.92);
+      var midPt = fromHouseLocal(-2.56, -2.92);
+      var btnY = 5.42 + btnLy;
+      return {
+        x: wPt.x,
+        y: btnY,
+        z: wPt.z,
+        midX: midPt.x,
+        midY: 5.42 + (open ? 0.42 : 0.02),
+        midZ: midPt.z,
+        open: open,
+        distM: Math.hypot(walkState.x - wPt.x, walkState.z - wPt.z)
+      };
+    }
+
+    function setPoraoHatchOpenInternal(nextOpen, opts) {
+      var open = Boolean(nextOpen);
+      defaultPoraoHatchOpen = open;
+      worldConfig.poraoHatchOpen = open;
+      meshDirty = true;
+      sceneChanged = true;
+      walkGroundYSmoothed = null;
+      if (!opts || !opts.silent) {
+        playFree3dTone(open ? 220.0 : 164.81, 0.22, 'triangle');
+        onStatusAnnounce(open
+          ? 'Tampão do porão aberto e encostado no balcão — escada livre!'
+          : 'Tampão do porão fechado — piso travado para caminhar por cima.');
+      }
+      if (typeof window !== 'undefined' && window.dispatchEvent) {
+        window.dispatchEvent(new CustomEvent('paraiso:porao-hatch-toggle', { detail: { open: open } }));
+      }
+      return open;
+    }
+
+    function tryPoraoHatchClick(clientX, clientY) {
+      if (!lastViewProj || !hudCanvas || moveMode.active) return false;
+      var fl = Number(walkState.floorLevel) || 0;
+      var rect = hudCanvas.getBoundingClientRect();
+      var sx = clientX - rect.left, sy = clientY - rect.top;
+      var w = rect.width || 1280, h = rect.height || 720;
+      var hp = getPoraoHatchWorldPosInfo();
+      var canClick = (cameraMode === 'walk' && (fl === 1 || fl === 2) && hp.distM <= 5.5)
+        || (cameraMode === 'isometric' && isoState.orthoHalfH <= 18);
+      if (!canClick) return false;
+      var prBtn = projectWorldToScreen(lastViewProj, hp.x, hp.y, hp.z, w, h);
+      if (prBtn && prBtn.visible && Math.hypot(prBtn.x - sx, prBtn.y - sy) <= 46) {
+        setPoraoHatchOpenInternal(!worldConfig.poraoHatchOpen);
+        return true;
+      }
+      return false;
+    }
+
     function tryAtelieInteractiveClick(clientX, clientY) {
       if (!lastViewProj || !hudCanvas || moveMode.active) return false;
+      if (tryPoraoHatchClick(clientX, clientY)) return true;
       var rect = hudCanvas.getBoundingClientRect();
       var sx = clientX - rect.left, sy = clientY - rect.top;
       var w = rect.width || 1280, h = rect.height || 720;
@@ -23642,6 +23738,9 @@
           worldConfig.heartbeatStartSec = worldConfig.timeSec || (typeof performance !== 'undefined' ? performance.now() / 1000 : 0);
         }
         Object.assign(worldConfig, next);
+        if (Object.prototype.hasOwnProperty.call(next, 'poraoHatchOpen')) {
+          defaultPoraoHatchOpen = Boolean(next.poraoHatchOpen);
+        }
         if (!next.heartbeatToken && next.heartbeatToken === 0) {
           worldConfig.heartbeatStartSec = -99;
         }
@@ -23834,6 +23933,18 @@
       isExplorerSeatedOnStairs: function () {
         return Boolean(motionState.kid.seatedOnStairs);
       },
+      togglePoraoHatch: function () {
+        return setPoraoHatchOpenInternal(!worldConfig.poraoHatchOpen);
+      },
+      setPoraoHatchOpen: function (open, opts) {
+        return setPoraoHatchOpenInternal(Boolean(open), opts);
+      },
+      isPoraoHatchOpen: function () {
+        return Boolean(worldConfig.poraoHatchOpen);
+      },
+      getPoraoHatchWorldPos: function () {
+        return getPoraoHatchWorldPosInfo();
+      },
       startWelcomeWalk: function () {
         cameraMode = 'walk';
         walkState.x = WALK_PRESETS[0].x;
@@ -23883,6 +23994,13 @@
     evaluateStonePhysicsAt: evaluateStonePhysicsAt,
     computeSurfaceAttachmentY: computeSurfaceAttachmentY,
     evaluateSurfaceAt: evaluateSurfaceAt,
+    setDefaultPoraoHatchOpen: function (open) {
+      defaultPoraoHatchOpen = Boolean(open);
+      return defaultPoraoHatchOpen;
+    },
+    getDefaultPoraoHatchOpen: function () {
+      return defaultPoraoHatchOpen;
+    },
     resolveWalkerSurface: resolveWalkerSurface,
     resolveCeilingHeight: resolveCeilingHeight,
     detectDropEdge: detectDropEdge,

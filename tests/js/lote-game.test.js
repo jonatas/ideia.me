@@ -641,3 +641,20 @@ test('Chill 8-Bit Brazilian & MPB styles and Phase 1-3 color shades adapt across
   assert.equal(loaded.chillBgmLotEnabled, true);
   assert.equal(loaded.chillBgmStylePref, 'mpb-esquina');
 });
+
+test('Voice feedback drawer exports all entries in one JSON, unlocks Clear All only after download, and omits per-item export buttons', () => {
+  const gameSrc = fs.readFileSync(path.resolve(__dirname, '../../assets/js/lote-game.js'), 'utf8');
+  const cssSrc = fs.readFileSync(path.resolve(__dirname, '../../assets/css/lote-game.css'), 'utf8');
+  assert.ok(gameSrc.includes('function clearAllFeedbackEntries()'), 'Must provide clearAllFeedbackEntries IndexedDB helper');
+  assert.ok(gameSrc.includes('function buildFeedbackBundle(entries)'), 'Must package all saved entries into one JSON bundle');
+  assert.ok(gameSrc.includes('function exportAllFeedbackBundle()'), 'Must provide single-JSON batch export action');
+  assert.ok(gameSrc.includes('getFeedbackBatchKey(feedbackEntries)'), 'Must track exported batch IDs so new items re-lock Clear All');
+  assert.ok(gameSrc.includes("Baixar todos (JSON · '"), 'Bulk export button must show entry count in PT');
+  assert.ok(gameSrc.includes("Limpar todos"), 'Bulk clear button must appear in Saved tab');
+  assert.ok(gameSrc.includes('feedbackConfirmClear'), 'Clearing all feedback must use inline confirmation');
+  assert.ok(gameSrc.includes('clearAllBtn.disabled = !canClearAll;'), 'Clear All button must stay disabled until JSON bundle is downloaded (property, not string attr)');
+  assert.ok(!gameSrc.includes("'⬇ Áudio'"), 'Individual audio export button must be removed');
+  assert.ok(!gameSrc.includes("'⬇ JSON'"), 'Individual JSON export button must be removed');
+  assert.ok(gameSrc.includes("'Ouvir'") && gameSrc.includes("'Remover'"), 'Individual feedback items must keep Listen and Remove actions');
+  assert.ok(cssSrc.includes('.pg-feedback-bulkbar'), 'Feedback CSS must style bulk export/clear toolbar');
+});
