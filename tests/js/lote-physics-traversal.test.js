@@ -879,52 +879,52 @@ test('Waimiri Atroari Jamaxi Backpack Portal sits in Casa 1º Andar Instruments 
   assert.equal(atFlag.reachedFlag, true, '3D Ant must detect reaching the bottom-right Flag cell');
 });
 
-test('Wheel/scroll navigation routes through the WASD/Arrow physics & walk/run animation pipeline (no wall bypass or frozen slide)', () => {
-  // 1) Pure impulse state machine: gentle scroll = walk, rapid/sustained scroll = run, reverse flips cleanly, idle decays to 0
-  const st = Diorama.createScrollWalkState();
-  assert.equal(Diorama.stepScrollWalkImpulse(st, 0.016).active, false);
-
-  Diorama.queueScrollWalkImpulse(st, -12, false, 1000);
-  const gentle = Diorama.stepScrollWalkImpulse(st, 0.016);
-  assert.equal(gentle.active, true);
-  assert.ok(gentle.forward > 0, 'Scroll up (deltaY < 0) moves forward');
-  assert.equal(gentle.sprint, false, 'Gentle single wheel tick must walk, not sprint');
-
-  // Rapid repeated wheel ticks within 220ms ramp smoothly into run!
-  for (let i = 1; i <= 5; i++) {
-    Diorama.queueScrollWalkImpulse(st, -32, false, 1000 + i * 60);
-  }
-  const fast = Diorama.stepScrollWalkImpulse(st, 0.016);
-  assert.equal(fast.active, true);
-  assert.ok(fast.forward > 0.72, `Fast scroll should reach running throttle, got ${fast.forward}`);
-  assert.equal(fast.sprint, true, 'Fast continuous scroll must engage run animation/pace');
-
-  // Scrolling backward reverses direction cleanly and does NOT sprint backwards
-  Diorama.queueScrollWalkImpulse(st, 30, false, 1380);
-  const back = Diorama.stepScrollWalkImpulse(st, 0.016);
-  assert.ok(back.forward < 0, 'Scroll down (deltaY > 0) moves backward');
-  assert.equal(back.sprint, false, 'Backward scroll must not sprint');
-
-  // After impulse window elapses, stops cleanly back to idle
-  let after = back;
-  for (let i = 0; i < 30; i++) after = Diorama.stepScrollWalkImpulse(st, 0.02);
-  assert.equal(after.active, false);
-  assert.equal(after.forward, 0);
-
-  // Reset clears residual impulse safely
-  Diorama.queueScrollWalkImpulse(st, -30, true, 2000);
-  Diorama.resetScrollWalkImpulse(st);
-  assert.equal(Diorama.stepScrollWalkImpulse(st, 0.016).active, false);
-
-  // 2) Wheel listener MUST NOT bypass WASD pipeline via raw applyWalkerMove(walkState.x + sinY * stepM, ...)
-  assert.ok(dioramaSrc.includes('queueScrollWalkImpulse(scrollMoveState, clampedDy, Boolean(e.ctrlKey), performance.now());'),
-    'Wheel handler must enqueue locomotion impulse instead of teleporting');
+test('Wheel/scroll in walk mode NEVER moves the character (arrows/WASD only)', () => {
+  assert.ok(!dioramaSrc.includes('queueScrollWalkImpulse(scrollMoveState, clampedDy,'),
+    'Wheel handler in walk mode must NOT push/move the player character');
   assert.ok(!dioramaSrc.includes('applyWalkerMove(walkState.x + sinY * stepM, walkState.z - cosY * stepM);'),
-    'Raw wheel teleport bypassing WASD physics must be removed');
-  assert.ok(dioramaSrc.includes('var scrollDrive = stepScrollWalkImpulse(scrollMoveState, dtSec);'),
-    'Walk tick must consume scroll impulse through the exact WASD/Arrow pipeline');
-  assert.ok(dioramaSrc.includes('var scrollSprint = Boolean(scrollDrive.sprint && keyFwd === 0);'),
-    'Fast scroll must drive explorerRunBlend/sprint animation');
+    'Raw wheel teleport must remain removed');
   assert.ok(dioramaSrc.includes('resetScrollWalkImpulse(scrollMoveState);'),
-    'Mode switches/stop/blur must clear scroll impulse');
+    'Walk wheel handler must ensure residual scroll impulse stays cleared');
+});
+
+test('Feedback batch (2026-12-29T182303Z): 200ms Space-release hover cape drop, binocular self-hide & forward eye offset, hermetic Domo Geodésico walls for ant & all creatures', () => {
+  // 1) Hover cape keeps gliding while Space is held, then folds & falls 200ms after Space is released!
+  const cape = { active: false, energy: 1.0, maxDurationSec: 3.6, rechargeRate: 0.9, glideBlend: 0, wavePhase: 0, releaseElapsedSec: 0 };
+  const dep = Diorama.stepHoverCapePhysics(cape, 0.016, { airborne: true, vy: -3.0, gravity: 11.5, togglePressed: true, spaceHeld: true });
+  assert.equal(dep.gliding, true);
+  // Hold Space for 500ms -> stays gliding
+  let rHold = dep;
+  for (let i = 0; i < 10; i++) rHold = Diorama.stepHoverCapePhysics(cape, 0.05, { airborne: true, vy: rHold.vy, gravity: 11.5, spaceHeld: true });
+  assert.equal(rHold.gliding, true, 'Cape must stay open while Space is held');
+  // Release Space for 120ms -> still within 200ms grace
+  let rRel = rHold;
+  for (let i = 0; i < 3; i++) rRel = Diorama.stepHoverCapePhysics(cape, 0.04, { airborne: true, vy: rRel.vy, gravity: 11.5, spaceHeld: false });
+  assert.equal(rRel.gliding, true, 'Cape should stay open briefly (<200ms) after Space release');
+  // Release Space past 200ms -> cape folds immediately so gravity drops Explorer down!
+  for (let i = 0; i < 3; i++) rRel = Diorama.stepHoverCapePhysics(cape, 0.04, { airborne: true, vy: rRel.vy, gravity: 11.5, spaceHeld: false });
+  assert.equal(rRel.gliding, false, 'Cape MUST close 200ms after releasing Space so player falls/lands');
+  assert.ok(dioramaSrc.includes('spaceHeld: Boolean(holdingSpace)'), 'Walk tick must pass holdingSpace to stepHoverCapePhysics');
+
+  // 2) Binoculars hide player self mesh AND push eye camera forward for Explorer (never occluded by head/hat)
+  assert.ok(dioramaSrc.includes("var binocFwd = binocCid === 'maya' ? 0.68 : (binocCid === 'explorer' ? 0.48 : 0.24);"),
+    'Binocular view must offset eye forward in front of Explorer head/hat');
+  assert.ok(dioramaSrc.includes('a.hideForOptics = Boolean(') && dioramaSrc.includes('opticalZoom > 1.05 &&'),
+    'Player mesh must hide during binoculars so head never clips view');
+
+  // 3) Hermetic Domo Geodésico walls & cheek walls block ant (r=0.03) and explorer from entering walls or raised soil bed!
+  const antWall = Diorama.resolveAnthropodeCollisions(98.25, 18.85 + 0.55, 98.40, 18.85, 0, { species: 'ant', radius: 0.03, canClimb: true, footWorldY: 2.46 });
+  assert.ok(antWall.hitWall, 'Ant must be blocked by Domo Geodésico white mosaic doorway cheek wall (never enter wall!)');
+
+  const antInner = Diorama.resolveAnthropodeCollisions(102.20, 18.85, 101.60, 18.85, 0, { species: 'ant', radius: 0.03, canClimb: true, footWorldY: 2.46 });
+  assert.ok(Math.hypot(antInner.x - 100.15, antInner.z - 18.85) <= 1.76, `Ant inside dome must stay inside coping rim (<=1.76m), got ${Math.hypot(antInner.x - 100.15, antInner.z - 18.85).toFixed(3)}m`);
+
+  const antOuter = Diorama.resolveAnthropodeCollisions(102.95, 18.85, 103.50, 18.85, 0, { species: 'ant', radius: 0.03, canClimb: true, footWorldY: 2.46 });
+  assert.ok(Math.hypot(antOuter.x - 100.15, antOuter.z - 18.85) >= 3.06, `Ant outside dome must stay outside outer tile wall (>=3.06m), got ${Math.hypot(antOuter.x - 100.15, antOuter.z - 18.85).toFixed(3)}m`);
+
+  const antDoor = Diorama.resolveAnthropodeCollisions(97.20, 18.85, 96.80, 18.85, 0, { species: 'ant', radius: 0.03, canClimb: true, footWorldY: 2.46 });
+  assert.equal(antDoor.hitWall, false, 'Ant walking straight through the center of the West Dome doorway must enter freely');
+
+  const stepBlocked = Diorama.stepWalkerState({ x: 97.0, z: 19.35, floorLevel: 0, footWorldY: 2.46 }, 97.5, 19.35);
+  assert.ok(Math.hypot(stepBlocked.x - 100.15, stepBlocked.z - 18.85) >= 3.10 || stepBlocked.x <= 97.1, 'stepWalkerState must block walking diagonally into Dome doorway cheek/curb');
 });

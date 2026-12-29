@@ -1186,7 +1186,7 @@
     }
     // 3) Ø 6,0 m Geodesic Dome West Vestibule & Interior Terracotta-Brick Mandala Floor (2.46 m)
     var dDome = Math.hypot(x - 100.15, z - 18.85);
-    if (dDome <= 1.92 || (x >= 96.45 && x <= 98.45 && z >= 18.30 && z <= 19.40)) {
+    if (dDome <= 1.82 || (x >= 96.45 && x <= 98.45 && z >= 18.42 && z <= 19.28)) {
       baseY = 2.46;
       sKind = 'deck'; onPath = 1; onBuiltDeckOrFloor = true;
     }
@@ -1625,8 +1625,10 @@
     if (inp.togglePressed) {
       if (c.active) {
         c.active = false;
+        c.releaseElapsedSec = 0;
       } else if ((airborne || inp.inWindup) && c.energy > 0.12) {
         c.active = true;
+        c.releaseElapsedSec = 0;
         vy = Math.max(vy, 1.05);
         deployedNow = true;
       }
@@ -1634,13 +1636,27 @@
 
     if (!airborne && !inp.inWindup) {
       c.active = false;
+      c.releaseElapsedSec = 0;
       c.energy = Math.min(1.0, c.energy + dt * (c.rechargeRate || 0.9));
     } else if (c.active) {
-      c.energy = Math.max(0.0, c.energy - dt / Math.max(0.5, c.maxDurationSec || 3.6));
-      if (c.energy <= 0.001) {
+      if (typeof inp.spaceHeld === 'boolean') {
+        if (inp.spaceHeld) {
+          c.releaseElapsedSec = 0;
+        } else {
+          c.releaseElapsedSec = (Number(c.releaseElapsedSec) || 0) + dt;
+          if (c.releaseElapsedSec >= 0.20) {
+            c.active = false;
+            c.swoopEnergy = 0;
+            c.releaseElapsedSec = 0;
+          }
+        }
+      }
+      if (c.active) c.energy = Math.max(0.0, c.energy - dt / Math.max(0.5, c.maxDurationSec || 3.6));
+      if (c.active && c.energy <= 0.001) {
         c.active = false;
         c.swoopEnergy = 0;
-      } else {
+        c.releaseElapsedSec = 0;
+      } else if (c.active) {
         var pitchR = Number.isFinite(Number(inp.pitchRad)) ? Number(inp.pitchRad) : 0;
         if (!Number.isFinite(c.swoopEnergy)) c.swoopEnergy = 0;
         // Aerodynamic pitch-dive swoop & pull-up flare!
@@ -2031,7 +2047,7 @@
         ? Number(o.actorHeightM)
         : (o.species === 'ant' || o.species === 'caterpillar' ? 0.06 : (isToad ? 0.14 : (o.species === 'maya' || o.species === 'dog' ? 0.62 : (isFlyerActor ? 0.36 : 0.94))));
       var actorMidY = footWorldY + actorHeightM * 0.5;
-      var maxStoneStepUp = o.canClimb ? 0.55 : (isToad ? 0.055 : 0.14);
+      var maxStoneStepUp = (o.species === 'ant' || o.species === 'caterpillar') ? 0.14 : (o.canClimb ? 0.55 : (isToad ? 0.055 : 0.14));
 
       // Campfire pit: always block the burning ember/flame core (r = 0.45m, y < +1.15m); block outer boulder ring (r = 0.90m) unless jumped/flown over!
       var fireGroundY = computeTerrainElevation(70.65, 13.85);
@@ -2129,16 +2145,27 @@
           hitEdge = true;
         }
       }
-      // Ø 6.0m Geodesic Dome 3D hemispherical shell & stem wall (free overflight above 5.88m; radial 3D sphere bounce on upper shell!)
+      // Ø 6.0m Geodesic Dome 3D hemispherical shell, stem wall, inner trencadís coping ring & West doorway mosaic cheek walls
       var domeBaseY = computeTerrainElevation(100.15, 18.85);
       var dDomeWall = Math.hypot(x - 100.15, z - 18.85);
-      var inDomeDoor = (x < 98.5 && Math.abs(z - 18.85) < 0.68 && footWorldY < domeBaseY + 2.05);
+      var angDomeCol = Math.atan2(z - 18.85, x - 100.15);
+      var angFromWestCol = Math.abs(Math.atan2(Math.sin(angDomeCol - Math.PI), Math.cos(angDomeCol - Math.PI)));
+      var inDomeDoor = (angFromWestCol < 0.165 && x < 100.15 && footWorldY < domeBaseY + 2.05);
+      if (footWorldY < domeBaseY + 0.48 && dDomeWall > 1.55 && dDomeWall < 3.25 && x < 99.0) {
+        // Solid white mosaic end-return cheek walls closing both sides of the West doorway (dSeg 13 & dSeg 15)
+        var dCheekAngles = [(13 / 28) * Math.PI * 2, (15 / 28) * Math.PI * 2];
+        for (var dci = 0; dci < 2; dci++) {
+          var dcA = dCheekAngles[dci];
+          pushObb(100.15 + Math.cos(dcA) * 2.405, 18.85 + Math.sin(dcA) * 2.405, 0.645, 0.085, dcA, 'dome', 0.42);
+        }
+        dDomeWall = Math.hypot(x - 100.15, z - 18.85);
+      }
       if (!inDomeDoor && footWorldY < domeBaseY + 3.44) {
         if (isAirActor && footWorldY > domeBaseY + 0.55) {
-          pushEllipsoid3D(100.15, domeBaseY + 0.40, 18.85, 3.02, 3.02, 3.02, actorMidY, 'dome', 0.46);
-        } else if (dDomeWall > 1.85 && dDomeWall < 3.02 + r) {
+          pushEllipsoid3D(100.15, domeBaseY + 0.40, 18.85, 3.06, 3.06, 3.06, actorMidY, 'dome', 0.46);
+        } else if (dDomeWall > 1.72 && dDomeWall < 3.06 + r) {
           var prevDomeD = Math.hypot(prevX - 100.15, prevZ - 18.85);
-          var targetDomeR = prevDomeD < 2.45 ? Math.max(0.5, 2.30 - r) : (3.02 + r);
+          var targetDomeR = prevDomeD < 2.45 ? Math.max(0.5, 1.76 - r) : (3.06 + r);
           if ((prevDomeD < 2.45 && dDomeWall > targetDomeR) || (prevDomeD >= 2.45 && dDomeWall < targetDomeR)) {
             var uDx = (x - 100.15) / Math.max(1e-4, dDomeWall);
             var uDz = (z - 18.85) / Math.max(1e-4, dDomeWall);
@@ -2716,13 +2743,14 @@
       // C) Ø 6,0 m Geodesic Dome 40 cm inner/outer stacked-tile bed curb guidance (free overflight above dome apex!)
       var dDomeNext = Math.hypot(nx - 100.15, nz - 18.85);
       var dDomePrev = Math.hypot(prevX - 100.15, prevZ - 18.85);
-      var inWestDomePortal = (nz >= 18.30 && nz <= 19.40 && nx <= 100.15);
+      var angDomeNext = Math.atan2(nz - 18.85, nx - 100.15);
+      var angFromWest = Math.abs(Math.atan2(Math.sin(angDomeNext - Math.PI), Math.cos(angDomeNext - Math.PI)));
+      var inWestDomePortal = (angFromWest < 0.165 && nx <= 100.15);
       var isExplorerAirborne = Boolean(prevState && (prevState.allowRimHop || prevState.isAirborne));
-      if (!inWestDomePortal && !isExplorerAirborne && dDomeNext > 1.80 && dDomeNext < 3.12) {
-        var pushR = (dDomePrev <= 1.85) ? 1.79 : 3.13;
-        var angD = Math.atan2(nz - 18.85, nx - 100.15);
-        nx = 100.15 + Math.cos(angD) * pushR;
-        nz = 18.85 + Math.sin(angD) * pushR;
+      if (!inWestDomePortal && !isExplorerAirborne && dDomeNext > 1.75 && dDomeNext < 3.12) {
+        var pushR = (dDomePrev <= 1.82) ? 1.74 : 3.13;
+        nx = 100.15 + Math.cos(angDomeNext) * pushR;
+        nz = 18.85 + Math.sin(angDomeNext) * pushR;
       }
 
       // D) Ø 5,04 m Circolozao (Domo de Telhas) stacked-tile wall guidance (free overflight above 5.92m; 3D shell bounce handled in resolveAnthropodeCollisions!)
@@ -18596,7 +18624,7 @@
     var explorerJumpAnim = { airBlend: 0, windupSec: 0, windupVy: 0, landPulse: 0, stretchPulse: 0, stepDownDip: 0, hopCooldown: 0 };
     var sprintTapState = { active: false, lastWDownMs: -99999, wHeld: false, upHeld: false };
     var scrollMoveState = createScrollWalkState();
-    var hoverCapeState = { active: false, energy: 1.0, maxDurationSec: 3.6, rechargeRate: 0.9, glideBlend: 0, wavePhase: 0, swoopEnergy: 0 };
+    var hoverCapeState = { active: false, energy: 1.0, maxDurationSec: 3.6, rechargeRate: 0.9, glideBlend: 0, wavePhase: 0, swoopEnergy: 0, releaseElapsedSec: 0 };
     var flightPhys = {
       vx: 0, vy: 0, vz: 0,
       swoopBoost: 0,
@@ -19808,8 +19836,11 @@
             // Keep butterfly centered cleanly in upper-middle third of 3rd-person view!
             a.y += 0.28 + Math.sin(animationTime * 4.2) * 0.06;
           }
-          // Hide player's own mesh when looking straight through binoculars in 1st-person Maya mode
-          a.hideForOptics = Boolean(activeCid === 'maya' && !thirdPersonMode && opticalZoom > 1.05);
+          // Always hide player's own 3D mesh when looking straight through binoculars so head/hat never clip optics!
+          a.hideForOptics = Boolean(
+            opticalZoom > 1.05 &&
+            (!thirdPersonMode || !(activeCid === 'explorer' && (hoverCapeState.active || creatureJumpY > 0.30) && opticalZoom <= 1.35))
+          );
         } else if (a.mode === 'dog' && mayaSummon.active && !mayaRide.active) {
           var dxM = walkState.x - a.x, dzM = walkState.z - a.z;
           var dM = Math.hypot(dxM, dzM);
@@ -20815,9 +20846,12 @@
           Math.sin(walkState.pitchRad),
           -Math.cos(walkState.yawRad) * cosP
         ];
-        // Clear Maya's head/snout when zoomed into binoculars in 1st-person
-        if (!thirdPersonMode && creatureProfile && creatureProfile.id === 'maya' && opticalZoom > 1.05) {
-          eye = [eye[0] + Math.sin(walkState.yawRad) * 0.68, eye[1] + 0.20, eye[2] - Math.cos(walkState.yawRad) * 0.68];
+        // Always place binocular camera clearly in front of the head/hat/snout so the player's own body never occludes optics!
+        if (opticalZoom > 1.05 && (!thirdPersonMode || !(creatureProfile && creatureProfile.id === 'explorer' && (hoverCapeState.active || creatureJumpY > 0.30) && opticalZoom <= 1.35))) {
+          var binocCid = (creatureProfile && creatureProfile.id) || 'explorer';
+          var binocFwd = binocCid === 'maya' ? 0.68 : (binocCid === 'explorer' ? 0.48 : 0.24);
+          var binocUp = binocCid === 'maya' ? 0.20 : (binocCid === 'explorer' ? 0.08 : 0.04);
+          eye = [eye[0] + Math.sin(walkState.yawRad) * binocFwd, eye[1] + binocUp, eye[2] - Math.cos(walkState.yawRad) * binocFwd];
         }
         var target = [eye[0] + dir[0], eye[1] + dir[1], eye[2] + dir[2]];
         if (jamaxiRealm.active && !lens) {
@@ -21327,6 +21361,7 @@
             vy: creatureJumpVy,
             gravity: grav,
             pitchRad: walkState.pitchRad,
+            spaceHeld: Boolean(holdingSpace),
             togglePressed: false
           });
           if (hoverCapeState.glideBlend > 0.01 || hoverCapeState.active) {
@@ -23289,9 +23324,8 @@
           isoState.orthoHalfH = clamp(isoState.orthoHalfH * Math.exp(clampedDy * zoomRate), ISO_ZOOM_LIMITS.min, ISO_ZOOM_LIMITS.max);
         }
       } else {
-        // Route wheel/trackpad scroll through the exact same WASD/Arrow locomotion, wall-collision & walk/run animation pipeline!
-        queueScrollWalkImpulse(scrollMoveState, clampedDy, Boolean(e.ctrlKey), performance.now());
-        sceneChanged = true;
+        // Walk/Explore mode: mouse wheel & two-finger trackpad scroll MUST NOT move the character (arrows/WASD only!).
+        resetScrollWalkImpulse(scrollMoveState);
       }
     }, { passive: false });
 
