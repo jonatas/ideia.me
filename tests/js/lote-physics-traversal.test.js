@@ -682,3 +682,19 @@ test('Directional arrow guides on Salto/PCH deaths, adaptive session help escala
   assert.ok(dioramaSrc.includes('wallStuckState.stuckSec >= 5.0'), 'Must trigger rescue after 5 continuous seconds stuck');
   assert.ok(gameSrc.includes("if (info.kind === 'wall-stuck')"), 'Wall-stuck rescue must display non-blocking coach strip without modal');
 });
+
+test('Maya refined yoga idles (Adho Mukha, Chaturanga, Up Dog) & terrain slope alignment (no harsh flips or spinning)', () => {
+  const Motion = require('../../assets/js/lote-motion.js');
+  assert.equal(Motion.getActionCode('chaturanga'), 23, 'Chaturanga action must map to shader code 23');
+  assert.deepEqual(
+    Motion.MAYA_IDLE_CYCLE,
+    ['downdog', 'chaturanga', 'updog', 'sniff', 'rest'],
+    'Maya automatic idle rotation must favor calm grounded poses over roll/circle spinning'
+  );
+  assert.ok(!Motion.MAYA_IDLE_CYCLE.includes('roll'), 'Automatic idle must exclude harsh body flips');
+  assert.ok(!Motion.MAYA_IDLE_CYCLE.includes('circle'), 'Automatic idle must exclude spinning in place');
+  assert.ok(dioramaSrc.includes('mAct > 22.5 && mAct < 23.5'), 'POSE_SHADER must implement Chaturanga (code 23)');
+  assert.ok(dioramaSrc.includes('a.slopePitch') && dioramaSrc.includes('a.slopeRoll'), 'Maya must sample 4-point terrain slope pitch & roll');
+  assert.ok(dioramaSrc.includes("} else if (a.mode === 'dog') {\n          gl.uniform4f(loc.uTopo, a.slopePitch || 0, a.slopeRoll || 0, 0, 1);"), 'pose() must pass Maya terrain slope to uTopo');
+  assert.ok(dioramaSrc.includes('uOrigin.w == 5.0 && (abs(uTopo.x) + abs(uTopo.y) > 0.001)'), 'VERT_SRC must rotate Maya normals on slopes');
+});

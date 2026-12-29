@@ -17083,72 +17083,79 @@
     '    p.y += 0.010 * uAction.x * gaitK * sin(uAction.y * 2.0) * headMask;',
     '    if (mb > 0.001) {',
     '      if (mAct > 0.5 && mAct < 1.5) {',
-    '        // 1: Roll happily on back (legs tucked & paddling upward toward sky!)',
-    '        float rAng = sin(mPh * 1.45) * 2.38 * mb;',
-    '        p.y += 0.06 * mb;',
-    '        p.xy = rot2D(p.xy - vec2(0.0, 0.28), rAng) + vec2(0.0, 0.28);',
-    '        p.z -= 0.03 * sin(mPh * 7.5 + diag * 1.5) * legMask * mb;',
-    '        p.y += 0.035 * abs(sin(mPh * 5.0)) * legMask * mb;',
-    '        p.y = max(0.025, p.y);',
+    '        // 1: Calm side-stretch lean (replaces harsh 136deg upside-down body flip)',
+    '        float rAng = sin(mPh * 1.15) * 0.42 * mb;',
+    '        p.xy = rot2D(p.xy - vec2(0.0, 0.24), rAng) + vec2(0.0, 0.24);',
+    '        p.y -= 0.06 * mb * smoothstep(0.08, 0.34, p.y);',
+    '        p.y = max(0.0, p.y);',
     '      } else if (mAct > 1.5 && mAct < 2.5) {',
-    '        // 2: Bark (playful double-woof chest pump, head snap, ear perk & front hop!)',
-    '        float bPulse = pow(max(0.0, sin(mPh * 3.1)), 2.2) * (0.65 + 0.35 * step(0.0, sin(mPh * 1.55)));',
-    '        float bowDip = -0.04 * (1.0 - bPulse) * frontMask * mb;',
-    '        p.y += bowDip + 0.048 * bPulse * frontMask * mb;',
-    '        p.yz = rotYZ(p.yz, vec2(0.44, -0.25), -0.34 * bPulse * headMask * mb);',
-    '        // Subtle jaw bounce on muzzle (-Z < -0.40)',
+    '        // 2: Soft friendly bark (gentle chest breath & head nod)',
+    '        float bPulse = pow(max(0.0, sin(mPh * 2.4)), 2.2) * (0.65 + 0.35 * step(0.0, sin(mPh * 1.2)));',
+    '        p.y += 0.024 * bPulse * frontMask * mb;',
+    '        p.yz = rotYZ(p.yz, vec2(0.44, -0.25), -0.18 * bPulse * headMask * mb);',
     '        float muzzleMask = smoothstep(-0.40, -0.49, p.z) * (1.0 - smoothstep(0.51, 0.56, p.y));',
-    '        p.y -= 0.022 * bPulse * muzzleMask * mb;',
-    '        p.y += 0.028 * bPulse * (1.0 - smoothstep(0.08, 0.25, p.y)) * frontMask * mb;',
+    '        p.y -= 0.012 * bPulse * muzzleMask * mb;',
     '      } else if (mAct > 2.5 && mAct < 3.5) {',
-    '        // 3: Tail Swing / Happy Border Collie Butt Wiggle!',
-    '        float wSw = sin(mPh * 4.4);',
-    '        p.x += wSw * 0.072 * smoothstep(-0.08, 0.32, p.z) * mb;',
-    '        p.x -= wSw * 0.028 * headMask * mb;',
-    '        p.y += 0.026 * abs(wSw) * hindMask * mb;',
-    '        p.y += 0.018 * max(0.0, sin(mPh * 8.8 + diag * 1.5708)) * legMask * mb;',
+    '        // 3: Calm gentle Border Collie tail wag & soft hip sway',
+    '        float wSw = sin(mPh * 2.6);',
+    '        p.x += wSw * 0.030 * smoothstep(-0.08, 0.32, p.z) * mb;',
+    '        p.x -= wSw * 0.012 * headMask * mb;',
+    '        p.y += 0.008 * abs(wSw) * hindMask * mb;',
     '      } else if (mAct > 3.5 && mAct < 4.5) {',
-    '        // 4: Circle around herself (playful C-curve spine + prancing zoomie paws!)',
-    '        float cBend = (p.z * p.z) * 0.45 * mb;',
+    '        // 4: Calm gentle curving turn (no harsh spine twist or frantic bounce)',
+    '        float cBend = (p.z * p.z) * 0.22 * mb;',
     '        p.x += cBend;',
-    '        p.x += 0.05 * headMask * mb;',
-    '        float zGait = sin(mPh * 9.5 + diag * 1.5708);',
-    '        p.z -= 0.068 * zGait * legMask * mb;',
-    '        p.y += 0.044 * max(0.0, zGait) * legMask * mb + 0.022 * abs(sin(mPh * 9.5)) * mb;',
+    '        p.x += 0.025 * headMask * mb;',
+    '        float zGait = sin(mPh * 4.2 + diag * 1.5708);',
+    '        p.z -= 0.042 * zGait * legMask * mb;',
+    '        p.y += 0.024 * max(0.0, zGait) * legMask * mb;',
     '      } else if (mAct > 4.5 && mAct < 5.5) {',
-    '        // 5: Scratch ear (tilt body, dip ear down, raise RIGHT hind leg rigidly & rapid thump!)',
+    '        // 5: Gentle ear scratch (subtle head tilt & calm hind paw lift)',
     '        float rHind = step(0.02, p.x) * step(0.14, p.z) * step(p.y, 0.36);',
     '        float mHeadBin = step(0.42, p.y) * step(p.z, -0.24);',
-    '        p.xy = rot2D(p.xy - vec2(0.0, 0.30), -0.22 * mb) + vec2(0.0, 0.30);',
-    '        p.yz = rotYZ(p.yz, vec2(0.42, -0.24), 0.36 * mHeadBin * mb);',
-    '        p.x += 0.055 * mHeadBin * mb;',
+    '        p.xy = rot2D(p.xy - vec2(0.0, 0.28), -0.10 * mb) + vec2(0.0, 0.28);',
+    '        p.yz = rotYZ(p.yz, vec2(0.42, -0.24), 0.22 * mHeadBin * mb);',
+    '        p.x += 0.028 * mHeadBin * mb;',
     '        if (rHind > 0.5) {',
-    '          float thump = sin(mPh * 16.0) * 0.048;',
-    '          vec2 sLimb = rotYZ(p.yz, vec2(0.30, 0.24), (-1.45 + thump * 6.0) * mb);',
-    '          p.yz = sLimb + vec2(-0.02 + thump * 0.4, -0.10) * mb;',
+    '          float thump = sin(mPh * 6.5) * 0.020;',
+    '          vec2 sLimb = rotYZ(p.yz, vec2(0.30, 0.24), (-0.72 + thump * 2.5) * mb);',
+    '          p.yz = sLimb + vec2(-0.01 + thump * 0.2, -0.05) * mb;',
     '        }',
     '      } else if (mAct > 5.5 && mAct < 6.5) {',
-    '        // 6: Sniff ground (nose dips to grass & sweeps side to side)',
-    '        p.y -= 0.22 * frontMask * mb;',
-    '        p.x += sin(mPh * 2.6) * 0.055 * frontMask * mb;',
-    '        p.y = max(0.015, p.y);',
-    '      } else if (mAct > 6.5 && mAct < 7.5) {',
-    '        // 7: Cozy rest down on grass with slow breathing',
-    '        p.y -= 0.16 * mb * smoothstep(0.08, 0.34, p.y);',
-    '        p.y += 0.010 * sin(mPh * 1.4) * smoothstep(0.24, 0.46, p.y) * mb;',
-    '        p.y -= 0.09 * headMask * mb;',
-    '      } else if (mAct > 7.5 && mAct < 8.5) {',
-    '        // 8: Downward dog play-bow stretch',
+    '        // 6: Sniff ground smoothly (nose lowers & sweeps gently)',
     '        p.y -= 0.16 * frontMask * mb;',
-    '        p.y += 0.06 * hindMask * mb;',
-    '        p.z -= 0.13 * frontMask * legMask * mb;',
-    '        p.y = max(0.015, p.y);',
+    '        p.x += sin(mPh * 1.4) * 0.036 * frontMask * mb;',
+    '        p.y = max(0.0, p.y);',
+    '      } else if (mAct > 6.5 && mAct < 7.5) {',
+    '        // 7: Cozy grounded sphinx-rest with slow rhythmic breathing',
+    '        p.y -= 0.14 * mb * smoothstep(0.08, 0.34, p.y);',
+    '        p.y += 0.008 * sin(mPh * 1.1) * smoothstep(0.22, 0.44, p.y) * mb;',
+    '        p.y -= 0.06 * headMask * mb;',
+    '        p.y = max(0.0, p.y);',
+    '      } else if (mAct > 7.5 && mAct < 8.5) {',
+    '        // 8: Adho Mukha Svanasana (grounded shoulders, lifted hips, serene breathing!)',
+    '        float breathD = 0.008 * sin(mPh * 1.15) * mb;',
+    '        p.y -= 0.145 * frontMask * mb;',
+    '        p.y += (0.055 * hindMask + breathD) * mb;',
+    '        p.z -= 0.105 * frontMask * legMask * mb;',
+    '        p.yz = rotYZ(p.yz, vec2(0.42, -0.25), 0.16 * headMask * mb);',
+    '        p.y = max(0.0, p.y);',
     '      } else if (mAct > 8.5 && mAct < 9.5) {',
-    '        // 9: Upward dog proud chest stretch',
-    '        p.yz = rotYZ(p.yz, vec2(0.32, 0.02), -0.34 * frontMask * mb);',
-    '        p.z += 0.12 * hindMask * mb;',
-    '        p.y -= 0.08 * hindMask * mb;',
-    '        p.y = max(0.015, p.y);',
+    '        // 9: Urdhva Mukha / Upward Dog (proud lifted chest, grounded rear paws)',
+    '        float breathU = 0.007 * sin(mPh * 1.15) * mb;',
+    '        p.yz = rotYZ(p.yz, vec2(0.30, 0.02), -0.26 * frontMask * mb);',
+    '        p.z += 0.095 * hindMask * mb;',
+    '        p.y -= (0.075 * hindMask - breathU) * mb;',
+    '        p.y = max(0.0, p.y);',
+    '      } else if (mAct > 22.5 && mAct < 23.5) {',
+    '        // 23: Chaturanga Dandasana (steady low quadruped hover plank, tucked elbows, level spine!)',
+    '        float breathC = 0.006 * sin(mPh * 1.20) * mb;',
+    '        float torsoDrop = smoothstep(0.06, 0.30, p.y);',
+    '        p.y -= (0.125 * torsoDrop - breathC) * mb;',
+    '        p.z -= 0.045 * frontMask * legMask * mb;',
+    '        p.z += 0.055 * hindMask * legMask * mb;',
+    '        p.yz = rotYZ(p.yz, vec2(0.38, -0.24), -0.10 * headMask * mb);',
+    '        p.y = max(0.0, p.y);',
     '      }',
     '    }',
     '    if (yb > 0.001) {',
@@ -17168,6 +17175,11 @@
     '      p.yz = rotYZ(p.yz, vec2(0.300, 0.000), uYogaA.x * yb);',
     '      p.xy = rot2D(p.xy - vec2(0.0, 0.260), uYogaA.y * yb) + vec2(0.0, 0.260);',
     '      p.y += uYogaA.z * yb;',
+    '    }',
+    '    // Align Maya smoothly to real local terrain slope (pitch & roll via uTopo.xy so paws hug hills & ramps!)',
+    '    if (abs(uTopo.x) + abs(uTopo.y) > 0.001) {',
+    '      p.yz = rotYZ(p.yz, vec2(0.26, 0.0), -clamp(uTopo.x, -0.36, 0.36));',
+    '      p.xy = rot2D(p.xy - vec2(0.0, 0.26), clamp(uTopo.y, -0.28, 0.28)) + vec2(0.0, 0.26);',
     '    }',
     '  } else if (uOrigin.w == 6.0) {',
     '    float air = clamp(uJump.z, 0.0, 1.0);',
@@ -17522,11 +17534,11 @@
     '      float tBoost = clamp(uYogaD.w, 0.0, 1.5);',
     '      float isWag = (uMotion.x > 2.5 && uMotion.x < 3.5) ? clamp(uMotion.y, 0.0, 1.0) : 0.0;',
     '      float isHappy = (uMotion.x > 1.5 && uMotion.x < 4.5) ? clamp(uMotion.y, 0.0, 1.0) : 0.0;',
-    '      float wagRate = 1.0 + isWag * 2.2 + isHappy * 0.8 + tBoost * 0.9;',
-    '      float wagAmp = 0.08 + 0.24 * uAction.x + isWag * 0.56 + isHappy * 0.26 + tBoost * 0.32;',
-    '      float wagPh = (uMotion.y > 0.01 ? uMotion.z : uAction.y) * (0.65 * wagRate);',
-    '      pos.x += tailDist * wagAmp * sin(wagPh * 3.8);',
-    '      pos.y += tailDist * (0.10 * uAction.x + (isWag + tBoost * 0.5) * 0.28 + 0.16 * abs(cos(wagPh * 3.8)) * (isWag + tBoost * 0.4));',
+    '      float wagRate = 1.0 + isWag * 1.1 + isHappy * 0.4 + tBoost * 0.5;',
+    '      float wagAmp = 0.06 + 0.14 * uAction.x + isWag * 0.28 + isHappy * 0.12 + tBoost * 0.16;',
+    '      float wagPh = (uMotion.y > 0.01 ? uMotion.z : uAction.y) * (0.55 * wagRate);',
+    '      pos.x += tailDist * wagAmp * sin(wagPh * 3.0);',
+    '      pos.y += tailDist * (0.06 * uAction.x + (isWag + tBoost * 0.4) * 0.14 + 0.06 * abs(cos(wagPh * 3.0)) * (isWag + tBoost * 0.3));',
     '      vMatFlag = 0.0;',
     '    } else if (aMatFlag == 0.0 && uAction.z > 0.5 && pos.y < uOrigin.y && abs(pos.z-uOrigin.z)<0.05) {',
     '      vColor.rgb = mix(vColor.rgb,vec3(1.0,0.69,0.09),0.78);',
@@ -17560,6 +17572,11 @@
     '      n.yz = rotYZ(n.yz, vec2(0.0), uYogaA.x * ybN);',
     '      n.xy = rot2D(n.xy, uYogaA.y * ybN);',
     '      vNormal = n;',
+    '    }',
+    '    // Rotate Maya surface normals to match local terrain slope (uTopo.xy) for natural hillside shading',
+    '    if (uOrigin.w == 5.0 && (abs(uTopo.x) + abs(uTopo.y) > 0.001)) {',
+    '      vNormal.yz = rotYZ(vNormal.yz, vec2(0.0), -clamp(uTopo.x, -0.36, 0.36));',
+    '      vNormal.xy = rot2D(vNormal.xy, clamp(uTopo.y, -0.28, 0.28));',
     '    }',
     '    vNormal = orient(vNormal);',
     '  }',
@@ -18619,7 +18636,7 @@
         yaw: mayaRide.headingRad
       };
     }
-    var mayaIdleModes = ['downdog', 'sniff', 'wag', 'roll', 'bark', 'circle', 'scratch', 'updog', 'rest'];
+    var mayaIdleModes = ['downdog', 'chaturanga', 'updog', 'sniff', 'rest'];
     var mayaIdleIdx = 0;
     var mayaIdleTimer = 0;
     var mayaLastActivity = '';
@@ -19516,6 +19533,19 @@
 
         if (a.mode === 'dog') {
           var mSt = motionState.maya;
+          var mayaFadeRate = rm ? 1.0 : Math.min(1, dt * 2.2);
+          // 4-point local terrain slope alignment so Maya hugs hills, ramps & lawns naturally!
+          var syF = resolveWalkerFloorY(a.x + Math.sin(a.yaw || 0) * 0.34, a.z - Math.cos(a.yaw || 0) * 0.34);
+          var syB = resolveWalkerFloorY(a.x - Math.sin(a.yaw || 0) * 0.34, a.z + Math.cos(a.yaw || 0) * 0.34);
+          var syR = resolveWalkerFloorY(a.x + Math.cos(a.yaw || 0) * 0.18, a.z + Math.sin(a.yaw || 0) * 0.18);
+          var syL = resolveWalkerFloorY(a.x - Math.cos(a.yaw || 0) * 0.18, a.z - Math.sin(a.yaw || 0) * 0.18);
+          var wantPitchD = clamp(Math.atan2(syF - syB, 0.68), -0.34, 0.34);
+          var wantRollD = clamp(Math.atan2(syR - syL, 0.36), -0.26, 0.26);
+          if (!Number.isFinite(a.slopePitch)) a.slopePitch = wantPitchD;
+          if (!Number.isFinite(a.slopeRoll)) a.slopeRoll = wantRollD;
+          var slopeLerp = rm ? 1.0 : Math.min(1, dt * 6.0);
+          a.slopePitch += (wantPitchD - a.slopePitch) * slopeLerp;
+          a.slopeRoll += (wantRollD - a.slopeRoll) * slopeLerp;
           if (!rm && dt > 0) mSt.phase += dt;
           if (mSt.overrideSec > 0 && !rm) {
             mSt.overrideSec = Math.max(0, mSt.overrideSec - dt);
@@ -19534,7 +19564,7 @@
           } else if (mIsIdle) {
             if (!rm) {
               mayaIdleTimer += dt;
-              if (mayaIdleTimer > 5.8) {
+              if (mayaIdleTimer > 8.5) {
                 mayaIdleTimer = 0;
                 mayaIdleIdx = (mayaIdleIdx + 1) % mayaIdleModes.length;
               }
@@ -19543,7 +19573,7 @@
           }
           if (activeMayaAct && !mDance && !mMirror) {
             mSt.actionId = activeMayaAct;
-            mSt.blend += (1.0 - mSt.blend) * fadeRate;
+            mSt.blend += (1.0 - mSt.blend) * mayaFadeRate;
             if (activeMayaAct === 'circle' && !rm) {
               if (mSt.circleAnchorX === null) {
                 mSt.circleAnchorX = a.x;
@@ -19551,8 +19581,8 @@
                 mSt.circleBaseYaw = a.yaw || 0;
                 mSt.circleAngle = 0;
               }
-              mSt.circleAngle += dt * 5.2;
-              var cR = isPlayerAvatar ? 0.28 : 0.44;
+              mSt.circleAngle += dt * 1.6;
+              var cR = isPlayerAvatar ? 0.45 : 0.65;
               var nextCx = mSt.circleAnchorX + Math.cos(mSt.circleAngle) * cR;
               var nextCz = mSt.circleAnchorZ + Math.sin(mSt.circleAngle) * cR;
               var cCol = resolveAnthropodeCollisions(nextCx, nextCz, a.x, a.z, walkState.floorLevel || 0, {
@@ -19565,40 +19595,46 @@
               a.x = cCol.x;
               a.z = cCol.z;
               a.y = isPlayerAvatar && walkGroundYSmoothed !== null ? walkGroundYSmoothed : resolveWalkerFloorY(a.x, a.z);
-              a.yaw = -mSt.circleAngle + Math.PI * 0.5;
-              if (!isPlayerAvatar) a.effort = 0.85;
+              var wantCYaw = -mSt.circleAngle + Math.PI * 0.5;
+              var dCYaw = wantCYaw - (a.yaw || 0);
+              while (dCYaw > Math.PI) dCYaw -= Math.PI * 2;
+              while (dCYaw < -Math.PI) dCYaw += Math.PI * 2;
+              a.yaw = (a.yaw || 0) + dCYaw * Math.min(1, dt * 4.0);
+              if (!isPlayerAvatar) a.effort = 0.45;
             } else {
               mSt.circleAnchorX = null;
               mSt.circleAnchorZ = null;
             }
-            if (activeMayaAct === 'wag') a.tailBoost = 1.15;
-            else if (activeMayaAct === 'bark') a.tailBoost = 0.72;
-            else if (activeMayaAct === 'circle') a.tailBoost = 0.95;
+            if (activeMayaAct === 'wag') a.tailBoost = 0.65;
+            else if (activeMayaAct === 'bark') a.tailBoost = 0.40;
+            else if (activeMayaAct === 'circle') a.tailBoost = 0.45;
             a.motionCode = mLib ? mLib.getActionCode(activeMayaAct) : (
               activeMayaAct === 'roll' ? 1 : activeMayaAct === 'bark' ? 2 : activeMayaAct === 'wag' ? 3 :
               activeMayaAct === 'circle' ? 4 : activeMayaAct === 'scratch' ? 5 : activeMayaAct === 'sniff' ? 6 :
-              activeMayaAct === 'rest' ? 7 : activeMayaAct === 'downdog' ? 8 : activeMayaAct === 'updog' ? 9 : 0
+              activeMayaAct === 'rest' ? 7 : activeMayaAct === 'downdog' ? 8 : activeMayaAct === 'updog' ? 9 :
+              activeMayaAct === 'chaturanga' ? 23 : 0
             );
             a.motionBlend = mSt.blend;
             a.motionPhase = mSt.phase;
             var mMeta = mLib && mLib.getActionMeta(activeMayaAct);
             a.activity = mMeta ? mMeta.activity.pt : (
-              activeMayaAct === 'downdog' ? 'alongando (cachorro p/ baixo)' :
-              activeMayaAct === 'updog' ? 'alongando (cachorro p/ cima)' :
+              activeMayaAct === 'downdog' ? 'fazendo Adho Mukha (Cão Baixo)' :
+              activeMayaAct === 'chaturanga' ? 'fazendo Chaturanga firme no relevo' :
+              activeMayaAct === 'updog' ? 'fazendo Urdhva Mukha (Cão Cima)' :
               activeMayaAct === 'sniff' ? 'farejando bichinhos no chão' :
-              activeMayaAct === 'roll' ? 'rolando alegre na grama!' :
-              activeMayaAct === 'bark' ? 'latindo feliz: Au! Au!' :
-              activeMayaAct === 'wag' ? 'abanando o rabo com vontade!' :
-              activeMayaAct === 'circle' ? 'dando voltas em si mesma!' :
-              activeMayaAct === 'scratch' ? 'se coçando contente!' :
-              'descansando atenta'
+              activeMayaAct === 'roll' ? 'alongando de lado com calma' :
+              activeMayaAct === 'bark' ? 'latindo alegre: Au!' :
+              activeMayaAct === 'wag' ? 'abanando o rabo com calma' :
+              activeMayaAct === 'circle' ? 'dando uma voltinha calma' :
+              activeMayaAct === 'scratch' ? 'se coçando devagar' :
+              'descansando atenta no relevo'
             );
             mayaLastActivity = a.activity;
             if (!rm) sceneChanged = true;
           } else {
             mSt.circleAnchorX = null;
             mSt.circleAnchorZ = null;
-            mSt.blend = rm ? 0 : Math.max(0, mSt.blend - dt * 5.0);
+            mSt.blend = rm ? 0 : Math.max(0, mSt.blend - dt * 2.6);
             if (mSt.blend > 0.01 && !mDance && !mMirror) {
               a.motionCode = mLib ? mLib.getActionCode(mSt.actionId) : 0;
               a.motionBlend = mSt.blend;
@@ -19872,6 +19908,8 @@
           var effPitch = lerp(explorerTopo.slopePitch, flightPhys.pitchRad, gB);
           var effRoll = lerp(explorerTopo.slopeRoll + walkerBounceVel.rollImpulse, flightPhys.bankRad, gB);
           gl.uniform4f(loc.uTopo, effPitch, effRoll, explorerTopo.stepKneeLift, explorerTopo.onPath);
+        } else if (a.mode === 'dog') {
+          gl.uniform4f(loc.uTopo, a.slopePitch || 0, a.slopeRoll || 0, 0, 1);
         } else if (a.isPlayerAvatar && creatureProfile && creatureProfile.canFly) {
           gl.uniform4f(loc.uTopo, flightPhys.pitchRad, flightPhys.bankRad, 0, 1);
         } else {

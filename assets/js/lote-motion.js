@@ -28,18 +28,20 @@
 
   // Numeric IDs match POSE_SHADER in assets/js/lote-3d-diorama.js.
   var MAYA_ACTIONS = [
-    { id: 'roll',    code: 1, emoji: '🔄', duration: 4.4, label: { en: 'Roll',       pt: 'Rolar' },      activity: { en: 'rolling happily on the grass!',     pt: 'rolando alegre na grama!' } },
-    { id: 'bark',    code: 2, emoji: '🔊', duration: 3.2, label: { en: 'Bark',       pt: 'Latir' },      activity: { en: 'barking happily: Woof! Woof!',      pt: 'latindo feliz: Au! Au!' } },
-    { id: 'wag',     code: 3, emoji: '💨', duration: 4.0, label: { en: 'Tail Swing', pt: 'Rabo' },       activity: { en: 'swinging her fluffy tail!',         pt: 'abanando o rabo com vontade!' } },
-    { id: 'circle',  code: 4, emoji: '🌀', duration: 4.2, label: { en: 'Circle',     pt: 'Girar' },      activity: { en: 'circling around herself!',          pt: 'dando voltas em si mesma!' } },
-    { id: 'scratch', code: 5, emoji: '🦵', duration: 4.2, label: { en: 'Scratch',    pt: 'Coçar' },      activity: { en: 'scratching her ear contentedly!',   pt: 'se coçando contente!' } },
-    { id: 'sniff',   code: 6, emoji: '👃', duration: 4.8, label: { en: 'Sniff',      pt: 'Farejar' },    activity: { en: 'sniffing tiny bugs on the grass',   pt: 'farejando bichinhos no chão' } },
-    { id: 'rest',    code: 7, emoji: '😌', duration: 5.5, label: { en: 'Rest',       pt: 'Descansar' },  activity: { en: 'resting calmly and watching over',  pt: 'descansando atenta' } },
-    { id: 'downdog', code: 8, emoji: '🧘', duration: 5.0, label: { en: 'Down Dog',   pt: 'Cão Baixo' },  activity: { en: 'stretching (downward dog)',         pt: 'alongando (cachorro p/ baixo)' } },
-    { id: 'updog',   code: 9, emoji: '☀️', duration: 5.0, label: { en: 'Up Dog',     pt: 'Cão Cima' },   activity: { en: 'stretching (upward dog)',           pt: 'alongando (cachorro p/ cima)' } }
+    { id: 'roll',       code: 1,  emoji: '🔄', duration: 4.8, label: { en: 'Side Lean',   pt: 'Alongar Lado' }, activity: { en: 'stretching gently to the side',    pt: 'alongando de lado com calma' } },
+    { id: 'bark',       code: 2,  emoji: '🔊', duration: 3.6, label: { en: 'Bark',        pt: 'Latir' },        activity: { en: 'barking softly: Woof!',            pt: 'latindo alegre: Au!' } },
+    { id: 'wag',        code: 3,  emoji: '💨', duration: 4.6, label: { en: 'Tail Swing',  pt: 'Rabo' },         activity: { en: 'wagging her tail gently',          pt: 'abanando o rabo com calma' } },
+    { id: 'circle',     code: 4,  emoji: '🌀', duration: 5.2, label: { en: 'Circle',      pt: 'Volta' },        activity: { en: 'walking a calm small loop',        pt: 'dando uma voltinha calma' } },
+    { id: 'scratch',    code: 5,  emoji: '🦵', duration: 4.4, label: { en: 'Scratch',     pt: 'Coçar' },        activity: { en: 'scratching her ear gently',        pt: 'se coçando devagar' } },
+    { id: 'sniff',      code: 6,  emoji: '👃', duration: 6.0, label: { en: 'Sniff',       pt: 'Farejar' },      activity: { en: 'sniffing tiny bugs on the grass',  pt: 'farejando bichinhos no chão' } },
+    { id: 'rest',       code: 7,  emoji: '😌', duration: 7.5, label: { en: 'Rest',        pt: 'Descansar' },    activity: { en: 'resting calmly on the slope',      pt: 'descansando atenta no relevo' } },
+    { id: 'downdog',    code: 8,  emoji: '🧘', duration: 7.0, label: { en: 'Adho Mukha',  pt: 'Adho Mukha' },   activity: { en: 'practicing Adho Mukha (Down Dog)', pt: 'fazendo Adho Mukha (Cão Baixo)' } },
+    { id: 'updog',      code: 9,  emoji: '☀️', duration: 6.5, label: { en: 'Up Dog',      pt: 'Cão Cima' },     activity: { en: 'stretching upward (Up Dog)',       pt: 'fazendo Urdhva Mukha (Cão Cima)' } },
+    { id: 'chaturanga', code: 23, emoji: '💪', duration: 6.5, label: { en: 'Chaturanga',  pt: 'Chaturanga' },   activity: { en: 'holding a steady Chaturanga',      pt: 'fazendo Chaturanga firme no relevo' } }
   ];
 
-  var MAYA_IDLE_CYCLE = ['downdog', 'sniff', 'wag', 'roll', 'bark', 'circle', 'scratch', 'updog', 'rest'];
+  // Calm, grounded quadruped yoga & rest rotation (no frantic spinning or upside-down flips!)
+  var MAYA_IDLE_CYCLE = ['downdog', 'chaturanga', 'updog', 'sniff', 'rest'];
 
   var KID_IDLE_ACTIONS = [
     { id: 'look-around', code: 10, emoji: '👀', duration: 5.2, label: { en: 'Look Around', pt: 'Olhar' },       activity: { en: 'looking around curiously',     pt: 'olhando ao redor curioso' } },
