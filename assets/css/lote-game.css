@@ -4611,11 +4611,13 @@ body.is-game-mode .lote-map-panel.is-game-mode .lote-diorama-stage {
 }
 
 .pg-dome-game-bar {
+  top: max(6.45rem, calc(env(safe-area-inset-top, 0px) + 5.85rem));
   border-color: rgba(52, 211, 153, 0.80);
   color: #d1fae5;
 }
 
 .pg-sky-game-bar {
+  top: max(6.45rem, calc(env(safe-area-inset-top, 0px) + 5.85rem));
   border-color: rgba(125, 211, 252, 0.84);
   color: #e0f2fe;
 }

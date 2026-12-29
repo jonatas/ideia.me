@@ -8,6 +8,7 @@ permalink: /lote/
 
 <link rel="stylesheet" href="/assets/css/lote-catalog.css?v=5">
 <link rel="stylesheet" href="/assets/css/lote-game.css?v=46">
+<link rel="stylesheet" href="/assets/css/lote-boot-loader.css?v=1">
 <style>
   :root {
     --lote-card-bg: rgba(22, 27, 38, 0.88);
@@ -3813,6 +3814,22 @@ permalink: /lote/
 <!-- Heading semântico para leitores de tela (sem barra superior ocupando a tela do jogo) -->
 <h1 id="heading-mapa-lote" class="visually-hidden">O Lote — Paraíso, SC: Mapa Proporcional, Diorama 3D &amp; Inventário Botânico</h1>
 
+<!-- Intro Loading Scene & Animated Motion-Guide (renders immediately before heavy 3D scripts parse) -->
+<div id="lote-boot-overlay" class="lote-boot-overlay" hidden></div>
+<script src="/assets/js/lote-boot-loader.js?v=1"></script>
+<script>
+  window.__loteBootCtrl = (window.LoteBootLoader && window.LoteBootLoader.mount)
+    ? window.LoteBootLoader.mount({
+        onEnter: function () {
+          var focusEl = document.getElementById('diorama-canvas-focus') || document.querySelector('#lote-map-studio-panel canvas');
+          if (focusEl && typeof focusEl.focus === 'function') {
+            try { focusEl.focus({ preventScroll: true }); } catch (_) {}
+          }
+        }
+      })
+    : null;
+</script>
+
 <!-- Palco Quase Tela Cheia: Mapa Proporcional Horizontal 2D, Diorama Isométrico 3D e Caminhar 3D -->
 <section id="lote-map-studio-panel" aria-labelledby="heading-mapa-lote" class="lote-map-panel p-1 mb-3 no-print">
   <div class="map-studio-body">
@@ -6385,21 +6402,21 @@ permalink: /lote/
   {{ site.data.lote_soundscape | jsonify }}
 </script>
 
-<script src="/assets/js/lote-wildlife.js?v=5"></script>
-<script src="/assets/js/lote-nature.js?v=9"></script>
-<script src="/assets/js/lote-stone.js?v=10"></script>
-<script src="/assets/js/lote-motion.js?v=4"></script>
-<script src="/assets/js/lote-garage-proposals.js?v=7"></script>
-<script src="/assets/js/lote-3d-diorama.js?v=169"></script>
-<script src="/assets/js/lote-garage-ui.js?v=5"></script>
-<script src="/js/yoga-poses.js?v=1"></script>
-<script src="/js/breathe-configs.js?v=1"></script>
-<script src="/assets/js/lote-manager.js?v=53"></script>
-<script src="/assets/js/lote-catalog.js?v=5"></script>
-<script src="/assets/js/lote-bio-edu.js?v=3"></script>
-<script src="/assets/js/weaving-patterns.js?v=1"></script>
-<script src="/assets/js/lote-game.js?v=61"></script>
-{% if site.data.lote_soundscape.stems %}<script src="/assets/js/lote-soundscape.js?v=3"></script>{% endif %}
+<script defer src="/assets/js/lote-wildlife.js?v=5"></script>
+<script defer src="/assets/js/lote-nature.js?v=9"></script>
+<script defer src="/assets/js/lote-stone.js?v=10"></script>
+<script defer src="/assets/js/lote-motion.js?v=4"></script>
+<script defer src="/assets/js/lote-garage-proposals.js?v=7"></script>
+<script defer fetchpriority="high" src="/assets/js/lote-3d-diorama.js?v=170"></script>
+<script defer fetchpriority="low" src="/assets/js/lote-garage-ui.js?v=5"></script>
+<script defer src="/js/yoga-poses.js?v=1"></script>
+<script defer src="/js/breathe-configs.js?v=1"></script>
+<script defer src="/assets/js/lote-manager.js?v=53"></script>
+<script defer fetchpriority="low" src="/assets/js/lote-catalog.js?v=5"></script>
+<script defer fetchpriority="low" src="/assets/js/lote-bio-edu.js?v=3"></script>
+<script defer src="/assets/js/weaving-patterns.js?v=1"></script>
+<script defer fetchpriority="high" src="/assets/js/lote-game.js?v=61"></script>
+{% if site.data.lote_soundscape.stems %}<script defer fetchpriority="low" src="/assets/js/lote-soundscape.js?v=3"></script>{% endif %}
 <script>
   (function () {
     'use strict';
@@ -6424,7 +6441,15 @@ permalink: /lote/
       var initialCatalog = new URLSearchParams(location.search).get('catalogo');
       var compareBio = document.getElementById('btn-bio-compare');
       var Lote = window.LoteManager;
-      if (!Lote) return;
+      var bootCtrl = window.__loteBootCtrl || null;
+      if (bootCtrl) {
+        bootCtrl.markStage('scripts', 'done');
+        bootCtrl.markStage('data', 'active');
+      }
+      if (!Lote) {
+        if (bootCtrl) bootCtrl.markStage('data', 'error', { note: 'LoteManager missing' });
+        return;
+      }
 
       var initialUnifiedEl = document.getElementById('lote-initial-unified-json');
       var initialCategoriesEl = document.getElementById('lote-initial-categories-json');
@@ -11981,6 +12006,7 @@ permalink: /lote/
 
       function ensureDioramaInitialized() {
         if (dioramaViewer || !Diorama3D || !dioramaGlCanvas || !dioramaHudCanvas) return;
+        if (bootCtrl) bootCtrl.markStage('webgl', 'active');
 
         dioramaViewer = Diorama3D.createDioramaViewer({
           glCanvas: dioramaGlCanvas,
@@ -11988,6 +12014,9 @@ permalink: /lote/
           talksLink: talksLink,
           onLoupeChange: updateLoupe,
           loteManager: Lote,
+          onWorldReady: function (info) {
+            if (bootCtrl) bootCtrl.markStage('world', 'done', { note: info && info.viaWorker ? 'worker' : 'main' });
+          },
           onSelectPlant: function (plantId, pinIdx) {
             selectPlantInSpotlight(plantId, pinIdx || 0, {
               panToPin: false,
@@ -12494,7 +12523,37 @@ permalink: /lote/
         hideDarkTriangleHud();
         hideLotFruitHoverPreview();
         hidePointPictureThumbTooltip();
+        if (bootCtrl) {
+          bootCtrl.markStage('data', 'done');
+          bootCtrl.showIfLoading();
+        }
         ensureDioramaInitialized();
+        if (bootCtrl && dioramaViewer) {
+          bootCtrl.markStage('webgl', 'done');
+          if (bootCtrl.getState().stages.world.status === 'pending') {
+            bootCtrl.markStage('world', 'active');
+          }
+          if (typeof bootCtrl.runParallelTasks === 'function') {
+            bootCtrl.runParallelTasks([
+              '/images/lote/maya-avatar.png',
+              '/images/lote/snapshots/2026-12-ortho.webp?v=2',
+              '/images/lote/sunset-drone-paraiso.jpg'
+            ].map(function (src) {
+              return {
+                id: src,
+                run: function () {
+                  return new Promise(function (resolve) {
+                    var img = new Image();
+                    img.decoding = 'async';
+                    img.onload = function () { resolve(true); };
+                    img.onerror = function () { resolve(false); };
+                    img.src = src;
+                  });
+                }
+              };
+            }), { timeoutMs: 4500 });
+          }
+        }
 
         var isWalk = mode === 'walk';
         if (dioramaIsoControls) dioramaIsoControls.hidden = isWalk;

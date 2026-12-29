@@ -22133,7 +22133,7 @@
           cx += p.x; cy += p.y; nVis += 1;
         });
         if (nVis > 0) {
-          var lx = cx / nVis, ly = cy / nVis - 18;
+          var lx = cx / nVis, ly = cy / nVis - (isCurrent ? 42 : 18);
           if (lx > 40 && lx < cssW - 40 && ly > 40 && ly < cssH - 40) {
             ctx2d.font = '600 12px system-ui, sans-serif';
             ctx2d.textAlign = 'center';

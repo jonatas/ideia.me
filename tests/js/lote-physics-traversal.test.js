@@ -699,6 +699,38 @@ test('Maya refined yoga idles (Adho Mukha, Chaturanga, Up Dog) & terrain slope a
   assert.ok(dioramaSrc.includes('uOrigin.w == 5.0 && (abs(uTopo.x) + abs(uTopo.y) > 0.001)'), 'VERT_SRC must rotate Maya normals on slopes');
 });
 
+test('Dome Mosaic Mystery & Night Sky Connect-the-Dots Astronomy mini-games (zero modals, pure state machines)', () => {
+  const Game = require('../../assets/js/lote-game.js');
+  // 1) Dome Mosaic Mystery (5 motifs, riddle clues, sequential solve)
+  let dm = Game.createDomeMosaicGameState();
+  assert.equal(dm.active, true);
+  assert.equal(dm.order.length, 5);
+  const wrong = Game.checkDomeMosaicGuess(dm, 'cat');
+  assert.equal(wrong.correct, false);
+  for (let i = 0; i < dm.order.length; i++) {
+    const res = Game.checkDomeMosaicGuess(dm, dm.order[i].id);
+    assert.equal(res.correct, true);
+    dm = res.state;
+  }
+  assert.equal(dm.active, false);
+  assert.equal(dm.solvedIds.length, 5);
+
+  // 2) Night Sky Constellation Connect-the-Dots Puzzle + Planets
+  let sp = Diorama.createStarPuzzleState([{ id: 'crux', starCount: 3 }, { id: 'orion', starCount: 2 }]);
+  assert.equal(Diorama.stepStarPuzzleClick(sp, 2).result, 'wrong');
+  sp = Diorama.stepStarPuzzleClick(sp, 0).state;
+  sp = Diorama.stepStarPuzzleClick(sp, 1).state;
+  const cruxDone = Diorama.stepStarPuzzleClick(sp, 2);
+  assert.equal(cruxDone.result, 'constellation-complete');
+  sp = cruxDone.state;
+  sp = Diorama.stepStarPuzzleClick(sp, 0).state;
+  const allDone = Diorama.stepStarPuzzleClick(sp, 1);
+  assert.equal(allDone.result, 'all-complete');
+  assert.equal(allDone.state.active, false);
+  assert.ok(dioramaSrc.includes('CELESTIAL_PLANETS'), 'Night sky must render Southern-sky planets including ringed Saturn');
+  assert.ok(dioramaSrc.includes('tryStarPuzzleClick(e.clientX, e.clientY)'), 'Stars & planets must be directly clickable in 3D night sky');
+});
+
 test('Basement hatch (tampao-porao): closed solid floor physics, hinged 95.5° swing against balcao-sala, yellow pull button & [E] prompt', () => {
   const gameSrc = fs.readFileSync(path.resolve(__dirname, '../../assets/js/lote-game.js'), 'utf8');
   const cssSrc = fs.readFileSync(path.resolve(__dirname, '../../assets/css/lote-game.css'), 'utf8');
