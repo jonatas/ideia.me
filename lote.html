@@ -6370,14 +6370,14 @@ permalink: /lote/
 <script src="/assets/js/lote-stone.js?v=10"></script>
 <script src="/assets/js/lote-motion.js?v=3"></script>
 <script src="/assets/js/lote-garage-proposals.js?v=7"></script>
-<script src="/assets/js/lote-3d-diorama.js?v=159"></script>
+<script src="/assets/js/lote-3d-diorama.js?v=160"></script>
 <script src="/assets/js/lote-garage-ui.js?v=5"></script>
 <script src="/js/yoga-poses.js?v=1"></script>
 <script src="/js/breathe-configs.js?v=1"></script>
 <script src="/assets/js/lote-manager.js?v=53"></script>
 <script src="/assets/js/lote-catalog.js?v=5"></script>
 <script src="/assets/js/lote-bio-edu.js?v=3"></script>
-<script src="/assets/js/lote-game.js?v=51"></script>
+<script src="/assets/js/lote-game.js?v=52"></script>
 {% if site.data.lote_soundscape.stems %}<script src="/assets/js/lote-soundscape.js?v=2"></script>{% endif %}
 <script>
   (function () {
@@ -12062,6 +12062,11 @@ permalink: /lote/
           },
           onStatusAnnounce: function (msg) {
             announceStatus(msg);
+          },
+          onHazardRespawn: function (info) {
+            if (paraisoGameController && typeof paraisoGameController.handleHazardRespawn === 'function') {
+              paraisoGameController.handleHazardRespawn(info);
+            }
           },
           onTransformPreview: function (payload) {
             apply3DMoveTransform(payload, false);

@@ -608,3 +608,37 @@ test('Maura bug fixes: Salto floor seals under-rock holes, stretch clears Scout 
   assert.ok(gameSrc.includes('paradise_explorer_feedback_v1'), 'Feedback widget must persist entries locally in IndexedDB');
   assert.ok(gameSrc.includes('var snap = captureGameContextSnapshot();'), 'Activating feedback mic must capture screenshot & context before opening drawer');
 });
+
+test('Directional arrow guides on Salto/PCH deaths, adaptive session help escalation & scene-first ? help modal', () => {
+  const Game = require('../../assets/js/lote-game.js');
+  // 1) Route arrows for Salto Marmitas, Subida do Saltão, PCH Barragem & Lago -> Kayak Dock
+  const mGuide = Diorama.computeRouteArrowGuide(-296.0, -86.5, { kind: 'pothole' });
+  assert.equal(mGuide.zoneKey, 'salto-marmitas');
+  assert.equal(mGuide.nextTarget.id, 'pad-m2', 'Standing at pad-m1 must point forward to pad-m2');
+  assert.ok(mGuide.waypoints.length >= 2, 'Marmitas route must show multi-step arrow chain');
+
+  const sGuide = Diorama.computeRouteArrowGuide(-377.4, -93.8, { kind: 'deep-water' });
+  assert.equal(sGuide.zoneKey, 'salto-veu-duplo');
+  assert.equal(sGuide.nextTarget.id, 'saltao-step-0', 'From pad-v1 must point to start of Subida do Saltão');
+
+  const damGuide = Diorama.computeRouteArrowGuide(-210.0, -100.0, { kind: 'river' });
+  assert.equal(damGuide.zoneKey, 'pch-barragem');
+  assert.ok(damGuide.waypoints.length >= 2, 'PCH Dam guide must lead safely toward Salto');
+
+  const lakeGuide = Diorama.computeRouteArrowGuide(40.0, -35.0, { kind: 'river' });
+  assert.equal(lakeGuide.zoneKey, 'lago-rio');
+  assert.equal(lakeGuide.nextTarget.id, 'kayak-dock', 'Open lake guide must point back to Kayak Dock');
+
+  // 2) Scene-first ? help modal adapts to current scene
+  assert.equal(Game.getSceneHelpForPose({ x: -301, z: -89 }, {}, 'pt').id, 'salto-marmitas');
+  assert.equal(Game.getSceneHelpForPose({ x: -301, z: -89 }, {}, 'pt').hasRouteGuide, true);
+  assert.equal(Game.getSceneHelpForPose({ x: -205, z: -107 }, {}, 'pt').id, 'pch-barragem');
+  assert.equal(Game.getSceneHelpForPose({ x: 100.15, z: 18.85 }, {}, 'pt').id, 'domo');
+  assert.equal(Game.getSceneHelpForPose({ x: 95, z: 37 }, { mandala3dActive: true }, 'pt').id, 'mandala-3d');
+
+  // 3) Adaptive progressive help wiring exists (1st silent arrows -> 2nd pinned -> 3rd soft-pause modal)
+  const gameSrc = fs.readFileSync(path.join(__dirname, '../../assets/js/lote-game.js'), 'utf8');
+  assert.ok(gameSrc.includes('openAdaptiveHelpModal(info, count)'), '3rd+ death must open adaptive scene help modal');
+  assert.ok(gameSrc.includes('sessionHelp.mutedZones[sc.id] = true'), 'Player must be able to silence auto-pause per zone');
+  assert.ok(dioramaSrc.includes('onHazardRespawn({'), 'Diorama must notify game controller on hazard deaths');
+});

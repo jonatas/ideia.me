@@ -5756,6 +5756,91 @@
     return best;
   }
 
+  /**
+   * Computes ordered safe 3D waypoint arrows after a mistake/death (or when user enables help)
+   * across Salto do Rio das Flores (Marmitas, Poço Intermediário, Lagoa, Subida do Saltão),
+   * PCH Barragem, and Lago / Rio das Flores -> Cais do Caiaque.
+   */
+  function computeRouteArrowGuide(wx, wz, hazardInfo) {
+    var x = Number(wx) || 0;
+    var z = Number(wz) || 0;
+    var sl = WATER_WORLD_TOPOLOGY.salto;
+    var pads = (sl && sl.parkourPads) || [];
+    var climb = (sl && sl.climbRoute) || [];
+    function byId(list, id) {
+      for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+      return null;
+    }
+    var zoneKey = 'lote';
+    var titlePt = 'Caminho seguro';
+    var route = [];
+    if (x <= -288.0 && x >= -386.0 && z >= -114.0 && z <= -58.0) {
+      if (x > -312.5) {
+        zoneKey = 'salto-marmitas';
+        titlePt = 'Rota das Pedras · Marmitas';
+        ['pad-m1', 'pad-m2', 'pad-m3', 'pad-m4'].forEach(function (id) {
+          var p = byId(pads, id);
+          if (p) route.push({ id: p.id, labelPt: p.labelPt, x: p.x, y: p.y + 0.55, z: p.z });
+        });
+      } else if (x > -334.5) {
+        zoneKey = 'salto-intermediario';
+        titlePt = 'Travessia · Poço Intermediário';
+        ['pad-i1', 'pad-i2', 'pad-i3', 'pad-i4'].forEach(function (id) {
+          var p = byId(pads, id);
+          if (p) route.push({ id: p.id, labelPt: p.labelPt, x: p.x, y: p.y + 0.55, z: p.z });
+        });
+      } else if (x > -356.5) {
+        zoneKey = 'salto-lagoa';
+        titlePt = 'Canal Lateral & Prancha · Lagoa';
+        ['pad-l2', 'pad-l3', 'pad-l1', 'pad-l4'].forEach(function (id) {
+          var p = byId(pads, id);
+          if (p) route.push({ id: p.id, labelPt: p.labelPt, x: p.x, y: p.y + 0.55, z: p.z });
+        });
+      } else {
+        zoneKey = 'salto-veu-duplo';
+        titlePt = 'Subida do Saltão · Véu Duplo';
+        var pv = byId(pads, 'pad-v1');
+        if (pv) route.push({ id: pv.id, labelPt: pv.labelPt, x: pv.x, y: pv.y + 0.55, z: pv.z });
+        for (var ci = 0; ci < climb.length; ci++) {
+          var cs = climb[ci];
+          route.push({ id: cs.id, labelPt: cs.labelPt, x: cs.x, y: cs.y + 0.55, z: cs.z });
+        }
+      }
+    } else if (x <= -195.0 && x > -288.0 && z >= -168.0 && z <= -18.0) {
+      zoneKey = 'pch-barragem';
+      titlePt = 'Passarela da Barragem → Salto';
+      route = [
+        { id: 'dam-pier', labelPt: 'Passarela da Barragem', x: -204.0, y: -0.2, z: -107.0 },
+        { id: 'dam-apron', labelPt: 'Mirante do Vertedouro', x: -212.0, y: -8.6, z: -90.0 },
+        { id: 'salto-entry', labelPt: 'Entrada das Marmitas', x: -296.0, y: -8.9, z: -86.5 }
+      ];
+    } else if (z < 0 && x > -195.0) {
+      zoneKey = 'lago-rio';
+      titlePt = 'Voltar ao Cais do Caiaque';
+      var kd = WATER_WORLD_TOPOLOGY.kayakDock;
+      var shoreZ = SURROUNDINGS_TOPOLOGY.riverShoreSouthZ(kd.x);
+      route = [
+        { id: 'kayak-dock', labelPt: 'Cais do Caiaque', x: kd.x, y: kd.y + 0.85, z: shoreZ + 1.8 }
+      ];
+    }
+    if (!route.length) return { zoneKey: zoneKey, titlePt: titlePt, nextIndex: -1, nextTarget: null, waypoints: [] };
+    // Pick the nearest waypoint and prefer the NEXT forward waypoint along the safe sequence!
+    var bestIdx = 0, bestDist = Infinity;
+    for (var ri = 0; ri < route.length; ri++) {
+      var d = Math.hypot(route[ri].x - x, route[ri].z - z);
+      if (d < bestDist) { bestDist = d; bestIdx = ri; }
+    }
+    var startIdx = (bestDist < 2.4 && bestIdx < route.length - 1) ? bestIdx + 1 : bestIdx;
+    var slice = route.slice(startIdx, startIdx + 3);
+    return {
+      zoneKey: zoneKey,
+      titlePt: titlePt,
+      nextIndex: startIdx,
+      nextTarget: slice[0] || route[route.length - 1],
+      waypoints: slice
+    };
+  }
+
   function evaluateExplorerWaterHazard(wx, wz, opts) {
     var x = Number(wx) || 0;
     var z = Number(wz) || 0;
@@ -17942,6 +18027,7 @@
     var onSceneMotion = options.onSceneMotion || function () {};
     var onStatusAnnounce = options.onStatusAnnounce || function () {};
     var onFloorChange = options.onFloorChange || function () {};
+    var onHazardRespawn = options.onHazardRespawn || function () {};
     var onTransformPreview = options.onTransformPreview || function () {};
     var onTransformCommit = options.onTransformCommit || function () {};
     var onMoveModeChange = options.onMoveModeChange || function () {};
@@ -18066,6 +18152,15 @@
     var wasAirborneForRespawn = false;
     var hazardRespawnCooldownSec = 0;
     var hazardFlashSec = 0;
+    var routeGuideState = {
+      active: false,
+      pinned: false,
+      expiresAtSec: 0,
+      zoneKey: '',
+      titlePt: '',
+      waypoints: [],
+      nextTarget: null
+    };
     var hazardFlashMsg = '';
     function cloneWalkPose() {
       return {
@@ -18147,8 +18242,30 @@
           : ('🌊 Sem nado em ' + haz.labelPt + '! Voltou ao último passo seguro.');
       }
       lastSaltoCueKey = '';
+      var guideRes = computeRouteArrowGuide(targetPose.x, targetPose.z, haz);
+      if (guideRes.waypoints.length > 0) {
+        routeGuideState.active = true;
+        routeGuideState.zoneKey = guideRes.zoneKey;
+        routeGuideState.titlePt = guideRes.titlePt;
+        routeGuideState.waypoints = guideRes.waypoints;
+        routeGuideState.nextTarget = guideRes.nextTarget;
+        if (!routeGuideState.pinned) routeGuideState.expiresAtSec = animationTime + 22.0;
+      }
       sceneChanged = true;
       onStatusAnnounce(hazardFlashMsg);
+      onHazardRespawn({
+        kind: haz.kind,
+        zoneId: haz.zoneId || guideRes.zoneKey,
+        zoneKey: guideRes.zoneKey,
+        potholeId: haz.potholeId || null,
+        labelPt: haz.labelPt || '',
+        fromFlight: fromFlight,
+        failX: Math.round(walkState.x * 100) / 100,
+        failZ: Math.round(walkState.z * 100) / 100,
+        respawnX: Math.round(targetPose.x * 100) / 100,
+        respawnZ: Math.round(targetPose.z * 100) / 100,
+        nextTarget: guideRes.nextTarget
+      });
       return true;
     }
     var kayakState = {
@@ -21302,6 +21419,105 @@
         ctx2d.stroke();
       }
 
+      // Render pulsing 3D directional guide arrows after a death/mistake or when user asks for route help
+      if (cameraMode === 'walk' && routeGuideState.active) {
+        if (!routeGuideState.pinned && animationTime > routeGuideState.expiresAtSec) {
+          routeGuideState.active = false;
+        } else {
+          var rgLive = computeRouteArrowGuide(walkState.x, walkState.z, null);
+          if (rgLive.waypoints.length > 0) {
+            routeGuideState.waypoints = rgLive.waypoints;
+            routeGuideState.nextTarget = rgLive.nextTarget;
+            routeGuideState.zoneKey = rgLive.zoneKey;
+            routeGuideState.titlePt = rgLive.titlePt;
+          }
+          var wps = routeGuideState.waypoints || [];
+          var rgPulse = 0.5 + 0.5 * Math.sin(animationTime * 5.2);
+          var prevScr = null;
+          for (var wi = 0; wi < wps.length; wi++) {
+            var wp = wps[wi];
+            var bounceY = wp.y + 0.45 + 0.18 * Math.sin(animationTime * 4.5 - wi * 0.9);
+            var scr = projectWorldToScreen(viewProj, wp.x, bounceY, wp.z, cssW, cssH);
+            if (prevScr && onScreen(prevScr, cssW, cssH) && onScreen(scr, cssW, cssH)) {
+              ctx2d.save();
+              ctx2d.setLineDash([7, 6]);
+              ctx2d.lineDashOffset = -animationTime * 28;
+              ctx2d.strokeStyle = 'rgba(56, 189, 248, ' + (0.65 + 0.25 * rgPulse).toFixed(2) + ')';
+              ctx2d.lineWidth = 2.6;
+              ctx2d.beginPath();
+              ctx2d.moveTo(prevScr.x, prevScr.y);
+              ctx2d.lineTo(scr.x, scr.y);
+              ctx2d.stroke();
+              ctx2d.restore();
+            }
+            if (onScreen(scr, cssW, cssH)) {
+              var isNext = wi === 0;
+              var sz = isNext ? 14 : 10;
+              ctx2d.fillStyle = isNext ? '#fde047' : '#38bdf8';
+              ctx2d.strokeStyle = '#0f172a';
+              ctx2d.lineWidth = 2.2;
+              ctx2d.beginPath();
+              ctx2d.moveTo(scr.x, scr.y + sz * 0.7);
+              ctx2d.lineTo(scr.x - sz * 0.85, scr.y - sz * 0.55);
+              ctx2d.lineTo(scr.x, scr.y - sz * 0.15);
+              ctx2d.lineTo(scr.x + sz * 0.85, scr.y - sz * 0.55);
+              ctx2d.closePath();
+              ctx2d.fill();
+              ctx2d.stroke();
+              if (isNext) {
+                var rgDist = Math.hypot(wp.x - walkState.x, wp.z - walkState.z);
+                var rgLbl = '➜ ' + wp.labelPt + ' · ' + rgDist.toFixed(1) + 'm';
+                ctx2d.font = '700 11px system-ui, -apple-system, sans-serif';
+                var rgW = Math.min(cssW - 24, ctx2d.measureText(rgLbl).width + 16);
+                var rgX = clamp(scr.x - rgW * 0.5, 12, Math.max(12, cssW - rgW - 12));
+                var rgY = clamp(scr.y - sz - 28, 60, cssH - 64);
+                ctx2d.fillStyle = 'rgba(15, 23, 42, 0.90)';
+                ctx2d.strokeStyle = '#fde047';
+                ctx2d.lineWidth = 1.6;
+                ctx2d.beginPath();
+                ctx2d.roundRect(rgX, rgY, rgW, 22, 999);
+                ctx2d.fill();
+                ctx2d.stroke();
+                ctx2d.fillStyle = '#fef08a';
+                ctx2d.textAlign = 'center';
+                ctx2d.textBaseline = 'middle';
+                ctx2d.fillText(rgLbl, rgX + rgW * 0.5, rgY + 11, rgW - 12);
+                ctx2d.textAlign = 'start';
+                ctx2d.textBaseline = 'alphabetic';
+              }
+            } else if (wi === 0) {
+              // Off-screen screen-edge bearing arrow pointing back toward the next safe rock/pad!
+              var bWorld = Math.atan2(wp.x - walkState.x, -(wp.z - walkState.z));
+              var bRel = bWorld - walkState.yawRad;
+              while (bRel > Math.PI) bRel -= Math.PI * 2;
+              while (bRel < -Math.PI) bRel += Math.PI * 2;
+              var dirArrow = Math.abs(bRel) > 2.2 ? '↓' : (bRel > 0.35 ? '→' : (bRel < -0.35 ? '←' : '↑'));
+              var offDist = Math.hypot(wp.x - walkState.x, wp.z - walkState.z);
+              var edgeTxt = dirArrow + ' ' + wp.labelPt + ' · ' + offDist.toFixed(1) + 'm';
+              ctx2d.font = '700 12px system-ui, -apple-system, sans-serif';
+              var eW = Math.min(cssW - 32, ctx2d.measureText(edgeTxt).width + 20);
+              var eX = clamp(cssW * 0.5 + Math.sin(bRel) * (cssW * 0.32) - eW * 0.5, 16, Math.max(16, cssW - eW - 16));
+              var eY = Math.max(108, cssH * 0.24);
+              ctx2d.fillStyle = 'rgba(15, 23, 42, 0.92)';
+              ctx2d.strokeStyle = '#fde047';
+              ctx2d.lineWidth = 1.8;
+              ctx2d.beginPath();
+              ctx2d.roundRect(eX, eY, eW, 28, 999);
+              ctx2d.fill();
+              ctx2d.stroke();
+              ctx2d.fillStyle = '#fef08a';
+              ctx2d.textAlign = 'center';
+              ctx2d.textBaseline = 'middle';
+              ctx2d.fillText(edgeTxt, eX + eW * 0.5, eY + 14, eW - 14);
+              ctx2d.textAlign = 'start';
+              ctx2d.textBaseline = 'alphabetic';
+            }
+            prevScr = scr;
+          }
+          sceneChanged = true;
+        }
+      }
+
       // Brief crimson vignette & respawn banner when caught by a deadly Marmitas pothole
       if (hazardFlashSec > 0) {
         var hf = clamp(hazardFlashSec / 1.35, 0, 1);
@@ -22791,6 +23007,35 @@
           salto: evaluateSaltoParkourAndWater(walkState.x, walkState.z)
         };
       },
+      setRouteGuide: function (enabled, opts) {
+        var o = opts || {};
+        if (!enabled) {
+          routeGuideState.active = false;
+          routeGuideState.pinned = false;
+          sceneChanged = true;
+          return { active: false, pinned: false };
+        }
+        var rg = computeRouteArrowGuide(walkState.x, walkState.z, null);
+        if (!rg.waypoints.length) return { active: false, pinned: false };
+        routeGuideState.active = true;
+        routeGuideState.pinned = Boolean(o.pinned !== false);
+        routeGuideState.expiresAtSec = routeGuideState.pinned ? Infinity : (animationTime + (Number(o.durationSec) || 24.0));
+        routeGuideState.zoneKey = rg.zoneKey;
+        routeGuideState.titlePt = rg.titlePt;
+        routeGuideState.waypoints = rg.waypoints;
+        routeGuideState.nextTarget = rg.nextTarget;
+        sceneChanged = true;
+        return Object.assign({}, routeGuideState);
+      },
+      getRouteGuideState: function () {
+        return {
+          active: Boolean(routeGuideState.active),
+          pinned: Boolean(routeGuideState.pinned),
+          zoneKey: routeGuideState.zoneKey,
+          titlePt: routeGuideState.titlePt,
+          nextTarget: routeGuideState.nextTarget ? Object.assign({}, routeGuideState.nextTarget) : null
+        };
+      },
       getMayaWorldPose: function () {
         if (meshCache && Array.isArray(meshCache.animals)) {
           for (var mi = 0; mi < meshCache.animals.length; mi++) {
@@ -23325,6 +23570,7 @@
     isInsidePavedFrontCourtyard: isInsidePavedFrontCourtyard,
     evaluateMarmitasHazard: evaluateMarmitasHazard,
     evaluateExplorerWaterHazard: evaluateExplorerWaterHazard,
+    computeRouteArrowGuide: computeRouteArrowGuide,
     sampleDroneDtmResidual: sampleDroneDtmResidual,
     computeTerrainElevation: computeTerrainElevation,
     computeHeartbeatScale: computeHeartbeatScale,

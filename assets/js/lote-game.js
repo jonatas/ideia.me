@@ -2589,6 +2589,121 @@
     return 'Lote Paraíso';
   }
 
+  function getSceneHelpForPose(pose, opts, lang) {
+    var o = opts || {};
+    var isPt = lang !== 'en';
+    if (o.mandala3dActive) {
+      return {
+        id: 'mandala-3d', emoji: '🌀', hasRouteGuide: false,
+        title: isPt ? 'Arena da Mandala 3D' : '3D Mandala Arena',
+        summary: isPt ? 'Desvie das pétalas ativas pulando no ritmo do prato giratório!' : 'Jump clear of active petals on the spinning Mandala turntable!',
+        tips: isPt
+          ? ['Pressione [Espaço] para pular entre as fatias seguras.', 'Use WASD ou Setas para acompanhar a rotação.', 'Clique em Sair para voltar ao Ateliê mantendo sua câmera.']
+          : ['Press [Space] to jump across safe slices.', 'Use WASD or Arrows to follow the spin.', 'Click Exit to return to the Ateliê preserving your camera.']
+      };
+    }
+    var x = pose && Number.isFinite(pose.x) ? pose.x : 95.25;
+    var z = pose && Number.isFinite(pose.z) ? pose.z : 37.52;
+    if (x <= -288 && x >= -386 && z >= -114 && z <= -58) {
+      if (x > -312.5) {
+        return {
+          id: 'salto-marmitas', emoji: '⚠️', hasRouteGuide: true,
+          title: isPt ? 'Salto das Marmitas (Lajeado)' : 'Marmitas Potholes',
+          summary: isPt ? 'Os caldeirões circulares escuros são mortais! Atravesse pulando nas pedras secas em sequência.' : 'The dark circular potholes are lethal! Hop across the dry stepping stones in sequence.',
+          tips: isPt
+            ? ['Evite entrar nos anéis laranja tracejados (caldeirões fundos).', 'Use [W] + [Espaço] para pular de pedra em pedra seguindo as setas.', 'Se errar 2 ou mais vezes, as setas amarelas ficam fixas até você passar.']
+            : ['Avoid stepping inside the dashed amber rings (deep potholes).', 'Use [W] + [Space] to hop stone-to-stone following the arrows.', 'After repeated misses, yellow arrows stay pinned until you clear it.']
+        };
+      }
+      if (x > -334.5) {
+        return {
+          id: 'salto-intermediario', emoji: '🪨', hasRouteGuide: true,
+          title: isPt ? 'Poço Intermediário' : 'Intermediate Pool',
+          summary: isPt ? 'Pule entre as ilhas de basalto até a Beira da Fenda sem cair na água funda.' : 'Hop across the basalt islands to the Fenda ledge without falling in deep water.',
+          tips: isPt
+            ? ['O explorador ainda não nada em poços fundos (volta ao último apoio seguro).', 'Segure [Espaço] para abrir o salto até a próxima ilha.', 'Ative as setas guias abaixo para visualizar a sequência exata.']
+            : ['The explorer cannot swim in deep pools yet (respawns on safe ledge).', 'Hold [Space] for full jump arc to the next island.', 'Toggle route arrows below to see the exact sequence.']
+        };
+      }
+      if (x > -356.5) {
+        return {
+          id: 'salto-lagoa', emoji: '💧', hasRouteGuide: true,
+          title: isPt ? 'Lagoa do Salto & Canal Lateral' : 'Salto Lagoon & Side Channel',
+          summary: isPt ? 'Explore a prancha de mergulho, o toboágua natural e as pedras do canal lateral.' : 'Explore the diving shelf, natural water slide and side-channel stones.',
+          tips: isPt
+            ? ['Use as pedras laterais para contornar a lagoa funda.', 'Na prancha, você pode trocar para Tucano [C] para sobrevoar o cânion.', 'Clique abaixo para ligar as setas do canal lateral.']
+            : ['Use the side stones to cross around the deep lagoon.', 'Switch to Toucan [C] to soar over the canyon.', 'Toggle arrows below for the side-channel path.']
+        };
+      }
+      return {
+        id: 'salto-veu-duplo', emoji: '🧗', hasRouteGuide: true,
+        title: isPt ? 'Poço Inferior & Subida do Saltão' : 'Lower Pool & Saltão Climb',
+        summary: isPt ? 'Suba os degraus de basalto ao lado do monólito até o topo ou admire do Mirante do Ofurô.' : 'Climb the basalt steps beside the monolith to the jump lip or view from the Ofurô overlook.',
+        tips: isPt
+          ? ['A rota segura começa na Base Molhada (-369.6, -78.0) e sobe pela direita.', 'Pule com [W] + [Espaço] degrau a degrau até a Laje do Salto.', 'O poço fundo faz respawn na margem seca — siga as setas amarelas.']
+          : ['The safe route starts at the Wet Base (-369.6, -78.0) and climbs right.', 'Jump with [W] + [Space] step-by-step up to the Jump Lip.', 'Deep water respawns on dry rock — follow the yellow arrows.']
+      };
+    }
+    if (x <= -195 && x > -288 && z >= -168 && z <= -18) {
+      return {
+        id: 'pch-barragem', emoji: '🧱', hasRouteGuide: true,
+        title: isPt ? 'Barragem PCH & Vertedouro' : 'PCH Dam & Spillway',
+        summary: isPt ? 'Caminhe pela crista e passarela da barragem até o acesso do Salto do Rio das Flores.' : 'Walk along the dam crest and pier toward the Salto trailhead.',
+        tips: isPt
+          ? ['Evite cair no reservatório fundo fora da passarela de concreto.', 'Use as setas guias para ver o caminho direto até as Marmitas.', 'Você também pode usar [C] para virar Tucano e voar pelo vale.']
+          : ['Stay on the concrete walkway above the deep reservoir.', 'Enable route arrows to see the direct path to Marmitas.', 'Press [C] to morph into the Toucan and soar across the valley.']
+      };
+    }
+    if (z < 0 && x > -195) {
+      return {
+        id: 'lago-rio', emoji: '🛶', hasRouteGuide: true,
+        title: isPt ? 'Lago & Rio das Flores' : 'Lake & Rio das Flores',
+        summary: isPt ? 'Navegue de caiaque a partir do cais de madeira ou sobrevoe a mata ciliar.' : 'Paddle the kayak from the wooden dock or soar over the riparian forest.',
+        tips: isPt
+          ? ['Fora do caiaque o explorador não nada na represa funda.', 'Siga as setas amarelas para voltar direto ao Cais do Caiaque.', 'Aproxime-se da ponta do cais para embarcar automaticamente.']
+          : ['Outside the kayak the explorer cannot swim in the deep lake.', 'Follow the yellow arrows back to the Kayak Dock.', 'Walk to the dock tip to board automatically.']
+      };
+    }
+    if (Math.hypot(x - 100.15, z - 18.85) < 4.8) {
+      return {
+        id: 'domo', emoji: '🥬', hasRouteGuide: false,
+        title: isPt ? 'Domo Geodésico (Estufa 6 m)' : 'Geodesic Dome (6 m)',
+        summary: isPt ? 'Explore os canteiros internos e as 5 figuras escondidas no mosaico trencadís!' : 'Explore the raised beds and 5 hidden figures on the trencadís mosaic wall!',
+        tips: isPt
+          ? ['Troque para Formiga [C] para passear sob as couves roxas e morangos.', 'Procure a borboleta, cogumelo, cacto, serpente e gatinho no mosaico [E].', 'Use [B] (Lupa) para ver insetos de perto.']
+          : ['Morph into the Ant [C] to explore under giant kale and strawberries.', 'Find the butterfly, toadstool, cactus, serpent & cat on the mosaic [E].', 'Use [B] (Loupe) to inspect insects up close.']
+      };
+    }
+    if (Math.hypot(x - 62.64, z - 10.33) < 7.2) {
+      return {
+        id: 'atelie', emoji: '🥁', hasRouteGuide: false,
+        title: isPt ? 'Ateliê & Portal da Mandala' : 'Ateliê & Mandala Portal',
+        summary: isPt ? 'Gire a mandala colorida na parede ou entre no minijogo 3D!' : 'Spin the colorful wall mandala or step into the 3D mini-game!',
+        tips: isPt
+          ? ['Pressione [R] perto da mandala para girá-la e ouvir as notas.', 'Pressione [E] para entrar na Arena da Mandala 3D.', 'Ao sair da arena sua câmera 3ª pessoa é preservada.']
+          : ['Press [R] near the mandala to spin and play notes.', 'Press [E] to enter the 3D Mandala Arena.', 'Exiting preserves your 3rd-person camera.']
+      };
+    }
+    if (Math.hypot(x - 79.35, z - 9.75) < 6.8) {
+      return {
+        id: 'casinha', emoji: '🎃', hasRouteGuide: false,
+        title: isPt ? 'Casinha & Horta Oeste' : 'Little House & West Garden',
+        summary: isPt ? 'Confira as abóboras e morangas da roça e siga a trilha oeste para o Cais do Caiaque.' : 'Check the pumpkin patch and take the west trail down to the Kayak Dock.',
+        tips: isPt
+          ? ['Aproxime-se das plantas e placas para abrir detalhes com [E].', 'A trilha à esquerda desce direto até o caiaque no Rio das Flores.', 'Use o microfone 🎙 acima da Lupa para registrar sugestões com screenshot.']
+          : ['Walk close to plants/plaques to open details with [E].', 'The trail on the left descends straight to the kayak dock.', 'Use the 🎙 mic above Loupe to save feedback with a screenshot.']
+      };
+    }
+    return {
+      id: 'casa', emoji: '🏡', hasRouteGuide: false,
+      title: isPt ? 'Casa A-Frame & Lote Paraíso' : 'Casa A-Frame & Paradise Lot',
+      summary: isPt ? 'Você está na área central do lote — explore livremente, chame a Maya ou escolha uma fase!' : 'You are in the heart of the lot — roam freely, call Maya, or pick a stage!',
+      tips: isPt
+        ? ['Use WASD / Setas para levantar da escada e explorar (Espaço pula; duplo W corre).', 'Chame a Maya com [F] para truques, carona e pistas.', 'Use 🎯 no topo para ir direto à Barragem, Caiaque ou Salto do Rio das Flores.']
+        : ['Use WASD / Arrows to stand up and explore (Space jumps; double-W sprints).', 'Call Maya with [F] for tricks, rides and clues.', 'Use 🎯 at the top to jump straight to the Dam, Kayak or Salto.']
+    };
+  }
+
   function mount(config) {
     if (!config || !config.stageEl || !config.panelEl) return null;
 
@@ -6865,35 +6980,51 @@
       }
       openModal('shortcuts', true);
       var isPt = state.lang === 'pt';
-      modalCard.appendChild(makeModalHeader('❓ ' + (isPt ? 'Como Começar, Ícones & Atalhos' : 'How to Start, Icons & Shortcuts'), true));
+      var vNow = getViewer();
+      var curPose = vNow && typeof vNow.getWalkPosition === 'function' ? vNow.getWalkPosition() : null;
+      var sc = getSceneHelpForPose(curPose, { mandala3dActive: mandala3dActive }, state.lang);
+      modalCard.appendChild(makeModalHeader('❓ ' + (isPt ? 'Ajuda desta cena' : 'Help for this scene') + ' · ' + sc.emoji + ' ' + sc.title, true));
 
-      var introBox = el('div', { className: 'pg-rank-banner mb-3' });
-      introBox.appendChild(el('strong', null, isPt ? '🌿 Bem-vindo ao Paraíso!' : '🌿 Welcome to Paradise!'));
-      var ul = el('ul', { className: 'pg-intro-steps mb-0 mt-2 ps-3 small' });
-      [
-        isPt
-          ? '🪜 Você começa como o menino sentado na escada em frente à Casa A-Frame. Use WASD, Setas ou Espaço para levantar e caminhar, ou troque de ser vivo (Formiga, Borboleta, Sapo, Tucano...) no seletor abaixo do topo.'
-          : '🪜 You start as the child seated on the steps in front of Casa A-Frame. Press WASD, Arrows or Space to stand up and roam, or morph into any creature from the character pill.',
-        isPt
-          ? '🐕 A Maya passeia livre pelo lote! Todas as ações de engajamento com ela (truques, carona, dicas e dança) só começam quando você chama a Maya com [F] ou no botão 🐕 Maya.'
-          : '🐕 Maya roams freely across the lot! All Maya engagement (tricks, head-ride, clues & dance) starts only when you call her with [F] or the 🐕 Maya button.',
-        isPt
-          ? '🎯 Clique no alvo no topo para mudar de modo (Explorador, Naturalista, Astrônomo, Gamer ou Construtor) ou pular direto para qualquer fase e minijogo 3D.'
-          : '🎯 Click the target icon at the top to switch experience mode (Explorer, Naturalist, Astronomer, Gamer or Builder) or jump straight to any stage.'
-      ].forEach(function (line) {
-        ul.appendChild(el('li', { className: 'mb-1' }, line));
+      // PRIMARY FOCUS: Current Scene Explanation & How to Use Here
+      var sceneBox = el('div', { className: 'pg-rank-banner mb-3' });
+      sceneBox.appendChild(el('strong', null, sc.emoji + ' ' + sc.title));
+      sceneBox.appendChild(el('div', { className: 'small mt-1' }, sc.summary));
+      var scList = el('ul', { className: 'pg-intro-steps mb-2 mt-2 ps-3 small' });
+      sc.tips.forEach(function (tip) {
+        scList.appendChild(el('li', { className: 'mb-1' }, tip));
       });
-      introBox.appendChild(ul);
-      modalCard.appendChild(introBox);
+      sceneBox.appendChild(scList);
 
-      modalCard.appendChild(el('h3', { className: 'h6 mt-2 mb-2' }, '🧭 ' + (isPt ? 'Ícones da Barra Superior' : 'Top Bar Icons')));
+      if (sc.hasRouteGuide && vNow && typeof vNow.setRouteGuide === 'function') {
+        var rgSt = typeof vNow.getRouteGuideState === 'function' ? vNow.getRouteGuideState() : { active: false };
+        var rgBtn = el('button', { type: 'button', className: 'pg-btn-mini is-ride mt-1' },
+          rgSt.active
+            ? ('🧭 ' + (isPt ? 'Esconder setas do caminho' : 'Hide route arrows'))
+            : ('🧭 ' + (isPt ? 'Mostrar setas do caminho seguro' : 'Show safe route arrows')));
+        rgBtn.addEventListener('click', function () {
+          vNow.setRouteGuide(!rgSt.active, { pinned: true });
+          closeModal();
+          showShortMayaToast(!rgSt.active
+            ? (isPt ? '🧭 Setas guias ativadas! Siga os marcadores amarelos.' : '🧭 Route arrows enabled! Follow the yellow markers.')
+            : (isPt ? 'Setas guias ocultadas.' : 'Route arrows hidden.'));
+        });
+        sceneBox.appendChild(rgBtn);
+      }
+      modalCard.appendChild(sceneBox);
+
+      // SECONDARY (collapsible so scene help stays focused & uncluttered!)
+      var moreDetails = el('details', { className: 'mt-2' });
+      moreDetails.appendChild(el('summary', { className: 'small fw-semibold opacity-75', style: 'cursor:pointer;' },
+        isPt ? '⌨️ Ver todos os ícones & atalhos gerais' : '⌨️ Show all icons & general shortcuts'));
+
+      moreDetails.appendChild(el('h3', { className: 'h6 mt-3 mb-2' }, '🧭 ' + (isPt ? 'Ícones da Barra Superior' : 'Top Bar Icons')));
       var iconGrid = el('div', { className: 'pg-shortcut-grid mb-3' });
       [
         ['🌍 / 📦 / 🚶', isPt ? 'Alternar visão 2D Satélite, Maquete Diorama (corte dos andares) e Caminhada 3D.' : 'Switch 2D Satellite, Diorama Cutaway, and 3D Walk view.'],
         ['🔭 Binóculo [B]', isPt ? 'Ativar binóculo ou lupa macro ([L] travar em ave/bicho, [P] salvar foto).' : 'Toggle binoculars or macro loupe ([L] lock onto bird/bug, [P] snap photo).'],
         ['📖 Catálogo 3D', isPt ? 'Inspecionar árvores, flores, frutos, fungos e construções do lote em 3D.' : 'Inspect lot trees, flowers, fruits, fungi & structures in 3D.'],
         ['🎯 Experiências', isPt ? 'Mudar entre Explorador, Naturalista, Astrônomo, Gamer, Construtor ou fases.' : 'Switch Explorer, Naturalist, Astronomer, Gamer, Builder or stages.'],
-        ['❓ Ajuda [?]', isPt ? 'Abrir este guia rápido de como começar, ícones e atalhos.' : 'Open this quick guide of how to start, icons and shortcuts.'],
+        ['🎙 Feedback', isPt ? 'Gravar áudio de feedback anexando automaticamente um screenshot da cena atual.' : 'Record voice feedback with an auto-attached context screenshot.'],
         ['⚙ Configurações', isPt ? 'Data/hora e estrelas, áudio noturno real, camadas e Modo Manutenção.' : 'Date/time & stars, real night audio, layers & Maintenance Mode.']
       ].forEach(function (pair) {
         var c = el('div', { className: 'pg-shortcut-item' });
@@ -6901,9 +7032,9 @@
         c.appendChild(el('div', { className: 'small opacity-75' }, pair[1]));
         iconGrid.appendChild(c);
       });
-      modalCard.appendChild(iconGrid);
+      moreDetails.appendChild(iconGrid);
 
-      modalCard.appendChild(el('h3', { className: 'h6 mt-2 mb-2' }, '⌨️ ' + (isPt ? 'Atalhos de Teclado' : 'Keyboard Shortcuts')));
+      moreDetails.appendChild(el('h3', { className: 'h6 mt-2 mb-2' }, '⌨️ ' + (isPt ? 'Atalhos de Teclado' : 'Keyboard Shortcuts')));
       var keyGrid = el('div', { className: 'pg-shortcut-grid' });
       [
         ['WASD / Setas', isPt ? 'Levantar da escada e andar / voar' : 'Stand up from steps & walk / fly'],
@@ -6921,7 +7052,8 @@
         k.appendChild(el('span', { className: 'small' }, pair[1]));
         keyGrid.appendChild(k);
       });
-      modalCard.appendChild(keyGrid);
+      moreDetails.appendChild(keyGrid);
+      modalCard.appendChild(moreDetails);
 
       var foot = el('div', { className: 'd-flex gap-2 flex-wrap mt-3 pt-2 border-top border-secondary border-opacity-25' });
       var expBtn = el('button', { type: 'button', className: 'pg-btn-mini is-ride' }, '🎯 ' + (isPt ? 'Mudar Experiência ou Fase' : 'Switch Experience or Stage'));
@@ -6931,6 +7063,77 @@
       foot.appendChild(expBtn);
       foot.appendChild(achBtn);
       modalCard.appendChild(foot);
+    }
+
+    // Adaptive per-session mistake tracker (silent when player is doing fine, progressive guidance on repeated deaths!)
+    var sessionHelp = { byZone: {}, lastFailAtMs: 0, consecutiveFails: 0, mutedZones: {} };
+
+    function openAdaptiveHelpModal(info, zoneCount) {
+      openModal('adaptive-help', false);
+      var isPt = state.lang === 'pt';
+      var sc = getSceneHelpForPose({ x: info.respawnX, z: info.respawnZ }, { mandala3dActive: mandala3dActive }, state.lang);
+      modalCard.appendChild(makeModalHeader('🧭 ' + (isPt ? 'Precisa de uma mãozinha aqui?' : 'Need a quick hand here?'), true));
+
+      var box = el('div', { className: 'pg-rank-banner mb-3' });
+      box.appendChild(el('strong', null, sc.emoji + ' ' + sc.title + ' · ' + zoneCount + (isPt ? ' tentativas' : ' tries')));
+      box.appendChild(el('div', { className: 'small mt-1' },
+        info.kind === 'pothole'
+          ? (isPt
+            ? 'Você caiu em um caldeirão fundo (' + (info.labelPt || 'Marmita') + '). Ativamos as setas amarelas na tela para mostrar a sequência segura de pedras!'
+            : 'You fell into a deep pothole (' + (info.labelPt || 'Marmita') + '). Yellow directional arrows are now lit to show the safe rock sequence!')
+          : (isPt
+            ? 'O explorador ainda não nada em água funda (' + (info.labelPt || 'poço fundo') + '). Siga as setas amarelas para o apoio seguro mais próximo!'
+            : 'The explorer cannot swim in deep water yet (' + (info.labelPt || 'deep pool') + '). Follow the yellow arrows to the nearest safe ledge!')));
+      if (info.nextTarget && info.nextTarget.labelPt) {
+        box.appendChild(el('div', { className: 'small mt-2 fw-semibold text-warning' },
+          '➜ ' + (isPt ? 'Próximo passo seguro: ' : 'Next safe step: ') + info.nextTarget.labelPt));
+      }
+      var list = el('ul', { className: 'pg-intro-steps mb-0 mt-2 ps-3 small' });
+      sc.tips.slice(0, 3).forEach(function (tip) { list.appendChild(el('li', { className: 'mb-1' }, tip)); });
+      box.appendChild(list);
+      modalCard.appendChild(box);
+
+      var foot = el('div', { className: 'd-flex gap-2 flex-wrap justify-content-end' });
+      var muteBtn = el('button', { type: 'button', className: 'pg-btn-mini' },
+        isPt ? 'Já entendi (não pausar aqui)' : 'Got it (don\'t pause here)');
+      muteBtn.addEventListener('click', function () {
+        sessionHelp.mutedZones[sc.id] = true;
+        closeModal();
+      });
+      var goBtn = el('button', { type: 'button', className: 'pg-primary-cta' },
+        isPt ? '🧭 Continuar com setas guias' : '🧭 Continue with route arrows');
+      goBtn.addEventListener('click', function () {
+        var vNow = getViewer();
+        if (vNow && typeof vNow.setRouteGuide === 'function') vNow.setRouteGuide(true, { pinned: true });
+        closeModal();
+      });
+      foot.appendChild(muteBtn);
+      foot.appendChild(goBtn);
+      modalCard.appendChild(foot);
+    }
+
+    function handleHazardRespawn(info) {
+      if (!info) return;
+      var zKey = info.zoneKey || 'lote';
+      var nowMs = Date.now();
+      sessionHelp.byZone[zKey] = (sessionHelp.byZone[zKey] || 0) + 1;
+      if (nowMs - sessionHelp.lastFailAtMs < 45000) sessionHelp.consecutiveFails += 1;
+      else sessionHelp.consecutiveFails = 1;
+      sessionHelp.lastFailAtMs = nowMs;
+      var count = sessionHelp.byZone[zKey];
+      var vNow = getViewer();
+      // 1st death: subtle 22s arrows already turned on by viewer (no popup interruption!)
+      // 2nd death: keep arrows pinned + brief Maya toast
+      if (count === 2 && vNow && typeof vNow.setRouteGuide === 'function') {
+        vNow.setRouteGuide(true, { pinned: true });
+        showShortMayaToast(state.lang === 'pt'
+          ? '🧭 Ativei as setas amarelas do caminho seguro! Aperte [?] se quiser ajuda da cena.'
+          : '🧭 Yellow route arrows pinned! Press [?] for scene help.');
+      } else if ((count >= 3 || sessionHelp.consecutiveFails >= 3) && !sessionHelp.mutedZones[zKey] && !activeModal) {
+        // 3rd+ death in same zone (or 3 quick consecutive fails): soft-pause & explain!
+        if (vNow && typeof vNow.setRouteGuide === 'function') vNow.setRouteGuide(true, { pinned: true });
+        openAdaptiveHelpModal(info, count);
+      }
     }
 
     function openGuideModal(roleFilter) {
@@ -9652,6 +9855,8 @@
       morphTo: function (id) { applyCreature(id, false); },
       openFeedbackRecorder: openFeedbackRecorder,
       getFeedbackCount: function () { return feedbackEntries.length; },
+      handleHazardRespawn: handleHazardRespawn,
+      getSessionHelpState: function () { return { byZone: Object.assign({}, sessionHelp.byZone), consecutiveFails: sessionHelp.consecutiveFails, mutedZones: Object.assign({}, sessionHelp.mutedZones) }; },
       isActive: function () { return active; },
       sync: syncStaticLabels,
       getState: function () { return Object.assign({}, state); }
@@ -9674,6 +9879,7 @@
     SUNSET_PHOTO_URL: SUNSET_PHOTO_URL,
     SUNSET_ALTITUDE_M: SUNSET_ALTITUDE_M,
     SUNSET_FLYERS: SUNSET_FLYERS,
+    getSceneHelpForPose: getSceneHelpForPose,
     AUTO_DAY_MS: AUTO_DAY_MS,
     AUTO_SUNSET_MS: AUTO_SUNSET_MS,
     GAME_MINUTES_PER_10_SEC: GAME_MINUTES_PER_10_SEC,
