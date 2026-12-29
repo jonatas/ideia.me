@@ -731,6 +731,46 @@ test('Dome Mosaic Mystery & Night Sky Connect-the-Dots Astronomy mini-games (zer
   assert.ok(dioramaSrc.includes('tryStarPuzzleClick(e.clientX, e.clientY)'), 'Stars & planets must be directly clickable in 3D night sky');
 });
 
+test('Real feedback JSON batch (2026-12-29): doghouse curb alignment, ant tripod gait, safe yoga head/pitch, stepped Tansu stairs, Salto mirante safety, stale arrow clearing & Mandala Predator Frog', () => {
+  const Motion = require('../../assets/js/lote-motion.js');
+  const Wildlife = require('../../assets/js/lote-wildlife.js');
+  const gameSrc = fs.readFileSync(path.join(__dirname, '../../assets/js/lote-game.js'), 'utf8');
+
+  // 1) Maya doghouse aligned parallel to eastThroatBorder white curb (+0.45 rad) with clean grass clearance for corners & water bowl
+  const dogObs = Wildlife.PARAISO_DOG_OBSTACLES.find(o => o.id === 'maya-doghouse');
+  assert.equal(dogObs.cx, 101.78);
+  assert.equal(dogObs.cz, 32.08);
+  assert.equal(dogObs.yaw, 0.45);
+  assert.ok(dioramaSrc.includes('var dogCx = 101.78, dogCz = 32.08, dogYaw = 0.45;'));
+  const bowlX = dogObs.cx - Math.sin(dogObs.yaw) * 0.48 - Math.cos(dogObs.yaw) * 0.68;
+  const bowlZ = dogObs.cz + Math.cos(dogObs.yaw) * 0.48 - Math.sin(dogObs.yaw) * 0.68;
+  assert.ok(Diorama.isInsidePavedFrontCourtyard(bowlX, bowlZ) === false, 'Maya water bowl must sit on grass, not inside paved front courtyard');
+  assert.ok(Math.hypot(bowlX - 101.79, bowlZ - 33.23) > 0.6, 'Maya water bowl must clear wooden garage post');
+
+  // 2) Articulated ant tripod gait (lift + sweep + antenna sweep + gaster sway)
+  assert.ok(dioramaSrc.includes('p.z -= 0.026 * scurry * aLeg;') && dioramaSrc.includes('aAntTip'), 'Ant gait must articulate legs, bob, antennae & gaster');
+
+  // 3) Explorer yoga pose safety clamp (prevents supine/inverted twisted head under dining table)
+  const supinePose = { id: 'savasana-test', vars: { '--fig-rot': 90, '--head-rot': 120, '--fig-y': 140 } };
+  const ret = Motion.retargetYogaToAnthropode(supinePose, 'explorer', [supinePose]);
+  assert.ok(Math.abs(ret.bodyPitch) <= 0.851, `Explorer bodyPitch must clamp safely, got ${ret.bodyPitch}`);
+  assert.ok(Math.abs(ret.headPitch) <= 0.651, `Explorer headPitch must clamp safely, got ${ret.headPitch}`);
+
+  // 4) Discrete stepped Tansu stairs (not smooth escalator ramp)
+  assert.ok(dioramaSrc.includes('var tread2 = Math.min(10, Math.floor(t2 * 10));'), 'Casa A-Frame Tansu stairs must step discretely per tread');
+
+  // 7) Stale route arrows clear on arenaConfinement / focusWorldPoint / >65m away
+  assert.ok(dioramaSrc.includes('arenaConfinement !== null || rgTooFar'), 'Stale Salto arrows must never bleed into Mandala arena or >65m away');
+
+  // 8) Mandala 3D Predator Frog risk-reward when flying
+  assert.ok(gameSrc.includes('var mandalaFrogPredator ='), 'Mandala Arena must spawn chasing Predator Frog for flying creatures');
+
+  // 9) Salto Mirante top & pad-v0 stepping stone stay safe (never lethal!)
+  assert.equal(Diorama.evaluateExplorerWaterHazard(-378.7, -91.3, { altitudeM: 0 }).lethal, false, 'Standing atop Mirante do Ofuro must NEVER be lethal');
+  const padV0 = Diorama.WATER_WORLD_TOPOLOGY.salto.parkourPads.find(p => p.id === 'pad-v0');
+  assert.ok(padV0 && Diorama.evaluateExplorerWaterHazard(padV0.x, padV0.z, { altitudeM: 0 }).lethal === false, 'pad-v0 stepping stone must safely bridge shoreline to pad-v1');
+});
+
 test('Basement hatch (tampao-porao): closed solid floor physics, hinged 95.5° swing against balcao-sala, yellow pull button & [E] prompt', () => {
   const gameSrc = fs.readFileSync(path.resolve(__dirname, '../../assets/js/lote-game.js'), 'utf8');
   const cssSrc = fs.readFileSync(path.resolve(__dirname, '../../assets/css/lote-game.css'), 'utf8');

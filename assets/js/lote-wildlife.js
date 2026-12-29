@@ -75,8 +75,8 @@
         hz: 6.80,
         yaw: 0.085
       },
-      // Maya's Cedar Doghouse (keeping her white ceramic water bowl at 100.34, 33.45 accessible!)
-      { id: 'maya-doghouse', type: 'obb', cx: 100.75, cz: 32.60, hx: 0.56, hz: 0.64, yaw: 0.08 },
+      // Maya's Cedar Doghouse aligned parallel to eastThroatBorder white curb!
+      { id: 'maya-doghouse', type: 'obb', cx: 101.78, cz: 32.08, hx: 0.56, hz: 0.64, yaw: 0.45 },
       // Front Courtyard Flower Island & Carved-Bank Bamboo Organ
       { id: 'courtyard-flower-island', type: 'circle', cx: 98.10, cz: 37.20, r: 2.02 },
       { id: 'bamboo-organ-bank', type: 'obb', cx: 93.00, cz: 37.15, hx: 1.24, hz: 0.36, yaw: 0.13 },

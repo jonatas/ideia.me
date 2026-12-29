@@ -520,7 +520,7 @@
     houseSurrounding: {
       acGreenRoofHouse: { x: 82.85, z: 31.85, livingGreenRoof: true, louverSlats: 16, acCondenserInside: true },
       taipaDePedras: { start: [80.30, 33.05], end: [85.58, 33.88], lengthM: 5.34, heightMeters: 1.08 },
-      mayaDoghouse: { x: 100.75, z: 32.60, roofTone: 'light-blue-zinc', waterBowl: true },
+      mayaDoghouse: { x: 101.78, z: 32.08, yaw: 0.45, roofTone: 'light-blue-zinc', waterBowl: true },
       northSandstonePatio: { steppedDomeTransition: true }
     },
     circolozao: {
@@ -1075,7 +1075,9 @@
       var yF3 = 7.94;
       var inTansu3 = (hl.lz >= -1.22 && hl.lz <= -0.18 && hl.lx >= -2.72 && hl.lx <= 0.24);
       if (inTansu3) {
-        yF3 = lerp(5.42, 7.94, clamp((hl.lx - (-2.62)) / 2.80, 0, 1));
+        var t3 = clamp((hl.lx - (-2.62)) / 2.80, 0, 1);
+        var tread3 = Math.min(10, Math.floor(t3 * 10));
+        yF3 = 5.42 + (tread3 / 10) * 2.52;
       }
       return {
         y: o.rawFloat ? yF3 : (Math.round(yF3 * 1000) / 1000),
@@ -1094,7 +1096,9 @@
       var kindF2 = 'deck';
       var poraoHatchIsOpen = o.poraoHatchOpen !== undefined ? Boolean(o.poraoHatchOpen) : defaultPoraoHatchOpen;
       if (hl.lz >= -1.22 && hl.lz <= -0.18 && hl.lx >= -2.72 && hl.lx <= 0.24) {
-        yF2 = lerp(5.42, 7.94, clamp((hl.lx - (-2.62)) / 2.80, 0, 1));
+        var t2 = clamp((hl.lx - (-2.62)) / 2.80, 0, 1);
+        var tread2 = Math.min(10, Math.floor(t2 * 10));
+        yF2 = 5.42 + (tread2 / 10) * 2.52;
         kindF2 = 'stairs';
       } else if (poraoHatchIsOpen && hl.lx >= -3.02 && hl.lx <= -2.10 && hl.lz >= -4.60 && hl.lz <= -1.30) {
         yF2 = lerp(2.44, 5.42, clamp((hl.lz - (-4.52)) / 3.16, 0, 1));
@@ -1968,7 +1972,7 @@
       if (footWorldY < computeTerrainElevation(86.40, 26.80) + 0.88) pushObb(86.40, 26.80, 0.48, 0.30, 0.08, 'prop', 0.42);
       if (footWorldY < computeTerrainElevation(82.85, 31.85) + 2.08) pushObb(82.85, 31.85, 1.28, 1.42, 0.08, 'wall', 0.38);
       if (footWorldY < computeTerrainElevation(82.94, 33.47) + 1.12) pushObb(82.94, 33.47, 2.68, 0.38, 0.156, 'rock', 0.38);
-      if (footWorldY < computeTerrainElevation(100.75, 32.60) + 0.98) pushObb(100.75, 32.60, 0.50, 0.58, 0.08, 'prop', 0.42);
+      if (footWorldY < computeTerrainElevation(101.78, 32.08) + 1.06) pushObb(101.78, 32.08, 0.50, 0.58, 0.45, 'prop', 0.42);
       if (footWorldY < computeTerrainElevation(93.20, 37.24) + 1.65) pushObb(93.20, 37.24, 0.90, 0.22, 0.13, 'prop', 0.45);
       // Stone planter rings & shrine pillar: block laterally on ground, allow landing ON TOP / flying over!
       if (footWorldY < computeTerrainElevation(72.35, 10.55) + 0.16) pushCircle(72.35, 10.55, 0.48, 'rock', 0.38);
@@ -5724,6 +5728,7 @@
     for (var pi = 0; pi < pads.length; pi++) {
       var pp = pads[pi];
       var pnx = (x - pp.x) / (pp.r * 0.90), pnz = (z - pp.z) / (pp.r * 0.86);
+        { id: 'pad-v0', labelPt: 'Pedra do Poço Inferior', x: -380.4, z: -88.2, r: 1.65, y: -25.12 },
       if (pnx * pnx + pnz * pnz <= 1.0 || Math.hypot(x - pp.x, z - pp.z) <= pp.r) {
         take(pp.id, 'pad', pp.y);
       }
@@ -5939,8 +5944,12 @@
     // 2) Deep Salto waterfall pools (never allow walking underwater in Phase 1!)
     var sl = evaluateSaltoParkourAndWater(x, z);
     if (sl.inSalto) {
-      // Dry elevated circular Mirante do Ofurô rock overlook stays safe
-      if (Math.hypot(x + 380.8, z + 92.0) <= 2.18) return { lethal: false, kind: null, potholeId: null, labelPt: '' };
+      // ANY dry solid basalt rock / pad / Mirante strictly above water is safe (never kill player atop a rock!)
+      var solidHere = evaluateSaltoSolidAt(x, z);
+      if (solidHere && (!sl.inWater || sl.waterY === null || solidHere.topY > sl.waterY - 0.08)) {
+        return { lethal: false, kind: null, potholeId: null, labelPt: '' };
+      }
+      if (Math.hypot(x + 380.8, z + 92.0) <= 2.35) return { lethal: false, kind: null, potholeId: null, labelPt: '' };
       if (!sl.onPad && sl.inWater && WATER_RULES.deepPoolsLethal[sl.zoneId]) {
         return { lethal: true, kind: 'deep-water', potholeId: null, zoneId: sl.zoneId, labelPt: sl.zoneLabelPt || 'Poço Fundo' };
       }
@@ -12784,16 +12793,16 @@
       }
 
       if (mb.catalog) mb.catalog.begin('doghouse');
-      // Maya's Scanned Cedar Doghouse w/ Light-Blue Pitched Zinc Roof, Dark Arched Doorway & White Ceramic Water Bowl
-      // Positioned 1.20m from garage-main-post-west (101.79, 33.23) behind the heliconias (z=30.1..30.5), aligned with front facade!
-      var dogCx = 100.75, dogCz = 32.60, dogYaw = 0.08;
-      var dogY = computeTerrainElevation(dogCx, dogCz);
+      // Maya's Scanned Cedar Doghouse aligned parallel to eastThroatBorder white curb (+0.08m flush with curb top, >=0.45m grass margin!)
+      var dogCx = 101.78, dogCz = 32.08, dogYaw = 0.45;
+      var dogY = computeTerrainElevation(dogCx, dogCz) + 0.08;
       mb.addBox(dogCx, dogY - 0.08, dogCz, 0.92, 0.74, 1.12, dogYaw, [0.74, 0.45, 0.19, 1.0], 0, ink);
       var dogDoorX = dogCx - Math.sin(dogYaw) * 0.57, dogDoorZ = dogCz + Math.cos(dogYaw) * 0.57;
       mb.addBox(dogDoorX, dogY + 0.04, dogDoorZ, 0.36, 0.48, 0.05, dogYaw, [0.15, 0.11, 0.09, 1.0], 0);
       addAlignedPitchedRoof(dogCx, dogY + 0.66, dogCz, 1.10, 1.28, 0.32, dogYaw, [0.46, 0.68, 0.78, 1.0]);
-      var bowlX = dogCx - Math.sin(dogYaw) * 0.88 - Math.cos(dogYaw) * 0.34;
-      var bowlZ = dogCz + Math.cos(dogYaw) * 0.88 - Math.sin(dogYaw) * 0.34;
+      // Ceramic water bowl tucked neatly on the grassy west side beside the doorway (>0.50m inside curb, zero paver/curb clipping)
+      var bowlX = dogCx - Math.sin(dogYaw) * 0.48 - Math.cos(dogYaw) * 0.68;
+      var bowlZ = dogCz + Math.cos(dogYaw) * 0.48 - Math.sin(dogYaw) * 0.68;
       var bowlY = computeTerrainElevation(bowlX, bowlZ);
       mb.addCylinder(bowlX, bowlY, bowlZ, 0.13, 0.15, 0.09, 8, [0.93, 0.94, 0.92, 1.0], 0);
       mb.addCylinder(bowlX, bowlY + 0.075, bowlZ, 0.11, 0.11, 0.02, 8, [0.24, 0.62, 0.82, 0.88], 0);
@@ -17488,19 +17497,24 @@
     '      p.xy = rot2D(p.xy, clamp(uTopo.y, -0.75, 0.75));',
     '    }',
     '  } else if (uOrigin.w == 8.0) {',
-    '    // === Ant (Hexapod) Tripod Gait + Idles (18..22) + Anthropode Yoga/Dance Mirror ===',
+    '    // === Ant (Hexapod) Articulated Tripod Gait + Body Bob + Antenna Sweep + Idles (18..22) ===',
     '    float mb = clamp(uMotion.y, 0.0, 1.0);',
     '    float yb = clamp(uYogaD.y, 0.0, 1.0);',
     '    float mAct = uMotion.x;',
     '    float mPh = uMotion.z;',
     '    float gaitK = max(0.0, 1.0 - max(mb * 0.9, yb * 0.95));',
-    '    float aLeg = smoothstep(0.006, 0.015, abs(p.x));',
-    '    float aFront = smoothstep(-0.004, -0.018, p.z);',
-    '    float aHind = smoothstep(0.004, 0.018, p.z);',
-    '    float tripod = sign(p.x) * (p.z < -0.004 ? 1.0 : (p.z > 0.004 ? 1.0 : -1.0));',
-    '    float scurry = uAction.x * gaitK * sin(uAction.y * 1.9 + tripod * 1.5708);',
-    '    p.z -= 0.009 * scurry * aLeg;',
-    '    p.y += 0.005 * max(0.0, scurry) * aLeg;',
+    '    float aLeg = smoothstep(0.004, 0.013, abs(p.x));',
+    '    float aFront = smoothstep(-0.003, -0.016, p.z);',
+    '    float aHind = smoothstep(0.003, 0.016, p.z);',
+    '    float aAntTip = smoothstep(-0.016, -0.032, p.z);',
+    '    float tripod = sign(p.x) * (p.z < -0.0035 ? 1.0 : (p.z > 0.0035 ? 1.0 : -1.0));',
+    '    float phA = uAction.y * 2.4 + tripod * 1.5708;',
+    '    float scurry = uAction.x * gaitK * sin(phA);',
+    '    float lift = uAction.x * gaitK * max(0.0, cos(phA));',
+    '    p.z -= 0.026 * scurry * aLeg;',
+    '    p.y += 0.022 * lift * aLeg + 0.006 * uAction.x * gaitK * abs(sin(uAction.y * 2.4));',
+    '    p.x += 0.008 * uAction.x * gaitK * sin(uAction.y * 3.1) * aAntTip;',
+    '    p.x += 0.005 * uAction.x * gaitK * sin(uAction.y * 1.7) * aHind * (1.0 - aLeg);',
     '    if (mb > 0.001) {',
     '      if (mAct > 17.5 && mAct < 18.5) {',
     '        // 18: Antenna & head scan',
@@ -21775,7 +21789,7 @@
 
         // Subtle named sub-landmark pills (preserves exact 11 structure pickTargets invariant!)
         var namedSpots = [
-          { label: 'Casinha da Maya', x: 100.75, y: computeTerrainElevation(100.75, 32.60) + 1.15, z: 32.60, r: 7.5, color: '#38bdf8' }
+          { label: 'Casinha da Maya', x: 101.78, y: computeTerrainElevation(101.78, 32.08) + 1.25, z: 32.08, r: 7.5, color: '#38bdf8' }
         ];
         for (var nsi = 0; nsi < namedSpots.length; nsi++) {
           var ns = namedSpots[nsi];
@@ -22034,9 +22048,11 @@
         ctx2d.stroke();
       }
 
-      // Render diegetic 3D directional guide trail (starts at player's feet -> stepping-stone landing rings -> flowing chevrons -> lethal pothole danger rings)
+      // Render diegetic 3D directional guide trail ONLY in matching scene (never bleed across Mandala arena or >65m away!)
       if (cameraMode === 'walk' && routeGuideState.active) {
-        if (!routeGuideState.pinned && animationTime > routeGuideState.expiresAtSec) {
+        var rgTarget0 = routeGuideState.nextTarget;
+        var rgTooFar = Boolean(rgTarget0 && !routeGuideState.manualEscape && Math.hypot(rgTarget0.x - walkState.x, rgTarget0.z - walkState.z) > 65.0);
+        if (arenaConfinement !== null || rgTooFar || (!routeGuideState.pinned && animationTime > routeGuideState.expiresAtSec)) {
           routeGuideState.active = false;
         } else {
           if (!routeGuideState.manualEscape) {
@@ -22212,6 +22228,7 @@
               ctx2d.stroke();
               ctx2d.fillStyle = '#fef08a';
               ctx2d.textAlign = 'center';
+          routeGuideState.pinned = false;
               ctx2d.textBaseline = 'middle';
               ctx2d.fillText(edgeTxt, eX + eW * 0.5, eY + 14, eW - 14);
               ctx2d.textAlign = 'start';
@@ -23612,6 +23629,11 @@
           'red-jacket': true,
           builder: true,
           'helmet-stripes': true,
+        if (routeGuideState.active && routeGuideState.nextTarget && Math.hypot(routeGuideState.nextTarget.x - nx, routeGuideState.nextTarget.z - nz) > 12.0) {
+          routeGuideState.active = false;
+          routeGuideState.pinned = false;
+          routeGuideState.manualEscape = false;
+        }
           stargazer: true
         };
         explorerOutfit = valid[outfitId] ? outfitId : 'bear-jacket';
@@ -24628,6 +24650,10 @@
       },
       getPoraoHatchWorldPos: function () {
         return getPoraoHatchWorldPosInfo();
+        // Clear any leftover Salto/PCH/lot route arrows whenever entering OR leaving Mandala Arena!
+        routeGuideState.active = false;
+        routeGuideState.pinned = false;
+        routeGuideState.manualEscape = false;
       },
       startWelcomeWalk: function () {
         cameraMode = 'walk';

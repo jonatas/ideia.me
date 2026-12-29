@@ -258,14 +258,17 @@
         if (lowPt < minY) minY = lowPt;
       }
       // Ground lowest body contact flush with floor/mat y = 0.004m!
-      var groundShift = clamp((0.004 - (hipY + minY)), -0.34, 0.56);
+      // Clamp Explorer pitch/head/pelvis safely because 2D stickman supine/inverted poses lack front/back face orientation.
+      var safeBodyPitch = clamp(figRot, -0.85, 0.85);
+      var safeHeadPitch = clamp(headRot, -0.65, 0.65);
+      var groundShift = clamp((0.004 - (hipY + minY)), -0.18, 0.35);
       return {
         species: 'explorer',
-        bodyPitch: clamp(figRot, -Math.PI, Math.PI),
-        bodyRoll: clamp(oneLegLift > 0.9 ? (llRot - rlRot) * 0.08 : 0, -0.35, 0.35),
+        bodyPitch: safeBodyPitch,
+        bodyRoll: clamp(oneLegLift > 0.9 ? (llRot - rlRot) * 0.08 : 0, -0.25, 0.25),
         pelvisY: groundShift,
-        ubPitch: clamp(ubRot, -Math.PI, Math.PI),
-        headPitch: clamp(headRot, -1.5, 1.5),
+        ubPitch: clamp(ubRot, -0.95, 1.15),
+        headPitch: safeHeadPitch,
         laRot: clamp(laRot, -Math.PI, Math.PI),
         leRot: clamp(leRot, -2.5, 2.5),
         raRot: clamp(raRot, -Math.PI, Math.PI),

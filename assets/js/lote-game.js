@@ -9239,6 +9239,7 @@
     function sampleMandalaPaletteFromImage(img) {
       mandalaPalette = buildFallbackMandalaPalette(MANDALA_ARENA.petalCount);
       if (!mandalaSamplerCtx || !img || !img.complete || img.naturalWidth <= 0) return;
+    var mandalaFrogPredator = { active: false, x: 0, z: 0, hopPhase: 0 };
       try {
         mandalaSamplerCtx.clearRect(0, 0, 128, 128);
         mandalaSamplerCtx.save();
@@ -10862,6 +10863,54 @@
           ctx.fillStyle = fShade.facetColor;
           ctx.beginPath();
           ctx.moveTo(basePts[si].x, basePts[si].y);
+      // Risk-reward Predator Frog ("Sapo Caçador"): switching to a flyer inside Mandala Arena summons a leaping frog predator!
+      var curCrM = getCreature(state.creatureId);
+      if (s.phase === 'playing' && curCrM && curCrM.canFly) {
+        if (!mandalaFrogPredator.active) {
+          mandalaFrogPredator.active = true;
+          mandalaFrogPredator.x = MANDALA_ARENA.x + MANDALA_ARENA.radiusM * 0.85;
+          mandalaFrogPredator.z = MANDALA_ARENA.z - MANDALA_ARENA.radiusM * 0.45;
+          mandalaFrogPredator.hopPhase = 0;
+          showShortMayaToast(state.lang === 'pt'
+            ? '🐸 Sapo Caçador apareceu! Você pode voar, mas fuja dele!'
+            : '🐸 Predator Frog appeared! Keep moving or get caught!');
+        }
+        var fdx = pose.x - mandalaFrogPredator.x, fdz = pose.z - mandalaFrogPredator.z;
+        var fDist = Math.hypot(fdx, fdz) || 1;
+        var fStep = Math.min(fDist, 2.35 * Math.min(0.08, dtSec || 0.016));
+        mandalaFrogPredator.x += (fdx / fDist) * fStep;
+        mandalaFrogPredator.z += (fdz / fDist) * fStep;
+        mandalaFrogPredator.hopPhase += (dtSec || 0.016) * 7.5;
+        var pfSc = v.projectWorldPoint(mandalaFrogPredator.x, (pose.elevation || 2.44) + 0.35 + Math.abs(Math.sin(mandalaFrogPredator.hopPhase)) * 0.65, mandalaFrogPredator.z, rectW, rectH);
+        if (pfSc) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(248, 113, 113, 0.9)';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(pfSc.x, pfSc.y, 20, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.font = '700 22px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🐸', pfSc.x, pfSc.y);
+          ctx.restore();
+        }
+        if (fDist < 0.72 && (vert.jumpY || 0) < 2.4) {
+          mandalaFrogPredator.active = false;
+          s.lives = 0;
+          s.phase = 'gameover';
+          if (s.score > (state.mandalaBestScore || 0)) {
+            state = Object.assign({}, state, { mandalaBestScore: s.score });
+            persist();
+          }
+          showShortMayaToast(state.lang === 'pt'
+            ? '🐸 O Sapo Caçador pegou você! Voar também tem perigo!'
+            : '🐸 Caught by the Predator Frog!');
+          syncMandala3dHud();
+        }
+      } else {
+        mandalaFrogPredator.active = false;
+      }
           ctx.lineTo(basePts[sn].x, basePts[sn].y);
           ctx.lineTo(topPts[sn].x, topPts[sn].y);
           ctx.lineTo(topPts[si].x, topPts[si].y);
